@@ -12492,7 +12492,6 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Separate recoverable classic-script fetch/execution failures from navigation-fatal cancellation, shutdown, budget, and scheduler-invariant errors.
 - [x] Dispatch non-bubbling `error` events on affected script elements and continue parser/defer/async scheduling after recoverable failures.
 - [x] Continue async sibling fetches after ordinary failures and settle each delivered completion exactly once; fatal exits retain worker cancellation/joining.
-- [ ] Complete fatal cancellation/budget end-to-end regressions in `page_pipeline_test.go`; async, parser-blocking, defer-fetch, event, and classification cases are now present.
+- [ ] Complete fatal cancellation/Runtime-shutdown end-to-end regressions and verify async load-event waiting; real parser-blocking navigation recovery, DOMContentLoaded/window load, async/defer recovery, event semantics, and aggregate budget classification cases are present.
 - [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Ubuntu/macOS/Windows CI; repair failures and continue.
-- Detailed record: [1008-stage-script-failure-isolation-and-error-events.md](development/1008-stage-script-failure-isolation-and-error-events.md).
 - Detailed record: [1008-stage-script-failure-isolation-and-error-events.md](development/1008-stage-script-failure-isolation-and-error-events.md).
