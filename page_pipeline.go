@@ -244,7 +244,11 @@ type ResourceResponse struct {
 }
 
 // ResourceFetcher is the single network boundary for document and subresource
-// loading. Implementations must honor cancellation and enforce both limits.
+// loading. Implementations must honor cancellation and enforce both limits:
+// maxBytes is a hard per-response body limit, and each retained body chunk must
+// be preceded by a successful budget.Reserve for the same byte count. A shared
+// budget may be used by concurrent Fetch calls; implementations must stop and
+// return an error when reservation fails rather than retaining unaccounted data.
 type ResourceFetcher interface {
 	Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 }
