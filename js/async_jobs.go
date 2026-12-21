@@ -57,3 +57,14 @@ func (r *Runtime) RunJobs() {
 		}
 	}
 }
+
+
+// EnqueueJob adds a host-created job to the Runtime's ECMAScript job queue.
+// The job is executed by RunJobs on the Runtime owner goroutine, in FIFO order
+// with Promise reaction jobs. EnqueueJob itself must be called by the owner.
+func (r *Runtime) EnqueueJob(job func()) {
+	if r == nil || job == nil {
+		return
+	}
+	r.enqueuePromiseJob(job)
+}
