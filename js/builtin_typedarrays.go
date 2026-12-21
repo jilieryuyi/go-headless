@@ -605,6 +605,7 @@ func (r *Runtime) typedArrayProto_filter(call FunctionCall) Value {
 			return kept
 		} else {
 			ret := r.typedArrayCreate(c, intToValue(int64(captured)))
+			r.checkTypedArraySpeciesContentType(ta, ret)
 			keptTa := kept.self.(*typedArrayObject)
 			for i := 0; i < captured; i++ {
 				ret._putIdx(i, keptTa._getIdx(i))
@@ -1439,10 +1440,18 @@ func (r *Runtime) allocateTypedArray(newTarget *Object, length int, taCtor typed
 
 func (r *Runtime) typedArraySpeciesCreate(ta *typedArrayObject, args []Value) *typedArrayObject {
 	dst := r.typedArrayCreate(r.speciesConstructorObj(ta.val, ta.defaultCtor), args...)
+	r.checkTypedArraySpeciesContentType(ta, dst)
+	return dst
+}
+
+// checkTypedArraySpeciesContentType enforces the Number/BigInt content-type
+// invariant for every Species creation path, including methods that must
+// stage their source values before constructing the destination.
+func (r *Runtime) checkTypedArraySpeciesContentType(src, dst *typedArrayObject) {
 	// Compare the actual element kinds, not mutable constructor names.
 	srcBig := false
 	dstBig := false
-	switch ta.typedArray.(type) {
+	switch src.typedArray.(type) {
 	case *bigInt64Array, *bigUint64Array:
 		srcBig = true
 	}
@@ -1453,7 +1462,6 @@ func (r *Runtime) typedArraySpeciesCreate(ta *typedArrayObject, args []Value) *t
 	if srcBig != dstBig {
 		panic(errMixBigIntType)
 	}
-	return dst
 }
 
 func (r *Runtime) typedArrayCreate(ctor *Object, args ...Value) *typedArrayObject {
