@@ -9021,3 +9021,17 @@ Regression test commit: `20a658a67967d29a8d4cd3c1ecd2feb3eaa29472`.
 
 Regression-test commit: `34c3dfaea861443405751c932d78ee271b15d699`.
 
+
+
+### Stage 945z — Shared TypedArray callback live-read semantics
+
+**Status: regression coverage committed; focused execution and exact-head CI validation pending.**
+
+- [x] Extend the existing `js/typedarrays_test.go` rather than adding another test file.
+- [x] Cover shared TypedArray `forEach`, `map`, `reduce`, `reduceRight`, `some`, `every`, `find`, and `findLast` when an earlier callback mutates an element that has not yet been visited.
+- [x] Assert callbacks observe the updated shared element at visit time, while preserving traversal direction and accumulator/result semantics.
+- [ ] Run focused callback tests, full Go tests, race detector, and vet; fix any regressions.
+- [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows. Queued runs are not passing evidence.
+- [ ] Continue the shared-store audit for remaining TypedArray callback/search/copy paths and ArrayBuffer lifecycle operations before enabling the public SharedArrayBuffer/Atomics API.
+
+Regression-test commit: `b5f0f062132d647f66aee6e3e8462e1599125e10`.
