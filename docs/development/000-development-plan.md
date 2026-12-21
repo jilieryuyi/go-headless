@@ -9849,3 +9849,30 @@ Commit: `42717b760e51`.
 
 - Run the accumulated Runtime-owner and async-script regression suite together; address any interaction failures.
 - Continue monitoring the queued cross-platform workflows and distinguish infrastructure queue delay from test failure.
+
+
+# Stage 1026 — Preserve accepted async completions across parent cancellation
+
+**Status: regression committed; execution and CI validation pending.**
+
+## Finding
+
+Stage 1025 covered cancellation while the fetch itself was active. A distinct ordering boundary exists after a fetch result has already been accepted into the Runtime-owner completion queue: cancellation must stop the worker coordinator without retracting or duplicating the accepted completion.
+
+## Changes
+
+- [x] Add `TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation` to the existing async pipeline test group.
+- [x] Hold the Runtime owner while a fetch completes and confirm its completion is queued before canceling the parent context.
+- [x] Verify the accepted completion is delivered once with its original successful result after the owner resumes.
+- [x] Verify the coordinator still reports `context.Canceled` and the fetch worker exits.
+- [x] Keep the regression in `page_pipeline_test.go`; no new test file.
+- [ ] Run the Stage 1024–1026 focused completion, cancellation, owner-close, and shutdown-race regressions together.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commit: `f6aa686e3f0b`.
+
+## Next increments
+
+- Inspect all scheduler consumers of the async results and coordinator channels for cancellation ordering assumptions.
+- Continue monitoring cross-platform CI; queued jobs are not evidence of test success or failure.
