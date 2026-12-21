@@ -11240,3 +11240,13 @@ Regression test commits: `49a3fdf21e1ba5d949947a5f84f2f17b9660b964`, `bc0dd37cb4
 
 Regression test commit: `3647606622b38154ff864158ae69ffba902fa3e0`.
 
+### Stage 945m follow-up — detached TypedArray export isolation
+
+- [x] Guard the Go export path against detached ArrayBuffers. A TypedArray view can retain an internal Go slice after its ArrayBuffer has been detached; exporting now returns an empty slice of the correct element type instead of exposing stale backing bytes.
+- [x] Add `TestDetachedTypedArrayExportDoesNotExposeBackingBytes` to the existing `js/typedarrays_test.go`, including a non-zero view offset.
+- [ ] Run focused and full test suites, race, vet, and verify the latest-head CI result.
+- [ ] Continue auditing other host-facing export/conversion paths for detached views.
+
+Implementation commit: `8c2a5a3b9e780a707c637f065da44c6891a6ee88`.
+Regression test commit: `039c8255280988620e64301ab1bdb39c0466558b`.
+
