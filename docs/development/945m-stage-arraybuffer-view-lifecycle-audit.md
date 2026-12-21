@@ -309,3 +309,13 @@ Implementation commits: `e6b61c08311c5d64b663a4d3abd0e0cf63400b9b`, `080c3c8c6dc
 - [ ] Confirm exact-head Actions on Ubuntu, macOS, and Windows; repair failures without halting feature work.
 
 Regression-test commit: `d3d0a681402aea1e8e41c8dcadb9112ae44ffe75`.
+
+
+### Stage 945s follow-up — shared search element-width matrix
+
+- [x] Extend synchronized TypedArray search coverage to 8-bit (`Uint8Array`), 16-bit (`Uint16Array`), and 64-bit unsigned BigInt (`BigUint64Array`) views.
+- [x] Exercise non-zero byte offsets and verify `includes()`, `indexOf()`, and `lastIndexOf()` over each relevant width.
+- [x] Keep width-matrix coverage in the existing TypedArray builtin test file.
+- [ ] Execute focused tests and full Go test/race/vet suites; CI has not yet completed the queued runs.
+
+Regression-test commit: `3ac9c79bb5574bd5ebd63716555f8590e2cddc84`.
