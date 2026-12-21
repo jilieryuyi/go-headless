@@ -10457,7 +10457,17 @@ No new production defect was established by this control-flow review. Runtime va
 
 - [x] Capture pristine request metadata before invoking mutable OnRequest callbacks.
 - [x] Ensure OnRequestError snapshots do not inherit URL, Header, form, transfer-encoding, or multipart mutations made before a callback panic.
-- [x] Release the pristine replayable-body snapshot on all dispatch paths.
+- [x] Keep the pristine metadata snapshot body-neutral and preserve caller ownership when GetBody cannot replay.
+- [x] Reuse page_test.go; no additional test file.
+- [ ] Run focused observer tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+
+### Stage 1069 — Preserve non-replayable request-body ownership during error dispatch
+
+- [x] Verify failed GetBody replay keeps the caller-owned source body available to OnRequestError.
+- [x] Verify error-observer cleanup does not close the original non-replayable body.
 - [x] Reuse page_test.go; no additional test file.
 - [ ] Run focused observer tests repeatedly and under the race detector.
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
