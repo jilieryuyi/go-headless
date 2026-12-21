@@ -11441,3 +11441,5 @@ Regression-test commit: `f38ccf47abd743419fcf759a187e0207e828fa75`.
 - [ ] Audit other bulk-copy fast paths for custom Species destination offsets and aliasing.
 
 Implementation: `00d948c228bdbbef381a429ecbe16160a3ad4000`; regression: `30c07eaa330f7f69bda1b0d010803f9e99133bd8`.
+
+Stage 949 follow-up: ordinary-ArrayBuffer custom Species offset regression added (`ff5ab0f188628b34c6df6b8af206b652769771ad`).
