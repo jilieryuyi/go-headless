@@ -12604,3 +12604,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep the test in the existing `js/builtin_typedarrays_test.go`; no new test file.
 - [ ] Run focused Atomics tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Test commit: `fea6e20`.
+
+
+## Atomics.waitAsync waiter offset isolation (2026-12-21)
+
+**Status: EXISTING FIFO REGRESSION EXTENDED; EXECUTION/CI VALIDATION PENDING**
+
+- [x] Extend the existing `TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder` to register two waiters at byte offset zero and a third at byte offset four in the same shared store.
+- [x] Verify count-limited notifications preserve FIFO order at offset zero and do not wake the independent offset-four waiter.
+- [x] Notify the offset-four view separately and verify its Promise resolves only then.
+- [x] Keep coverage in `js/builtin_typedarrays_test.go`; no new test file.
+- [ ] Run focused Atomics tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Test commit: `622fd05`.
