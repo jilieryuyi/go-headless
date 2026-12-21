@@ -3093,6 +3093,25 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 	}
 }
 
+func TestParserScriptExecutionSessionDoesNotRecordFailedScript(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	page := &Page{pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		return errors.New("parser script execution failed")
+	})}}
+	session, err := page.newParserScriptExecutionSession(doc, nil, 1)
+	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	defer session.owner.close()
+	candidate := &navigationCandidate{sequence: 1}
+	record := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 1}
+	if err := session.Execute(context.Background(), candidate, record, "throw new Error('failure')"); err == nil {
+		t.Fatal("failed parser script unexpectedly executed")
+	}
+	if len(candidate.scripts) != 0 {
+		t.Fatalf("failed parser script records = %d, want 0", len(candidate.scripts))
+	}
+}
+
 func TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
 	if err != nil { t.Fatalf("parseDocument: %v", err) }
