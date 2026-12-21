@@ -35,11 +35,11 @@ Page.Navigate
   -> [future] display list -> paint -> image encoding
 ```
 
-The initial `HTTPResourceLoader` now backs the main-document fetch and owns request headers, redirects, response snapshots, cancellation, per-resource byte limits, and a navigation-level byte budget. Document-order discovery records stylesheet, classic/module script, and image requests without performing I/O. External classic-script bodies are now routed through the same loader and navigation budget; external stylesheets and image/font/media processing remain pending. CSS parsing must not fetch URLs. Script scheduling must not depend on a concrete JavaScript runtime implementation. The page candidate owns uncommitted document state, discovered resource records, and the aggregate budget; failed or superseded navigations cannot partially replace the active page.
+The page-owned `HTTPResourceLoader` now backs the main document, external stylesheets, recursive CSS `@import` resources, external classic scripts, and discovered `img[src]` resources. It centralizes request headers, redirects, response snapshots, cancellation, per-resource limits, and a navigation-wide byte budget. External CSS rules are merged at their owning `link` nodes in DOM order; disabled/alternate and basic media-type filtering are applied. Image response bytes are retained with the committed page, while image decoding and paint remain future work. The page candidate owns the uncommitted document, discovered resources, fetched response snapshots, script execution records, stylesheet models, resource errors, and aggregate budget; failed or superseded candidates cannot partially replace the active page.
 
 The JavaScript executor boundary is deliberately independent from the loader. Each supported classic script is now dispatched through the `ScriptExecutor` interface; the default adapter preserves the current Goja-backed behavior and receives an opaque realm handle plus source URL and scheduling metadata. Later increments can move realm ownership and `Page.Eval` behind the same interface, then add parser-blocking execution, `defer`, `async`, modules, and event-loop integration without coupling those policies to HTTP code. Unsupported modes remain explicit until implemented.
 
-The detailed incremental scope and acceptance criteria are tracked in [Stage 967 — Page loading pipeline foundation](development/967-stage-page-loading-pipeline-foundation.md). The initial contracts and discovery tests are committed, but have not yet been CI-verified. Current limitations remain: external stylesheets and images are discovered but not loaded; external classic scripts still use the legacy loading/execution path; the `ScriptExecutor` and `StylesheetProcessor` interfaces are reserved extension points rather than active adapters; browser-accurate script timing is not implemented.
+The detailed incremental scope and acceptance criteria are tracked in [Stage 967 — Page loading pipeline foundation](development/967-stage-page-loading-pipeline-foundation.md) and [Stage 968 — External stylesheet loading](development/968-stage-external-stylesheet-loading.md). The contracts, loader integrations, and regressions are committed, but exact-head CI remains pending. Current limitations include responsive `srcset`, CSS `url()` resources, font/media loading and decoding, image decoding, viewport-aware media feature queries, full CSSOM, alternate stylesheet selection, `Page.Eval`'s direct Goja realm ownership, parser-time/async/defer scheduling, module graph execution, and full DOMContentLoaded/load lifecycle semantics.
 
 ## Runtime and event pipeline
 
@@ -51,12 +51,14 @@ Browser
        ├─ bounded response buffering
        ├─ OnRequest(request, response snapshot)
        ├─ HTML5 parse -> candidate Document
-       ├─ document-order resource discovery (subresource fetching is incremental)
+       ├─ document-order resource discovery
+       ├─ fetch external stylesheets + recursive @import through shared resource loader
+       ├─ fetch/retain img[src] resources (individual image failures are non-fatal)
        ├─ create a candidate Goja runtime and document-bound DOM bridge
        ├─ install limited document / Element DOM bridge
-       ├─ execute supported classic inline/external scripts in document order
-       │    └─ external script GET -> bounded buffer -> OnRequest(request, response snapshot)
-       ├─ commit Document + runtime/bridge + URL/status/headers (only after scripts succeed)
+       ├─ execute supported classic inline/external scripts through ScriptExecutor
+       │    └─ shared resource loader -> bounded buffer -> OnRequest(request, response snapshot)
+       ├─ commit Document + runtime/bridge + resource snapshots + URL/status/headers (only after required stages succeed)
        ├─ dispatch queued JS-originated DOM changes -> OnChange(Document)
        └─ OnLoad(Page)
 
