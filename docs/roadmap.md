@@ -11689,7 +11689,9 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 - [x] Apply basic media-type filtering for `all` and `screen`, including comma-separated alternatives; ignore `print`-only links.
 - [x] Explicitly ignore unsupported media feature queries until a viewport/media model exists; cover this behavior in discovery tests.
 - [x] Extract top-level `@import` URL and media metadata in the no-I/O stylesheet parser.
-- [ ] Fetch applicable imports recursively with cycle/depth/count protection and the shared navigation budget.
+- [x] Fetch applicable imports recursively against each containing stylesheet's redirect-final URL, with cycle/depth/count protection and the shared navigation budget.
+- [x] Preserve imported-before-importer CSS source order and observe import requests through OnRequest.
+- [ ] Add dedicated import failure/cancellation/aggregate-budget regressions and verify exact-head CI.
 
 
 
@@ -11745,3 +11747,17 @@ Implementation head before this roadmap update: `4e22a8af10ae76cd5f471f18f9049db
 
 Implementation commit: `88e1ce2b4115e973bb425ac8f00fdbfdc7a2d08e`.
 Regression commit: `b842935331c496b125befbf83e1e65861a024113`.
+
+
+### Stage 968 progress — recursive CSS import loading
+
+- [x] Resolve imports relative to the containing stylesheet's final response URL.
+- [x] Fetch applicable imports through the shared ResourceFetcher and navigation ResourceBudget.
+- [x] Recursively expand nested imports before the importing stylesheet's declarations.
+- [x] Prevent cycles and bound nesting depth (16) and import count per stylesheet tree (128).
+- [x] Preserve request observation and abort the candidate on import fetch/HTTP/parse failures.
+- [x] Add an end-to-end regression for nested relative imports, cascade order, and cyclic reference suppression.
+- [ ] Add explicit import budget/failure/cancellation tests and verify race/vet/CGO-disabled/cross-platform CI.
+
+Implementation commit: `50e6b2c7c4c71de2a00c220b60490d1803d937bc`.
+Regression commit: `13894ee7c147d5a59b7afca55f46d44d94c7b02e`.
