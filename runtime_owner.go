@@ -14,6 +14,7 @@ var (
 	errPageRuntimeOwnerStaleGeneration = errors.New("goheadless: page Runtime owner request has a stale generation")
 	errPageRuntimeOwnerCompletionQueueFull = errors.New("goheadless: page Runtime owner completion queue is full")
 	errPageRuntimeOwnerInvalidCompletion = errors.New("goheadless: invalid page Runtime owner completion")
+	errPageRuntimeOwnerCompletionSequenceExhausted = errors.New("goheadless: page Runtime owner completion sequence exhausted")
 )
 
 const pageRuntimeOwnerCompletionDedupWindow uint64 = 256
@@ -286,11 +287,13 @@ func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeH
 		return errPageRuntimeOwnerClosed
 	}
 	if assignID {
-		completion.id = o.completionSequence.Add(1)
-		if completion.id == 0 {
+		sequence := o.completionSequence.Load()
+		if sequence == ^uint64(0) {
 			o.completionMu.Unlock()
-			return errPageRuntimeOwnerInvalidCompletion
+			return errPageRuntimeOwnerCompletionSequenceExhausted
 		}
+		completion.id = sequence + 1
+		o.completionSequence.Store(completion.id)
 	}
 	select {
 	case o.completions <- completion:
