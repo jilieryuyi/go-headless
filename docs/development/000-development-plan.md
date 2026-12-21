@@ -10221,3 +10221,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1047-stage-empty-response-request-headers.md](1047-stage-empty-response-request-headers.md).
+
+### Stage 1048 — Validate empty custom-fetcher metadata across resource kinds
+
+- [x] Add an end-to-end page navigation using a custom ResourceFetcher with incomplete response-request metadata.
+- [x] Exercise external stylesheet, nested CSS @import, and image resource observer paths.
+- [x] Assert each OnRequest callback receives the fallback GET method and correct resource-specific Accept header.
+- [x] Assert response.Request references the callback request snapshot.
+- [x] Reuse page_test.go and keep related observer tests together.
+- [ ] Run focused tests repeatedly and under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1048-stage-resource-observer-metadata-e2e.md](1048-stage-resource-observer-metadata-e2e.md).
