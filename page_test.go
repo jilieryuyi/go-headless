@@ -17,6 +17,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	goja "github.com/jilieryuyi/go-headless/js"
 )
 
 func TestNavigateAndInspectDocument(t *testing.T) {
