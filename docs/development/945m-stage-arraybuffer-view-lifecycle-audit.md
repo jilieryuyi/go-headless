@@ -370,3 +370,13 @@ Regression-test commits: `7827dd7ed3ee4bccc62c5a038d258e5f81ceb3de`, `e9f153c16f
 - [ ] Execute focused callback/fill tests, full Go tests, race detector, vet, and confirm Ubuntu/macOS/Windows CI.
 
 Regression-test commits: `61fcd993c65a920a6c7ef895423394f162b158bd`, `757c58bc2cd532fa0643452e3d27544e2e113e4b`.
+
+
+### Stage 945y — Iterator live reads and filter capture semantics
+
+- [x] Audited the shared TypedArray iterator implementation: `values()` and `entries()` use the generic array iterator, which reads the current indexed property on each `next()` call.
+- [x] Added `TestSharedTypedArrayIteratorsObserveLiveValues` to verify mutations made between iterator steps are visible for both values and entries.
+- [x] Added `TestSharedTypedArrayFilterCapturesValueBeforeCallbackMutation` to verify filter captures the current element before callback execution while retaining callback writes to shared storage.
+- [ ] Execute focused iterator/filter tests, full Go tests, race detector, vet, and confirm Ubuntu/macOS/Windows CI.
+
+Regression-test commit: `1b1a5c1f2e3571d4390a94009828dd3e4d1c75e8`.
