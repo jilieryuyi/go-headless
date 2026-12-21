@@ -50,11 +50,12 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	base, _ := url.Parse("https://example.test/path/index.html")
 	got := doc.DiscoverResources(base)
-	if len(got.Resources) != 5 { t.Fatalf("resource count = %d, want 5: %#v", len(got.Resources), got.Resources) }
+	if len(got.Resources) != 6 { t.Fatalf("resource count = %d, want 6: %#v", len(got.Resources), got.Resources) }
 	wantURLs := []string{
 		"https://example.test/path/css/site.css",
 		"https://example.test/async.js",
 		"https://example.test/defer.js",
+		"https://example.test/module.js",
 		"https://example.test/images/a.png",
 		"https://cdn.example/b.png",
 	}
