@@ -11975,3 +11975,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused scanner tests, full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
 - [ ] Continue the Stage 571 DOM-builder integration and parser-blocking pause/resume work; this stage does not claim parser-time execution semantics.
 - Detailed record: [969-stage-classic-script-type-filtering.md](development/969-stage-classic-script-type-filtering.md).
+
+### Stage 970 — Navigation-owned HTML document parser boundary
+**Status: IMPLEMENTATION AND COLOCATED NAVIGATION TEST COMMITTED; VALIDATION PENDING**
+
+- [x] Introduce an `HTMLDocumentParser` interface and function adapter at the navigation pipeline boundary.
+- [x] Route document parsing through the configured parser while retaining `x/net/html.Parse` as the default HTML5 tree builder.
+- [x] Pass navigation cancellation context into the parser contract; default parser checks cancellation before and after tree construction.
+- [x] Add navigation injection and pre-canceled-context regressions to `page_pipeline_test.go`.
+- [ ] Implement a true pause/resume-capable HTML5 tree-builder integration; the current default parser remains whole-document and does not claim parser-blocking script execution.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head cross-platform CI.
+- Detailed record: [970-stage-navigation-html-parser-boundary.md](development/970-stage-navigation-html-parser-boundary.md).
