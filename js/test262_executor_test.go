@@ -756,3 +756,21 @@ func TestExecuteTest262AsyncCompletionFailurePrecedence(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteTest262AsyncExecutionErrorPrecedesCompletion(t *testing.T) {
+	for _, tc := range []struct {
+		name, source string
+	}{
+		{"missing done", `throw new Error("script failure");`},
+		{"successful done", `$DONE(); throw new Error("script failure");`},
+		{"failed done", `$DONE("completion failure"); throw new Error("script failure");`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case("async-execution-error.js", tc.source,
+				test262Metadata{Flags: []string{"async"}}), test262ExecutionOptions{})
+			if got.Status != test262Failed || !strings.Contains(got.Reason, "execution failed:") || !strings.Contains(got.Reason, "script failure") {
+				t.Fatalf("execution error must take precedence over completion: %#v", got)
+			}
+		})
+	}
+}
