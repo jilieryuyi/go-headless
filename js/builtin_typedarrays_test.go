@@ -1215,7 +1215,7 @@ func TestSharedTypedArraySortComparatorUsesInitialSnapshot(t *testing.T) {
 		t.Fatal("failed to inspect shared sort backing store")
 	}
 	for i, want := range []uint32{1, 2, 3} {
-		if value := binary.NativeEndian.Uint32(got[i*4 : (i+1)*4]); value != want {
+		if value := buf.getUint32(i*4, nativeEndian); value != want {
 			t.Fatalf("shared sort backing element %d = %d, want %d (bytes %x)", i, value, want, got)
 		}
 	}
