@@ -2663,3 +2663,43 @@ func TestBrowserEventLoopQueueMicrotaskReportsExceptionWithoutPromiseRejection(t
 		t.Fatalf("reported exception = %v, want original callback error", loop.reportedErrors[0])
 	}
 }
+
+
+func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+
+	_, err := runtime.RunString(`
+		globalThis.sameTurn = Promise.reject("handled in same turn");
+		sameTurn.catch(function () {});
+		globalThis.later = Promise.reject("handled in a later turn");
+	`)
+	if err != nil {
+		t.Fatalf("create rejected promises: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform first checkpoint: %v", err)
+	}
+	if got := len(loop.unhandledPromiseRejections); got != 1 {
+		t.Fatalf("unhandled rejections after first checkpoint = %d, want 1", got)
+	}
+	if !strings.Contains(loop.unhandledPromiseRejections[0].Error(), "handled in a later turn") {
+		t.Fatalf("unhandled rejection = %v, want later-turn reason", loop.unhandledPromiseRejections[0])
+	}
+
+	if _, err := runtime.RunString("later.catch(function () {})"); err != nil {
+		t.Fatalf("attach late rejection handler: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform second checkpoint: %v", err)
+	}
+	if got := len(loop.handledPromiseRejections); got != 1 {
+		t.Fatalf("late-handled rejection events = %d, want 1", got)
+	}
+	if !strings.Contains(loop.handledPromiseRejections[0].Error(), "handled in a later turn") {
+		t.Fatalf("late-handled rejection = %v, want original reason", loop.handledPromiseRejections[0])
+	}
+}
