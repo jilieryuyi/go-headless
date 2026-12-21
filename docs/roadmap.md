@@ -11941,3 +11941,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Implement defer-after-parse and async-fetch-completion scheduling.
 - [ ] Run focused/full tests, race, vet, and exact-head cross-platform CI.
 - Detailed record: [569-stage-2-script-plan-navigation-integration.md](development/569-stage-2-script-plan-navigation-integration.md).
+
+
+### Stage 570 — Script parser lifecycle boundary
+**Status: STATE MODEL AND UNIT TESTS COMMITTED; INCREMENTAL PARSING PENDING**
+
+- [x] Model parsing, paused-for-blocking-script, completed, and failed states.
+- [x] Enforce legal pause/resume/complete transitions and reject async pause requests.
+- [x] Add consolidated lifecycle tests to `page_pipeline_test.go`.
+- [ ] Connect lifecycle transitions to incremental HTML tokenization and blocking script execution.
+- [ ] Add cancellation propagation and validate on CI, race, and vet.
+- Detailed record: [570-stage-2-script-parser-lifecycle-boundary.md](development/570-stage-2-script-parser-lifecycle-boundary.md).
