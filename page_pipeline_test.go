@@ -4711,3 +4711,40 @@ func TestDOMEventSyntheticPreventDefaultGetterDoesNotAbortDispatch(t *testing.T)
 		t.Fatalf("reported errors = %d, want 2 (one accessor failure per listener; %v)", len(bridge.eventLoop.reportedErrors), bridge.eventLoop.reportedErrors)
 	}
 }
+
+func TestDOMEventObjectListenerResolvesHandleEventAtDispatchTime(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		globalThis.objectListenerOrder = [];
+		globalThis.handleEventGetterReads = 0;
+		const listenerObject = {};
+		Object.defineProperty(listenerObject, "handleEvent", {
+			get() {
+				handleEventGetterReads++;
+				return function(event) {
+					objectListenerOrder.push(this === listenerObject ? "correct-this" : "wrong-this");
+				};
+			}
+		});
+		target.addEventListener("object-listener", listenerObject);
+		globalThis.getterReadsAfterRegistration = handleEventGetterReads;
+		target.dispatchEvent(new Event("object-listener"));
+	`); err != nil {
+		t.Fatalf("register and dispatch object listener: %v", err)
+	}
+	if got := runtime.Get("getterReadsAfterRegistration").ToInteger(); got != 0 {
+		t.Fatalf("handleEvent getter reads during registration = %d, want 0", got)
+	}
+	if got := runtime.Get("handleEventGetterReads").ToInteger(); got != 1 {
+		t.Fatalf("handleEvent getter reads during dispatch = %d, want 1", got)
+	}
+	got, ok := runtime.Get("objectListenerOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(got, []interface{}{"correct-this"}) {
+		t.Fatalf("objectListenerOrder = %#v, want [correct-this]", runtime.Get("objectListenerOrder").Export())
+	}
+}
