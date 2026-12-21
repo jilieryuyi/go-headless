@@ -57,8 +57,8 @@ func TestNavigateAndInspectDocument(t *testing.T) {
 	if got := page.StatusCode(); got != http.StatusOK {
 		t.Fatalf("StatusCode() = %d, want %d", got, http.StatusOK)
 	}
-	if got := page.URL(); got != server.URL {
-		t.Fatalf("URL() = %q, want %q", got, server.URL)
+	if got, want := page.URL(), server.URL+"/"; got != want {
+		t.Fatalf("URL() = %q, want %q", got, want)
 	}
 
 	doc := page.Document()
