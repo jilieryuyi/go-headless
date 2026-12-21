@@ -2,16 +2,15 @@
 
 ## Goal
 
-Give every active Page JavaScript realm one persistent goroutine owner so post-navigation host completions can resume Promise jobs without executing JavaScript on arbitrary worker goroutines. This is a design milestone; it intentionally does not add an unsafe background `RunJobs` call to the current Runtime.
+Give every active Page JavaScript realm one persistent goroutine owner so parser scripts, `Page.Eval`, and post-navigation asynchronous jobs execute on a single Runtime-owning goroutine. The initial design is now integrated through Stage 1006.6; remaining work focuses on end-to-end async host completions, public rejection events, and lifecycle hardening.
 
-## Current ownership problem
+## Pre-integration ownership problem
 
-- Navigation currently creates the Runtime and DOM bridge on the navigation caller goroutine.
-- Parser-blocking scripts and their microtask checkpoints execute on that navigation goroutine.
-- Navigation commit stores the Runtime and bridge on Page.
-- `Page.Eval` later acquires `Page.jsMu` and executes on whichever goroutine called Eval.
-- `Runtime.SetJobQueueNotifier` can signal from a worker, but a signal alone cannot safely execute Runtime jobs after Navigate returns.
-- Therefore the current design has serialized access, but no stable goroutine owner across the Page lifetime.
+- Before Stage 1006 integration, navigation created the Runtime and DOM bridge on the navigation caller goroutine.
+- Parser-blocking scripts and their microtask checkpoints executed on that navigation goroutine.
+- Navigation commit stored the Runtime and bridge on Page.
+- `Page.Eval` later executed on whichever goroutine called Eval, guarded only by `Page.jsMu`.
+- A job-queue notifier could signal from a worker, but there was no persistent owner to safely execute Runtime jobs after Navigate returned.
 
 ## Target ownership model
 
