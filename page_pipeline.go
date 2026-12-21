@@ -26,7 +26,7 @@ const (
 // limits. Concrete CSS/JS adapters can be installed without changing Navigate.
 // HTMLDocumentParser is the navigation-owned HTML parsing boundary. Implementations
 // must preserve HTML document semantics and honor cancellation where possible.
-// The default implementation delegates tree construction to x/net/html.
+// The default implementation delegates tree construction to the pinned internal/html5 fork.
 type HTMLDocumentParser interface {
 	Parse(context.Context, io.Reader) (*Document, error)
 }
