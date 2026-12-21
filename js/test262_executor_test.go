@@ -1071,3 +1071,21 @@ func TestExecuteTest262SuiteHarnessGlobalsDoNotLeakBetweenCases(t *testing.T) {
 		}
 	}
 }
+
+
+func TestExecuteTest262RuntimeNegativeDoesNotAcceptDeclaredIncludeError(t *testing.T) {
+	tc := readyTest262Case("language/negative-runtime/include-throws.js",
+		`throw new TypeError("test source must not run");`,
+		test262Metadata{
+			Includes: []string{"throws.js"},
+			Negative: &test262Negative{Phase: "runtime", Type: "TypeError"},
+		})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"throws.js": `throw new TypeError("harness failure is not the test result");`,
+	}})
+	if got.Status != test262Failed ||
+		!strings.HasPrefix(got.Reason, "execute harness failed:") ||
+		!strings.Contains(got.Reason, "harness failure is not the test result") {
+		t.Fatalf("declared include exception must not satisfy runtime negative expectation: %#v", got)
+	}
+}
