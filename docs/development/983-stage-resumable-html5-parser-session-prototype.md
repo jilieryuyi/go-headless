@@ -10,7 +10,7 @@ Introduce a narrowly scoped copy of the pinned upstream HTML5 parser and expose 
 - Version: `v0.38.0`
 - Tag commit: `e1fcd82abba34df74614020343be8eb1fe85f0d9`
 - Local package: `internal/html5`
-- Production source copied: 13 Go files across `internal/html5` and `internal/html5/atom`, approximately 281 KiB as committed (including package docs).
+- Production source copied: 13 Go files across `internal/html5` and `internal/html5/atom`, approximately 281 KB (275 KiB) as committed, including package docs.
 - Original Go Authors BSD license headers are preserved in copied source files.
 - Atom imports are rewritten to the repository-local `internal/html5/atom` package.
 - The upstream `parse.go` delta is intentionally narrow: extract one-token advancement into `parseNext`, retain the original parse loop on top of it, track a completed HTML script in text insertion mode, and expose `ParserSession`.
@@ -32,8 +32,9 @@ The pause marker is set only in upstream text insertion mode when the current op
 ## Tests and validation
 
 - Added a same-file test proving that the session yields after the script element is complete, leaves following markup unconsumed, resumes the same document, and remains terminal after EOF.
+- Compared the resumed final DOM serialization against one-shot parsing for a document containing foster-parented table text, implied table sections, adoption-agency formatting recovery, SVG foreign content, and post-script markup.
 - Corrected the malformed formatting recovery assertion to match adoption-agency behavior: the reconstructed italic element is a sibling after the bold element, rather than remaining nested inside it.
-- Exact-head CI run [50729542819](https://github.com/jilieryuyi/go-headless/actions/runs/50729542819) is queued. No test result is claimed until the platform jobs complete.
+- Exact-head CI run [50729684551](https://github.com/jilieryuyi/go-headless/actions/runs/50729684551) is queued. No test result is claimed until the platform jobs complete.
 
 ## Acceptance criteria
 
@@ -42,5 +43,6 @@ The pause marker is set only in upstream text insertion mode when the current op
 - [x] Add an explicit parser session that yields after complete HTML script end-tag processing.
 - [x] Add a regression test for partial DOM visibility and continuation.
 - [ ] Run focused and full tests, vet, race, and CGO-disabled validation.
-- [ ] Extend pause/resume coverage to foster parenting, implied table sections, formatting reconstruction, templates, and foreign content.
+- [x] Compare resumed and one-shot tree output across foster parenting, implied table sections, formatting reconstruction, and foreign content.
+- [ ] Extend pause/resume coverage to templates and script-in-template inertness.
 - [ ] Integrate the session behind the existing Page HTML parser abstraction without changing default navigation until compatibility gates pass.
