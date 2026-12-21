@@ -1767,9 +1767,9 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		if len(call.Arguments) > 1 { init = call.Arguments[1] }
 		state := &browserDOMEventState{eventType: eventType, timeStamp: float64(time.Since(b.timeOrigin)) / float64(time.Millisecond), detail: goja.Null(), target: goja.Null(), currentTarget: goja.Null()}
 		if options, ok := init.(*goja.Object); ok {
-			state.bubbles = options.Get("bubbles").ToBoolean()
-			state.cancelable = options.Get("cancelable").ToBoolean()
-			state.composed = options.Get("composed").ToBoolean()
+			if v := options.Get("bubbles"); v != nil { state.bubbles = v.ToBoolean() }
+			if v := options.Get("cancelable"); v != nil { state.cancelable = v.ToBoolean() }
+			if v := options.Get("composed"); v != nil { state.composed = v.ToBoolean() }
 		}
 		object := call.This
 		b.eventStates[object] = state
