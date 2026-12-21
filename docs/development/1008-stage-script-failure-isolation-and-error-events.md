@@ -16,7 +16,7 @@ Browser script processing treats an individual classic-script fetch or execution
 - [x] Continue parser-blocking and deferred scheduling after recoverable fetch/execution failures, draining ready async completions at each script boundary. A defer-fetch failure followed by a successful defer sibling is covered.
 - [x] Failed scripts are no longer appended to successful `candidate.scripts` diagnostics. A separate bounded script-error diagnostic is deferred pending review of the existing resource-error model.
 - [ ] Preserve DOMContentLoaded and window load progression after recoverable script failures; verify load still waits for all external async fetches to settle.
-- [ ] Add colocated regression cases to `page_pipeline_test.go`: async fetch rejection with a successful sibling, parser-blocking execution exception followed by a later script, defer fetch failure followed by later defer execution, error-event target/type/bubbling behavior, and fatal cancellation/budget controls. Current coverage includes async sibling recovery, parser-blocking execution recovery followed by DOMContentLoaded, defer-fetch recovery, event semantics, typed failure classification, and a fatal aggregate async source-budget regression; window-load integration, cancellation, and Runtime-shutdown end-to-end cases remain.
+- [ ] Add colocated regression cases to `page_pipeline_test.go`: async fetch rejection with a successful sibling, parser-blocking execution exception followed by a later script, defer fetch failure followed by later defer execution, error-event target/type/bubbling behavior, and fatal cancellation/budget controls. Current coverage includes direct `Page.Navigate` recovery after an external parser-blocking fetch failure and inline execution exception, later parser script execution, DOMContentLoaded and window load; direct session diagnostic checks; async sibling recovery; defer-fetch recovery; event semantics; typed failure classification; and fatal aggregate async source-budget coverage. Cancellation and Runtime-shutdown end-to-end cases remain.
 - [ ] Keep tests in the existing consolidated test file; do not create a separate test file for this stage.
 - [ ] Run focused script/event tests, `CGO_ENABLED=0 go test ./...`, race tests, `CGO_ENABLED=0 go vet ./...`, and exact-head Ubuntu/macOS/Windows CI. Fix failures and continue.
 
@@ -26,9 +26,9 @@ The implementation must preserve the current owner-thread boundary. The fetch go
 
 ### Execution and event boundary
 
-- The current `execute` closure in `parserScriptExecutionSession.ExecuteDocumentScripts` appends a `ScriptExecution` diagnostic before running the event-loop task. Move successful-execution recording to after `runNextTask` succeeds so failed scripts are not represented as successful executions.
+- Both the `execute` closure in `ExecuteDocumentScripts` and `parserScriptExecutionSession.Execute` must append `ScriptExecution` diagnostics only after `runNextTask` succeeds, so failed scripts are not represented as successful executions.
 - Add a parser-session helper that accepts the originating `*xhtml.Node`, enters `owner.doForGeneration`, obtains the stable element wrapper through `bridge.elementValue(&Element{node: node, document: document})`, creates a plain `Event("error")`, and dispatches it on that element. The event must be non-bubbling and non-cancelable. Run the existing microtask checkpoint after dispatch, consistently with lifecycle dispatch.
-- If the script node has been detached before reporting, do not dispatch into a stale/closed bridge; treat the dispatch as a no-op only when the candidate/session is still valid. Owner closure and generation mismatch remain fatal.
+- A detached script element remains a valid EventTarget: dispatch the non-bubbling error event on its stable wrapper without attempting ancestor propagation. Owner closure and generation mismatch remain fatal.
 - Keep event-listener exceptions on the existing DOM listener reporting path; do not turn a listener exception into a second navigation failure.
 
 ### Failure classification and scheduler accounting
