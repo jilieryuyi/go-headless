@@ -11269,3 +11269,17 @@ Regression test commit: `20a658a67967d29a8d4cd3c1ecd2feb3eaa29472`.
 
 Regression-test commit: `34c3dfaea861443405751c932d78ee271b15d699`.
 
+
+
+## Stage 945n — Shared TypedArray toSorted offset-view regression coverage
+
+**Status: colocated regression test committed; runtime and CI validation pending.**
+
+- [x] Extend the existing `js/typedarrays_test.go` module coverage with a shared-backed, non-zero-offset TypedArray view.
+- [x] Verify `toSorted()` snapshots and sorts only the view's elements while leaving the source view unchanged.
+- [x] Reuse the existing typed-array test file; do not add a new test file.
+- [ ] Run the focused shared TypedArray test, full CGO-disabled tests, race tests, and vet.
+- [ ] Confirm exact-head GitHub Actions on Linux, macOS, and Windows; fix failures and continue development without treating queued runs as passes.
+- [ ] Continue the shared backing-store audit across DataView, ArrayBuffer lifecycle, constructors/species, and host exports before exposing SharedArrayBuffer/Atomics.
+
+Regression-test commit: `6cae7d10efc533343f0d3b11a82da900aab6dcd4`.
