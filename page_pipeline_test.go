@@ -4148,6 +4148,26 @@ func TestPageRuntimeOwnerRunsCleanupOnClose(t *testing.T) {
 	}
 }
 
+
+func TestPageRuntimeOwnerRunsCleanupAfterInitializationFailure(t *testing.T) {
+	cleaned := false
+	wantErr := errors.New("initialize failed")
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 8, func(runtime *goja.Runtime) error {
+		return wantErr
+	}, nil, func(runtime *goja.Runtime) {
+		cleaned = runtime != nil
+	})
+	if err == nil || !errors.Is(err, wantErr) {
+		t.Fatalf("create Runtime owner error = %v, want %v", err, wantErr)
+	}
+	if owner != nil {
+		t.Fatal("failed initialization returned a Runtime owner")
+	}
+	if !cleaned {
+		t.Fatal("cleanup was not run after initialization failure")
+	}
+}
+
 func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
 	runtime := goja.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
