@@ -1673,6 +1673,41 @@ func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *test
 	if len(candidate.loadedResources) != 0 { t.Fatalf("fetch workers mutated candidate resources: %d", len(candidate.loadedResources)) }
 }
 
+func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *testing.T) {
+	var executions []string
+	page := &Page{pipeline: pagePipeline{
+		fetcher: &recordingScriptFetcher{},
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			executions = append(executions, execution.Source)
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 33)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+
+	first := newScriptTextNode(`globalThis.order = ["script-1"]; queueMicrotask(function () { order.push("microtask-1"); });`)
+	second := newScriptTextNode(`if (order.join(",") !== "script-1,microtask-1") throw new Error("microtask checkpoint missing between scripts"); order.push("script-2");`)
+	first.NextSibling = second
+	second.PrevSibling = first
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: second}
+	first.Parent, second.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 33, candidate)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	defer owner.close()
+	if len(executions) != 2 { t.Fatalf("executed scripts = %d, want 2", len(executions)) }
+	_, err = owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		value, err := runtime.RunString(`order.join(",")`)
+		if err != nil { return nil, err }
+		return value.String(), nil
+	})
+	if err != nil { t.Fatalf("read final script order: %v", err) }
+}
+
 func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/slow.js": 60 * time.Millisecond,
