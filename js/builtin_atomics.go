@@ -3,6 +3,7 @@ package goja
 import (
 	"math"
 	"math/big"
+	"sync/atomic"
 	"time"
 )
 
@@ -196,29 +197,31 @@ func (r *Runtime) validateAtomicsWaitableArray(call FunctionCall) *typedArrayObj
 }
 
 func (r *Runtime) atomics_wait(call FunctionCall) Value {
-	ta := r.validateAtomicsWaitableArray(call)
-	if ta.viewedArrayBuf.sharedData == nil {
-		panic(r.NewTypeError("Atomics.wait requires a SharedArrayBuffer-backed TypedArray"))
-	}
-	index := r.toIndex(call.Argument(1))
-	if index >= ta.length || !ta.isValidIntegerIndex(index) {
-		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
-	}
+	ta, index := r.validateAtomicsWaitArgs(call)
 	expected := ta.typedArray.toRaw(call.Argument(2))
+	offset := (ta.offset + index) * ta.elemSize
+	store := ta.viewedArrayBuf.sharedData
+	current, ok := store.loadAt(offset, ta.elemSize, bool(nativeEndian))
+	if !ok {
+		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
+	}
+	if current != expected {
+		return asciiString("not-equal")
+	}
+
 	timeout := math.Inf(1)
 	if arg := call.Argument(3); arg != _undefined {
 		timeout = arg.ToFloat()
 	}
-	if math.IsNaN(timeout) || math.IsInf(timeout, 1) {
-		timeout = math.Inf(1)
-	} else if math.IsInf(timeout, -1) || timeout < 0 {
+	if math.IsNaN(timeout) || timeout < 0 {
 		timeout = 0
 	}
+	if timeout == 0 {
+		return asciiString("timed-out")
+	}
 
-	offset := (ta.offset + index) * ta.elemSize
-	store := ta.viewedArrayBuf.sharedData
-	// Compare and enqueue under one store lock. This prevents a notify from
-	// being lost between the value check and waiter registration.
+	// Recheck and enqueue under one store lock so a write between the first
+	// comparison and queue registration cannot create a stale waiter.
 	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected)
 	if !ok {
 		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
@@ -226,31 +229,35 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 	if !equal {
 		return asciiString("not-equal")
 	}
-	if timeout == 0 {
-		if store.removeWaiter(offset, ta.elemSize, waiter) {
-			return asciiString("timed-out")
-		}
-		return asciiString("ok")
+
+	var timer *time.Timer
+	var timerC <-chan time.Time
+	if !math.IsInf(timeout, 1) && timeout <= float64(int64(^uint64(0)>>1)/int64(time.Millisecond)) {
+		timer = time.NewTimer(time.Duration(timeout * float64(time.Millisecond)))
+		timerC = timer.C
+		defer timer.Stop()
 	}
-	if math.IsInf(timeout, 1) || timeout > float64(int64(^uint64(0)>>1)/int64(time.Millisecond)) {
-		<-waiter.ready
-		return asciiString("ok")
-	}
-	timer := time.NewTimer(time.Duration(timeout * float64(time.Millisecond)))
-	select {
-	case <-waiter.ready:
-		if !timer.Stop() {
-			select {
-			case <-timer.C:
-			default:
+	ticker := time.NewTicker(10 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-waiter.ready:
+			return asciiString("ok")
+		case <-timerC:
+			if store.removeWaiter(offset, ta.elemSize, waiter) {
+				return asciiString("timed-out")
+			}
+			return asciiString("ok")
+		case <-ticker.C:
+			if atomic.LoadUint32(&r.vm.interrupted) != 0 {
+				store.removeWaiter(offset, ta.elemSize, waiter)
+				r.vm.interruptLock.Lock()
+				interrupted := &InterruptedError{iface: r.vm.interruptVal}
+				interrupted.stack = r.vm.captureStack(nil, 0)
+				r.vm.interruptLock.Unlock()
+				panic(interrupted)
 			}
 		}
-		return asciiString("ok")
-	case <-timer.C:
-		if store.removeWaiter(offset, ta.elemSize, waiter) {
-			return asciiString("timed-out")
-		}
-		return asciiString("ok")
 	}
 }
 
