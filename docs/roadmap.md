@@ -11631,7 +11631,7 @@ Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
 - [x] Reuse the Runtime-owned thread-safe completion handoff (`enqueueAsyncJob` / `RunJobs`) and host wakeup hook (`SetJobQueueNotifier`); add owner-drain and concurrent-producer tests.
 - [x] Implement initial `Atomics.waitAsync` with immediate result records, shared-store waiter registration, Promise completion handoff, notify and timeout paths.
 - [x] Add colocated immediate-result, cross-Runtime notify, FIFO/count, timeout, expected-value/timeout coercion order, BigInt64Array, buffer-brand, and 50-iteration notify/timeout race tests.
-- [x] Pin and execute upstream Test262 cases for immediate not-equal, negative timeout, and undefined/NaN-like timeout with same-agent notification.
+- [x] Pin upstream Test262 cases and wire the fixture integration test for immediate not-equal, negative timeout, and undefined/NaN-like timeout with same-agent notification.
 - [ ] Expand Test262 coverage for coercion ordering, boundary cases, and agent-driven timeout/notify behavior.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
