@@ -1207,6 +1207,28 @@ func TestScanHTMLScriptTokensDiscoversScriptsIncrementally(t *testing.T) {
 	if got[2].order != 2 || got[2].src != "/defer.js" || got[2].scheduling != ScriptSchedulingDefer { t.Errorf("defer script = %#v", got[2]) }
 }
 
+func TestScanHTMLScriptTokensKeepsInlineAsyncAndDeferInParserOrder(t *testing.T) {
+	input := `<script async>inlineAsync()</script>
+<script defer>inlineDefer()</script>
+<script async src="/external.js"></script>`
+	var got []pageScript
+	if err := scanHTMLScriptTokens(strings.NewReader(input), func(script pageScript) error {
+		got = append(got, script)
+		return nil
+	}); err != nil {
+		t.Fatalf("scanHTMLScriptTokens: %v", err)
+	}
+	if len(got) != 3 { t.Fatalf("script count = %d, want 3", len(got)) }
+	for i := 0; i < 2; i++ {
+		if got[i].scheduling != ScriptSchedulingParserBlocking {
+			t.Errorf("inline script %d scheduling = %v, want parser-blocking", i, got[i].scheduling)
+		}
+	}
+	if got[2].scheduling != ScriptSchedulingAsync || got[2].src != "/external.js" {
+		t.Errorf("external async script = %#v", got[2])
+	}
+}
+
 func TestScanHTMLScriptTokensRejectsUnterminatedScript(t *testing.T) {
 	err := scanHTMLScriptTokens(strings.NewReader(`<script>unfinished`), func(pageScript) error { return nil })
 	if err == nil { t.Fatal("unterminated script accepted") }
