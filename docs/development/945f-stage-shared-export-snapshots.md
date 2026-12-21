@@ -198,3 +198,13 @@ Regression-test commit: `4df06885558b4f633dd032621c48497bf658bb1e`.
 - [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
 
 Regression-test commit: `a0eacacd8df93b072ae792968743650163512997`.
+
+### Stage 945p follow-up — TypedArray shared-store operation coverage
+
+- [x] Audit direct `ArrayBuffer.data` access in TypedArray builtins; byte-copy paths are guarded by `sharedData == nil`, while shared paths use locked read/write helpers or indexed accessors.
+- [x] Exercise shared-backed TypedArray indexed writes, `set`, `copyWithin`, and `reverse`.
+- [x] Verify `slice` and `toSorted` produce correct independent ordinary TypedArray results.
+- [x] Verify final bytes in the shared store after the mutating operations.
+- [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
+
+Regression-test commit: `1fa7a11be092966bc0b58f441ea63da1a88fc818`.
