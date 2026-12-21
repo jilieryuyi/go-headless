@@ -207,6 +207,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			if model == nil { return fmt.Errorf("goheadless: parse stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted()) }
 			model.Href = cloneURL(finalStylesheetURL)
 			model.Order = stylesheet.Order
+			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, model.Source, finalStylesheetURL, navigationSeq, candidate.budget, processor, map[string]struct{}{stylesheetURLKey(finalStylesheetURL): {}}, 0, new(int))
+			if importErr != nil { return importErr }
+			model.Source = expandedSource
 			candidate.stylesheets = append(candidate.stylesheets, model)
 			if stylesheet.node != nil {
 				doc.externalStyleSheets[stylesheet.node] = model.Source
@@ -249,6 +252,72 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	p.notifyLoad(doc)
 	return nil
+}
+
+const maxCSSImportDepth = 16
+const maxCSSImportCount = 128
+
+func stylesheetURLKey(value *url.URL) string {
+	if value == nil { return "" }
+	copy := cloneURL(value)
+	copy.Fragment = ""
+	return copy.String()
+}
+
+// expandStylesheetImports resolves and fetches applicable @imports before the
+// containing stylesheet, preserving CSS source order and sharing navigation limits.
+func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, visited map[string]struct{}, depth int, count *int) (string, error) {
+	if err := ctx.Err(); err != nil { return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err) }
+	if depth > maxCSSImportDepth { return "", fmt.Errorf("goheadless: CSS @import nesting exceeds limit %d", maxCSSImportDepth) }
+	imports := parseCSSImportPrelude(source)
+	var expanded strings.Builder
+	for _, imported := range imports {
+		if !stylesheetMediaApplies(imported.Media) { continue }
+		resolved := resolveResourceURL(baseURL, imported.URL)
+		if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") { continue }
+		key := stylesheetURLKey(resolved)
+		if _, exists := visited[key]; exists { continue }
+		*count++
+		if *count > maxCSSImportCount { return "", fmt.Errorf("goheadless: CSS @import count exceeds limit %d", maxCSSImportCount) }
+		visited[key] = struct{}{}
+		headers := make(http.Header)
+		headers.Set("Accept", "text/css,*/*;q=0.1")
+		limit := p.pipeline.maxResourceBytes
+		if limit <= 0 { limit = defaultMaxResourceBytes }
+		loaded, err := p.pipeline.fetcher.Fetch(ctx, ResourceRequest{
+			URL: cloneURL(resolved), Kind: ResourceKindStylesheet, Initiator: "css-import",
+			Method: http.MethodGet, Header: headers,
+		}, limit, budget)
+		if err != nil {
+			if ctx.Err() != nil { return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), ctx.Err()) }
+			return "", fmt.Errorf("goheadless: load CSS import %s: %w", resolved.Redacted(), err)
+		}
+		if loaded == nil { return "", fmt.Errorf("goheadless: load CSS import %s: resource loader returned an empty response", resolved.Redacted()) }
+		request := &http.Request{Method: http.MethodGet, URL: cloneURL(resolved), Header: headers.Clone()}
+		response := loaded.Response
+		if response == nil {
+			response = &http.Response{
+				StatusCode: loaded.StatusCode, Header: loaded.Header.Clone(),
+				Request: &http.Request{Method: http.MethodGet, URL: cloneURL(loaded.FinalURL)},
+				Body: io.NopCloser(bytes.NewReader(loaded.Body)),
+			}
+		} else if response.Request != nil { request = response.Request }
+		p.notifyRequest(request, response, loaded.Body, navigationSeq)
+		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+			return "", fmt.Errorf("goheadless: load CSS import %s: unexpected HTTP status %d", resolved.Redacted(), loaded.StatusCode)
+		}
+		finalURL := loaded.FinalURL
+		if finalURL == nil { finalURL = resolved }
+		model, parseErr := processor.ParseStylesheet(ctx, string(loaded.Body), finalURL)
+		if parseErr != nil { return "", fmt.Errorf("goheadless: parse CSS import %s: %w", finalURL.Redacted(), parseErr) }
+		if model == nil { return "", fmt.Errorf("goheadless: parse CSS import %s: processor returned an empty model", finalURL.Redacted()) }
+		nested, nestedErr := p.expandStylesheetImports(ctx, model.Source, finalURL, navigationSeq, budget, processor, visited, depth+1, count)
+		if nestedErr != nil { return "", nestedErr }
+		expanded.WriteString(nested)
+		expanded.WriteString("\n")
+	}
+	expanded.WriteString(source)
+	return expanded.String(), nil
 }
 
 // navigationCancellationError distinguishes caller cancellation from a newer
