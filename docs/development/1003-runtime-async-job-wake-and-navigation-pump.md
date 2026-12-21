@@ -10,7 +10,9 @@ Allow host asynchronous completions to wake a navigation-owned JavaScript event 
 - [x] Keep notifier callbacks signal-only; JavaScript remains owned by the navigation goroutine.
 - [x] Add context-aware waiting for a runtime-job notification.
 - [x] Add focused tests for cross-goroutine wakeup and coalesced notifications.
-- [ ] Integrate waiting into navigation only at explicit asynchronous suspension points.
+- [x] Verify a real asynchronous producer (`Atomics.waitAsync` timeout) notifies the host and resolves its Promise when the owner drains Runtime jobs.
+- [x] Verify the browser event-loop checkpoint drains the real `Atomics.waitAsync` completion after consuming the wake signal.
+- [ ] Integrate waiting into navigation only at explicit asynchronous suspension points. The current pipeline remains synchronous and must not block merely because a page has a pending Promise.
 - [ ] After wakeup, drain runtime jobs on the navigation owner goroutine and perform a complete microtask checkpoint.
 - [ ] Verify navigation replacement, caller cancellation, timeout, and shutdown races.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and Ubuntu/macOS/Windows CI.
