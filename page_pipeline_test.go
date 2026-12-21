@@ -5067,3 +5067,65 @@ func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
 		t.Fatalf("final removal retained stale listener entry: %#v", backingView[0])
 	}
 }
+
+
+func TestBrowserEventLoopReportsUnhandledRejectionOnlyWhenNotCanceled(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+	var reported []any
+	loop.reportUnhandledPromiseRejection = func(rejection browserPromiseRejection) {
+		reported = append(reported, rejection.Reason.Export())
+	}
+	if _, err := runtime.RunString(`
+		window.addEventListener("unhandledrejection", function(event) {
+			if (event.reason === "suppressed") event.preventDefault();
+		});
+		Promise.reject("suppressed");
+		Promise.reject("reported");
+	`); err != nil {
+		t.Fatalf("create rejected promises: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform microtask checkpoint: %v", err)
+	}
+	if got, want := len(reported), 1; got != want {
+		t.Fatalf("host reports = %d, want %d (%#v)", got, want, reported)
+	}
+	if got, want := reported[0], any("reported"); got != want {
+		t.Fatalf("host reported reason = %#v, want %#v", got, want)
+	}
+	if got, want := len(loop.unhandledPromiseRejections), 2; got != want {
+		t.Fatalf("page unhandledrejection events = %d, want %d", got, want)
+	}
+}
+
+func TestBrowserUnhandledPromiseRejectionHandlerOptionValidationAndWiring(t *testing.T) {
+	if _, err := New(WithUnhandledPromiseRejectionHandler(nil)); err == nil {
+		t.Fatal("nil unhandled Promise rejection handler was accepted")
+	}
+	calls := 0
+	browser, err := New(WithUnhandledPromiseRejectionHandler(func(any) { calls++ }))
+	if err != nil {
+		t.Fatalf("create browser with rejection handler: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+	if page.unhandledPromiseRejectionHandler == nil {
+		t.Fatal("page did not inherit browser rejection handler")
+	}
+	if calls != 0 {
+		t.Fatalf("handler calls during setup = %d, want 0", calls)
+	}
+}
