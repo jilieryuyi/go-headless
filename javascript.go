@@ -2005,9 +2005,9 @@ func (b *jsDOMBridge) installEventTarget(target *headlessjs.Object) error {
 		if len(call.Arguments) > 2 {
 			options := call.Argument(2)
 			if object, ok := options.(*headlessjs.Object); ok {
-				capture = object.Get("capture").ToBoolean()
-				once = object.Get("once").ToBoolean()
-				passive = object.Get("passive").ToBoolean()
+				capture = !headlessjs.IsUndefined(object.Get("capture")) && object.Get("capture") != nil && object.Get("capture").ToBoolean()
+				once = object.Get("once") != nil && object.Get("once").ToBoolean()
+				passive = object.Get("passive") != nil && object.Get("passive").ToBoolean()
 				signalValue := object.Get("signal")
 				if signalValue != nil && !headlessjs.IsNull(signalValue) && !headlessjs.IsUndefined(signalValue) {
 					var isObject bool
@@ -2058,7 +2058,7 @@ func (b *jsDOMBridge) installEventTarget(target *headlessjs.Object) error {
 		capture := false
 		if len(call.Arguments) > 2 {
 			options := call.Argument(2)
-			if object, ok := options.(*headlessjs.Object); ok { capture = object.Get("capture").ToBoolean() } else { capture = options.ToBoolean() }
+			if object, ok := options.(*headlessjs.Object); ok { capture = !headlessjs.IsUndefined(object.Get("capture")) && object.Get("capture") != nil && object.Get("capture").ToBoolean() } else { capture = options.ToBoolean() }
 		}
 		b.removeEventListenerRegistration(target, eventType, listener, capture)
 		return headlessjs.Undefined()
@@ -2136,7 +2136,7 @@ func (b *jsDOMBridge) installEventTarget(target *headlessjs.Object) error {
 		if state != nil {
 			shouldBubble = state.bubbles && !state.propagationStopped
 		} else {
-			shouldBubble = event.Get("bubbles").ToBoolean()
+			if v := event.Get("bubbles"); v != nil { shouldBubble = v.ToBoolean() }
 		}
 		if reachedTarget && shouldBubble {
 			for i := 1; i < len(path); i++ {
