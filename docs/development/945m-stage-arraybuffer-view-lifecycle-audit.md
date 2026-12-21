@@ -283,3 +283,5 @@ Regression-test commit: `2bfc2a96973c15d5f8585200fa452094b379f96f`.
 - [ ] Confirm exact-head Actions completion on Ubuntu, macOS, and Windows; fix failures without stopping feature work.
 
 Regression-test commit: `4a46bb0cccc4a189eb991652210491fd01e4f37a`.
+
+- Follow-up correction: the `subarray()`/`slice()` regression expectations now account for the source view's non-zero byte offset; corrected in commit `50d293585ca446ed71ae263663388cfcbb878ff7`.
