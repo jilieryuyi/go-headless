@@ -12909,3 +12909,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add DER isolation regression in existing page_test.go.
 - [ ] Run focused tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+## Stage 1071 — Isolate synthetic certificate serial numbers
+
+**Status: FIX AND REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Copy the mutable serial number for synthetic certificates without valid DER.
+- [x] Cover independent snapshots and nil serial numbers in existing page_test.go.
+- [ ] Run focused tests, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
