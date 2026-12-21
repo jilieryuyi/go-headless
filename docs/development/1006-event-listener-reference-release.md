@@ -12,14 +12,14 @@ The removal path previously used an append-based slice deletion. Although the vi
 
 - Compact the listener slice in place.
 - Zero the old tail slot before reslicing.
-- Delete the event-type bucket when its final listener is removed.
+- Delete the event-type bucket when its final listener is removed, and delete the target map when no event types remain.
 - Keep regression coverage in the existing page_pipeline_test.go; no new test file.
 
 ## Verification
 
 - [x] Verify first, middle, and final listener removal preserve remaining-listener order.
 - [x] Verify each removed tail slot clears callback, signal, and abort callback references.
-- [x] Verify the empty event-type bucket is deleted after final removal.
+- [x] Verify the empty per-target listener map is deleted after final removal.
 - [ ] Run focused event tests (expanded removal-position coverage).
 - [ ] Run CGO_ENABLED=0 go test ./....
 - [ ] Run go test -race ./....

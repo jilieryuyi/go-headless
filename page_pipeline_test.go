@@ -4997,8 +4997,8 @@ func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
 	if _, err := runtime.RunString(`target.removeEventListener("retained", last);`); err != nil {
 		t.Fatalf("remove final listener: %v", err)
 	}
-	if _, ok := bridge.eventListeners[target]["retained"]; ok {
-		t.Fatal("empty listener bucket was retained")
+	if _, ok := bridge.eventListeners[target]; ok {
+		t.Fatal("empty target listener map was retained")
 	}
 	if backingView[0].callback != nil || backingView[0].signal != nil || backingView[0].abortCallback != nil {
 		t.Fatalf("final removal retained stale listener entry: %#v", backingView[0])

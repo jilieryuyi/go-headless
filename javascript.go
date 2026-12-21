@@ -1714,6 +1714,9 @@ func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, event
 			listeners[last] = browserEventListener{}
 			if last == 0 {
 				delete(b.eventListeners[target], eventType)
+				if len(b.eventListeners[target]) == 0 {
+					delete(b.eventListeners, target)
+				}
 			} else {
 				b.eventListeners[target][eventType] = listeners[:last]
 			}
