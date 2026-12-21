@@ -7,12 +7,14 @@
 - [x] Convert expected value and timeout before reading/registering the wait; compare and enqueue under one shared-store lock to prevent lost notifications.
 - [x] Treat NaN and positive-infinity timeouts as infinite; treat negative-infinity and negative timeouts as zero.
 - [x] Enqueue zero-timeout waits before removing them, preserving the notify-vs-timeout race.
+- [x] Keep blocking waits responsive to `Runtime.Interrupt`; remove the waiter before propagating `InterruptedError`.
 - [x] Key waiter queues by shared block byte offset, not element width, so Int32Array and BigInt64Array views at the same address share a waiter list.
 - [x] Add colocated tests for cross-width wakeups, NaN timeout wakeup, ordinary-buffer notify, mismatch, timeout, and conversion side effects.
 
 ## Remaining
 
 - [ ] Implement waitAsync with Promise/job-queue integration and cancellation.
+- [x] Add a regression verifying `Runtime.Interrupt` aborts a blocked wait and leaves no stale waiter.
 - [ ] Add multi-waiter count/FIFO tests and race-detector coverage.
 - [ ] Run focused/full tests, race detector, vet, and exact-head CI on Linux/macOS/Windows.
 - [ ] Complete broader Test262 coverage and shared-memory memory-model validation.
