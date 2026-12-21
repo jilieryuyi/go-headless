@@ -6354,3 +6354,68 @@ func TestIsRecoverableClassicScriptFailureSeparatesScriptAndNavigationErrors(t *
 		})
 	}
 }
+
+type concurrentStatusScriptTestFetcher struct {
+	*concurrentScriptTestFetcher
+	statuses map[string]int
+}
+
+func (f *concurrentStatusScriptTestFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	response, err := f.concurrentScriptTestFetcher.Fetch(ctx, request, maxBytes, budget)
+	if err == nil {
+		if status, ok := f.statuses[request.URL.Path]; ok {
+			response.StatusCode = status
+		}
+	}
+	return response, err
+}
+
+func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T) {
+	fetcher := &concurrentStatusScriptTestFetcher{
+		concurrentScriptTestFetcher: &concurrentScriptTestFetcher{
+			delays: map[string]time.Duration{"/bad-status.js": 5 * time.Millisecond, "/good-status.js": 20 * time.Millisecond},
+			bodies: map[string][]byte{"/bad-status.js": []byte("globalThis.badStatusMustNotRun = true"), "/good-status.js": []byte("globalThis.asyncHTTPSiblingRan = true")},
+		},
+		statuses: map[string]int{"/bad-status.js": http.StatusServiceUnavailable},
+	}
+	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/bad-status.js"}, {Key: "async", Val: ""}}}
+	good := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/good-status.js"}, {Key: "async", Val: ""}}}
+	bad.NextSibling, good.PrevSibling = good, bad
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: bad, LastChild: good}
+	bad.Parent, good.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	candidate, err := newNavigationCandidate(context.Background(), 1012)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1012)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+	var badErrorEvents int
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { badErrorEvents++; return goja.Undefined() }); err != nil {
+		t.Fatalf("install async HTTP error handler: %v", err)
+	}
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1012, candidate, session)
+	if err != nil { t.Fatalf("execute document scripts after async HTTP error: %v", err) }
+	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
+	if badErrorEvents != 1 { t.Fatalf("HTTP-failed async script error events = %d, want 1", badErrorEvents) }
+	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.SourceURL.Path != "/good-status.js" {
+		t.Fatalf("successful async scripts = %#v, want only /good-status.js", candidate.scripts)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		return []bool{
+			runtime.Get("badStatusMustNotRun").ToBoolean(),
+			runtime.Get("asyncHTTPSiblingRan").ToBoolean(),
+		}, nil
+	})
+	if err != nil { t.Fatalf("read async HTTP sibling state: %v", err) }
+	states := value.([]bool)
+	if states[0] { t.Fatal("script with unsuccessful HTTP status executed") }
+	if !states[1] { t.Fatal("valid async sibling did not execute after HTTP status failure") }
+}
