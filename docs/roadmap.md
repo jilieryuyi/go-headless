@@ -12090,7 +12090,8 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Migrate existing root-package DOM, CSS, layout, JavaScript, and navigation references to the local fork's Node types while keeping whole-document parsing as the default.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - [x] Compare resumed and one-shot tree output across foster parenting, implied table sections, formatting reconstruction, and foreign content.
-- [ ] Extend pause/resume coverage to templates and script-in-template inertness.
+- [x] Verify template-contained HTML scripts are surfaced for caller-side inertness classification and foreign SVG scripts do not trigger an HTML parser pause.
+- [ ] Add caller-side template-inertness filtering before navigation script execution.
 - [ ] Integrate the incremental session behind the Page parser boundary and script execution lifecycle without changing default navigation until compatibility gates pass.
 - Detailed record: [983-stage-resumable-html5-parser-session-prototype.md](development/983-stage-resumable-html5-parser-session-prototype.md).
 - Exact-head CI run [50729886275](https://github.com/jilieryuyi/go-headless/actions/runs/50729886275) is queued; no platform result is available yet.
