@@ -1183,6 +1183,21 @@ func runPageJavaScriptValue(ctx context.Context, runtime *goja.Runtime, source s
 	return value, err
 }
 
+type browserDOMEventState struct {
+	eventType string
+	bubbles bool
+	cancelable bool
+	composed bool
+	target goja.Value
+	currentTarget goja.Value
+	eventPhase int
+	defaultPrevented bool
+	dispatching bool
+	propagationStopped bool
+	immediatePropagationStopped bool
+	passiveDispatch bool
+}
+
 type browserEventListener struct {
 	callback goja.Value
 	capture bool
@@ -1198,6 +1213,7 @@ type jsDOMBridge struct {
 	elements map[*xhtml.Node]*goja.Object
 	nodes    map[*goja.Object]*Element
 	eventListeners map[*goja.Object]map[string][]browserEventListener
+	eventStates map[*goja.Object]*browserDOMEventState
 	eventLoop *browserEventLoop
 }
 
@@ -1207,6 +1223,7 @@ func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 		elements: make(map[*xhtml.Node]*goja.Object),
 		nodes: make(map[*goja.Object]*Element),
 		eventListeners: make(map[*goja.Object]map[string][]browserEventListener),
+		eventStates: make(map[*goja.Object]*browserDOMEventState),
 	}
 }
 
@@ -1274,6 +1291,7 @@ func (b *jsDOMBridge) install() error {
 		if err := document.DefineAccessorProperty(entry.name, getter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
 	}
 	if err := rt.Set("document", document); err != nil { return err }
+	if err := b.installEventConstructor(); err != nil { return err }
 
 	window := rt.GlobalObject()
 	if err := b.installEventTarget(window); err != nil { return err }
@@ -1292,6 +1310,56 @@ func (b *jsDOMBridge) install() error {
 }
 
 
+
+// installEventConstructor installs a small Event implementation with readonly
+// observable state. Dispatch mutates the private state record, never JS properties.
+func (b *jsDOMBridge) installEventConstructor() error {
+	rt := b.runtime
+	constructor := func(call goja.ConstructorCall) *goja.Object {
+		eventType := ""
+		if len(call.Arguments) > 0 && !goja.IsUndefined(call.Arguments[0]) {
+			eventType = call.Arguments[0].String()
+		}
+		init := goja.Undefined()
+		if len(call.Arguments) > 1 { init = call.Arguments[1] }
+		state := &browserDOMEventState{eventType: eventType, target: goja.Null(), currentTarget: goja.Null()}
+		if options, ok := init.(*goja.Object); ok {
+			state.bubbles = options.Get("bubbles").ToBoolean()
+			state.cancelable = options.Get("cancelable").ToBoolean()
+			state.composed = options.Get("composed").ToBoolean()
+		}
+		object := call.This
+		b.eventStates[object] = state
+		define := func(name string, getter func() goja.Value) {
+			_ = object.DefineAccessorProperty(name, rt.ToValue(func(goja.FunctionCall) goja.Value { return getter() }), goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE)
+		}
+		define("type", func() goja.Value { return rt.ToValue(state.eventType) })
+		define("bubbles", func() goja.Value { return rt.ToValue(state.bubbles) })
+		define("cancelable", func() goja.Value { return rt.ToValue(state.cancelable) })
+		define("composed", func() goja.Value { return rt.ToValue(state.composed) })
+		define("target", func() goja.Value { return state.target })
+		define("currentTarget", func() goja.Value { return state.currentTarget })
+		define("eventPhase", func() goja.Value { return rt.ToValue(state.eventPhase) })
+		define("defaultPrevented", func() goja.Value { return rt.ToValue(state.defaultPrevented) })
+		define("isTrusted", func() goja.Value { return rt.ToValue(false) })
+		define("timeStamp", func() goja.Value { return rt.ToValue(int64(0)) })
+		_ = object.Set("preventDefault", func(goja.FunctionCall) goja.Value {
+			if state.cancelable && !state.passiveDispatch { state.defaultPrevented = true }
+			return goja.Undefined()
+		})
+		_ = object.Set("stopPropagation", func(goja.FunctionCall) goja.Value {
+			state.propagationStopped = true
+			return goja.Undefined()
+		})
+		_ = object.Set("stopImmediatePropagation", func(goja.FunctionCall) goja.Value {
+			state.propagationStopped = true
+			state.immediatePropagationStopped = true
+			return goja.Undefined()
+		})
+		return object
+	}
+	return rt.Set("Event", constructor)
+}
 
 // installEventTarget installs the shared listener registration surface on a DOM
 // EventTarget object. Propagation is intentionally handled separately.
@@ -1373,17 +1441,35 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		if len(call.Arguments) < 1 { panic(b.runtime.NewTypeError("dispatchEvent requires an event")) }
 		event, ok := call.Argument(0).(*goja.Object)
 		if !ok { panic(b.runtime.NewTypeError("dispatchEvent argument must be an object")) }
+		state := b.eventStates[event]
 		eventType := event.Get("type")
+		if state != nil { eventType = b.runtime.ToValue(state.eventType) }
 		if eventType == nil || goja.IsUndefined(eventType) || eventType.String() == "" {
 			panic(b.runtime.NewTypeError("event type must not be empty"))
 		}
-		if targetValue := event.Get("target"); targetValue != nil && !goja.IsNull(targetValue) && !goja.IsUndefined(targetValue) {
-			panic(b.runtime.NewTypeError("event is already being dispatched"))
+		if state != nil {
+			if state.dispatching { panic(b.runtime.NewTypeError("event is already being dispatched")) }
+			state.dispatching = true
+			state.target = target
+			state.currentTarget = target
+			state.eventPhase = 2
+			state.propagationStopped = false
+			state.immediatePropagationStopped = false
+		} else {
+			if targetValue := event.Get("target"); targetValue != nil && !goja.IsNull(targetValue) && !goja.IsUndefined(targetValue) {
+				panic(b.runtime.NewTypeError("event is already being dispatched"))
+			}
+			_ = event.Set("target", target)
+			_ = event.Set("currentTarget", target)
+			_ = event.Set("eventPhase", 2)
 		}
-		_ = event.Set("target", target)
-		_ = event.Set("currentTarget", target)
-		_ = event.Set("eventPhase", 2)
 		b.dispatchEventListeners(target, eventType.String(), event)
+		if state != nil {
+			state.currentTarget = goja.Null()
+			state.eventPhase = 0
+			state.dispatching = false
+			return b.runtime.ToValue(!state.defaultPrevented)
+		}
 		_ = event.Set("currentTarget", goja.Null())
 		_ = event.Set("eventPhase", 0)
 		return b.runtime.ToValue(!event.Get("defaultPrevented").ToBoolean())
@@ -1422,22 +1508,31 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 			}
 		}
 		if !ok { return }
+		state := b.eventStates[event]
 		originalPreventDefault := event.Get("preventDefault")
-		_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
-			if listenerPassiveDispatch { return goja.Undefined() }
-			if cancelable := event.Get("cancelable"); cancelable != nil && !cancelable.ToBoolean() { return goja.Undefined() }
-			if prevent, ok := goja.AssertFunction(originalPreventDefault); ok {
-				if _, err := prevent(event, goja.Undefined()); err != nil && b.eventLoop != nil {
-					if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors { b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s preventDefault: %w", eventType, err)) } else { b.eventLoop.droppedReportedErrors++ }
-				}
-			} else { _ = event.Set("defaultPrevented", true) }
-			return goja.Undefined()
-		})
+		if state != nil {
+			state.passiveDispatch = passive
+		} else {
+			_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
+				if listenerPassiveDispatch { return goja.Undefined() }
+				if cancelable := event.Get("cancelable"); cancelable != nil && !cancelable.ToBoolean() { return goja.Undefined() }
+				if prevent, ok := goja.AssertFunction(originalPreventDefault); ok {
+					if _, err := prevent(event, goja.Undefined()); err != nil && b.eventLoop != nil {
+						if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors { b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s preventDefault: %w", eventType, err)) } else { b.eventLoop.droppedReportedErrors++ }
+					}
+				} else { _ = event.Set("defaultPrevented", true) }
+				return goja.Undefined()
+			})
+		}
 		previousPassiveDispatch := listenerPassiveDispatch
 		listenerPassiveDispatch = passive
 		_, callbackErr := callback(thisValue, event)
 		listenerPassiveDispatch = previousPassiveDispatch
-		_ = event.Set("preventDefault", originalPreventDefault)
+		if state != nil {
+			state.passiveDispatch = false
+		} else {
+			_ = event.Set("preventDefault", originalPreventDefault)
+		}
 		if callbackErr != nil && b.eventLoop != nil {
 			if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
 				b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s listener: %w", eventType, callbackErr))
