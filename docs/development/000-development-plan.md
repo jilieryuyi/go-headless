@@ -9384,3 +9384,29 @@ Regression commit: `af3642ac5f5f11fea7cc071a2e22b48d9c3c8add`.
 - Audit async fetch completion ordering under simultaneous readiness and cancellation.
 - Add deterministic tests for async completion racing the final parser-blocking checkpoint and defer execution.
 - Continue checking that recoverable script failures dispatch element error events without converting resource-budget or Runtime infrastructure failures into recoverable errors.
+
+
+# Stage 1009 — Async HTTP failure during parser-blocking fetch
+
+**Status: colocated regression coverage committed; exact-head validation pending.**
+
+## Finding
+
+Stage 1008 covers successful async completion while a parser-blocking external script is pending. Recoverable async HTTP failures were already covered during defer fetching, but the equivalent parser-blocking wait boundary lacked a direct assertion.
+
+## Scope and acceptance criteria
+
+- [x] Add a regression test where an async script returns HTTP 503 while a slower parser-blocking external script is being fetched.
+- [x] Assert the async script's non-bubbling `error` handler runs before the parser-blocking script executes.
+- [x] Assert the parser-blocking script still executes and `DOMContentLoaded` is dispatched.
+- [x] Keep coverage in `page_pipeline_test.go`; do not add another test file.
+- [ ] Run the focused test, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures and continue.
+
+Regression commit: `4659e90d72bf8c00cf4177ef0f82f7100c8e0722`.
+
+## Next increments
+
+- Add a paired test for a recoverable async JavaScript execution exception during a required external fetch.
+- Verify a failed async script's error listener can queue microtasks which are checkpointed before the waiting required script executes.
+- Continue the cancellation/Runtime-owner shutdown race audit and complete exact-head CI validation.
