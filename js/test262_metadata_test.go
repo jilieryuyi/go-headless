@@ -340,3 +340,26 @@ func TestParseTest262FrontmatterRejectsPaddedNegativeFields(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseTest262FrontmatterRejectsDuplicateRequirementNames(t *testing.T) {
+	tests := []struct {
+		name  string
+		field string
+		value string
+		want  string
+	}{
+		{name: "feature", field: "features", value: "[Promise, Promise]", want: "duplicate features entry \"Promise\""},
+		{name: "flag", field: "flags", value: "[onlyStrict, onlyStrict]", want: "duplicate flags entry \"onlyStrict\""},
+		{name: "include", field: "includes", value: "[assert.js, assert.js]", want: "duplicate includes entry \"assert.js\""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := "/*---\\n" + tc.field + ": " + tc.value + "\\n---*/\\ntrue;"
+			_, _, err := parseTest262Frontmatter(source)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("error = %v, want message containing %q", err, tc.want)
+			}
+		})
+	}
+}
