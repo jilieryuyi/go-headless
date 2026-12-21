@@ -8260,29 +8260,30 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
-			if execution.Record.External && execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/async.js" {
-				asyncExecuted.Store(true)
+			if !execution.Record.External {
+				// Hold the Runtime owner while the async fetch completes and its
+				// host completion is queued. This makes the cancellation boundary
+				// deterministic rather than relying on a fetch-duration race.
+				select {
+				case <-fetcher.fetchStarted:
+				case <-time.After(time.Second):
+					return errors.New("async fetch did not start")
+				}
+				close(fetcher.fetchRelease)
+				deadline := time.After(time.Second)
+				for len(session.owner.completions) == 0 {
+					select {
+					case <-deadline:
+						return errors.New("async host completion was not queued")
+					case <-time.After(time.Millisecond):
+					}
+				}
+				cancel()
 				return nil
 			}
-			// Hold the Runtime owner while the async fetch completes and its
-			// host completion is queued. This makes the cancellation boundary
-			// deterministic rather than relying on a fetch-duration race.
-			select {
-			case <-fetcher.fetchStarted:
-			case <-time.After(time.Second):
-				return errors.New("async fetch did not start")
+			if execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/async.js" {
+				asyncExecuted.Store(true)
 			}
-			close(fetcher.fetchRelease)
-			deadline := time.After(time.Second)
-			for len(session.owner.completions) == 0 {
-				select {
-				case <-deadline:
-					return errors.New("async host completion was not queued")
-				case <-time.After(time.Millisecond):
-				}
-			}
-			cancel()
 			return nil
 		}),
 	}}
