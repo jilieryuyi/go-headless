@@ -152,6 +152,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if err != nil { return fmt.Errorf("goheadless: create navigation request snapshot: %w", err) }
 	req.Header = requestHeaders.Clone()
 	resp := resourceHTTPResponseSnapshot(resource)
+	req = resourceObserverRequest(req, resp, resource.ResponseRequestMetadataComplete)
+	resp.Request = req
 
 	p.notifyRequest(req, resp, body, navigationSeq)
 	// An OnRequest callback may synchronously complete a replacement navigation.
@@ -636,12 +638,14 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 	var responseRequest http.Request
 	if response.Request != nil { responseRequest = *response.Request }
 	if !resource.ResponseRequestMetadataComplete {
-		responseRequest.Method = method
+		if responseRequest.Method == "" {
+			responseRequest.Method = method
+		}
+		if len(responseRequest.Header) == 0 && resource.Request.Header != nil {
+			responseRequest.Header = resource.Request.Header.Clone()
+		}
 	}
 	responseRequest.URL = cloneURL(finalURL)
-	if !resource.ResponseRequestMetadataComplete && resource.Request.Header != nil {
-		responseRequest.Header = resource.Request.Header.Clone()
-	}
 	response.Request = &responseRequest
 	return &response
 }
@@ -676,6 +680,7 @@ func (p *Page) notifyLoadedResource(loaded *ResourceResponse, requestURL *url.UR
 	request := &http.Request{Method: http.MethodGet, URL: cloneURL(requestURL), Header: headers.Clone()}
 	response := resourceHTTPResponseSnapshot(loaded)
 	request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
+	response.Request = request
 	p.notifyRequest(request, response, loaded.Body, navigationSeq)
 }
 
@@ -1012,6 +1017,11 @@ func (p *Page) notifyLoad(document *Document) {
 
 func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte, navigationSeq uint64) {
 	if p == nil || response == nil { return }
+	// The response passed here is an owned metadata snapshot. Close its body
+	// even when an observer panics; callbacks receive a separate reader below.
+	if response.Body != nil {
+		defer response.Body.Close()
+	}
 	// net/http follows redirects by default. Response.Request identifies the
 	// request that produced this response, while request may still be the
 	// original navigation request. Keep the callback pair internally consistent.
@@ -1040,7 +1050,10 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		if !current { return }
 
 		requestSnapshot := cloneRequestSnapshot(request)
-		var errorRequestBase *http.Request
+		// Keep a pristine copy for panic reporting. The callback may lazily
+		// populate Form metadata, but its mutations to URL, headers, and other
+		// request fields must not leak into error observers.
+		errorRequestBase := cloneRequestMetadataSnapshot(requestSnapshot)
 		// An empty URL path is serialized as "/" by HTTP transports. Expose
 		// that same effective path to observers without mutating the request
 		// owned by net/http or another callback.
@@ -1096,12 +1109,19 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			}()
 			callback(requestSnapshot, responseSnapshot)
 		}()
-		// Error handlers receive an independent copy of the request as it stood
-		// when the observer failed. Clone after the callback so parsed form and
-		// multipart metadata populated by that observer are preserved, while
-		// each error handler still receives an isolated snapshot.
-		errorRequestBase = cloneRequestMetadataSnapshot(requestSnapshot)
+		// Preserve form metadata lazily parsed by the callback only when it was
+		// absent in the pristine request. Existing Form values and all other
+		// metadata remain isolated from callback mutations.
 		if errorRequestBase != nil {
+			if errorRequestBase.Form == nil && requestSnapshot.Form != nil {
+				errorRequestBase.Form = cloneURLValues(requestSnapshot.Form)
+			}
+			if errorRequestBase.PostForm == nil && requestSnapshot.PostForm != nil {
+				errorRequestBase.PostForm = cloneURLValues(requestSnapshot.PostForm)
+			}
+			if errorRequestBase.MultipartForm == nil && requestSnapshot.MultipartForm != nil {
+				errorRequestBase.MultipartForm = cloneMultipartForm(requestSnapshot.MultipartForm)
+			}
 			// The callback-owned reader may have been closed above. Keep the
 			// original request body as the fallback for error-handler snapshots.
 			errorRequestBase.Body = request.Body
