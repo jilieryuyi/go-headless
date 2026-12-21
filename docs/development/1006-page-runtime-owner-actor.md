@@ -765,3 +765,13 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 
 Lifecycle implementation commits: `a94dcc55c3ab`, `fadb1eada565`, `59dfc602bbb6`, `9b0313b1b17f`.
 Lifecycle regression commits: `e52dbe00a5f3`, `7ce258482d17`, `6d84052f15a1`, `e326cf08d739`, `e188d9207b46`.
+
+
+### 1006.7i follow-up — async script tasks versus DOMContentLoaded (2026-12-21)
+
+- [x] Keep external async fetch workers independent from parser/defer progression.
+- [x] Apply completed fetches only through the matching Runtime Owner, at safe task boundaries.
+- [x] Allow DOMContentLoaded after defer scripts while slower async scripts remain pending.
+- [x] Keep pending async scripts ahead of navigation commit and window load.
+- [x] Cover concurrent and sequential fetcher paths with lifecycle-order regression tests.
+- [ ] Review error reporting and exact browser task-source semantics; validate CI and race behavior.
