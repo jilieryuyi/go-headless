@@ -11964,7 +11964,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Add navigation-level coverage and validate focused/full tests, race, vet, and cross-platform CI.
 - Detailed record: [571-stage-2-incremental-script-token-discovery.md](development/571-stage-2-incremental-script-token-discovery.md).
 
-### Stage 572 — Classic-script type filtering during token discovery
+### Stage 969 — Classic-script type filtering during token discovery
 **Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
 
 - [x] Align incremental token discovery with the existing classic-script MIME-type allowlist.
@@ -11973,4 +11973,4 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve document script positions when non-classic script elements are skipped.
 - [x] Keep regression coverage in `page_pipeline_test.go`; no new test file.
 - [ ] Run focused scanner tests, full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
-- [ ] Continue Stage 571's separate DOM-builder integration and parser-blocking pause/resume work; this stage does not claim parser-time execution semantics.
+- [ ] Continue the Stage 571 DOM-builder integration and parser-blocking pause/resume work; this stage does not claim parser-time execution semantics.
