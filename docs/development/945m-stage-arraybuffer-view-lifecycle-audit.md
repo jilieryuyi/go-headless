@@ -343,3 +343,12 @@ Regression-test commits: `937720e6ff020aeed5ea2e098ed0d63f84d91c80`, `530352f7d6
 Regression commits: `98e5bae1fd8a005be4c2f95c4a836dbb379b7738`, `74a662197b20429f4e901f20189e0caa057ee78b`, `3bd60fe6279064e2f3a09ecd3e0b79ec37cc467c`.
 
 **Scope note:** no Atomics implementation or Atomics-named source/test file was found in the current repository tree. Atomics support remains an explicit follow-up gap; this audit does not claim it is implemented.
+
+
+### Stage 945v — Shared TypedArray callback iteration semantics
+
+- [x] Audited `map()`, `filter()`, `reduce()`, `reduceRight()`, `forEach()`, and `fill()` shared access paths: indexed reads and writes use synchronized TypedArray accessors; `filter()` snapshots the selected element bytes before invoking the callback.
+- [x] Added `TestSharedTypedArrayCallbackMethodsObserveLiveIndexedValues` to verify `map()`, `filter()`, and `reduce()` observe callback writes to later indices during sequential iteration.
+- [ ] Execute focused callback-method regression, full Go tests, race detector, vet, and confirm platform CI.
+
+Regression-test commit: `1a8c4ee21368bce4f2b16f9dc4ce5eb23e09d06f`.
