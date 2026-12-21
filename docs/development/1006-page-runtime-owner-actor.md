@@ -651,3 +651,13 @@ Regression test commit: `7cb58ea981974cc3927417a0839c5120d57f8262`.
 - [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
 
 Regression test commit: `aa688f505ee3a94dbc3e6f9f994651b092a0ec1a`.
+
+### 1006.7e follow-up — synchronous AbortSignal-like registration callback (2026-12-21)
+
+- [x] Cover a custom AbortSignal-like object whose `addEventListener("abort", ...)` invokes the callback synchronously during target listener registration.
+- [x] Verify the target listener is removed before the registration call returns and is not invoked by a later dispatch.
+- [x] Verify the matching abort hook is cleaned up exactly once.
+- [x] Keep the regression test in `page_pipeline_test.go`.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Regression test commit: `f3625a7f577fcfe64517a32af27c1c9aeae326d3`.
