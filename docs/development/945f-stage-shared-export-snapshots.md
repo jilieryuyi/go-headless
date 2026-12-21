@@ -92,3 +92,17 @@ CI run: 7949 (queued at last inspection).
 Implementation commit: ba4855da6d7186d02319aba09a7ac5aa765e8430.
 Regression test commit: 3ff1c1a12357c24924fced94d3845770eb0d376b.
 Previously observed CI run 7949 remained queued on Windows, macOS, and Ubuntu at last inspection; this is not a passing result.
+
+
+## Stage 945k — ArrayBuffer shared export and lifecycle guards
+
+**Status: implementation and regression coverage committed; latest-head CI run not yet returned by the workflow lookup.**
+
+- [x] Route Go byte-slice export of shared ArrayBuffer backing stores through an independent bytes snapshot; ordinary ArrayBuffer export behavior remains unchanged.
+- [x] Make `ArrayBuffer.Detach()` return false for nil, already-detached, and shared backing stores; shared storage remains attached.
+- [x] Extend the existing `TestSharedBackingStoreExportsAreSnapshots` to verify ArrayBuffer export isolation and shared detach rejection.
+- [ ] Confirm CI for the latest code head; do not mark tests passed until the workflow reports completion.
+- [ ] Continue auditing transfer/resize/grow and DataView lifecycle behavior before starting the public SharedArrayBuffer/Atomics surface.
+
+Implementation commit: 21e4c80546f62dfb620bdb483434ce71122c3dcd.
+Regression test commit: 24989a21ca813cbef0fe0e500a737e5868712dc5.
