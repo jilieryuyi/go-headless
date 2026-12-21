@@ -35,6 +35,8 @@ type browserEventLoop struct {
 	reportedErrors []error
 	droppedReportedErrors uint64
 	pendingPromiseRejections map[*goja.Promise]goja.Value
+	pendingPromiseRejectionOrder []*goja.Promise
+	pendingHandledPromiseRejections []browserPromiseRejection
 	reportedPromiseRejections map[*goja.Promise]goja.Value
 	handledPromiseSet map[*goja.Promise]struct{}
 	unhandledPromiseRejections []browserPromiseRejection
@@ -138,6 +140,7 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 			return
 		}
 		l.pendingPromiseRejections[promise] = promise.Result()
+		l.pendingPromiseRejectionOrder = append(l.pendingPromiseRejectionOrder, promise)
 	case goja.PromiseRejectionHandle:
 		if l.handledPromiseSet == nil {
 			l.handledPromiseSet = make(map[*goja.Promise]struct{})
@@ -154,9 +157,7 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 			if len(l.handledPromiseRejections) < maxReportedMicrotaskErrors {
 				rejection := browserPromiseRejection{Promise: promise, Reason: reason}
 				l.handledPromiseRejections = append(l.handledPromiseRejections, rejection)
-				if l.dispatchPromiseRejection != nil {
-					l.dispatchPromiseRejection("rejectionhandled", rejection)
-				}
+				l.pendingHandledPromiseRejections = append(l.pendingHandledPromiseRejections, rejection)
 			} else {
 				l.droppedPromiseRejectionEvents++
 			}
@@ -165,10 +166,16 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 }
 
 func (l *browserEventLoop) flushPromiseRejections() {
-	if l == nil || len(l.pendingPromiseRejections) == 0 {
+	if l == nil {
 		return
 	}
-	for promise, reason := range l.pendingPromiseRejections {
+	// Preserve tracker notification order. A map alone would make the
+	// observable unhandledrejection event order nondeterministic.
+	for _, promise := range l.pendingPromiseRejectionOrder {
+		reason, pending := l.pendingPromiseRejections[promise]
+		if !pending {
+			continue
+		}
 		if len(l.unhandledPromiseRejections) < maxReportedMicrotaskErrors {
 			rejection := browserPromiseRejection{Promise: promise, Reason: reason}
 			l.unhandledPromiseRejections = append(l.unhandledPromiseRejections, rejection)
@@ -189,6 +196,17 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		}
 		delete(l.pendingPromiseRejections, promise)
 	}
+	l.pendingPromiseRejectionOrder = nil
+
+	// The handled transition is queued rather than dispatched from Goja's
+	// rejection tracker callback. This avoids re-entering page script while
+	// Promise internals are still processing the handler attachment.
+	for _, rejection := range l.pendingHandledPromiseRejections {
+		if l.dispatchPromiseRejection != nil {
+			l.dispatchPromiseRejection("rejectionhandled", rejection)
+		}
+	}
+	l.pendingHandledPromiseRejections = nil
 }
 
 // runNextTask executes one task and then its microtask checkpoint. Tasks queued
