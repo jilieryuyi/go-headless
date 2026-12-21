@@ -389,6 +389,7 @@ func TestDiscoverResourcesHonorsBasicStylesheetActivation(t *testing.T) {
 <link rel="stylesheet" href="/print.css" media="print">
 <link rel="stylesheet" href="/screen.css" media="screen">
 <link rel="stylesheet" href="/mixed.css" media="print, screen">
+<link rel="stylesheet" href="/feature-query.css" media="screen and (min-width: 600px)">
 </head><body></body></html>`))
 	if err != nil { t.Fatalf("parse document: %v", err) }
 	base, err := url.Parse("https://example.test/index.html")
