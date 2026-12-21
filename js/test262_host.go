@@ -27,6 +27,19 @@ func installTest262Host(r *Runtime) error {
 		return realmRuntime.Get("$262")
 	}, unistring.NewFromString("createRealm"), 0)
 	host.self.setOwnStr(unistring.NewFromString("createRealm"), createRealm, true)
+	detachArrayBuffer := r.newNativeFunc(func(call FunctionCall) Value {
+		object, ok := call.Argument(0).(*Object)
+		if !ok {
+			panic(r.NewTypeError("$262.detachArrayBuffer requires an ArrayBuffer"))
+		}
+		buffer, ok := object.Export().(ArrayBuffer)
+		if !ok || buffer.buf == nil {
+			panic(r.NewTypeError("$262.detachArrayBuffer requires an ArrayBuffer"))
+		}
+		buffer.Detach()
+		return _undefined
+	}, unistring.NewFromString("detachArrayBuffer"), 1)
+	host.self.setOwnStr(unistring.NewFromString("detachArrayBuffer"), detachArrayBuffer, true)
 	return r.Set("$262", host)
 }
 
