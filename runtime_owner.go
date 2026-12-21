@@ -275,6 +275,8 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				value, err = nil, request.ctx.Err()
 			case ctx.Err() != nil:
 				value, err = nil, ctx.Err()
+			case isClosed(o.stop):
+				value, err = nil, errPageRuntimeOwnerClosed
 			}
 			request.result <- pageRuntimeOwnerResult{value: value, err: err}
 		}
@@ -300,20 +302,22 @@ func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeH
 	if o == nil {
 		return errPageRuntimeOwnerClosed
 	}
-	if completion.generation == 0 || completion.kind == "" || completion.apply == nil || (!assignID && completion.id == 0) {
-		return errPageRuntimeOwnerInvalidCompletion
-	}
-	if completion.generation != o.generation {
-		return errPageRuntimeOwnerStaleGeneration
-	}
-
-	// Serialize ID allocation, enqueue, and shutdown draining. Without this
-	// lock, a producer could pass the stop check, race with the owner's final
-	// drain, or publish IDs out of queue order.
+	// Shutdown takes precedence over payload validation: once the owner is
+	// gone, every attempted publication is rejected as closed, including a
+	// completion that would otherwise fail its shape or generation checks.
+	// Serialize validation, ID allocation, enqueue, and shutdown draining.
 	o.completionMu.Lock()
 	if o.completionsClosed || isClosed(o.stop) || isClosed(o.done) {
 		o.completionMu.Unlock()
 		return errPageRuntimeOwnerClosed
+	}
+	if completion.generation == 0 || completion.kind == "" || completion.apply == nil || (!assignID && completion.id == 0) {
+		o.completionMu.Unlock()
+		return errPageRuntimeOwnerInvalidCompletion
+	}
+	if completion.generation != o.generation {
+		o.completionMu.Unlock()
+		return errPageRuntimeOwnerStaleGeneration
 	}
 	if assignID {
 		sequence := o.completionSequence.Load()
