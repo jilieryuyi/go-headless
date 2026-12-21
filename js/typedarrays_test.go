@@ -1143,3 +1143,49 @@ func TestTypedArrayMethodsRecheckDetachedBufferAfterArgumentCoercion(t *testing.
 	}
 }
 
+
+
+func TestDataViewSettersCheckDetachedBufferBeforeValueCoercion(t *testing.T) {
+	methods := []string{
+		"setFloat32", "setFloat64",
+		"setInt8", "setInt16", "setInt32",
+		"setUint8", "setUint16", "setUint32",
+		"setBigInt64", "setBigUint64",
+	}
+	for _, method := range methods {
+		t.Run(method, func(t *testing.T) {
+			vm := New()
+			value, err := vm.RunString("new DataView(new ArrayBuffer(8))")
+			if err != nil {
+				t.Fatal(err)
+			}
+			view := value.(*Object).self.(*dataViewObject)
+			if err := vm.Set("view", value); err != nil {
+				t.Fatal(err)
+			}
+			if err := vm.Set("$DETACHBUFFER", func() {
+				view.viewedArrayBuf.detach()
+			}); err != nil {
+				t.Fatal(err)
+			}
+			script := `(() => {
+				$DETACHBUFFER();
+				let converted = false;
+				try {
+					view.METHOD(0, { valueOf() { converted = true; return 1; } });
+				} catch (error) {
+					if (!(error instanceof TypeError)) throw error;
+				}
+				return converted;
+			})()`
+			script = strings.ReplaceAll(script, "METHOD", method)
+			result, err := vm.RunString(script)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if result.ToBoolean() {
+				t.Fatal("value argument was coerced after the viewed ArrayBuffer was detached")
+			}
+		})
+	}
+}
