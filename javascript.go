@@ -1351,8 +1351,20 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 			}
 		}
 	}
-	for _, listener := range append([]goja.Value(nil), b.windowListeners[eventType]...) {
-		dispatch(listener)
+	listeners := append([]goja.Value(nil), b.windowListeners[eventType]...)
+	for _, listener := range listeners {
+		// A listener removed by an earlier callback in this dispatch must
+		// not be invoked from the snapshot.
+		registered := false
+		for _, current := range b.windowListeners[eventType] {
+			if current.SameAs(listener) {
+				registered = true
+				break
+			}
+		}
+		if registered {
+			dispatch(listener)
+		}
 	}
 	property := "on" + eventType
 	if listener := window.Get(property); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
