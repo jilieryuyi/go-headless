@@ -11380,3 +11380,13 @@ Regression-test commit: `39a49157aa8598a5c83e5c75c299af3ae55a8984`.
 - [ ] Implement JavaScript SharedArrayBuffer only after shared-store lifetime, cross-Runtime ownership, and required Atomics semantics are fully specified and tested.
 
 Implementation/test commit: `60978eded47394f322556d3ae3909776a5fed025`.
+
+
+### Stage 944 — Shared TypedArray concurrent element access
+
+- [x] Add a colocated concurrent reader/writer regression through shared TypedArray element helpers.
+- [x] Check complete 64-bit values across independent views of one backing store.
+- [ ] Run focused/full tests, race, vet, and exact-head cross-platform CI.
+- [ ] Continue API design only after storage and lifecycle invariants are verified; Atomics ordering and wait/notify remain separate requirements.
+
+Test commit: `0007166a513162ecaaa4c3f5169a45db1460243c`.
