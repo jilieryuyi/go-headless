@@ -72,7 +72,8 @@ Callers submit typed requests and receive results through buffered response chan
 - [x] 1006.4 Move parser script execution and DOM bridge initialization into the candidate owner without changing navigation commit semantics.
 - [x] 1006.5 Publish/swap the candidate owner at commit and close superseded owners safely.
 - [x] 1006.6 Route Page.Eval through the active owner; export values before returning.
-- [ ] 1006.7 Complete browser microtask checkpoint/rejection bookkeeping on persistent owner wakeups and test Promise/queueMicrotask completion after Navigate returns.
+- [x] Run the browser microtask checkpoint and flush bounded Promise rejection diagnostics on persistent owner wakeups.
+- [ ] 1006.7 Add end-to-end post-Navigate async completion tests and finish stale host-completion/rejection event integration.
 - [ ] 1006.8 Add race, shutdown, navigation replacement, callback reentrancy, and cross-platform CI coverage.
 
 ## Progress
@@ -83,7 +84,8 @@ Callers submit typed requests and receive results through buffered response chan
 - `Page.Eval` now submits a generation-bound request and exports the result on the owner goroutine. Candidate script diagnostics omit Runtime pointers.
 - `Page.Close` cancels navigation and closes the active owner. `Browser` tracks pages, closes them during `Browser.Close`, rejects new pages after shutdown, and removes individually closed pages from its registry.
 - Added colocated tests for owner publication, navigation replacement/old-owner shutdown, and Browser shutdown cleanup, in addition to the isolated owner tests.
-- Post-navigation owner wakeups currently drain Goja jobs. Full browser microtask checkpoint/rejection-event semantics and asynchronous Page integration tests remain in Stage 1006.7; do not claim that public Promise rejection events or all host async callbacks are complete.
+- Owner wakeups now run the browser microtask checkpoint, including bounded Promise rejection diagnostic flushing. Post-Navigate asynchronous Page completion tests and public `unhandledrejection`/`rejectionhandled` event dispatch remain incomplete; do not claim those public events are implemented.
+- DOM change notifications caused by owner wakeups are dispatched outside the owner so callbacks can safely call Page APIs. A colocated reentrancy test covers `OnChange` calling `Page.Eval`.
 
 ## Acceptance criteria
 
