@@ -131,3 +131,14 @@ Full HTML parser-time script execution, async/defer scheduling, module graph loa
 - Added tests in `page_pipeline_test.go`; they have not yet been executed in this environment.
 - The repository's GitHub Actions result for the exact current head must be checked before marking this skeleton as verified.
 - Do not mark Stage 967 complete until Linux, macOS, and Windows test/vet runs pass on the same commit.
+
+
+## Progress update — resource budget concurrency regression
+
+- [x] Exercise concurrent reservations against one navigation-wide resource budget.
+- [x] Assert that exactly the configured byte limit can be reserved under contention.
+- [x] Assert rejected reservations do not increase the consumed-byte count.
+- [x] Keep the regression in the existing `page_pipeline_test.go` module test file.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+
+Test commit: `d0c4d56590431e283e14014deca675486eb53e7e`.
