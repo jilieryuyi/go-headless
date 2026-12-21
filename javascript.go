@@ -31,10 +31,32 @@ type browserEventLoop struct {
 	tasks      []func(context.Context) error
 	microtasks []func(context.Context) error
 	runRuntimeJobs func()
-	closed     bool
+	wakeOnce sync.Once
+	wake chan struct{}
+	closed bool
 }
 
 const maxMicrotasksPerCheckpoint = 10000
+
+// notifyRuntimeJobs is safe to call from arbitrary host goroutines. It only
+// signals the navigation owner; JavaScript is always drained by that owner.
+func (l *browserEventLoop) notifyRuntimeJobs() {
+	if l == nil { return }
+	l.wakeOnce.Do(func() { l.wake = make(chan struct{}, 1) })
+	select { case l.wake <- struct{}{}: default: }
+}
+
+// waitForRuntimeJobs blocks until the runtime notifier signals pending work.
+// The caller must then perform the checkpoint on the Runtime owner goroutine.
+func (l *browserEventLoop) waitForRuntimeJobs(ctx context.Context) error {
+	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
+	if ctx == nil { return fmt.Errorf("goheadless: nil browser event-loop context") }
+	l.wakeOnce.Do(func() { l.wake = make(chan struct{}, 1) })
+	select {
+	case <-ctx.Done(): return ctx.Err()
+	case <-l.wake: return nil
+	}
+}
 
 func (l *browserEventLoop) enqueueTask(task func(context.Context) error) error {
 	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
@@ -110,6 +132,7 @@ func (l *browserEventLoop) close() {
 func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLoop) error {
 	if runtime == nil || loop == nil { return fmt.Errorf("goheadless: JavaScript event loop requires a runtime and loop") }
 	loop.runRuntimeJobs = runtime.RunJobs
+	runtime.SetJobQueueNotifier(loop.notifyRuntimeJobs)
 	_, err := runtime.RunString(`(function (global) {
 		if (typeof global.queueMicrotask === "function") return;
 		global.queueMicrotask = function (callback) {
