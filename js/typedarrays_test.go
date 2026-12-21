@@ -2431,3 +2431,28 @@ func TestTypedArraySpeciesConstructorDetachmentSideEffects(t *testing.T) {
 		}
 	})
 }
+
+func TestTypedArraySetCoercesOffsetBeforeArrayLikeSource(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		const target = new Uint8Array(1);
+		let offsetCoerced = false;
+		try {
+			target.set(null, {
+				valueOf() {
+					offsetCoerced = true;
+					return 0;
+				}
+			});
+		} catch (error) {
+			return offsetCoerced && error instanceof TypeError;
+		}
+		return false;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("TypedArray.set must coerce offset before converting a non-TypedArray source to an object")
+	}
+}
