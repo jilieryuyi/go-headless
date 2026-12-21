@@ -382,6 +382,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		case "", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript":
 			src, code := attribute(node, "src"), ""
 			if src == "" {
+				// The async/defer attributes do not make an inline classic
+				// script a deferred network task; it executes in document order.
+				scheduling = ScriptSchedulingParserBlocking
 				var sourceBytes int
 				code, sourceBytes, extractionErr = boundedScriptTextContent(node, maxScriptBytes, maxTotalScriptBytes-totalInlineBytes)
 				totalInlineBytes += sourceBytes
