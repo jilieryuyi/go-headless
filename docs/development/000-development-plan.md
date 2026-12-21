@@ -9456,9 +9456,9 @@ Regression commits: `77f6d104e985`, `f62b02873a12`.
 
 - [x] Review the async worker, host-completion delivery, required-fetch pumping, and deferred cleanup paths.
 - [x] Move async error-handler EventTarget creation in the Stage 1010 regression onto the Runtime owner, keeping all Runtime-backed bridge access on its owner thread.
-- [ ] Add deterministic test synchronization for a ready async result racing navigation cancellation.
-- [ ] Assert canceled navigation does not commit the async resource or execute its script.
-- [ ] Assert all required and async fetch workers are joined before return.
+- [x] Add deterministic test synchronization for a ready async result racing navigation cancellation.
+- [x] Assert canceled navigation does not commit the async resource or execute its script.
+- [x] Assert all required and async fetch workers are joined before return.
 - [ ] Run focused regressions, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 
@@ -9482,3 +9482,27 @@ Audit-only change: `7f551fe86515`.
 
 Implementation commit: `aaa1d5445375`.
 Regression commits: `c9512fa4b622`, `8d7509e606a3` (external-script identification in the test executor).
+
+
+# Stage 1012 — Async completion channel lifecycle and multi-result defer checkpoint
+
+**Status: regression coverage committed; exact-head validation pending.**
+
+## Findings
+
+- `startAsyncScriptResourceFetches` intentionally does not close its streaming results channel. Host-completion delivery can outlive fetch-worker completion while the Runtime owner is still applying queued completions, so closing the channel from the worker coordinator would risk sending to a closed channel.
+- An existing aggregate-budget regression ranged over this non-closing channel. That test could wait forever even after all expected fetch completions had been delivered.
+- The scheduler already distinguishes recoverable classic-script fetch/HTTP/execution failures from fatal cancellation, resource budgets, Runtime-owner closure, and script execution/commit infrastructure errors.
+
+## Scope and acceptance criteria
+
+- [x] Replace the unbounded range in the aggregate-budget worker regression with a bounded read for the three jobs started by that test.
+- [x] Add a paired defer-fetch regression with two external async scripts completing at different times; assert both execute in completion order before the defer script and before DOMContentLoaded.
+- [x] Reconcile the Stage 1011 checklist so completed cancellation assertions are not left unchecked.
+- [ ] Run focused regressions, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+## Next increments
+
+- Add explicit owner-shutdown coverage for multiple queued async completions, ensuring every delivery path terminates without a send-on-closed-channel panic or blocked coordinator.
+- Verify that a fatal error from one async fetch cannot be mistaken for an ordinary per-script error by the navigation scheduler.
