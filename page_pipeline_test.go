@@ -7532,6 +7532,73 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 	}
 }
 
+
+func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1023, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseOwner := func() { releaseOnce.Do(func() { close(release) }) }
+	defer releaseOwner()
+	requestDone := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(entered)
+			<-release
+			return nil, nil
+		})
+		requestDone <- requestErr
+	}()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not enter blocking request")
+	}
+
+	var applied atomic.Int32
+	for _, id := range []uint64{1, 256, 1, 257, 1} {
+		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: 1023,
+			id: id,
+			kind: "dedup-window-boundary",
+			apply: func(*goja.Runtime, any, error) { applied.Add(1) },
+		}); err != nil {
+			t.Fatalf("enqueue completion %d: %v", id, err)
+		}
+	}
+
+	releaseOwner()
+	select {
+	case requestErr := <-requestDone:
+		if requestErr != nil {
+			t.Fatalf("blocking owner request: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner did not resume after release")
+	}
+	deadline := time.After(time.Second)
+	for len(owner.completions) != 0 {
+		select {
+		case <-deadline:
+			t.Fatal("owner did not drain deduplication boundary completions")
+		case <-time.After(time.Millisecond):
+		}
+	}
+	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		return nil, nil
+	}); err != nil {
+		t.Fatalf("owner barrier request: %v", err)
+	}
+	if got := applied.Load(); got != 3 {
+		t.Fatalf("completion apply count = %d, want 3 (IDs 1, 256, and 257 exactly once)", got)
+	}
+}
+
 func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 56, nil)
 	if err != nil {
