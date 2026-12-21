@@ -12787,3 +12787,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - [Development record](development/1059-stage-replayable-request-body-snapshots.md).
 - [x] Cover GetBody failure and preserve non-replayable source stream behavior.
+
+
+## Stage 1060 — Verify request-body isolation across observers (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Verify independent replayable request-body readers across OnRequest callbacks.
+- [x] Verify callback closure does not affect subsequent callbacks or the original request.
+- [x] Verify response.Request points to each callback's own request snapshot.
+- [ ] Run focused tests, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- [Development record](development/1060-stage-request-body-isolation-across-observers.md).
