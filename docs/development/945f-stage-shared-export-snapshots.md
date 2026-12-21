@@ -62,3 +62,18 @@ Regression test commit: cbd9cb037399222d837fd2723df1dda2f9dcc935.
 - [ ] CI run 7943 (Linux, macOS, Windows) is queued; no passing or failing conclusion is available yet.
 
 Additional commits: 1f564c625b4df649419729730fd25eb1d913336c, f9622299219f3e5f940f23ef17cbffd5d603c6fc, 195423d50a296081e7d504f81bd4055999bc44ad, aec75e006fe7667ec52a46cc4519080ff53aad22, 3ab404de0733bf808fb8def71e44ee34efe623a4, a7b68ad79a96b1a50f4f2e8a60fa8c852e9c369d.
+
+## Stage 945i — TypedArray copy-constructor shared-storage audit
+
+**Status: implementation and regression tests committed; CI queued.**
+
+- [x] Migrate same-constructor TypedArray copy construction from shared sources through bounded readBytes/writeBytes snapshots.
+- [x] Migrate cross-constructor copy conversion to source indexed reads, preserving shared-store visibility and typed conversion semantics.
+- [x] Extend the existing js/typedarrays_test.go coverage for same-type and cross-type copy construction from shared views.
+- [x] Re-audit remaining direct `.data` references in TypedArray builtins: retained direct slices are restricted to branches where sharedData is nil; shared branches use backing-store accessors.
+- [ ] Validate exact-head CI on Linux, macOS, and Windows; investigate and repair any failures.
+- [ ] Continue auditing DataView, ArrayBuffer transfer/resize/detach and all constructor/species paths.
+
+Implementation commit: eda5618dfa7ff0a1b95f8d7e27bef40887adf381.
+Regression test commit: 83feb59cf985ff87ee06a4b19207bca93f95ee73.
+CI run: 7949 (queued at last inspection).
