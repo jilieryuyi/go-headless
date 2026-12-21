@@ -813,6 +813,25 @@ func TestSharedBackingStoreExportsAreSnapshots(t *testing.T) {
 	if !bytes.Equal(arrayBufferBytes, []byte{1, 2, 3, 4}) {
 		t.Fatalf("ArrayBuffer.Bytes() exposed shared storage: %v", arrayBufferBytes)
 	}
+	var exportedArrayBufferBytes []byte
+	if err := buf.exportToArrayOrSlice(reflect.ValueOf(&exportedArrayBufferBytes).Elem(), typeBytes, nil); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(exportedArrayBufferBytes, []byte{5, 2, 3, 4}) {
+		t.Fatalf("ArrayBuffer export = %v", exportedArrayBufferBytes)
+	}
+	if !buf.writeBytes(0, []byte{6}) {
+		t.Fatal("third shared update failed")
+	}
+	if !bytes.Equal(exportedArrayBufferBytes, []byte{5, 2, 3, 4}) {
+		t.Fatalf("ArrayBuffer export exposed shared storage: %v", exportedArrayBufferBytes)
+	}
+	if (ArrayBuffer{buf: buf}).Detach() {
+		t.Fatal("shared backing store must not be detached")
+	}
+	if buf.detached {
+		t.Fatal("shared backing store unexpectedly detached")
+	}
 
 	vm := New()
 	ta := &typedArrayObject{
