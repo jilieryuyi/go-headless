@@ -145,3 +145,17 @@ func TestDiscoverTest262CasesNestedRootReturnsRelativeIDs(t *testing.T) {
 		t.Fatalf("nested-root discovery IDs = %v, want relative sorted IDs %v", ids, want)
 	}
 }
+
+func TestDiscoverTest262CasesDoesNotReturnPartialResultsOnMalformedCase(t *testing.T) {
+	files := fstest.MapFS{
+		"test/a-valid.js": {Data: []byte("/*---\n---*/\ntrue;")},
+		"test/z-invalid.js": {Data: []byte("/*---\nfeatures: [broken\n---*/\ntrue;")},
+	}
+	got, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "z-invalid.js") {
+		t.Fatalf("expected contextual error for malformed later case, got %v", err)
+	}
+	if got != nil {
+		t.Fatalf("discovery must not return a partial case list after an error: %#v", got)
+	}
+}
