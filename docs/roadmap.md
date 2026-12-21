@@ -10544,3 +10544,13 @@ Test: 97cb36bb727114ac44799ee154bb2b3d7bcdd2d4. Existing implementation unchange
 - [ ] Verify exact-head CI across platforms.
 
 Test: 240f44aaa5b3802a5b8b699897a6b12e8130675b. Existing implementation unchanged.
+
+## Stage 888 — Continue suite execution after a failed case
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify a failed case does not prevent later cases from executing.
+- [x] Verify both failed and passed outcomes are counted.
+- [ ] Verify exact-head CI across platforms.
+
+Test: 25cc2f52f8315ad752edc6e9b57d6f331760f0b1. Existing executor test file reused; implementation unchanged.
