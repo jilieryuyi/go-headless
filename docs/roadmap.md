@@ -12725,3 +12725,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run the new regression repeatedly, the full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Fix commit: `360c8ed51543fcd18408c57656c739f6e4cd36b8`.
 - Regression commit: `3154d57774b077ac3af792920b53577ba6742c86`.
+
+
+## Stage 1055 — Complete empty response headers in observers (2026-12-21)
+
+**Status: FIX AND END-TO-END REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Preserve explicitly complete empty response-request headers through the final `OnRequest` normalization path.
+- [x] Retain legacy fallback for custom fetchers without complete response-request metadata.
+- [x] Add stylesheet and image observer regressions in the existing `page_test.go`; no new test file.
+- [ ] Run focused tests, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures and continue.
+- [Development record](development/1055-stage-complete-empty-response-headers-in-observers.md).
