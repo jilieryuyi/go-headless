@@ -997,8 +997,7 @@ Stage 146 uncovered and fixed an escaped attribute-name normalization defect in 
 ### Stage 146 — CSS attribute-selector boundary audit
 
 <badge color="warning">IMPLEMENTED — FUZZ PENDING</badge>
-- [x] Regression tests for operators, empty values, flags, escapes, malformed selectors.- [x] Fix escaped closing-bracket attribute-name normalization in `css.go`.- [x] Cross-platform test/vet passed on Ubuntu, macOS, Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
-- [ ] Bounded Fuzz completion: [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520).
+- [x] Regression tests for operators, empty values, flags, escapes, malformed selectors.- [x] Fix escaped closing-bracket attribute-name normalization in `css.go`.- [x] Cross-platform test/vet passed on Ubuntu, macOS, Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).- [ ] Bounded Fuzz completion: [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520).
 
 ### Stage 147 — CSS selector consistency and malformed-input audit
 
@@ -1997,8 +1996,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 218 — Element-scoped selector queries
 **Status: IN PROGRESS**
 - [x] Audit existing selector-chain matching and traversal.- [ ] Add subtree-scoped Element.QuerySelector / QuerySelectorAll.
-- [ ] Add colocated DOM tests and cross-platform validation.
-- Detailed record: [Stage 218](development/218-stage-1-element-scoped-selector-queries.md).
+- [ ] Add colocated DOM tests and cross-platform validation.- Detailed record: [Stage 218](development/218-stage-1-element-scoped-selector-queries.md).
 
 
 ### Stage 218 — Element-scoped selector queries
@@ -2997,8 +2995,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 310 independently.
 - Detailed record: [309-stage-2-css-fieldset-intrinsic-constraint-aggregate-validity.md](development/309-stage-2-css-fieldset-intrinsic-constraint-aggregate-validity.md).
 ### Stage 310 — Form aggregate validity with disabled fieldset descendants
-**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
-- [x] Verify disabled fieldset descendants, including nested first-legend descendants still disabled by an outer fieldset, do not invalidate the owning form.
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**- [x] Verify disabled fieldset descendants, including nested first-legend descendants still disabled by an outer fieldset, do not invalidate the owning form.
 - [x] Verify a required control in the first legend remains eligible and invalidates its form.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 311 independently.
 - Detailed record: [310-stage-2-css-form-aggregate-disabled-fieldset-controls.md](development/310-stage-2-css-form-aggregate-disabled-fieldset-controls.md).
@@ -3997,8 +3994,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Audit existing invalid-local-value inheritance coverage and identify missing coverage for a winning invalid candidate suppressing lower-priority local declarations.
 - [x] Add `TestCSSInvalidWinningCustomPropertyUsesInheritedValue` in root `css_test.go` (`e317181`, fixture correction `59e6338`) covering specificity, source order, `!important`, explicit inheritance, and descendant use.
 - [x] No cascade or invalid-value inheritance defect was demonstrated; `css.go` remains unchanged.
-- [ ] Exact-head Go CI and CSS fuzz pending; local tests/vet have not been run. CI does not block Stage 409.
-- Detailed record: [408-stage-2-css-invalid-custom-property-cascade-inheritance.md](development/408-stage-2-css-invalid-custom-property-cascade-inheritance.md).
+- [ ] Exact-head Go CI and CSS fuzz pending; local tests/vet have not been run. CI does not block Stage 409.- Detailed record: [408-stage-2-css-invalid-custom-property-cascade-inheritance.md](development/408-stage-2-css-invalid-custom-property-cascade-inheritance.md).
 
 
 ### Stage 409 — CSS custom-property multi-level inheritance recovery
@@ -4997,8 +4993,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct doubled-backslash raw-string fixtures for escaped URL function names and whitespace-separated lookalikes.
 - [x] Keep namespace parser tests in root `css_test.go`.
 - [x] Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) no longer reports escaped namespace prefix/URL function token failures; unrelated namespace integration and selector failures remain.
-- [ ] Verify latest Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412); CI failures do not block Stage 506.
-- Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](development/505-stage-2-css-namespace-escaped-token-boundaries.md).
+- [ ] Verify latest Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412); CI failures do not block Stage 506.- Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](development/505-stage-2-css-namespace-escaped-token-boundaries.md).
 
 
 ### Stage 506 — Isolate CSS namespace parsing and stylesheet environments
@@ -5996,7 +5991,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 573 regardless of CI queue/failure.
 - Detailed record: [572-stage-2-css-attribute-namespace-comments.md](development/572-stage-2-css-attribute-namespace-comments.md).
-
 
 ### CI update — Stage 572
 - Go [50449806606](https://github.com/jilieryuyi/go-headless/actions/runs/50449806606): queued.
@@ -6997,7 +6991,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 638 — Structural selector matching and functional-pseudo cascade](development/638-stage-2-css-structural-functional-cascade.md)
 
-
 ## Stage 638 validation checkpoint
 
 - [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for corrected commit `b493eb29`.
@@ -7997,8 +7990,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 688 fixture follow-up
-- [x] Confirmed the first correction attempt had changed a different blocked-anchor fixture; the Stage 688 subject div now explicitly carries class .blocked in its own test block.
-- [x] Restored the unrelated Stage 685 descendant-only fixture to avoid unnecessary changes.
+- [x] Confirmed the first correction attempt had changed a different blocked-anchor fixture; the Stage 688 subject div now explicitly carries class .blocked in its own test block.- [x] Restored the unrelated Stage 685 descendant-only fixture to avoid unnecessary changes.
 - [x] Final fixture corrections committed as e331eb7458185c227d556388a50cc1debafa0675 and b32a4906f63d7dcd2da25d7be309df4ae7293f67.
 - [ ] Exact-head full-suite result pending.
 
@@ -8998,7 +8990,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ## Stage 773 — Goja module graph reconciliation
 
 **Status: dependency correction committed; exact-head CI pending**
-
 - [x] Diagnose all-platform Go 1.23 failure before tests: module metadata required updates.
 - [x] Add missing pinned indirect requirements from the Goja module graph; no Goja or Go version upgrade.
 - [ ] Verify exact-head tests and vet on all CI operating systems; runs [50552924042](https://github.com/jilieryuyi/go-headless/actions/runs/50552924042) and [50552924075](https://github.com/jilieryuyi/go-headless/actions/runs/50552924075) queued.
@@ -9998,7 +9989,6 @@ Detailed record: [Stage 835 — DOM bridge identity and cross-Realm reference sa
 - [ ] Later compare heap profiles across repeated navigation after a reliable local runner is available.
 
 Detailed record: [Stage 836 — JavaScript Realm allocation baseline](development/836-stage-js-realm-allocation-baseline.md).
-
 ## Stage 837 — ECMAScript Promise jobs and browser task-queue boundary
 
 **Status: Promise checkpoint regression test committed; additional cleanup tests and verification pending**
@@ -10788,3 +10778,16 @@ Implementation: ed2a8da8066ddd32098871ca8be41f99b1a97a1c; tests: 77af2689f34498b
 - [ ] Verify exact-head CI across Ubuntu, macOS, and Windows; fix any failures and continue development.
 
 Implementation: 6cc137bd58dbf0dbee4be2d79a46665c0c2ca71e; tests: bff65acfed4954472002f48c67dc0e34c127c55f.
+
+## Stage 914 — Reject duplicate YAML mapping keys in Test262 frontmatter
+
+**Status: implementation and colocated regression tests committed; exact-head CI pending.**
+
+- [x] Decode a structural YAML representation before typed metadata decoding, preserving mapping order and duplicate keys.
+- [x] Reject duplicate keys at the frontmatter root, including unknown future keys that would otherwise silently override values.
+- [x] Reject duplicate keys in nested mappings such as `negative.phase`.
+- [x] Preserve forward compatibility for distinct unknown metadata fields.
+- [x] Add duplicate-root, duplicate-nested, unknown-key, and compatibility regressions to `js/test262_metadata_test.go`; no new test file.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows; fix any failures and continue development.
+
+Implementation: 2572099e7e43725c46ad2cc4b1e979b4d832f9e0; tests: 3b9e2856122c99d625ec83435825338dc6767389.
