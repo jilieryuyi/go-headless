@@ -10705,3 +10705,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: d0b2eb1.
+
+### Stage 1093 — evalScript returned object identity
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover returned object identity and mutation across evaluations.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI.
+- Test commit: 8dcf887.
+- CI observation: recent runs remain queued; investigate runner availability if this persists.
