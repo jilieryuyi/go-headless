@@ -1859,7 +1859,7 @@ func TestBrowserEventLoopDrainsPromiseAndQueueMicrotaskJobsAfterScript(t *testin
 			order.push("script");`,
 	}
 	if err := loop.enqueueTask(func(ctx context.Context) error {
-		return (gojaScriptExecutor{}).Execute(ctx, execution)
+		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 	}); err != nil { t.Fatalf("enqueue script task: %v", err) }
 	if ran, err := loop.runNextTask(context.Background()); err != nil || !ran {
 		t.Fatalf("run script task: ran=%v err=%v", ran, err)
@@ -2604,7 +2604,7 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 		fetcher: &recordingScriptFetcher{},
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			executions = append(executions, execution.Source)
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 33)
@@ -2676,7 +2676,7 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 		fetcher: &recordingScriptFetcher{},
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if strings.Contains(execution.Source, "script execution failed") { return errors.New("script execution failed") }
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 35)
@@ -2913,7 +2913,7 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 			if execution.Record.Scheduling == ScriptSchedulingDefer {
 				execution.Source = `if (document.readyState !== "interactive") throw new Error("defer script must run after interactive transition"); lifecycle.push("defer:" + document.readyState);`
 			}
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 34)
@@ -2953,7 +2953,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			mu.Lock()
 			executed = append(executed, execution.Record.SourceURL.Path)
 			mu.Unlock()
@@ -2965,7 +2965,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 			case "/defer.js":
 				execution.Source = `if (order.join("|") !== "async-first|async-microtask|async-second") throw new Error("async microtasks must drain before defer execution"); order.push("defer")`
 			}
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1007)
@@ -3188,7 +3188,7 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1030)
@@ -3322,7 +3322,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			mu.Lock()
 			executed = append(executed, execution.Source)
 			mu.Unlock()
@@ -3332,7 +3332,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/slow.js":
 				execution.Source = `order.push("slow")`
 			}
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 32)
@@ -3389,7 +3389,7 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 			if execution.Record.External {
 				execution.Source = `order.push("async")`
 			}
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 35)
@@ -7787,11 +7787,11 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.SourceURL.Path == "/slow-defer.js" && badErrorEvents != 1 {
 				return fmt.Errorf("deferred script began before async HTTP error was dispatched: %d", badErrorEvents)
 			}
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1013)
@@ -7974,7 +7974,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			mu.Lock()
 			executed = append(executed, execution.Record.SourceURL.Path)
 			mu.Unlock()
@@ -7984,7 +7984,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 			case "/blocking.js":
 				execution.Source = `order.push("blocking")`
 			}
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
@@ -8051,11 +8051,11 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.SourceURL.Path == "/slow-blocking.js" && badErrorEvents != 1 {
 				return fmt.Errorf("parser-blocking script began before async HTTP error was dispatched: %d", badErrorEvents)
 			}
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1014)
@@ -8133,7 +8133,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.SourceURL.Path == "/slow-blocking.js" {
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 				if !ok { return errors.New("unexpected runtime type") }
@@ -8145,7 +8145,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 			if execution.Record.SourceURL.Path == "/throw-async.js" {
 				executionOrder = append(executionOrder, "async")
 			}
-			return (gojaScriptExecutor{}).Execute(ctx, execution)
+			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1015)
@@ -8236,7 +8236,7 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.External && execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/async.js" {
 				asyncExecuted.Store(true)
 				return nil

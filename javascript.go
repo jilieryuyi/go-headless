@@ -347,7 +347,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 	}
 	executor := p.pipeline.scriptExecutor
 	if executor == nil {
-		executor = gojaScriptExecutor{}
+		executor = headlessJSScriptExecutor{}
 	}
 	session := &parserScriptExecutionSession{
 		page: p,
@@ -854,12 +854,12 @@ func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit fu
 	}
 }
 
-// gojaScriptExecutor adapts the page's existing Goja realm to the engine-neutral
+// headlessJSScriptExecutor adapts the page's existing Goja realm to the engine-neutral
 // ScriptExecutor contract. Replacing the engine no longer changes navigation's
 // script discovery, resource loading, or scheduling code.
-type gojaScriptExecutor struct{}
+type headlessJSScriptExecutor struct{}
 
-func (gojaScriptExecutor) Execute(ctx context.Context, execution ScriptExecution) error {
+func (headlessJSScriptExecutor) Execute(ctx context.Context, execution ScriptExecution) error {
 	runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 	if !ok || runtime == nil {
 		return fmt.Errorf("JavaScript realm is not initialized")
@@ -960,7 +960,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	if remainingSourceBytes < 0 { return nil, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded) }
 	scriptBudget := newChildResourceBudget(int64(remainingSourceBytes), candidate.budget)
 	executor := p.pipeline.scriptExecutor
-	if executor == nil { executor = gojaScriptExecutor{} }
+	if executor == nil { executor = headlessJSScriptExecutor{} }
 	eventLoop := parserSession.eventLoop
 	ownerGeneration := candidate.sequence
 	if ownerGeneration == 0 {

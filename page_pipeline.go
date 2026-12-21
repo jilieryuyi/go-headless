@@ -126,7 +126,7 @@ func newPagePipeline(client *http.Client, userAgent string) pagePipeline {
 		fetcher: &HTTPResourceLoader{Client: client, UserAgent: userAgent},
 		documentParser: html5DocumentParser{},
 		stylesheetProcessor: cssStylesheetProcessor{},
-		scriptExecutor: gojaScriptExecutor{},
+		scriptExecutor: headlessJSScriptExecutor{},
 		maxDocumentBytes: defaultMaxDocumentBytes,
 		maxResourceBytes: defaultMaxResourceBytes,
 		maxNavigationBytes: defaultMaxNavigationBytes,
