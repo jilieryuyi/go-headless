@@ -89,3 +89,11 @@ Code commits: `a9136c4` (shutdown cleanup), `be7a2e5` (regression test).
 - [ ] Verify focused/full Go tests, race, vet, CGO-disabled builds, and exact-head Ubuntu/macOS/Windows CI.
 
 Commit: `a556b52210b4099683397b8be347790d16d80872`.
+
+## Increment — Host rejection callback panic isolation regression (2026-12-21)
+
+- [x] Added `TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic` to the existing `page_pipeline_test.go`.
+- [x] The regression rejects a Promise with a configured host callback that panics, then asserts the Runtime Owner request completes, the unhandled rejection is retained, and the recovered panic is recorded in bounded event-loop diagnostics.
+- [ ] Focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI remain pending.
+
+Commit: `5d7d3a8580059d06a635e3394f66530ccf3548b5`.
