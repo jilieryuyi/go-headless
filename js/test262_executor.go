@@ -106,7 +106,10 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		}
 	}
 
-	var harness []struct { name, source string }
+	type harnessScript struct {
+		name, source string
+	}
+	var harness []harnessScript
 	if raw {
 		if len(tc.Metadata.Includes) != 0 {
 			result.Status = test262Unsupported
@@ -127,7 +130,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 				result.Reason = "unavailable harness include: " + baseline
 				return result
 			}
-			harness = append(harness, struct { name, source string }{baseline, source})
+			harness = append(harness, harnessScript{baseline, source})
 		}
 
 		for _, include := range tc.Metadata.Includes {
@@ -145,7 +148,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 				result.Reason = "unavailable harness include: " + include
 				return result
 			}
-			harness = append(harness, struct { name, source string }{include, source})
+			harness = append(harness, harnessScript{include, source})
 		}
 	}
 
