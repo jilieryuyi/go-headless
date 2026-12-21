@@ -1072,9 +1072,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			return nil
 		}
 		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order); err != nil {
-			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
-				return reportErr
-			}
+			return fmt.Errorf("goheadless: execute async script %q: %w", completed.script.src, err)
 		}
 		return nil
 	}
@@ -1185,7 +1183,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if scriptReady {
 			if err := execute(script, source, sourceURL, resolved, index); err != nil {
-				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+				return nil, err
 			}
 		}
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
@@ -1200,7 +1198,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		sourceURL := ""
 		if baseURL != nil { sourceURL = baseURL.String() }
 		if err := execute(script, script.code, sourceURL, nil, index); err != nil {
-			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+			return nil, err
 		}
 	}
 	if err := drainReadyAsyncResults(); err != nil { return nil, err }
@@ -1226,7 +1224,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if scriptReady {
 			if err := execute(script, source, sourceURL, resolved, index); err != nil {
-				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+				return nil, err
 			}
 		}
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
@@ -1265,7 +1263,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				continue
 			}
 			if err := execute(script, source, sourceURL, resolved, index); err != nil {
-				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+				return nil, err
 			}
 		}
 	}
