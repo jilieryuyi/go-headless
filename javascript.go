@@ -305,6 +305,11 @@ func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit fu
 		case xhtml.EndTagToken:
 			name, _ := tokenizer.TagName()
 			if current != nil && strings.EqualFold(string(name), "script") {
+				// Classic inline scripts execute as parser-inserted scripts in
+				// document order; async/defer only affect external classic scripts.
+				if current.src == "" {
+					current.scheduling = ScriptSchedulingParserBlocking
+				}
 				if err := visit(*current); err != nil { return err }
 				current = nil
 			}
