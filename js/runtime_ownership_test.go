@@ -106,3 +106,42 @@ func TestRuntimeAsyncJobsConcurrentEnqueue(t *testing.T) {
 		t.Fatalf("executed async jobs = %d, want %d", got, want)
 	}
 }
+
+
+func TestRuntimeAtomicsWaitAsyncNotifiesOwnerWhenTimerCompletes(t *testing.T) {
+	runtime := New()
+	notified := make(chan struct{}, 1)
+	runtime.SetJobQueueNotifier(func() {
+		select {
+		case notified <- struct{}{}:
+		default:
+		}
+	})
+
+	_, err := runtime.RunString(`
+		globalThis.waitAsyncResult = "pending";
+		const waitResult = Atomics.waitAsync(
+			new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5
+		);
+		waitResult.value.then(function (status) {
+			globalThis.waitAsyncResult = status;
+		});
+	`)
+	if err != nil {
+		t.Fatalf("start Atomics.waitAsync: %v", err)
+	}
+
+	select {
+	case <-notified:
+	case <-time.After(time.Second):
+		t.Fatal("Atomics.waitAsync completion did not notify the host")
+	}
+
+	value, err := runtime.RunString("waitAsyncResult")
+	if err != nil {
+		t.Fatalf("read waitAsync result: %v", err)
+	}
+	if got := value.Export(); got != "timed-out" {
+		t.Fatalf("waitAsync result = %#v, want timed-out", got)
+	}
+}
