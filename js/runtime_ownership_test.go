@@ -37,3 +37,67 @@ func TestRuntimeGlobalStatePersistsAcrossExecutions(t *testing.T) {
 		t.Fatalf("persistent runtime counter = %#v, want 2", got)
 	}
 }
+
+
+func TestRuntimeAsyncJobsRunOnlyWhenOwnerDrainsQueue(t *testing.T) {
+	runtime := New()
+	notified := make(chan struct{}, 1)
+	jobRan := make(chan struct{}, 1)
+	runtime.SetJobQueueNotifier(func() {
+		notified <- struct{}{}
+	})
+
+	enqueued := make(chan struct{})
+	go func() {
+		runtime.enqueueAsyncJob(func() {
+			jobRan <- struct{}{}
+		})
+		close(enqueued)
+	}()
+	<-enqueued
+
+	select {
+	case <-notified:
+	case <-time.After(time.Second):
+		t.Fatal("async enqueue did not notify the host")
+	}
+	select {
+	case <-jobRan:
+		t.Fatal("async job executed inline on the enqueue goroutine")
+	default:
+	}
+
+	runtime.RunJobs()
+	select {
+	case <-jobRan:
+	default:
+		t.Fatal("RunJobs did not execute the queued async completion")
+	}
+}
+
+func TestRuntimeAsyncJobsConcurrentEnqueue(t *testing.T) {
+	runtime := New()
+	runtime.SetJobQueueNotifier(func() {})
+
+	const workers = 8
+	const jobsPerWorker = 100
+	var enqueued sync.WaitGroup
+	var ran atomic.Int64
+	enqueued.Add(workers)
+	for worker := 0; worker < workers; worker++ {
+		go func() {
+			defer enqueued.Done()
+			for i := 0; i < jobsPerWorker; i++ {
+				runtime.enqueueAsyncJob(func() {
+					ran.Add(1)
+				})
+			}
+		}()
+	}
+	enqueued.Wait()
+
+	runtime.RunJobs()
+	if got, want := ran.Load(), int64(workers*jobsPerWorker); got != want {
+		t.Fatalf("executed async jobs = %d, want %d", got, want)
+	}
+}
