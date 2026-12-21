@@ -99,6 +99,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Expand BFC regression coverage for mixed signed parent/child margins and document float/clearance limitations.
 - [ ] Implement explicit BFC boundaries and float/clearance interactions.
 - [x] Recognize physical and flow-relative float keywords (`left`, `right`, `inline-start`, `inline-end`) as BFC roots; float positioning and clearance remain unsupported (Stages 1124–1125).
+- [x] Recognize independent formatting-context display modes (`flow-root`, inline-block, table, flex, and grid variants); full layout algorithms remain future work (Stage 1126).
 
 ## Milestone 4 — Paint and screenshots
 
