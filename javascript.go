@@ -1265,7 +1265,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				continue
 			}
 			if err := execute(script, source, sourceURL, resolved, index); err != nil {
-				return nil, err
+				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
+					return nil, reportErr
+				}
 			}
 		}
 	}
