@@ -174,6 +174,23 @@ func TestCloneRequestSnapshotUsesGetBodyForIndependentReader(t *testing.T) {
 	if string(originalBody) != payload { t.Fatalf("original request body = %q, want %q", originalBody, payload) }
 }
 
+func TestCloneRequestSnapshotKeepsNonReplayableBodyWithoutConsumingIt(t *testing.T) {
+	const payload = "one-shot request payload"
+	request := &http.Request{
+		Body: io.NopCloser(bytes.NewBufferString(payload)),
+		GetBody: func() (io.ReadCloser, error) {
+			return nil, errors.New("body cannot be replayed")
+		},
+	}
+	snapshot := cloneRequestSnapshot(request)
+	if snapshot.Body != request.Body {
+		t.Fatal("non-replayable request body should retain the documented shallow-copy behavior")
+	}
+	got, err := io.ReadAll(request.Body)
+	if err != nil { t.Fatalf("read original request body: %v", err) }
+	if string(got) != payload { t.Fatalf("original request body = %q, want %q", got, payload) }
+}
+
 func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
 	if err != nil { t.Fatal(err) }
