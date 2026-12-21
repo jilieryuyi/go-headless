@@ -348,7 +348,7 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
 		}
 		if clause == "" { continue }
-		parts := strings.Split(clause, " and ")
+		parts := splitCSSMediaAnd(clause)
 		mediaType := "all"
 		if len(parts) > 0 && !strings.HasPrefix(strings.TrimSpace(parts[0]), "(") {
 			mediaType = strings.TrimSpace(parts[0])
@@ -365,6 +365,40 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		}
 		if negated { matches = !matches }
 		if matches { return true }
+	}
+	return false
+}
+
+// splitCSSMediaAnd splits top-level "and" operators while preserving
+// whitespace flexibility and ignoring text inside feature parentheses.
+func splitCSSMediaAnd(raw string) []string {
+	parts := make([]string, 0, 2)
+	start, depth := 0, 0
+	for i := 0; i < len(raw); i++ {
+		switch raw[i] {
+		case '(':
+			depth++
+		case ')':
+			if depth > 0 { depth-- }
+		}
+		if depth != 0 || i+3 > len(raw) || raw[i:i+3] != "and" {
+			continue
+		}
+		if i == 0 || i+3 == len(raw) || !isCSSMediaWhitespace(raw[i-1]) || !isCSSMediaWhitespace(raw[i+3]) {
+			continue
+		}
+		parts = append(parts, strings.TrimSpace(raw[start:i]))
+		start = i+3
+		i += 2
+	}
+	parts = append(parts, strings.TrimSpace(raw[start:]))
+	return parts
+}
+
+func isCSSMediaWhitespace(ch byte) bool {
+	switch ch {
+	case ' ', '\t', '\n', '\r', '\f':
+		return true
 	}
 	return false
 }
