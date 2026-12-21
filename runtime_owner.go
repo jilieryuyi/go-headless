@@ -48,6 +48,7 @@ type pageRuntimeOwnerRequest struct {
 type pageRuntimeOwner struct {
 	generation uint64
 	wakeHandler func(*goja.Runtime)
+	cleanupHandler func(*goja.Runtime)
 	requests   chan pageRuntimeOwnerRequest
 	completions chan pageRuntimeHostCompletion
 	wake       chan struct{}
@@ -63,7 +64,7 @@ func newPageRuntimeOwner(ctx context.Context, initialize func(*goja.Runtime) err
 
 // newPageRuntimeOwnerForGeneration creates an owner bound to one navigation
 // generation. Generation zero is reserved for an uninitialized Page.
-func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, initialize func(*goja.Runtime) error, wakeHandlers ...func(*goja.Runtime)) (*pageRuntimeOwner, error) {
+func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, initialize func(*goja.Runtime) error, handlers ...func(*goja.Runtime)) (*pageRuntimeOwner, error) {
 	if generation == 0 {
 		return nil, errors.New("goheadless: page Runtime owner generation must be non-zero")
 	}
@@ -78,8 +79,11 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 		stop:       make(chan struct{}),
 		done:       make(chan struct{}),
 	}
-	if len(wakeHandlers) > 0 {
-		owner.wakeHandler = wakeHandlers[0]
+	if len(handlers) > 0 {
+		owner.wakeHandler = handlers[0]
+	}
+	if len(handlers) > 1 {
+		owner.cleanupHandler = handlers[1]
 	}
 	initialized := make(chan error, 1)
 	go owner.run(ctx, initialize, initialized)
@@ -97,6 +101,9 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 		return
 	}
 	runtime := goja.New()
+	if o.cleanupHandler != nil {
+		defer o.cleanupHandler(runtime)
+	}
 	if initialize != nil {
 		if err := initialize(runtime); err != nil {
 			initialized <- err
