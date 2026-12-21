@@ -7066,7 +7066,7 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
-			if execution.Record.SourceURL.Path == "/async.js" {
+			if execution.Record.External && execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/async.js" {
 				asyncExecuted.Store(true)
 				return nil
 			}
