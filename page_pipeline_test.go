@@ -2267,6 +2267,7 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/async.js": 15 * time.Millisecond,
+		"/async-later.js": 45 * time.Millisecond,
 		"/defer.js": 180 * time.Millisecond,
 	}}
 	var mu sync.Mutex
@@ -2279,7 +2280,9 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 			mu.Unlock()
 			switch execution.Record.SourceURL.Path {
 			case "/async.js":
-				execution.Source = `order.push("async")`
+				execution.Source = `order.push("async-first")`
+			case "/async-later.js":
+				execution.Source = `order.push("async-second")`
 			case "/defer.js":
 				execution.Source = `order.push("defer")`
 			}
@@ -2292,11 +2295,13 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 
 	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""}}}
+	asyncLater := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async-later.js"}, {Key: "async", Val: ""}}}
 	deferred := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/defer.js"}, {Key: "defer", Val: ""}}}
 	listener.NextSibling, async.PrevSibling = async, listener
-	async.NextSibling, deferred.PrevSibling = deferred, async
+	async.NextSibling, asyncLater.PrevSibling = asyncLater, async
+	asyncLater.NextSibling, deferred.PrevSibling = deferred, asyncLater
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: listener, LastChild: deferred}
-	listener.Parent, async.Parent, deferred.Parent = body, body, body
+	listener.Parent, async.Parent, asyncLater.Parent, deferred.Parent = body, body, body, body
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
@@ -2307,7 +2312,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	mu.Lock()
 	gotExecutions := append([]string(nil), executed...)
 	mu.Unlock()
-	if want := []string{"/async.js", "/defer.js"}; !reflect.DeepEqual(gotExecutions, want) {
+	if want := []string{"/async.js", "/async-later.js", "/defer.js"}; !reflect.DeepEqual(gotExecutions, want) {
 		t.Fatalf("external script execution order = %#v, want %#v", gotExecutions, want)
 	}
 	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
@@ -2316,7 +2321,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
-	if got, want := value.(string), "async|defer|DOMContentLoaded"; got != want {
+	if got, want := value.(string), "async-first|async-second|defer|DOMContentLoaded"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
