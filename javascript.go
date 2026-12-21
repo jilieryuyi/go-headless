@@ -1370,7 +1370,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType string, event *goja.Object) {
 	listenerPassiveDispatch := false
 	if b == nil || target == nil || event == nil { return }
-	dispatch := func(listener goja.Value) {
+	dispatch := func(listener goja.Value, passive bool) {
 		callback, ok := goja.AssertFunction(listener)
 		thisValue := goja.Value(target)
 		if !ok {
@@ -1391,7 +1391,7 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 			} else { _ = event.Set("defaultPrevented", true) }
 			return goja.Undefined()
 		})
-		listenerPassiveDispatch = listener.passive
+		listenerPassiveDispatch = passive
 		_, callbackErr := callback(thisValue, event)
 		listenerPassiveDispatch = false
 		_ = event.Set("preventDefault", originalPreventDefault)
@@ -1412,10 +1412,10 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		if listener.once {
 			b.eventListeners[target][eventType] = append(current[:index], current[index+1:]...)
 		}
-		dispatch(listener.callback)
+		dispatch(listener.callback, listener.passive)
 	}
 	if listener := target.Get("on" + eventType); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
-		dispatch(listener)
+		dispatch(listener, false)
 	}
 }
 
