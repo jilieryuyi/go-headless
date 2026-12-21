@@ -1536,3 +1536,91 @@ func TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch(t *testing.T) {
 		t.Fatal("TypedArray Species creation must reject Number/BigInt content type mismatches for map, filter, slice, and subarray")
 	}
 }
+
+func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(16)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("atomicBacking", buf); err != nil { t.Fatal(err) }
+	result, err := vm.RunString(\`
+		(() => {
+			const bytes = new Uint8Array(atomicBacking);
+			if (Atomics.store(bytes, 0, 255) !== 255 || Atomics.load(bytes, 0) !== 255) return false;
+			if (Atomics.add(bytes, 0, 2) !== 255 || Atomics.load(bytes, 0) !== 1) return false;
+			if (Atomics.sub(bytes, 0, 3) !== 1 || Atomics.load(bytes, 0) !== 254) return false;
+			if (Atomics.and(bytes, 0, 15) !== 254 || Atomics.load(bytes, 0) !== 14) return false;
+			if (Atomics.or(bytes, 0, 16) !== 14 || Atomics.load(bytes, 0) !== 30) return false;
+			if (Atomics.xor(bytes, 0, 31) !== 30 || Atomics.load(bytes, 0) !== 1) return false;
+			if (Atomics.exchange(bytes, 0, 9) !== 1 || Atomics.load(bytes, 0) !== 9) return false;
+			if (Atomics.compareExchange(bytes, 0, 9, 7) !== 9 || Atomics.load(bytes, 0) !== 7) return false;
+			if (Atomics.compareExchange(bytes, 0, 9, 5) !== 7 || Atomics.load(bytes, 0) !== 7) return false;
+			const signed = new Int16Array(atomicBacking, 2, 1);
+			if (Atomics.store(signed, 0, -2) !== -2 || Atomics.add(signed, 0, 5) !== -2 || Atomics.load(signed, 0) !== 3) return false;
+			const big = new BigInt64Array(atomicBacking, 8, 1);
+			if (Atomics.store(big, 0, -2n) !== -2n || Atomics.add(big, 0, 5n) !== -2n || Atomics.load(big, 0) !== 3n) return false;
+			if (Atomics.compareExchange(big, 0, 3n, 11n) !== 3n || Atomics.load(big, 0) !== 11n) return false;
+			return true;
+		})()
+	\`)
+	if err != nil { t.Fatal(err) }
+	if !result.ToBoolean() { t.Fatal("Atomics integer operations returned unexpected values") }
+}
+
+func TestAtomicsRejectsUnsupportedAndNonSharedTypedArrays(t *testing.T) {
+	vm := New()
+	ordinary := vm.NewArrayBuffer(make([]byte, 8))
+	if err := vm.Set("ordinaryAtomicBuffer", ordinary); err != nil { t.Fatal(err) }
+	shared := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(8)
+	if err != nil { t.Fatal(err) }
+	shared.sharedData = store
+	if err := vm.Set("sharedAtomicBuffer", shared); err != nil { t.Fatal(err) }
+	result, err := vm.RunString(\`
+		(() => {
+			let floatRejected = false;
+			let ordinaryRejected = false;
+			try { Atomics.load(new Float32Array(sharedAtomicBuffer), 0); } catch (e) { floatRejected = e instanceof TypeError; }
+			try { Atomics.load(new Int32Array(ordinaryAtomicBuffer), 0); } catch (e) { ordinaryRejected = e instanceof TypeError; }
+			return floatRejected && ordinaryRejected;
+		})()
+	\`)
+	if err != nil { t.Fatal(err) }
+	if !result.ToBoolean() { t.Fatal("Atomics must reject floating-point and non-shared TypedArrays") }
+}
+
+func TestAtomicsAddIsAtomicAcrossRuntimes(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	const workers, increments = 4, 300
+	var wg sync.WaitGroup
+	errs := make(chan error, workers)
+	for worker := 0; worker < workers; worker++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			vm := New()
+			buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+			buf.sharedData = store
+			if err := vm.Set("atomicShared", buf); err != nil { errs <- err; return }
+			if _, err := vm.RunString(\`
+				const atomicView = new Int32Array(atomicShared);
+				for (let i = 0; i < 300; i++) Atomics.add(atomicView, 0, 1);
+			\`); err != nil { errs <- err }
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs { t.Fatal(err) }
+	var got [4]byte
+	if !store.readAt(0, got[:]) { t.Fatal("failed to read shared atomic result") }
+	if value := int32(nativeEndianValue(got[:])); value != workers*increments {
+		t.Fatalf("concurrent Atomics.add result = %d, want %d", value, workers*increments)
+	}
+}
+
+func nativeEndianValue(data []byte) uint32 {
+	if nativeEndian == littleEndian { return binary.LittleEndian.Uint32(data) }
+	return binary.BigEndian.Uint32(data)
+}
