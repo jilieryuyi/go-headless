@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -3296,11 +3297,14 @@ func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T)
 		case <-time.After(time.Millisecond):
 		}
 	}
-	// The owner drains all queued duplicates before accepting this barrier request.
-	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
-		return nil, nil
-	}); err != nil {
-		t.Fatalf("owner barrier request: %v", err)
+	// Wait until every duplicate has left the queue. Any completion already
+	// dequeued is applied before the owner can select another request.
+	for len(owner.completions) != 0 {
+		select {
+		case <-deadline:
+			t.Fatal("owner did not drain duplicate completion queue")
+		case <-time.After(time.Millisecond):
+		}
 	}
 	if got := applied.Load(); got != 1 {
 		t.Fatalf("completion apply count = %d, want exactly 1", got)
