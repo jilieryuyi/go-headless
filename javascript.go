@@ -33,9 +33,10 @@ type browserEventLoop struct {
 	runRuntimeJobs func()
 	reportedErrors []error
 	droppedReportedErrors uint64
-	pendingPromiseRejections map[*goja.Promise]error
-	unhandledPromiseRejections []error
-	handledPromiseRejections []error
+	pendingPromiseRejections map[*goja.Promise]goja.Value
+	reportedPromiseRejections map[*goja.Promise]goja.Value
+	unhandledPromiseRejections []browserPromiseRejection
+	handledPromiseRejections []browserPromiseRejection
 	droppedPromiseRejectionEvents uint64
 	wakeOnce sync.Once
 	wake chan struct{}
@@ -103,12 +104,9 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 	return nil
 }
 
-func (l *browserEventLoop) recordPromiseRejection(target *[]error, err error) {
-	if len(*target) < maxReportedMicrotaskErrors {
-		*target = append(*target, err)
-	} else {
-		l.droppedPromiseRejectionEvents++
-	}
+type browserPromiseRejection struct {
+	Promise *goja.Promise
+	Reason goja.Value
 }
 
 func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operation goja.PromiseRejectionOperation) {
@@ -118,15 +116,29 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 	switch operation {
 	case goja.PromiseRejectionReject:
 		if l.pendingPromiseRejections == nil {
-			l.pendingPromiseRejections = make(map[*goja.Promise]error)
+			l.pendingPromiseRejections = make(map[*goja.Promise]goja.Value)
 		}
-		l.pendingPromiseRejections[promise] = fmt.Errorf("unhandled promise rejection: %s", promise.Result().String())
+		if len(l.pendingPromiseRejections) >= maxReportedMicrotaskErrors {
+			l.droppedPromiseRejectionEvents++
+			return
+		}
+		l.pendingPromiseRejections[promise] = promise.Result()
 	case goja.PromiseRejectionHandle:
 		if _, pending := l.pendingPromiseRejections[promise]; pending {
 			delete(l.pendingPromiseRejections, promise)
 			return
 		}
-		l.recordPromiseRejection(&l.handledPromiseRejections, fmt.Errorf("promise rejection handled after reporting: %s", promise.Result().String()))
+		if reason, reported := l.reportedPromiseRejections[promise]; reported {
+			delete(l.reportedPromiseRejections, promise)
+			if len(l.handledPromiseRejections) < maxReportedMicrotaskErrors {
+				l.handledPromiseRejections = append(l.handledPromiseRejections, browserPromiseRejection{
+					Promise: promise,
+					Reason: reason,
+				})
+			} else {
+				l.droppedPromiseRejectionEvents++
+			}
+		}
 	}
 }
 
@@ -134,8 +146,21 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	if l == nil || len(l.pendingPromiseRejections) == 0 {
 		return
 	}
-	for promise, rejection := range l.pendingPromiseRejections {
-		l.recordPromiseRejection(&l.unhandledPromiseRejections, rejection)
+	for promise, reason := range l.pendingPromiseRejections {
+		if len(l.unhandledPromiseRejections) < maxReportedMicrotaskErrors {
+			l.unhandledPromiseRejections = append(l.unhandledPromiseRejections, browserPromiseRejection{
+				Promise: promise,
+				Reason: reason,
+			})
+			if l.reportedPromiseRejections == nil {
+				l.reportedPromiseRejections = make(map[*goja.Promise]goja.Value)
+			}
+			if len(l.reportedPromiseRejections) < maxReportedMicrotaskErrors {
+				l.reportedPromiseRejections[promise] = reason
+			}
+		} else {
+			l.droppedPromiseRejectionEvents++
+		}
 		delete(l.pendingPromiseRejections, promise)
 	}
 }
