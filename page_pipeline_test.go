@@ -1788,26 +1788,43 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 }
 
 func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.T) {
-	fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{
-		"/first.js": []byte("12345678"),
-		"/second.js": []byte("abcdefgh"),
-	}}
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{
+			"/first.js": 5 * time.Millisecond,
+			"/second.js": 15 * time.Millisecond,
+			"/cancelled-sibling.js": 5 * time.Second,
+		},
+		bodies: map[string][]byte{
+			"/first.js": []byte("12345678"),
+			"/second.js": []byte("abcdefgh"),
+			"/cancelled-sibling.js": []byte("sibling!"),
+		},
+	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1008, nil)
 	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
 	defer owner.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
-		{src: "/first.js", order: 0}, {src: "/second.js", order: 1},
+		{src: "/first.js", order: 0}, {src: "/second.js", order: 1}, {src: "/cancelled-sibling.js", order: 2},
 	}, baseURL, NewResourceBudget(1024), 10)
 	if err != nil { t.Fatalf("start async fetches: %v", err) }
-	select {
-	case result := <-results:
-		if !errors.Is(result.err, errResourceBudgetExceeded) { t.Fatalf("async fetch error = %v, want aggregate resource budget error", result.err) }
-	case <-time.After(time.Second):
-		t.Fatal("timed out waiting for aggregate budget failure")
+	var budgetFailure, cancelledSibling bool
+	for result := range results {
+		switch {
+		case errors.Is(result.err, errResourceBudgetExceeded):
+			budgetFailure = true
+		case errors.Is(result.err, context.Canceled):
+			cancelledSibling = true
+		}
 	}
-	if err := <-done; err != nil { t.Fatalf("fetch coordinator returned unexpected error: %v", err) }
+	if !budgetFailure { t.Fatal("async fetch batch did not report aggregate resource budget failure") }
+	if !cancelledSibling { t.Fatal("fatal budget failure did not cancel an in-flight sibling fetch") }
+	if err := <-done; err != nil { t.Fatalf("fetch coordinator returned unexpected parent-context error: %v", err) }
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 { t.Fatalf("fetch workers still active after fatal budget failure returned: %d", active) }
 }
 
 func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *testing.T) {
