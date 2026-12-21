@@ -1491,3 +1491,36 @@ func TestTypedArrayCopyWithinOverlappingOffsetViews(t *testing.T) {
 		t.Fatal("copyWithin must preserve overlapping source values and stay within an offset view for ordinary and shared buffers")
 	}
 }
+
+
+func TestSharedTypedArrayToSortedCopiesOffsetViewRange(t *testing.T) {
+	vm := New()
+	value, err := vm.RunString("new Uint8Array([99, 3, 1, 2, 88]).subarray(1, 4)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	view := value.(*Object).self.(*typedArrayObject)
+	store, err := newSharedByteStore(len(view.viewedArrayBuf.data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.writeAt(0, view.viewedArrayBuf.data) {
+		t.Fatal("initial shared-store copy failed")
+	}
+	view.viewedArrayBuf.sharedData = store
+	view.viewedArrayBuf.data = nil
+	if err := vm.Set("sharedView", value); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		const sorted = sharedView.toSorted((a, b) => a - b);
+		return sorted.join(",") === "1,2,3" &&
+			sharedView.join(",") === "3,1,2";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("shared toSorted must snapshot exactly the elements in an offset view")
+	}
+}
