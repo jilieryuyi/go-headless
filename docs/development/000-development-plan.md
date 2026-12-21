@@ -10786,3 +10786,12 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Keep the module import path `github.com/jilieryuyi/go-headless/js` unchanged.
 - [ ] Check remaining references in subpackages, documentation and external compatibility examples; retain required upstream attribution.
 - [ ] Run `go test ./...` and verify CI after the rename.
+
+### Stage 1101 — Script scheduling regression follow-up
+
+**Status: FIXED; TEST VALIDATION PENDING.**
+
+- [x] Guard external-only test callbacks against inline script records with nil SourceURL.
+- [x] Rename gojaScriptExecutor to headlessJSScriptExecutor in the root package.
+- [ ] Run the full suite and verify CI; investigate remaining failures.
+- [ ] Audit remaining upstream package-name references in subpackages and documentation, preserving attribution.
