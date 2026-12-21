@@ -31,6 +31,7 @@ type browserEventLoop struct {
 	tasks      []func(context.Context) error
 	microtasks []func(context.Context) error
 	runRuntimeJobs func()
+	reportedErrors []error
 	wakeOnce sync.Once
 	wake chan struct{}
 	closed bool
@@ -125,22 +126,29 @@ func (l *browserEventLoop) close() {
 	if l != nil { l.closed = true }
 }
 
-// installBrowserEventLoopBindings connects the repository-local JavaScript
-// runtime's Promise job queue to the navigation-owned microtask checkpoint.
-// queueMicrotask is expressed in terms of Promise reactions so both APIs share
-// one FIFO job queue and nested jobs drain before the next event-loop task.
+// installBrowserEventLoopBindings connects Promise reactions and native
+// queueMicrotask callbacks to the navigation-owned FIFO job checkpoint.
+// queueMicrotask callbacks are ordinary jobs, not Promise reactions: thrown
+// exceptions are reported independently and do not become Promise rejections.
 func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLoop) error {
 	if runtime == nil || loop == nil { return fmt.Errorf("goheadless: JavaScript event loop requires a runtime and loop") }
 	loop.runRuntimeJobs = runtime.RunJobs
 	runtime.SetJobQueueNotifier(loop.notifyRuntimeJobs)
-	_, err := runtime.RunString(`(function (global) {
-		if (typeof global.queueMicrotask === "function") return;
-		global.queueMicrotask = function (callback) {
-			if (typeof callback !== "function") throw new TypeError("queueMicrotask callback must be a function");
-			Promise.resolve().then(callback);
-		};
-	})(globalThis);`)
-	return err
+	if err := runtime.Set("queueMicrotask", func(call goja.FunctionCall) goja.Value {
+		callback, ok := goja.AssertFunction(call.Argument(0))
+		if !ok {
+			panic(runtime.NewTypeError("queueMicrotask callback must be a function"))
+		}
+		runtime.EnqueueJob(func() {
+			if _, err := callback(goja.Undefined()); err != nil {
+				loop.reportedErrors = append(loop.reportedErrors, fmt.Errorf("queueMicrotask callback: %w", err))
+			}
+		})
+		return goja.Undefined()
+	}); err != nil {
+		return fmt.Errorf("goheadless: install queueMicrotask: %w", err)
+	}
+	return nil
 }
 
 // parserScriptExecutionSession owns one JS realm and DOM bridge for a resumable
