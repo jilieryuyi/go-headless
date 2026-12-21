@@ -12064,6 +12064,17 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 1001 — Streaming async script fetch completions
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Expose bounded async script fetch completions as a stream rather than waiting for the complete result batch.
+- [x] Consume each completion on the navigation goroutine; commit its resource and dispatch its script through the event-loop task queue immediately.
+- [x] Preserve synchronized aggregate source-byte accounting and worker cancellation/join on early exit.
+- [x] Add a colocated regression proving a fast result is delivered before a slower sibling completes.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix demonstrated failures.
+- [ ] Bridge Goja Promise reactions and `queueMicrotask` to the event-loop microtask checkpoint.
+- Detailed record: [1001-streaming-async-script-fetch-completions.md](development/1001-streaming-async-script-fetch-completions.md).
+
 ### Stage 1000 — Document script event-loop dispatch
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
