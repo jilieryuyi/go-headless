@@ -12064,6 +12064,19 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 995 — Async fetch and navigation commit boundary
+**Status: FETCH/COMMIT SEAM IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Separate external script network loading from navigation-visible side effects.
+- [x] Return immutable-by-convention resource and request/response snapshots from fetch workers.
+- [x] Keep request notifications and candidate resource mutations on the navigation goroutine.
+- [x] Preserve existing sequential behavior through a fetch-then-commit adapter.
+- [x] Add colocated regression coverage proving fetch does not mutate candidate state or invoke callbacks before commit.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix failures.
+- [ ] Add bounded concurrent async fetch and completion-order JavaScript execution.
+- [ ] Add post-parse defer execution in document order.
+- Detailed record: [995-stage-async-fetch-commit-boundary.md](development/995-stage-async-fetch-commit-boundary.md).
+
 ### Stage 994 — Script execution phase ordering
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
