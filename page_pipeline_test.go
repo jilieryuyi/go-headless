@@ -286,3 +286,33 @@ func TestNavigateFailsWhenExternalStylesheetCannotBeLoaded(t *testing.T) {
 		t.Fatal("failed stylesheet candidate unexpectedly committed its document")
 	}
 }
+
+
+// TestNavigateExternalStylesheetConsumesSharedNavigationBudget verifies that
+// stylesheet bytes count against the same aggregate cap as the HTML response.
+func TestNavigateExternalStylesheetConsumesSharedNavigationBudget(t *testing.T) {
+	const html = `<html><head><link rel="stylesheet" href="/site.css"></head><body>page</body></html>`
+	const stylesheet = ".target { color: purple; background-color: yellow; }"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(html))
+		case "/site.css":
+			_, _ = w.Write([]byte(stylesheet))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	pipeline := newPagePipeline(client, "pipeline-test")
+	pipeline.maxNavigationBytes = int64(len(html) + len(stylesheet) - 1)
+	page := &Page{client: client, pipeline: pipeline}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil {
+		t.Fatal("Navigate succeeded after aggregate HTML+stylesheet bytes exceeded the navigation budget")
+	}
+	if page.Document() != nil {
+		t.Fatal("over-budget stylesheet candidate unexpectedly committed")
+	}
+}
