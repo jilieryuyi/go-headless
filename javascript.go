@@ -113,7 +113,7 @@ func scanHTMLScriptTokens(reader io.Reader, visit func(pageScript) error) error 
 			if err := tokenizer.Err(); err != nil && err != io.EOF { return err }
 			if current != nil { return fmt.Errorf("goheadless: unterminated script element") }
 			return nil
-		case xhtml.StartTagToken:
+		case xhtml.StartTagToken, xhtml.SelfClosingTagToken:
 			name, hasAttr := tokenizer.TagName()
 			if !strings.EqualFold(string(name), "script") { continue }
 			if current != nil { return fmt.Errorf("goheadless: nested script start token") }
