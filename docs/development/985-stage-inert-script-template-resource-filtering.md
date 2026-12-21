@@ -17,6 +17,7 @@ Close an execution-safety gap before connecting parser sessions to navigation: s
 All tests remain in page_pipeline_test.go.
 
 - Resource discovery includes only active HTML script resources, excluding template-contained resources and SVG scripts.
+- A template-contained style element does not contribute CSS declarations to elements outside the template.
 - Script execution invokes the configured executor only for an active HTML script, not template or SVG scripts.
 
 ## Compatibility and remaining scope
@@ -31,12 +32,13 @@ All tests remain in page_pipeline_test.go.
 - [x] Exclude template descendants from document resource discovery.
 - [x] Exclude foreign-namespace script nodes from HTML script resource discovery.
 - [x] Exclude template-contained and foreign-namespace scripts from the existing JavaScript execution pass.
+- [x] Exclude template-contained style elements from navigation style preparation and CSS cascade collection.
 - [x] Add colocated resource-discovery and execution regression tests.
-- [ ] Add explicit parser-session script classification for classic/module/unsupported, async/defer, and template-inert cases.
+- [x] Add explicit parser-session script kind/scheduling metadata for classic/module/unsupported and async/defer cases (Stage 986).
 - [ ] Build resource checkpoints for preceding stylesheets and parser-blocking external scripts.
 - [ ] Integrate parser sessions into candidate navigation without weakening byte budgets, cancellation, or commit isolation.
 - [ ] Validate with focused/full tests, vet, race, CGO-disabled checks, and Linux/macOS/Windows CI.
 
 ## Validation status
 
-Changes are committed directly to main. Exact-head Actions run [50730915784](https://github.com/jilieryuyi/go-headless/actions/runs/50730915784) is queued; no test result is claimed.
+Changes are committed directly to main. Exact-head Actions run [50731252357](https://github.com/jilieryuyi/go-headless/actions/runs/50731252357) is queued; no test result is claimed.
