@@ -3378,6 +3378,9 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
 	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 
 	if _, err := runtime.RunString(`
@@ -3429,6 +3432,9 @@ func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
 	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 
 	if _, err := runtime.RunString(`
@@ -3468,6 +3474,9 @@ func TestBrowserEventLoopDispatchesUnhandledRejectionsInTrackerOrder(t *testing.
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
 	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 
 	if _, err := runtime.RunString(`
@@ -3496,6 +3505,9 @@ func TestBrowserEventLoopDefersRejectionHandledUntilCheckpointFlush(t *testing.T
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
 	}
 	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 
@@ -3534,6 +3546,9 @@ func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
 	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 
 	if _, err := runtime.RunString(`
@@ -3570,6 +3585,9 @@ func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
 	bridge.eventLoop = loop
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
 	}
 	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 
