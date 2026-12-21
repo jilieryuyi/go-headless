@@ -12567,3 +12567,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep the regression in the existing `js/builtin_typedarrays_test.go`; do not add another test file.
 - [ ] Run `CGO_ENABLED=0 go test ./js`, `CGO_ENABLED=0 go test ./...`, race tests, vet, and exact-head Ubuntu/macOS/Windows CI; repair any failures and continue.
 - Test commit: `b429338`.
+
+
+## SharedArrayBuffer slice species conformance follow-up (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
+
+- [x] Verify `@@species` receives the normalized result byte length.
+- [x] Verify a species-created SharedArrayBuffer larger than the requested range is accepted and only the requested prefix is written.
+- [x] Reject undersized species results, non-SharedArrayBuffer results, and returning the source buffer itself.
+- [x] Keep coverage in `js/builtin_typedarrays_test.go`.
+- [ ] Run focused JS tests, full CGO-disabled suite, race, vet, and exact-head CI; fix failures and continue.
+- Test commit: `5ce7bc1`.
