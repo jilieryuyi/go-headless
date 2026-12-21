@@ -12076,7 +12076,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Resume the same parser session and preserve candidate cancellation/commit isolation.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [987-stage-per-script-stylesheet-blocking-checkpoints.md](development/987-stage-per-script-stylesheet-blocking-checkpoints.md).
-- Exact-head CI run [50731132769](https://github.com/jilieryuyi/go-headless/actions/runs/50731132769) is queued; no platform result is available yet.
+- Exact-head CI run [50731252357](https://github.com/jilieryuyi/go-headless/actions/runs/50731252357) is queued; no platform result is available yet.
 
 ### Stage 986 — Script kind and scheduling classification baseline
 **Status: SCRIPT KIND/SCHEDULING METADATA AND REGRESSIONS COMMITTED; NAVIGATION SCHEDULER PENDING**
@@ -12090,7 +12090,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Integrate parser sessions into candidate navigation without weakening cancellation or commit isolation.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [986-stage-script-kind-scheduling-classification.md](development/986-stage-script-kind-scheduling-classification.md).
-- Exact-head CI run [50731014382](https://github.com/jilieryuyi/go-headless/actions/runs/50731014382) is queued; no platform result is available yet.
+- Exact-head CI run [50731252357](https://github.com/jilieryuyi/go-headless/actions/runs/50731252357) is queued; no platform result is available yet.
 
 ### Stage 985 — Inert script and template resource filtering
 **Status: TEMPLATE/FOREIGN SCRIPT FILTERING AND REGRESSIONS COMMITTED; INCREMENTAL NAVIGATION SCHEDULING PENDING**
@@ -12098,13 +12098,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Skip template subtrees during document resource discovery so inert descendants do not trigger stylesheet, image, or script fetches.
 - [x] Exclude SVG/MathML foreign-namespace scripts from HTML script discovery.
 - [x] Reuse the same HTML-namespace/template-ancestry filter in the existing JavaScript execution path.
+- [x] Ignore template-contained style elements during navigation preparation and CSS cascade collection.
 - [x] Add colocated resource-discovery and executor regressions in page_pipeline_test.go.
 - [x] Add explicit script kind/scheduling classification for classic, module, unsupported/data-block, async, and defer cases; template-inert filtering is covered by Stage 985 tests.
 - [ ] Build resource checkpoints so preceding stylesheets gate parser-blocking script execution and external scripts retain fetch budgets.
 - [ ] Integrate parser sessions into candidate navigation while preserving cancellation, candidate isolation, and commit guarantees.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [985-stage-inert-script-template-resource-filtering.md](development/985-stage-inert-script-template-resource-filtering.md).
-- Exact-head CI run [50731014382](https://github.com/jilieryuyi/go-headless/actions/runs/50731014382) is queued; no platform result is available yet.
+- Exact-head CI run [50731252357](https://github.com/jilieryuyi/go-headless/actions/runs/50731252357) is queued; no platform result is available yet.
 
 ### Stage 984 — Resumable parser session adapter boundary
 **Status: OPTIONAL SESSION ADAPTER AND LIVE-DOM REGRESSIONS COMMITTED; NAVIGATION SCHEDULING INTEGRATION PENDING**
