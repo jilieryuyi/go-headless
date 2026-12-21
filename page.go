@@ -1219,7 +1219,8 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 		return nil
 	}
 	if len(certificate.Raw) != 0 {
-		if cloned, err := x509.ParseCertificate(certificate.Raw); err == nil {
+		// ParseCertificate retains slices into its input DER. Detach it first.
+		if cloned, err := x509.ParseCertificate(append([]byte(nil), certificate.Raw...)); err == nil {
 			return cloned
 		}
 	}
@@ -1236,7 +1237,16 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	cloned.DNSNames = append([]string(nil), certificate.DNSNames...)
 	cloned.EmailAddresses = append([]string(nil), certificate.EmailAddresses...)
 	cloned.IPAddresses = append([]net.IP(nil), certificate.IPAddresses...)
+	for i, ip := range cloned.IPAddresses {
+		cloned.IPAddresses[i] = append(net.IP(nil), ip...)
+	}
 	cloned.URIs = append([]*url.URL(nil), certificate.URIs...)
+	for i, uri := range cloned.URIs {
+		if uri != nil {
+			copyURI := *uri
+			cloned.URIs[i] = &copyURI
+		}
+	}
 	cloned.OCSPServer = append([]string(nil), certificate.OCSPServer...)
 	cloned.IssuingCertificateURL = append([]string(nil), certificate.IssuingCertificateURL...)
 	cloned.CRLDistributionPoints = append([]string(nil), certificate.CRLDistributionPoints...)
