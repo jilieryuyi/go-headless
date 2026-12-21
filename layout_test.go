@@ -1909,6 +1909,54 @@ func TestLayoutEmptyBlockPaddingStopsMarginCollapseBetweenBFCs(t *testing.T) {
 	}
 }
 
+
+func TestLayoutInlineContentStopsEmptyBlockMarginCollapseBetweenBFCs(t *testing.T) {
+	tests := []struct {
+		name string
+		content string
+	}{
+		{name: "text content", content: "inline text"},
+		{name: "inline element", content: "<span>inline text</span>"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.first { overflow: hidden; margin-bottom: 30px; }
+				.first-child, .second-child { height: 10px; }
+				.empty { margin-top: -20px; margin-bottom: 15px; }
+				.second { display: flow-root; margin-top: 25px; }
+			</style></head><body>
+				<div class="first"><div class="first-child"></div></div>
+				<div class="empty">` + tc.content + `</div>
+				<div class="second"><div class="second-child"></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 3 || len(body.Children[0].Children) != 1 ||
+				len(body.Children[2].Children) != 1 {
+				t.Fatalf("unexpected BFC/inline-content structure: %+v", body.Children)
+			}
+			first, separator, second := body.Children[0], body.Children[1], body.Children[2]
+			if separator.Content.Height != 0 {
+				t.Fatalf("inline-only separator should have zero block content height in this layout subset: %+v", separator)
+			}
+			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+			if gotGap != 35 {
+				t.Fatalf("inline content should stop empty-block margin collapse: gap=%v, want 35; first=%+v separator=%+v second=%+v",
+					gotGap, first, separator, second)
+			}
+		})
+	}
+}
+
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name        string
