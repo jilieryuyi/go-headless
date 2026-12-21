@@ -384,6 +384,7 @@ type navigationCandidate struct {
 	document *Document
 	finalURL *url.URL
 	resources ResourceDiscovery
+	budget *ResourceBudget
 	loadedResources []*ResourceResponse
 	stylesheets []*StylesheetModel
 	scripts []ScriptExecution
