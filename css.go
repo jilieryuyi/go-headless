@@ -115,7 +115,7 @@ func collectCSSRules(document *Document) []cssRule {
 		if node.Type != xhtml.ElementNode { return }
 		switch node.Data {
 		case "style":
-			if parsed, ok := document.parsedStyleSheets[node]; ok {
+			if parsed, ok := document.parsedStyleSheets[node]; ok && len(parsed) > 0 {
 				for _, rule := range parsed {
 					rule.order += len(rules)
 					rules = append(rules, rule)
