@@ -4122,6 +4122,32 @@ func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 }
 
 
+
+func TestPageRuntimeOwnerRunsCleanupOnClose(t *testing.T) {
+	cleaned := make(chan struct{}, 1)
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 7, nil, nil, func(runtime *goja.Runtime) {
+		if runtime == nil {
+			t.Error("cleanup received nil Runtime")
+		}
+		cleaned <- struct{}{}
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	owner.close()
+	select {
+	case <-cleaned:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner cleanup was not invoked")
+	}
+	owner.close()
+	select {
+	case <-cleaned:
+		t.Fatal("Runtime owner cleanup ran more than once")
+	default:
+	}
+}
+
 func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
 	runtime := goja.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
