@@ -311,7 +311,9 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	_, err := s.owner.doForGeneration(execCtx, candidate.sequence, func(runtime *goja.Runtime) (any, error) {
 		execution.Runtime = runtime
 		if candidate != nil {
-			candidate.scripts = append(candidate.scripts, execution)
+			recorded := execution
+			recorded.Runtime = nil
+			candidate.scripts = append(candidate.scripts, recorded)
 		}
 		if err := s.eventLoop.enqueueTask(func(taskCtx context.Context) error {
 			return s.executor.Execute(taskCtx, execution)
@@ -656,7 +658,15 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	plan := planPageScriptExecution(scripts)
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancel()
-	if parserSession == nil || parserSession.owner == nil {
+	if parserSession == nil {
+		var err error
+		parserSession, err = p.newParserScriptExecutionSession(doc, baseURL, navigationSeq)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: initialize candidate JavaScript Runtime owner: %w", err)
+		}
+		candidate.runtimeOwner = parserSession.owner
+	}
+	if parserSession.owner == nil || parserSession.eventLoop == nil {
 		return nil, fmt.Errorf("goheadless: candidate JavaScript Runtime owner is not initialized")
 	}
 	totalBytes := 0
@@ -678,7 +688,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
 		_, err := parserSession.owner.doForGeneration(execCtx, candidate.sequence, func(runtime *goja.Runtime) (any, error) {
 			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
-			candidate.scripts = append(candidate.scripts, execution)
+			recorded := execution
+			recorded.Runtime = nil
+			candidate.scripts = append(candidate.scripts, recorded)
 			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
 				return executor.Execute(taskCtx, execution)
 			}); err != nil {
