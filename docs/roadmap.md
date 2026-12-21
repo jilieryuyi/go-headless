@@ -10428,3 +10428,12 @@ Implementation: 2b6b1232d263c81e593162555cd78f0c719c65eb; test: 684df097dbe1a541
 - [ ] Verify exact-head CI.
 
 Implementation: 537996c9748a5161937719ef55f79060051fd9fe; test: 59a2c1613197a460847ab1cc4142621388d636bd.
+
+## Stage 876 — Primitive exceptions in assertion formatting
+
+**Status: regression tests committed; CI pending.**
+
+- [x] Cover preservation of undefined, zero, false and string exceptions during value formatting.
+- [ ] Verify exact-head CI.
+
+Test: 7a13ee485f468dc455f8b3e3732c58419db6e594. Existing implementation unchanged.
