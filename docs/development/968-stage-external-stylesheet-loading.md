@@ -1,0 +1,35 @@
+# Stage 968 — External stylesheet loading and cascade integration
+
+## Goal
+
+Load external stylesheets as part of the navigation candidate, reuse the page's shared resource loader and aggregate byte budget, and make their rules participate in the existing CSS cascade at the stylesheet's DOM position.
+
+This stage deliberately builds on the current CSS subset. It does not claim complete CSSOM, media-query, import, or browser rendering conformance.
+
+## Implemented
+
+- [x] Resource discovery records `link` elements whose whitespace-separated `rel` contains `stylesheet`, preserving the source DOM node and document order.
+- [x] Resolve relative stylesheet URLs against the final redirected document URL.
+- [x] Fetch each stylesheet through the page-owned `ResourceFetcher`, sharing the navigation `ResourceBudget` and the configured per-resource limit.
+- [x] Preserve redirect-final URL and response metadata; dispatch the existing `OnRequest` observer for stylesheet responses.
+- [x] Parse stylesheet payloads through the `StylesheetProcessor` boundary, with the current CSS parser adapter.
+- [x] Attach fetched stylesheet source to its original `link` node so cascade collection interleaves external links and embedded `style` elements in DOM order.
+- [x] Keep all stylesheet state on the uncommitted candidate document. Fetch or parse errors abort the candidate; the previous active document remains installed.
+- [x] Add a colocated integration regression for relative URLs, redirects, request observation, and external-versus-embedded cascade order.
+- [x] Add a regression proving an HTTP failure loading an external stylesheet prevents the candidate document from committing.
+
+## Current policy and limitations
+
+- Stylesheet fetch/parse failure currently fails the navigation candidate. This is an explicit initial policy, not a claim that it matches every browser's load-event behavior.
+- Stylesheet responses are fetched sequentially in document order.
+- The CSS parser is the repository's existing bounded subset. Unsupported rules remain unsupported.
+- `@import`, media-query evaluation, alternate stylesheet selection, disabled stylesheet behavior, CSS URL subresources, font loading, and CSSOM mutation are not implemented by this stage.
+- The stylesheet processor returns a source model; CSS rules are currently parsed when the document's computed-style collector visits the associated stylesheet node.
+
+## Validation status
+
+- Regression tests are committed in `page_pipeline_test.go`.
+- Exact-head Linux, macOS, and Windows Actions run must complete before marking this stage verified.
+- Run focused page-pipeline tests, full `CGO_ENABLED=0 go test ./...`, race-sensitive tests, and `CGO_ENABLED=0 go vet ./...`.
+
+Implementation commits include `15348bdd2b23a34f615e95c10d560b7ef7d66da9` and `5483cebc476f5c9f4f2030d7fc72f447d4ef6bbf`; integration coverage is in `4bcef264a4b233b01c6f54ea1577fc5a174728ec` and `53bea3a2539881856d90cda091caa4315720c0a1`.
