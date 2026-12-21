@@ -248,3 +248,19 @@ The uploaded Windows log contains six explicit root-package test failures and on
 **CI checkpoint:** code/test head `3c64f29362700d1f34223f1d721f8e56bac05832` is tracked by [Actions run 50830407325](https://github.com/jilieryuyi/go-headless/actions/runs/50830407325), currently queued. This is not a passing result.
 
 **Verification:** no Go tests were executed in this environment. These changes are based on the uploaded log and source/test inspection only. Do not mark BF-035 through BF-040 passed until the focused tests, full `go test ./... -count=1`, `go vet ./...`, and exact-head CI are complete.
+
+
+## Latest failure inventory — debug(8).log
+
+The uploaded Windows log reports one explicit root-package test failure and then a nil-pointer panic that aborts the root package. The CSS selector regression tests shown before the failure and the JavaScript parser/unistring package tests shown after the root-package failure pass; the panic prevents treating the full suite as successful.
+
+| ID | Failing test / panic | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-041 | `TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses` | The test still expected an already-running owner callback to be overwritten with `errPageRuntimeOwnerClosed`, conflicting with BF-037's shutdown contract: an in-flight callback that returns successfully keeps its result, while queued host completions are rejected/drained. Updated the assertion to require the successful callback result and retain closed-owner assertions for all queued async results. | Test contract updated; validation pending |
+| BF-042 | Panic in `TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted` | After a parser-blocking exception, `executeDocumentScripts` closes the Runtime owner. The regression then called `session.owner.do` and dereferenced a Runtime value from a closed owner, causing the panic instead of testing whether the later script ran. Replaced the post-shutdown Runtime access with an execution counter in the test ScriptExecutor and assert that the later script was never submitted. | Test fixture updated; validation pending |
+
+### Changes committed directly to main for debug(8).log
+
+- `780c533` — align the owner-shutdown test with the in-flight callback result contract and avoid querying a Runtime after the fatal parser-script path has closed its owner.
+
+**Verification:** the uploaded log is evidence for the two test issues above only. No Go tests were executed in this environment. Focused tests, `go test ./... -count=1`, `go vet ./...`, and exact-head CI remain pending.
