@@ -1019,11 +1019,19 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		if !current { return }
 
 		requestSnapshot := cloneRequestSnapshot(request)
+		// Keep a pristine source for error observers: the OnRequest callback
+		// and responseSnapshot.Request intentionally share the mutable callback
+		// snapshot, so cloning that snapshot after a panic would leak callback
+		// mutations into OnRequestError.
+		errorRequestBase := cloneRequestSnapshot(requestSnapshot)
 		// An empty URL path is serialized as "/" by HTTP transports. Expose
 		// that same effective path to observers without mutating the request
 		// owned by net/http or another callback.
 		if requestSnapshot.URL != nil && requestSnapshot.URL.Path == "" {
 			requestSnapshot.URL.Path = "/"
+		}
+		if errorRequestBase.URL != nil && errorRequestBase.URL.Path == "" {
+			errorRequestBase.URL.Path = "/"
 		}
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
@@ -1074,7 +1082,17 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			}()
 			callback(requestSnapshot, responseSnapshot)
 		}()
-		if panicked {
+		func() {
+			// The pristine source may own a replayable body reader. Release it
+			// after error dispatch (also when an error observer itself panics).
+			defer func() {
+				if errorRequestBase.Body != nil && errorRequestBase.Body != requestSnapshot.Body {
+					_ = errorRequestBase.Body.Close()
+				}
+			}()
+			if !panicked {
+				return
+			}
 			if len(errorCallbacks) == 0 {
 				panic(panicValue)
 			}
@@ -1086,16 +1104,17 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				if !current {
 					return
 				}
-				errorRequestSnapshot := cloneRequestSnapshot(requestSnapshot)
+				errorRequestSnapshot := cloneRequestSnapshot(errorRequestBase)
 				func() {
 					defer func() {
-						if errorRequestSnapshot.Body != nil && errorRequestSnapshot.Body != requestSnapshot.Body {
+						if errorRequestSnapshot.Body != nil && errorRequestSnapshot.Body != errorRequestBase.Body {
 							_ = errorRequestSnapshot.Body.Close()
 						}
 					}()
 					errorCallback(errorRequestSnapshot, callbackErr)
 				}()
 			}
+		}()
 		}
 	}
 }
