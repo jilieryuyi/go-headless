@@ -4524,3 +4524,45 @@ func TestDOMAbortSignalRemovesSiblingListenerDuringDispatch(t *testing.T) {
 		t.Fatalf("abort signal state = %#v", runtime.Get("abortDuringDispatchState").Export())
 	}
 }
+
+func TestDOMEventDispatchRestoresStateAfterHostAccessorPanic(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		const event = new Event("cleanup");
+		Object.defineProperty(target, "oncleanup", {
+			configurable: true,
+			get() { throw new Error("host accessor failure"); }
+		});
+		globalThis.dispatchAccessorErrorCaught = false;
+		try { target.dispatchEvent(event); } catch (error) {
+			dispatchAccessorErrorCaught = error.message === "host accessor failure";
+		}
+		globalThis.dispatchStateAfterAccessorError = [
+			event.currentTarget === null, event.eventPhase, event.target === target
+		];
+		Object.defineProperty(target, "oncleanup", { configurable: true, value: null });
+		globalThis.redispatchAfterAccessorError = target.dispatchEvent(event);
+		globalThis.dispatchStateAfterRetry = [event.currentTarget === null, event.eventPhase];
+	`); err != nil {
+		t.Fatalf("recover after event accessor panic: %v", err)
+	}
+	if !runtime.Get("dispatchAccessorErrorCaught").ToBoolean() {
+		t.Fatal("dispatch did not surface the throwing event-handler accessor")
+	}
+	state, ok := runtime.Get("dispatchStateAfterAccessorError").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(state, []interface{}{true, int64(0), true}) {
+		t.Fatalf("dispatch state after accessor error = %#v", runtime.Get("dispatchStateAfterAccessorError").Export())
+	}
+	if !runtime.Get("redispatchAfterAccessorError").ToBoolean() {
+		t.Fatal("Event could not be redispatched after accessor error")
+	}
+	state, ok = runtime.Get("dispatchStateAfterRetry").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(state, []interface{}{true, int64(0)}) {
+		t.Fatalf("dispatch state after retry = %#v", runtime.Get("dispatchStateAfterRetry").Export())
+	}
+}
