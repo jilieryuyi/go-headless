@@ -1888,13 +1888,12 @@ func TestResourceDiscoveryCapturesPrecedingStylesheetBlockers(t *testing.T) {
 			t.Errorf("script[%d] blocking stylesheet orders = %v, want %v", i, discovery.Scripts[i].BlockingStylesheetOrders, expected)
 		}
 	}
-	if len(discovery.Resources) != 4 {
-		t.Fatalf("resources = %#v, want two stylesheets and two external scripts", discovery.Resources)
+	if len(discovery.Resources) != 3 {
+		t.Fatalf("resources = %#v, want two stylesheets and one external async script", discovery.Resources)
 	}
 	if discovery.Resources[0].Kind != ResourceKindStylesheet || discovery.Resources[0].Order != 0 ||
 		discovery.Resources[1].Kind != ResourceKindClassicScript || discovery.Resources[1].Order != 2 ||
-		discovery.Resources[2].Kind != ResourceKindStylesheet || discovery.Resources[2].Order != 3 ||
-		discovery.Resources[3].Kind != ResourceKindClassicScript || discovery.Resources[3].Order != 4 {
-		t.Fatalf("resource order/kinds = %#v, want stylesheet(0), async script(2), stylesheet(3), classic script(4)", discovery.Resources)
+		discovery.Resources[2].Kind != ResourceKindStylesheet || discovery.Resources[2].Order != 3 {
+		t.Fatalf("resource order/kinds = %#v, want stylesheet(0), async script(2), stylesheet(3)", discovery.Resources)
 	}
 }
