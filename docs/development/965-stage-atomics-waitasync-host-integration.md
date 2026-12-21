@@ -23,6 +23,7 @@
 
 - [ ] Focused Atomics/shared-store tests.
 - [ ] Runtime async handoff tests: owner-only draining and concurrent producer safety.
+- [ ] Runtime async handoff tests: owner-only draining and concurrent producer safety.
 - [ ] Full Go test suite with CGO disabled.
 - [ ] Race detector and vet.
 - [ ] Exact-head Linux, macOS, and Windows CI.
