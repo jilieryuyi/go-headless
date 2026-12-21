@@ -1448,3 +1448,64 @@ func TestLayoutNestedFlowRootContainsDescendantMargins(t *testing.T) {
 		t.Fatalf("descendant margin changed outer container position: smallY=%v largeY=%v", outerSmall.Content.Y, outerLarge.Content.Y)
 	}
 }
+
+func TestLayoutNestedEmptyBlockChainStopsAtFlowRootMarginBoundary(t *testing.T) {
+	layoutWithChildMargin := func(margin string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			body { margin: 0; }
+			.previous { height: 10px; margin-bottom: 20px; }
+			.outer { margin-top: 5px; margin-bottom: 10px; }
+			.empty-a { margin-top: 15px; margin-bottom: -5px; }
+			.empty-b { margin-top: -10px; margin-bottom: 8px; }
+			.root { display: flow-root; margin-top: 7px; margin-bottom: -3px; }
+			.child { height: 10px; margin-top: CHILD_MARGIN; margin-bottom: 0; }
+			.next { height: 10px; margin-top: 12px; }
+		</style></head><body>
+			<div class="previous"></div>
+			<div class="outer"><div class="empty-a"><div class="empty-b"><div class="root"><div class="child"></div></div></div></div></div>
+			<div class="next"></div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "CHILD_MARGIN", margin)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		boxes, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := boxes[0].Children[0]
+		if len(body.Children) != 3 {
+			t.Fatalf("body children = %d, want 3", len(body.Children))
+		}
+		outer, next := body.Children[1], body.Children[2]
+		if len(outer.Children) != 1 || len(outer.Children[0].Children) != 1 ||
+			len(outer.Children[0].Children[0].Children) != 1 ||
+			len(outer.Children[0].Children[0].Children[0].Children) != 1 {
+			t.Fatalf("unexpected nested block structure: outer=%+v", outer)
+		}
+		emptyA := outer.Children[0]
+		emptyB := emptyA.Children[0]
+		root := emptyB.Children[0]
+		return outer, emptyA, root, next
+	}
+
+	outerSmall, emptyASmall, rootSmall, nextSmall := layoutWithChildMargin("20px")
+	outerLarge, emptyALarge, rootLarge, nextLarge := layoutWithChildMargin("50px")
+	if rootSmall.Content.Height != 30 || rootLarge.Content.Height != 60 {
+		t.Fatalf("flow-root should contain descendant top margin: small=%+v large=%+v", rootSmall, rootLarge)
+	}
+	if outerLarge.Content.Height-outerSmall.Content.Height != 30 ||
+		emptyALarge.Content.Height-emptyASmall.Content.Height != 30 ||
+		nextLarge.Content.Y-nextSmall.Content.Y != 30 {
+		t.Fatalf("descendant margin did not propagate only through ancestor flow height: small outer=%+v empty=%+v root=%+v next=%+v; large outer=%+v empty=%+v root=%+v next=%+v",
+			outerSmall, emptyASmall, rootSmall, nextSmall, outerLarge, emptyALarge, rootLarge, nextLarge)
+	}
+	if outerSmall.Content.Y != outerLarge.Content.Y ||
+		emptyASmall.Content.Y != emptyALarge.Content.Y ||
+		rootSmall.Content.Y != rootLarge.Content.Y {
+		t.Fatalf("descendant margin escaped through the flow-root top boundary: small outer=%+v empty=%+v root=%+v; large outer=%+v empty=%+v root=%+v",
+			outerSmall, emptyASmall, rootSmall, outerLarge, emptyALarge, rootLarge)
+	}
+}
