@@ -54,6 +54,7 @@ func (r *Runtime) validateAtomicsArgs(call FunctionCall) (*typedArrayObject, int
 	}
 	ta.viewedArrayBuf.ensureNotDetached(true)
 	index := r.toIndex(call.Argument(1))
+	ta.viewedArrayBuf.ensureNotDetached(true)
 	if index >= ta.length || !ta.isValidIntegerIndex(index) {
 		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
 	}
