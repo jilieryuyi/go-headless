@@ -1720,3 +1720,87 @@ func TestSharedTypedArrayCallbacksReadLiveValues(t *testing.T) {
 		})
 	}
 }
+
+
+func TestSharedByteStoreBoundsAndSnapshots(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if store.byteLength() != 4 {
+		t.Fatalf("byteLength = %d, want 4", store.byteLength())
+	}
+	if !store.writeAt(1, []byte{2, 3}) {
+		t.Fatal("valid writeAt rejected")
+	}
+	got := make([]byte, 4)
+	if !store.readAt(0, got) || !bytes.Equal(got, []byte{0, 2, 3, 0}) {
+		t.Fatalf("readAt snapshot = %v", got)
+	}
+	for _, offset := range []int{-1, 5, int(^uint(0) >> 1)} {
+		if store.readAt(offset, make([]byte, 1)) {
+			t.Errorf("readAt unexpectedly accepted offset %d", offset)
+		}
+		if store.writeAt(offset, []byte{1}) {
+			t.Errorf("writeAt unexpectedly accepted offset %d", offset)
+		}
+	}
+	if store.readAt(4, nil) != true || store.writeAt(4, nil) != true {
+		t.Fatal("zero-length access at end must be valid")
+	}
+	if _, err := newSharedByteStore(-1); err == nil {
+		t.Fatal("negative shared byte store size must be rejected")
+	}
+}
+
+func TestSharedByteStoreConcurrentSnapshotsAreConsistent(t *testing.T) {
+	const size = 128
+	store, err := newSharedByteStore(size)
+	if err != nil {
+		t.Fatal(err)
+	}
+	patternA := bytes.Repeat([]byte{0xA5}, size)
+	patternB := bytes.Repeat([]byte{0x5A}, size)
+	if !store.writeAt(0, patternA) {
+		t.Fatal("initial write failed")
+	}
+
+	var wg sync.WaitGroup
+	errCh := make(chan string, 8)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 2000; i++ {
+			pattern := patternA
+			if i%2 != 0 {
+				pattern = patternB
+			}
+			if !store.writeAt(0, pattern) {
+				errCh <- "writer rejected an in-bounds write"
+				return
+			}
+		}
+	}()
+	for reader := 0; reader < 7; reader++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			snapshot := make([]byte, size)
+			for i := 0; i < 2000; i++ {
+				if !store.readAt(0, snapshot) {
+					errCh <- "reader rejected an in-bounds read"
+					return
+				}
+				if !bytes.Equal(snapshot, patternA) && !bytes.Equal(snapshot, patternB) {
+					errCh <- "reader observed a torn shared-store snapshot"
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	close(errCh)
+	for message := range errCh {
+		t.Error(message)
+	}
+}
