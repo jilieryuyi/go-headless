@@ -3191,3 +3191,38 @@ func TestPageRuntimeOwnerHostCompletionQueueDoesNotBlockAndBoundsCapacity(t *tes
 		t.Fatal("owner did not resume after releasing request")
 	}
 }
+
+
+func TestPageRuntimeOwnerCloseInterruptsHostCompletion(t *testing.T) {
+	started := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 53, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 53,
+		id:         1,
+		kind:       "blocking-script",
+		apply: func(runtime *goja.Runtime, _ any, _ error) {
+			close(started)
+			_, _ = runtime.RunString("while (true) {}")
+		},
+	}); err != nil {
+		t.Fatalf("enqueue blocking completion: %v", err)
+	}
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not start host completion")
+	}
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not interrupt active host completion")
+	}
+}
