@@ -98,6 +98,49 @@ func planPageScriptExecution(scripts []pageScript) pageScriptExecutionPlan {
 	return plan
 }
 
+// scanHTMLScriptTokens discovers classic script elements directly from the HTML
+// tokenizer without requiring a completed DOM. It is an incremental discovery
+// primitive; DOM tree construction and parser pause/resume are not yet wired.
+func scanHTMLScriptTokens(reader io.Reader, visit func(pageScript) error) error {
+	if reader == nil { return fmt.Errorf("goheadless: nil HTML token reader") }
+	if visit == nil { return fmt.Errorf("goheadless: nil script token visitor") }
+	tokenizer := xhtml.NewTokenizer(reader)
+	var current *pageScript
+	order := 0
+	for {
+		switch tokenizer.Next() {
+		case xhtml.ErrorToken:
+			if err := tokenizer.Err(); err != nil && err != io.EOF { return err }
+			if current != nil { return fmt.Errorf("goheadless: unterminated script element") }
+			return nil
+		case xhtml.StartTagToken:
+			name, hasAttr := tokenizer.TagName()
+			if !strings.EqualFold(string(name), "script") { continue }
+			if current != nil { return fmt.Errorf("goheadless: nested script start token") }
+			script := pageScript{order: order, scheduling: ScriptSchedulingParserBlocking}
+			order++
+			for hasAttr {
+				key, value, more := tokenizer.TagAttr()
+				switch strings.ToLower(string(key)) {
+				case "src": script.src = string(value)
+				case "async": script.scheduling = ScriptSchedulingAsync
+				case "defer": if script.scheduling != ScriptSchedulingAsync { script.scheduling = ScriptSchedulingDefer }
+				}
+				hasAttr = more
+			}
+			current = &script
+		case xhtml.TextToken:
+			if current != nil { current.code += string(tokenizer.Text()) }
+		case xhtml.EndTagToken:
+			name, _ := tokenizer.TagName()
+			if current != nil && strings.EqualFold(string(name), "script") {
+				if err := visit(*current); err != nil { return err }
+				current = nil
+			}
+		}
+	}
+}
+
 // gojaScriptExecutor adapts the page's existing Goja realm to the engine-neutral
 // ScriptExecutor contract. Replacing the engine no longer changes navigation's
 // script discovery, resource loading, or scheduling code.
