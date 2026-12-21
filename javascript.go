@@ -229,6 +229,9 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		if !pending {
 			continue
 		}
+		// Remove the pending entry before dispatch so a handler attached during
+		// unhandledrejection observes the reported state, not the pending state.
+		delete(l.pendingPromiseRejections, promise)
 		if len(l.unhandledPromiseRejections) < maxReportedMicrotaskErrors {
 			rejection := browserPromiseRejection{Promise: promise, Reason: reason}
 			l.unhandledPromiseRejections = append(l.unhandledPromiseRejections, rejection)
@@ -251,7 +254,6 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		} else {
 			l.droppedPromiseRejectionEvents++
 		}
-		delete(l.pendingPromiseRejections, promise)
 	}
 
 	// The handled transition is queued rather than dispatched from Goja's
