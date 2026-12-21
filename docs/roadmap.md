@@ -10582,3 +10582,13 @@ Test: df68161b1c8c6c1f0e413a80f2f2d4b59490b3c0. Existing executor test file reus
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 CI remains non-blocking for development. Investigate failures and record the fix and validation separately.
+
+## Stage 892 — Stable runtime-negative constructor
+
+**Status: implementation and regression committed; CI pending.**
+
+- [x] Capture the expected constructor before executing test source, so global reassignment cannot forge or invalidate a match.
+- [x] Cover replacement, original constructor and removed global in the existing executor test file.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Implementation: 7c83c488f2f780f8e203b59e8d90a9ae4cf7979e; regression: 865c427b783f55bd31f4d70203ece066ca093017. CI remains non-blocking.
