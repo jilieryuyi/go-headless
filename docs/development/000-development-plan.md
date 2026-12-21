@@ -10355,3 +10355,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1058-stage-request-snapshot-metadata-isolation.md](1058-stage-request-snapshot-metadata-isolation.md).
+
+
+### Stage 1059 — Isolate replayable request snapshot bodies
+
+- [x] Use `http.Request.GetBody` to provide an independent Body reader when cloning replayable requests.
+- [x] Preserve source stream behavior when GetBody is unavailable or fails; do not consume non-replayable bodies.
+- [x] Add a colocated regression proving independent readers for multiple snapshots in `page_pipeline_test.go`.
+- [ ] Run focused snapshot tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1059-stage-replayable-request-body-snapshots.md](1059-stage-replayable-request-body-snapshots.md).
