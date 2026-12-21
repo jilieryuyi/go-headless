@@ -1289,3 +1289,22 @@ func TestTypedArrayCallbacksObserveUndefinedAfterBufferDetachment(t *testing.T) 
 		})
 	}
 }
+
+
+func TestTypedArrayToSortedCopiesOffsetViewRange(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		const source = new Uint8Array([99, 3, 1, 2, 88]);
+		const view = source.subarray(1, 4);
+		const sorted = view.toSorted((a, b) => a - b);
+		return sorted.join(",") === "1,2,3" &&
+			view.join(",") === "3,1,2" &&
+			source.join(",") === "99,3,1,2,88";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("toSorted must copy and sort only the elements in the offset view")
+	}
+}
