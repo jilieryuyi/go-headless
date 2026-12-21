@@ -106,6 +106,8 @@ type ResourceRequest struct {
 	Kind ResourceKind
 	Initiator string
 	Order int
+	Method string
+	Header http.Header
 }
 
 // ResourceResponse is an immutable-by-convention snapshot returned by a loader.
@@ -166,9 +168,14 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		return nil, errors.New("goheadless: resource URL must be absolute HTTP(S)")
 	}
 	if maxBytes <= 0 { return nil, errors.New("goheadless: resource byte limit must be positive") }
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, resource.URL.String(), nil)
+	method := resource.Method
+	if method == "" { method = http.MethodGet }
+	req, err := http.NewRequestWithContext(ctx, method, resource.URL.String(), nil)
 	if err != nil { return nil, fmt.Errorf("goheadless: create %s request: %w", resource.Kind, err) }
-	if l.UserAgent != "" { req.Header.Set("User-Agent", l.UserAgent) }
+	for key, values := range resource.Header {
+		for _, value := range values { req.Header.Add(key, value) }
+	}
+	if l.UserAgent != "" && req.Header.Get("User-Agent") == "" { req.Header.Set("User-Agent", l.UserAgent) }
 	resp, err := l.Client.Do(req)
 	if err != nil { return nil, fmt.Errorf("goheadless: fetch %s %s: %w", resource.Kind, resource.URL.Redacted(), err) }
 	defer resp.Body.Close()
