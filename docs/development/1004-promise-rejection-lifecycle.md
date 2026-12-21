@@ -81,3 +81,11 @@ API note: no host callback is installed by default, so existing applications ret
 - [ ] Run focused/full tests, race detector, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
 
 Code commits: `a9136c4` (shutdown cleanup), `be7a2e5` (regression test).
+
+## Source audit follow-up — duplicate close declaration (2026-12-21)
+
+- [x] Removed a stale duplicate `browserEventLoop.close` method that only marked the loop closed and conflicted with the later cleanup implementation at compile time.
+- [x] Retained the cleanup implementation that clears task/microtask queues, Promise tracking state, and host callbacks; `TestBrowserEventLoopCloseReleasesRetainedRuntimeState` already asserts this contract.
+- [ ] Verify focused/full Go tests, race, vet, CGO-disabled builds, and exact-head Ubuntu/macOS/Windows CI.
+
+Commit: `a556b52210b4099683397b8be347790d16d80872`.
