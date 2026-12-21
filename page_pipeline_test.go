@@ -413,6 +413,32 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 }
 
 
+func TestNavigateContinuesAfterParserBlockingScriptFailure(t *testing.T) {
+	const html = `<!doctype html><html><head>
+<script>window.failedScriptStarted = true; throw new Error("parser script failed");</script>
+<script>
+window.laterParserScriptRan = true;
+document.addEventListener("DOMContentLoaded", function() { window.dclAfterParserFailure = true; });
+window.addEventListener("load", function() { window.loadAfterParserFailure = true; });
+</script>
+</head><body>ready</body></html>`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = w.Write([]byte(html))
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "script-failure-navigation-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should recover from one parser-blocking script exception: %v", err)
+	}
+	for _, name := range []string{"failedScriptStarted", "laterParserScriptRan", "dclAfterParserFailure", "loadAfterParserFailure"} {
+		value, err := page.Eval(context.Background(), "Boolean(window."+name+")")
+		if err != nil { t.Fatalf("evaluate %s: %v", name, err) }
+		if value != true { t.Errorf("window.%s = %v, want true", name, value) }
+	}
+}
+
 func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	const source = "window.pipelineHook = 'called';"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
