@@ -482,3 +482,33 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 		}
 	}
 }
+
+
+// TestNavigateCSSImportsConsumeSharedNavigationBudget verifies imported CSS
+// bytes are charged to the same aggregate budget as the HTML and parent CSS.
+func TestNavigateCSSImportsConsumeSharedNavigationBudget(t *testing.T) {
+	html := `<html><head><link rel="stylesheet" href="/main.css"></head><body></body></html>`
+	mainCSS := `@import "imported.css"; .target { color: red; }`
+	importedCSS := `.target { background-color: blue; }`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(html))
+		case "/main.css", "/imported.css":
+			w.Header().Set("Content-Type", "text/css")
+			if r.URL.Path == "/main.css" { _, _ = w.Write([]byte(mainCSS)) } else { _, _ = w.Write([]byte(importedCSS)) }
+		default:
+			http.NotFound(w)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	pipeline := newPagePipeline(client, "css-import-budget-test")
+	pipeline.maxNavigationBytes = int64(len(html) + len(mainCSS) + len(importedCSS) - 1)
+	page := &Page{client: client, pipeline: pipeline}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
+		t.Fatal("Navigate succeeded after imported CSS exceeded the aggregate navigation budget")
+	}
+	if page.Document() != nil { t.Fatal("failed CSS import navigation committed its candidate document") }
+}
