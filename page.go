@@ -246,9 +246,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			if loaded == nil { return fmt.Errorf("goheadless: load stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted()) }
 			request := &http.Request{Method: http.MethodGet, URL: cloneURL(stylesheet.URL), Header: headers.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
-			if response.Request != nil {
-				request = response.Request
-			}
+			request = resourceObserverRequest(request, response)
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				return fmt.Errorf("goheadless: load stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
@@ -367,7 +365,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
 			request := &http.Request{Method: http.MethodGet, URL: cloneURL(imageURL), Header: imageRequests[i].Header.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
-			if response.Request != nil { request = response.Request }
+			request = resourceObserverRequest(request, response)
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
@@ -625,12 +623,22 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 	return &response
 }
 
+// resourceObserverRequest keeps the call-site URL when a custom fetcher
+// supplies an incomplete response request. A complete response request wins
+// because it identifies the request that actually produced the response.
+func resourceObserverRequest(fallback *http.Request, response *http.Response) *http.Request {
+	if response != nil && response.Request != nil && response.Request.URL != nil {
+		return response.Request
+	}
+	return fallback
+}
+
 // notifyLoadedResource normalizes response snapshots before invoking the
 // existing request observer path, matching other navigation subresource loads.
 func (p *Page) notifyLoadedResource(loaded *ResourceResponse, requestURL *url.URL, headers http.Header, navigationSeq uint64) {
 	request := &http.Request{Method: http.MethodGet, URL: cloneURL(requestURL), Header: headers.Clone()}
 	response := resourceHTTPResponseSnapshot(loaded)
-	if response.Request != nil { request = response.Request }
+	request = resourceObserverRequest(request, response)
 	p.notifyRequest(request, response, loaded.Body, navigationSeq)
 }
 
@@ -672,7 +680,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		if candidate != nil { candidate.loadedResources = append(candidate.loadedResources, loaded) }
 		request := &http.Request{Method: http.MethodGet, URL: cloneURL(resolved), Header: headers.Clone()}
 		response := resourceHTTPResponseSnapshot(loaded)
-		if response.Request != nil { request = response.Request }
+		request = resourceObserverRequest(request, response)
 		p.notifyRequest(request, response, loaded.Body, navigationSeq)
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return "", fmt.Errorf("goheadless: load CSS import %s: unexpected HTTP status %d", resolved.Redacted(), loaded.StatusCode)

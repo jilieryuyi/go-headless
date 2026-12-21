@@ -4699,3 +4699,52 @@ func TestPageOnRequestRejectsMissingRequestURL(t *testing.T) {
 	if calls != 1 { t.Fatalf("OnRequest calls after both URLs are missing = %d, want 1", calls) }
 }
 
+
+
+// Stage 1044: incomplete response request metadata must not erase a known resource URL.
+func TestResourceObserverRequestPreservesFallbackIdentity(t *testing.T) {
+	fallbackURL, err := url.Parse("https://example.test/requested.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	finalURL, err := url.Parse("https://cdn.example.test/final.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fallback := &http.Request{Method: http.MethodGet, URL: fallbackURL}
+	for _, tc := range []struct {
+		name string
+		response *http.Response
+		want *http.Request
+	}{
+		{
+			name: "missing response request",
+			response: &http.Response{},
+			want: fallback,
+		},
+		{
+			name: "response request without URL",
+			response: &http.Response{Request: &http.Request{Method: http.MethodGet}},
+			want: fallback,
+		},
+		{
+			name: "complete response request",
+			response: &http.Response{Request: &http.Request{Method: http.MethodGet, URL: finalURL}},
+			want: &http.Request{Method: http.MethodGet, URL: finalURL},
+		},
+		{
+			name: "nil response",
+			want: fallback,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := resourceObserverRequest(fallback, tc.response)
+			if got == nil || got.URL == nil {
+				t.Fatalf("observer request = %#v, want URL %v", got, tc.want.URL)
+			}
+			if got.URL.String() != tc.want.URL.String() {
+				t.Fatalf("observer URL = %q, want %q", got.URL, tc.want.URL)
+			}
+		})
+	}
+}

@@ -10171,3 +10171,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused tests, race detector, full tests, and vet.
 - [ ] Verify exact-head Ubuntu/macOS/Windows CI; repair failures and continue.
 - Detailed record: [1043-stage-request-observer-url-guard.md](1043-stage-request-observer-url-guard.md).
+
+
+### Stage 1044 — Preserve known request identity across resource observer paths
+
+- [x] Audit document, stylesheet, image, and CSS-import OnRequest dispatch call sites.
+- [x] Centralize response-request selection so an incomplete Response.Request cannot erase a valid call-site URL.
+- [x] Prefer the response-producing request only when its URL is present, preserving redirect-aware observer identity.
+- [x] Add focused table-driven regression coverage in page_test.go; no new test file.
+- [ ] Run focused observer/navigation/resource tests repeatedly and under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1044-stage-resource-observer-request-identity.md](1044-stage-resource-observer-request-identity.md).
