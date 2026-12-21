@@ -113,6 +113,7 @@ func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit fu
 	if visit == nil { return fmt.Errorf("goheadless: nil script token visitor") }
 	if err := ctx.Err(); err != nil { return err }
 	tokenizer := xhtml.NewTokenizer(contextReader{ctx: ctx, reader: reader})
+	tokenizer.SetMaxBuf(maxScriptBytes + 1024) // Allow one bounded script token plus its closing markup.
 	var current *pageScript
 	order := 0
 	totalInlineBytes := 0
