@@ -1648,7 +1648,7 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	body := []byte(request.URL.Path)
 	if configured, ok := f.bodies[request.URL.Path]; ok { body = configured }
 	if int64(len(body)) > maxBytes { return nil, errors.New("test response exceeds resource limit") }
-	if !budget.Reserve(int64(len(body))) { return nil, errors.New("test resource budget exhausted") }
+	if !budget.Reserve(int64(len(body))) { return nil, fmt.Errorf("%w: test resource budget exhausted", errResourceBudgetExceeded) }
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
 }
 
@@ -1752,6 +1752,30 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 	if err != nil { t.Fatalf("read final script order: %v", err) }
 	if got, want := value.(string), "script-1,microtask-1,script-2"; got != want {
 		t.Fatalf("final script order = %q, want %q", got, want)
+	}
+}
+
+func TestRecoverableClassicScriptFailureClassification(t *testing.T) {
+	cases := []struct {
+		name string
+		err error
+		recoverable bool
+	}{
+		{name: "network", err: errors.New("connection reset"), recoverable: true},
+		{name: "http status", err: fmt.Errorf("%w: 404", errScriptHTTPStatus), recoverable: true},
+		{name: "canceled", err: context.Canceled, recoverable: false},
+		{name: "deadline", err: context.DeadlineExceeded, recoverable: false},
+		{name: "runtime owner", err: errPageRuntimeOwnerClosed, recoverable: false},
+		{name: "resource budget", err: fmt.Errorf("%w: exhausted", errResourceBudgetExceeded), recoverable: false},
+		{name: "script source budget", err: errScriptSourceBudgetExceeded, recoverable: false},
+		{name: "scheduler invariant", err: errScriptExecutionInfrastructure, recoverable: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isRecoverableClassicScriptFailure(tc.err); got != tc.recoverable {
+				t.Fatalf("recoverable = %v, want %v", got, tc.recoverable)
+			}
+		})
 	}
 }
 
