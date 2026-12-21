@@ -586,4 +586,27 @@ func TestDataViewSharedArrayBufferAccessUsesSharedStore(t *testing.T) {
 	if !bytes.Equal(offsetBytes[4:], []byte{0x3f, 0xa0}) {
 		t.Fatalf("offset DataView float32 prefix = %x, want 3fa0", offsetBytes[4:])
 	}
+
+	if _, err := vm.RunString(`
+		sharedOffsetView.setBigInt64(0, -1234567890123456789n, true);
+		if (sharedOffsetView.getBigInt64(0, true) !== -1234567890123456789n) {
+			throw new Error("shared DataView BigInt64 round trip failed");
+		}
+		sharedOffsetView.setBigUint64(4, 0xfedcba9876543210n, false);
+		if (sharedOffsetView.getBigUint64(4, false) !== 0xfedcba9876543210n) {
+			throw new Error("shared DataView BigUint64 round trip failed");
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+	var bigIntBytes [12]byte
+	if !store.readAt(2, bigIntBytes[:]) {
+		t.Fatal("failed to inspect BigInt DataView backing bytes")
+	}
+	if !bytes.Equal(bigIntBytes[0:8], []byte{0xeb, 0x7e, 0x16, 0x82, 0x0b, 0xef, 0xdd, 0xee}) {
+		t.Fatalf("BigInt64 bytes = %x, want eb7e16820befddee", bigIntBytes[0:8])
+	}
+	if !bytes.Equal(bigIntBytes[4:12], []byte{0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10}) {
+		t.Fatalf("BigUint64 bytes = %x, want fedcba9876543210", bigIntBytes[4:12])
+	}
 }
