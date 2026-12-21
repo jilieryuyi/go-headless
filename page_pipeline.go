@@ -420,6 +420,53 @@ type ResourceDiscovery struct {
 	Scripts []ScriptRecord
 }
 
+ 
+// ScriptResourceCheckpoint describes the resources that must be ready before
+// one parser-blocking classic script can execute. It is a plan only: navigation
+// owns fetching, cancellation, and budget enforcement.
+type ScriptResourceCheckpoint struct {
+	Script ScriptRecord
+	Stylesheets []ResourceRequest
+	ExternalScript *ResourceRequest
+}
+
+// BuildScriptResourceCheckpoints resolves each parser-blocking classic script's
+// stylesheet order snapshot against discovered requests. Later stylesheets and
+// async/deferred/module scripts are deliberately excluded.
+func BuildScriptResourceCheckpoints(discovery ResourceDiscovery) []ScriptResourceCheckpoint {
+	stylesheets := make(map[int]ResourceRequest)
+	scripts := make(map[int]ResourceRequest)
+	for _, request := range discovery.Resources {
+		switch request.Kind {
+		case ResourceKindStylesheet:
+			stylesheets[request.Order] = request
+		case ResourceKindClassicScript:
+			scripts[request.Order] = request
+		}
+	}
+	checkpoints := make([]ScriptResourceCheckpoint, 0)
+	for _, record := range discovery.Scripts {
+		if record.Kind != ScriptKindClassic || record.Scheduling != ScriptSchedulingParserBlocking {
+			continue
+		}
+		checkpoint := ScriptResourceCheckpoint{Script: record}
+		checkpoint.Script.BlockingStylesheetOrders = append([]int(nil), record.BlockingStylesheetOrders...)
+		for _, order := range record.BlockingStylesheetOrders {
+			if request, ok := stylesheets[order]; ok {
+				checkpoint.Stylesheets = append(checkpoint.Stylesheets, request)
+			}
+		}
+		if record.External {
+			if request, ok := scripts[record.Order]; ok {
+				copy := request
+				checkpoint.ExternalScript = &copy
+			}
+		}
+		checkpoints = append(checkpoints, checkpoint)
+	}
+	return checkpoints
+}
+
 // stylesheetMediaApplies retains media-type-only matching for callers without
 // viewport dimensions. Navigation uses stylesheetMediaAppliesForViewport.
 func stylesheetMediaApplies(raw string) bool {
