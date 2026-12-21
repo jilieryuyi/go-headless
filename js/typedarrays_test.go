@@ -1925,3 +1925,61 @@ func TestSharedDataViewWideNumericAccessUsesBackingStore(t *testing.T) {
 		t.Fatal("shared DataView 64-bit float and BigUint access must use synchronized backing storage")
 	}
 }
+
+
+func TestSharedTypedArraySortAndReverseUseSharedAccessors(t *testing.T) {
+	vm := New()
+	if _, err := vm.RunString(`
+		var sharedOrder = new Uint32Array([9, 1, 7, 3, 5]);
+		var sharedOrderBuffer = sharedOrder.buffer;
+	`); err != nil {
+		t.Fatal(err)
+	}
+	array := vm.Get("sharedOrder").(*Object).self.(*typedArrayObject)
+	store, err := newSharedByteStore(len(array.viewedArrayBuf.data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.writeAt(0, array.viewedArrayBuf.data) {
+		t.Fatal("failed to initialize shared order store")
+	}
+	array.viewedArrayBuf.sharedData = store
+	array.viewedArrayBuf.data = nil
+
+	if err := vm.Set("sharedOrder", array.val); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		sharedOrder.sort((a, b) => a - b);
+		if (sharedOrder.join(",") !== "1,3,5,7,9") return false;
+		sharedOrder.reverse();
+		if (sharedOrder.join(",") !== "9,7,5,3,1") return false;
+		const sortedCopy = sharedOrder.toSorted((a, b) => a - b);
+		if (sortedCopy.join(",") !== "1,3,5,7,9") return false;
+		const reversedCopy = sharedOrder.toReversed();
+		if (reversedCopy.join(",") !== "1,3,5,7,9") return false;
+		const replaced = sharedOrder.with(2, 42);
+		return replaced.join(",") === "9,7,42,3,1" &&
+			sharedOrder.join(",") === "9,7,5,3,1";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("shared TypedArray sorting, reversing, and copying algorithms produced incorrect results")
+	}
+	snapshot := make([]byte, array.length*array.elemSize)
+	if !store.readAt(0, snapshot) {
+		t.Fatal("failed to read shared order store")
+	}
+	got := make([]uint32, array.length)
+	for i := range got {
+		got[i] = nativeEndian.Uint32(snapshot[i*4 : (i+1)*4])
+	}
+	want := []uint32{9, 7, 5, 3, 1}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("shared backing element %d = %d, want %d", i, got[i], want[i])
+		}
+	}
+}
