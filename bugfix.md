@@ -366,3 +366,18 @@ The complete 38,692-line Windows log contains **21 failing test entries** in the
 - `19aff6c` — align the parser-blocking HTTP failure regression expectation.
 
 **Verification:** no Go tests or vet have been executed in this environment. Exact-head Actions run [50834675602](https://github.com/jilieryuyi/go-headless/actions/runs/50834675602) is queued, not passed. Run focused DOM, request metadata, script HTTP and response-body tests, then `go test ./... -count=1 -timeout 10s` and `go vet ./...`. Earlier BF-041 through BF-054 remain pending until the complete suite and exact-head CI are verified.
+
+
+## Latest failure inventory — debug(20261221-153219).log
+
+The complete 38,673-line Windows log contains **one failing test entry**, in the root package. The JavaScript, parser, CSS, and other package test output contains no additional `--- FAIL` entries in this log.
+
+| ID | Failing test / symptom | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-060 | `TestNavigateAndInspectDocument`: `Page.URL()` returned `http://127.0.0.1:<port>/`, while the assertion expected the same root URL without the trailing slash. | Root request URLs are normalized to the canonical `/` path before transport execution (BF-059). Update the stale test expectation to compare against `server.URL + "/"`; do not revert URL normalization. | Test expectation committed; focused/full validation pending |
+
+### Changes committed directly to main for this log
+
+- `fc56a56` — expect the canonical trailing slash in the root navigation URL regression.
+
+**Verification:** this log was generated before the BF-060 test expectation update. No new Go test or vet result is available for commit `fc56a56`; rerun the focused test, full suite, and vet. Check Actions for the exact commit and record completed jobs only.
