@@ -316,6 +316,19 @@ type ResourceDiscovery struct {
 	Scripts []ScriptRecord
 }
 
+// stylesheetMediaApplies implements the media types supported by the
+// current non-layout engine. Feature queries are intentionally not guessed:
+// they are ignored until the page has a viewport/media evaluation model.
+func stylesheetMediaApplies(raw string) bool {
+	raw = strings.ToLower(strings.TrimSpace(raw))
+	if raw == "" { return true }
+	for _, clause := range strings.Split(raw, ",") {
+		clause = strings.TrimSpace(clause)
+		if clause == "all" || clause == "screen" { return true }
+	}
+	return false
+}
+
 // DiscoverResources performs a document-order walk. It does not fetch, parse,
 // execute, or mutate the DOM. Unsupported script types remain explicit records.
 func (d *Document) DiscoverResources(baseURL *url.URL) ResourceDiscovery {
@@ -329,7 +342,10 @@ func (d *Document) DiscoverResources(baseURL *url.URL) ResourceDiscovery {
 			tag := strings.ToLower(node.Data)
 			switch tag {
 			case "link":
-				if hasSpaceSeparatedToken(attributeValue(node, "rel"), "stylesheet") {
+				if hasSpaceSeparatedToken(attributeValue(node, "rel"), "stylesheet") &&
+					!hasSpaceSeparatedToken(attributeValue(node, "rel"), "alternate") &&
+					!hasAttribute(node, "disabled") &&
+					stylesheetMediaApplies(attributeValue(node, "media")) {
 					if raw := strings.TrimSpace(attributeValue(node, "href")); raw != "" {
 						if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
 							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindStylesheet, Initiator: "link", Order: order, node: node})
