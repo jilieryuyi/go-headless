@@ -371,13 +371,13 @@ func TestParseTest262FrontmatterRejectsDuplicateYAMLMappingKeys(t *testing.T) {
 		yaml   string
 		want   string
 	}{
-		{name: "top-level recognized key", yaml: "flags: [onlyStrict]\\nflags: [noStrict]", want: "duplicate YAML key \\"flags\\" in frontmatter"},
-		{name: "nested negative key", yaml: "negative:\\n  phase: runtime\\n  phase: parse\\n  type: TypeError", want: "duplicate YAML key \\"phase\\" in negative"},
-		{name: "unknown key", yaml: "futureField: one\\nfutureField: two", want: "duplicate YAML key \\"futureField\\" in frontmatter"},
+		{name: "top-level recognized key", yaml: "flags: [onlyStrict]\nflags: [noStrict]", want: "duplicate YAML key \"flags\" in frontmatter"},
+		{name: "nested negative key", yaml: "negative:\n  phase: runtime\n  phase: parse\n  type: TypeError", want: "duplicate YAML key \"phase\" in negative"},
+		{name: "unknown key", yaml: "futureField: one\nfutureField: two", want: "duplicate YAML key \"futureField\" in frontmatter"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := "/*---\\n" + tc.yaml + "\\n---*/\\ntrue;"
+			source := "/*---\n" + tc.yaml + "\n---*/\ntrue;"
 			_, _, err := parseTest262Frontmatter(source)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("error = %v, want message containing %q", err, tc.want)
@@ -387,7 +387,7 @@ func TestParseTest262FrontmatterRejectsDuplicateYAMLMappingKeys(t *testing.T) {
 }
 
 func TestParseTest262FrontmatterAcceptsDistinctNestedYAMLKeys(t *testing.T) {
-	source := "/*---\\nnegative:\\n  phase: runtime\\n  type: TypeError\\nfutureField: ignored\\n---*/\\ntrue;"
+	source := "/*---\nnegative:\n  phase: runtime\n  type: TypeError\nfutureField: ignored\n---*/\ntrue;"
 	metadata, body, err := parseTest262Frontmatter(source)
 	if err != nil {
 		t.Fatal(err)
