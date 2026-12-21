@@ -16,6 +16,7 @@ import (
 	"sync"
 
 	"github.com/jilieryuyi/go-headless/js"
+	xhtml "golang.org/x/net/html"
 )
 
 // Page represents one top-level browsing context.
