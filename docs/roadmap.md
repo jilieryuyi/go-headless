@@ -11631,7 +11631,7 @@ Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
 - [x] Specify the waitAsync result record, atomic waiter registration, FIFO identity, timeout/notify arbitration, cancellation, and host wakeup requirements.
 - [x] Reuse the Runtime-owned thread-safe completion handoff (`enqueueAsyncJob` / `RunJobs`) and host wakeup hook (`SetJobQueueNotifier`); add owner-drain and concurrent-producer tests.
 - [x] Implement initial `Atomics.waitAsync` with immediate result records, shared-store waiter registration, Promise completion handoff, notify and timeout paths.
-- [x] Add colocated immediate-result, cross-Runtime notify, and timeout tests.
+- [x] Add colocated immediate-result, cross-Runtime notify, FIFO/count, timeout, coercion-order, and buffer-brand tests.
 - [ ] Expand Test262 coverage for `Atomics.waitAsync`, including coercion and boundary cases.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
