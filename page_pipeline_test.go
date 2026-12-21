@@ -4640,3 +4640,43 @@ func TestDOMEventPropagationRecomputesPathAfterDetachAndReattach(t *testing.T) {
 		t.Fatalf("detachPathOrder = %#v, want %#v", runtime.Get("detachPathOrder").Export(), want)
 	}
 }
+
+func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = &browserEventLoop{}
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		globalThis.getterExceptionOrder = [];
+		globalThis.throwHandleEventGetter = false;
+		const listenerObject = {};
+		Object.defineProperty(listenerObject, "handleEvent", {
+			get() {
+				if (throwHandleEventGetter) throw new Error("handleEvent getter failure");
+				return function() { getterExceptionOrder.push("object"); };
+			}
+		});
+		target.addEventListener("getter-error", listenerObject);
+		target.addEventListener("getter-error", () => getterExceptionOrder.push("following"));
+		throwHandleEventGetter = true;
+		Object.defineProperty(target, "ongetter-error", {
+			get() { throw new Error("property handler getter failure"); }
+		});
+		globalThis.getterExceptionDispatchResult = target.dispatchEvent(new Event("getter-error"));
+	`); err != nil {
+		t.Fatalf("dispatch with throwing listener getters: %v", err)
+	}
+	got, ok := runtime.Get("getterExceptionOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(got, []interface{}{"following"}) {
+		t.Fatalf("getterExceptionOrder = %#v, want [following]", runtime.Get("getterExceptionOrder").Export())
+	}
+	if !runtime.Get("getterExceptionDispatchResult").ToBoolean() {
+		t.Fatal("listener getter exceptions unexpectedly canceled dispatch")
+	}
+	if got := len(bridge.eventLoop.reportedErrors); got != 2 {
+		t.Fatalf("reported listener getter errors = %d, want 2 (%v)", got, bridge.eventLoop.reportedErrors)
+	}
+}
