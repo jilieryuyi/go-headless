@@ -1344,20 +1344,41 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 						sourceBudgetMu.Unlock()
 					}
 					completed := completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
+					// A completion accepted by the owner can still be discarded if
+					// shutdown wins before the owner applies it. Deliver exactly one
+					// terminal result in either case so callers never wait forever.
+					delivered := make(chan struct{})
+					var deliverOnce sync.Once
+					deliver := func(result completedScriptFetch) {
+						deliverOnce.Do(func() {
+							results <- result
+							close(delivered)
+						})
+					}
 					id := owner.completionSequence.Add(1)
 					completion := pageRuntimeHostCompletion{
 						generation: owner.generation, id: id, kind: "async-script-resource",
 						apply: func(_ *goja.Runtime, _ any, completionErr error) {
 							if completionErr != nil { completed.err = completionErr }
-							results <- completed
+							deliver(completed)
 						},
 					}
 					if enqueueErr := owner.enqueueHostCompletion(completion); enqueueErr != nil {
 						completed.err = enqueueErr
-						results <- completed
+						deliver(completed)
 						cancel()
 						return
 					}
+					go func() {
+						select {
+						case <-owner.done:
+							completed.err = errPageRuntimeOwnerClosed
+							deliver(completed)
+							cancel()
+						case <-delivered:
+						}
+					}()
+
 					// Ordinary resource failures belong to this script only. Keep
 					// fetching siblings; cancel the pool only for fatal conditions.
 					if err != nil && !isRecoverableClassicScriptFailure(err) { cancel(); return }
