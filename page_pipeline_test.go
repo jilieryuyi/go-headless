@@ -1777,33 +1777,46 @@ func (f *concurrentScriptTestFetcher) SupportsConcurrentFetch() bool { return tr
 func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	f.mu.Lock()
 	f.active++
-	if f.active > f.maxActive { f.maxActive = f.active }
+	if f.active > f.maxActive {
+		f.maxActive = f.active
+	}
 	delay := f.delays[request.URL.Path]
 	f.mu.Unlock()
+	defer func() {
+		f.mu.Lock()
+		f.active--
+		f.mu.Unlock()
+	}()
+
 	if f.fetchStarted != nil {
 		f.fetchStartedOnce.Do(func() { close(f.fetchStarted) })
 	}
 	if f.fetchRelease != nil {
 		select {
 		case <-ctx.Done():
-			f.mu.Lock(); f.active--; f.mu.Unlock()
 			return nil, ctx.Err()
 		case <-f.fetchRelease:
 		}
 	} else {
 		select {
 		case <-ctx.Done():
-			f.mu.Lock(); f.active--; f.mu.Unlock()
 			return nil, ctx.Err()
 		case <-time.After(delay):
 		}
 	}
-	f.mu.Lock(); f.active--; f.mu.Unlock()
-	if failure := f.failures[request.URL.Path]; failure != nil { return nil, failure }
+	if failure := f.failures[request.URL.Path]; failure != nil {
+		return nil, failure
+	}
 	body := []byte(request.URL.Path)
-	if configured, ok := f.bodies[request.URL.Path]; ok { body = configured }
-	if int64(len(body)) > maxBytes { return nil, errors.New("test response exceeds resource limit") }
-	if !budget.Reserve(int64(len(body))) { return nil, fmt.Errorf("%w: test resource budget exhausted", errResourceBudgetExceeded) }
+	if configured, ok := f.bodies[request.URL.Path]; ok {
+		body = configured
+	}
+	if int64(len(body)) > maxBytes {
+		return nil, errors.New("test response exceeds resource limit")
+	}
+	if !budget.Reserve(int64(len(body))) {
+		return nil, fmt.Errorf("%w: test resource budget exhausted", errResourceBudgetExceeded)
+	}
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
 }
 
