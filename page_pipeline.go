@@ -24,8 +24,36 @@ const (
 
 // pagePipeline groups the page-owned extension points and shared resource
 // limits. Concrete CSS/JS adapters can be installed without changing Navigate.
+// HTMLDocumentParser is the navigation-owned HTML parsing boundary. Implementations
+// must preserve HTML document semantics and honor cancellation where possible.
+// The default implementation delegates tree construction to x/net/html.
+type HTMLDocumentParser interface {
+	Parse(context.Context, io.Reader) (*Document, error)
+}
+
+// HTMLDocumentParserFunc adapts a function to HTMLDocumentParser.
+type HTMLDocumentParserFunc func(context.Context, io.Reader) (*Document, error)
+
+func (f HTMLDocumentParserFunc) Parse(ctx context.Context, reader io.Reader) (*Document, error) {
+	if f == nil { return nil, errors.New("goheadless: HTML document parser is not configured") }
+	return f(ctx, reader)
+}
+
+type html5DocumentParser struct{}
+
+func (html5DocumentParser) Parse(ctx context.Context, reader io.Reader) (*Document, error) {
+	if ctx == nil { return nil, errors.New("goheadless: HTML parser context must not be nil") }
+	if reader == nil { return nil, errors.New("goheadless: HTML parser reader must not be nil") }
+	if err := ctx.Err(); err != nil { return nil, err }
+	document, err := parseDocument(reader)
+	if err != nil { return nil, err }
+	if err := ctx.Err(); err != nil { return nil, err }
+	return document, nil
+}
+
 type pagePipeline struct {
 	fetcher ResourceFetcher
+	documentParser HTMLDocumentParser
 	stylesheetProcessor StylesheetProcessor
 	scriptExecutor ScriptExecutor
 	maxDocumentBytes int64
@@ -36,6 +64,7 @@ type pagePipeline struct {
 func newPagePipeline(client *http.Client, userAgent string) pagePipeline {
 	return pagePipeline{
 		fetcher: &HTTPResourceLoader{Client: client, UserAgent: userAgent},
+		documentParser: html5DocumentParser{},
 		stylesheetProcessor: cssStylesheetProcessor{},
 		scriptExecutor: gojaScriptExecutor{},
 		maxDocumentBytes: defaultMaxDocumentBytes,
