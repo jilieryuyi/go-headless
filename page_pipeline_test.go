@@ -4489,3 +4489,38 @@ func TestDOMEventRejectsReentrantDispatchAndAllowsRedispatchAfterCompletion(t *t
 		t.Fatalf("redispatchTargets = %#v, want [second]", runtime.Get("redispatchTargets").Export())
 	}
 }
+
+func TestDOMAbortSignalRemovesSiblingListenerDuringDispatch(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		const controller = new AbortController();
+		globalThis.abortDuringDispatchOrder = [];
+		target.addEventListener("abort-during-dispatch", () => {
+			abortDuringDispatchOrder.push("aborter");
+			controller.abort("cancelled during dispatch");
+		});
+		target.addEventListener("abort-during-dispatch", () => abortDuringDispatchOrder.push("aborted-sibling"), { signal: controller.signal });
+		controller.signal.addEventListener("abort", event => {
+			abortDuringDispatchOrder.push(event.target === controller.signal ? "signal-abort" : "wrong-signal-target");
+		});
+		target.dispatchEvent(new Event("abort-during-dispatch"));
+		globalThis.abortDuringDispatchState = [controller.signal.aborted, controller.signal.reason];
+		target.dispatchEvent(new Event("abort-during-dispatch"));
+	`); err != nil {
+		t.Fatalf("abort sibling listener during dispatch: %v", err)
+	}
+	order, ok := runtime.Get("abortDuringDispatchOrder").Export().([]interface{})
+	want := []interface{}{"aborter", "signal-abort", "aborter"}
+	if !ok || !reflect.DeepEqual(order, want) {
+		t.Fatalf("abortDuringDispatchOrder = %#v, want %#v", runtime.Get("abortDuringDispatchOrder").Export(), want)
+	}
+	state, ok := runtime.Get("abortDuringDispatchState").Export().([]interface{})
+	if !ok || len(state) != 2 || state[0] != true || state[1] != "cancelled during dispatch" {
+		t.Fatalf("abort signal state = %#v", runtime.Get("abortDuringDispatchState").Export())
+	}
+}
