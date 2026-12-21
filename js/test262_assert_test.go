@@ -461,3 +461,24 @@ cases.forEach(function (entry) {
 		t.Fatalf("notSameValue should preserve diagnostic messages: %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertCallableMessageValues(t *testing.T) {
+	source := `
+var cases = [
+    [undefined, "Expected true but got false"],
+    ["context", "context"],
+    ["", ""]
+];
+cases.forEach(function (entry) {
+    var caught = false;
+    try { assert(false, entry[0]); } catch (error) {
+        caught = true;
+        assert.sameValue(error.message, entry[1]);
+    }
+    assert.sameValue(caught, true);
+});
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("assert should preserve diagnostic messages: %#v", got)
+	}
+}
