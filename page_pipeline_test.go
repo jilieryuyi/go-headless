@@ -1,0 +1,146 @@
+package goheadless
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestNavigationProgressTransitions(t *testing.T) {
+	var progress navigationProgress
+	for _, phase := range []NavigationPhase{
+		NavigationPhaseFetchingDocument,
+		NavigationPhaseParsingDocument,
+		NavigationPhaseDiscoveringResources,
+		NavigationPhaseLoadingResources,
+		NavigationPhasePreparingScripts,
+		NavigationPhaseComputingStyles,
+		NavigationPhaseReadyToCommit,
+		NavigationPhaseCommitted,
+	} {
+		if err := progress.advance(phase); err != nil { t.Fatalf("advance to %s: %v", phase, err) }
+	}
+	if got := progress.current(); got != NavigationPhaseCommitted { t.Fatalf("phase = %s, want committed", got) }
+	if err := progress.advance(NavigationPhaseFailed); err == nil { t.Fatal("terminal navigation accepted another transition") }
+}
+
+func TestNavigationProgressRejectsSkippedAndRepeatedPhases(t *testing.T) {
+	var progress navigationProgress
+	if err := progress.advance(NavigationPhaseParsingDocument); err == nil { t.Fatal("accepted skipped phase") }
+	if err := progress.advance(NavigationPhaseFetchingDocument); err != nil { t.Fatal(err) }
+	if err := progress.advance(NavigationPhaseFetchingDocument); err == nil { t.Fatal("accepted repeated phase") }
+	if err := progress.advance(NavigationPhaseFailed); err != nil { t.Fatal(err) }
+	if err := progress.advance(NavigationPhaseParsingDocument); err == nil { t.Fatal("accepted transition after failure") }
+}
+
+func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head>
+<link rel="preload" href="/ignored.css">
+<link media="screen" rel="alternate stylesheet" href="css/site.css">
+<script>window.inline = true;</script>
+<script async src="/async.js"></script>
+<script defer src="/defer.js"></script>
+<script type="module" src="/module.js"></script>
+<script type="application/json">{"data":true}</script>
+</head><body><img src="/images/a.png"><img src="//cdn.example/b.png"></body></html>`))
+	if err != nil { t.Fatal(err) }
+	base, _ := url.Parse("https://example.test/path/index.html")
+	got := doc.DiscoverResources(base)
+	if len(got.Resources) != 5 { t.Fatalf("resource count = %d, want 5: %#v", len(got.Resources), got.Resources) }
+	wantURLs := []string{
+		"https://example.test/path/css/site.css",
+		"https://example.test/async.js",
+		"https://example.test/defer.js",
+		"https://example.test/images/a.png",
+		"https://cdn.example/b.png",
+	}
+	gotURLs := make([]string, len(got.Resources))
+	for i, resource := range got.Resources { gotURLs[i] = resource.URL.String() }
+	if !reflect.DeepEqual(gotURLs, wantURLs) { t.Fatalf("resource URLs = %#v, want %#v", gotURLs, wantURLs) }
+	if len(got.Scripts) != 5 { t.Fatalf("script count = %d, want 5", len(got.Scripts)) }
+	if got.Scripts[0].InlineSource != "window.inline = true;" || got.Scripts[0].External { t.Fatalf("inline script = %#v", got.Scripts[0]) }
+	if got.Scripts[1].Scheduling != ScriptSchedulingAsync || got.Scripts[2].Scheduling != ScriptSchedulingDefer {
+		t.Fatalf("async/defer scheduling not preserved: %#v", got.Scripts)
+	}
+	if got.Scripts[3].Kind != ScriptKindModule || got.Scripts[4].Kind != ScriptKindUnsupported {
+		t.Fatalf("module/unsupported script classification = %#v", got.Scripts)
+	}
+	if got.Scripts[0].Order >= got.Scripts[1].Order || got.Scripts[1].Order >= got.Scripts[2].Order {
+		t.Fatalf("script discovery order is not monotonic: %#v", got.Scripts)
+	}
+}
+
+func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
+	var finalHits int
+	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		finalHits++
+		w.Header().Set("Content-Type", "text/css")
+		_, _ = w.Write([]byte("body { color: red }"))
+	}))
+	defer final.Close()
+	redirect := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, final.URL+"/style.css", http.StatusFound)
+	}))
+	defer redirect.Close()
+	parsed, _ := url.Parse(redirect.URL + "/start")
+	loader := &HTTPResourceLoader{Client: redirect.Client(), UserAgent: "pipeline-test"}
+	budget := NewResourceBudget(128)
+	result, err := loader.Fetch(context.Background(), ResourceRequest{URL: parsed, Kind: ResourceKindStylesheet}, 64, budget)
+	if err != nil { t.Fatal(err) }
+	if string(result.Body) != "body { color: red }" { t.Fatalf("body = %q", result.Body) }
+	if result.FinalURL == nil || result.FinalURL.Host != strings.TrimPrefix(final.URL, "http://") {
+		// Host comparison is kept explicit below for clearer diagnostics.
+		if result.FinalURL == nil || result.FinalURL.String() != final.URL+"/style.css" {
+			t.Fatalf("final URL = %v, want %s/style.css", result.FinalURL, final.URL)
+		}
+	}
+	if result.StatusCode != http.StatusOK || result.Header.Get("Content-Type") != "text/css" { t.Fatalf("response metadata = %d %v", result.StatusCode, result.Header) }
+	if budget.Used() != int64(len(result.Body)) { t.Fatalf("budget used = %d, want %d", budget.Used(), len(result.Body)) }
+	if finalHits != 1 { t.Fatalf("final endpoint hits = %d, want 1", finalHits) }
+}
+
+func TestHTTPResourceLoaderEnforcesResourceAndAggregateLimits(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("1234567890")) }))
+	defer server.Close()
+	parsed, _ := url.Parse(server.URL)
+	loader := &HTTPResourceLoader{Client: server.Client()}
+	if _, err := loader.Fetch(context.Background(), ResourceRequest{URL: parsed, Kind: ResourceKindImage}, 5, nil); err == nil {
+		t.Fatal("resource limit was not enforced")
+	}
+	budget := NewResourceBudget(5)
+	if _, err := loader.Fetch(context.Background(), ResourceRequest{URL: parsed, Kind: ResourceKindImage}, 32, budget); err == nil {
+		t.Fatal("aggregate budget was not enforced")
+	}
+	if budget.Used() > 5 { t.Fatalf("budget over-reserved: %d", budget.Used()) }
+}
+
+func TestHTTPResourceLoaderHonorsCancellation(t *testing.T) {
+	started := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(started)
+		<-r.Context().Done()
+	}))
+	defer server.Close()
+	parsed, _ := url.Parse(server.URL)
+	ctx, cancel := context.WithCancel(context.Background())
+	loader := &HTTPResourceLoader{Client: server.Client()}
+	done := make(chan error, 1)
+	go func() {
+		_, err := loader.Fetch(ctx, ResourceRequest{URL: parsed, Kind: ResourceKindMedia}, 64, nil)
+		done <- err
+	}()
+	<-started
+	cancel()
+	if err := <-done; err == nil { t.Fatal("canceled resource fetch returned nil error") }
+}
+
+func TestNavigationCandidateOwnsCancelableContext(t *testing.T) {
+	candidate, err := newNavigationCandidate(context.Background(), 42)
+	if err != nil { t.Fatal(err) }
+	candidate.close()
+	if candidate.ctx.Err() == nil { t.Fatal("candidate close did not cancel its context") }
+}
