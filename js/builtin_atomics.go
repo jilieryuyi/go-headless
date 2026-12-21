@@ -190,11 +190,12 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 	ta, index := r.validateAtomicsWaitArgs(call)
 	expected := ta.typedArray.toRaw(call.Argument(2))
 	offset := (ta.offset + index) * ta.elemSize
-	waiter, equal, ok := ta.viewedArrayBuf.sharedData.waitAt(offset, ta.elemSize, bool(nativeEndian), expected)
+	store := ta.viewedArrayBuf.sharedData
+	current, ok := store.loadAt(offset, ta.elemSize, bool(nativeEndian))
 	if !ok {
 		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
 	}
-	if !equal {
+	if current != expected {
 		return asciiString("not-equal")
 	}
 
@@ -206,10 +207,17 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 		timeout = 0
 	}
 	if timeout == 0 {
-		if ta.viewedArrayBuf.sharedData.removeWaiter(offset, ta.elemSize, waiter) {
-			return asciiString("timed-out")
-		}
-		return asciiString("ok")
+		return asciiString("timed-out")
+	}
+
+	// Recheck and enqueue under one store lock so a write between the first
+	// comparison and queue registration cannot create a stale waiter.
+	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected)
+	if !ok {
+		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
+	}
+	if !equal {
+		return asciiString("not-equal")
 	}
 	if math.IsInf(timeout, 1) || timeout > float64(int64(^uint64(0)>>1)/int64(time.Millisecond)) {
 		<-waiter.ready
@@ -219,11 +227,14 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 	select {
 	case <-waiter.ready:
 		if !timer.Stop() {
-			<-timer.C
+			select {
+			case <-timer.C:
+			default:
+			}
 		}
 		return asciiString("ok")
 	case <-timer.C:
-		if ta.viewedArrayBuf.sharedData.removeWaiter(offset, ta.elemSize, waiter) {
+		if store.removeWaiter(offset, ta.elemSize, waiter) {
 			return asciiString("timed-out")
 		}
 		return asciiString("ok")
