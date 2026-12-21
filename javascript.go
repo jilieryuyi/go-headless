@@ -1036,23 +1036,35 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	// Async scripts are independent tasks: run completed fetches at safe
 	// Runtime-owner boundaries, but never hold parser completion or defer
 	// execution hostage to a slower async sibling.
-	processAsyncCompletion := func(completed completedScriptFetch) error {
+	processAsyncCompletion := func(completed completedScriptFetch) (completionErr error) {
+		// Every delivered result owns exactly one decrement, regardless of
+		// whether the script loaded, executed, or reported a recoverable error.
+		defer func() {
+			asyncRemaining--
+			if asyncRemaining == 0 && asyncDone != nil {
+				if workerErr := <-asyncDone; workerErr != nil && completionErr == nil {
+					completionErr = fmt.Errorf("goheadless: load async scripts: %w", workerErr)
+				}
+				asyncFinished = true
+			}
+		}()
 		if completed.err != nil {
-			return fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err)
+			if err := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, completed.err); err != nil {
+				return fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, err)
+			}
+			return nil
 		}
 		source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
 		if err != nil {
-			return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err)
+			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
+				return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, reportErr)
+			}
+			return nil
 		}
 		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order); err != nil {
-			return err
-		}
-		asyncRemaining--
-		if asyncRemaining == 0 && asyncDone != nil {
-			if err := <-asyncDone; err != nil {
-				return fmt.Errorf("goheadless: load async scripts: %w", err)
+			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
+				return reportErr
 			}
-			asyncFinished = true
 		}
 		return nil
 	}
@@ -1151,9 +1163,17 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if script.src != "" {
 			var err error
 			source, sourceURL, resolved, err = fetchRequiredAndPump(script)
-			if err != nil { return nil, fmt.Errorf("goheadless: load script %q: %w", script.src, err) }
+			if err != nil {
+				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
+					return nil, fmt.Errorf("goheadless: load script %q: %w", script.src, reportErr)
+				}
+				continue
+			}
 		} else if baseURL != nil { sourceURL = baseURL.String() }
-		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
+		if err := execute(script, source, sourceURL, resolved, index); err != nil {
+			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+			continue
+		}
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
 	}
 
@@ -1165,7 +1185,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		sourceURL := ""
 		if baseURL != nil { sourceURL = baseURL.String() }
-		if err := execute(script, script.code, sourceURL, nil, index); err != nil { return nil, err }
+		if err := execute(script, script.code, sourceURL, nil, index); err != nil {
+			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+		}
 	}
 	if err := drainReadyAsyncResults(); err != nil { return nil, err }
 
@@ -1180,9 +1202,17 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if script.src != "" {
 			var err error
 			source, sourceURL, resolved, err = fetchRequiredAndPump(script)
-			if err != nil { return nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, err) }
+			if err != nil {
+				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
+					return nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, reportErr)
+				}
+				continue
+			}
 		} else if baseURL != nil { sourceURL = baseURL.String() }
-		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
+		if err := execute(script, source, sourceURL, resolved, index); err != nil {
+			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+			continue
+		}
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
 	}
 	if err := drainReadyAsyncResults(); err != nil { return nil, err }
@@ -1213,10 +1243,13 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			}
 			source, sourceURL, resolved, err := fetchAndCommit(script)
 			if err != nil {
-				return nil, fmt.Errorf("goheadless: load async script %q: %w", script.src, err)
+				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
+					return nil, fmt.Errorf("goheadless: load async script %q: %w", script.src, reportErr)
+				}
+				continue
 			}
 			if err := execute(script, source, sourceURL, resolved, index); err != nil {
-				return nil, err
+				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
 			}
 		}
 	}
@@ -1309,7 +1342,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 						cancel()
 						return
 					}
-					if err != nil { cancel(); return }
+					// Ordinary resource failures belong to this script only. Keep
+					// fetching siblings; cancel the pool only for fatal conditions.
+					if err != nil && !isRecoverableClassicScriptFailure(err) { cancel(); return }
 				}
 			}
 		}()
