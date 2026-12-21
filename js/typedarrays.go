@@ -1287,7 +1287,9 @@ func (r *Runtime) newBigUint64ArrayObject(buf *arrayBufferObject, offset, length
 
 func (o *dataViewObject) getIdxAndByteOrder(getIdx int, littleEndianVal Value, size int) (int, byteOrder) {
 	o.viewedArrayBuf.ensureNotDetached(true)
-	if getIdx+size > o.byteLen {
+	// Compare by subtraction so a large ToIndex result cannot overflow
+	// when the access width is added.
+	if size < 0 || size > o.byteLen || getIdx > o.byteLen-size {
 		panic(o.val.runtime.newError(o.val.runtime.getRangeError(), "Index %d is out of bounds", getIdx))
 	}
 	getIdx += o.byteOffset
