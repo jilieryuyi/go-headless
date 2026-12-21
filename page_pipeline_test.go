@@ -1153,6 +1153,25 @@ func TestPlanPageScriptExecutionPreservesOrderWithinSchedulingClasses(t *testing
 	if scripts[0].src != "/defer-b.js" { t.Fatal("execution planning mutated caller's script slice") }
 }
 
+func TestPageScriptExecutionPlanRunsDeferPhaseLast(t *testing.T) {
+	plan := planPageScriptExecution([]pageScript{
+		{order: 0, scheduling: ScriptSchedulingDefer, src: "/defer-first.js"},
+		{order: 1, scheduling: ScriptSchedulingAsync, src: "/async-first.js"},
+		{order: 2, scheduling: ScriptSchedulingParserBlocking, src: "/blocking.js"},
+		{order: 3, scheduling: ScriptSchedulingDefer, src: "/defer-second.js"},
+		{order: 4, scheduling: ScriptSchedulingAsync, src: "/async-second.js"},
+	})
+	got := plan.executionOrder()
+	want := []string{"/blocking.js", "/async-first.js", "/async-second.js", "/defer-first.js", "/defer-second.js"}
+	if len(got) != len(want) { t.Fatalf("execution order count = %d, want %d", len(got), len(want)) }
+	for i, src := range want {
+		if got[i].src != src { t.Errorf("execution order[%d] = %q, want %q", i, got[i].src, src) }
+	}
+	if len(plan.ordered) != len(want) || plan.ordered[0].src != "/defer-first.js" {
+		t.Fatal("execution phase ordering mutated the original document-order plan")
+	}
+}
+
 func TestScriptParserLifecyclePauseResumeAndTerminalStates(t *testing.T) {
 	var lifecycle scriptParserLifecycle
 	blocking := pageScript{order: 7, scheduling: ScriptSchedulingParserBlocking}
