@@ -11421,3 +11421,13 @@ Regression-test commit: `d1192a18cfff875db922da055d9b2baeda61679f`.
 - [ ] Continue constructor/species, aliasing, and callback-detachment audit before public SharedArrayBuffer exposure.
 
 Regression-test commit: `aebf76add5056579c9550b6a1b79ba1825630c87`.
+
+
+### Stage 948 — Shared TypedArray aliasing, constructors, and species
+
+- [x] Audit shared `set`, `slice`, `subarray`, and same-type constructor copy paths.
+- [x] Add colocated tests for overlapping shared views, subarray aliasing, and independent copies.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+- [ ] Continue Species, differing element types, callback mutation/detachment, and buffer lifecycle audit.
+
+Regression-test commit: `f38ccf47abd743419fcf759a187e0207e828fa75`.
