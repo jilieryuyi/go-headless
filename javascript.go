@@ -1187,6 +1187,7 @@ type browserEventListener struct {
 	callback goja.Value
 	capture bool
 	once bool
+	passive bool
 }
 
 type jsDOMBridge struct {
@@ -1307,12 +1308,13 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			if !isObject { return goja.Undefined() }
 			if _, callable := goja.AssertFunction(object.Get("handleEvent")); !callable { return goja.Undefined() }
 		}
-		capture, once := false, false
+		capture, once, passive := false, false, false
 		if len(call.Arguments) > 2 {
 			options := call.Argument(2)
 			if object, ok := options.(*goja.Object); ok {
 				capture = object.Get("capture").ToBoolean()
 				once = object.Get("once").ToBoolean()
+				passive = object.Get("passive").ToBoolean()
 			} else {
 				capture = options.ToBoolean()
 			}
@@ -1321,7 +1323,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		for _, existing := range listeners {
 			if existing.callback.SameAs(listener) && existing.capture == capture { return goja.Undefined() }
 		}
-		b.eventListeners[target][eventType] = append(listeners, browserEventListener{callback: listener, capture: capture, once: once})
+		b.eventListeners[target][eventType] = append(listeners, browserEventListener{callback: listener, capture: capture, once: once, passive: passive})
 		return goja.Undefined()
 	}); err != nil { return err }
 	if err := target.Set("removeEventListener", func(call goja.FunctionCall) goja.Value {
@@ -1366,6 +1368,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 }
 
 func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType string, event *goja.Object) {
+	listenerPassiveDispatch := false
 	if b == nil || target == nil || event == nil { return }
 	dispatch := func(listener goja.Value) {
 		callback, ok := goja.AssertFunction(listener)
@@ -1377,9 +1380,24 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 			}
 		}
 		if !ok { return }
-		if _, err := callback(thisValue, event); err != nil && b.eventLoop != nil {
+		originalPreventDefault := event.Get("preventDefault")
+		_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
+			if listenerPassiveDispatch { return goja.Undefined() }
+			if cancelable := event.Get("cancelable"); cancelable != nil && !cancelable.ToBoolean() { return goja.Undefined() }
+			if prevent, ok := goja.AssertFunction(originalPreventDefault); ok {
+				if _, err := prevent(event, goja.Undefined()); err != nil && b.eventLoop != nil {
+					if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors { b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s preventDefault: %w", eventType, err)) } else { b.eventLoop.droppedReportedErrors++ }
+				}
+			} else { _ = event.Set("defaultPrevented", true) }
+			return goja.Undefined()
+		})
+		listenerPassiveDispatch = listener.passive
+		_, callbackErr := callback(thisValue, event)
+		listenerPassiveDispatch = false
+		_ = event.Set("preventDefault", originalPreventDefault)
+		if callbackErr != nil && b.eventLoop != nil {
 			if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
-				b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s listener: %w", eventType, err))
+				b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s listener: %w", eventType, callbackErr))
 			} else { b.eventLoop.droppedReportedErrors++ }
 		}
 	}
