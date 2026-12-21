@@ -1135,7 +1135,7 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 		case "/static/nested/colors.css":
 			_, _ = w.Write([]byte(`@import "../theme.css"; .target { font-size: 20px; }`))
 		default:
-			http.NotFound(w)
+			http.NotFound(w, r)
 		}
 	}))
 	defer server.Close()
@@ -1179,7 +1179,7 @@ func TestNavigateCSSImportsConsumeSharedNavigationBudget(t *testing.T) {
 			w.Header().Set("Content-Type", "text/css")
 			if r.URL.Path == "/main.css" { _, _ = w.Write([]byte(mainCSS)) } else { _, _ = w.Write([]byte(importedCSS)) }
 		default:
-			http.NotFound(w)
+			http.NotFound(w, r)
 		}
 	}))
 	defer server.Close()
@@ -1869,7 +1869,7 @@ func TestBrowserEventLoopDrainsPromiseAndQueueMicrotaskJobsAfterScript(t *testin
 	if got, want := value.String(), "script,queued,promise,nested"; got != want {
 		t.Fatalf("microtask order = %q, want %q", got, want)
 	}
-	if err := runtime.RunString(`queueMicrotask(1)`); err == nil {
+	if _, err := runtime.RunString(`queueMicrotask(1)`); err == nil {
 		t.Fatal("queueMicrotask accepted a non-callable callback")
 	}
 }
@@ -8129,7 +8129,9 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if execution.Record.SourceURL.Path == "/slow-blocking.js" {
-				if !execution.Runtime.Get("asyncErrorMicrotask").ToBoolean() {
+				runtime, ok := execution.Runtime.(*goja.Runtime)
+				if !ok { return errors.New("unexpected runtime type") }
+				if !runtime.Get("asyncErrorMicrotask").ToBoolean() {
 					return errors.New("parser-blocking script began before async error-listener microtask")
 				}
 				executionOrder = append(executionOrder, "blocking")
