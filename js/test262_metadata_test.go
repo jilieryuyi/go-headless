@@ -293,3 +293,29 @@ func TestClassifyTest262RejectsUnknownFlagEvenWhenCapabilityClaimsSupport(t *tes
 		t.Fatalf("unknown executor flag classification = %#v, want %v", got, want)
 	}
 }
+
+
+func TestParseTest262FrontmatterRejectsBlankOrPaddedRequirementNames(t *testing.T) {
+	tests := []struct {
+		name   string
+		field  string
+		value  string
+		want   string
+	}{
+		{name: "blank feature", field: "features", value: "'   '", want: "features entry 0 must not be empty"},
+		{name: "padded feature", field: "features", value: "' Promise '", want: "features entry 0 must not have surrounding whitespace"},
+		{name: "blank flag", field: "flags", value: "''", want: "flags entry 0 must not be empty"},
+		{name: "padded flag", field: "flags", value: "' onlyStrict '", want: "flags entry 0 must not have surrounding whitespace"},
+		{name: "blank include", field: "includes", value: "''", want: "includes entry 0 must not be empty"},
+		{name: "padded include", field: "includes", value: "' assert.js '", want: "includes entry 0 must not have surrounding whitespace"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := "/*---\\n" + tc.field + ": [" + tc.value + "]\\n---*/\\ntrue;"
+			_, _, err := parseTest262Frontmatter(source)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("error = %v, want message containing %q", err, tc.want)
+			}
+		})
+	}
+}
