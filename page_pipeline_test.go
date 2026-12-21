@@ -1805,7 +1805,8 @@ func TestRecoverableClassicScriptFailureClassification(t *testing.T) {
 
 func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T) {
 	bad := newScriptTextNode("throw new Error('script execution failed')")
-	good := newScriptTextNode("globalThis.laterScriptRan = true")
+	goodSource := "document.addEventListener('DOMContentLoaded', function() { globalThis.domContentLoadedAfterScriptFailure = true; }); globalThis.laterScriptRan = true"
+	good := newScriptTextNode(goodSource)
 	bad.NextSibling, good.PrevSibling = good, bad
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: bad, LastChild: good}
 	bad.Parent, good.Parent = body, body
@@ -1838,7 +1839,7 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
 	if errorEvents != 1 { t.Fatalf("script error events = %d, want 1", errorEvents) }
 	if len(candidate.scripts) != 1 { t.Fatalf("successful script records = %d, want 1", len(candidate.scripts)) }
-	if got := candidate.scripts[0].Source; got != "globalThis.laterScriptRan = true" {
+	if got := candidate.scripts[0].Source; got != goodSource {
 		t.Fatalf("recorded successful script source = %q", got)
 	}
 	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
@@ -1846,6 +1847,11 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	})
 	if err != nil { t.Fatalf("read later script state: %v", err) }
 	if !value.(bool) { t.Fatal("later script did not execute after the failure") }
+	dcl, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		return runtime.Get("domContentLoadedAfterScriptFailure").ToBoolean(), nil
+	})
+	if err != nil { t.Fatalf("read DOMContentLoaded state: %v", err) }
+	if !dcl.(bool) { t.Fatal("DOMContentLoaded did not fire after recoverable script failure") }
 }
 
 func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
