@@ -1072,7 +1072,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			return nil
 		}
 		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order); err != nil {
-			return fmt.Errorf("goheadless: execute async script %q: %w", completed.script.src, err)
+			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
+				return reportErr
+			}
 		}
 		return nil
 	}
