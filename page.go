@@ -533,13 +533,10 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 		if node == stop { return true, nil }
 		if node.Type == xhtml.ElementNode && node.Data == "style" && !isInsideHTMLTemplate(node) {
 			if _, exists := doc.parsedStyleSheets[node]; !exists {
-				media := ""
-				for _, attr := range node.Attr { if strings.EqualFold(attr.Key, "media") { media = attr.Val; break } }
-				if !stylesheetMediaAppliesForViewport(media, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
+				if !stylesheetMediaAppliesForViewport(attribute(node, "media"), p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
 					doc.parsedStyleSheets[node] = nil
-					return false, nil
-				}
-				var source strings.Builder
+				} else {
+					var source strings.Builder
 					for child := node.FirstChild; child != nil; child = child.NextSibling {
 						if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
 					}
