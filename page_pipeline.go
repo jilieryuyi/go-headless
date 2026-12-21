@@ -361,6 +361,7 @@ const (
 )
 
 type ScriptRecord struct {
+	node *xhtml.Node
 	SourceURL *url.URL
 	InlineSource string
 	Kind ScriptKind
@@ -465,6 +466,38 @@ func BuildScriptResourceCheckpoints(discovery ResourceDiscovery) []ScriptResourc
 		checkpoints = append(checkpoints, checkpoint)
 	}
 	return checkpoints
+}
+
+ 
+// runParserBlockingScriptSession advances one live parser session and invokes
+// handle immediately after each parser-blocking classic script is completed.
+// The callback runs before the parser is resumed, so it can prepare dependent
+// stylesheets and execute the script against the same live document.
+func runParserBlockingScriptSession(
+	ctx context.Context,
+	session HTMLDocumentParserSession,
+	baseURL *url.URL,
+	viewportWidth, viewportHeight int,
+	handle func(context.Context, *Element, ScriptResourceCheckpoint) error,
+) error {
+	if ctx == nil { return errors.New("goheadless: parser script session context must not be nil") }
+	if session == nil || session.Document() == nil { return errors.New("goheadless: parser script session is not initialized") }
+	if baseURL == nil { return errors.New("goheadless: parser script session base URL must not be nil") }
+	if handle == nil { return errors.New("goheadless: parser script session handler must not be nil") }
+	for {
+		if err := ctx.Err(); err != nil { return err }
+		element, err := session.NextScript()
+		if err != nil { return err }
+		if element == nil { return nil }
+		if element.node == nil { return errors.New("goheadless: parser yielded a script without a DOM node") }
+		discovery := session.Document().DiscoverResourcesForViewport(baseURL, viewportWidth, viewportHeight)
+		for _, checkpoint := range BuildScriptResourceCheckpoints(discovery) {
+			if checkpoint.Script.node != element.node { continue }
+			if err := ctx.Err(); err != nil { return err }
+			if err := handle(ctx, element, checkpoint); err != nil { return err }
+			break
+		}
+	}
 }
 
 // stylesheetMediaApplies retains media-type-only matching for callers without
@@ -696,7 +729,7 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				if !isHTMLScriptNode(node) {
 					break
 				}
-				record := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: order}
+				record := ScriptRecord{node: node, Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: order}
 				scriptType := strings.ToLower(strings.TrimSpace(attributeValue(node, "type")))
 				if semicolon := strings.IndexByte(scriptType, ';'); semicolon >= 0 { scriptType = strings.TrimSpace(scriptType[:semicolon]) }
 				if scriptType == "module" { record.Kind = ScriptKindModule
