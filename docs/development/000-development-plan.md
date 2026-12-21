@@ -10367,3 +10367,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1059-stage-replayable-request-body-snapshots.md](1059-stage-replayable-request-body-snapshots.md).
 - [x] Cover GetBody failure without consuming a non-replayable source stream.
+
+
+### Stage 1060 — Verify request-body isolation across observers
+
+- [x] Add a colocated OnRequest regression for independent replayable request-body readers.
+- [x] Verify callback body close/read operations do not affect the next callback or original request body.
+- [x] Verify each response.Request references that callback's request snapshot.
+- [ ] Run focused observer/snapshot tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1060-stage-request-body-isolation-across-observers.md](1060-stage-request-body-isolation-across-observers.md).
