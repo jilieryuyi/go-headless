@@ -10829,3 +10829,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Correct shared typed-array snapshot test expected value after backing store mutation (b8d4307).
 - [ ] Investigate shared buffer bulk operations and Atomics failures.
 - [ ] Run full suite and verify CI on main.
+
+### Stage 1105 — Windows debug(1).log follow-up
+
+**Status: IN PROGRESS; validation pending.**
+
+- [x] Inspect full log for failures (37,782 lines).
+- [x] Guard missing event listener options and bubbles values (e645206).
+- [x] Correct overlapping shared buffer test expectations (d280d37).
+- [x] Set shared buffer prototype in bulk operations fixture (d75c0df).
+- [ ] Investigate host completion cancellation wake race and remaining event target panic.
+- [ ] Investigate typed-array species, shared view offsets and Atomics.waitAsync failures.
+- [ ] Run full suite and verify CI on main.
