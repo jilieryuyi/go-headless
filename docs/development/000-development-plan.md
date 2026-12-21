@@ -9736,3 +9736,30 @@ Commits: `a0007a41304f`, `835c1a6bff4f`.
 
 - Add an end-to-end navigation scheduler regression for completion queue infrastructure failures if it can be injected through existing test seams without production-only hooks.
 - Continue reviewing completion queue shutdown, deduplication-window boundaries, and async worker terminal delivery.
+
+
+# Stage 1022 — Navigation-level async completion queue failure
+
+**Status: end-to-end regression committed; execution and CI validation pending.**
+
+## Finding
+
+The lower-level async fetch regression proved that a saturated Runtime-owner completion queue is delivered to the worker result channel and classified as fatal. It did not exercise the full `executeDocumentScripts` scheduler boundary, leaving a gap in proving that navigation aborts rather than treating the failure as an isolated script error.
+
+## Changes
+
+- [x] Add `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal`.
+- [x] Saturate the real Runtime-owner completion queue while its owner goroutine is deliberately occupied; no production test hook was introduced.
+- [x] Exercise `executeDocumentScripts` with an external async classic script and assert the queue-full error escapes as a navigation-fatal error.
+- [x] Assert the failed navigation does not commit the fetched script resource.
+- [x] Keep the regression in `page_pipeline_test.go`; no new test file.
+- [ ] Run focused navigation queue-saturation, lower-level queue-saturation, completion sequence exhaustion, async scheduling, and cancellation tests.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commit: `8dfbbbff4997`.
+
+## Next increments
+
+- Review completion deduplication-window arithmetic at its minimum/maximum ID boundaries and add focused coverage for stale, duplicate, and maximum-ID interactions.
+- Revisit async worker cancellation and terminal-result delivery under owner shutdown and queue saturation.
