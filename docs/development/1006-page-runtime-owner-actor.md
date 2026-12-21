@@ -64,7 +64,8 @@ Callers submit typed requests and receive results through buffered response chan
 - [x] 1006.1 Define internal request/result types, owner lifecycle, coalesced wake channel, and a Runtime factory seam (Runtime creation occurs inside the owner goroutine).
 - [x] 1006.2 Implement a minimal owner goroutine that serializes Runtime requests and drains asynchronous Runtime jobs after notifier wakeups.
 - [x] 1006.3 Add colocated tests for serialized request ordering, async job wake/drain, pre-dispatch cancellation, and close behavior.
-- [ ] Extend owner tests with explicit stale-generation rejection and active-script interruption before Page integration.
+- [x] Interrupt active JavaScript requests when their context is cancelled and verify the Runtime remains reusable.
+- [ ] Add explicit stale-generation rejection before Page integration.
 - [ ] 1006.4 Move parser script execution and DOM bridge initialization into the candidate owner without changing navigation commit semantics.
 - [ ] 1006.5 Publish/swap the candidate owner at commit and close superseded owners safely.
 - [ ] 1006.6 Route Page.Eval and JS-backed Page accessors through the active owner; export values before returning.
@@ -74,7 +75,7 @@ Callers submit typed requests and receive results through buffered response chan
 ## Progress
 
 - Added internal `pageRuntimeOwner` in `runtime_owner.go`. It creates the Runtime on its own goroutine, serializes request callbacks, and installs a signal-only notifier that wakes the owner to call `RunJobs`.
-- Added colocated tests in `page_pipeline_test.go` for sequential request ordering, a real `Atomics.waitAsync` completion drained after a wake, cancelled requests, and closed-owner rejection.
+- Added colocated tests in `page_pipeline_test.go` for sequential request ordering, a real `Atomics.waitAsync` completion drained after a wake, cancelled requests, closed-owner rejection, and active infinite-script interruption followed by successful Runtime reuse.
 - This is an isolated owner primitive, not yet wired into `Page.Navigate`, parser sessions, or `Page.Eval`. The current Page still uses its legacy `jsMu`-serialized caller-owned Runtime. Do not claim post-navigation async execution for Page until the integration slices below are complete.
 
 ## Acceptance criteria
