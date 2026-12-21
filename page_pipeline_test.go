@@ -5129,3 +5129,47 @@ func TestBrowserUnhandledPromiseRejectionHandlerOptionValidationAndWiring(t *tes
 		t.Fatalf("handler calls during setup = %d, want 0", calls)
 	}
 }
+
+
+func TestBrowserEventLoopCloseReleasesRetainedRuntimeState(t *testing.T) {
+	loop := &browserEventLoop{
+		tasks: []func(context.Context) error{func(context.Context) error { return nil }},
+		microtasks: []func(context.Context) error{func(context.Context) error { return nil }},
+		runRuntimeJobs: func() {},
+		reportedErrors: []error{context.Canceled},
+		pendingPromiseRejections: map[*goja.Promise]goja.Value{nil: goja.Undefined()},
+		pendingPromiseRejectionOrder: []*goja.Promise{nil},
+		pendingHandledPromiseRejections: []browserPromiseRejection{{Reason: goja.Undefined()}},
+		reportedPromiseRejections: map[*goja.Promise]goja.Value{nil: goja.Undefined()},
+		handledPromiseSet: map[*goja.Promise]struct{}{nil: {}},
+		unhandledPromiseRejections: []browserPromiseRejection{{Reason: goja.Undefined()}},
+		handledPromiseRejections: []browserPromiseRejection{{Reason: goja.Undefined()}},
+		dispatchPromiseRejection: func(string, browserPromiseRejection) bool { return false },
+		reportUnhandledPromiseRejection: func(browserPromiseRejection) {},
+	}
+	loop.close()
+	if !loop.closed {
+		t.Fatal("event loop was not marked closed")
+	}
+	if loop.tasks != nil || loop.microtasks != nil || loop.runRuntimeJobs != nil {
+		t.Fatal("event-loop task queues or Runtime callback were retained")
+	}
+	if loop.reportedErrors != nil {
+		t.Fatal("reported error diagnostics were retained")
+	}
+	if loop.pendingPromiseRejections != nil || loop.pendingPromiseRejectionOrder != nil ||
+		loop.pendingHandledPromiseRejections != nil || loop.reportedPromiseRejections != nil ||
+		loop.handledPromiseSet != nil || loop.unhandledPromiseRejections != nil ||
+		loop.handledPromiseRejections != nil {
+		t.Fatal("Promise lifecycle state was retained after close")
+	}
+	if loop.dispatchPromiseRejection != nil || loop.reportUnhandledPromiseRejection != nil {
+		t.Fatal("Promise event callbacks were retained after close")
+	}
+	if err := loop.enqueueTask(func(context.Context) error { return nil }); err == nil {
+		t.Fatal("closed event loop accepted a new task")
+	}
+	if err := loop.enqueueMicrotask(func(context.Context) error { return nil }); err == nil {
+		t.Fatal("closed event loop accepted a new microtask")
+	}
+}
