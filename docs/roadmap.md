@@ -11184,3 +11184,18 @@ Additional commits: 1f564c625b4df649419729730fd25eb1d913336c, f9622299219f3e5f94
 Implementation commit: eda5618dfa7ff0a1b95f8d7e27bef40887adf381.
 Regression test commit: 83feb59cf985ff87ee06a4b19207bca93f95ee73.
 CI run: 7949 (queued at last inspection).
+
+
+## Stage 945j — Shared DataView bounds and access regression coverage
+
+**Status: implementation and regression tests committed; CI status must be confirmed on the current head.**
+
+- [x] Harden DataView index/width checks using subtraction-based bounds validation, avoiding integer overflow in `index + width`.
+- [x] Extend the existing shared TypedArray integration test with DataView shared-store Uint8/Int8/Uint16/Uint32 reads and writes.
+- [x] Cover oversized indices and access widths that exceed the view, expecting RangeError.
+- [ ] Confirm CI execution for the latest code commit and resolve failures before marking validation complete.
+- [ ] Continue auditing ArrayBuffer detach/transfer/resize semantics and shared DataView access widths.
+
+Implementation commit: ba4855da6d7186d02319aba09a7ac5aa765e8430.
+Regression test commit: 3ff1c1a12357c24924fced94d3845770eb0d376b.
+Previously observed CI run 7949 remained queued on Windows, macOS, and Ubuntu at last inspection; this is not a passing result.
