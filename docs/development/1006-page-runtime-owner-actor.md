@@ -104,3 +104,32 @@ Callers submit typed requests and receive results through buffered response chan
 - Do not add a public `Page.Pump` until a stable owner contract exists.
 - Do not implement an actor by wrapping the existing caller-owned Runtime with a goroutine after it has already been used; Runtime creation itself must happen inside the owner.
 - Do not claim autonomous post-navigation Promise execution until Stage 1006.7 is implemented and tested.
+
+## Stage 1006.7 — stale host completions and rejection lifecycle (next implementation)
+
+**Status: planned; implementation not yet started. Do not count this as completed.**
+
+### 1006.7a — owner-bound host completion envelope
+- [ ] Define a host completion envelope containing only the originating navigation generation, a completion kind, and host-owned Go data/error; never move Goja Runtime values across goroutines.
+- [ ] Add an owner enqueue path that is non-blocking for host workers, coalesces wakeups, and rejects completions after owner shutdown.
+- [ ] Validate the captured generation both when accepting and immediately before applying a completion.
+- [ ] Specify stale completion behavior: discard against a replaced/closed realm, never resolve a Promise belonging to the new realm.
+- [ ] Add colocated owner tests for completion-before-close, completion-after-close, stale generation, duplicate delivery, and enqueue saturation/cancellation.
+
+### 1006.7b — Promise rejection event lifecycle
+- [ ] Reuse the Runtime rejection tracker as the sole source of reject/handle transitions.
+- [ ] Keep rejection records owner-confined and keyed by Promise identity; do not expose Promise pointers outside the owner.
+- [ ] Queue unhandledrejection only after the relevant microtask checkpoint and suppress it if the Promise is handled before dispatch.
+- [ ] Queue rejectionhandled when a previously reported rejection becomes handled.
+- [ ] Dispatch events through the existing page event-target model with the correct cancelable/default-reporting behavior; keep diagnostic logging distinct from public event dispatch.
+- [ ] Add colocated tests for same-checkpoint handling, late handling, duplicate tracker notifications, navigation replacement, and event-handler reentrancy.
+
+### 1006.8 — lifecycle and concurrency acceptance
+- [ ] Exercise race detection across concurrent Eval, owner wakeups, navigation replacement, Page.Close, and Browser.Close.
+- [ ] Verify callbacks can call Page APIs without owner or navigation-lock reentrancy deadlocks.
+- [ ] Verify shutdown interrupts an active checkpoint and waits for the owner to release Runtime state.
+- [ ] Run focused tests, CGO_ENABLED=0 go test ./..., go test -race ./..., CGO_ENABLED=0 go vet ./..., and exact-head Ubuntu/macOS/Windows Actions.
+- [ ] Record each platform result against the exact commit; queued jobs remain pending and failures are fixed without abandoning later independent work.
+
+### Working boundary
+The current implementation through 1006.6 provides the Runtime owner, parser/Eval routing, wake-driven microtask checkpoints, bounded rejection diagnostics, and post-Eval queueMicrotask DOM mutation delivery. It does not yet provide general host-operation Promise completion or public unhandledrejection / rejectionhandled events. The next code increment must implement 1006.7a before adding event dispatch, so generation and shutdown semantics are established first.
