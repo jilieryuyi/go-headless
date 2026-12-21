@@ -2583,3 +2583,36 @@ func TestBrowserEventLoopRuntimeNotifierCoalescesSignals(t *testing.T) {
 		t.Fatalf("consume coalesced runtime notification: %v", err)
 	}
 }
+
+
+func TestBrowserEventLoopDrainsAtomicsWaitAsyncAfterWake(t *testing.T) {
+	runtime := goja.New()
+	var loop browserEventLoop
+	if err := installBrowserEventLoopBindings(runtime, &loop); err != nil {
+		t.Fatalf("install browser event-loop bindings: %v", err)
+	}
+	_, err := runtime.RunString(`
+		globalThis.waitAsyncResult = "pending";
+		Atomics.waitAsync(
+			new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5
+		).value.then(function (status) {
+			globalThis.waitAsyncResult = status;
+		});
+	`)
+	if err != nil {
+		t.Fatalf("start Atomics.waitAsync: %v", err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if err := loop.waitForRuntimeJobs(ctx); err != nil {
+		t.Fatalf("wait for Atomics.waitAsync completion: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(ctx); err != nil {
+		t.Fatalf("drain runtime microtasks: %v", err)
+	}
+	value := runtime.Get("waitAsyncResult")
+	if got := value.Export(); got != "timed-out" {
+		t.Fatalf("waitAsync result = %#v, want timed-out", got)
+	}
+}
