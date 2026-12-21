@@ -1203,5 +1203,5 @@ func TestJavaScriptDOMBridgeCreatesAndRemovesElements(t *testing.T) {
 		root.removeChild(child);
 	`); err != nil { t.Fatal(err) }
 	if doc.GetElementByID("created") != nil { t.Fatal("removed element is still in the document") }
-	if changes != 4 { t.Fatalf("DOM tree bridge notifications = %d, want 4", changes) }
+	if changes != 2 { t.Fatalf("DOM tree bridge notifications = %d, want 2 connected-tree mutations", changes) }
 }
