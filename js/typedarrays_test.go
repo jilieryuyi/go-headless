@@ -2115,3 +2115,37 @@ func TestTypedArraySliceSpeciesHonorsDestinationOffsetForOrdinaryBuffer(t *testi
 		t.Fatal("ordinary-buffer slice must write copied elements at the Species result's view offset")
 	}
 }
+
+
+func TestTypedArraySetRejectsNumberBigIntContentTypeMixing(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		const numberSource = new Uint8Array([1, 2]);
+		const bigIntTarget = new BigInt64Array([7n, 8n]);
+		let numberToBigIntThrew = false;
+		try {
+			bigIntTarget.set(numberSource);
+		} catch (error) {
+			numberToBigIntThrew = error instanceof TypeError;
+		}
+
+		const bigIntSource = new BigInt64Array([3n, 4n]);
+		const numberTarget = new Uint8Array([9, 10]);
+		let bigIntToNumberThrew = false;
+		try {
+			numberTarget.set(bigIntSource);
+		} catch (error) {
+			bigIntToNumberThrew = error instanceof TypeError;
+		}
+
+		return numberToBigIntThrew && bigIntToNumberThrew &&
+			bigIntTarget.join(",") === "7,8" &&
+			numberTarget.join(",") === "9,10";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("TypedArray.set must reject Number/BigInt content-type mixing in both directions without modifying the target")
+	}
+}
