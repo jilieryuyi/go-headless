@@ -61,6 +61,14 @@ func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 	if metadata.Negative != nil && (strings.TrimSpace(metadata.Negative.Phase) == "" || strings.TrimSpace(metadata.Negative.Type) == "") {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: negative metadata requires phase and type")
 	}
+	if metadata.Negative != nil {
+		if metadata.Negative.Phase != strings.TrimSpace(metadata.Negative.Phase) {
+			return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: negative phase must not have surrounding whitespace")
+		}
+		if metadata.Negative.Type != strings.TrimSpace(metadata.Negative.Type) {
+			return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: negative type must not have surrounding whitespace")
+		}
+	}
 	body := source[end+len(close):]
 	// The frontmatter comment occupies its own line in upstream Test262 files.
 	// Drop exactly its following line terminator so body offsets begin at the
