@@ -748,8 +748,11 @@ func (e *Element) Remove() error {
 		return errors.New("goheadless: element is not initialized")
 	}
 	if e.node.Parent != nil {
-		e.node.Parent.RemoveChild(e.node)
-		e.notifyChange()
+		parent := e.node.Parent
+		parent.RemoveChild(e.node)
+		// Notify through the former parent: the removed element is detached
+		// by the time the mutation is reported.
+		(&Element{node: parent, document: e.document}).notifyChange()
 	}
 	return nil
 }
