@@ -380,3 +380,19 @@ Compatibility boundary: this is a minimal light-DOM propagation path over the ex
 
 Implementation fix: `574341cfc84a62b1e1cd2d77c9b1f1250d5b345a`.
 Regression test: `65747c92b7c33967e19b4f07e9fdd7058d6824cf`.
+
+
+### 1006.7c follow-up — CustomEvent detail (2026-12-21)
+
+- [x] Expose a constructable global `CustomEvent(type, init)` using the same private Event state and dispatch semantics as `Event`.
+- [x] Initialize `detail` from the options dictionary, defaulting to `null`.
+- [x] Expose `detail` as a readonly own accessor so listener code can inspect payloads without mutating the event's stored detail.
+- [x] Add colocated coverage for detail payload, event flags, dispatch, and readonly assignment behavior.
+- [ ] Add proper Event.prototype / CustomEvent.prototype inheritance and move methods to prototypes.
+- [ ] Implement native AbortController / AbortSignal, composed path / shadow-tree behavior, and page teardown listener cleanup.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation: `473abb9742ed91973403dca04702efefd68b5287`.
+Regression test: `d7a94a55cd48cfec19b1ca7c5be9c94d16c86117`.
+
+Compatibility boundary: this is a minimal CustomEvent constructor; it does not yet establish the standards-complete Event subclass prototype chain.
