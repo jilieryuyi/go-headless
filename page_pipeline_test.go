@@ -6973,6 +6973,56 @@ func TestFetchResourceBatchUsesBoundedConcurrencyAndPreservesOrder(t *testing.T)
 	}
 }
 
+
+func TestFetchResourceBatchPreservesSlotsWhenSomeConcurrentFetchesFail(t *testing.T) {
+	baseURL, err := url.Parse("https://example.test")
+	if err != nil { t.Fatal(err) }
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: baseURL.Scheme, Host: baseURL.Host, Path: "/slow.js"}, Kind: ResourceKindClassicScript},
+		{URL: &url.URL{Scheme: baseURL.Scheme, Host: baseURL.Host, Path: "/failed.js"}, Kind: ResourceKindClassicScript},
+		{URL: &url.URL{Scheme: baseURL.Scheme, Host: baseURL.Host, Path: "/fast.js"}, Kind: ResourceKindClassicScript},
+	}
+	expectedFailure := errors.New("intentional concurrent fetch failure")
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{
+			"/slow.js": 30 * time.Millisecond,
+			"/fast.js": time.Millisecond,
+		},
+		failures: map[string]error{"/failed.js": expectedFailure},
+		bodies: map[string][]byte{
+			"/slow.js": []byte("slow"),
+			"/fast.js": []byte("fast"),
+		},
+	}
+	budget := NewResourceBudget(64)
+	results := fetchResourceBatch(context.Background(), fetcher, requests, 16, budget)
+	if len(results) != len(requests) { t.Fatalf("result count = %d, want %d", len(results), len(requests)) }
+	if results[0].err != nil || results[0].response == nil || string(results[0].response.Body) != "slow" {
+		t.Fatalf("slow result = (%#v, %v), want successful slow response", results[0].response, results[0].err)
+	}
+	if !errors.Is(results[1].err, expectedFailure) || results[1].response != nil {
+		t.Fatalf("failed result = (%#v, %v), want the configured error and nil response", results[1].response, results[1].err)
+	}
+	if results[2].err != nil || results[2].response == nil || string(results[2].response.Body) != "fast" {
+		t.Fatalf("fast result = (%#v, %v), want successful fast response", results[2].response, results[2].err)
+	}
+	for i, want := range []string{"/slow.js", "/fast.js"} {
+		index := i
+		if i == 1 { index = 2 }
+		if got := results[index].response.Request.URL.Path; got != want {
+			t.Errorf("result[%d] request path = %q, want %q", index, got, want)
+		}
+	}
+	if got := budget.Used(); got != int64(len("slow")+len("fast")) {
+		t.Errorf("budget used = %d, want %d", got, len("slow")+len("fast"))
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 { t.Errorf("active fetches after batch = %d, want 0", active) }
+}
+
+
 func TestFetchResourceBatchFallsBackToSequentialFetcher(t *testing.T) {
 	base, err := url.Parse("https://example.test")
 	if err != nil { t.Fatal(err) }
