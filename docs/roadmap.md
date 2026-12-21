@@ -11312,3 +11312,5 @@ Regression-test commit: `c21754e73af6bd9b0c08aef7a3348931c5dbff6c`.
 - [ ] Confirm latest-head Actions completion across supported operating systems.
 
 Regression-test commit: `0412cdfda19ca9053ce67936db2c9aefdb75f28f`.
+
+- Follow-up: initialize the shared 64-bit slot to one of the two accepted patterns before starting the reader, so the regression checks atomicity rather than depending on goroutine scheduling. Test adjustment: `e0f2749a872ae5f27bd923a4f040cc084b79a1c2`.
