@@ -220,6 +220,8 @@ func TestTest262BuiltinAssertCompareArrayDiagnostics(t *testing.T) {
 		{name: "mismatch", source: "assert.compareArray([1], [2], 'detail');", want: "Actual [1] and expected [2] should have the same contents. detail"},
 		{name: "actualPrimitive", source: "assert.compareArray(1, []);", want: "Actual argument [1] shouldn't be primitive."},
 		{name: "expectedPrimitive", source: "assert.compareArray([], null);", want: "Expected argument [null] shouldn't be primitive."},
+		{name: "actualSymbol", source: "assert.compareArray(Symbol(\'x\'), []);", want: "Actual argument [Symbol(x)] shouldn't be primitive."},
+		{name: "expectedSymbol", source: "assert.compareArray([], Symbol(\'x\'));", want: "Expected argument [Symbol(x)] shouldn't be primitive."},
 		{name: "symbolMessage", source: "assert.compareArray([1], [2], Symbol('detail'));", want: "Symbol(detail)"},
 	}
 	for _, tc := range cases {
