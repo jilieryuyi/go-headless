@@ -503,3 +503,15 @@ Compatibility note: this locks down the existing snapshot-and-live-registration-
 
 Test commits: `d4211a4170ed0b152af9c3e526fbfc3786a9a8f9`, `ac04125b59b1c929d50b9430117ea3a457b24ff8`.
 
+
+### 1006.7c follow-up — Reentrant and sequential Event dispatch (2026-12-21)
+
+- [x] Verify dispatching the same Event recursively from a listener throws a TypeError.
+- [x] Verify dispatching a different Event from inside a listener remains supported.
+- [x] Verify the original Event can be dispatched again after its first dispatch completes.
+- [x] Verify redispatch updates the Event target to the new dispatch target.
+- [x] Keep the tests in the existing `page_pipeline_test.go` module test file.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Regression test commit: `54fec3f526eab7a002f3791529188c096ac04bfe`.
+
