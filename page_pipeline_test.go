@@ -4459,8 +4459,14 @@ func TestPageRuntimeOwnerContextCancellationInterruptsHostCompletion(t *testing.
 	defer cancel()
 
 	started := make(chan struct{})
+	var completionStarted atomic.Bool
+	var wakeAfterCompletion atomic.Int32
 	var cleaned atomic.Bool
-	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1050, nil, nil, func(*goja.Runtime) {
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1050, nil, func(*goja.Runtime) {
+		if completionStarted.Load() {
+			wakeAfterCompletion.Add(1)
+		}
+	}, func(*goja.Runtime) {
 		cleaned.Store(true)
 	})
 	if err != nil {
@@ -4471,6 +4477,7 @@ func TestPageRuntimeOwnerContextCancellationInterruptsHostCompletion(t *testing.
 		id:         1,
 		kind:       "context-canceled-script",
 		apply: func(runtime *goja.Runtime, _ any, _ error) {
+			completionStarted.Store(true)
 			close(started)
 			_, _ = runtime.RunString("while (true) {}")
 		},
@@ -4494,6 +4501,9 @@ func TestPageRuntimeOwnerContextCancellationInterruptsHostCompletion(t *testing.
 	}
 	if !cleaned.Load() {
 		t.Fatal("Runtime cleanup handler did not run after context cancellation")
+	}
+	if got := wakeAfterCompletion.Load(); got != 0 {
+		t.Fatalf("wake handler calls after canceled completion = %d, want 0", got)
 	}
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 		generation: 1050,
