@@ -52,9 +52,12 @@ Regression-test commit: `34c3dfaea861443405751c932d78ee271b15d699`.
 ### Stage 945m follow-up — DataView setter coercion ordering
 
 - [x] Audited all ten DataView setter entry points (setInt*, setUint*, setFloat*, and setBigInt*).
-- [x] Moved the detached-buffer check to immediately after offset conversion and before value coercion, matching the required observable ordering.
-- [x] Added `TestDataViewSettersCheckDetachedBufferBeforeValueCoercion` to the existing `js/typedarrays_test.go`; it covers all ten setters and verifies that user-defined `valueOf` is not invoked after detachment.
+- [x] Rechecked the setter order against the current ECMAScript SetViewValue algorithm: ToIndex, then ToNumber/ToBigInt, then detached-buffer validation.
+- [x] Removed the premature detached-buffer check that had been inserted before value coercion; the original post-coercion validation in `getIdxAndByteOrder` is retained.
+- [x] Replaced the regression test with `TestDataViewSettersCheckDetachedBufferAfterValueCoercion` in the existing `js/typedarrays_test.go`; all ten setters detach the buffer from `valueOf`, and verify conversion happens before the required TypeError.
 - [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending. The latest main-branch Actions run is queued; no verification pass is claimed.
 
-Implementation commit: `129b9bc3a0602f6d168957d596fa25397f8b26e2`.
-Regression-test commits: `6ed6cf238ea532690879290f909b077af308ca45`, `724858af88483001d45ff1ee020833ac1becc4de`.
+Correction commit: `de4ec0fc14ecaec5f8b7cf85ff3771c0d90ef8c5`.
+Regression-test correction: `04d35fc71d4cfef7fec8b7783a908a958b5a1bcf`.
+
+The earlier intermediate implementation and test commits (`129b9bc`, `6ed6cf2`, `724858a`) were superseded by this specification-aligned correction.
