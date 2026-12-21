@@ -1829,6 +1829,58 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	}
 }
 
+func TestExecuteDocumentScriptsCancelsRequiredAndAsyncFetches(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
+		"/async.js": 5 * time.Second,
+		"/defer.js": 5 * time.Second,
+	}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	candidate, err := newNavigationCandidate(context.Background(), 1008)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+
+	listener := newScriptTextNode(`globalThis.executedDuringCancel = false;`)
+	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""}}}
+	deferred := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/defer.js"}, {Key: "defer", Val: ""}}}
+	listener.NextSibling, async.PrevSibling = async, listener
+	async.NextSibling, deferred.PrevSibling = deferred, async
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: listener, LastChild: deferred}
+	listener.Parent, async.Parent, deferred.Parent = body, body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	ctx, cancel := context.WithCancel(context.Background())
+	finished := make(chan error, 1)
+	go func() {
+		_, runErr := page.executeDocumentScripts(ctx, doc, baseURL, 1008, candidate)
+		finished <- runErr
+	}()
+	deadline := time.Now().Add(time.Second)
+	for {
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		if active >= 2 { break }
+		if time.Now().After(deadline) { cancel(); t.Fatal("required and async fetches did not overlap") }
+		time.Sleep(time.Millisecond)
+	}
+	cancel()
+	select {
+	case runErr := <-finished:
+		if runErr == nil || !errors.Is(runErr, context.Canceled) {
+			t.Fatalf("execution error = %v, want context cancellation", runErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("script execution did not stop after cancellation")
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 { t.Fatalf("fetches still active after cancellation returned: %d", active) }
+	if len(candidate.loadedResources) != 0 { t.Fatalf("cancelled fetches committed %d resources", len(candidate.loadedResources)) }
+}
+
 func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/slow.js": 180 * time.Millisecond,
