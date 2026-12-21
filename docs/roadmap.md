@@ -12076,7 +12076,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Integrate parser sessions into candidate navigation while preserving cancellation, candidate isolation, and commit guarantees.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [985-stage-inert-script-template-resource-filtering.md](development/985-stage-inert-script-template-resource-filtering.md).
-- Exact-head CI run [50730852731](https://github.com/jilieryuyi/go-headless/actions/runs/50730852731) is queued; no platform result is available yet.
+- Exact-head CI run [50730915784](https://github.com/jilieryuyi/go-headless/actions/runs/50730915784) is queued; no platform result is available yet.
 
 ### Stage 984 — Resumable parser session adapter boundary
 **Status: OPTIONAL SESSION ADAPTER AND LIVE-DOM REGRESSIONS COMMITTED; NAVIGATION SCHEDULING INTEGRATION PENDING**
