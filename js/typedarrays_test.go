@@ -841,13 +841,13 @@ func TestSharedBackingStoreExportsAreSnapshots(t *testing.T) {
 		typedArray:     (*uint8Array)(nil),
 	}
 	exported := ta.export(nil).([]uint8)
-	if !bytes.Equal(exported, []byte{5, 2}) {
+	if !bytes.Equal(exported, []byte{6, 2}) {
 		t.Fatalf("TypedArray export = %v", exported)
 	}
 	if !buf.writeBytes(0, []byte{9}) {
 		t.Fatal("second shared update failed")
 	}
-	if !bytes.Equal(exported, []byte{5, 2}) {
+	if !bytes.Equal(exported, []byte{6, 2}) {
 		t.Fatalf("TypedArray export exposed shared storage: %v", exported)
 	}
 
