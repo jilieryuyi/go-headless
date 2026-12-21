@@ -897,3 +897,12 @@ func TestExecuteTest262DeclaredIncludesRunInOrder(t *testing.T) {
 		t.Fatalf("declared includes must run in metadata order: %#v", got)
 	}
 }
+
+func TestExecuteTest262MissingIncludeDoesNotPassParseNegative(t *testing.T) {
+	tc := readyTest262Case("missing-parse.js", "var = ;",
+		test262Metadata{Includes: []string{"missing.js"}, Negative: &test262Negative{Phase: "parse", Type: "SyntaxError"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Unsupported || got.Reason != "unavailable harness include: missing.js" {
+		t.Fatalf("missing harness must not satisfy a parse negative: %#v", got)
+	}
+}
