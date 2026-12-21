@@ -193,7 +193,7 @@ func (r *Runtime) newDataView(args []Value, newTarget *Object) *Object {
 	}
 	if len(args) > 2 && args[2] != nil && args[2] != _undefined {
 		byteLen = r.toIndex(args[2])
-		if byteOffset+byteLen > buffer.byteLength() {
+		if byteOffset > buffer.byteLength() || byteLen > buffer.byteLength()-byteOffset {
 			panic(r.newError(r.getRangeError(), "Invalid DataView length %d", byteLen))
 		}
 	} else {
@@ -204,7 +204,7 @@ func (r *Runtime) newDataView(args []Value, newTarget *Object) *Object {
 	if byteOffset > buffer.byteLength() {
 		panic(r.newError(r.getRangeError(), "Start offset %d is outside the bounds of the buffer", byteOffset))
 	}
-	if byteOffset+byteLen > buffer.byteLength() {
+	if byteOffset > buffer.byteLength() || byteLen > buffer.byteLength()-byteOffset {
 		panic(r.newError(r.getRangeError(), "Invalid DataView length %d", byteLen))
 	}
 	o := &Object{runtime: r}
