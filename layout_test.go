@@ -1685,3 +1685,63 @@ func TestLayoutNestedBFCDescendantMarginsStayWithinInnermostContext(t *testing.T
 			beforeGapSmall, beforeGapLarge, afterGapSmall, afterGapLarge)
 	}
 }
+
+func TestLayoutAdjacentBFCsCollapseOnlyTheirOwnSiblingMargins(t *testing.T) {
+	layout := func(firstChildTop string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			body { margin: 0; }
+			.previous { height: 10px; margin-bottom: 24px; }
+			.first { overflow: hidden; margin-top: 12px; margin-bottom: -30px; }
+			.first-child { height: 10px; margin-top: FIRST_CHILD_TOP; margin-bottom: -8px; }
+			.second { display: flow-root; margin-top: 18px; margin-bottom: -6px; }
+			.second-child { height: 10px; margin-top: -20px; margin-bottom: 9px; }
+			.next { height: 10px; margin-top: 14px; }
+		</style></head><body>
+			<div class="previous"></div>
+			<div class="first"><div class="first-child"></div></div>
+			<div class="second"><div class="second-child"></div></div>
+			<div class="next"></div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "FIRST_CHILD_TOP", firstChildTop)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil { t.Fatal(err) }
+		boxes, err := doc.Layout(800, 600)
+		if err != nil { t.Fatal(err) }
+		body := boxes[0].Children[0]
+		if len(body.Children) != 4 || len(body.Children[1].Children) != 1 ||
+			len(body.Children[2].Children) != 1 {
+			t.Fatalf("unexpected adjacent BFC structure: %+v", body.Children)
+		}
+		return body.Children[0], body.Children[1], body.Children[1].Children[0],
+			body.Children[2], body.Children[3]
+	}
+
+	previousSmall, firstSmall, firstChildSmall, secondSmall, nextSmall := layout("10px")
+	previousLarge, firstLarge, firstChildLarge, secondLarge, nextLarge := layout("40px")
+	if firstLarge.Content.Height-firstSmall.Content.Height != 30 ||
+		secondLarge.Content.Y-secondSmall.Content.Y != 30 ||
+		nextLarge.Content.Y-nextSmall.Content.Y != 30 {
+		t.Fatalf("first BFC descendant margin delta should propagate by 30px: small previous/first/child/second/next=%+v/%+v/%+v/%+v/%+v; large=%+v/%+v/%+v/%+v/%+v",
+			previousSmall, firstSmall, firstChildSmall, secondSmall, nextSmall,
+			previousLarge, firstLarge, firstChildLarge, secondLarge, nextLarge)
+	}
+	if previousSmall.Content.Y != previousLarge.Content.Y ||
+		firstSmall.Content.Y != firstLarge.Content.Y ||
+		firstChildSmall.Content.Y-firstSmall.Content.Y != 10 ||
+		firstChildLarge.Content.Y-firstLarge.Content.Y != 40 {
+		t.Fatalf("first BFC internal margin leaked into its top edge: small=%+v/%+v large=%+v/%+v",
+			firstSmall, firstChildSmall, firstLarge, firstChildLarge)
+	}
+	gapSmall := secondSmall.Content.Y - (firstSmall.Content.Y + firstSmall.Content.Height)
+	gapLarge := secondLarge.Content.Y - (firstLarge.Content.Y + firstLarge.Content.Height)
+	if gapSmall != gapLarge {
+		t.Fatalf("adjacent BFC external margins should collapse independently of internal descendant margin: gaps=%v/%v, first=%+v/%+v second=%+v/%+v",
+			gapSmall, gapLarge, firstSmall, firstLarge, secondSmall, secondLarge)
+	}
+	if nextSmall.Content.Y-(secondSmall.Content.Y+secondSmall.Content.Height) !=
+		nextLarge.Content.Y-(secondLarge.Content.Y+secondLarge.Content.Height) {
+		t.Fatalf("second BFC bottom sibling gap changed: small=%+v/%+v large=%+v/%+v",
+			nextSmall, secondSmall, nextLarge, secondLarge)
+	}
+}
