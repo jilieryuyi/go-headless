@@ -12774,3 +12774,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - [Development record](development/1058-stage-request-snapshot-metadata-isolation.md).
+
+
+## Stage 1059 — Isolate replayable request snapshot bodies (2026-12-21)
+
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Clone replayable request Body readers through `GetBody`.
+- [x] Avoid consuming source streams when replay is unavailable.
+- [x] Add regression coverage in the existing `page_pipeline_test.go`.
+- [ ] Run focused tests, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- [Development record](development/1059-stage-replayable-request-body-snapshots.md).
