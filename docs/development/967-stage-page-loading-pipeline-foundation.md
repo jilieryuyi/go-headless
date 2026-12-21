@@ -116,6 +116,7 @@ Full HTML parser-time script execution, async/defer scheduling, module graph loa
 - Preserved per-script DOM order, source URL, inline/external state, and async/defer metadata in the executor record. The candidate retains the execution records and fetched script resources.
 - Added a page-owned navigation candidate with its own context/cancel handle, resource budget, candidate document, final URL, discovered resources, fetched resource snapshots, parsed stylesheet models, and ordered script execution records.
 - Routed the main HTML navigation fetch through the shared `ResourceFetcher` implementation while retaining the existing 16 MiB document cap, request-observer callback behavior, redirect-final URL, and transactional page commit.
+- Fetches discovered image resources with the shared navigation budget, retains successful image bytes in the committed page resource set, and exposes non-fatal subresource errors through `Page.ResourceErrors()`.
 - Added colocated pipeline tests for phase transitions, document-order discovery, script metadata and executor dispatch, redirect handling, resource/aggregate limits, cancellation, candidate cancellation, stylesheet cascade, and transactional failure.
 
 ### Still incomplete
@@ -124,7 +125,7 @@ Full HTML parser-time script execution, async/defer scheduling, module graph loa
 - CSS parser integration covers external and embedded style rules in DOM order; media matching, disabled/alternate stylesheet semantics, and CSS `@import` fetching remain incomplete.
 - Goja remains the default script engine and page `Eval` still uses the Goja realm directly. The `ScriptExecutor` boundary is now active for per-script execution, but alternate-engine realm ownership and lifecycle integration are not yet complete.
 - Parser-blocking timing, async/defer scheduling, module graph fetching/evaluation, DOMContentLoaded, and full load-event sequencing remain future increments.
-- Images are discovered but not decoded or attached to a rendering resource store.
+- Images are now fetched through the shared loader and retained with the committed page resources. Image decoding, responsive `srcset` selection, CSS `url()` resources, fonts, and media decoding remain future work.
 - Navigation now records the resource-loading and style-computation phases when external stylesheets are present; image/font loading and broader lifecycle coordination remain future work.
 
 ### Validation
@@ -257,3 +258,12 @@ Regression commit: `656f3696775c2f683bf4115fb9fa7a16aefa76b3`.
 - [ ] Verify exact-head cross-platform CI; then run race, vet, and CGO-disabled checks.
 
 Regression commit: `c16d72894823a9ab889285d670a4052f9c505ee8`.
+
+
+## Progress update — image resource loading skeleton
+
+- [x] Fetch discovered `img[src]` resources through the shared resource loader and navigation budget.
+- [x] Retain successful image responses alongside document, stylesheet, import, and script resources on the committed page.
+- [x] Keep individual image HTTP/fetch failures non-fatal to document commit and expose them through `Page.ResourceErrors()`.
+- [x] Add an integration test covering successful image retention and a missing image.
+- [ ] Add responsive image selection, CSS `url()` discovery, decoding, and paint integration in later stages.
