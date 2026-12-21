@@ -480,7 +480,7 @@ func (r *Runtime) typedArrayProto_copyWithin(call FunctionCall) Value {
 		}
 		final := toIntStrict(relToIdx(relEnd, l))
 		count := final - from
-		if remaining := int64(ta.length - to); count > remaining {
+		if remaining := ta.length - to; count > remaining {
 			count = remaining
 		}
 		if count > 0 {
