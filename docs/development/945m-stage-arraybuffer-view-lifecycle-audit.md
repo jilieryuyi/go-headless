@@ -361,3 +361,12 @@ Regression-test commit: `1a8c4ee21368bce4f2b16f9dc4ce5eb23e09d06f`.
 - [ ] Execute focused callback/sort tests, full Go tests, race detector, vet, and confirm platform CI.
 
 Regression-test commits: `7827dd7ed3ee4bccc62c5a038d258e5f81ceb3de`, `e9f153c16fc16d72d45b2a7346df79d62dbbbc61`.
+
+
+### Stage 945x — Reverse callback iteration and fill boundary coverage
+
+- [x] Add shared-store live-read regressions for `findLast()`, `findLastIndex()`, and `reduceRight()`; callbacks mutate a lower index before the loop reaches it.
+- [x] Add shared `fill()` regressions for negative start/end indices, reversed bounds (no-op), and BigInt element conversion.
+- [ ] Execute focused callback/fill tests, full Go tests, race detector, vet, and confirm Ubuntu/macOS/Windows CI.
+
+Regression-test commits: `61fcd993c65a920a6c7ef895423394f162b158bd`, `757c58bc2cd532fa0643452e3d27544e2e113e4b`.
