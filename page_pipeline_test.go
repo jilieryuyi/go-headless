@@ -1767,6 +1767,8 @@ type concurrentScriptTestFetcher struct {
 	delays map[string]time.Duration
 	bodies map[string][]byte
 	failures map[string]error
+	fetchStarted chan struct{}
+	fetchRelease chan struct{}
 }
 
 func (f *concurrentScriptTestFetcher) SupportsConcurrentFetch() bool { return true }
@@ -1777,11 +1779,23 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	if f.active > f.maxActive { f.maxActive = f.active }
 	delay := f.delays[request.URL.Path]
 	f.mu.Unlock()
-	select {
-	case <-ctx.Done():
-		f.mu.Lock(); f.active--; f.mu.Unlock()
-		return nil, ctx.Err()
-	case <-time.After(delay):
+	if f.fetchStarted != nil {
+		close(f.fetchStarted)
+	}
+	if f.fetchRelease != nil {
+		select {
+		case <-ctx.Done():
+			f.mu.Lock(); f.active--; f.mu.Unlock()
+			return nil, ctx.Err()
+		case <-f.fetchRelease:
+		}
+	} else {
+		select {
+		case <-ctx.Done():
+			f.mu.Lock(); f.active--; f.mu.Unlock()
+			return nil, ctx.Err()
+		case <-time.After(delay):
+		}
 	}
 	f.mu.Lock(); f.active--; f.mu.Unlock()
 	if failure := f.failures[request.URL.Path]; failure != nil { return nil, failure }
@@ -7033,5 +7047,86 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	}
 	if got, want := state[3].(string), "DOMContentLoaded"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
+	}
+}
+
+
+func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+		fetchRelease: make(chan struct{}),
+		bodies: map[string][]byte{
+			"/async.js": []byte(`globalThis.cancelledAsyncScriptRan = true`),
+		},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var session *parserScriptExecutionSession
+	var asyncExecuted atomic.Bool
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
+			if execution.Record.SourceURL.Path == "/async.js" {
+				asyncExecuted.Store(true)
+				return nil
+			}
+			// Hold the Runtime owner while the async fetch completes and its
+			// host completion is queued. This makes the cancellation boundary
+			// deterministic rather than relying on a fetch-duration race.
+			select {
+			case <-fetcher.fetchStarted:
+			case <-time.After(time.Second):
+				return errors.New("async fetch did not start")
+			}
+			close(fetcher.fetchRelease)
+			deadline := time.After(time.Second)
+			for len(session.owner.completions) == 0 {
+				select {
+				case <-deadline:
+					return errors.New("async host completion was not queued")
+				case <-time.After(time.Millisecond):
+				}
+			}
+			cancel()
+			return nil
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1016)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	defer candidate.close()
+	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
+	}}
+	blocking := newScriptTextNode("globalThis.parserScriptRan = true")
+	async.NextSibling, blocking.PrevSibling = blocking, async
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: async, LastChild: blocking}
+	async.Parent, blocking.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	session, err = page.newParserScriptExecutionSession(doc, baseURL, 1016)
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+	_, err = page.executeDocumentScripts(ctx, doc, baseURL, 1016, candidate, session)
+	if err == nil || !errors.Is(err, context.Canceled) {
+		t.Fatalf("execution error = %v, want context cancellation", err)
+	}
+	if asyncExecuted.Load() {
+		t.Fatal("async script executed after navigation cancellation")
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("canceled async result committed %d candidate resources", len(candidate.loadedResources))
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("fetch workers still active after cancellation returned: %d", active)
 	}
 }
