@@ -3808,3 +3808,54 @@ func TestEventTargetOnceAndCaptureListenerIdentity(t *testing.T) {
 		t.Fatalf("capture-aware listener calls = %d, want 1", got)
 	}
 }
+
+
+func TestEventTargetPassiveListenerCannotCancelEvent(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.passiveCalls = 0;
+		document.addEventListener("passive-event", function(event) {
+			passiveCalls++;
+			event.preventDefault();
+		}, { passive: true });
+		const passiveEvent = {
+			type: "passive-event",
+			cancelable: true,
+			defaultPrevented: false,
+			preventDefault() { this.defaultPrevented = true; }
+		};
+		globalThis.passiveDispatchResult = document.dispatchEvent(passiveEvent);
+		globalThis.passiveDefaultPrevented = passiveEvent.defaultPrevented;
+
+		const fixedEvent = {
+			type: "non-cancelable",
+			cancelable: false,
+			defaultPrevented: false,
+			preventDefault() { this.defaultPrevented = true; }
+		};
+		document.addEventListener("non-cancelable", function(event) { event.preventDefault(); });
+		globalThis.nonCancelableDispatchResult = document.dispatchEvent(fixedEvent);
+		globalThis.nonCancelableDefaultPrevented = fixedEvent.defaultPrevented;
+	`); err != nil {
+		t.Fatalf("dispatch passive and non-cancelable events: %v", err)
+	}
+	if got := runtime.Get("passiveCalls").ToInteger(); got != 1 {
+		t.Fatalf("passive listener calls = %d, want 1", got)
+	}
+	if got := runtime.Get("passiveDispatchResult").ToBoolean(); !got {
+		t.Fatal("passive dispatch returned false")
+	}
+	if got := runtime.Get("passiveDefaultPrevented").ToBoolean(); got {
+		t.Fatal("passive listener canceled the event")
+	}
+	if got := runtime.Get("nonCancelableDispatchResult").ToBoolean(); !got {
+		t.Fatal("non-cancelable dispatch returned false")
+	}
+	if got := runtime.Get("nonCancelableDefaultPrevented").ToBoolean(); got {
+		t.Fatal("non-cancelable event was canceled")
+	}
+}
