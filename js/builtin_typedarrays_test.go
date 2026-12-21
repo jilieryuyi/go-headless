@@ -2315,7 +2315,6 @@ func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
 	}
 }
 
-
 func TestAtomicsWaitAsyncCoercesTimeoutBeforeValueCheck(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -2336,3 +2335,87 @@ func TestAtomicsWaitAsyncCoercesTimeoutBeforeValueCheck(t *testing.T) {
 	if !result.ToBoolean() { t.Fatal("Atomics.waitAsync did not coerce timeout before comparing the shared value") }
 }
 
+func TestAtomicsWaitAsyncValueAndTimeoutCoercionOrder(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if err := vm.Set("waitAsyncOrderBuffer", buf); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := vm.RunString(`
+		(() => {
+			const events = [];
+			const view = new Int32Array(waitAsyncOrderBuffer);
+			const expected = { valueOf() { events.push("value"); return 0; } };
+			const timeout = { valueOf() { events.push("timeout"); return 0; } };
+			const outcome = Atomics.waitAsync(view, 0, expected, timeout);
+			return events.join(",") === "value,timeout" &&
+				!outcome.async && outcome.value === "timed-out";
+		})()
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("Atomics.waitAsync must convert expected value before timeout")
+	}
+}
+
+func TestAtomicsWaitAsyncBigInt64Notify(t *testing.T) {
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitVM := New()
+	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
+	waitBuffer.sharedData = store
+	if err := waitVM.Set("waitAsyncBigIntBuffer", waitBuffer); err != nil {
+		t.Fatal(err)
+	}
+	notified := make(chan struct{}, 1)
+	waitVM.SetJobQueueNotifier(func() {
+		select {
+		case notified <- struct{}{}:
+		default:
+		}
+	})
+	if _, err := waitVM.RunString(`
+		const outcome = Atomics.waitAsync(new BigInt64Array(waitAsyncBigIntBuffer), 0, 0n, 2000);
+		if (!outcome.async || !(outcome.value instanceof Promise)) throw new Error("expected async Promise");
+		outcome.value.then(value => { globalThis.waitAsyncBigIntResult = value; });
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	notifyVM := New()
+	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
+	notifyBuffer.sharedData = store
+	if err := notifyVM.Set("notifyAsyncBigIntBuffer", notifyBuffer); err != nil {
+		t.Fatal(err)
+	}
+	count, err := notifyVM.RunString(`Atomics.notify(new BigInt64Array(notifyAsyncBigIntBuffer), 0, 1)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := count.ToInteger(); got != 1 {
+		t.Fatalf("BigInt64 notify count = %d, want 1", got)
+	}
+	select {
+	case <-notified:
+	case <-time.After(time.Second):
+		t.Fatal("BigInt64 waitAsync did not enqueue its completion")
+	}
+	waitVM.RunJobs()
+	result, err := waitVM.RunString("globalThis.waitAsyncBigIntResult")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.String() != "ok" {
+		t.Fatalf("BigInt64 waitAsync resolved to %q, want ok", result)
+	}
+}
