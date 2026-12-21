@@ -211,6 +211,65 @@ func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *test
 	if got := limitedParent.Used(); got != 2 { t.Fatalf("parent usage after rejected reservation = %d, want 2", got) }
 }
 
+
+// TestNestedChildResourceBudgetsAccountForEveryAncestor verifies reservations
+// in a nested resource class are charged to every enclosing budget and that an
+// ancestor rejection does not partially update descendants.
+func TestNestedChildResourceBudgetsAccountForEveryAncestor(t *testing.T) {
+	navigation := NewResourceBudget(12)
+	resourceClass := newChildResourceBudget(10, navigation)
+	nestedResource := newChildResourceBudget(8, resourceClass)
+
+	if !nestedResource.Reserve(7) {
+		t.Fatal("nested reservation within all ancestor limits failed")
+	}
+	if got := nestedResource.Used(); got != 7 {
+		t.Errorf("nested usage = %d, want 7", got)
+	}
+	if got := resourceClass.Used(); got != 7 {
+		t.Errorf("resource-class usage = %d, want 7", got)
+	}
+	if got := navigation.Used(); got != 7 {
+		t.Errorf("navigation usage = %d, want 7", got)
+	}
+
+	// The intermediate class has only three bytes left, even though the
+	// navigation budget has five. Rejection must not charge any ancestor.
+	if nestedResource.Reserve(4) {
+		t.Fatal("nested reservation exceeded the intermediate resource-class limit")
+	}
+	if got := nestedResource.Used(); got != 7 {
+		t.Errorf("nested usage after rejected reservation = %d, want 7", got)
+	}
+	if got := resourceClass.Used(); got != 7 {
+		t.Errorf("resource-class usage after rejected reservation = %d, want 7", got)
+	}
+	if got := navigation.Used(); got != 7 {
+		t.Errorf("navigation usage after rejected reservation = %d, want 7", got)
+	}
+
+	// A fresh intermediate budget reaches the navigation limit first; its
+	// rejection must likewise leave the nested budget unchanged.
+	otherClass := newChildResourceBudget(10, navigation)
+	otherNested := newChildResourceBudget(10, otherClass)
+	if !otherNested.Reserve(5) {
+		t.Fatal("second nested reservation within remaining navigation budget failed")
+	}
+	if otherNested.Reserve(1) {
+		t.Fatal("nested reservation exceeded the navigation ancestor limit")
+	}
+	if got := otherNested.Used(); got != 5 {
+		t.Errorf("second nested usage after navigation rejection = %d, want 5", got)
+	}
+	if got := otherClass.Used(); got != 5 {
+		t.Errorf("second resource-class usage after navigation rejection = %d, want 5", got)
+	}
+	if got := navigation.Used(); got != 12 {
+		t.Errorf("navigation usage after second reservation = %d, want 12", got)
+	}
+}
+
+
 func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
 	const limit = int64(17)
 	const workers = 128
