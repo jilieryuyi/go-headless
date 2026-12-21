@@ -17,7 +17,7 @@
 
 ## Follow-up
 
-- [ ] Implement `Atomics.waitAsync` only after defining Runtime-safe Promise/job-queue settlement and cancellation ownership.
+- [x] Implement `Atomics.waitAsync` after defining Runtime-safe Promise/job-queue settlement and cancellation ownership; see Stage 965.
 - [ ] Add end-to-end Test262 coverage for wait/notify and asynchronous wait behavior.
 
 
