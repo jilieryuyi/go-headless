@@ -15,9 +15,8 @@ import (
 	"testing"
 	"time"
 
-	xhtml goja "github.com/jilieryuyi/go-headless/js"
-
-	"github.com/jilieryuyi/go-headless/internal/html5"
+	goja "github.com/jilieryuyi/go-headless/js"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestNavigationProgressTransitions(t *testing.T) {
