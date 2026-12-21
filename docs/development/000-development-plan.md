@@ -11114,15 +11114,17 @@ A follow-up documentation-only test comment clarification was committed as `a260
 
 ### Stage 1122 — Windows debug(20261221-214900).log full-suite verification
 
-**STATUS: SUPPLIED WINDOWS FULL TEST SUITE PASSED; VET AND EXACT-HEAD CI PENDING.**
+**STATUS: SUPPLIED WINDOWS FULL TEST SUITE PASSED; USER-REPORTED VET RUN EMITTED NO DIAGNOSTICS; EXACT-HEAD CI PENDING.**
 
 - [x] Inspect the complete 38,671-line log; confirm there are no `--- FAIL` entries, test panics, or compiler errors.
 - [x] Confirm the root package and all packages with tests report `ok` / `PASS`; packages without tests are reported separately.
 - [x] Record the supplied full-suite result as validation evidence for the committed BF-041 through BF-061 fixes; this log contains no remaining regression to add to the bug inventory.
-- [ ] Run `go vet ./...`.
-- [ ] Verify all jobs for exact `main` head `21d074c799f055e4c3e57d8edd8eaa524dda25f7`; run 50835366255 was queued at inspection time and is not a pass.
+- [x] User ran `go vet ./...` and reports empty output (no vet diagnostics emitted; user-side execution).
+- [ ] Verify all jobs for current `main` head `7ceaa2e46697a3e955cdd09072a126b730b83fdb`; exact-head run 50907505321 is queued, not a pass.
 - [ ] If CI reports any failure, inspect the failing job and repair it directly on `main`.
 
 **Evidence:** uploaded `debug(20261221-214900).log` (38,671 lines): all tested packages completed successfully; no failing test entries. This is a user-supplied Windows test result, not a locally executed test or a CI result.
 
-**CI:** exact-head push run [50835366255](https://github.com/jilieryuyi/go-headless/actions/runs/50835366255) was queued at the latest check.
+**Vet:** user reports `go vet ./...` returned no output on 2026-12-22; this records the user-provided result, not a local execution.
+
+**CI:** current `main` exact-head push run [50907505321](https://github.com/jilieryuyi/go-headless/actions/runs/50907505321) (run #9852) was queued at the latest check. Earlier code-head run [50835366255](https://github.com/jilieryuyi/go-headless/actions/runs/50835366255) (run #9850) also remains queued.
