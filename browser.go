@@ -167,6 +167,9 @@ func (b *Browser) NewPage() (*Page, error) {
 	if b.closed {
 		return nil, errors.New("goheadless: browser is closed")
 	}
+	if b.pages == nil {
+		b.pages = make(map[*Page]struct{})
+	}
 	doc := newDocument()
 	page := &Page{
 		browser: b,
