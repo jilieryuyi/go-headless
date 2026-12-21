@@ -12746,6 +12746,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Do not synthesize a fallback method when response request metadata is explicitly complete.
 - [x] Keep legacy method fallback for incomplete custom-fetcher metadata.
 - [x] Add direct snapshot and observer assertions in the existing `page_test.go`; no new test file.
+- [x] Clarify that the completeness marker covers all response request metadata, including Method and Header.
 - [ ] Run focused tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - [Development record](development/1056-stage-complete-response-request-methods.md).
