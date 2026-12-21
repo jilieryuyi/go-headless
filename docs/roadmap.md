@@ -11996,3 +11996,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head cross-platform CI.
 - [ ] Continue investigating a resumable HTML5 tree-builder integration; reader cancellation is not parser pause/resume and does not yet enable parser-blocking scripts.
 - Detailed record: [971-stage-cancellation-aware-html5-parser-input.md](development/971-stage-cancellation-aware-html5-parser-input.md).
+
+### Stage 972 — Cancellation-aware incremental script token scanning
+**Status: IMPLEMENTATION AND COLOCATED REGRESSIONS COMMITTED; VALIDATION PENDING**
+
+- [x] Add a context-aware scanner entry point while preserving the existing background-context wrapper.
+- [x] Check cancellation before tokenization and between tokenizer steps; wrap input reads with the shared context-aware reader.
+- [x] Add pre-canceled and mid-scan cancellation tests in `page_pipeline_test.go`.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- [ ] Keep HTML5 tree construction authoritative; scanner cancellation does not yet connect token discovery to a resumable Tree Builder or parser-blocking execution.
+- Detailed record: [972-stage-cancellation-aware-script-token-scanning.md](development/972-stage-cancellation-aware-script-token-scanning.md).
