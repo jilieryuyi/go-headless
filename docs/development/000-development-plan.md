@@ -9344,12 +9344,13 @@ The navigation loop now pumps completed external async-script fetches while pars
 - [x] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
 - [x] Revalidate remaining aggregate source budget after concurrent required fetch completion; add a colocated over-budget regression.
 - [x] Enforce the aggregate script-source ceiling during concurrent reads with a child `ResourceBudget` linked to the navigation budget; account for prior parser-session and inline source bytes.
+- [x] Verify child script reservations and direct navigation resource reservations racing concurrently share the same aggregate limit.
 - [x] Reuse existing cancellation context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; cancel and join required fetch workers on early exit.
 - [x] Cover overlapping required/async fetch cancellation and Runtime-owner shutdown, worker joins, and absence of late candidate commits.
 - [x] Add deterministic regression coverage in the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
-Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `d5d429c`, and `bc3bbcb`; parser-blocking and defer fetch waits pump async results, and cancellation/Runtime-owner shutdown join required fetch workers. Latest budget guard/test commits: `e08f7ca`, `19fe98f`, `8bcc984`, `10e6198`, `133b344`, and `96cdc16`. Exact-head CI is queued.
+Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `d5d429c`, and `bc3bbcb`; parser-blocking and defer fetch waits pump async results, and cancellation/Runtime-owner shutdown join required fetch workers. Latest budget guard/test commits: `e08f7ca`, `19fe98f`, `8bcc984`, `10e6198`, `133b344`, `96cdc16`, and `942520c`. Exact-head CI is queued.
 
 ## Explicit non-goals
 
