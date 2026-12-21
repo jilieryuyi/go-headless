@@ -4020,7 +4020,7 @@ func TestRunParserBlockingScriptSessionHandlesScriptsBeforeResuming(t *testing.T
 	ctx := context.Background()
 	base, _ := url.Parse("https://example.test/index.html")
 	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
-	session, err := parser.NewSession(ctx, strings.NewReader(`<!doctype html><html><head><link rel="stylesheet" href="/before.css"><script src="/first.js"></script><link rel="stylesheet" href="/after.css"><script async src="/async.js"></script><script>inline()</script></head><body><p id="after">after</p></body></html>`))
+	session, err := parser.NewSession(ctx, strings.NewReader(`<!doctype html><html><head><link rel="stylesheet" href="/before.css"><script src="/first.js"></script><link id="after-style" rel="stylesheet" href="/after.css"><script async src="/async.js"></script><script>inline()</script></head><body><p id="after">after</p></body></html>`))
 	if err != nil { t.Fatalf("NewSession: %v", err) }
 
 	var gotOrders []int
