@@ -8,7 +8,7 @@ Introduce the JavaScript Atomics namespace and the first integer TypedArray oper
 
 - [x] Expose a lazily initialized global `Atomics` object.
 - [x] Add integer TypedArray validation for Int8/Uint8, Int16/Uint16, Int32/Uint32, BigInt64, and BigUint64.
-- [x] Reject floating-point, Uint8ClampedArray, and ordinary (non-shared) backing stores.
+- [x] Reject floating-point and Uint8ClampedArray element types. Non-wait Atomics operations support both ordinary and shared integer TypedArrays; wait/waitAsync require SharedArrayBuffer, while notify on ordinary buffers returns 0.
 - [x] Implement `load` and `store`.
 - [x] Implement `exchange`, `compareExchange`, `add`, `sub`, `and`, `or`, and `xor`.
 - [x] Add a sharedByteStore read-modify-write primitive that holds one exclusive lock for the complete operation, making updates linearizable across Runtime instances.
