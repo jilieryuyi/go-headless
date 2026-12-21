@@ -8801,3 +8801,18 @@ Sharing the same `[]byte` between Runtimes would permit unsynchronized Go reads/
 
 Stage 944 introduced a private synchronized byte-store primitive with bounded copy-in/copy-out access, explicit invalid-size errors, and concurrency tests. Stage 945 must integrate this primitive into ArrayBuffer/TypedArray/DataView access paths, audit exported aliases, and preserve ordinary ArrayBuffer behavior before exposing SharedArrayBuffer.
 
+
+
+# Stage 945a — Introduce an ArrayBuffer backing-store access boundary
+
+**Status: access abstraction and focused unit tests added; existing TypedArray/DataView hot paths are not migrated yet.**
+
+- [x] Add an optional shared-store reference to `arrayBufferObject`.
+- [x] Add bounded byte-length, copy-read and copy-write methods. Ordinary buffers retain the direct-slice path; shared buffers delegate to the synchronized store.
+- [x] Test ordinary/shared backing-store behavior and invalid ranges in the existing TypedArray test file.
+- [ ] Migrate DataView multi-byte reads/writes to the abstraction.
+- [ ] Replace direct TypedArray slice views and unsafe element access with safe accessors.
+- [ ] Audit all built-in operations, slice/copy paths, and Go export APIs for direct backing-slice access.
+- [ ] Add cross-Runtime tests only after all paths use the abstraction.
+
+This is a deliberately incomplete migration step: the new field is not yet populated by any JavaScript-visible constructor, and existing direct `data` accesses remain. Do not expose SharedArrayBuffer until the remaining bypasses are closed.

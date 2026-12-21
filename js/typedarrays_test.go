@@ -621,3 +621,49 @@ func TestSharedByteStoreRejectsNegativeSize(t *testing.T) {
 		t.Fatalf("newSharedByteStore(-1) = (%v, %v), want (nil, error)", store, err)
 	}
 }
+
+
+func TestArrayBufferBackingStoreAccess(t *testing.T) {
+	t.Run("ordinary", func(t *testing.T) {
+		buf := &arrayBufferObject{data: []byte{1, 2, 3, 4}}
+		got := make([]byte, 2)
+		if buf.byteLength() != 4 || !buf.readBytes(1, got) || !bytes.Equal(got, []byte{2, 3}) {
+			t.Fatalf("ordinary read: length=%d bytes=%v", buf.byteLength(), got)
+		}
+		if !buf.writeBytes(2, []byte{8, 9}) || !bytes.Equal(buf.data, []byte{1, 2, 8, 9}) {
+			t.Fatalf("ordinary write: %v", buf.data)
+		}
+	})
+
+	t.Run("shared", func(t *testing.T) {
+		store, err := newSharedByteStore(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		buf := &arrayBufferObject{sharedData: store}
+		got := make([]byte, 2)
+		if buf.byteLength() != 4 || !buf.writeBytes(1, []byte{7, 8}) || !buf.readBytes(1, got) || !bytes.Equal(got, []byte{7, 8}) {
+			t.Fatalf("shared access: length=%d bytes=%v", buf.byteLength(), got)
+		}
+	})
+
+	for _, tc := range []struct {
+		name   string
+		offset int
+		size   int
+	}{
+		{name: "negative offset", offset: -1, size: 1},
+		{name: "offset past end", offset: 5, size: 0},
+		{name: "range past end", offset: 3, size: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &arrayBufferObject{data: make([]byte, 4)}
+			if buf.readBytes(tc.offset, make([]byte, tc.size)) {
+				t.Fatal("out-of-bounds read unexpectedly succeeded")
+			}
+			if buf.writeBytes(tc.offset, make([]byte, tc.size)) {
+				t.Fatal("out-of-bounds write unexpectedly succeeded")
+			}
+		})
+	}
+}

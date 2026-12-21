@@ -27,8 +27,43 @@ type typedArrayObjectCtor func(buf *arrayBufferObject, offset, length int, proto
 
 type arrayBufferObject struct {
 	baseObject
-	detached bool
-	data     []byte
+	detached   bool
+	data       []byte
+	sharedData *sharedByteStore
+}
+
+// byteLength returns the backing store size without exposing its storage.
+func (o *arrayBufferObject) byteLength() int {
+	if o.sharedData != nil {
+		return o.sharedData.byteLength()
+	}
+	return len(o.data)
+}
+
+// readBytes copies a bounded range from the backing store into dst.
+// The ordinary ArrayBuffer path retains direct slice access; shared storage
+// always goes through its synchronization boundary.
+func (o *arrayBufferObject) readBytes(offset int, dst []byte) bool {
+	if o.sharedData != nil {
+		return o.sharedData.readAt(offset, dst)
+	}
+	if offset < 0 || offset > len(o.data) || len(dst) > len(o.data)-offset {
+		return false
+	}
+	copy(dst, o.data[offset:offset+len(dst)])
+	return true
+}
+
+// writeBytes copies src into a bounded range of the backing store.
+func (o *arrayBufferObject) writeBytes(offset int, src []byte) bool {
+	if o.sharedData != nil {
+		return o.sharedData.writeAt(offset, src)
+	}
+	if offset < 0 || offset > len(o.data) || len(src) > len(o.data)-offset {
+		return false
+	}
+	copy(o.data[offset:offset+len(src)], src)
+	return true
 }
 
 // ArrayBuffer is a Go wrapper around ECMAScript ArrayBuffer. Calling Runtime.ToValue() on it
