@@ -1753,9 +1753,19 @@ func TestAtomicsWaitNaNTimeoutAndNotifyOrdinaryBuffer(t *testing.T) {
 	ordinaryVM := New()
 	ordinary := ordinaryVM.NewArrayBuffer(make([]byte, 4))
 	if err := ordinaryVM.Set("waitOrdinary", ordinary); err != nil { t.Fatal(err) }
-	ordinaryResult, err := ordinaryVM.RunString(`Atomics.notify(new Int32Array(waitOrdinary), 0)`)
+	ordinaryResult, err := ordinaryVM.RunString(`
+		(() => {
+			let waitRejected = false;
+			let waitAsyncRejected = false;
+			const view = new Int32Array(waitOrdinary);
+			const notified = Atomics.notify(view, 0);
+			try { Atomics.wait(view, 0, 0, 0); } catch (e) { waitRejected = e instanceof TypeError; }
+			try { Atomics.waitAsync(view, 0, 0, 0); } catch (e) { waitAsyncRejected = e instanceof TypeError; }
+			return notified === 0 && waitRejected && waitAsyncRejected;
+		})()
+	`)
 	if err != nil { t.Fatal(err) }
-	if ordinaryResult.ToInteger() != 0 { t.Fatalf("Atomics.notify on ordinary buffer returned %v, want 0", ordinaryResult) }
+	if !ordinaryResult.ToBoolean() { t.Fatal("ordinary-buffer wait/notify brand behavior is incorrect") }
 
 	done := make(chan string, 1)
 	errs := make(chan error, 1)
