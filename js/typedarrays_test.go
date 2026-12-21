@@ -2242,25 +2242,15 @@ func TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix(t *testing.T) {
 	vm := New()
 	sourceBuffer := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 	sourceStore, err := newSharedByteStore(12)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !sourceStore.writeAt(0, make([]byte, 12)) {
-		t.Fatal("failed to initialize shared set source")
-	}
+	if err != nil { t.Fatal(err) }
+	if !sourceStore.writeAt(0, make([]byte, 12)) { t.Fatal("failed to initialize shared set source") }
 	sourceBuffer.sharedData = sourceStore
 	targetBuffer := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 	targetStore, err := newSharedByteStore(16)
-	if err != nil {
-		t.Fatal(err)
-	}
+	if err != nil { t.Fatal(err) }
 	targetBuffer.sharedData = targetStore
-	if err := vm.Set("sharedSetSource", sourceBuffer.val); err != nil {
-		t.Fatal(err)
-	}
-	if err := vm.Set("sharedSetTarget", targetBuffer.val); err != nil {
-		t.Fatal(err)
-	}
+	if err := vm.Set("sharedSetSource", sourceBuffer.val); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedSetTarget", targetBuffer.val); err != nil { t.Fatal(err) }
 
 	result, err := vm.RunString(`(() => {
 		const sharedSource = new Uint16Array(sharedSetSource, 2, 3);
@@ -2276,27 +2266,26 @@ func TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix(t *testing.T) {
 		const secondSharedTarget = new Uint8Array(sharedSetTarget, 8, 8);
 		secondSharedTarget.set(ordinarySource, 1);
 
-		return sharedTarget.byteOffset === 3 &&
-			sharedTarget.join(",") === "0,0,52,120,188,0,0,0" &&
-			ordinaryTarget.join(",") === "0,52,120,188,0,0,0,0" &&
-			secondSharedTarget.join(",") === "0,52,120,188,0,0,0,0";
+		return JSON.stringify({
+			sharedSource: sharedSource.join(","),
+			sharedTarget: sharedTarget.join(","),
+			ordinaryTarget: ordinaryTarget.join(","),
+			secondSharedTarget: secondSharedTarget.join(","),
+			sharedTargetByteOffset: sharedTarget.byteOffset,
+			secondSharedTargetByteOffset: secondSharedTarget.byteOffset
+		});
 	})()`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !result.ToBoolean() {
-		t.Fatal("TypedArray.set must honor source and destination view offsets across shared/ordinary and cross-width paths")
+	if err != nil { t.Fatal(err) }
+	want := `{"sharedSource":"4660,22136,39612","sharedTarget":"0,0,52,120,188,0,0,0","ordinaryTarget":"0,52,120,188,0,0,0,0","secondSharedTarget":"0,52,120,188,0,0,0,0","sharedTargetByteOffset":3,"secondSharedTargetByteOffset":8}`
+	if result.String() != want {
+		t.Fatalf("TypedArray.set offset/width matrix mismatch: got %s, want %s", result.String(), want)
 	}
 
 	snapshot := make([]byte, 16)
-	if !targetStore.readAt(0, snapshot) {
-		t.Fatal("failed to read shared set destination")
-	}
-	want := []byte{0, 0, 0, 0, 0, 52, 120, 188, 0, 52, 120, 188, 0, 0, 0, 0}
-	for i := range want {
-		if snapshot[i] != want[i] {
-			t.Fatalf("shared set destination byte %d = %d, want %d (all bytes: %v)", i, snapshot[i], want[i], snapshot)
-		}
+	if !targetStore.readAt(0, snapshot) { t.Fatal("failed to read shared set destination") }
+	wantBytes := []byte{0, 0, 0, 0, 0, 52, 120, 188, 0, 52, 120, 188, 0, 0, 0, 0}
+	if !bytes.Equal(snapshot, wantBytes) {
+		t.Fatalf("shared set destination bytes = %v, want %v", snapshot, wantBytes)
 	}
 }
 
