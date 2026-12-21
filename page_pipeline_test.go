@@ -2540,6 +2540,61 @@ func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testi
 	if len(candidate.loadedResources) != 0 { t.Fatalf("owner-closed fetches committed %d resources", len(candidate.loadedResources)) }
 }
 
+func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{"/sibling.js": 5 * time.Second},
+		failures: map[string]error{
+			"/fatal.js": fmt.Errorf("%w: injected async source budget failure", errResourceBudgetExceeded),
+		},
+	}
+	var externalExecutions atomic.Int32
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+			if execution.Record.External {
+				externalExecutions.Add(1)
+			}
+			return nil
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1018)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	defer candidate.close()
+
+	fatal := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/fatal.js"}, {Key: "async", Val: ""},
+	}}
+	sibling := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/sibling.js"}, {Key: "async", Val: ""},
+	}}
+	fatal.NextSibling, sibling.PrevSibling = sibling, fatal
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: fatal, LastChild: sibling}
+	fatal.Parent, sibling.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+
+	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 1018, candidate)
+	if !errors.Is(err, errResourceBudgetExceeded) {
+		t.Fatalf("execution error = %v, want fatal resource budget failure", err)
+	}
+	if got := externalExecutions.Load(); got != 0 {
+		t.Fatalf("external async scripts executed after fatal fetch failure: %d", got)
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("fatal async fetch batch committed %d resources, want none", len(candidate.loadedResources))
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("async fetch workers still active after fatal navigation error: %d", active)
+	}
+}
+
 func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *testing.T) {
 	largeSource := []byte(strings.Repeat("x", maxScriptBytes))
 	fetcher := &concurrentScriptTestFetcher{
