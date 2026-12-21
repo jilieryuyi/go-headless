@@ -609,4 +609,35 @@ func TestDataViewSharedArrayBufferAccessUsesSharedStore(t *testing.T) {
 	if !bytes.Equal(bigIntBytes[4:12], []byte{0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10}) {
 		t.Fatalf("BigUint64 bytes = %x, want fedcba9876543210", bigIntBytes[4:12])
 	}
+
+	if _, err := vm.RunString(`
+		sharedView.setUint8(1.9, 0xa5);
+		if (sharedView.getUint8(1) !== 0xa5) {
+			throw new Error("DataView ToIndex fractional truncation failed");
+		}
+		let order = [];
+		let outOfBounds = false;
+		try {
+			sharedView.setBigInt64(
+				{ valueOf() { order.push("index"); return 16; } },
+				{ valueOf() { order.push("value"); return 1n; } }
+			);
+		} catch (err) {
+			outOfBounds = err instanceof RangeError;
+		}
+		if (!outOfBounds || order.join(",") !== "index,value") {
+			throw new Error("DataView BigInt conversion must precede bounds validation");
+		}
+		let hugeIndexOutOfBounds = false;
+		try {
+			sharedView.getUint32(Number.MAX_SAFE_INTEGER, true);
+		} catch (err) {
+			hugeIndexOutOfBounds = err instanceof RangeError;
+		}
+		if (!hugeIndexOutOfBounds) {
+			throw new Error("DataView huge index must throw RangeError");
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
 }
