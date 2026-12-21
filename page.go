@@ -21,9 +21,7 @@ import (
 // Page represents one top-level browsing context.
 type Page struct {
 	client       *http.Client
-	resourceFetcher ResourceFetcher
-	stylesheetProcessor StylesheetProcessor
-	scriptExecutor ScriptExecutor
+	pipeline     pagePipeline
 	userAgent    string
 	renderConfig RenderConfig
 	document     *Document
@@ -90,9 +88,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	navigationSeq := p.navSeq
 	p.navCancel = cancelNavigation
 	p.navMu.Unlock()
+	navigationBudget := p.pipeline.maxNavigationBytes
+	if navigationBudget <= 0 { navigationBudget = defaultMaxNavigationBytes }
 	candidate := &navigationCandidate{
 		sequence: navigationSeq, ctx: navigationCtx, cancel: cancelNavigation,
-		budget: NewResourceBudget(32 << 20),
+		budget: NewResourceBudget(navigationBudget),
 	}
 	// Cancellation can wake transports and JavaScript interrupt watchers. Do not
 	// run those cancellation hooks while holding the navigation state mutex.
@@ -112,13 +112,14 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}()
 	if err := candidate.progress.advance(NavigationPhaseFetchingDocument); err != nil { return err }
 
-	const maxDocumentBytes = 16 << 20
-	if p.resourceFetcher == nil {
+	maxDocumentBytes := p.pipeline.maxDocumentBytes
+	if maxDocumentBytes <= 0 { maxDocumentBytes = defaultMaxDocumentBytes }
+	if p.pipeline.fetcher == nil {
 		return errors.New("goheadless: page resource loader is not initialized")
 	}
 	requestHeaders := make(http.Header)
 	requestHeaders.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
-	resource, err := p.resourceFetcher.Fetch(navigationCtx, ResourceRequest{
+	resource, err := p.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
 		URL: parsed, Kind: ResourceKindDocument, Initiator: "navigation", Order: 0,
 		Method: http.MethodGet, Header: requestHeaders,
 	}, maxDocumentBytes, candidate.budget)
