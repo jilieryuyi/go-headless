@@ -204,11 +204,21 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	}
 	select {
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		// Once dispatched, wait for the owner to interrupt and finish the
+		// callback before allowing callers to mutate owner-shared state.
+		select {
+		case result := <-request.result:
+			return result.value, result.err
+		case <-o.done:
+			select {
+			case result := <-request.result:
+				return result.value, result.err
+			default:
+				return nil, errPageRuntimeOwnerClosed
+			}
+		}
 	case <-o.done:
 		// The owner publishes the in-flight request result before closing done.
-		// Prefer that result so shutdown/cancellation causes are not lost to a
-		// select race between the response and owner termination.
 		select {
 		case result := <-request.result:
 			return result.value, result.err
