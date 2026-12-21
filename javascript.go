@@ -313,9 +313,10 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		executedNodes: make(map[*xhtml.Node]struct{}),
 	}
 	session.eventLoop = &browserEventLoop{}
+	var bridge *jsDOMBridge
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *goja.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
-		bridge := newJSDOMBridge(runtime, doc)
+		bridge = newJSDOMBridge(runtime, doc)
 		bridge.eventLoop = session.eventLoop
 		session.eventLoop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 		if err := bridge.install(); err != nil {
@@ -344,6 +345,10 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 			} else {
 				session.eventLoop.droppedReportedErrors++
 			}
+		}
+	}, func(runtime *goja.Runtime) {
+		if bridge != nil {
+			bridge.Close()
 		}
 	})
 	if err != nil {
