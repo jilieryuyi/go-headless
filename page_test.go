@@ -4802,6 +4802,28 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 		t.Fatal("snapshot header mutation changed the ResourceResponse request")
 	}
 
+	t.Run("does not restore headers when complete response metadata is empty", func(t *testing.T) {
+		complete := &ResourceResponse{
+			Request: resourceRequest,
+			FinalURL: cloneURL(requestURL),
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: []byte("body"),
+			ResponseRequestMetadataComplete: true,
+			Response: &http.Response{
+				Request: &http.Request{
+					Method: http.MethodGet,
+					URL: cloneURL(requestURL),
+					Header: make(http.Header),
+				},
+			},
+		}
+		snapshot := resourceHTTPResponseSnapshot(complete)
+		if len(snapshot.Request.Header) != 0 {
+			t.Fatalf("snapshot restored headers despite complete empty response metadata: %#v", snapshot.Request.Header)
+		}
+	})
+
 	t.Run("preserves non-empty response request headers", func(t *testing.T) {
 		explicit := &ResourceResponse{
 			Request: resourceRequest,
