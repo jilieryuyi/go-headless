@@ -6986,8 +6986,11 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
 	_, err = session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		target, ok := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+		if !ok {
+			return nil, errors.New("async script element did not resolve to an EventTarget")
+		}
 		handler, runErr := runtime.RunString(`(function() {
 			globalThis.asyncErrorEvents = (globalThis.asyncErrorEvents || 0) + 1;
 			queueMicrotask(function() { globalThis.asyncErrorMicrotask = true; });
