@@ -315,3 +315,27 @@ The uploaded 2.1 MB Windows log compiles and runs the root package, but the root
 **Change:** `229f8b8` — remove premature nil request snapshot access.
 
 **Evidence:** `debug(10).log` reports this panic as the root-package failure. The other package sections shown in the log pass; full-suite success is not established because the root package failed. No local test or exact-head CI result has yet been verified for this fix.
+
+
+## Latest failure inventory — debug(20261221-152048).log
+
+The uploaded 38,693-line Windows test log reports failures in the root package. The fixes below are committed directly to `main`; this log does not verify the fixes because it predates these commits.
+
+| ID | Failing test / symptom | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-049 | `TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation`: coordinator reports nil after a result was accepted but before its Runtime handoff was applied | The coordinator waited for accepted deliveries only when the parent context was already canceled at worker exit. A normal worker exit could publish completion too early. It now waits for accepted handoffs on normal completion as well as parent cancellation, while preserving the non-blocking internal-failure path. | Fix committed; validation pending |
+| BF-050 | `TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders` and `TestPageOnRequestRecoversEmptyFetcherMetadataAcrossResourceKinds`: explicit response request headers were overwritten or fallback Accept headers were lost | Response request metadata was overwritten even when it already contained non-empty method/header values; additionally, `notifyRequest` preferred the response request and discarded normalized fallback metadata. Preserve explicit non-empty response fields, fill only missing metadata, and attach the normalized observer request to the response snapshot at navigation and subresource call sites. | Fix committed; validation pending |
+| BF-051 | `TestPageOnRequestErrorSnapshotExcludesPanickingRequestObserverMutations`: error observer saw mutated TransferEncoding and multipart values | The error snapshot was cloned after the observer panic, so all callback mutations leaked into the error handler. Clone pristine metadata before callback execution; copy back only Form/PostForm/MultipartForm values lazily populated by the callback when those fields were originally absent. | Fix committed; validation pending |
+| BF-052 | `TestPageExternalScriptHTTPErrorPreservesPreviousDocument` and `TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts`: external script HTTP 404 was treated as recoverable | HTTP status failures must abort the candidate navigation rather than dispatch a recoverable script error and continue. Excluded `errScriptHTTPStatus` from recoverable classic-script failures. Also close the owned response snapshot body in `notifyRequest`, including when an observer panics. | Fix committed; validation pending |
+| BF-053 | `TestPageEvalElementChildMethodsValidateArguments`, `TestPageEvalElementPrependAndReplaceChild`, and `TestPageReplaceChildAndInnerHTMLReferences`: mutations to detached nodes emitted document OnChange notifications | `Element.notifyChange` notified the owning document for every document-owned element, even when detached. It now dispatches only when the element is connected to the document root; detached-node setup no longer counts as a document-tree mutation. | Fix committed; validation pending |
+| BF-054 | Existing assertions conflicted with current documented behavior or DOM serialization/order | Updated regression expectations: request URL path is normalized to `/`; an outer navigation superseded in OnRequest returns a superseded-navigation error; prepend after append yields the actual DOM order `BCA`; a real DOMTokenList mutation serializes the ordered token set with normalized spaces. | Test expectations updated; validation pending |
+
+### Changes committed directly to main for this log
+
+- `5a0ff97` — preserve request snapshot metadata and close observer response bodies.
+- `28efdcd` — treat external script HTTP failures as navigation-fatal.
+- `a020b92` — notify only connected document mutations.
+- `ab19789` — align navigation and DOM regression expectations.
+- `47d7d6e` — wait for accepted async script completion handoffs.
+
+**Verification:** no local Go test or vet run is available for these changes. Run the focused regressions, `go test ./... -count=1 -timeout 10s`, and `go vet ./...`; verify Actions for the exact final commit before marking these items complete.
