@@ -497,6 +497,7 @@ func isRecoverableClassicScriptFailure(err error) bool {
 		!errors.Is(err, errPageRuntimeOwnerCompletionSequenceExhausted) &&
 		!errors.Is(err, errPageRuntimeOwnerInvalidCompletion) &&
 		!errors.Is(err, errResourceBudgetExceeded) &&
+		!errors.Is(err, errScriptHTTPStatus) &&
 		!errors.Is(err, errScriptSourceBudgetExceeded) &&
 		!errors.Is(err, errScriptExecutionInfrastructure) &&
 		!errors.Is(err, errScriptCommitInfrastructure)
@@ -1561,14 +1562,15 @@ func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budg
 	if resource.Response != nil {
 		*response = *resource.Response
 		if resource.Response.Request != nil {
-			request = resource.Response.Request.Clone(ctx)
+			response.Request = resource.Response.Request.Clone(ctx)
 		}
 	}
 	// ResourceResponse's top-level fields are the canonical immutable snapshot.
 	request.URL = cloneURL(finalURL)
 	response.StatusCode = resource.StatusCode
 	response.Header = resource.Header.Clone()
-	response.Request = request
+	response.Request = resourceObserverRequest(request, response, resource.ResponseRequestMetadataComplete)
+	request = response.Request
 	response.Body = io.NopCloser(strings.NewReader(string(resource.Body)))
 	return &fetchedScriptResource{
 		resource: resource, finalURL: cloneURL(finalURL),
