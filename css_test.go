@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	xhtml "golang.org/x/net/html"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestComputedStyleCascadeAndInheritance(t *testing.T) {
