@@ -1711,6 +1711,47 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 	}
 }
 
+func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
+	script := newScriptTextNode(`
+		globalThis.lifecycle = [];
+		document.addEventListener("readystatechange", function() { lifecycle.push("document:" + document.readyState); });
+		document.addEventListener("DOMContentLoaded", function() { lifecycle.push("DOMContentLoaded:" + document.readyState); });
+		window.addEventListener("readystatechange", function() { lifecycle.push("window:" + document.readyState); });
+		window.addEventListener("load", function() { lifecycle.push("load:" + document.readyState); });
+	`)
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
+	script.Parent = body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 34)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	candidate, err := newNavigationCandidate(context.Background(), 34)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	candidate.runtimeOwner = session.owner
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 34, candidate, session)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
+	if err := session.dispatchLifecycleEvent(context.Background(), "window", "load", "complete"); err != nil {
+		t.Fatalf("dispatch window load: %v", err)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, err := runtime.RunString(`lifecycle.join("|") + "|" + document.readyState`)
+		if err != nil { return nil, err }
+		return result.String(), nil
+	})
+	if err != nil { t.Fatalf("read lifecycle sequence: %v", err) }
+	want := "document:interactive|DOMContentLoaded:interactive|window:complete|load:complete|complete"
+	if got := value.(string); got != want {
+		t.Fatalf("lifecycle sequence = %q, want %q", got, want)
+	}
+}
+
 func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/slow.js": 60 * time.Millisecond,
