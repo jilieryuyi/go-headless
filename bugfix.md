@@ -264,3 +264,14 @@ The uploaded Windows log reports one explicit root-package test failure and then
 - `780c533` — align the owner-shutdown test with the in-flight callback result contract and avoid querying a Runtime after the fatal parser-script path has closed its owner.
 
 **Verification:** the uploaded log is evidence for the two test issues above only. No Go tests were executed in this environment. Focused tests, `go test ./... -count=1`, `go vet ./...`, and exact-head CI remain pending.
+
+
+## Latest compile failure — debug(9) follow-up
+
+| ID | Failing build / location | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-043 | Compile error at `page_pipeline_test.go:2683`: `undefined: laterScriptExecutions` | The BF-042 execution counter was declared after the `ScriptExecutorFunc` closure that referenced it. Moved the declaration before `Page`/closure initialization and expanded the counter update into normal formatted Go statements. | Scope fix committed; focused and full validation pending |
+
+**Change committed directly to main:** `c0264b8` — move the counter declaration before the callback that captures it.
+
+**Verification:** the supplied compiler output confirms the declaration-order failure. No Go test or vet result is available yet; do not mark BF-041 through BF-043 validated until the focused tests, full suite, vet, and exact-head CI are complete.
