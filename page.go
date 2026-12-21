@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 
+	goja "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
