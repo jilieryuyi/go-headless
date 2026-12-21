@@ -257,6 +257,65 @@ type ConcurrentResourceFetcher interface {
 	SupportsConcurrentFetch() bool
 }
 
+const maxConcurrentSubresourceFetches = 4
+
+type resourceFetchResult struct {
+	response *ResourceResponse
+	err error
+}
+
+// fetchResourceBatch fetches independent resources concurrently only when the
+// configured fetcher explicitly advertises concurrency safety. Result slots
+// preserve request order regardless of completion order.
+func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests []ResourceRequest, maxBytes int64, budget *ResourceBudget) []resourceFetchResult {
+	results := make([]resourceFetchResult, len(requests))
+	if len(requests) == 0 {
+		return results
+	}
+	concurrent, ok := fetcher.(ConcurrentResourceFetcher)
+	if !ok || !concurrent.SupportsConcurrentFetch() || len(requests) == 1 {
+		for i, request := range requests {
+			if err := ctx.Err(); err != nil {
+				results[i].err = err
+				continue
+			}
+			results[i].response, results[i].err = fetcher.Fetch(ctx, request, maxBytes, budget)
+		}
+		return results
+	}
+
+	workers := min(maxConcurrentSubresourceFetches, len(requests))
+	jobs := make(chan int, len(requests))
+	for i := range requests {
+		jobs <- i
+	}
+	close(jobs)
+
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for i := range jobs {
+				if err := ctx.Err(); err != nil {
+					results[i].err = err
+					continue
+				}
+				results[i].response, results[i].err = fetcher.Fetch(ctx, requests[i], maxBytes, budget)
+			}
+		}()
+	}
+	wg.Wait()
+	if err := ctx.Err(); err != nil {
+		for i := range results {
+			if results[i].response == nil && results[i].err == nil {
+				results[i].err = err
+			}
+		}
+	}
+	return results
+}
+
 // HTTPResourceLoader uses net/http's concurrency-safe Client and opts into
 // bounded parallel resource fetches.
 func (l *HTTPResourceLoader) SupportsConcurrentFetch() bool {
