@@ -12639,3 +12639,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep coverage in `js/runtime_ownership_test.go`; no new test file.
 - [ ] Run focused Runtime ownership tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Test commit: `48620b1`.
+
+
+## Navigation phase diagnostic names (2026-12-21)
+
+**Status: COLOCATED REGRESSION TEST COMMITTED; EXECUTION/CI VALIDATION PENDING**
+
+- [x] Cover stable names for every declared navigation phase, including style computation and terminal failure.
+- [x] Cover the unknown-value fallback.
+- [x] Keep the test in the existing `page_pipeline_test.go`; no new test file and no production behavior change.
+- [ ] Run focused page-pipeline tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Test commit: `f34fb3e`.
