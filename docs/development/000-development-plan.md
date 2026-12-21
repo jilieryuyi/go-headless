@@ -8449,3 +8449,12 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated regression for primitive, null and wrong-constructor throws with a custom message.
 - [x] Preserve runtime behavior and existing test-file organization.
 - [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
+
+
+### Stage 922 — Reject symlinked Test262 discovery roots
+
+- [x] Inspect the root's parent entry before filesystem Stat can follow a symlink.
+- [x] Reject symlinked Test262 discovery roots.
+- [x] Add the regression to the existing `js/test262_discovery_test.go`; no new test file.
+- [ ] Verify focused JS tests and exact-head CI on Ubuntu, macOS, and Windows; repair failures and continue development.
+- Implementation: `710f9f63bf3f943f85cedcab1dc9f2988d80b5d7`; tests: `df26db49a48ea787bbaae86335299e7e9f4c03d2`.
