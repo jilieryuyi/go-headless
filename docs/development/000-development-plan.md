@@ -9823,3 +9823,29 @@ Commit: `91f1b51b343d`.
 
 - Add explicit tests for async worker terminal delivery when the owner closes immediately after enqueue and when the parent context is canceled during fetch.
 - Review result-channel drainage and goroutine exit guarantees on all fatal paths.
+
+
+# Stage 1025 — Parent cancellation terminal delivery for async fetch workers
+
+**Status: regression committed; execution and CI validation pending.**
+
+## Finding
+
+Owner shutdown after an accepted completion already had a dedicated delivery regression. The complementary path—parent navigation cancellation while a fetch is actively blocked—was covered end-to-end by navigation tests, but not directly at the async worker coordinator boundary.
+
+## Changes
+
+- [x] Add `TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult` to the existing async pipeline test group.
+- [x] Block an opted-in concurrent fetcher, cancel the parent context, and assert the worker delivers exactly the canceled fetch result.
+- [x] Assert the coordinator reports `context.Canceled` and no fetch worker remains active.
+- [x] Keep the test in `page_pipeline_test.go`; no new test file.
+- [ ] Run focused canceled-fetch delivery, navigation cancellation, owner-close delivery, and apply/shutdown race tests.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commit: `42717b760e51`.
+
+## Next increments
+
+- Run the accumulated Runtime-owner and async-script regression suite together; address any interaction failures.
+- Continue monitoring the queued cross-platform workflows and distinguish infrastructure queue delay from test failure.
