@@ -11874,3 +11874,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full Go tests and vet; inspect exact-head cross-platform CI.
 - [ ] Fix any demonstrated production defect; CI queue/failure does not block Stage 564.
 - Detailed record: [563-stage-2-css-inline-import-cascade-positions.md](development/563-stage-2-css-inline-import-cascade-positions.md).
+
+
+### Stage 564 — Nested CSS imports after redirects
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+
+- [x] Audit confirms import recursion receives the stylesheet response's final URL as its base.
+- [x] Add a two-hop redirect integration test covering nested relative imports across directory changes.
+- [x] Assert expected fetch paths, request counts, and computed declarations.
+- [ ] Run focused/full Go tests and vet; inspect exact-head cross-platform CI.
+- [ ] Fix any demonstrated defect; queued/failed CI does not block the next stage.
+- Detailed record: [564-stage-2-css-import-redirect-base-urls.md](development/564-stage-2-css-import-redirect-base-urls.md).
