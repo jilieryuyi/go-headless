@@ -39,7 +39,7 @@ func scheduleTest262Case(id, source string, options test262ScheduleOptions) (tes
 	if id != strings.TrimSpace(id) {
 		return test262ScheduledCase{}, fmt.Errorf("Test262 case ID %q must not have leading or trailing whitespace", id)
 	}
-	if !fs.ValidPath(id) || id == "." {
+	if !fs.ValidPath(id) || id == "." || strings.Contains(id, `\`) {
 		return test262ScheduledCase{}, fmt.Errorf("Test262 case ID %q must be a valid relative slash path", id)
 	}
 	metadata, body, err := parseTest262Frontmatter(source)
