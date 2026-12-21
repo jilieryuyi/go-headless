@@ -17,7 +17,7 @@ type sharedWaitKey struct {
 
 type sharedWaiter struct {
 	ready  chan struct{}
-	onWake func(string)
+	onWake func(string, *Runtime)
 
 	mu        sync.Mutex
 	timer     *time.Timer
@@ -34,7 +34,7 @@ func (w *sharedWaiter) setTimer(timer *time.Timer) {
 	w.mu.Unlock()
 }
 
-func (w *sharedWaiter) finish(status string) {
+func (w *sharedWaiter) finish(status string, notifyingRuntime *Runtime) {
 	w.mu.Lock()
 	if w.completed {
 		w.mu.Unlock()
@@ -49,7 +49,7 @@ func (w *sharedWaiter) finish(status string) {
 
 	close(w.ready)
 	if onWake != nil {
-		onWake(status)
+		onWake(status, notifyingRuntime)
 	}
 }
 
@@ -147,7 +147,7 @@ func (s *sharedByteStore) loadAt(offset, size int, littleEndian bool) (uint64, b
 	return binary.BigEndian.Uint64(s.data[offset:]), true
 }
 
-func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected uint64, onWake func(string)) (*sharedWaiter, bool, bool) {
+func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected uint64, onWake func(string, *Runtime)) (*sharedWaiter, bool, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if offset < 0 || offset > len(s.data) || size > len(s.data)-offset || (size != 4 && size != 8) {
@@ -197,7 +197,7 @@ func (s *sharedByteStore) removeWaiter(offset, size int, waiter *sharedWaiter) b
 	return false
 }
 
-func (s *sharedByteStore) notifyAt(offset, size, count int) int {
+func (s *sharedByteStore) notifyAt(offset, size, count int, notifyingRuntime *Runtime) int {
 	if count <= 0 {
 		return 0
 	}
@@ -221,7 +221,7 @@ func (s *sharedByteStore) notifyAt(offset, size, count int) int {
 	s.mu.Unlock()
 
 	for _, waiter := range selected {
-		waiter.finish("ok")
+		waiter.finish("ok", notifyingRuntime)
 	}
 	return n
 }
