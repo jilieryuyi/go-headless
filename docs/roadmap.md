@@ -11618,8 +11618,8 @@ Stage notes: docs/development/963-stage-atomics-wait-notify-ordering.md.
 - [x] Keep tests in the existing `js/builtin_typedarrays_test.go` module.
 - [ ] Run focused/full Go tests, race detector, and vet.
 - [ ] Confirm exact-head CI on supported platforms; queued runs do not count as passes.
-- [ ] Implement `Atomics.waitAsync` with Runtime-safe Promise/job-queue integration and cancellation.
-- [ ] Expand Test262 wait/notify coverage.
+- [x] Implement `Atomics.waitAsync` with Runtime-safe Promise/job-queue integration, timeout and notify completion, and FIFO/count behavior.
+- [ ] Expand Test262 wait/notify and waitAsync coverage.
 
 Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
 
@@ -11636,15 +11636,3 @@ Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
 Stage notes: `docs/development/965-stage-atomics-waitasync-host-integration.md`.
-
-### Stage 964 — Atomics.waitAsync and host-scheduled Promise jobs
-
-- [x] Implement waitAsync immediate and Promise-backed results.
-- [x] Add thread-safe async completion queue, RunJobs, and SetJobQueueNotifier host integration.
-- [x] Ensure completion jobs run only on the Runtime owner goroutine and cancel timers after notify.
-- [x] Add cross-Runtime notify, immediate-result, timeout-completion, and multi-waiter FIFO/count regressions.
-- [x] Add multi-waiter FIFO/count tests.
-- [ ] Add stress tests; run focused/full tests, race, vet, and exact-head CI.
-- [ ] Integrate the notifier with host/event-loop adapters and complete Test262 validation.
-
-Stage notes: docs/development/964-stage-atomics-wait-async.md.
