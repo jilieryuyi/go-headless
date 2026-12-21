@@ -1233,3 +1233,55 @@ func TestLayoutCSSSelectorListValidityAndSpecificity(t *testing.T) {
 		})
 	}
 }
+
+func TestLayoutBlockFormattingContextMixedSignedParentChildMargins(t *testing.T) {
+	tests := []struct {
+		name string
+		parentTop string
+		parentBottom string
+		childTop string
+		childBottom string
+		nextTop string
+		wantParentY float64
+		wantChildY float64
+		wantParentHeight float64
+		wantNextY float64
+	}{
+		{
+			name: "negative parent top and child bottom with positive sibling collapse",
+			parentTop: "-10px", parentBottom: "25px",
+			childTop: "30px", childBottom: "-20px", nextTop: "-5px",
+			wantParentY: -10, wantChildY: 20, wantParentHeight: 20, wantNextY: 30,
+		},
+		{
+			name: "negative child top and parent bottom with negative sibling collapse",
+			parentTop: "10px", parentBottom: "-15px",
+			childTop: "-30px", childBottom: "40px", nextTop: "5px",
+			wantParentY: 10, wantChildY: -20, wantParentHeight: 20, wantNextY: 20,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { overflow: hidden; margin-top: ` + tc.parentTop + `; margin-bottom: ` + tc.parentBottom + `; }
+				.child { height: 10px; margin-top: ` + tc.childTop + `; margin-bottom: ` + tc.childBottom + `; }
+				.next { height: 10px; margin-top: ` + tc.nextTop + `; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 { t.Fatalf("body children = %d, want 2", len(body.Children)) }
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if parent.Content.Y != tc.wantParentY || child.Content.Y != tc.wantChildY ||
+				parent.Content.Height != tc.wantParentHeight || next.Content.Y != tc.wantNextY {
+				t.Fatalf("mixed signed BFC margins resolved incorrectly: parent=%+v child=%+v next=%+v; want parentY=%v childY=%v parentHeight=%v nextY=%v",
+					parent, child, next, tc.wantParentY, tc.wantChildY, tc.wantParentHeight, tc.wantNextY)
+			}
+		})
+	}
+}
