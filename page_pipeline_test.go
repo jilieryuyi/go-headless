@@ -4957,9 +4957,9 @@ func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := runtime.RunString(`
-		const first = function () {};
-		const middle = function () {};
-		const last = function () {};
+		globalThis.first = function () {};
+		globalThis.middle = function () {};
+		globalThis.last = function () {};
 		target.addEventListener("retained", first);
 		target.addEventListener("retained", middle);
 		target.addEventListener("retained", last);
