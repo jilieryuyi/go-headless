@@ -2,6 +2,7 @@ package goja
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"reflect"
 	"strings"
@@ -241,5 +242,25 @@ func TestDiscoverTest262CasesFailsClosedWhenRootSymlinkCheckCannotReadParent(t *
 	}
 	if got != nil {
 		t.Fatalf("discovery must not proceed when root components cannot be verified: %#v", got)
+	}
+}
+
+func BenchmarkDiscoverTest262CasesLargeSuite(b *testing.B) {
+	const caseCount = 2000
+	files := make(fstest.MapFS, caseCount)
+	for i := 0; i < caseCount; i++ {
+		name := fmt.Sprintf("test/group-%02d/case-%04d.js", i%20, i)
+		files[name] = &fstest.MapFile{Data: []byte("/*---\n---*/\ntrue;")}
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		cases, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+		if err != nil {
+			b.Fatal(err)
+		}
+		if len(cases) != caseCount {
+			b.Fatalf("discovered %d cases, want %d", len(cases), caseCount)
+		}
 	}
 }
