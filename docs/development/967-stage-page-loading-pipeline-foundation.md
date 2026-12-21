@@ -142,3 +142,17 @@ Full HTML parser-time script execution, async/defer scheduling, module graph loa
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
 Test commit: `d0c4d56590431e283e14014deca675486eb53e7e`.
+
+
+## Progress update — external classic scripts use the shared loader
+
+- [x] Pass the navigation-owned aggregate `ResourceBudget` into the script preparation stage.
+- [x] Route external classic-script downloads through the page pipeline's `ResourceFetcher` instead of issuing a separate direct HTTP request.
+- [x] Apply the shared per-resource limit and navigation-wide aggregate byte budget to script bodies.
+- [x] Preserve redirect-final script URLs, response status validation, and `OnRequest` response snapshots.
+- [x] Add an end-to-end unit regression in the existing `page_pipeline_test.go` proving successful script bytes are charged to the shared budget and over-budget fetches fail.
+- [ ] Confirm exact-head CI on Linux, macOS, and Windows; queued runs remain pending.
+- [ ] Continue with stylesheet fetch/parse/cascade integration.
+
+Implementation commits: `74a4cd7f73126e42b3a4f90ec19ac446ab7ab4d9`, `fbf413aac68d383f70ef5fc24f29297c79b16c30`.
+Regression commit: `5a8627380707774219889da72aa6276fb4749222`.
