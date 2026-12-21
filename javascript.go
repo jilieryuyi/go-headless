@@ -1526,6 +1526,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		b.eventListeners[target] = make(map[string][]browserEventListener)
 	}
 	if err := target.Set("addEventListener", func(call goja.FunctionCall) goja.Value {
+		if b.closed { return goja.Undefined() }
 		if len(call.Arguments) < 2 {
 			panic(b.runtime.NewTypeError("addEventListener requires an event type and listener"))
 		}
@@ -1596,6 +1597,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		return goja.Undefined()
 	}); err != nil { return err }
 	if err := target.Set("dispatchEvent", func(call goja.FunctionCall) goja.Value {
+		if b.closed { return b.runtime.ToValue(true) }
 		if len(call.Arguments) < 1 { panic(b.runtime.NewTypeError("dispatchEvent requires an event")) }
 		event, ok := call.Argument(0).(*goja.Object)
 		if !ok { panic(b.runtime.NewTypeError("dispatchEvent argument must be an object")) }
