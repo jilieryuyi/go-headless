@@ -11292,3 +11292,13 @@ Regression-test commit: `6cae7d10efc533343f0d3b11a82da900aab6dcd4`.
 - [ ] Confirm latest-head CI on Linux, Windows, and macOS; queued runs are not treated as passes.
 
 Regression-test commit: `36a8ba24f0f662d45ed87583a711c8fc8750fd3f`.
+
+### Stage 945n follow-up — zero-length and overflow-safe shared-store bounds
+
+- [x] Add regression coverage for zero-length reads/writes exactly at the backing-store end.
+- [x] Verify negative, beyond-end, and maximum-int offsets are rejected for empty accesses without integer overflow.
+- [x] Keep the regression in the existing `js/typedarrays_test.go` module test file.
+- [ ] Run focused tests, full CGO-disabled suite, race, and vet; resolve failures.
+- [ ] Confirm latest-head Actions completion across supported operating systems.
+
+Regression-test commit: `c21754e73af6bd9b0c08aef7a3348931c5dbff6c`.
