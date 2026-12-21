@@ -12593,3 +12593,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Reuse the existing undersized-species regression in `js/builtin_typedarrays_test.go`; avoid duplicating the test.
 - [ ] Run focused JS tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Fix commit: `86a9776`.
+
+
+## Atomics.waitAsync cross-element-width notification regression (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING**
+
+- [x] Verify a BigInt64Array-backed asynchronous waiter at byte offset zero can be woken by Atomics.notify through an Int32Array at the same shared byte offset.
+- [x] Assert exactly one waiter is notified, the Promise resolves to `ok`, and the waiter queue is empty afterward.
+- [x] Keep the test in the existing `js/builtin_typedarrays_test.go`; no new test file.
+- [ ] Run focused Atomics tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Test commit: `fea6e20`.
