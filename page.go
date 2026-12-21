@@ -1047,9 +1047,6 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		if requestSnapshot.URL != nil && requestSnapshot.URL.Path == "" {
 			requestSnapshot.URL.Path = "/"
 		}
-		if errorRequestBase.URL != nil && errorRequestBase.URL.Path == "" {
-			errorRequestBase.URL.Path = "/"
-		}
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
 		responseSnapshot.Request = requestSnapshot
