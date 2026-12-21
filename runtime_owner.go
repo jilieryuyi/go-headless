@@ -275,8 +275,6 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				value, err = nil, request.ctx.Err()
 			case ctx.Err() != nil:
 				value, err = nil, ctx.Err()
-			case isClosed(o.stop):
-				value, err = nil, errPageRuntimeOwnerClosed
 			}
 			request.result <- pageRuntimeOwnerResult{value: value, err: err}
 		}
