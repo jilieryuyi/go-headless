@@ -10851,3 +10851,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Validate ArrayBuffer slice species for empty ranges (fc89f09).
 - [ ] Investigate cancellation wake race, waitAsync notification and remaining shared typed-array tests.
 - [ ] Verify full suite and CI; previous Go workflow 50810937419 was queued at last check.
+
+### Stage 1107 — Host completion and async notification
+
+**Status: IN PROGRESS; tests pending.**
+
+- [x] Remove redundant owner wake after enqueuing host completion (6e1a552); the completion channel already wakes the owner.
+- [x] Explicitly drain owner jobs in waitAsync notification regression test (0bb93fe).
+- [ ] Verify cancellation and waitAsync regressions on Windows and CI.
+- [ ] Re-run full suite and review remaining shared typed-array and event target failures.
+
+Go workflow 50811267280 was queued at last check; no passing result confirmed.
