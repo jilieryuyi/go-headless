@@ -1,8 +1,8 @@
 package goja
 
 import (
-	"io/fs"
 	"errors"
+	"io/fs"
 	"reflect"
 	"strings"
 	"testing"
