@@ -72,3 +72,14 @@ The earlier intermediate implementation and test commits (`129b9bc`, `6ed6cf2`, 
 
 Implementation commit: `dd03a489eda1421f5b7b990ed3b6989935028b51`.
 Regression-test commits: `4a2693e2d6e41508c54e7a45a100f0f6a80b2c22`, `d76ec3237a513603b684b04faf960ff9e0ce6156`.
+
+### Stage 945m correction — TypedArray sort snapshot semantics
+
+- [x] Rechecked the current living ECMAScript algorithm: `TypedArray.prototype.sort` obtains `sortedList` through `SortIndexedProperties`, then writes values back with integer-indexed `Set`. `CompareTypedArrayElements` does not require a detached-buffer TypeError after comparator execution.
+- [x] Corrected the earlier follow-up that incorrectly made comparator-triggered detachment throw. The prior throw-specific regression test is replaced.
+- [x] Sort now copies the source elements into a same-type temporary TypedArray before invoking comparator code, sorts only that snapshot, and writes the result back through `_putIdx`; detached-source indexed writes are ignored safely.
+- [x] Regression test `TestTypedArraySortUsesSnapshotWhenComparatorDetachesBuffer` covers detachment in both comparator execution and comparator-result `valueOf`, and checks that comparison continues from the snapshot without throwing.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending. No verification pass is claimed.
+
+Correction implementation commit: `630ee2e6e8e558f70b4a0ab5d6cc4522e8126d72`.
+Regression test commit: `dfb888e5472c6f6dbf1d44d7f377a3bbb54fd450`.
