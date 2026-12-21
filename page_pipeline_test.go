@@ -3716,3 +3716,37 @@ func TestSharedEventTargetRegistrationAndDispatch(t *testing.T) {
 		t.Fatal("dispatchEvent returned true after preventDefault")
 	}
 }
+
+
+func TestSharedEventTargetContinuesAfterListenerException(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.eventListenerOrder = [];
+		document.addEventListener("isolated", function() {
+			eventListenerOrder.push("throws");
+			throw new Error("listener failure");
+		});
+		document.addEventListener("isolated", function() {
+			eventListenerOrder.push("continues");
+		});
+		document.dispatchEvent({ type: "isolated", defaultPrevented: false });
+	`); err != nil {
+		t.Fatalf("dispatch event with throwing listener: %v", err)
+	}
+	order := runtime.Get("eventListenerOrder").Export().([]interface{})
+	if len(order) != 2 || order[0] != "throws" || order[1] != "continues" {
+		t.Fatalf("listener order = %#v, want [throws continues]", order)
+	}
+	if len(loop.reportedErrors) != 1 {
+		t.Fatalf("reported listener errors = %d, want 1", len(loop.reportedErrors))
+	}
+	if !strings.Contains(loop.reportedErrors[0].Error(), "listener failure") {
+		t.Fatalf("reported listener error = %v", loop.reportedErrors[0])
+	}
+}
