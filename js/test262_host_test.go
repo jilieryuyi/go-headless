@@ -369,3 +369,22 @@ func TestTest262HostDetachArrayBufferRejectsViews(t *testing.T) {
 		t.Fatalf("detachArrayBuffer must reject views without detaching their buffer: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostDetachArrayBufferDetachesAllViews(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var buffer = new ArrayBuffer(16);
+			var bytes = new Uint8Array(buffer, 2, 4);
+			var words = new Uint16Array(buffer, 4, 2);
+			bytes[0] = 42;
+			$262.detachArrayBuffer(buffer);
+			return buffer.byteLength === 0 &&
+				bytes.length === 0 && bytes.byteLength === 0 &&
+				words.length === 0 && words.byteLength === 0;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("detaching must invalidate all typed array views: value=%v err=%v", got, err)
+	}
+}
