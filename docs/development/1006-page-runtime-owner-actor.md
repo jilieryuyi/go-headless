@@ -191,3 +191,17 @@ Regression test commit: `0cc4b298247a5d97bb589d38e74d87e956606e9d`.
 
 Implementation commits: `807e20f04d6474267919421d8323cd315b899650`, `3e8dad581760952655216c835f55e79cc2c4daa5`, `850a3dbd974bceacb2391efb87ca571a7d39d294`, `c376208bc36b37fa711bb981504555930c2683d4`.
 Regression test commits: `79bedbff0dae025d823c9dcdc22ed37141dca36d`, `a1f91e1866d8b38f4aee38fff7302649219457f2`.
+
+
+### 1006.7b follow-up — deterministic rejection event checkpoint queue (2026-12-21)
+
+- [x] Preserve Promise rejection tracker order instead of ranging over a map when dispatching `unhandledrejection`.
+- [x] Queue `rejectionhandled` transitions from the Promise tracker and dispatch them during the event-loop checkpoint, rather than re-entering page script directly from the tracker callback.
+- [x] Detach queue snapshots before dispatch so events enqueued by an event listener are retained for the next checkpoint instead of being lost.
+- [x] Remove handled-before-report Promises from the pending order queue to keep retained queue state bounded.
+- [x] Add tests for tracker-order delivery, deferred `rejectionhandled`, and a listener that creates another rejected Promise during dispatch.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, and vet.
+- [ ] Verify exact-head CI. The current Actions environment has shown queued runs for earlier heads; no successful result is claimed for this update.
+
+Implementation commits: `b0c7c3590bab22c7de7da648d5048115b67900c9`, `5ffdb00901b5449f89d9a769101bf15c32fb9380`.
+Regression test commits: `4475ecc5df53bf954c1f1da9c75ffe0abc9a80ee`, `7cafa5046274976493b326329e7881c517f679bf`.
