@@ -205,3 +205,16 @@ Regression test commits: `79bedbff0dae025d823c9dcdc22ed37141dca36d`, `a1f91e1866
 
 Implementation commits: `b0c7c3590bab22c7de7da648d5048115b67900c9`, `5ffdb00901b5449f89d9a769101bf15c32fb9380`.
 Regression test commits: `4475ecc5df53bf954c1f1da9c75ffe0abc9a80ee`, `7cafa5046274976493b326329e7881c517f679bf`.
+
+
+### 1006.7b follow-up — EventTarget listener compatibility (2026-12-21)
+
+- [x] Add `target`, `currentTarget`, `eventPhase`, and `isTrusted` fields to Promise rejection event objects.
+- [x] Support both function listeners and EventListener objects with callable `handleEvent`; object callbacks receive the listener object as `this`.
+- [x] Retain duplicate-registration suppression and listener removal behavior for the window rejection event target.
+- [x] Add regression coverage for duplicate registration, removal, object listeners, callback `this`, and event target identity in `page_pipeline_test.go`.
+- [ ] Generalize the implementation into shared Window/Document/Element EventTarget infrastructure; current support remains window-only for Promise rejection events.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and confirm exact-head CI.
+
+Implementation commit: `b2d3ae719574940bff79d092c668d733be289012`.
+Regression test commit: `bd0a16d374bde7a8af5dae95abbe131bbe3439cd`.
