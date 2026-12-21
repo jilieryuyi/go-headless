@@ -1361,16 +1361,15 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 							close(delivered)
 						})
 					}
-					id := owner.completionSequence.Add(1)
 					completion := pageRuntimeHostCompletion{
-						generation: owner.generation, id: id, kind: "async-script-resource",
+						generation: owner.generation, kind: "async-script-resource",
 						apply: func(_ *goja.Runtime, _ any, completionErr error) {
 							result := completed
 							if completionErr != nil { result.err = completionErr }
 							deliver(result)
 						},
 					}
-					if enqueueErr := owner.enqueueHostCompletion(completion); enqueueErr != nil {
+					if enqueueErr := owner.enqueueNextHostCompletion(completion); enqueueErr != nil {
 						result := completed
 						result.err = enqueueErr
 						deliver(result)
