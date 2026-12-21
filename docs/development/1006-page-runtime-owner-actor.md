@@ -396,3 +396,20 @@ Implementation: `473abb9742ed91973403dca04702efefd68b5287`.
 Regression test: `d7a94a55cd48cfec19b1ca7c5be9c94d16c86117`.
 
 Compatibility boundary: this is a minimal CustomEvent constructor; it does not yet establish the standards-complete Event subclass prototype chain.
+
+
+### 1006.7c follow-up — Event prototype methods and CustomEvent inheritance (2026-12-21)
+
+- [x] Move `preventDefault()`, `stopPropagation()`, and `stopImmediatePropagation()` from per-instance own properties onto `Event.prototype`.
+- [x] Resolve private event state from the method receiver so inherited methods retain per-instance behavior.
+- [x] Link `CustomEvent.prototype` to `Event.prototype` while preserving the CustomEvent constructor's own prototype object.
+- [x] Extend CustomEvent regression coverage for `instanceof Event`, prototype inheritance, and absence of per-instance method copies.
+- [x] Repair the CustomEvent Go test's raw JavaScript string delimiters before extending the assertions.
+- [ ] Move readonly Event state accessors from instance objects to Event.prototype and CustomEvent.detail to CustomEvent.prototype.
+- [ ] Implement native AbortController / AbortSignal and page teardown listener cleanup.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation: `d3ccbc7e1b9cc149afa90ec9e9a7f75bb6ba0972`.
+Regression test: `d71a2f38384bcf20264ae4060f44cd69a76b7e41`.
+
+Compatibility boundary: Event state accessors are still installed per instance; prototype methods and the CustomEvent-to-Event prototype chain are now shared.
