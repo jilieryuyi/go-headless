@@ -875,6 +875,7 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 	}
 	target := makeShared("target")
 	makeShared("source")
+	makeShared("fillTarget")
 
 	if _, err := vm.RunString(`
 		target.copyWithin(1, 0, 3);
