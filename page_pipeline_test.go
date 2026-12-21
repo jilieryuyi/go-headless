@@ -2137,7 +2137,7 @@ func TestNavigateUsesResumableParserAndExecutesBlockingScriptsBeforeLaterDOM(t *
 			return errors.New("parser-blocking script ran after later body content was parsed")
 		}
 		if len(execution.Document.parsedStyleSheets) != 1 {
-			return fmt.Errorf("blocking script observed %d prepared stylesheet nodes, want 1", len(execution.Document.parsedStyleSheets))
+			return errors.New("blocking script did not observe exactly one prepared stylesheet node")
 		}
 		executions = append(executions, execution)
 		return nil
