@@ -1810,12 +1810,12 @@ func TestLayoutAdjacentBFCSignedSiblingMarginsExcludeDescendantMargins(t *testin
 
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
-		name string
+		name        string
 		firstBottom string
-		emptyTop string
+		emptyTop    string
 		emptyBottom string
-		secondTop string
-		wantGap float64
+		secondTop   string
+		wantGap     float64
 	}{
 		{name: "positive and negative chain", firstBottom: "30px", emptyTop: "-20px", emptyBottom: "15px", secondTop: "25px", wantGap: 10},
 		{name: "negative chain", firstBottom: "-20px", emptyTop: "25px", emptyBottom: "-35px", secondTop: "-10px", wantGap: -10},
@@ -1824,17 +1824,17 @@ func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := `<html><head><style>
+			source := \`<html><head><style>
 				body { margin: 0; }
-				.first { overflow: hidden; margin-bottom: ` + tc.firstBottom + `; }
+				.first { overflow: hidden; margin-bottom: \` + tc.firstBottom + \`; }
 				.first-child, .second-child { height: 10px; }
-				.empty { margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
-				.second { display: flow-root; margin-top: ` + tc.secondTop + `; }
+				.empty { margin-top: \` + tc.emptyTop + \`; margin-bottom: \` + tc.emptyBottom + \`; }
+				.second { display: flow-root; margin-top: \` + tc.secondTop + \`; }
 			</style></head><body>
 				<div class="first"><div class="first-child"></div></div>
 				<div class="empty"></div>
 				<div class="second"><div class="second-child"></div></div>
-			</body></html>`
+			</body></html>\`
 			doc, err := parseDocument(strings.NewReader(source))
 			if err != nil {
 				t.Fatal(err)
