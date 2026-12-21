@@ -3,6 +3,7 @@ package goja
 import (
 	"fmt"
 	"io/fs"
+	"path"
 	"sort"
 	"strings"
 )
@@ -18,6 +19,20 @@ func discoverTest262Cases(fsys fs.FS, root string, options test262ScheduleOption
 	if root == "" || !fs.ValidPath(root) {
 		return nil, fmt.Errorf("invalid Test262 test root %q", root)
 	}
+	// WalkDir treats the supplied root as its starting point, so a symlink
+	// used as the root would otherwise bypass the per-entry symlink check.
+	// Inspect the root's parent entry before following it with Stat.
+	if root != "." {
+		parent, name := path.Dir(root), path.Base(root)
+		if entries, readErr := fs.ReadDir(fsys, parent); readErr == nil {
+			for _, entry := range entries {
+				if entry.Name() == name && entry.Type()&fs.ModeSymlink != 0 {
+					return nil, fmt.Errorf("Test262 test root %q must not be a symlink", root)
+				}
+			}
+		}
+	}
+
 	info, err := fs.Stat(fsys, root)
 	if err != nil {
 		return nil, fmt.Errorf("stat Test262 test root %q: %w", root, err)
