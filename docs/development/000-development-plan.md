@@ -9977,3 +9977,30 @@ No production change was made because this review found no additional concrete d
 
 - Continue examining cancellation and shutdown boundaries in the scheduler itself, especially whether every early-exit path joins the async fetch coordinator before returning.
 - Recheck queued CI runs; do not infer test success from workflow creation or queue status.
+
+
+# Stage 1031 — Audit scheduler early exits and fetch coordinator joins
+
+**Status: static control-flow audit completed; no additional production defect established; runtime validation pending.**
+
+## Review
+
+- [x] Trace the scheduler-level deferred cleanup: unfinished async work triggers execution-context cancellation and waits for the fetch coordinator.
+- [x] Trace required parser/defer fetch interruption: cancellation and Runtime-owner shutdown cancel the shared execution context and join the independent required-fetch goroutine.
+- [x] Trace normal async completion: the final delivered result joins the coordinator and propagates its parent-context error.
+- [x] Trace Runtime-owner shutdown while waiting for an async result: the scheduler returns the owner-closed error and the deferred cleanup cancels and joins fetch workers.
+- [x] Cross-check existing regressions for parent cancellation, owner shutdown, completion queue saturation, and accepted completions across cancellation.
+- [x] Keep the review in the existing development-plan record; no new test file or speculative production change.
+
+No new production defect was established by this control-flow review. Runtime validation remains outstanding.
+
+## Validation
+
+- [ ] Run focused scheduler, async fetch, and Runtime-owner shutdown tests.
+- [ ] Run the complete Go test suite, race detector, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; inspect logs for any failures.
+
+## Next increments
+
+- Review concurrent resource-budget reservation and cancellation interactions between async and required script fetches, including which failure is navigation-fatal and whether all workers are joined.
+- Continue checking actual CI status; queued jobs are not validation results.
