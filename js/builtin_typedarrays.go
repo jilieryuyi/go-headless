@@ -1410,7 +1410,9 @@ func (r *Runtime) allocateTypedArray(newTarget *Object, length int, taCtor typed
 }
 
 func (r *Runtime) typedArraySpeciesCreate(ta *typedArrayObject, args []Value) *typedArrayObject {
-	return r.typedArrayCreate(r.speciesConstructorObj(ta.val, ta.defaultCtor), args...)
+	dst := r.typedArrayCreate(r.speciesConstructorObj(ta.val, ta.defaultCtor), args...)
+	checkTypedArrayMixBigInt(ta.defaultCtor, dst.defaultCtor)
+	return dst
 }
 
 func (r *Runtime) typedArrayCreate(ctor *Object, args ...Value) *typedArrayObject {
