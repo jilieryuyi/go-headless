@@ -1,0 +1,32 @@
+# Stage 960 — Initial integer Atomics operations
+
+## Scope
+
+Introduce the JavaScript Atomics namespace and the first integer TypedArray operations on shared backing stores. Keep all changes on main and keep tests consolidated in the existing TypedArray test file.
+
+## Implemented
+
+- [x] Expose a lazily initialized global `Atomics` object.
+- [x] Add integer TypedArray validation for Int8/Uint8, Int16/Uint16, Int32/Uint32, BigInt64, and BigUint64.
+- [x] Reject floating-point, Uint8ClampedArray, and ordinary (non-shared) backing stores.
+- [x] Implement `load` and `store`.
+- [x] Implement `exchange`, `compareExchange`, `add`, `sub`, `and`, `or`, and `xor`.
+- [x] Add a sharedByteStore read-modify-write primitive that holds one exclusive lock for the complete operation, making updates linearizable across Runtime instances.
+- [x] Implement `isLockFree` as false because the current implementation uses mutex-backed storage.
+- [x] Cover signed, unsigned, BigInt, index-range, content-type, and unsupported-buffer cases in `js/builtin_typedarrays_test.go`.
+- [x] Add a multi-Runtime concurrent increment regression test to detect lost read-modify-write updates.
+
+## Deliberate limitations
+
+- [ ] A public ECMAScript SharedArrayBuffer constructor/brand and full public buffer API are not part of this increment. Current Atomics tests use host-created shared backing stores.
+- [ ] `wait`, `waitAsync`, and `notify` are not implemented; they require a separate wait-queue and cancellation design.
+- [ ] Full ECMAScript memory-model conformance and Test262 validation remain pending.
+- [ ] Focused/full Go tests, race detector, vet, and exact-head cross-platform CI remain pending.
+
+## Validation
+
+Source and regression tests have been committed. Do not mark this stage verified until exact-head CI and local test/race/vet results are available.
+
+## Follow-up
+
+Stage 961: add the public SharedArrayBuffer object/constructor and brand checks, then design wait/notify semantics without blocking the Runtime goroutine unsafely.
