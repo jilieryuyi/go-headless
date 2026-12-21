@@ -418,6 +418,11 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 	if strings.EqualFold(strings.TrimSpace(style["display"]), "flow-root") {
 		return true
 	}
+	// Floats establish an independent block formatting context even though
+	// float positioning itself is not yet implemented by this layout engine.
+	if value := strings.ToLower(strings.TrimSpace(style["float"])); value == "left" || value == "right" {
+		return true
+	}
 	// Use the cascaded axis values, not the shorthand declaration: a later
 	// longhand can override either side of overflow independently.
 	x := normalizedOverflowValue(style["overflow-x"])
