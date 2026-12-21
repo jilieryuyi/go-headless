@@ -2548,3 +2548,31 @@ func TestAtomicsWaitAsyncSameRuntimeNotifyPreservesPromiseJobOrder(t *testing.T)
 	}
 }
 
+
+
+func TestSharedArrayBufferSliceReturnsIndependentSnapshot(t *testing.T) {
+	const SCRIPT = `
+	var source = new SharedArrayBuffer(8);
+	var sourceView = new Uint8Array(source);
+	for (var i = 0; i < sourceView.length; i++) {
+		sourceView[i] = i + 10;
+	}
+	var copy = source.slice(2, 6);
+	if (!(copy instanceof SharedArrayBuffer) || copy === source || copy.byteLength !== 4) {
+		throw new Error("slice did not create an independent SharedArrayBuffer");
+	}
+	var copyView = new Uint8Array(copy);
+	if (copyView.join(",") !== "12,13,14,15") {
+		throw new Error("unexpected slice contents: " + copyView.join(","));
+	}
+	sourceView[2] = 99;
+	if (copyView[0] !== 12) {
+		throw new Error("slice result aliases the source buffer");
+	}
+	var tail = source.slice(-3, -1);
+	if (new Uint8Array(tail).join(",") !== "15,16") {
+		throw new Error("negative slice indices were not normalized");
+	}
+	`;
+	testScript(SCRIPT, _undefined, t)
+}
