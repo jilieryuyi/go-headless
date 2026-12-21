@@ -9288,3 +9288,20 @@ Tests: `5d70ba02492d`, `af901d34008e`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures before marking validation complete.
 
 Regression commit: `42288c693a42`, `0b57240c6d2a`.
+
+
+# Page lifecycle follow-up — readyState, DOMContentLoaded, and window load (2026-12-21)
+
+**Status: lifecycle event skeleton and regression coverage committed; browser conformance and CI validation pending.**
+
+- [x] Expose read-only `document.readyState`, initially `loading`.
+- [x] After parser/script processing and defer execution, transition to `interactive`, dispatch `readystatechange`, then `DOMContentLoaded`.
+- [x] After candidate commit and parser-time mutation publication, transition to `complete`, dispatch window `readystatechange`, then `load`.
+- [x] Run a Microtask checkpoint after each lifecycle event pair on the owning Runtime.
+- [x] Add colocated regression coverage for event targets, state values, and event order.
+- [ ] Audit navigation reentrancy and listener-triggered failures around lifecycle dispatch.
+- [ ] Expand resource-load timing semantics; current navigation still waits for its current subresource/script pipeline before commit.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head Ubuntu/macOS/Windows CI.
+
+Implementation: `a94dcc55c3ab`, `fadb1eada565`.
+Tests: `e52dbe00a5f3`.
