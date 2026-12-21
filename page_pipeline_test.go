@@ -86,6 +86,65 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 	}
 }
 
+type resourceRoundTripperFunc func(*http.Request) (*http.Response, error)
+
+func (f resourceRoundTripperFunc) RoundTrip(request *http.Request) (*http.Response, error) {
+	return f(request)
+}
+
+func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/resource")
+	if err != nil { t.Fatal(err) }
+	var responseRequest *http.Request
+	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		responseRequest = request.Clone(request.Context())
+		responseRequest.Host = "virtual.example"
+		responseRequest.Proto = "HTTP/2.0"
+		responseRequest.ProtoMajor = 2
+		responseRequest.ProtoMinor = 0
+		responseRequest.Close = true
+		responseRequest.ContentLength = 17
+		responseRequest.TransferEncoding = []string{"chunked"}
+		responseRequest.Header.Set("X-Transport-Metadata", "complete")
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: io.NopCloser(strings.NewReader("ok")),
+			ContentLength: 2,
+			Request: responseRequest,
+		}, nil
+	})}
+	loader := &HTTPResourceLoader{Client: client}
+	result, err := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
+	}, 16, NewResourceBudget(16))
+	if err != nil { t.Fatal(err) }
+	if !result.ResponseRequestMetadataComplete {
+		t.Fatal("HTTP loader did not mark response request metadata complete")
+	}
+	got := result.Response.Request
+	if got == nil { t.Fatal("response request snapshot is nil") }
+	if got.Host != "virtual.example" || got.Proto != "HTTP/2.0" || got.ProtoMajor != 2 || got.ProtoMinor != 0 {
+		t.Fatalf("protocol/host metadata = host %q proto %q %d.%d", got.Host, got.Proto, got.ProtoMajor, got.ProtoMinor)
+	}
+	if !got.Close || got.ContentLength != 17 {
+		t.Fatalf("connection/body metadata = Close %v ContentLength %d", got.Close, got.ContentLength)
+	}
+	if !reflect.DeepEqual(got.TransferEncoding, []string{"chunked"}) {
+		t.Fatalf("transfer encoding = %#v, want chunked", got.TransferEncoding)
+	}
+	if got.Header.Get("X-Transport-Metadata") != "complete" {
+		t.Fatalf("request headers = %#v, want transport metadata", got.Header)
+	}
+	if got.URL == nil || got.URL.String() != requestURL.String() {
+		t.Fatalf("request URL = %v, want %s", got.URL, requestURL)
+	}
+	got.Header.Set("X-Transport-Metadata", "mutated")
+	if responseRequest.Header.Get("X-Transport-Metadata") != "complete" {
+		t.Fatal("snapshot header mutation changed the transport's response request")
+	}
+}
+
 func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	var finalHits int
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
