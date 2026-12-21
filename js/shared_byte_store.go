@@ -132,7 +132,7 @@ func (s *sharedByteStore) updateAt(offset, size int, littleEndian bool, update f
 func (s *sharedByteStore) loadAt(offset, size int, littleEndian bool) (uint64, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if offset < 0 || offset > len(s.data) || size > len(s.data)-offset || (size != 4 && size != 8) {
+	if offset < 0 || offset > len(s.data) || (size != 4 && size != 8) || size > len(s.data)-offset {
 		return 0, false
 	}
 	if size == 4 {
