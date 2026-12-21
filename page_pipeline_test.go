@@ -6932,3 +6932,103 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
+
+
+// TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch
+// verifies script exceptions are isolated and error-listener microtasks are
+// checkpointed before the waiting parser-blocking script executes.
+func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{
+			"/throw-async.js": 15 * time.Millisecond,
+			"/slow-blocking.js": 180 * time.Millisecond,
+		},
+		bodies: map[string][]byte{
+			"/throw-async.js": []byte(`throw new Error("async boom")`),
+			"/slow-blocking.js": []byte(`globalThis.blockingScriptRan = true`),
+		},
+	}
+	var executionOrder []string
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if execution.Record.SourceURL.Path == "/slow-blocking.js" {
+				if !execution.Runtime.Get("asyncErrorMicrotask").ToBoolean() {
+					return errors.New("parser-blocking script began before async error-listener microtask")
+				}
+				executionOrder = append(executionOrder, "blocking")
+			}
+			if execution.Record.SourceURL.Path == "/throw-async.js" {
+				executionOrder = append(executionOrder, "async")
+			}
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1015)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	defer candidate.close()
+	listener := newScriptTextNode(`globalThis.lifecycle = []; document.addEventListener("DOMContentLoaded", function() { lifecycle.push("DOMContentLoaded"); });`)
+	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/throw-async.js"}, {Key: "async", Val: ""}}}
+	blocking := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/slow-blocking.js"}}}
+	listener.NextSibling, bad.PrevSibling = bad, listener
+	bad.NextSibling, blocking.PrevSibling = blocking, bad
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: listener, LastChild: blocking}
+	listener.Parent, bad.Parent, blocking.Parent = body, body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1015)
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	_, err = session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		handler, runErr := runtime.RunString(`(function() {
+			globalThis.asyncErrorEvents = (globalThis.asyncErrorEvents || 0) + 1;
+			queueMicrotask(function() { globalThis.asyncErrorMicrotask = true; });
+		})`)
+		if runErr != nil {
+			return nil, runErr
+		}
+		return nil, target.Set("onerror", handler)
+	})
+	if err != nil {
+		t.Fatalf("install async error handler: %v", err)
+	}
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1015, candidate, session)
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
+	if got, want := strings.Join(executionOrder, "|"), "async|blocking"; got != want {
+		t.Fatalf("script execution order = %q, want %q", got, want)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, runErr := runtime.RunString(`[asyncErrorEvents, asyncErrorMicrotask, blockingScriptRan, lifecycle.join("|")]`)
+		if runErr != nil {
+			return nil, runErr
+		}
+		return result.Export(), nil
+	})
+	if err != nil {
+		t.Fatalf("read async exception lifecycle state: %v", err)
+	}
+	state := value.([]interface{})
+	if state[0].(int64) != 1 {
+		t.Fatalf("async error events = %v, want 1", state[0])
+	}
+	if !state[1].(bool) {
+		t.Fatal("async error-listener microtask was not checkpointed before parser-blocking execution")
+	}
+	if !state[2].(bool) {
+		t.Fatal("parser-blocking script did not execute after async exception")
+	}
+	if got, want := state[3].(string), "DOMContentLoaded"; got != want {
+		t.Fatalf("lifecycle order = %q, want %q", got, want)
+	}
+}
