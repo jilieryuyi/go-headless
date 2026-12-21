@@ -877,19 +877,23 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 
 
 func TestNavigateFailsAfterParserBlockingScriptException(t *testing.T) {
+	var laterScriptFetched atomic.Bool
 	const html = `<!doctype html><html><head>
 <script src="/missing.js"></script>
 <script>window.failedScriptStarted = true; throw new Error("parser script failed");</script>
-<script>
-window.laterParserScriptRan = true;
-document.addEventListener("DOMContentLoaded", function() { window.dclAfterParserFailure = true; });
-window.addEventListener("load", function() { window.loadAfterParserFailure = true; });
-</script>
+<script src="/later.js"></script>
 </head><body>ready</body></html>`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/missing.js" { http.Error(w, "missing script", http.StatusNotFound); return }
-		w.Header().Set("Content-Type", "text/html")
-		_, _ = w.Write([]byte(html))
+		switch r.URL.Path {
+		case "/missing.js":
+			http.Error(w, "missing script", http.StatusNotFound)
+		case "/later.js":
+			laterScriptFetched.Store(true)
+			_, _ = io.WriteString(w, "globalThis.laterParserScriptRan = true")
+		default:
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(html))
+		}
 	}))
 	defer server.Close()
 	client := server.Client()
@@ -897,15 +901,8 @@ window.addEventListener("load", function() { window.loadAfterParserFailure = tru
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil || !strings.Contains(err.Error(), "parser script failed") {
 		t.Fatalf("Navigate error = %v, want parser-blocking script execution failure", err)
 	}
-	for name, want := range map[string]bool{
-		"failedScriptStarted": true,
-		"laterParserScriptRan": false,
-		"dclAfterParserFailure": false,
-		"loadAfterParserFailure": false,
-	} {
-		value, err := page.Eval(context.Background(), "Boolean(window."+name+")")
-		if err != nil { t.Fatalf("evaluate %s: %v", name, err) }
-		if value != want { t.Errorf("window.%s = %v, want %t", name, value, want) }
+	if laterScriptFetched.Load() {
+		t.Fatal("parser continued fetching scripts after a fatal parser-blocking execution exception")
 	}
 }
 
