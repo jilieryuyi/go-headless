@@ -2037,7 +2037,7 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 	}))
 	defer server.Close()
 
-	markup := `<html><head><link rel="stylesheet" href="/a.css"><style>.inline { color: blue; }</style><script src="/a.js"></script></head><body></body></html>`
+	markup := `<html><head><link rel="stylesheet" href="/a.css"><style>.inline { color: blue; }</style><script src="/a.js"></script><style>.later { color: green; }</style></head><body></body></html>`
 	doc, err := parseDocument(strings.NewReader(markup))
 	if err != nil { t.Fatalf("parseDocument: %v", err) }
 	base, _ := url.Parse(server.URL + "/index.html")
