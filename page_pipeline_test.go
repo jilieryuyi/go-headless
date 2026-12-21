@@ -3001,3 +3001,54 @@ func TestPageRuntimeOwnerCloseInterruptsActiveScript(t *testing.T) {
 		t.Fatal("owner close did not wait for Runtime shutdown")
 	}
 }
+
+
+func TestPageRuntimeOwnerWakeRunsBrowserMicrotaskCheckpoint(t *testing.T) {
+	loop := &browserEventLoop{}
+	wakeHandled := make(chan struct{}, 1)
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 33, func(runtime *goja.Runtime) error {
+		return installBrowserEventLoopBindings(runtime, loop)
+	}, func(runtime *goja.Runtime) {
+		if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+			t.Errorf("perform asynchronous browser checkpoint: %v", err)
+		}
+		wakeHandled <- struct{}{}
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	if _, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		_, err := runtime.RunString("queueMicrotask(() => { globalThis.asyncCheckpointRan = true }); Promise.reject({ reason: 'unhandled' })")
+		return nil, err
+	}); err != nil {
+		t.Fatalf("schedule asynchronous jobs: %v", err)
+	}
+	owner.notify()
+	select {
+	case <-wakeHandled:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not perform the asynchronous browser checkpoint")
+	}
+
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, err := runtime.RunString("asyncCheckpointRan")
+		if err != nil {
+			return nil, err
+		}
+		return result.Export(), nil
+	})
+	if err != nil {
+		t.Fatalf("inspect asynchronous job result: %v", err)
+	}
+	if value != true {
+		t.Fatalf("asyncCheckpointRan = %#v, want true", value)
+	}
+	if len(loop.unhandledPromiseRejections) != 1 {
+		t.Fatalf("unhandled Promise records = %d, want 1", len(loop.unhandledPromiseRejections))
+	}
+	if loop.unhandledPromiseRejections[0].Reason == nil || loop.unhandledPromiseRejections[0].Reason.String() != "[object Object]" {
+		t.Fatalf("unhandled Promise reason = %v, want original object value", loop.unhandledPromiseRejections[0].Reason)
+	}
+}
