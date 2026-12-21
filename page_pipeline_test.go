@@ -2207,6 +2207,7 @@ func TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts(t *testing.T) {
 		}),
 	}}
 	candidate := &navigationCandidate{budget: NewResourceBudget(defaultMaxNavigationBytes)}
+	defer candidate.close()
 	base, _ := url.Parse("https://example.test/index.html")
 	if _, err := page.executeDocumentScripts(context.Background(), doc, base, 1, candidate); err != nil {
 		t.Fatalf("executeDocumentScripts: %v", err)
@@ -2360,6 +2361,7 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
 	defer session.owner.close()
 	candidate := &navigationCandidate{}
+	defer candidate.close()
 	first := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 1}
 	second := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 2}
 	if err := session.Execute(context.Background(), candidate, first, "window.first = true;"); err != nil { t.Fatalf("execute first: %v", err) }
@@ -2431,6 +2433,7 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
 	defer scriptSession.owner.close()
 	candidate := &navigationCandidate{budget: NewResourceBudget(4 << 20)}
+	defer candidate.close()
 	if err := page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], scriptSession, candidate, 1, cssStylesheetProcessor{}, make(map[string]string)); err != nil {
 		t.Fatalf("handleParserBlockingCheckpoint: %v", err)
 	}
@@ -2474,6 +2477,7 @@ func TestHandleParserBlockingCheckpointStopsOnStylesheetFailure(t *testing.T) {
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
 	defer session.owner.close()
 	candidate := &navigationCandidate{budget: NewResourceBudget(1 << 20)}
+	defer candidate.close()
 	err = page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], session, candidate, 1, cssStylesheetProcessor{}, nil)
 	if err == nil { t.Fatal("expected stylesheet HTTP status error") }
 	if executed { t.Fatal("script executed after preceding stylesheet failed") }
