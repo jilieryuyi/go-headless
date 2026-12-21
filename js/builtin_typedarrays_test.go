@@ -1992,7 +1992,6 @@ func TestSharedByteStoreWaiterNotifyTimeoutConcurrentRace(t *testing.T) {
 	}
 }
 
-
 func TestAtomicsWaitAsyncCrossRuntimePromiseCompletion(t *testing.T) {
 	store, err := newSharedByteStore(4)
 	if err != nil { t.Fatal(err) }
@@ -2060,3 +2059,133 @@ func TestAtomicsWaitAsyncImmediateAndTimeoutCompletion(t *testing.T) {
 	if result.String() != "timed-out" { t.Fatalf("waitAsync timeout resolved to %q, want timed-out", result) }
 }
 
+func TestAtomicsWaitAsyncImmediateAndNotify(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitVM := New()
+	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
+	waitBuffer.sharedData = store
+	if err := waitVM.Set("waitAsyncBuffer", waitBuffer); err != nil {
+		t.Fatal(err)
+	}
+
+	value, err := waitVM.RunString(`Atomics.waitAsync(new Int32Array(waitAsyncBuffer), 0, 1, 1000)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	immediate := value.(*Object)
+	if immediate.Get("async").ToBoolean() || immediate.Get("value").String() != "not-equal" {
+		t.Fatalf("mismatch result = {async:%v, value:%v}, want immediate not-equal", immediate.Get("async"), immediate.Get("value"))
+	}
+
+	value, err = waitVM.RunString(`Atomics.waitAsync(new Int32Array(waitAsyncBuffer), 0, 0, 0)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	immediate = value.(*Object)
+	if immediate.Get("async").ToBoolean() || immediate.Get("value").String() != "timed-out" {
+		t.Fatalf("zero-timeout result = {async:%v, value:%v}, want immediate timed-out", immediate.Get("async"), immediate.Get("value"))
+	}
+
+	notified := make(chan struct{}, 1)
+	waitVM.SetJobQueueNotifier(func() {
+		select {
+		case notified <- struct{}{}:
+		default:
+		}
+	})
+	value, err = waitVM.RunString(`Atomics.waitAsync(new Int32Array(waitAsyncBuffer), 0, 0, 1000)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	asyncResult := value.(*Object)
+	if !asyncResult.Get("async").ToBoolean() {
+		t.Fatal("non-zero timeout result was not asynchronous")
+	}
+	promiseObject, ok := asyncResult.Get("value").(*Object)
+	if !ok {
+		t.Fatalf("async result value = %T, want Promise object", asyncResult.Get("value"))
+	}
+	promise, ok := promiseObject.self.(*Promise)
+	if !ok {
+		t.Fatalf("async result value has type %T, want *Promise", promiseObject.self)
+	}
+	if promise.State() != PromiseStatePending {
+		t.Fatalf("Promise state before notify = %v, want pending", promise.State())
+	}
+
+	notifyVM := New()
+	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
+	notifyBuffer.sharedData = store
+	if err := notifyVM.Set("notifyAsyncBuffer", notifyBuffer); err != nil {
+		t.Fatal(err)
+	}
+	notifyResult, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyAsyncBuffer), 0, 1)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := notifyResult.ToInteger(); got != 1 {
+		t.Fatalf("notify count = %d, want 1", got)
+	}
+
+	select {
+	case <-notified:
+	case <-time.After(time.Second):
+		t.Fatal("async waiter did not notify the Runtime job queue")
+	}
+	waitVM.RunJobs()
+	if promise.State() != PromiseStateFulfilled || promise.Result().String() != "ok" {
+		t.Fatalf("Promise after notify = state %v, result %v; want fulfilled ok", promise.State(), promise.Result())
+	}
+}
+
+func TestAtomicsWaitAsyncTimeout(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vm := New()
+	buffer := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	buffer.sharedData = store
+	if err := vm.Set("waitAsyncTimeoutBuffer", buffer); err != nil {
+		t.Fatal(err)
+	}
+	notified := make(chan struct{}, 1)
+	vm.SetJobQueueNotifier(func() {
+		select {
+		case notified <- struct{}{}:
+		default:
+		}
+	})
+
+	value, err := vm.RunString(`Atomics.waitAsync(new Int32Array(waitAsyncTimeoutBuffer), 0, 0, 5)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := value.(*Object)
+	if !result.Get("async").ToBoolean() {
+		t.Fatal("finite positive timeout should return an asynchronous result")
+	}
+	promiseObject, ok := result.Get("value").(*Object)
+	if !ok {
+		t.Fatalf("result value = %T, want Promise", result.Get("value"))
+	}
+	promise, ok := promiseObject.self.(*Promise)
+	if !ok {
+		t.Fatalf("result value has type %T, want *Promise", promiseObject.self)
+	}
+	select {
+	case <-notified:
+	case <-time.After(time.Second):
+		t.Fatal("timeout did not enqueue an async Runtime job")
+	}
+	vm.RunJobs()
+	if promise.State() != PromiseStateFulfilled || promise.Result().String() != "timed-out" {
+		t.Fatalf("Promise after timeout = state %v, result %v; want fulfilled timed-out", promise.State(), promise.Result())
+	}
+	if got := store.waiterCountAt(0, 4); got != 0 {
+		t.Fatalf("timed-out waitAsync left %d stale waiters", got)
+	}
+}
