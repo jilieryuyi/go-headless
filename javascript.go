@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
+	"net/url"\n\t"sort"
 	"strings"
 	"time"
 
@@ -25,6 +25,32 @@ type pageScript struct {
 	code       string
 	order      int
 	scheduling ScriptScheduling
+}
+
+type pageScriptExecutionPlan struct {
+	parserBlocking []pageScript
+	async          []pageScript
+	deferScripts   []pageScript
+}
+
+// planPageScriptExecution groups classic scripts by their declared scheduling
+// class while preserving document order within each class. Fetch completion and
+// event-loop execution are deliberately handled by the later scheduler stage.
+func planPageScriptExecution(scripts []pageScript) pageScriptExecutionPlan {
+	ordered := append([]pageScript(nil), scripts...)
+	sort.SliceStable(ordered, func(i, j int) bool { return ordered[i].order < ordered[j].order })
+	var plan pageScriptExecutionPlan
+	for _, script := range ordered {
+		switch script.scheduling {
+		case ScriptSchedulingAsync:
+			plan.async = append(plan.async, script)
+		case ScriptSchedulingDefer:
+			plan.deferScripts = append(plan.deferScripts, script)
+		default:
+			plan.parserBlocking = append(plan.parserBlocking, script)
+		}
+	}
+	return plan
 }
 
 // gojaScriptExecutor adapts the page's existing Goja realm to the engine-neutral
