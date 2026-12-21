@@ -10016,3 +10016,17 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures and continue.
 - Detailed record: [1032-stage-sibling-resource-budget-sharing.md](1032-stage-sibling-resource-budget-sharing.md).
 
+
+
+### Stage 1033 — Nested resource-budget ancestor accounting
+
+- [x] Audit the child-to-parent reservation chain and its lock ordering.
+- [x] Add a nested-budget regression to the existing page_pipeline_test.go ResourceBudget test group.
+- [x] Verify a reservation charges the nested budget, intermediate class, and navigation budget.
+- [x] Verify intermediate-limit and navigation-limit rejections do not partially publish descendant usage.
+- [x] Keep coverage in the existing test file; no new test file.
+- [ ] Run focused ResourceBudget tests repeatedly and under the race detector.
+- [ ] Run full CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1033-stage-nested-resource-budget-accounting.md](1033-stage-nested-resource-budget-accounting.md).
+
