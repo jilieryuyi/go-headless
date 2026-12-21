@@ -8,6 +8,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/http/multipart"
+	"net/textproto"
 	"net/url"
 	"reflect"
 	"strconv"
@@ -90,6 +92,62 @@ type resourceRoundTripperFunc func(*http.Request) (*http.Response, error)
 
 func (f resourceRoundTripperFunc) RoundTrip(request *http.Request) (*http.Response, error) {
 	return f(request)
+}
+
+func TestCloneRequestSnapshotPreservesAndIsolatesMutableMetadata(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/path?source=original")
+	if err != nil { t.Fatal(err) }
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: requestURL,
+		Host: "virtual.example",
+		Proto: "HTTP/2.0",
+		ProtoMajor: 2,
+		ProtoMinor: 0,
+		Header: http.Header{"X-Request": {"original"}},
+		Trailer: http.Header{"X-Trailer": {"original"}},
+		TransferEncoding: []string{"chunked"},
+		Form: url.Values{"form": {"original"}},
+		PostForm: url.Values{"post": {"original"}},
+		MultipartForm: &multipart.Form{
+			Value: map[string][]string{"field": {"original"}},
+			File: map[string][]*multipart.FileHeader{
+				"upload": {{
+					Filename: "original.txt",
+					Header: textproto.MIMEHeader{"X-File": {"original"}},
+				}},
+			},
+		},
+	}
+	got := cloneRequestSnapshot(request)
+	if got == nil { t.Fatal("snapshot is nil") }
+	if got.Method != request.Method || got.Host != request.Host || got.Proto != request.Proto || got.ProtoMajor != 2 || got.ProtoMinor != 0 {
+		t.Fatalf("request scalar metadata was not preserved: %#v", got)
+	}
+	if got.URL == request.URL || got.URL.String() != request.URL.String() {
+		t.Fatalf("URL snapshot = %p %v, want independent copy of %v", got.URL, got.URL, request.URL)
+	}
+	if !reflect.DeepEqual(got.TransferEncoding, request.TransferEncoding) {
+		t.Fatalf("transfer encoding = %#v, want %#v", got.TransferEncoding, request.TransferEncoding)
+	}
+	got.Header.Set("X-Request", "changed")
+	got.Trailer.Set("X-Trailer", "changed")
+	got.TransferEncoding[0] = "identity"
+	got.Form.Set("form", "changed")
+	got.PostForm.Set("post", "changed")
+	got.MultipartForm.Value["field"][0] = "changed"
+	got.MultipartForm.File["upload"][0].Header.Set("X-File", "changed")
+	got.MultipartForm.File["upload"][0].Filename = "changed.txt"
+	if request.Header.Get("X-Request") != "original" || request.Trailer.Get("X-Trailer") != "original" {
+		t.Fatal("snapshot header/trailer mutation changed source request")
+	}
+	if request.TransferEncoding[0] != "chunked" || request.Form.Get("form") != "original" || request.PostForm.Get("post") != "original" {
+		t.Fatal("snapshot transfer encoding or form mutation changed source request")
+	}
+	file := request.MultipartForm.File["upload"][0]
+	if request.MultipartForm.Value["field"][0] != "original" || file.Header.Get("X-File") != "original" || file.Filename != "original.txt" {
+		t.Fatal("snapshot multipart mutation changed source request")
+	}
 }
 
 func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
