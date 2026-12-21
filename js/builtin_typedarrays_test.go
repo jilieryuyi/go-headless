@@ -1150,11 +1150,17 @@ func TestSharedDataViewAndTypedArrayCrossViewAliasing(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 	store, err := newSharedByteStore(12)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	buf.sharedData = store
 	view := vm.newDataView([]Value{buf.val}, vm.getDataView())
-	if err := vm.Set("crossViewDataView", view); err != nil { t.Fatal(err) }
-	if err := vm.Set("crossViewBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("crossViewDataView", view); err != nil {
+		t.Fatal(err)
+	}
+	if err := vm.Set("crossViewBacking", buf); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := vm.RunString(`
 		var crossViewBytes = new Uint8Array(crossViewBacking);
 		crossViewDataView.setUint32(2, 0x12345678, true);
@@ -1166,9 +1172,15 @@ func TestSharedDataViewAndTypedArrayCrossViewAliasing(t *testing.T) {
 		if (crossViewDataView.getUint16(6, true) !== 0xbbaa) {
 			throw new Error("TypedArray writes must be visible through DataView aliases");
 		}
-	`); err != nil { t.Fatal(err) }
+	`); err != nil {
+		t.Fatal(err)
+	}
 	var got [12]byte
-	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect cross-view shared backing store") }
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect cross-view shared backing store")
+	}
 	want := [12]byte{0, 0, 0x78, 0x56, 0x34, 0x12, 0xaa, 0xbb}
-	if got != want { t.Fatalf("cross-view backing bytes = %x, want %x", got, want) }
+	if got != want {
+		t.Fatalf("cross-view backing bytes = %x, want %x", got, want)
+	}
 }
