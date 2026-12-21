@@ -573,3 +573,16 @@ Regression test commit: `ae7c451e292f53c36abf6f7d2bff39c68d8dc47b`.
 
 Implementation commit: `283279db30181d83ab1946bd975ed65947ff8fe2`.
 
+
+### 1006.7d follow-up — EventTarget listener property getter isolation (2026-12-21)
+
+- [x] Contain exceptions thrown by an object listener's script-defined `handleEvent` getter.
+- [x] Contain exceptions thrown by a target's script-defined `on<type>` property getter.
+- [x] Report both getter failures through the browser event loop's bounded error reporting queue.
+- [x] Continue dispatching subsequent listeners and preserve the dispatch result when a listener getter throws.
+- [x] Add focused coverage in `page_pipeline_test.go` without creating another test file.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Implementation commit: `90477b86dadb9d8a8d46dbfe5b649f240880f01a`.
+Regression test commit: `d726c419117ee4512f0caf616b08e12f3f389078`.
+
