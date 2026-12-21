@@ -1002,6 +1002,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			candidate.scripts = append(candidate.scripts, recorded)
 			return nil, nil
 		})
+		if err == nil {
+			err = execCtx.Err()
+		}
 		return err
 	}
 	fetchAndCommit := func(script pageScript) (string, string, *url.URL, error) {
@@ -1107,6 +1110,24 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				return err
 			}
 			if !processed {
+				if err := execCtx.Err(); err != nil {
+					return err
+				}
+				// Do not queue another Runtime-owner request while the bounded
+				// completion queue is saturated. Pump one async result first:
+				// this either observes the fatal queue-full result or lets the
+				// owner drain capacity before lifecycle dispatch is enqueued.
+				if asyncResults != nil && asyncRemaining > 0 &&
+					cap(parserSession.owner.completions) > 0 &&
+					len(parserSession.owner.completions) == cap(parserSession.owner.completions) {
+					processed, err = processAsyncResult(true)
+					if err != nil {
+						return err
+					}
+					if processed {
+						continue
+					}
+				}
 				return nil
 			}
 		}
