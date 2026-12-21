@@ -10622,3 +10622,13 @@ Test: 6afe9b719193b9b16178341911bebd69bce865df. Existing implementation unchange
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Test: c8a944cca43db3603ff7145861d9dd7a88b8fa8e. Existing implementation unchanged.
+
+## Stage 896 — Safe async completion diagnostics
+
+**Status: implementation and regression committed; CI pending.**
+
+- [x] Catch JavaScript exceptions raised while formatting a $DONE error and return a bounded fallback diagnostic.
+- [x] Add a throwing toString regression to the existing executor test file.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Implementation: 49696ad3dad1626950635c2dc00668972b65d74d; test: 8f199f06cfb60f06c42b631fd5970539cc2b1270.
