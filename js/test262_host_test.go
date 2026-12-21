@@ -348,3 +348,24 @@ func TestTest262HostEvalScriptRejectsNonStringWithoutCoercion(t *testing.T) {
 		t.Fatalf("evalScript must reject non-strings without coercion: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostDetachArrayBufferRejectsViews(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var buffer = new ArrayBuffer(4);
+			var view = new Uint8Array(buffer);
+			view[0] = 23;
+			var caught = false;
+			try {
+				$262.detachArrayBuffer(view);
+			} catch (error) {
+				caught = error instanceof TypeError;
+			}
+			return caught && buffer.byteLength === 4 && view[0] === 23;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("detachArrayBuffer must reject views without detaching their buffer: value=%v err=%v", got, err)
+	}
+}
