@@ -29,6 +29,7 @@ type pageScript struct {
 }
 
 type pageScriptExecutionPlan struct {
+	ordered        []pageScript
 	parserBlocking []pageScript
 	async          []pageScript
 	deferScripts   []pageScript
@@ -40,7 +41,7 @@ type pageScriptExecutionPlan struct {
 func planPageScriptExecution(scripts []pageScript) pageScriptExecutionPlan {
 	ordered := append([]pageScript(nil), scripts...)
 	sort.SliceStable(ordered, func(i, j int) bool { return ordered[i].order < ordered[j].order })
-	var plan pageScriptExecutionPlan
+	plan := pageScriptExecutionPlan{ordered: ordered}
 	for _, script := range ordered {
 		switch script.scheduling {
 		case ScriptSchedulingAsync:
@@ -99,6 +100,12 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	if unsupportedType != "" {
 		return nil, nil, fmt.Errorf("goheadless: %s", unsupportedType)
 	}
+
+	// Keep the existing sequential execution contract while routing execution
+	// through the explicit plan. Scheduling-specific timing is implemented by
+	// later lifecycle stages; this ordered view must not imply async/defer support.
+	plan := planPageScriptExecution(scripts)
+	scripts = plan.ordered
 
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancel()
