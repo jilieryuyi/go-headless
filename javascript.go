@@ -1210,6 +1210,8 @@ type browserEventListener struct {
 type jsDOMBridge struct {
 	runtime  *goja.Runtime
 	document *Document
+	documentTarget *goja.Object
+	windowTarget *goja.Object
 	elements map[*xhtml.Node]*goja.Object
 	nodes    map[*goja.Object]*Element
 	eventListeners map[*goja.Object]map[string][]browserEventListener
@@ -1291,9 +1293,11 @@ func (b *jsDOMBridge) install() error {
 		if err := document.DefineAccessorProperty(entry.name, getter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
 	}
 	if err := rt.Set("document", document); err != nil { return err }
+	b.documentTarget = document
 	if err := b.installEventConstructor(); err != nil { return err }
 
 	window := rt.GlobalObject()
+	b.windowTarget = window
 	if err := b.installEventTarget(window); err != nil { return err }
 	if err := b.installEventTarget(document); err != nil { return err }
 	if err := window.Set("document", document); err != nil { return err }
@@ -1463,7 +1467,37 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			_ = event.Set("currentTarget", target)
 			_ = event.Set("eventPhase", 2)
 		}
-		b.dispatchEventListeners(target, eventType.String(), event)
+		path := b.eventPropagationPath(target)
+		setCurrent := func(current *goja.Object, phase int) {
+			if state != nil {
+				state.currentTarget = current
+				state.eventPhase = phase
+			} else {
+				_ = event.Set("currentTarget", current)
+				_ = event.Set("eventPhase", phase)
+			}
+		}
+		// Capture travels from the outermost ancestor towards the target.
+		for i := len(path)-1; i >= 1; i-- {
+			setCurrent(path[i], 1)
+			b.dispatchEventListeners(path[i], eventType.String(), event, true, false)
+			if state != nil && state.propagationStopped { break }
+		}
+		// At-target capture and non-capture listeners both run unless immediate
+		// propagation was stopped by an earlier listener at the target.
+		setCurrent(target, 2)
+		b.dispatchEventListeners(target, eventType.String(), event, true, true)
+		if state == nil || !state.immediatePropagationStopped {
+			b.dispatchEventListeners(target, eventType.String(), event, false, true)
+		}
+		// Bubble only when requested, and never after stopPropagation.
+		if state == nil || (!state.propagationStopped && state.bubbles) {
+			for i := 1; i < len(path); i++ {
+				if state != nil && state.propagationStopped { break }
+				setCurrent(path[i], 3)
+				b.dispatchEventListeners(path[i], eventType.String(), event, false, false)
+			}
+		}
 		if state != nil {
 			state.currentTarget = goja.Null()
 			state.eventPhase = 0
@@ -1495,7 +1529,7 @@ func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, event
 	}
 }
 
-func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType string, event *goja.Object) {
+func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType string, event *goja.Object, capture bool, atTarget bool) {
 	listenerPassiveDispatch := false
 	if b == nil || target == nil || event == nil { return }
 	dispatch := func(listener goja.Value, passive bool) {
@@ -1543,6 +1577,7 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 	}
 	listeners := append([]browserEventListener(nil), b.eventListeners[target][eventType]...)
 	for _, listener := range listeners {
+		if listener.capture != capture { continue }
 		current := b.eventListeners[target][eventType]
 		index := -1
 		for i, registered := range current {
@@ -1553,10 +1588,38 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 			b.removeEventListenerRegistration(target, eventType, listener.callback, listener.capture)
 		}
 		dispatch(listener.callback, listener.passive)
+		if state := b.eventStates[event]; state != nil && state.immediatePropagationStopped { return }
 	}
-	if listener := target.Get("on" + eventType); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
-		dispatch(listener, false)
+	if !capture {
+		if listener := target.Get("on" + eventType); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
+			dispatch(listener, false)
+		}
 	}
+}
+
+// eventPropagationPath returns [target, parent, ..., document, window]. A
+// detached element stops at its highest connected Element ancestor.
+func (b *jsDOMBridge) eventPropagationPath(target *goja.Object) []*goja.Object {
+	if b == nil || target == nil { return nil }
+	path := []*goja.Object{target}
+	if target == b.windowTarget { return path }
+	if target == b.documentTarget {
+		if b.windowTarget != nil { path = append(path, b.windowTarget) }
+		return path
+	}
+	current := b.nodes[target]
+	for current != nil {
+		parent := current.ParentElement()
+		if parent == nil { break }
+		parentValue := b.elementValue(parent)
+		parentObject, ok := parentValue.(*goja.Object)
+		if !ok || parentObject == nil { break }
+		path = append(path, parentObject)
+		current = parent
+	}
+	if len(path) > 1 && b.documentTarget != nil { path = append(path, b.documentTarget) }
+	if len(path) > 1 && b.windowTarget != nil { path = append(path, b.windowTarget) }
+	return path
 }
 
 func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection browserPromiseRejection) {
@@ -1580,7 +1643,7 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 	_ = event.DefineAccessorProperty("defaultPrevented",
 		rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(defaultPrevented) }),
 		goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE)
-	b.dispatchEventListeners(window, eventType, event)
+	b.dispatchEventListeners(window, eventType, event, false, true)
 	// Cancellation is observable; host default reporting is not implemented yet.
 }
 
