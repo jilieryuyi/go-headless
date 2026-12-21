@@ -38,3 +38,13 @@ Track the ECMAScript host Promise rejection lifecycle without reporting a reject
 ## CI checkpoint — 2026-12-21
 
 The latest observed main documentation checkpoint is e64cd4c80443001a69385261d1b214423aa1928a; Actions run https://github.com/jilieryuyi/go-headless/actions/runs/50753549480 was queued on Ubuntu, macOS, and Windows when checked. These results remain pending, not passing.
+## Increment — pending rejection queue reference release (2026-12-21)
+
+- [x] Replace append-based removal from `pendingPromiseRejectionOrder` with in-place compaction.
+- [x] Clear the vacated tail slot so a Promise handled before checkpoint completion is not retained by the slice backing array.
+- [x] Add a regression test that captures the backing array and verifies the removed Promise slot is nil.
+- [x] Keep the regression in the existing `page_pipeline_test.go`.
+- [ ] Run focused and full Go tests, race detector, and vet.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+Commits: source `112ac4d273de16bf21252c5a084af64473eae795`; regression test `b8f6bc00aebdcef28d09c1df9103edb8c60f8a6c`.
