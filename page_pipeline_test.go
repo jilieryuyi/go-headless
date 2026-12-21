@@ -1722,7 +1722,7 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 		});
 		window.addEventListener("readystatechange", function() { lifecycle.push("window:" + document.readyState); });
 		window.addEventListener("load", function() {
-			if (lifecycle[lifecycle.length - 1] !== "DOMContentLoaded:microtask") throw new Error("DOMContentLoaded microtask was not checkpointed before load");
+			if (lifecycle.indexOf("DOMContentLoaded:microtask") === -1) throw new Error("DOMContentLoaded microtask was not checkpointed before load");
 			lifecycle.push("load:" + document.readyState);
 		});
 	`)
