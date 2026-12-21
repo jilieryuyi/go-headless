@@ -11642,8 +11642,9 @@ Stage notes: `docs/development/965-stage-atomics-waitasync-host-integration.md`.
 - [x] Implement waitAsync immediate and Promise-backed results.
 - [x] Add thread-safe async completion queue, RunJobs, and SetJobQueueNotifier host integration.
 - [x] Ensure completion jobs run only on the Runtime owner goroutine and cancel timers after notify.
-- [x] Add cross-Runtime notify, immediate-result, and timeout-completion regressions.
-- [ ] Add multi-waiter FIFO/count and stress tests; run focused/full tests, race, vet, and exact-head CI.
+- [x] Add cross-Runtime notify, immediate-result, timeout-completion, and multi-waiter FIFO/count regressions.
+- [x] Add multi-waiter FIFO/count tests.
+- [ ] Add stress tests; run focused/full tests, race, vet, and exact-head CI.
 - [ ] Integrate the notifier with host/event-loop adapters and complete Test262 validation.
 
 Stage notes: docs/development/964-stage-atomics-wait-async.md.
