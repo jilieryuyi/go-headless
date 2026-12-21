@@ -20,7 +20,7 @@ Exercise both legal completion orders when external async scripts and a required
 - [ ] Run race tests and `go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures without stopping subsequent development.
 - [x] Extend the existing deferred-fetch pump regression to verify Promise microtasks queued by an async script are drained before the next defer script executes.
-- [ ] Audit further async/required completion-order and cancellation interleavings before closing Stage 1011.
+- [x] Audit async/required completion and cancellation boundaries against existing colocated tests: async-first/defer-first budget exhaustion, pumping during parser-blocking/defer waits, Promise microtask checkpoints, overlapping fetch cancellation, and cancellation after an async host completion is queued. No additional production change was justified by this review.
 
 ## Change record
 
