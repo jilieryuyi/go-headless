@@ -997,8 +997,7 @@ Stage 146 uncovered and fixed an escaped attribute-name normalization defect in 
 ### Stage 146 — CSS attribute-selector boundary audit
 
 <badge color="warning">IMPLEMENTED — FUZZ PENDING</badge>
-- [x] Regression tests for operators, empty values, flags, escapes, malformed selectors.
-- [x] Fix escaped closing-bracket attribute-name normalization in `css.go`.
+- [x] Regression tests for operators, empty values, flags, escapes, malformed selectors.- [x] Fix escaped closing-bracket attribute-name normalization in `css.go`.
 - [x] Cross-platform test/vet passed on Ubuntu, macOS, Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
 - [ ] Bounded Fuzz completion: [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520).
 
@@ -1998,7 +1997,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 218 — Element-scoped selector queries
 **Status: IN PROGRESS**
-
 - [x] Audit existing selector-chain matching and traversal.
 - [ ] Add subtree-scoped Element.QuerySelector / QuerySelectorAll.
 - [ ] Add colocated DOM tests and cross-platform validation.
@@ -2997,8 +2995,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [308-stage-2-css-datalist-barred-aggregate-validity.md](development/308-stage-2-css-datalist-barred-aggregate-validity.md).
 ### Stage 309 — Fieldset aggregate intrinsic input constraints
 **Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
-- [x] Cover numeric step mismatch, malformed email, and malformed URL controls in a fieldset aggregate.
-- [x] Add valid controls and assert both descendant and aggregate states.
+- [x] Cover numeric step mismatch, malformed email, and malformed URL controls in a fieldset aggregate.- [x] Add valid controls and assert both descendant and aggregate states.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 310 independently.
 - Detailed record: [309-stage-2-css-fieldset-intrinsic-constraint-aggregate-validity.md](development/309-stage-2-css-fieldset-intrinsic-constraint-aggregate-validity.md).
 
@@ -3997,7 +3994,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add `TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges` and `TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery` in root `css_test.go` (`ad48c34`).- [x] No resolver/graph implementation defect was demonstrated; `css.go` remains unchanged.
 - [ ] Go CI [50420297264](https://github.com/jilieryuyi/go-headless/actions/runs/50420297264) and CSS fuzz [50420297131](https://github.com/jilieryuyi/go-headless/actions/runs/50420297131) are queued; local tests/vet have not been run. CI does not block Stage 408.
 - Detailed record: [407-stage-2-css-var-fallback-dependency-cycle-integration.md](development/407-stage-2-css-var-fallback-dependency-cycle-integration.md).
-
 
 ### Stage 408 — CSS custom-property cascade and invalid-value inheritance
 **Status: IMPLEMENTED; VALIDATION PENDING**
@@ -4999,7 +4995,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Latest Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412) pending.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](development/504-stage-2-css-var-property-grammar-after-substitution.md).
 
-
 ### Stage 505 — CSS namespace escaped-prefix and URL-function token boundaries
 **Status: TARGETED NAMESPACE REGRESSIONS PASS; FULL CI HAS OTHER FAILURES**
 
@@ -5998,7 +5993,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Go [50449734877](https://github.com/jilieryuyi/go-headless/actions/runs/50449734877): queued.
 - CSS relative-selector Fuzz [50449734907](https://github.com/jilieryuyi/go-headless/actions/runs/50449734907): queued.
 - Stage 571 remains validation-pending; continue Stage 572 regardless of CI delays.
-
 ### Stage 572 — Attribute namespace selector comments
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
@@ -6996,7 +6990,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative commit `fd2487d9`.
 - [ ] CSS relative-selector fuzz pending.
 - [Stage 637 — Namespace-aware structural of-type selectors](development/637-stage-2-css-namespace-structural-of-type.md)
-
 
 ## Validation checkpoint — Stages 636–637
 
@@ -7997,8 +7990,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 690 implementation checkpoint
-- [x] Added div:where(:not(:has(> span.blocked))) positive/negative matching coverage.
-- [x] Verified :where() suppresses the full nested :not(:has()) specificity, cascade precedence, and serialization round-trip.
+- [x] Added div:where(:not(:has(> span.blocked))) positive/negative matching coverage.- [x] Verified :where() suppresses the full nested :not(:has()) specificity, cascade precedence, and serialization round-trip.
 - [x] Kept test in root css_test.go; test commit 2d243002ea2631bca46db360dcbf1141a8dc4360.
 - [ ] Exact-head Go/fuzz outcomes pending.
 
@@ -8997,8 +8989,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Archive the bounded correction plan.
 - [x] Ensure `OnRequest(request, response)` receives the request that produced the returned response, falling back to the original request if unavailable.
 - [x] Add redirect regression coverage in root `page_test.go` and preserve readable response-body snapshots.
-- [x] Clarify that intermediate redirect hops are not separately reported.
-- [ ] Record exact-head tests/vet/CI; run [50552829435](https://github.com/jilieryuyi/go-headless/actions/runs/50552829435) queued.
+- [x] Clarify that intermediate redirect hops are not separately reported.- [ ] Record exact-head tests/vet/CI; run [50552829435](https://github.com/jilieryuyi/go-headless/actions/runs/50552829435) queued.
 - Detailed plan: [772-stage-request-hook-redirect-pairing.md](development/772-stage-request-hook-redirect-pairing.md).
 
 
@@ -9998,7 +9989,6 @@ Detailed record: [Stage 834 — Page Runtime lifecycle and detached-document iso
 ## Stage 835 — DOM bridge identity and cross-Realm reference safety
 
 **Status: implementation and regression tests committed; execution/CI verification pending**
-
 - [x] Audit bridge identity maps and reverse lookup behavior.
 - [x] Verify repeated document/element queries return the same JS wrapper object.
 - [x] Verify child traversal and lookup reuse the same wrapper identity.
@@ -10785,3 +10775,14 @@ Implementation: 2d8a2f3c70383d10364b55b690581db10a993cff; test: 4927c5cdd6f38776
 - [ ] Verify exact-head tests and vet across Ubuntu, macOS, and Windows; fix failures without stopping subsequent development.
 
 Implementation: 82131cffa3d7fbcb83d1db1bf33d6a650c486b2e; tests: 1de6757e5b4c73917af8db00985a483af9240e88.
+
+## Stage 912 — Require canonical Test262 negative expectations
+
+**Status: implementation and colocated regression tests committed; exact-head CI pending.**
+
+- [x] Reject surrounding whitespace in negative phase and expected error type fields.
+- [x] Preserve the existing rejection of missing and whitespace-only negative fields.
+- [x] Add phase/type regressions to the existing `js/test262_metadata_test.go`; no new test file.
+- [ ] Verify exact-head tests and vet across Ubuntu, macOS, and Windows; repair any failures and continue development.
+
+Implementation: ed2a8da8066ddd32098871ca8be41f99b1a97a1c; tests: 77af2689f34498b82b6eeb0468da984146a8f36c.
