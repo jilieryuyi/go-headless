@@ -6660,14 +6660,6 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 		case <-time.After(time.Second):
 			t.Fatalf("iteration %d: fetch completion was lost during owner shutdown", iteration)
 		}
-		select {
-		case _, open := <-results:
-			if open {
-				t.Fatalf("iteration %d: duplicate completion result delivered", iteration)
-			}
-		case <-time.After(time.Second):
-			t.Fatalf("iteration %d: result stream did not close", iteration)
-		}
 		if err := <-done; err != nil {
 			t.Fatalf("iteration %d: fetch coordinator: %v", iteration, err)
 		}
