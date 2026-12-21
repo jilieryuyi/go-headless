@@ -88,19 +88,24 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	navigationSeq := p.navSeq
 	p.navCancel = cancelNavigation
 	p.navMu.Unlock()
+	candidate := &navigationCandidate{sequence: navigationSeq, ctx: navigationCtx, cancel: cancelNavigation}
 	// Cancellation can wake transports and JavaScript interrupt watchers. Do not
 	// run those cancellation hooks while holding the navigation state mutex.
 	if previousCancel != nil {
 		previousCancel()
 	}
 	defer func() {
+		if candidate.progress.current() != NavigationPhaseCommitted {
+			_ = candidate.progress.advance(NavigationPhaseFailed)
+		}
 		p.navMu.Lock()
 		if p.navSeq == navigationSeq {
 			p.navCancel = nil
 		}
 		p.navMu.Unlock()
-		cancelNavigation()
+		candidate.close()
 	}()
+	if err := candidate.progress.advance(NavigationPhaseFetchingDocument); err != nil { return err }
 
 	const maxDocumentBytes = 16 << 20
 	if p.resourceFetcher == nil {
@@ -117,6 +122,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), err)
 	}
 	body := resource.Body
+	candidate.finalURL = cloneURL(resource.FinalURL)
+	if err := candidate.progress.advance(NavigationPhaseParsingDocument); err != nil { return err }
 	req, err := http.NewRequestWithContext(navigationCtx, http.MethodGet, parsed.String(), nil)
 	if err != nil { return fmt.Errorf("goheadless: create navigation request snapshot: %w", err) }
 	req.Header = requestHeaders.Clone()
@@ -133,15 +140,22 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: parse HTML document: %w", err)
 	}
 
-	pendingChanges := 0
-	doc.onChange = func() { pendingChanges++ }
+	candidate.document = doc
+	if err := candidate.progress.advance(NavigationPhaseDiscoveringResources); err != nil { return err }
 	finalURL := parsed
 	if resource.FinalURL != nil { finalURL = resource.FinalURL }
+	candidate.finalURL = cloneURL(finalURL)
+	candidate.resources = doc.DiscoverResources(finalURL)
+
+	pendingChanges := 0
+	doc.onChange = func() { pendingChanges++ }
+	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
 	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
 	}
+	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil { return err }
 	p.navMu.Lock()
 	if navigationSeq != p.navSeq {
 		p.navMu.Unlock()
@@ -160,6 +174,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.headers = resource.Header.Clone()
 	p.jsMu.Unlock()
 	p.navMu.Unlock()
+	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
 	doc.onChange = func() { p.notifyChange(doc) }
 	for range pendingChanges {
 		p.notifyChange(doc)
