@@ -11213,3 +11213,17 @@ Previously observed CI run 7949 remained queued on Windows, macOS, and Ubuntu at
 
 Implementation commit: 21e4c80546f62dfb620bdb483434ce71122c3dcd.
 Regression test commit: 24989a21ca813cbef0fe0e500a737e5868712dc5.
+
+
+## Stage 945l — Overflow-safe view construction bounds
+
+**Status: implementation and regression tests committed; GitHub Actions remains queued at the latest code head.**
+
+- [x] Replace both DataView constructor `byteOffset + byteLen` checks with subtraction-based bounds validation after validating the offset.
+- [x] Replace TypedArray-from-ArrayBuffer `byteOffset + length * elementSize` validation with `length <= (byteLength - byteOffset) / elementSize`, avoiding overflow in the multiplication.
+- [x] Add regression cases for oversized DataView offsets/lengths and oversized Uint32Array offsets/lengths; retain the valid zero-length DataView-at-end case.
+- [ ] Confirm CI completion and repair any failures; current latest-head runs are queued, not passed.
+- [ ] Continue auditing ArrayBuffer lifecycle methods and all view-construction paths before expanding the SharedArrayBuffer/Atomics API.
+
+Implementation commits: `7d11dac0d293c4936ad67baf8ad4be00f8549b54`, `1c1bbdf7a44f621c7833b161635d7410facae5ab`.
+Regression test commits: `49a3fdf21e1ba5d949947a5f84f2f17b9660b964`, `bc0dd37cb462c43de7cbb335b1cf5c1d79daa55d`.
