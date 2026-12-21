@@ -12430,3 +12430,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - Stage 1006.7b: public `unhandledrejection` / `rejectionhandled` event lifecycle remains pending.
 - Stage 1006.8: race, shutdown, replacement, reentrancy, and exact-head cross-platform acceptance remain pending.
 - Current code head: `541ace043c233c7cbf3527f5bec9cdc219033e7c`; the latest visible Actions runs are queued. Documentation updates after that code head do not establish CI success.
+
+
+## EventTarget listener-retention hardening (2026-12-21)
+
+- [x] Clear removed listener entries from their backing slice before shortening it, preventing stale callback and AbortSignal references from being retained by slice capacity.
+- [x] Delete empty event-type buckets after the final listener is removed.
+- [x] Add one focused regression to the existing page_pipeline_test.go covering both bucket cleanup and backing-array zeroing.
+- [ ] Run focused event tests, CGO_ENABLED=0 go test ./..., go test -race ./..., CGO_ENABLED=0 go vet ./..., and exact-head Ubuntu/macOS/Windows CI.
+- Detailed record: [1006-event-listener-reference-release.md](development/1006-event-listener-reference-release.md).

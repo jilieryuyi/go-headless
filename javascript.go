@@ -1706,7 +1706,17 @@ func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, event
 	listeners := b.eventListeners[target][eventType]
 	for i, existing := range listeners {
 		if existing.callback.SameAs(callback) && existing.capture == capture {
-			b.eventListeners[target][eventType] = append(listeners[:i], listeners[i+1:]...)
+			// Compact the slice and clear its old tail slot. A shortened slice
+			// alone still retains the removed callback/signal in its backing array,
+			// which can keep page objects alive until the bridge is destroyed.
+			copy(listeners[i:], listeners[i+1:])
+			last := len(listeners) - 1
+			listeners[last] = browserEventListener{}
+			if last == 0 {
+				delete(b.eventListeners[target], eventType)
+			} else {
+				b.eventListeners[target][eventType] = listeners[:last]
+			}
 			if existing.signal != nil && existing.abortCallback != nil {
 				// The registration is already removed locally. A user-supplied
 				// AbortSignal-like object may expose a throwing accessor or method;

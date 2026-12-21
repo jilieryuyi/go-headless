@@ -4942,3 +4942,44 @@ func TestDOMEventSignalSynchronousAbortDuringRegistration(t *testing.T) {
 		t.Fatalf("syncSignalCleanupCalls = %d, want 1", got)
 	}
 }
+
+
+// TestEventListenerRemovalReleasesBackingArrayReferences ensures removing a
+// listener clears the old slice slot as well as shortening the visible list.
+func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	target := runtime.NewObject()
+	if err := bridge.installEventTarget(target); err != nil {
+		t.Fatalf("install EventTarget: %v", err)
+	}
+	if err := runtime.Set("target", target); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runtime.RunString(`const listener = function () {};
+		target.addEventListener("retained", listener);
+		target.removeEventListener("retained", listener);`); err != nil {
+		t.Fatalf("register and remove listener: %v", err)
+	}
+	if _, ok := bridge.eventListeners[target]["retained"]; ok {
+		t.Fatal("empty listener bucket was retained")
+	}
+	if _, err := runtime.RunString(`const retained = function () {};
+		target.addEventListener("backing", retained);`); err != nil {
+		t.Fatalf("register backing-array listener: %v", err)
+	}
+	listeners := bridge.eventListeners[target]["backing"]
+	if len(listeners) != 1 || cap(listeners) == 0 {
+		t.Fatalf("listener slice = len %d cap %d, want one retained entry", len(listeners), cap(listeners))
+	}
+	backingView := listeners[:cap(listeners)]
+	if _, err := runtime.RunString(`target.removeEventListener("backing", retained);`); err != nil {
+		t.Fatalf("remove backing-array listener: %v", err)
+	}
+	if len(bridge.eventListeners[target]["backing"]) != 0 {
+		t.Fatal("removed listener bucket remains visible")
+	}
+	if backingView[0].callback != nil || backingView[0].signal != nil || backingView[0].abortCallback != nil {
+		t.Fatalf("removed listener remains retained in backing array: %#v", backingView[0])
+	}
+}
