@@ -4671,3 +4671,31 @@ func TestPageOnRequestRetainsFallbackWhenResponseRequestURLIsMissing(t *testing.
 	if !called { t.Fatal("OnRequest callback was not invoked") }
 }
 
+
+func TestPageOnRequestRejectsMissingRequestURL(t *testing.T) {
+	validURL, err := url.Parse("https://example.test/recovered.js")
+	if err != nil { t.Fatal(err) }
+	page := &Page{navSeq: 1}
+	calls := 0
+	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
+		calls++
+		if request.URL == nil || request.URL.String() != validURL.String() {
+			t.Errorf("OnRequest URL = %v, want %s", request.URL, validURL)
+		}
+		if response.Request != request {
+			t.Error("response.Request does not reference the observer request snapshot")
+		}
+	}}
+	page.notifyRequest(&http.Request{Method: http.MethodGet}, &http.Response{
+		StatusCode: http.StatusOK,
+		Request: &http.Request{Method: http.MethodGet, URL: validURL},
+	}, []byte("recovered"), 1)
+	if calls != 1 { t.Fatalf("OnRequest calls after URL recovery = %d, want 1", calls) }
+
+	page.notifyRequest(&http.Request{Method: http.MethodGet}, &http.Response{
+		StatusCode: http.StatusOK,
+		Request: &http.Request{Method: http.MethodGet},
+	}, []byte("unknown"), 1)
+	if calls != 1 { t.Fatalf("OnRequest calls after both URLs are missing = %d, want 1", calls) }
+}
+
