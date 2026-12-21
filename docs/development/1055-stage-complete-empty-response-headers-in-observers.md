@@ -13,7 +13,7 @@ Stage 1054 made `resourceHTTPResponseSnapshot` preserve an intentionally empty f
 - [x] Preserve the existing fallback behavior for incomplete custom-fetcher metadata.
 - [x] Extend the existing `emptyMetadataResourceFetcher` fixture and colocated `page_test.go` observer tests.
 - [x] Add a direct helper regression proving explicitly complete empty headers are not filled from the fallback request.
-- [x] Add an end-to-end navigation regression covering stylesheet and image resource callbacks with complete, intentionally empty response headers; verify each response references the callback request.
+- [x] Add an end-to-end navigation regression covering stylesheet, CSS @import, and image resource callbacks with complete, intentionally empty response headers; verify each response references the callback request.
 - [x] Keep tests in `page_test.go`; no new test file.
 
 ## Validation
