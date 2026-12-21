@@ -4443,3 +4443,49 @@ func TestDOMEventListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 		t.Fatal("listener exception unexpectedly canceled event dispatch")
 	}
 }
+
+func TestDOMEventRejectsReentrantDispatchAndAllowsRedispatchAfterCompletion(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const firstTarget = document.createElement("button");
+		const secondTarget = document.createElement("button");
+		const nestedEvent = new Event("nested");
+		const reusableEvent = new Event("reusable");
+		globalThis.reentrantDispatchRejected = false;
+		globalThis.nestedDispatchOrder = [];
+		globalThis.redispatchTargets = [];
+		firstTarget.addEventListener("reusable", event => {
+			nestedDispatchOrder.push("outer-start");
+			try { secondTarget.dispatchEvent(event); } catch (error) {
+				reentrantDispatchRejected = error instanceof TypeError;
+			}
+			firstTarget.dispatchEvent(nestedEvent);
+			nestedDispatchOrder.push("outer-end");
+		});
+		firstTarget.addEventListener("nested", () => nestedDispatchOrder.push("nested"));
+		secondTarget.addEventListener("reusable", event => redispatchTargets.push(event.target === secondTarget ? "second" : "wrong"));
+		firstTarget.dispatchEvent(reusableEvent);
+		globalThis.targetAfterFirstDispatch = reusableEvent.target === firstTarget;
+		secondTarget.dispatchEvent(reusableEvent);
+	`); err != nil {
+		t.Fatalf("dispatch nested and reusable events: %v", err)
+	}
+	if !runtime.Get("reentrantDispatchRejected").ToBoolean() {
+		t.Fatal("redispatching the same Event during dispatch was not rejected")
+	}
+	if !runtime.Get("targetAfterFirstDispatch").ToBoolean() {
+		t.Fatal("event target was not retained after the first dispatch")
+	}
+	order, ok := runtime.Get("nestedDispatchOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(order, []interface{}{"outer-start", "nested", "outer-end"}) {
+		t.Fatalf("nestedDispatchOrder = %#v", runtime.Get("nestedDispatchOrder").Export())
+	}
+	targets, ok := runtime.Get("redispatchTargets").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(targets, []interface{}{"second"}) {
+		t.Fatalf("redispatchTargets = %#v, want [second]", runtime.Get("redispatchTargets").Export())
+	}
+}
