@@ -1003,3 +1003,45 @@ func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing
 		}
 	}
 }
+
+// TestNavigateReusesImportedStylesheetAcrossDocumentStylesheets verifies a
+// navigation-wide import cache avoids duplicate fetches while preserving each
+// importing stylesheet's distinct cascade position.
+func TestNavigateReusesImportedStylesheetAcrossDocumentStylesheets(t *testing.T) {
+	hits := make(map[string]int)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits[r.URL.Path]++
+		w.Header().Set("Content-Type", "text/css")
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/one.css"><link rel="stylesheet" href="/two.css"><style>@import "/shared.css"; .target { color: purple; }</style></head><body><p class="target">x</p></body></html>`))
+		case "/one.css":
+			_, _ = w.Write([]byte(`@import "/shared.css"; .target { color: green; }`))
+		case "/two.css":
+			_, _ = w.Write([]byte(`@import "/shared.css"; .target { color: blue; }`))
+		case "/shared.css":
+			_, _ = w.Write([]byte(`.target { background-color: yellow; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-cache-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	for path, want := range map[string]int{"/one.css": 1, "/two.css": 1, "/shared.css": 1} {
+		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+	}
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if got, ok := style.Get("color"); !ok || got != "purple" {
+		t.Errorf("computed color = %q (present %v), want purple from the last importing style block", got, ok)
+	}
+	if got, ok := style.Get("background-color"); !ok || got != "yellow" {
+		t.Errorf("computed background-color = %q (present %v), want yellow from the shared import", got, ok)
+	}
+}
