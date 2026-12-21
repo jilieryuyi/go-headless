@@ -159,7 +159,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// candidate must stop without surfacing its canceled parser context.
 	p.navMu.Lock()
 	requestSuperseded := navigationSeq != p.navSeq
-	currentNavigation := p.navSeq
 	p.navMu.Unlock()
 	if requestSuperseded {
 		return errors.New("goheadless: navigation superseded by a newer navigation")
