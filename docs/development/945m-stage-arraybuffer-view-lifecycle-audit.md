@@ -100,3 +100,13 @@ Regression-test commit: `02f78464266cacb1d54028c79f055fe0d181484c`.
 
 Implementation commit: `652f0a9c40a4f72c727adce0bc92fce9742298da`.
 Regression-test commit: `d22c1ae6837d59e9dffc74187acfdb82399574f5`.
+
+### Stage 945m follow-up — cross-element-size TypedArray.set overlap
+
+- [x] Rechecked the ES2026 `SetTypedArrayFromTypedArray` algorithm: same-buffer source data must be cloned before conversion/writes; same-type transfers must preserve source bit encodings.
+- [x] Replaced the different-element-size pointer-ordering copy logic with a source-value snapshot followed by typed writes. Same-type non-shared transfers retain the byte-copy path so NaN payloads and other bit patterns are preserved.
+- [x] Added `TestTypedArraySetSnapshotsOverlappingDifferentElementSizes` to the existing typed-array test file, covering both Uint16-to-Uint8 and Uint8-to-Uint16 overlapping views with nonzero offsets.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending.
+  
+Implementation commit: `4aef9a9ad0751dcdc41def4e235f5778bb218a99`.
+Regression-test commit: `35c0f919da63b4404ab521d56c88740dd8748080`.
