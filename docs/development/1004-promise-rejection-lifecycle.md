@@ -21,7 +21,7 @@ Track the ECMAScript host Promise rejection lifecycle without reporting a reject
 - Rejection records preserve the original goja.Value reason and Promise identity while the owning Runtime is alive; regression coverage verifies object identity.
 - Pending and retained rejection diagnostics are bounded to 100 records. Overflow is counted and omitted records do not later generate misleading handled events.
 - The event-loop checkpoint currently runs at script/navigation boundaries; a persistent post-navigation Runtime owner remains a separate Stage 1003 dependency.
-- Configurable host-console reporting for uncanceled unhandledrejection events is not implemented.
+- Optional host reporting is available through `WithUnhandledPromiseRejectionHandler`; `preventDefault()` suppresses the host callback, and callback panics are isolated into bounded diagnostics.
 
 ## Validation
 
@@ -32,7 +32,7 @@ Track the ECMAScript host Promise rejection lifecycle without reporting a reject
 - [x] Bound pending and retained rejection diagnostics and test overflow.
 - [x] Expose lifecycle records through the public window EventTarget using PromiseRejectionEvent instances.
 - [x] Verify event prototype identity, dispatch target/phase, post-dispatch state reset, and cancellation.
-- [ ] Add configurable host-console reporting for uncanceled unhandledrejection events.
+- [x] Add configurable host reporting for uncanceled `unhandledrejection` events and honor `preventDefault()`.
 - [ ] Run focused/full Go tests, race detector, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
 
 ## CI checkpoint — 2026-12-21
@@ -69,3 +69,15 @@ API note: no host callback is installed by default, so existing applications ret
 - Documentation commit: `ea7f0b8`.
 - Exact latest code-bearing commit CI runs: [50756976782](https://github.com/jilieryuyi/go-headless/actions/runs/50756976782) (test commit `5fe71c1`).
 - Latest inspected job state: Ubuntu, macOS, and Windows are all queued with no runner assigned. No passing or failing result is available yet; validation remains pending.
+
+
+## Increment — Runtime shutdown cleanup (2026-12-21)
+
+- [x] Add an owner-thread event-loop close operation.
+- [x] Clear task and microtask queues, Runtime callbacks, error diagnostics, Promise tracking maps/order slices, retained lifecycle records, and host dispatch callbacks.
+- [x] Invoke cleanup from the Page Runtime owner's cleanup hook after closing the DOM bridge.
+- [x] Reject new task and microtask enqueue attempts after close.
+- [x] Add a regression test in `page_pipeline_test.go` covering retained-state release and closed-queue behavior.
+- [ ] Run focused/full tests, race detector, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
+
+Code commits: `a9136c4` (shutdown cleanup), `be7a2e5` (regression test).
