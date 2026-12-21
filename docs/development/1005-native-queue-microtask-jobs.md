@@ -17,7 +17,7 @@ Implement `queueMicrotask(callback)` as a native ECMAScript job rather than a Pr
 ## Current boundaries
 
 - The diagnostics are currently retained on the event-loop object; they are not yet dispatched through a public Page/browser `error` or `unhandledrejection` event surface.
-- Promise Reject/Handle lifecycle reporting remains a separate follow-up.
+- Stage 1004 now captures Reject/Handle lifecycle diagnostics at microtask checkpoints; public browser event dispatch remains a separate follow-up.
 - Post-navigation async completions still need an explicit persistent Runtime owner/pump. This stage does not create a background goroutine or violate Runtime ownership.
 
 ## Validation
