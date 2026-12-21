@@ -10257,3 +10257,16 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1050-stage-fetcher-budget-and-metadata-precedence.md](1050-stage-fetcher-budget-and-metadata-precedence.md).
+
+### Stage 1051 — Preserve the response-producing method and headers after redirects
+
+- [x] Reproduce a 302 redirect that changes an initial POST request into a final GET request.
+- [x] Preserve the final net/http response request method and headers in HTTPResourceLoader snapshots.
+- [x] Keep ResourceResponse.Request as the original resource request metadata.
+- [x] Let a non-empty Response.Request.Method remain authoritative during observer snapshot normalization; use the resource method only as fallback.
+- [x] Add redirect regression coverage in page_pipeline_test.go.
+- [ ] Run focused redirect and response snapshot tests repeatedly.
+- [ ] Run focused tests under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1051-stage-redirect-response-request-metadata.md](1051-stage-redirect-response-request-metadata.md).
