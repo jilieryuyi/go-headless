@@ -3556,7 +3556,8 @@ func TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource(t *testing
 	candidate, err := newNavigationCandidate(context.Background(), 6); if err != nil { t.Fatal(err) }; defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/missing.js"}}}), baseURL, 6, candidate)
-	if err == nil || !strings.Contains(err.Error(), "unexpected HTTP status 404") { t.Fatalf("execution error = %v, want HTTP 404", err) }
+	// Classic script HTTP failures dispatch an error event without aborting navigation.
+	if err != nil { t.Fatalf("recoverable HTTP 404 aborted execution: %v", err) }
 	if len(candidate.loadedResources) != 0 { t.Fatalf("failed response polluted loaded resources: %d", len(candidate.loadedResources)) }
 	if len(candidate.scripts) != 0 { t.Fatalf("failed response created script executions: %d", len(candidate.scripts)) }
 }
