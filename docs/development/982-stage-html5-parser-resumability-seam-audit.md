@@ -55,3 +55,11 @@ The exact pause hook must be placed after the script element's text and closing 
 ## Validation status
 
 This stage is an upstream source audit and architecture decision, not an implementation of parser pause/resume. Existing Stage 981 characterization tests remain the initial compatibility baseline. CI is still pending; no test result is inferred from queued workflow runs.
+
+## Fork footprint measurement
+
+At the pinned v0.38.0 tag, the production source needed by the `html` and `html/atom` packages is approximately 273 KiB across 13 Go source files (excluding tests, testdata, charset helpers, and generators). The largest pieces are the entity table, parser/tree-construction implementation, tokenizer, and atom table.
+
+This is a meaningful but bounded maintenance cost. It is substantially safer than reimplementing HTML5 tree construction, but the prototype must keep the fork delta small, preserve upstream license headers, record the exact upstream tag/commit, and include an explicit upstream-sync procedure. Before introducing a module-level `replace`, verify that no other transitive dependency requires unrelated `golang.org/x/net` packages from the same module.
+
+The next stage should begin with a minimal fork and parser-session API behind the existing `HTMLDocumentParser` boundary. It must not switch navigation to the incremental parser until pause/resume semantics are covered by the compatibility suite.
