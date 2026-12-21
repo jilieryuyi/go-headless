@@ -4069,6 +4069,45 @@ globalThis.stoppedOrder = [];
 
 
 
+
+func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("div");
+		const controller = new AbortController();
+		globalThis.abortObservations = [];
+		const listener = () => abortObservations.push("listener");
+		target.addEventListener("work", listener, { signal: controller.signal });
+		controller.signal.addEventListener("abort", () => abortObservations.push("abort"));
+		controller.abort("cancelled");
+		controller.abort("ignored");
+		target.dispatchEvent(new Event("work"));
+		globalThis.abortState = [controller.signal.aborted, controller.signal.reason, controller.signal instanceof AbortSignal];
+		globalThis.abortReadonly = false;
+		try { controller.signal.aborted = false; } catch (error) {}
+		abortReadonly = controller.signal.aborted;
+		globalThis.abortThrow = false;
+		try { controller.signal.throwIfAborted(); } catch (error) { abortThrow = error === "cancelled"; }
+	`); err != nil {
+		t.Fatalf("exercise AbortController: %v", err)
+	}
+	observed, ok := runtime.Get("abortObservations").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(observed, []interface{}{"abort"}) {
+		t.Fatalf("abortObservations = %#v", runtime.Get("abortObservations").Export())
+	}
+	state, ok := runtime.Get("abortState").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(state, []interface{}{true, "cancelled", true}) {
+		t.Fatalf("abortState = %#v", runtime.Get("abortState").Export())
+	}
+	if !runtime.Get("abortReadonly").ToBoolean() || !runtime.Get("abortThrow").ToBoolean() {
+		t.Fatal("AbortSignal readonly state or throwIfAborted behavior failed")
+	}
+}
+
 func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 	runtime := goja.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
