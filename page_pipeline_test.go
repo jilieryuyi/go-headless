@@ -357,7 +357,7 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	const source = "window.pipelineHook = 'called';"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("<html><body><script>"+source+"</script></body></html>"))
+		_, _ = w.Write([]byte("<html><head><style>.pipeline { color: red; }</style></head><body><script>"+source+"</script></body></html>"))
 	}))
 	defer server.Close()
 
@@ -372,6 +372,15 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 		}
 		if execution.Document == nil || execution.Runtime == nil {
 			t.Error("executor did not receive the candidate document and opaque realm handle")
+		} else {
+			if len(execution.Document.parsedStyleSheets) != 1 {
+				t.Errorf("parsed stylesheets visible to script executor = %d, want 1", len(execution.Document.parsedStyleSheets))
+			}
+			style, err := execution.Document.ComputedStyle(".pipeline")
+			if err != nil { t.Errorf("computed style before script execution: %v", err)
+			} else if got, ok := style.Get("color"); !ok || got != "red" {
+				t.Errorf("style visible before script execution = %q (present %v), want red", got, ok)
+			}
 		}
 		return ctx.Err()
 	})
