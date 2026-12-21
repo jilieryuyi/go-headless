@@ -741,3 +741,11 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 - [x] Handle owner shutdown and queue-full submission by surfacing an error without blocking the fetch workers.
 - [x] Ensure cancellation joins host fetch workers without waiting for a result channel that may contain owner-dropped completions.
 - [ ] Run focused navigation/owner tests, full CGO-disabled suite, race detector, vet, and verify all CI platforms.
+
+
+### 1006.7g follow-up — script-to-script Microtask checkpoint contract (2026-12-21)
+
+- [x] Audited the production path: `executeDocumentScripts` enqueues each classic script as an event-loop task on the persistent Runtime owner.
+- [x] Confirmed `browserEventLoop.runNextTask` calls `performMicrotaskCheckpoint` before returning, so the next classic script cannot begin before the previous script's queued jobs drain.
+- [x] Added an integration regression in `page_pipeline_test.go`: the first script queues a microtask and the second script fails unless that microtask has run; final order is asserted.
+- [ ] Validate the new regression and existing async/defer ordering tests locally or via exact-head CI.
