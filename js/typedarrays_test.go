@@ -2154,11 +2154,11 @@ func TestTypedArraySetRejectsNumberBigIntContentTypeMixing(t *testing.T) {
 func TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
-	store, err := newSharedByteStore(8)
+	store, err := newSharedByteStore(6)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6, 7, 8}) {
+	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6}) {
 		t.Fatal("failed to initialize shared filter backing")
 	}
 	buf.sharedData = store
@@ -2199,11 +2199,11 @@ func TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset(t *testing.T) {
 func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
-	store, err := newSharedByteStore(6)
+	store, err := newSharedByteStore(8)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6}) {
+	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6, 7, 8}) {
 		t.Fatal("failed to initialize shared map backing")
 	}
 	buf.sharedData = store
@@ -2228,7 +2228,7 @@ func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 	if !result.ToBoolean() {
 		t.Fatal("map must write callback results through the Species destination view, including its offset")
 	}
-	snapshot := make([]byte, 6)
+	snapshot := make([]byte, 8)
 	if !store.readAt(0, snapshot) {
 		t.Fatal("failed to read shared map backing")
 	}
