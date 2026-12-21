@@ -644,3 +644,15 @@ func TestExecuteTest262RawIgnoresCallerBaseline(t *testing.T) {
 		t.Fatalf("raw case must not execute caller baseline: %#v", got)
 	}
 }
+
+func TestExecuteTest262MissingIncludeDoesNotPassRuntimeNegative(t *testing.T) {
+	tc := readyTest262Case("language/negative-runtime/missing-include.js",
+		`throw new TypeError("test must not execute");`, test262Metadata{
+			Includes: []string{"missing-helper.js"},
+			Negative: &test262Negative{Phase: "runtime", Type: "TypeError"},
+		})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Unsupported || got.Reason != "unavailable harness include: missing-helper.js" {
+		t.Fatalf("missing harness must not satisfy runtime negative: %#v", got)
+	}
+}
