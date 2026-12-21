@@ -10885,3 +10885,16 @@ Go workflow 50811267280 was queued at last check; no passing result confirmed.
 - [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
 
 - Test fix commit: e6aecc5.
+
+### Stage 1110 — debug(3).log DOM event regressions
+
+**Status: FIXES COMMITTED; VALIDATION PENDING.**
+
+- [x] Initialize a blank document with the standard `html/head/body` tree so connected DOM event propagation has a valid document element.
+- [x] Preserve exceptions from event-listener/property-handler getters when no browser event loop exists; when an event loop is available, report the getter exception and continue dispatch.
+- [ ] Re-run the six DOM event regressions from `debug(3).log`, including cleanup after a throwing accessor and getter-error reporting.
+- [ ] Investigate the remaining TypedArray species Number/BigInt mismatch and SharedArrayBuffer public constructor/brand-check failure.
+- [ ] Run `go test ./... -count=1` and verify CI on the exact `main` head.
+
+- Document initialization fix: 9ffd401.
+- Event getter propagation fix: 59ea09a.
