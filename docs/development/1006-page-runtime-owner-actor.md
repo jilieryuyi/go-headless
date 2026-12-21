@@ -599,3 +599,15 @@ Regression test commit: `d726c419117ee4512f0caf616b08e12f3f389078`.
 Implementation commit: `3e56b8795b85e05e69d783aab45a43ed61f30d88`.
 Regression test commit: `91ba8a16204801faca37967e77e2986b614077da`.
 
+
+### 1006.7d follow-up — Resolve object EventListener at dispatch time (2026-12-21)
+
+- [x] Stop evaluating an object listener's `handleEvent` property during `addEventListener` registration.
+- [x] Retain object listeners and resolve the current `handleEvent` value when dispatch occurs, allowing dynamic getters and late method assignment.
+- [x] Preserve the listener object as the callback receiver (`this`).
+- [x] Add a focused regression test asserting zero getter reads at registration, one read at dispatch, and correct `this` binding.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Implementation commit: `73587cac4b7c911aceb8bf7f1e978fe722dfb3bf`.
+Regression test commit: `68bb26dcd7a4034987ac252217af181b348a9075`.
+
