@@ -10864,3 +10864,15 @@ Regression test commit: b72ef5e306be1c0afdb28a589479249ca12d062a.
 
 Implementation commit: ae4ad9de5143175aa98225d1a7f464f042471ee9.
 Regression test commit: a2b6b48aabecdfe7ce4ee0bccd018a71af8cb910.
+
+## Stage 922 — Reject symlinked Test262 discovery roots
+
+**Status: implementation and colocated regression test committed; exact-head CI pending.**
+
+- [x] Audit the root-path boundary separately from symlink entries encountered during recursive walking.
+- [x] Inspect the root's parent directory entry before filesystem Stat can follow a symbolic link.
+- [x] Reject a symlink supplied as the Test262 discovery root.
+- [x] Add the regression to the existing `js/test262_discovery_test.go`; no additional test file.
+- [ ] Verify focused JS tests and exact-head CI on Ubuntu, macOS, and Windows; fix failures and continue development.
+
+Implementation: `710f9f63bf3f943f85cedcab1dc9f2988d80b5d7`; regression test: `df26db49a48ea787bbaae86335299e7e9f4c03d2`.
