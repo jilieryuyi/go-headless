@@ -53,6 +53,7 @@ type pageRuntimeOwner struct {
 	completions chan pageRuntimeHostCompletion
 	completionMu sync.Mutex
 	completionsClosed bool
+	completionSequence atomic.Uint64
 	wake       chan struct{}
 	stop       chan struct{}
 	done       chan struct{}
