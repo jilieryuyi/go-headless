@@ -10685,3 +10685,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: 2c504d0.
+
+### Stage 1091 — evalScript function global state
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover persistent function access to Realm globals across evaluations.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: b641b48.
