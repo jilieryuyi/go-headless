@@ -11191,3 +11191,15 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Record exact-head CI results separately; CI is not a gate for continued implementation.
 
 **Code scope:** this increment updates formatting-context classification only. It does not implement inline formatting, table layout, Flexbox, or Grid layout algorithms.
+
+### Stage 1127 — Flow-root child-margin containment regression
+
+**STATUS: COLOCATED INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add an end-to-end block-flow regression proving a display: flow-root root contains its first child's top margin rather than collapsing it through the root.
+- [x] Assert the contained child margin contributes to the root content height and the following sibling starts after the root plus its own adjoining top margin.
+- [x] Keep the test in the existing layout_test.go; no new test file.
+- [ ] Run the focused flow-root and BFC margin-collapse tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; continue fixing failures without blocking on CI.
+
+**Scope:** this verifies the already-supported flow-root margin boundary only. It does not implement float positioning, inline wrapping, table layout, Flexbox, Grid, or clearance placement.
