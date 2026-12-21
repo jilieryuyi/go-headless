@@ -10102,3 +10102,18 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1038-stage-concurrent-batch-cancellation.md](1038-stage-concurrent-batch-cancellation.md).
 
+
+
+### Stage 1039 — Reject empty ResourceFetcher responses
+
+- [x] Audit fetchResourceBatch callers and existing empty-response handling.
+- [x] Add a dedicated errResourceFetcherEmptyResponse sentinel.
+- [x] Normalize nil response with nil error in both sequential and concurrent batch paths.
+- [x] Add regression coverage for both sequential and concurrent fetchers returning (nil, nil).
+- [x] Assert every request slot receives the sentinel and no response is exposed.
+- [x] Reuse page_pipeline_test.go; no new test file.
+- [ ] Run focused batch/fetcher tests repeatedly and under the race detector.
+- [ ] Run full CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1039-stage-empty-resource-fetcher-responses.md](1039-stage-empty-resource-fetcher-responses.md).
+
