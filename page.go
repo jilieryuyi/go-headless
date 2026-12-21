@@ -1238,6 +1238,17 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	cloned.Signature = append([]byte(nil), certificate.Signature...)
 	cloned.SubjectKeyId = append([]byte(nil), certificate.SubjectKeyId...)
 	cloned.AuthorityKeyId = append([]byte(nil), certificate.AuthorityKeyId...)
+	// Synthetic certificates may contain mutable extension values and OIDs.
+	cloned.Extensions = append(cloned.Extensions[:0:0], certificate.Extensions...)
+	for i := range cloned.Extensions {
+		cloned.Extensions[i].Id = append(cloned.Extensions[i].Id[:0:0], certificate.Extensions[i].Id...)
+		cloned.Extensions[i].Value = append([]byte(nil), certificate.Extensions[i].Value...)
+	}
+	cloned.ExtraExtensions = append(cloned.ExtraExtensions[:0:0], certificate.ExtraExtensions...)
+	for i := range cloned.ExtraExtensions {
+		cloned.ExtraExtensions[i].Id = append(cloned.ExtraExtensions[i].Id[:0:0], certificate.ExtraExtensions[i].Id...)
+		cloned.ExtraExtensions[i].Value = append([]byte(nil), certificate.ExtraExtensions[i].Value...)
+	}
 	cloned.DNSNames = append([]string(nil), certificate.DNSNames...)
 	cloned.EmailAddresses = append([]string(nil), certificate.EmailAddresses...)
 	cloned.IPAddresses = append([]net.IP(nil), certificate.IPAddresses...)
