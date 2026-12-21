@@ -2189,3 +2189,59 @@ func TestAtomicsWaitAsyncTimeout(t *testing.T) {
 		t.Fatalf("timed-out waitAsync left %d stale waiters", got)
 	}
 }
+
+
+func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	makeWaiter := func(bufferName, resultName string) (*Runtime, chan struct{}) {
+		vm := New()
+		buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+		buf.sharedData = store
+		if err := vm.Set(bufferName, buf); err != nil { t.Fatal(err) }
+		notifier := make(chan struct{}, 2)
+		vm.SetJobQueueNotifier(func() { notifier <- struct{}{} })
+		script := "const outcome = Atomics.waitAsync(new Int32Array(" + bufferName + "), 0, 0); outcome.value.then(value => { globalThis." + resultName + " = value; });"
+		if _, err := vm.RunString(script); err != nil { t.Fatal(err) }
+		return vm, notifier
+	}
+	firstVM, firstNotifier := makeWaiter("firstWaitAsyncBuffer", "firstWaitAsyncResult")
+	secondVM, secondNotifier := makeWaiter("secondWaitAsyncBuffer", "secondWaitAsyncResult")
+	notifyVM := New()
+	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
+	notifyBuffer.sharedData = store
+	if err := notifyVM.Set("notifyWaitAsyncBuffer", notifyBuffer); err != nil { t.Fatal(err) }
+
+	result, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyWaitAsyncBuffer), 0, 1)`)
+	if err != nil { t.Fatal(err) }
+	if result.ToInteger() != 1 { t.Fatalf("first notify returned %v, want 1", result) }
+	select {
+	case <-firstNotifier:
+	case <-time.After(time.Second): t.Fatal("first waiter was not woken first")
+	}
+	select {
+	case <-secondNotifier:
+		t.Fatal("notify count 1 woke more than one waiter")
+	default:
+	}
+	firstVM.RunJobs()
+	firstResult, err := firstVM.RunString(`globalThis.firstWaitAsyncResult`)
+	if err != nil { t.Fatal(err) }
+	if firstResult.String() != "ok" { t.Fatalf("first waiter resolved to %q", firstResult) }
+	secondPending, err := secondVM.RunString(`globalThis.secondWaitAsyncResult`)
+	if err != nil { t.Fatal(err) }
+	if secondPending != _undefined { t.Fatalf("second waiter resolved early to %v", secondPending) }
+
+	result, err = notifyVM.RunString(`Atomics.notify(new Int32Array(notifyWaitAsyncBuffer), 0, 1)`)
+	if err != nil { t.Fatal(err) }
+	if result.ToInteger() != 1 { t.Fatalf("second notify returned %v, want 1", result) }
+	select {
+	case <-secondNotifier:
+	case <-time.After(time.Second): t.Fatal("second waiter was not woken")
+	}
+	secondVM.RunJobs()
+	secondResult, err := secondVM.RunString(`globalThis.secondWaitAsyncResult`)
+	if err != nil { t.Fatal(err) }
+	if secondResult.String() != "ok" { t.Fatalf("second waiter resolved to %q", secondResult) }
+}
+
