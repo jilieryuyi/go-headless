@@ -16,7 +16,7 @@
 - [x] Reuse the existing `SetJobQueueNotifier` host wakeup hook. The notifier is called after releasing the async queue lock and must schedule `RunJobs` on the owner goroutine; it must not execute JS inline.
 - [x] Use shared-store waiter removal for notify-vs-timeout single-winner arbitration; stop the timeout timer when notify wins. Runtime interruption is non-blocking because waitAsync returns immediately; Runtime lifecycle cancellation remains an open host-integration concern.
 - [x] Keep callbacks and Promise reactions out of sharedByteStore locks; waiter completion runs after the store lock is released.
-- [x] Add colocated tests for immediate not-equal, zero timeout, notification, timeout, and cross-Runtime completion.
+- [x] Add colocated tests for immediate not-equal, zero/negative/NaN timeout, timeout coercion order, ordinary-buffer brand rejection, notification, timeout, cross-Runtime completion, and FIFO/count behavior.
 - [ ] Add Test262 coverage after the host scheduling contract is settled.
 
 ## Validation status
