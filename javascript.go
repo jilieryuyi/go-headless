@@ -41,7 +41,8 @@ type browserEventLoop struct {
 	handledPromiseSet map[*goja.Promise]struct{}
 	unhandledPromiseRejections []browserPromiseRejection
 	handledPromiseRejections []browserPromiseRejection
-	dispatchPromiseRejection func(string, browserPromiseRejection)
+	dispatchPromiseRejection func(string, browserPromiseRejection) bool
+	reportUnhandledPromiseRejection func(browserPromiseRejection)
 	droppedPromiseRejectionEvents uint64
 	wakeOnce sync.Once
 	wake chan struct{}
@@ -201,8 +202,12 @@ func (l *browserEventLoop) flushPromiseRejections() {
 			if len(l.reportedPromiseRejections) < maxReportedMicrotaskErrors {
 				l.reportedPromiseRejections[promise] = reason
 			}
+			canceled := false
 			if l.dispatchPromiseRejection != nil {
-				l.dispatchPromiseRejection("unhandledrejection", rejection)
+				canceled = l.dispatchPromiseRejection("unhandledrejection", rejection)
+			}
+			if !canceled && l.reportUnhandledPromiseRejection != nil {
+				l.reportUnhandledPromiseRejection(rejection)
 			}
 		} else {
 			l.droppedPromiseRejectionEvents++
@@ -318,6 +323,26 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		executedNodes: make(map[*xhtml.Node]struct{}),
 	}
 	session.eventLoop = &browserEventLoop{}
+	if handler := p.unhandledPromiseRejectionHandler; handler != nil {
+		session.eventLoop.reportUnhandledPromiseRejection = func(rejection browserPromiseRejection) {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					var err error
+					if recoveredErr, ok := recovered.(error); ok {
+						err = recoveredErr
+					} else {
+						err = fmt.Errorf("host rejection handler panicked: %v", recovered)
+					}
+					if len(session.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
+						session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, err)
+					} else {
+						session.eventLoop.droppedReportedErrors++
+					}
+				}
+			}()
+			handler(rejection.Reason.Export())
+		}
+	}
 	var bridge *jsDOMBridge
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *goja.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
@@ -1933,9 +1958,9 @@ func (b *jsDOMBridge) eventPropagationPath(target *goja.Object) []*goja.Object {
 	return path
 }
 
-func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection browserPromiseRejection) {
+func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection browserPromiseRejection) bool {
 	if b == nil || b.runtime == nil || b.windowTarget == nil || b.closed {
-		return
+		return false
 	}
 	rt := b.runtime
 	init := rt.NewObject()
@@ -1945,16 +1970,19 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 	event, err := rt.New(rt.Get("PromiseRejectionEvent"), rt.ToValue(eventType), init)
 	if err != nil {
 		b.reportDOMEventListenerError(eventType, "event construction", err)
-		return
+		return false
 	}
 	dispatch, ok := goja.AssertFunction(b.windowTarget.Get("dispatchEvent"))
 	if !ok {
 		b.reportDOMEventListenerError(eventType, "dispatch", fmt.Errorf("window.dispatchEvent is unavailable"))
-		return
+		return false
 	}
-	if _, err := dispatch(b.windowTarget, event); err != nil {
+	result, err := dispatch(b.windowTarget, event)
+	if err != nil {
 		b.reportDOMEventListenerError(eventType, "dispatch", err)
+		return false
 	}
+	return !result.ToBoolean()
 }
 
 func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
