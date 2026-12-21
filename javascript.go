@@ -546,6 +546,7 @@ const maxConcurrentScriptFetches = 4
 type completedScriptFetch struct {
 	script pageScript
 	fetched *fetchedScriptResource
+	completedAt time.Time
 	err error
 }
 
@@ -592,6 +593,7 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 				case job, open := <-jobs:
 					if !open { return }
 					fetched, err := p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes)
+					completedAt := time.Now()
 					if err == nil {
 						sourceBudgetMu.Lock()
 						bodyBytes := int64(len(fetched.resource.Body))
@@ -602,7 +604,7 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 						}
 						sourceBudgetMu.Unlock()
 					}
-					results <- completedScriptFetch{script: job.script, fetched: fetched, err: err}
+					results <- completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
 					if err != nil { cancel(); return }
 				}
 			}
@@ -617,6 +619,7 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 			firstErr = result.err
 		}
 	}
+	sort.SliceStable(completed, func(i, j int) bool { return completed[i].completedAt.Before(completed[j].completedAt) })
 	if firstErr != nil { return completed, firstErr }
 	if err := ctx.Err(); err != nil { return completed, err }
 	for _, result := range completed {
