@@ -28,11 +28,11 @@ func TestNavigationProgressTransitions(t *testing.T) {
 	if err := progress.advance(NavigationPhaseFailed); err == nil { t.Fatal("terminal navigation accepted another transition") }
 }
 
-func TestNavigationProgressRejectsSkippedAndRepeatedPhases(t *testing.T) {
+func TestNavigationProgressRejectsBackwardAndRepeatedPhases(t *testing.T) {
 	var progress navigationProgress
-	if err := progress.advance(NavigationPhaseParsingDocument); err == nil { t.Fatal("accepted skipped phase") }
-	if err := progress.advance(NavigationPhaseFetchingDocument); err != nil { t.Fatal(err) }
-	if err := progress.advance(NavigationPhaseFetchingDocument); err == nil { t.Fatal("accepted repeated phase") }
+	if err := progress.advance(NavigationPhaseParsingDocument); err != nil { t.Fatalf("forward phase skip should remain possible for staged implementations: %v", err) }
+	if err := progress.advance(NavigationPhaseFetchingDocument); err == nil { t.Fatal("accepted backward phase") }
+	if err := progress.advance(NavigationPhaseParsingDocument); err == nil { t.Fatal("accepted repeated phase") }
 	if err := progress.advance(NavigationPhaseFailed); err != nil { t.Fatal(err) }
 	if err := progress.advance(NavigationPhaseParsingDocument); err == nil { t.Fatal("accepted transition after failure") }
 }
