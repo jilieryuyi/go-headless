@@ -14,6 +14,7 @@ import (
 type Document struct {
 	root *xhtml.Node
 	onChange func()
+	externalStyleSheets map[*xhtml.Node]string
 }
 
 func newDocument() *Document {
