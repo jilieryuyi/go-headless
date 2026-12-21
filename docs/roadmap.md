@@ -12681,6 +12681,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep the regression in the existing `page_pipeline_test.go`; do not create a new test file.
 - [ ] Run the focused regression repeatedly, full CGO-disabled tests, race, vet, and exact-head Ubuntu/macOS/Windows CI; repair failures and continue to the next scheduler boundary.
 - Test commit: `a110e076e9cc35c7cbbb4e0e76a50dc88da96e4c`.
-- [ ] Stage 1011 remaining: audit the async/required fetch boundary for additional deterministic completion-order and cancellation interleavings before marking the stage complete.
+- [x] Audit async/required fetch completion and cancellation boundaries against the colocated regressions: async-first and defer-first budget exhaustion, async completion pumping during parser-blocking/defer waits, Promise microtask checkpoints, cancellation with overlapping required/async fetches, and cancellation after an async host completion is queued. Existing tests cover these cases; no further production change was justified by this review.
+- [ ] Stage 1011 validation remains: focused repeated runs, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 
 - [x] Extend the existing deferred-fetch pump regression to verify Promise microtasks queued by an async script are drained before the next defer script executes; no additional test file. Test commit: `81406be40a65fd21d6cb7f022f2da14003cf6081`.
