@@ -400,6 +400,8 @@ func (p *Page) handleParserBlockingCheckpoint(
 		return errors.New("goheadless: parser checkpoint handler is not initialized")
 	}
 	if ctx == nil { return errors.New("goheadless: parser checkpoint context must not be nil") }
+	if p.pipeline.fetcher == nil { return errors.New("goheadless: parser checkpoint resource loader is not initialized") }
+	if session.baseURL == nil { return errors.New("goheadless: parser checkpoint base URL must not be nil") }
 	if err := ctx.Err(); err != nil { return err }
 	if processor == nil { processor = cssStylesheetProcessor{} }
 	doc := session.document
@@ -415,6 +417,7 @@ func (p *Page) handleParserBlockingCheckpoint(
 
 	for _, stylesheet := range checkpoint.Stylesheets {
 		if err := ctx.Err(); err != nil { return err }
+		if stylesheet.URL == nil { return errors.New("goheadless: blocking stylesheet URL must not be nil") }
 		if stylesheet.node != nil {
 			if _, exists := doc.parsedStyleSheets[stylesheet.node]; exists { continue }
 		}
@@ -487,6 +490,7 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 	if stop == nil || doc == nil { return nil }
 	var walkUntil func(*xhtml.Node) (bool, error)
 	walkUntil = func(node *xhtml.Node) (bool, error) {
+		if err := ctx.Err(); err != nil { return false, err }
 		if node == nil { return false, nil }
 		if node == stop { return true, nil }
 		if node.Type == xhtml.ElementNode && node.Data == "style" && !isInsideHTMLTemplate(node) {
