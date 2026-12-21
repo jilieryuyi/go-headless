@@ -1813,6 +1813,7 @@ func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 			const timeout = { valueOf() { Atomics.store(view, 0, 1); return 100; } };
 			if (Atomics.wait(view, 0, 0, timeout) !== "not-equal") return false;
 			const big = new BigInt64Array(waitOrderBuffer);
+			Atomics.store(big, 0, 0n);
 			if (Atomics.wait(big, 0, 1n, 1) !== "not-equal") return false;
 			if (Atomics.wait(big, 0, 0n, 1) !== "timed-out") return false;
 			if (Atomics.notify(big, 0) !== 0) return false;
@@ -1825,7 +1826,10 @@ func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if !result.ToBoolean() { t.Fatal("Atomics.wait mismatch, timeout, coercion order, or type validation failed") }
 	if count := store.waiterCountAt(0, 4); count != 0 {
-		t.Fatalf("Atomics.wait left %d stale waiters", count)
+		t.Fatalf("Atomics.wait left %d stale Int32 waiters", count)
+	}
+	if count := store.waiterCountAt(0, 8); count != 0 {
+		t.Fatalf("Atomics.wait left %d stale BigInt64 waiters", count)
 	}
 }
 
