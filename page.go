@@ -31,6 +31,8 @@ type Page struct {
 	navSeq       uint64
 	navCancel    context.CancelFunc
 	jsBridge     *jsDOMBridge
+	resources    []*ResourceResponse
+	resourceErrors []error
 	current      *url.URL
 	status       int
 	headers      http.Header
@@ -220,6 +222,47 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		}
 	}
 
+	// Image bodies are retained as page resources for the future decode/paint
+	// stages. Individual image failures do not abort an otherwise valid page.
+	for _, imageRequest := range candidate.resources.Resources {
+		if imageRequest.Kind != ResourceKindImage { continue }
+		if err := navigationCtx.Err(); err != nil {
+			return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+		}
+		headers := make(http.Header)
+		headers.Set("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8")
+		limit := p.pipeline.maxResourceBytes
+		if limit <= 0 { limit = defaultMaxResourceBytes }
+		loaded, fetchErr := p.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
+			URL: cloneURL(imageRequest.URL), Kind: ResourceKindImage,
+			Initiator: imageRequest.Initiator, Order: imageRequest.Order,
+			Method: http.MethodGet, Header: headers,
+		}, limit, candidate.budget)
+		if fetchErr != nil {
+			if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
+			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: %w", imageRequest.URL.Redacted(), fetchErr))
+			continue
+		}
+		if loaded == nil {
+			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: resource loader returned an empty response", imageRequest.URL.Redacted()))
+			continue
+		}
+		candidate.loadedResources = append(candidate.loadedResources, loaded)
+		request := &http.Request{Method: http.MethodGet, URL: cloneURL(imageRequest.URL), Header: headers.Clone()}
+		response := loaded.Response
+		if response == nil {
+			response = &http.Response{
+				StatusCode: loaded.StatusCode, Header: loaded.Header.Clone(),
+				Request: &http.Request{Method: http.MethodGet, URL: cloneURL(loaded.FinalURL)},
+				Body: io.NopCloser(bytes.NewReader(loaded.Body)),
+			}
+		} else if response.Request != nil { request = response.Request }
+		p.notifyRequest(request, response, loaded.Body, navigationSeq)
+		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: unexpected HTTP status %d", imageRequest.URL.Redacted(), loaded.StatusCode))
+		}
+	}
+
 	pendingChanges := 0
 	doc.onChange = func() { pendingChanges++ }
 	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
@@ -246,6 +289,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.current = finalURL
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
+	p.resources = append([]*ResourceResponse(nil), candidate.loadedResources...)
+	p.resourceErrors = append([]error(nil), candidate.resourceErrors...)
 	p.jsMu.Unlock()
 	p.navMu.Unlock()
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
