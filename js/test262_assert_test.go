@@ -268,3 +268,20 @@ func TestTest262BuiltinAssertThrowsMissingConstructor(t *testing.T) {
 		}
 	}
 }
+
+func TestTest262BuiltinAssertThrowsConstructorReadOnce(t *testing.T) {
+	source := `
+var reads = 0;
+var thrown = { get constructor() { reads++; return RangeError; } };
+try {
+    assert.throws(TypeError, function () { throw thrown; });
+} catch (error) {
+    assert.sameValue(reads, 1);
+    assert.sameValue(error.message, "Expected a TypeError but got a RangeError");
+}
+assert.sameValue(reads, 1);
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("expected a single constructor read, got %#v", got)
+	}
+}
