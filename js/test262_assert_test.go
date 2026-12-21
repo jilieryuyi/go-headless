@@ -440,3 +440,24 @@ cases.forEach(function (entry) {
 		t.Fatalf("sameValue should preserve diagnostic messages: %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertNotSameValueMessageValues(t *testing.T) {
+	source := `
+var cases = [
+    [undefined, "Expected SameValue(«NaN», «NaN») to be false"],
+    ["context", "context Expected SameValue(«NaN», «NaN») to be false"],
+    ["", " Expected SameValue(«NaN», «NaN») to be false"]
+];
+cases.forEach(function (entry) {
+    var caught = false;
+    try { assert.notSameValue(NaN, NaN, entry[0]); } catch (error) {
+        caught = true;
+        assert.sameValue(error.message, entry[1]);
+    }
+    assert.sameValue(caught, true);
+});
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("notSameValue should preserve diagnostic messages: %#v", got)
+	}
+}
