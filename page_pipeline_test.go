@@ -3052,3 +3052,31 @@ func TestPageRuntimeOwnerWakeRunsBrowserMicrotaskCheckpoint(t *testing.T) {
 		t.Fatalf("unhandled Promise reason = %v, want original object value", loop.unhandledPromiseRejections[0].Reason)
 	}
 }
+
+
+func TestPageRuntimeOwnerCloseInterruptsWakeCheckpoint(t *testing.T) {
+	started := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 34, nil, func(runtime *goja.Runtime) {
+		close(started)
+		_, _ = runtime.RunString("while (true) {}")
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	owner.notify()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not start its wake checkpoint")
+	}
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not interrupt an active async checkpoint")
+	}
+}
