@@ -9759,6 +9759,13 @@ The lower-level async fetch regression proved that a saturated Runtime-owner com
 
 Commit: `8dfbbbff4997`.
 
+## Follow-up hardening
+
+- [x] Run the scheduler assertion in a bounded goroutine and release the deliberately blocked owner on timeout, so a recoverability regression fails cleanly instead of hanging the test suite.
+- [x] Assert async fetch workers have exited before the navigation test returns.
+
+Follow-up test commit: `b247e6c69959`.
+
 ## Next increments
 
 - Review completion deduplication-window arithmetic at its minimum/maximum ID boundaries and add focused coverage for stale, duplicate, and maximum-ID interactions.
