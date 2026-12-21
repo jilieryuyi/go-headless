@@ -348,3 +348,32 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 		t.Fatalf("committed title after failed navigation = %q, want stable", got)
 	}
 }
+
+
+func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
+	const source = "window.pipelineHook = 'called';"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><body><script>"+source+"</script></body></html>"))
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	pipeline := newPagePipeline(client, "pipeline-test")
+	calls := 0
+	pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		calls++
+		if execution.Source != source { t.Errorf("executor source = %q, want %q", execution.Source, source) }
+		if execution.Record.Kind != ScriptKindClassic || execution.Record.External {
+			t.Errorf("executor record = %#v, want inline classic script", execution.Record)
+		}
+		if execution.Document == nil || execution.Runtime == nil {
+			t.Error("executor did not receive the candidate document and opaque realm handle")
+		}
+		return ctx.Err()
+	})
+	page := &Page{client: client, pipeline: pipeline}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if calls != 1 { t.Fatalf("script executor calls = %d, want 1", calls) }
+}
