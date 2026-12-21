@@ -1544,9 +1544,9 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		eventType, listener := call.Argument(0).String(), call.Argument(1)
 		if goja.IsNull(listener) || goja.IsUndefined(listener) { return goja.Undefined() }
 		if _, ok := goja.AssertFunction(listener); !ok {
-			object, isObject := listener.(*goja.Object)
-			if !isObject { return goja.Undefined() }
-			if _, callable := goja.AssertFunction(object.Get("handleEvent")); !callable { return goja.Undefined() }
+			// EventListener objects are resolved at dispatch time. Do not read
+			// handleEvent here: it may be a dynamic or throwing script getter.
+			if _, isObject := listener.(*goja.Object); !isObject { return goja.Undefined() }
 		}
 		capture, once, passive := false, false, false
 		var signal *goja.Object
