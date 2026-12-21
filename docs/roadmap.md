@@ -12983,4 +12983,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [Stage 3 nested BFC mixed-sign margin containment](development/1132-stage-3-nested-bfc-mixed-sign-margin-containment.md)
 - [Stage 3 nested BFC descendant-margin containment](development/1133-stage-3-nested-bfc-descendant-margin-containment.md)
 - [Stage 3 adjacent BFC sibling margin collapse](development/1134-stage-3-adjacent-bfc-sibling-margin-collapse.md)
+- [Stage 3 signed external margins between adjacent BFC roots](development/1135-stage-3-signed-adjacent-bfc-margins.md)
 - [x] Verify positive, negative, and mixed-sign external margin collapse between adjacent BFC roots (Stage 1135).
