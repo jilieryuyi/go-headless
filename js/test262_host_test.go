@@ -511,3 +511,24 @@ func TestTest262HostGCReturnsUndefined(t *testing.T) {
 		t.Fatalf("gc must return undefined and preserve reachable globals: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostNestedRealmsKeepGlobalsSeparate(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var child = $262.createRealm();
+			var grandchild = child.createRealm();
+			$262.evalScript("var realmMarker = 1;");
+			child.evalScript("var realmMarker = 2;");
+			grandchild.evalScript("var realmMarker = 3;");
+			return $262.evalScript("realmMarker") === 1 &&
+				child.evalScript("realmMarker") === 2 &&
+				grandchild.evalScript("realmMarker") === 3 &&
+				$262.global !== child.global && child.global !== grandchild.global &&
+				$262.global !== grandchild.global;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("nested Realms must have separate globals: value=%v err=%v", got, err)
+	}
+}
