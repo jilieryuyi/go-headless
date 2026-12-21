@@ -1191,3 +1191,29 @@ func TestScanHTMLScriptTokensPropagatesVisitorError(t *testing.T) {
 	err := scanHTMLScriptTokens(strings.NewReader(`<script>1</script><script>2</script>`), func(pageScript) error { return want })
 	if err != want { t.Fatalf("error = %v, want identical error %v", err, want) }
 }
+
+// TestScanHTMLScriptTokensSkipsNonClassicScriptTypes verifies token discovery
+// emits only classic JavaScript while retaining source positions across data
+// blocks and unsupported module scripts.
+func TestScanHTMLScriptTokensSkipsNonClassicScriptTypes(t *testing.T) {
+	input := `<script type="application/ld+json">{"name":"data"}</script>
+<script type="module">import "./module.js";</script>
+<script type="TEXT/JAVASCRIPT; charset=utf-8">window.classic = true;</script>
+<script>window.defaultClassic = true;</script>`
+	var got []pageScript
+	if err := scanHTMLScriptTokens(strings.NewReader(input), func(script pageScript) error {
+		got = append(got, script)
+		return nil
+	}); err != nil {
+		t.Fatalf("scanHTMLScriptTokens: %v", err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("classic script count = %d, want 2", len(got))
+	}
+	if got[0].order != 2 || got[0].code != "window.classic = true;" {
+		t.Errorf("typed classic script = %#v", got[0])
+	}
+	if got[1].order != 3 || got[1].code != "window.defaultClassic = true;" {
+		t.Errorf("default classic script = %#v", got[1])
+	}
+}
