@@ -6,7 +6,7 @@ import (
 	"sync"
 )
 
-// sharedByteStore is the synchronized byte storage used by future
+// sharedByteStore is the synchronized byte storage used by
 // SharedArrayBuffer objects. It deliberately does not expose its backing
 // slice: every access must pass through the lock so independent Runtime
 // instances cannot race through an escaped []byte alias.
