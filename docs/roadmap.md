@@ -12072,6 +12072,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Reuse one JS Runtime and DOM bridge for parser-time scripts and remaining post-parse classic scripts.
 - [x] Avoid reloading prepared blocking stylesheets and re-executing parser-time scripts.
 - [x] Share CSS import cache across parser-time and post-parse preparation.
+- [x] Respect inline stylesheet media conditions and prevent inactive styles from falling back to raw CSS parsing.
 - [x] Preserve custom non-resumable parser fallback.
 - [x] Add navigation-level regression coverage for dependency order, parser pause timing, runtime identity, and final DOM completion.
 - [ ] Verify Ubuntu, Windows, and macOS CI; fix any failures.
