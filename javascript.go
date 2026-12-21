@@ -11,9 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dop251/goja"
-
-	"github.com/jilieryuyi/go-headless/js"
+	goja "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
@@ -32,6 +30,7 @@ const (
 type browserEventLoop struct {
 	tasks      []func(context.Context) error
 	microtasks []func(context.Context) error
+	runRuntimeJobs func()
 	closed     bool
 }
 
@@ -59,6 +58,7 @@ func (l *browserEventLoop) enqueueMicrotask(task func(context.Context) error) er
 func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error {
 	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
 	if ctx == nil { return fmt.Errorf("goheadless: nil browser event-loop context") }
+	if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
 	for count := 0; len(l.microtasks) > 0; count++ {
 		if err := ctx.Err(); err != nil { return err }
 		if count >= maxMicrotasksPerCheckpoint {
@@ -68,6 +68,7 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 		l.microtasks[0] = nil
 		l.microtasks = l.microtasks[1:]
 		if err := task(ctx); err != nil { return fmt.Errorf("goheadless: execute microtask: %w", err) }
+		if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
 	}
 	return nil
 }
@@ -102,6 +103,23 @@ func (l *browserEventLoop) close() {
 	if l != nil { l.closed = true }
 }
 
+// installBrowserEventLoopBindings connects the repository-local JavaScript
+// runtime's Promise job queue to the navigation-owned microtask checkpoint.
+// queueMicrotask is expressed in terms of Promise reactions so both APIs share
+// one FIFO job queue and nested jobs drain before the next event-loop task.
+func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLoop) error {
+	if runtime == nil || loop == nil { return fmt.Errorf("goheadless: JavaScript event loop requires a runtime and loop") }
+	loop.runRuntimeJobs = runtime.RunJobs
+	_, err := runtime.RunString(`(function (global) {
+		if (typeof global.queueMicrotask === "function") return;
+		global.queueMicrotask = function (callback) {
+			if (typeof callback !== "function") throw new TypeError("queueMicrotask callback must be a function");
+			Promise.resolve().then(callback);
+		};
+	})(globalThis);`)
+	return err
+}
+
 // parserScriptExecutionSession owns one JS realm and DOM bridge for a resumable
 // HTML parser lifecycle. It deliberately performs no resource I/O; the
 // navigation checkpoint handler fetches source before calling Execute.
@@ -128,11 +146,15 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL) 
 	}
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = gojaScriptExecutor{} }
-	return &parserScriptExecutionSession{
+	session := &parserScriptExecutionSession{
 		runtime: runtime, bridge: bridge, document: doc,
 		baseURL: cloneURL(baseURL), executor: executor,
 		executedNodes: make(map[*xhtml.Node]struct{}),
-	}, nil
+	}
+	if err := installBrowserEventLoopBindings(runtime, &session.eventLoop); err != nil {
+		return nil, fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err)
+	}
+	return session, nil
 }
 
 // Execute runs one already-fetched classic script in the persistent realm.
@@ -504,7 +526,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = gojaScriptExecutor{} }
 	eventLoop := &browserEventLoop{}
-	if parserSession != nil { eventLoop = &parserSession.eventLoop }
+	if parserSession != nil {
+		eventLoop = &parserSession.eventLoop
+	} else if err := installBrowserEventLoopBindings(runtime, eventLoop); err != nil {
+		return nil, nil, fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err)
+	}
 	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int) error {
 		if err := execCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
 		if script.node != nil && script.node.Parent == nil { return nil }
