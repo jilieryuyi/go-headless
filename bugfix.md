@@ -193,7 +193,7 @@ The uploaded log contains 15 root-package test failures (including the test acti
 
 | ID | Failing test | Root cause / corrective change | Status |
 | --- | --- | --- | --- |
-| BF-019 | `TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses` | Runtime owner shutdown had stopped overriding a still-running callback's result. Restored the terminal closed result when `stop` is published before that callback returns. | Code committed; validation pending |
+| BF-019 | `TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses` | debug(7).log clarified the in-flight request contract: once a callback has started, a successful callback result must be preserved if shutdown begins before it returns; queued completions are still drained and never applied after shutdown. Removed the post-callback `stop` override while retaining request/owner-context cancellation handling. | Follow-up committed; validation pending |
 | BF-020 | `TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation` | Accepted async completions were not joined as part of cancellation cleanup. Added completion-delivery handoff tracking and cancellation-time joining. | Code committed; validation pending |
 | BF-021 | `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal` | Internal worker-pool cancellation must not wait for a queued completion to be applied by a deliberately blocked Runtime owner. Coordinator now waits for delivery handoffs only for parent-context cancellation. | Code committed; validation pending |
 | BF-022 | `TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation` | Coordinator could report completion before an already accepted result reached its consumer. Parent cancellation now joins accepted delivery handoffs and preserves the parent context error. | Code committed; validation pending |
@@ -222,3 +222,26 @@ The uploaded log contains 15 root-package test failures (including the test acti
 **Verification:** no local Go test run was available in this environment. The latest Actions run for exact code head `7ca1eb442e04d52b4cf5a250c5ee649e81aa9dbc` is [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604), currently queued. Do not mark BF-019 through BF-034 as passed until focused tests and exact-head CI complete.
 
 **Follow-up:** `370e219` preserves the same recoverable async-script execution-error behavior for fetchers that do not opt into concurrent fetching. Latest `main` is `370e219ab9ffaa2025c1785f040c3881e92c9698`; no workflow run was returned for that exact head at the latest check. Run [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604) remains queued for the preceding code head `7ca1eb4` and is not evidence for `370e219`.
+
+## Latest failure inventory — debug(7).log
+
+The uploaded Windows log contains six explicit root-package test failures and one package timeout while `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal` is blocked in lifecycle dispatch. The `js` package and its subpackages completed successfully in this log. BF-035 through BF-040 track this follow-up; all remain pending focused and full-suite verification.
+
+| ID | Failing test / timeout | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-035 | `TestNavigateContinuesAfterParserBlockingScriptFailures` | Its expectation conflicted with the established Stage 1113 navigation contract: parser-blocking execution exceptions are candidate-fatal, while external fetch/HTTP failures remain recoverable. Updated the regression to assert that the thrown parser-blocking script aborts navigation and prevents later parser scripts from being fetched. | Test contract updated; validation pending |
+| BF-036 | `TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted` | Same parser-blocking exception contract. Updated the test to assert that execution returns the exception, the failed script is not recorded, no later script executes, and no Runtime owner is returned. | Test contract updated; validation pending |
+| BF-037 | `TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions` | The post-callback shutdown check overwrote a successful result from an already-running owner request. Preserve the completed callback result; shutdown still prevents queued completions from being applied. | Code committed; validation pending |
+| BF-038 | `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch` | The test fetcher defaulted the deferred script body to its URL path (`/slow-defer.js`), which is invalid JavaScript and masked the async HTTP-error ordering assertion. Added a valid explicit deferred-script body. | Test fixture committed; validation pending |
+| BF-039 | `TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation` | The cancellation test's early return for inline parser scripts made its intended cancellation branch unreachable; cancellation was only attempted for a different external script. Moved the deterministic fetch-release/queued-completion/cancel sequence into the inline parser-script branch. | Test fixture committed; validation pending |
+| BF-040 | `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal` (10-second package timeout) | The scheduler queued the interactive lifecycle request while the owner completion queue was already full and the owner was deliberately occupied, so it blocked before consuming the async queue-full result. At a saturated completion boundary, drain one async result before issuing another owner request; propagate cancellation immediately at the same checkpoint. | Code committed; validation pending |
+
+### Changes committed directly to main for debug(7).log
+
+- `a11d224` — preserve successful results from already-running Runtime owner requests when shutdown starts.
+- `f127a00` — pump an async completion when the owner completion queue is saturated, and surface the execution context error at the script-task boundary.
+- `930afc4` — align parser-blocking exception tests with the fatal-navigation contract and provide valid JavaScript for the deferred-fetch fixture.
+- `014b40f` — assert that a fatal parser-blocking exception prevents fetching later parser scripts.
+- `c8ec009` — make the async cancellation regression actually cancel after the completion is queued.
+
+**Verification:** no Go tests were executed in this environment. These changes are based on the uploaded log and source/test inspection only. Do not mark BF-035 through BF-040 passed until the focused tests, full `go test ./... -count=1`, `go vet ./...`, and exact-head CI are complete.
