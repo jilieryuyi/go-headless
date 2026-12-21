@@ -267,6 +267,14 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 			return fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err)
 		}
 		return nil
+	}, func(runtime *goja.Runtime) {
+		if err := session.eventLoop.performMicrotaskCheckpoint(context.Background()); err != nil {
+			if len(session.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
+				session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, fmt.Errorf("asynchronous Runtime checkpoint: %w", err))
+			} else {
+				session.eventLoop.droppedReportedErrors++
+			}
+		}
 	})
 	if err != nil {
 		return nil, err
