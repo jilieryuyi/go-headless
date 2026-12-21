@@ -441,6 +441,49 @@ window.addEventListener("load", function() { window.loadAfterParserFailure = tru
 	}
 }
 
+func TestNavigateCancellationStopsAndJoinsAsyncScriptFetch(t *testing.T) {
+	scriptStarted := make(chan struct{})
+	scriptCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = io.WriteString(w, `<!doctype html><html><head><script async src="/slow.js"></script></head><body>pending</body></html>`)
+		case "/slow.js":
+			close(scriptStarted)
+			<-r.Context().Done()
+			close(scriptCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "script-cancel-navigation-test")}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	navigationDone := make(chan error, 1)
+	go func() { navigationDone <- page.Navigate(ctx, server.URL+"/index.html") }()
+	select {
+	case <-scriptStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("async script fetch did not start")
+	}
+	cancel()
+	select {
+	case err := <-navigationDone:
+		if err == nil { t.Fatal("Navigate succeeded after its context was canceled") }
+		if !errors.Is(err, context.Canceled) { t.Fatalf("Navigate error = %v, want context.Canceled", err) }
+	case <-time.After(3 * time.Second):
+		t.Fatal("Navigate did not return after cancellation")
+	}
+	select {
+	case <-scriptCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("async script worker was not canceled and joined")
+	}
+}
+
 func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	const source = "window.pipelineHook = 'called';"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
