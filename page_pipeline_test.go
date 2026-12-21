@@ -4835,3 +4835,38 @@ func TestDOMEventOnceListenerSurvivesAbortSignalCleanupGetterFailure(t *testing.
 		t.Fatalf("reported cleanup errors = %d, want 1 (%v)", len(bridge.eventLoop.reportedErrors), bridge.eventLoop.reportedErrors)
 	}
 }
+
+func TestDOMEventOncePassiveListenerWithAbortSignal(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		const controller = new AbortController();
+		globalThis.passiveOnceCalls = 0;
+		const listener = event => {
+			passiveOnceCalls++;
+			event.preventDefault();
+			controller.abort("listener completed");
+		};
+		target.addEventListener("passive-once-abort", listener, {
+			once: true, passive: true, signal: controller.signal
+		});
+		globalThis.passiveOnceEvent = new Event("passive-once-abort", { cancelable: true });
+		target.dispatchEvent(passiveOnceEvent);
+		target.dispatchEvent(new Event("passive-once-abort", { cancelable: true }));
+	`); err != nil {
+		t.Fatalf("dispatch passive once listener with AbortSignal: %v", err)
+	}
+	if got := runtime.Get("passiveOnceCalls").ToInteger(); got != 1 {
+		t.Fatalf("passiveOnceCalls = %d, want 1", got)
+	}
+	if runtime.Get("passiveOnceEvent").ToObject(runtime).Get("defaultPrevented").ToBoolean() {
+		t.Fatal("passive listener unexpectedly canceled the event")
+	}
+	if !runtime.Get("passiveOnceEvent").ToObject(runtime).Get("cancelable").ToBoolean() {
+		t.Fatal("test event should be cancelable")
+	}
+}
