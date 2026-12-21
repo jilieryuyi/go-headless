@@ -1899,7 +1899,7 @@ func TestResourceDiscoveryCapturesPrecedingStylesheetBlockers(t *testing.T) {
 }
 
 func TestBuildScriptResourceCheckpointsResolveOnlyPrecedingStylesheets(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<!doctype html><link rel="stylesheet" href="/before.css"><script src="/blocking.js">ignored</script><link rel="stylesheet" href="/after.css"><script async src="/async.js"></script><script defer>deferred()</script>`))
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><link rel="stylesheet" href="/before.css"><script src="/blocking.js">ignored</script><link id="after-style" rel="stylesheet" href="/after.css"><script async src="/async.js"></script><script defer>deferred()</script>`))
 	if err != nil { t.Fatalf("parseDocument: %v", err) }
 	base, _ := url.Parse("https://example.test/index.html")
 	discovery := doc.DiscoverResources(base)
@@ -1928,7 +1928,15 @@ func TestRunParserBlockingScriptSessionHandlesScriptsBeforeResuming(t *testing.T
 
 	var gotOrders []int
 	var gotStylesheets []int
+	liveDocument := session.Document()
 	err = runParserBlockingScriptSession(ctx, session, base, 1024, 768, func(_ context.Context, element *Element, checkpoint ScriptResourceCheckpoint) error {
+		if session.Document() != liveDocument { t.Fatal("parser replaced the live document between pauses") }
+		if len(gotOrders) == 0 && liveDocument.GetElementByID("after-style") != nil {
+			t.Fatal("parser consumed content after the first script before its checkpoint handler ran")
+		}
+		if len(gotOrders) == 1 && liveDocument.GetElementByID("after-style") == nil {
+			t.Fatal("parser did not resume through the stylesheet after the first script")
+		}
 		if element == nil || element.node == nil { t.Fatal("handler received an empty script element") }
 		gotOrders = append(gotOrders, checkpoint.Script.Order)
 		gotStylesheets = append(gotStylesheets, len(checkpoint.Stylesheets))
