@@ -1923,14 +1923,52 @@ type recordingScriptFetcher struct {
 func (f *recordingScriptFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	f.calls++
 	f.maxBytes = maxBytes
+	if err := ctx.Err(); err != nil { return nil, err }
 	if f.fetchErr != nil { return nil, f.fetchErr }
 	body := []byte("external")
-	if !budget.Reserve(int64(len(body))) { return nil, errors.New("resource budget exhausted") }
+	if maxBytes <= 0 || int64(len(body)) > maxBytes {
+		return nil, fmt.Errorf("%w: test response exceeds %d byte resource limit", errResourceBudgetExceeded, maxBytes)
+	}
+	if !budget.Reserve(int64(len(body))) { return nil, fmt.Errorf("%w: resource budget exhausted", errResourceBudgetExceeded) }
 	status := f.statusCode
 	if status == 0 { status = http.StatusOK }
 	finalURL := f.finalURL
 	if finalURL == nil { finalURL = request.URL }
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(finalURL), StatusCode: status, Header: make(http.Header), Body: body}, nil
+}
+
+
+
+func TestRecordingScriptFetcherHonorsResourceFetcherLimits(t *testing.T) {
+	baseURL, err := url.Parse("https://example.test/script.js")
+	if err != nil { t.Fatal(err) }
+	request := ResourceRequest{URL: baseURL, Kind: ResourceKindClassicScript}
+
+	t.Run("cancellation", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		budget := NewResourceBudget(32)
+		response, fetchErr := (&recordingScriptFetcher{}).Fetch(ctx, request, 32, budget)
+		if !errors.Is(fetchErr, context.Canceled) { t.Fatalf("fetch error = %v, want context.Canceled", fetchErr) }
+		if response != nil { t.Fatalf("canceled fetch returned response: %#v", response) }
+		if got := budget.Used(); got != 0 { t.Fatalf("budget used after canceled fetch = %d, want 0", got) }
+	})
+
+	t.Run("per-response limit", func(t *testing.T) {
+		budget := NewResourceBudget(32)
+		response, fetchErr := (&recordingScriptFetcher{}).Fetch(context.Background(), request, 7, budget)
+		if !errors.Is(fetchErr, errResourceBudgetExceeded) { t.Fatalf("fetch error = %v, want resource-limit error", fetchErr) }
+		if response != nil { t.Fatalf("oversized fetch returned response: %#v", response) }
+		if got := budget.Used(); got != 0 { t.Fatalf("budget used after oversized fetch = %d, want 0", got) }
+	})
+
+	t.Run("aggregate budget", func(t *testing.T) {
+		budget := NewResourceBudget(7)
+		response, fetchErr := (&recordingScriptFetcher{}).Fetch(context.Background(), request, 32, budget)
+		if !errors.Is(fetchErr, errResourceBudgetExceeded) { t.Fatalf("fetch error = %v, want aggregate-budget error", fetchErr) }
+		if response != nil { t.Fatalf("budget-rejected fetch returned response: %#v", response) }
+		if got := budget.Used(); got != 0 { t.Fatalf("budget used after rejected fetch = %d, want 0", got) }
+	})
 }
 
 type concurrentScriptTestFetcher struct {
