@@ -1648,7 +1648,7 @@ func (r *Runtime) createSharedArrayBufferProto(val *Object) objectImpl {
 	byteLengthProp := &valueProperty{
 		accessor: true,
 		configurable: true,
-		getterFunc: r.newNativeFunc(r.arrayBufferProto_getByteLength, "get byteLength", 0),
+		getterFunc: r.newNativeFunc(r.sharedArrayBufferProto_getByteLength, "get byteLength", 0),
 	}
 	b._put("byteLength", byteLengthProp)
 	b._putProp("constructor", r.getSharedArrayBuffer(), true, false, true)
@@ -1661,6 +1661,15 @@ func (r *Runtime) createSharedArrayBuffer(val *Object) objectImpl {
 	o := r.newNativeConstructOnly(val, r.builtin_newSharedArrayBuffer, r.getSharedArrayBufferPrototype(), "SharedArrayBuffer", 1)
 	r.putSpeciesReturnThis(o)
 	return o
+}
+
+func (r *Runtime) sharedArrayBufferProto_getByteLength(call FunctionCall) Value {
+	o := r.toObject(call.This)
+	b, ok := o.self.(*arrayBufferObject)
+	if !ok || b.sharedData == nil {
+		panic(r.NewTypeError("Object is not SharedArrayBuffer: %s", o))
+	}
+	return intToValue(int64(b.byteLength()))
 }
 
 func (r *Runtime) sharedArrayBufferProto_slice(call FunctionCall) Value {
