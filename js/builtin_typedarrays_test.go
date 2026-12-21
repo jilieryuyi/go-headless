@@ -1833,3 +1833,37 @@ func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 	}
 }
 
+
+func TestAtomicsWaitCanBeInterrupted(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("interruptWaitBuffer", buf); err != nil { t.Fatal(err) }
+	done := make(chan error, 1)
+	go func() {
+		_, runErr := vm.RunString(`Atomics.wait(new Int32Array(interruptWaitBuffer), 0, 0)`)
+		done <- runErr
+	}()
+	deadline := time.Now().Add(time.Second)
+	for store.waiterCountAt(0, 4) == 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if store.waiterCountAt(0, 4) != 1 {
+		t.Fatal("Atomics.wait did not register before interruption")
+	}
+	vm.Interrupt("cancel blocking wait")
+	select {
+	case runErr := <-done:
+		if _, ok := runErr.(*InterruptedError); !ok {
+			t.Fatalf("RunString error = %T (%v), want *InterruptedError", runErr, runErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("Runtime.Interrupt did not cancel Atomics.wait")
+	}
+	if count := store.waiterCountAt(0, 4); count != 0 {
+		t.Fatalf("interrupted Atomics.wait left %d stale waiters", count)
+	}
+}
+
