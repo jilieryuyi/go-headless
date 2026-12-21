@@ -1261,6 +1261,36 @@ func TestSharedTypedArrayCallbackMethodsObserveLiveIndexedValues(t *testing.T) {
 		if (sum !== 24) {
 			throw new Error("reduce did not observe a callback's later shared indexed write: " + sum);
 		}
+
+		values.set([1, 2, 3]);
+		let everyObserved = false;
+		const all = values.every((value, index) => {
+			if (index === 0) values[1] = 20;
+			if (index === 1 && value === 20) everyObserved = true;
+			return value > 0;
+		});
+		if (!all || !everyObserved) throw new Error("every did not observe a later shared indexed write");
+
+		values.set([1, 2, 3]);
+		const some = values.some((value, index) => {
+			if (index === 0) values[1] = 20;
+			return value === 20;
+		});
+		if (!some) throw new Error("some did not observe a later shared indexed write");
+
+		values.set([1, 2, 3]);
+		const found = values.find((value, index) => {
+			if (index === 0) values[1] = 20;
+			return value === 20;
+		});
+		if (found !== 20) throw new Error("find did not observe a later shared indexed write: " + found);
+
+		values.set([1, 2, 3]);
+		const foundIndex = values.findIndex((value, index) => {
+			if (index === 0) values[1] = 20;
+			return value === 20;
+		});
+		if (foundIndex !== 1) throw new Error("findIndex did not observe a later shared indexed write: " + foundIndex);
 	`); err != nil {
 		t.Fatal(err)
 	}
