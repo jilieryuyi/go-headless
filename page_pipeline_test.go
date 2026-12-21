@@ -1532,6 +1532,56 @@ func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *test
 	if len(candidate.loadedResources) != 0 { t.Fatalf("fetch workers mutated candidate resources: %d", len(candidate.loadedResources)) }
 }
 
+func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
+		"/slow.js": 60 * time.Millisecond,
+		"/fast.js": 10 * time.Millisecond,
+	}}
+	var mu sync.Mutex
+	var executed []string
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			mu.Lock()
+			executed = append(executed, execution.Source)
+			mu.Unlock()
+			return nil
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 32)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+
+	var first, last *xhtml.Node
+	appendNode := func(node *xhtml.Node) {
+		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
+		last = node
+	}
+	appendNode(newScriptTextNode("blocking();"))
+	for _, path := range []string{"/slow.js", "/fast.js"} {
+		appendNode(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+			{Key: "src", Val: path}, {Key: "async", Val: ""},
+		}})
+	}
+	appendNode(newScriptTextNode("deferred();"))
+	last.Attr = []xhtml.Attribute{{Key: "defer", Val: ""}}
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
+	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	if _, _, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 32, candidate); err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
+	mu.Lock()
+	got := append([]string(nil), executed...)
+	mu.Unlock()
+	want := []string{"blocking();", "/fast.js", "/slow.js", "deferred();"}
+	if !reflect.DeepEqual(got, want) { t.Fatalf("execution order = %#v, want %#v", got, want) }
+	if len(candidate.loadedResources) != 2 { t.Fatalf("committed async resources = %d, want 2", len(candidate.loadedResources)) }
+}
+
 func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
 	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
 	baseURL, _ := url.Parse("https://example.test/")
