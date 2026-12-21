@@ -285,3 +285,15 @@ Regression-test commit: `2bfc2a96973c15d5f8585200fa452094b379f96f`.
 Regression-test commit: `4a46bb0cccc4a189eb991652210491fd01e4f37a`.
 
 - Follow-up correction: the `subarray()`/`slice()` regression expectations now account for the source view's non-zero byte offset; corrected in commit `50d293585ca446ed71ae263663388cfcbb878ff7`.
+
+
+### Stage 945q follow-up — shared TypedArray search-method storage access
+
+- [x] Audit `includes()`, `indexOf()`, and `lastIndexOf()` and identify raw reads that bypassed the synchronized shared-store path.
+- [x] Add `getSharedRawElement()` / `getRawElement()` so raw equality checks read bounded bytes through the shared backing-store synchronization boundary while preserving the ordinary ArrayBuffer fast path.
+- [x] Route all three search methods through the shared-aware helper.
+- [x] Add a non-zero-offset shared `Uint32Array` regression covering positive/negative matches and `fromIndex` behavior in the existing `js/builtin_typedarrays_test.go` file.
+- [ ] Run focused search tests, full `CGO_ENABLED=0 go test ./...`, race tests, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows; resolve failures and continue development.
+
+Implementation commits: `e6b61c08311c5d64b663a4d3abd0e0cf63400b9b`, `080c3c8c6dc05eedfa9b75473f29dcfad2b293f3`, `2dbdad5e681a6dcac3c635c79e5677ef259c94be`.
