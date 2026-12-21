@@ -5633,3 +5633,26 @@ func TestPageOnRequestErrorKeepsNonReplayableSourceBodyOpen(t *testing.T) {
 	}
 	_ = requestBody.Close()
 }
+
+// Stage 1070: parsed certificate snapshots must not share DER with the source.
+func TestCloneCertificateSnapshotDetachesDER(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer server.Close()
+	source := server.Certificate()
+	if source == nil || len(source.Raw) == 0 {
+		t.Fatal("missing test certificate DER")
+	}
+	original := append([]byte(nil), source.Raw...)
+	first := cloneCertificateSnapshot(source)
+	second := cloneCertificateSnapshot(source)
+	if first == nil || second == nil || len(first.Raw) == 0 || len(second.Raw) == 0 {
+		t.Fatal("missing certificate snapshot")
+	}
+	first.Raw[0] ^= 0xff
+	if !bytes.Equal(source.Raw, original) {
+		t.Error("snapshot DER mutation changed source certificate")
+	}
+	if !bytes.Equal(second.Raw, original) {
+		t.Error("snapshot DER mutation changed another snapshot")
+	}
+}
