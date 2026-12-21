@@ -3322,6 +3322,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
 			mu.Lock()
 			executed = append(executed, execution.Source)
 			mu.Unlock()
@@ -7786,6 +7787,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.SourceURL.Path == "/slow-defer.js" && badErrorEvents != 1 {
 				return fmt.Errorf("deferred script began before async HTTP error was dispatched: %d", badErrorEvents)
 			}
@@ -7972,6 +7974,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
 			mu.Lock()
 			executed = append(executed, execution.Record.SourceURL.Path)
 			mu.Unlock()
@@ -8048,6 +8051,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.SourceURL.Path == "/slow-blocking.js" && badErrorEvents != 1 {
 				return fmt.Errorf("parser-blocking script began before async HTTP error was dispatched: %d", badErrorEvents)
 			}
@@ -8129,6 +8133,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.SourceURL.Path == "/slow-blocking.js" {
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 				if !ok { return errors.New("unexpected runtime type") }
@@ -8231,6 +8236,7 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.External && execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/async.js" {
 				asyncExecuted.Store(true)
 				return nil
