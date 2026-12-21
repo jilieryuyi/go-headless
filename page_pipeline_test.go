@@ -140,6 +140,67 @@ func TestHTTPResourceLoaderEnforcesResourceAndAggregateLimits(t *testing.T) {
 	if budget.Used() > 5 { t.Fatalf("budget over-reserved: %d", budget.Used()) }
 }
 
+
+
+func TestHTTPResourceLoaderReservesOnlyAcceptedResponseChunks(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/exact":
+			_, _ = w.Write([]byte("12345"))
+		case "/oversized":
+			_, _ = w.Write([]byte("123456"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	loader := &HTTPResourceLoader{Client: server.Client()}
+	for _, tc := range []struct {
+		name string
+		path string
+		wantBody string
+		wantErr bool
+		wantUsed int64
+	}{
+		{name: "exact limit", path: "/exact", wantBody: "12345", wantUsed: 5},
+		{name: "one byte over", path: "/oversized", wantErr: true, wantUsed: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resourceURL, err := url.Parse(server.URL + tc.path)
+			if err != nil {
+				t.Fatalf("parse resource URL: %v", err)
+			}
+			parent := NewResourceBudget(16)
+			child := newChildResourceBudget(8, parent)
+			response, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+				URL: resourceURL, Kind: ResourceKindImage,
+			}, 5, child)
+			if tc.wantErr {
+				if fetchErr == nil {
+					t.Fatal("oversized response unexpectedly succeeded")
+				}
+				if response != nil {
+					t.Fatalf("oversized response returned partial response: %#v", response)
+				}
+			} else {
+				if fetchErr != nil {
+					t.Fatalf("fetch exact-limit response: %v", fetchErr)
+				}
+				if response == nil || string(response.Body) != tc.wantBody {
+					t.Fatalf("response body = %#v, want %q", response, tc.wantBody)
+				}
+			}
+			if got := child.Used(); got != tc.wantUsed {
+				t.Errorf("child budget used = %d, want %d", got, tc.wantUsed)
+			}
+			if got := parent.Used(); got != tc.wantUsed {
+				t.Errorf("parent budget used = %d, want %d", got, tc.wantUsed)
+			}
+		})
+	}
+}
+
 func TestHTTPResourceLoaderHonorsCancellation(t *testing.T) {
 	started := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
