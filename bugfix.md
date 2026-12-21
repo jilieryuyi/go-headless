@@ -304,3 +304,14 @@ The uploaded 2.1 MB Windows log compiles and runs the root package, but the root
 **Change committed directly to main:** `f3b13a1` — remove unused navigation sequence local.
 
 **Verification:** the supplied compiler output identifies this single build blocker. No Go tests, vet, or exact-head CI result has been verified yet; BF-041 through BF-047 remain pending validation.
+
+
+## Latest regression — debug(10).log
+
+| ID | Failing test / location | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-048 | `TestNavigateLoadsExternalStylesheetsIntoDocumentCascade`; panic in `Page.notifyRequest` at `page.go:1050` | BF-046 moved creation of `errorRequestBase` until after the observer callback, but an old URL-normalization block still dereferenced it before initialization. Removed that premature dereference; URL normalization remains in the post-callback block after the snapshot is cloned. | Fix committed; validation pending |
+
+**Change:** `229f8b8` — remove premature nil request snapshot access.
+
+**Evidence:** `debug(10).log` reports this panic as the root-package failure. The other package sections shown in the log pass; full-suite success is not established because the root package failed. No local test or exact-head CI result has yet been verified for this fix.
