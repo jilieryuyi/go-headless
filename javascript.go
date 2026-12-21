@@ -1478,20 +1478,26 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			}
 		}
 		// Capture travels from the outermost ancestor towards the target.
+		reachedTarget := true
 		for i := len(path)-1; i >= 1; i-- {
 			setCurrent(path[i], 1)
 			b.dispatchEventListeners(path[i], eventType.String(), event, true, false)
-			if state != nil && state.propagationStopped { break }
+			if state != nil && state.propagationStopped {
+				reachedTarget = false
+				break
+			}
 		}
 		// At-target capture and non-capture listeners both run unless immediate
 		// propagation was stopped by an earlier listener at the target.
-		setCurrent(target, 2)
-		b.dispatchEventListeners(target, eventType.String(), event, true, true)
-		if state == nil || !state.immediatePropagationStopped {
-			b.dispatchEventListeners(target, eventType.String(), event, false, true)
+		if reachedTarget {
+			setCurrent(target, 2)
+			b.dispatchEventListeners(target, eventType.String(), event, true, true)
+			if state == nil || !state.immediatePropagationStopped {
+				b.dispatchEventListeners(target, eventType.String(), event, false, true)
+			}
 		}
 		// Bubble only when requested, and never after stopPropagation.
-		if state == nil || (!state.propagationStopped && state.bubbles) {
+		if reachedTarget && (state == nil || (!state.propagationStopped && state.bubbles)) {
 			for i := 1; i < len(path); i++ {
 				if state != nil && state.propagationStopped { break }
 				setCurrent(path[i], 3)
@@ -1608,17 +1614,21 @@ func (b *jsDOMBridge) eventPropagationPath(target *goja.Object) []*goja.Object {
 		return path
 	}
 	current := b.nodes[target]
+	connected := false
 	for current != nil {
 		parent := current.ParentElement()
-		if parent == nil { break }
+		if parent == nil {
+			connected = current.node != nil && current.node.Parent != nil && current.node.Parent.Type == xhtml.DocumentNode
+			break
+		}
 		parentValue := b.elementValue(parent)
 		parentObject, ok := parentValue.(*goja.Object)
 		if !ok || parentObject == nil { break }
 		path = append(path, parentObject)
 		current = parent
 	}
-	if len(path) > 1 && b.documentTarget != nil { path = append(path, b.documentTarget) }
-	if len(path) > 1 && b.windowTarget != nil { path = append(path, b.windowTarget) }
+	if connected && b.documentTarget != nil { path = append(path, b.documentTarget) }
+	if connected && b.windowTarget != nil { path = append(path, b.windowTarget) }
 	return path
 }
 
