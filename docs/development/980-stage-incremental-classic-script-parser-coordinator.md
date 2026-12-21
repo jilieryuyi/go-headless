@@ -21,6 +21,8 @@ Connect the existing cancellation-aware HTML token scanner and script-parser lif
 - [ ] `go test -race ./...` and `go vet ./...`.
 - [ ] Exact-head Linux, macOS, and Windows CI.
 
+The exact-head GitHub Actions run [50728570521](https://github.com/jilieryuyi/go-headless/actions/runs/50728570521) has been created. At the time of this record update, all three matrix jobs (Ubuntu, macOS, and Windows) are queued; no pass/fail result is available yet.
+
 ## Explicit limitations / next work
 
 This is a tokenizer-level coordination boundary, not a resumable HTML5 Tree Builder. The scanner emits a script after its closing token; the callback pause/resume boundary therefore does not yet pause DOM construction at the parser's script insertion point. The next increment must investigate or implement a resumable tree-builder integration without regressing malformed-markup recovery, insertion modes, raw-text handling, or document order. Async and defer queues remain handoff data for the navigation scheduler.
