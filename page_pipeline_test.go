@@ -1109,7 +1109,7 @@ func TestNavigateKeepsActiveDocumentWhenNextStylesheetFails(t *testing.T) {
 	if got := page.Document(); got != previous {
 		t.Fatal("failed stylesheet navigation replaced the previously committed document")
 	}
-	if _, err := page.Document().QuerySelector("#stable"); err != nil {
-		t.Fatalf("previous document is no longer queryable: %v", err)
+	if page.Document().QuerySelector("#stable") == nil {
+		t.Fatal("previous document is no longer queryable")
 	}
 }
