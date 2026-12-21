@@ -12077,7 +12077,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Execute each blocking script in the candidate's shared JS runtime, then resume the same parser session.
 - [ ] Preserve imports, redirects, HTTP validation, cancellation, limits, and candidate commit isolation; validate focused/full tests, vet, race, CGO-disabled checks, and Linux/macOS/Windows CI.
 - Detailed record: [988-stage-parser-blocking-resource-checkpoint-plan.md](development/988-stage-parser-blocking-resource-checkpoint-plan.md).
-- Exact-head CI run [50731514739](https://github.com/jilieryuyi/go-headless/actions/runs/50731514739) is queued; no platform result is available yet.
+- Exact-head CI run [50731556161](https://github.com/jilieryuyi/go-headless/actions/runs/50731556161) is queued; no platform result is available yet.
 
 ### Stage 987 — Per-script stylesheet blocking checkpoints
 **Status: PRECEDING STYLESHEET DEPENDENCIES RECORDED; NAVIGATION CHECKPOINT EXECUTION PENDING**
@@ -12091,7 +12091,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Resume the same parser session and preserve candidate cancellation/commit isolation.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [987-stage-per-script-stylesheet-blocking-checkpoints.md](development/987-stage-per-script-stylesheet-blocking-checkpoints.md).
-- Exact-head CI run [50731514739](https://github.com/jilieryuyi/go-headless/actions/runs/50731514739) is queued; no platform result is available yet.
+- Exact-head CI run [50731556161](https://github.com/jilieryuyi/go-headless/actions/runs/50731556161) is queued; no platform result is available yet.
 
 ### Stage 986 — Script kind and scheduling classification baseline
 **Status: SCRIPT KIND/SCHEDULING METADATA AND REGRESSIONS COMMITTED; NAVIGATION SCHEDULER PENDING**
