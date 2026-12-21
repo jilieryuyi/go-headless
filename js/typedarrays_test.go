@@ -1075,3 +1075,43 @@ func TestDetachedTypedArrayExportDoesNotExposeBackingBytes(t *testing.T) {
 	}
 }
 
+func TestDetachedViewExportToBytesDoesNotExposeBackingBytes(t *testing.T) {
+	vm := New()
+	for _, tc := range []struct {
+		name   string
+		source string
+	}{
+		{
+			name:   "TypedArray",
+			source: "new Uint8Array(new Uint8Array([1, 2, 3, 4]).buffer, 2, 2)",
+		},
+		{
+			name:   "DataView",
+			source: "new DataView(new Uint8Array([1, 2, 3, 4]).buffer, 2, 2)",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			value, err := vm.RunString(tc.source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch view := value.(*Object).self.(type) {
+			case *typedArrayObject:
+				view.viewedArrayBuf.detach()
+			case *dataViewObject:
+				view.viewedArrayBuf.detach()
+			default:
+				t.Fatalf("unexpected view type: %T", value.(*Object).self)
+			}
+
+			var exported []byte
+			if err := vm.ExportTo(value, &exported); err != nil {
+				t.Fatal(err)
+			}
+			if len(exported) != 0 {
+				t.Fatalf("detached view exported stale backing bytes: %v", exported)
+			}
+		})
+	}
+}
+
