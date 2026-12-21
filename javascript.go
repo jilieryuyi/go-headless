@@ -380,26 +380,32 @@ func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *
 	if resource == nil {
 		return "", "", fmt.Errorf("resource loader returned an empty response")
 	}
-	request := &http.Request{Method: http.MethodGet, URL: cloneURL(scriptURL), Header: requestHeaders.Clone()}
-	response := resource.Response
-	if response == nil {
-		response = &http.Response{
-			StatusCode: resource.StatusCode, Header: resource.Header.Clone(),
-			Request: request, Body: io.NopCloser(strings.NewReader(string(resource.Body))),
-		}
-	} else if response.Request != nil {
-		request = response.Request
+	finalURL := resource.FinalURL
+	if finalURL == nil {
+		finalURL = scriptURL
 	}
+	request := &http.Request{Method: http.MethodGet, URL: cloneURL(finalURL), Header: requestHeaders.Clone()}
+	response := new(http.Response)
+	if resource.Response != nil {
+		*response = *resource.Response
+		if resource.Response.Request != nil {
+			request = resource.Response.Request.Clone(ctx)
+		}
+	}
+	// ResourceResponse's top-level fields are the canonical immutable snapshot.
+	// Do not let an optional, inconsistent http.Response override the bytes or
+	// status used by the script loader and request observers.
+	request.URL = cloneURL(finalURL)
+	response.StatusCode = resource.StatusCode
+	response.Header = resource.Header.Clone()
+	response.Request = request
+	response.Body = io.NopCloser(strings.NewReader(string(resource.Body)))
 	p.notifyRequest(request, response, resource.Body, navigationSeq)
 	if resource.StatusCode < http.StatusOK || resource.StatusCode >= http.StatusMultipleChoices {
 		return "", "", fmt.Errorf("unexpected HTTP status %d", resource.StatusCode)
 	}
 	if candidate != nil {
 		candidate.loadedResources = append(candidate.loadedResources, resource)
-	}
-	finalURL := resource.FinalURL
-	if finalURL == nil {
-		finalURL = scriptURL
 	}
 	return string(resource.Body), finalURL.String(), nil
 }
