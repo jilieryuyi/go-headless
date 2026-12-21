@@ -9,7 +9,7 @@ Connect the repository-local JavaScript runtime's Promise job queue to the navig
 - Corrected the runtime import to use the repository-local `js` package. The project intentionally removed the external `github.com/dop251/goja` module in Stage 997-era dependency cleanup; the navigation script layer must not reintroduce it.
 - Added `installBrowserEventLoopBindings`, which registers the local runtime's `RunJobs` as the event-loop microtask checkpoint hook and wires `SetJobQueueNotifier` to a navigation-owned wake signal.
 - Added a coalescing, buffered wake channel and a context-aware wait primitive. The notifier is safe to invoke from arbitrary host goroutines and never executes JavaScript inline.
-- Exposed `queueMicrotask(callback)` using the runtime's Promise reaction queue. This keeps Promise reactions and queued microtasks in one FIFO job queue, including nested microtasks.
+- Initially exposed `queueMicrotask(callback)` using Promise reactions; this was later found to have incorrect exception semantics and was replaced in Stage 1005 by native jobs enqueued into the same FIFO ECMAScript job queue.
 - Installed the binding for both persistent parser sessions and ordinary document-script execution.
 - The event loop explicitly drains runtime jobs at the checkpoint and after each host microtask callback.
 - Added colocated coverage in `page_pipeline_test.go` for script/task ordering, Promise reactions, `queueMicrotask`, nested microtasks, and invalid callbacks.
@@ -18,7 +18,8 @@ Connect the repository-local JavaScript runtime's Promise job queue to the navig
 
 - Promise jobs are drained synchronously when the local runtime returns from a top-level script and again at the event-loop checkpoint. There is not yet a general wait/pump for host asynchronous operations.
 - The wake signal is connected, but the blocking navigation pump does not yet wait on it. The next stage must integrate waiting only at points where navigation is allowed to suspend, then drain `RunJobs` on the navigation owner goroutine.
-- Promise rejection tracking/reporting remains a follow-up; rejected promises are not yet surfaced as browser console events.
+- Promise rejection tracking/reporting remains a follow-up; rejected promises are not yet surfaced as browser events.
+- Native `queueMicrotask` callback exceptions are captured separately from Promise rejections. Delivery to a public page error/event surface remains pending in Stage 1005.
 
 ## Validation
 
