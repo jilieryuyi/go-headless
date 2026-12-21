@@ -12064,17 +12064,28 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 983 — Resumable HTML5 parser session prototype
+**Status: PINNED UPSTREAM FORK AND SESSION API PROTOTYPE COMMITTED; VALIDATION AND COMPATIBILITY EXPANSION PENDING**
+
+- [x] Pin upstream `golang.org/x/net` v0.38.0 at commit `e1fcd82abba34df74614020343be8eb1fe85f0d9`.
+- [x] Vendor 13 production Go source files under `internal/html5`, preserving upstream BSD license headers and rewriting the atom import to the local package.
+- [x] Extract the upstream parser's one-token advancement into `parseNext` while retaining the original whole-document `Parse` loop on that primitive.
+- [x] Add `ParserSession`, `Document`, and `NextScript`; yield only after upstream text insertion mode consumes an HTML-namespace script end tag.
+- [x] Add a colocated regression proving the partial DOM stops at the completed script and the same session resumes to build following markup.
+- [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- [ ] Extend pause/resume coverage across foster parenting, implied table sections, formatting reconstruction, templates, foreign content, and malformed markup.
+- [ ] Integrate the session behind the Page parser boundary and script execution lifecycle without changing default navigation until compatibility gates pass.
+- Detailed record: [983-stage-resumable-html5-parser-session-prototype.md](development/983-stage-resumable-html5-parser-session-prototype.md).
+- Exact-head CI run [50729542819](https://github.com/jilieryuyi/go-headless/actions/runs/50729542819) is queued; no platform result is available yet.
+
 ### Stage 982 — Upstream HTML5 parser resumability seam audit
-**Status: UPSTREAM AUDIT, FORK FOOTPRINT MEASUREMENT, AND ARCHITECTURE DECISION COMPLETE; INCREMENTAL FORK PROTOTYPE PENDING**
+**Status: AUDIT, FOOTPRINT MEASUREMENT, AND ARCHITECTURE DECISION COMPLETE**
 
 - [x] Inspect the pinned `golang.org/x/net/html v0.38.0` parser state and parse loop.
 - [x] Confirm the parser, tree-builder stacks, insertion modes, token-processing loop, and parser continuation state are unexported.
 - [x] Reject tokenizer-only wrapping, whole-document post-parse script walking, fragment stitching, and a second independent tree builder as faithful pause/resume solutions.
 - [x] Select a narrowly scoped upstream parser fork as the next prototype route, keeping the existing parser as fallback.
-- [x] Measure the production `html` + `html/atom` fork footprint at approximately 273 KiB across 13 Go source files; document module replacement and upstream-sync risks.
-- [ ] Pin the exact upstream source commit and create the minimal local fork with a recorded delta.
-- [ ] Add a bounded parser-session continuation API that pauses only after a classic script element is fully constructed and before the next token is consumed.
-- [ ] Prove that the same Tree Builder state survives script execution and continuation.
+- [x] Measure the production parser fork footprint and document module replacement and upstream-sync risks.
 - Detailed record: [982-stage-html5-parser-resumability-seam-audit.md](development/982-stage-html5-parser-resumability-seam-audit.md).
 
 ### Stage 981 — HTML5 tree-builder compatibility characterization
@@ -12088,7 +12099,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Demonstrate pause/resume correctness against malformed markup, insertion modes, script raw text, and DOM ordering before integrating it into navigation.
 - [ ] Run focused/full tests and exact-head cross-platform CI.
 - Detailed record: [981-stage-html5-tree-builder-compatibility-characterization.md](development/981-stage-html5-tree-builder-compatibility-characterization.md).
-- Exact-head CI run [50729175936](https://github.com/jilieryuyi/go-headless/actions/runs/50729175936) is queued; Linux/macOS/Windows validation remains pending.
+- Exact-head CI for the latest Stage 981 regression update is pending; see [Actions](https://github.com/jilieryuyi/go-headless/actions).
 
 ### Stage 980 — Incremental classic-script parser coordinator
 **Status: TOKENIZER-LEVEL COORDINATOR AND COLOCATED REGRESSIONS COMMITTED; HTML5 TREE-BUILDER INTEGRATION AND CI VALIDATION PENDING**
