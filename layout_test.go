@@ -1809,14 +1809,14 @@ func TestLayoutAdjacentBFCSignedSiblingMarginsExcludeDescendantMargins(t *testin
 
 func TestLayoutSignedMarginsCollapseAcrossMultipleEmptyBlocksBetweenBFCs(t *testing.T) {
 	tests := []struct {
-		name string
-		firstBottom string
-		firstEmptyTop string
+		name             string
+		firstBottom      string
+		firstEmptyTop    string
 		firstEmptyBottom string
-		secondEmptyTop string
+		secondEmptyTop   string
 		secondEmptyBottom string
-		secondTop string
-		wantGap float64
+		secondTop        string
+		wantGap          float64
 	}{
 		{name: "positive and negative chain", firstBottom: "30px", firstEmptyTop: "-20px", firstEmptyBottom: "15px", secondEmptyTop: "40px", secondEmptyBottom: "-5px", secondTop: "25px", wantGap: 20},
 		{name: "negative chain", firstBottom: "-20px", firstEmptyTop: "25px", firstEmptyBottom: "-35px", secondEmptyTop: "10px", secondEmptyBottom: "-45px", secondTop: "-10px", wantGap: -20},
