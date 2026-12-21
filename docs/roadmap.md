@@ -10572,3 +10572,13 @@ Test: 23b023a30194452f48ae7744612c82d602345b3a. Existing executor test file reus
 - [ ] Verify exact-head CI across platforms.
 
 Test: df68161b1c8c6c1f0e413a80f2f2d4b59490b3c0. Existing executor test file reused.
+
+## Stage 891 — Async script error precedence
+
+**Status: regression committed; exact-head CI pending.**
+
+- [x] Cover synchronous script exceptions before $DONE, after successful $DONE, and after failed $DONE.
+- [x] Keep coverage in js/test262_executor_test.go; executor behavior unchanged.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+CI remains non-blocking for development. Investigate failures and record the fix and validation separately.
