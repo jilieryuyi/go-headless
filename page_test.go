@@ -4495,3 +4495,47 @@ func TestPageEvalDrainsPromiseJobsBeforeReturning(t *testing.T) {
 		t.Fatalf("Promise job order = %q, want %q", got, want)
 	}
 }
+
+
+func TestBrowserCloseClosesPageRuntimeOwner(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><body><script>globalThis.active = true;</script></body></html>")
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	page.jsMu.Lock()
+	owner := page.jsOwner
+	page.jsMu.Unlock()
+	if owner == nil {
+		t.Fatal("navigation did not publish a Runtime owner")
+	}
+
+	if err := browser.Close(); err != nil {
+		t.Fatalf("close browser: %v", err)
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("Browser.Close did not stop the page Runtime owner")
+	}
+	if _, err := page.Eval(context.Background(), "1 + 1"); err == nil || !strings.Contains(err.Error(), "no active JavaScript context") {
+		t.Fatalf("Eval after Browser.Close error = %v, want no active context", err)
+	}
+	if _, err := browser.NewPage(); err == nil || !strings.Contains(err.Error(), "browser is closed") {
+		t.Fatalf("NewPage after Browser.Close error = %v, want browser closed", err)
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("repeated page close: %v", err)
+	}
+}
