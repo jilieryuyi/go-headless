@@ -1360,3 +1360,30 @@ func TestSharedTypedArrayReverseCallbackIterationMethodsObserveLiveValues(t *tes
 		if (reduced !== 24) throw new Error("reduceRight did not observe a later shared indexed write: " + reduced);
 	`); err != nil { t.Fatal(err) }
 }
+
+
+func TestSharedTypedArrayFillBoundsAndBigIntConversion(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(24)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("sharedFillBacking", buf); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString(`
+		const bytes = new Uint8Array(sharedFillBacking, 2, 6);
+		bytes.set([1, 2, 3, 4, 5, 6]);
+		bytes.fill(9, -4, -1);
+		if (bytes.join(",") !== "1,2,9,9,9,6") {
+			throw new Error("shared fill negative bounds mismatch: " + bytes);
+		}
+		bytes.fill(7, 5, 2);
+		if (bytes.join(",") !== "1,2,9,9,9,6") {
+			throw new Error("shared fill with reversed bounds should be a no-op: " + bytes);
+		}
+		const big = new BigInt64Array(sharedFillBacking, 8, 2);
+		big.fill(-17n, -2);
+		if (big[0] !== -17n || big[1] !== -17n) {
+			throw new Error("shared BigInt fill conversion mismatch: " + big);
+		}
+	`); err != nil { t.Fatal(err) }
+}
