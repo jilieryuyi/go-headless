@@ -237,7 +237,7 @@ func TestNavigateLoadsExternalStylesheetsIntoDocumentCascade(t *testing.T) {
 		case "/static/site.css":
 			stylesheetHits++
 			w.Header().Set("Content-Type", "text/css")
-			_, _ = w.Write([]byte(".target { color: red; }"))
+			_, _ = w.Write([]byte(".target { color: red; background-color: yellow; }"))
 		default:
 			http.NotFound(w, r)
 		}
@@ -261,6 +261,9 @@ func TestNavigateLoadsExternalStylesheetsIntoDocumentCascade(t *testing.T) {
 	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Fatalf("cascade color = %q, want later embedded stylesheet blue", got)
+	}
+	if got, _ := style.Get("background-color"); got != "yellow" {
+		t.Fatalf("external stylesheet background-color = %q, want yellow", got)
 	}
 }
 
