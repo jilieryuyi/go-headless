@@ -243,5 +243,8 @@ The uploaded Windows log contains six explicit root-package test failures and on
 - `930afc4` — align parser-blocking exception tests with the fatal-navigation contract and provide valid JavaScript for the deferred-fetch fixture.
 - `014b40f` — assert that a fatal parser-blocking exception prevents fetching later parser scripts.
 - `c8ec009` — make the async cancellation regression actually cancel after the completion is queued.
+- `3c64f29` — remove stale success/lifecycle assertions from the parser-blocking fatal-error test after changing its expected contract.
+
+**CI checkpoint:** code/test head `3c64f29362700d1f34223f1d721f8e56bac05832` is tracked by [Actions run 50830407325](https://github.com/jilieryuyi/go-headless/actions/runs/50830407325), currently queued. This is not a passing result.
 
 **Verification:** no Go tests were executed in this environment. These changes are based on the uploaded log and source/test inspection only. Do not mark BF-035 through BF-040 passed until the focused tests, full `go test ./... -count=1`, `go vet ./...`, and exact-head CI are complete.
