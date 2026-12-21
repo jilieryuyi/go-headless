@@ -2456,3 +2456,46 @@ func TestTypedArraySetCoercesOffsetBeforeArrayLikeSource(t *testing.T) {
 		t.Fatal("TypedArray.set must coerce offset before converting a non-TypedArray source to an object")
 	}
 }
+
+func TestSharedTypedArrayCopyWithinAndReverseRespectViewOffset(t *testing.T) {
+	vm := New()
+	if _, err := vm.RunString(`var sharedWindowBuffer = new Uint8Array([160, 161, 1, 2, 3, 4, 166, 167]).buffer;`); err != nil {
+		t.Fatal(err)
+	}
+	buffer := vm.Get("sharedWindowBuffer").(*Object).self.(*arrayBufferObject)
+	store, err := newSharedByteStore(len(buffer.data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.writeAt(0, buffer.data) {
+		t.Fatal("failed to initialize shared window store")
+	}
+	buffer.sharedData = store
+	buffer.data = nil
+	if err := vm.Set("sharedWindowBuffer", buffer.val); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		const view = new Uint8Array(sharedWindowBuffer, 2, 4);
+		view.copyWithin(1, 0, 3);
+		if (view.join(",") !== "1,1,2,3") return false;
+		view.reverse();
+		return view.join(",") === "3,2,1,1";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("shared copyWithin and reverse must preserve overlapping element semantics within a non-zero-offset view")
+	}
+	snapshot := make([]byte, 8)
+	if !store.readAt(0, snapshot) {
+		t.Fatal("failed to read shared window store")
+	}
+	want := []byte{160, 161, 3, 2, 1, 1, 166, 167}
+	for i := range want {
+		if snapshot[i] != want[i] {
+			t.Fatalf("shared window byte %d = %d, want %d (all bytes: %v)", i, snapshot[i], want[i], snapshot)
+		}
+	}
+}
