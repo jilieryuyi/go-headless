@@ -7,7 +7,7 @@ import (
 
 	"github.com/jilieryuyi/go-headless/js"
 
-	xhtml "golang.org/x/net/html"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestElementAttributeMutation(t *testing.T) {
