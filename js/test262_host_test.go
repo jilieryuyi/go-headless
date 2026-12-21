@@ -467,3 +467,28 @@ func TestTest262HostEvalScriptEmptyCompletionDoesNotReusePreviousValue(t *testin
 		t.Fatalf("empty script completion must not reuse a previous value: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptPreservesThrownObjectIdentity(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var hosts = [$262, $262.createRealm()];
+			for (var i = 0; i < hosts.length; i++) {
+				var host = hosts[i];
+				host.evalScript("var thrownMarker = { value: 42 };");
+				var marker = host.evalScript("thrownMarker");
+				var caught = false;
+				try {
+					host.evalScript("throw thrownMarker;");
+				} catch (error) {
+					caught = error === marker && error.value === 42;
+				}
+				if (!caught || host.evalScript("thrownMarker") !== marker) return false;
+			}
+			return true;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must preserve thrown object identity: value=%v err=%v", got, err)
+	}
+}
