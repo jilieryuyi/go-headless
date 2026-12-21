@@ -241,6 +241,9 @@ type ResourceResponse struct {
 	Header http.Header
 	Body []byte
 	Response *http.Response
+	// ResponseRequestMetadataComplete distinguishes an intentionally empty
+	// final request header set from missing metadata supplied by a custom fetcher.
+	ResponseRequestMetadataComplete bool
 }
 
 // ResourceFetcher is the single network boundary for document and subresource
@@ -445,6 +448,7 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	return &ResourceResponse{
 		Request: requestSnapshot, FinalURL: cloneURL(finalURL), StatusCode: resp.StatusCode,
 		Header: resp.Header.Clone(), Body: body, Response: responseSnapshot,
+		ResponseRequestMetadataComplete: resp.Request != nil,
 	}, nil
 }
 
