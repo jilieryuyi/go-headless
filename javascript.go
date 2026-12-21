@@ -32,12 +32,14 @@ type browserEventLoop struct {
 	microtasks []func(context.Context) error
 	runRuntimeJobs func()
 	reportedErrors []error
+	droppedReportedErrors uint64
 	wakeOnce sync.Once
 	wake chan struct{}
 	closed bool
 }
 
 const maxMicrotasksPerCheckpoint = 10000
+const maxReportedMicrotaskErrors = 100
 
 // notifyRuntimeJobs is safe to call from arbitrary host goroutines. It only
 // signals the navigation owner; JavaScript is always drained by that owner.
@@ -141,7 +143,11 @@ func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLo
 		}
 		runtime.EnqueueJob(func() {
 			if _, err := callback(goja.Undefined()); err != nil {
-				loop.reportedErrors = append(loop.reportedErrors, fmt.Errorf("queueMicrotask callback: %w", err))
+				if len(loop.reportedErrors) < maxReportedMicrotaskErrors {
+					loop.reportedErrors = append(loop.reportedErrors, fmt.Errorf("queueMicrotask callback: %w", err))
+				} else {
+					loop.droppedReportedErrors++
+				}
 			}
 		})
 		return goja.Undefined()
