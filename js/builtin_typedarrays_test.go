@@ -893,7 +893,15 @@ func TestSharedTypedArrayElementTypesAndBigIntBoundaries(t *testing.T) {
 		f32[0] = 1.5;
 		f64[0] = -Math.PI;
 		bi64[0] = -9223372036854775808n;
+		const unsignedAlias = new BigUint64Array(sharedTypedBacking, 32, 1);
+		if (unsignedAlias[0] !== 9223372036854775808n) {
+			throw new Error("BigInt64Array write was not visible through BigUint64Array alias");
+		}
 		bu64[0] = 18446744073709551615n;
+		const signedAlias = new BigInt64Array(sharedTypedBacking, 40, 1);
+		if (signedAlias[0] !== -1n) {
+			throw new Error("BigUint64Array write was not visible through BigInt64Array alias");
+		}
 
 		if (i8[0] !== -128 || u8[0] !== 255 ||
 			i16[0] !== -32768 || u16[0] !== 65535 ||
