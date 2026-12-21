@@ -393,7 +393,7 @@ func TestPageJavaScriptCreatesElementsBeforeOnLoad(t *testing.T) {
 		}
 	})
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if changes != 3 { t.Fatalf("OnChange calls = %d, want 3", changes) }
+	if changes != 1 { t.Fatalf("OnChange calls = %d, want 1 connected-tree insertion", changes) }
 }
 
 
