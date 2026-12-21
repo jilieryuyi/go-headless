@@ -261,6 +261,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			request := &http.Request{Method: http.MethodGet, URL: cloneURL(stylesheet.URL), Header: headers.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
+			response.Request = request
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				return fmt.Errorf("goheadless: load stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
@@ -380,6 +381,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			request := &http.Request{Method: http.MethodGet, URL: cloneURL(imageURL), Header: imageRequests[i].Header.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
+			response.Request = request
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
@@ -638,9 +640,9 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 	var responseRequest http.Request
 	if response.Request != nil { responseRequest = *response.Request }
 	if !resource.ResponseRequestMetadataComplete {
-		if responseRequest.Method == "" {
-			responseRequest.Method = method
-		}
+		// The ResourceRequest is the canonical call-site method. A custom
+		// fetcher's partial Response.Request may contain unrelated defaults.
+		responseRequest.Method = method
 		if len(responseRequest.Header) == 0 && resource.Request.Header != nil {
 			responseRequest.Header = resource.Request.Header.Clone()
 		}
@@ -723,6 +725,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		request := &http.Request{Method: http.MethodGet, URL: cloneURL(resolved), Header: headers.Clone()}
 		response := resourceHTTPResponseSnapshot(loaded)
 		request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
+		response.Request = request
 		p.notifyRequest(request, response, loaded.Body, navigationSeq)
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return "", fmt.Errorf("goheadless: load CSS import %s: unexpected HTTP status %d", resolved.Redacted(), loaded.StatusCode)
