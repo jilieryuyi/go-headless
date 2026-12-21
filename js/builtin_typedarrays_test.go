@@ -1130,3 +1130,17 @@ func TestSharedBigIntTypedArraySearchMethods(t *testing.T) {
 	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared BigInt search backing") }
 	if bytes.Equal(got[8:24], make([]byte, 16)) { t.Fatal("shared BigInt search setup did not write the backing store") }
 }
+
+
+func TestSharedTypedArraySearchMethodsAcrossElementWidths(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(32)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("sharedSearchWidthsBacking", buf); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString("var byteSearch = new Uint8Array(sharedSearchWidthsBacking, 1, 3); byteSearch.set([7, 8, 7]); if (!byteSearch.includes(8) || byteSearch.indexOf(7) !== 0 || byteSearch.lastIndexOf(7) !== 2) throw new Error('Uint8 shared search mismatch'); var shortSearch = new Uint16Array(sharedSearchWidthsBacking, 8, 3); shortSearch.set([300, 400, 300]); if (!shortSearch.includes(400) || shortSearch.indexOf(300) !== 0 || shortSearch.lastIndexOf(300) !== 2) throw new Error('Uint16 shared search mismatch'); var unsignedBigSearch = new BigUint64Array(sharedSearchWidthsBacking, 16, 2); unsignedBigSearch.set([99n, 18446744073709551615n]); if (!unsignedBigSearch.includes(18446744073709551615n) || unsignedBigSearch.indexOf(99n) !== 0 || unsignedBigSearch.lastIndexOf(99n) !== 0 || unsignedBigSearch.includes(100n)) throw new Error('BigUint64 shared search mismatch');"); err != nil { t.Fatal(err) }
+	var got [32]byte
+	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared search backing") }
+	if bytes.Equal(got[16:32], make([]byte, 16)) { t.Fatal("BigUint64 shared search setup did not write the backing store") }
+}
