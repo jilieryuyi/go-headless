@@ -9590,7 +9590,7 @@ The async worker treats every `enqueueHostCompletion` failure as a pool-fatal co
 
 - [x] Classify `errPageRuntimeOwnerStaleGeneration`, `errPageRuntimeOwnerCompletionQueueFull`, and `errPageRuntimeOwnerInvalidCompletion` as fatal infrastructure failures.
 - [x] Extend `TestIsRecoverableClassicScriptFailureSeparatesScriptAndNavigationErrors` with all three owner-completion error categories.
-- [ ] Add an end-to-end bounded-queue saturation regression if a deterministic owner-blocking setup can verify prompt navigation abort without introducing flaky timing.
+- [x] Add a deterministic bounded-queue saturation regression: block the Runtime owner, fill all completion slots, then verify the async worker delivers `errPageRuntimeOwnerCompletionQueueFull` as a fatal terminal result and joins cleanly.
 - [ ] Run focused classifier and async pipeline regressions, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 
@@ -9600,3 +9600,32 @@ Commits: `c11b22e48902`, `ad2866ca212c`.
 
 - Add a deterministic integration test for completion-queue saturation and verify the queue-full result aborts navigation rather than dispatching a script error event.
 - Verify concurrent fatal completion delivery remains exactly-once when owner shutdown races the queue-full fallback.
+
+
+# Stage 1017 — Bounded Runtime completion queue saturation
+
+**Status: deterministic worker-level regression committed; validation pending.**
+
+## Coverage
+
+- Hold the Runtime owner inside a synchronous request using explicit entry/release channels.
+- Fill every slot in the owner's bounded host-completion queue while the owner is blocked.
+- Start one async script resource fetch and verify the fetched resource's terminal result carries `errPageRuntimeOwnerCompletionQueueFull`.
+- Assert the queue-full error is not classified as a recoverable script failure, the coordinator joins, and no fetch worker remains active.
+- Release and close the owner after the queue-full result has been observed.
+
+## Scope and acceptance criteria
+
+- [x] Add `TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal` to the existing `page_pipeline_test.go`; no new test file.
+- [x] Use channel barriers and the actual queue capacity instead of timing-based saturation.
+- [ ] Add or confirm navigation-level coverage that this fatal result aborts script processing without dispatching a recoverable script `error` event.
+- [ ] Run focused queue-saturation, classifier, owner-shutdown, and async-budget regressions.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Regression commit: `19871f433554`.
+
+## Next increments
+
+- Inspect the completion queue's FIFO behavior when multiple producers race, including monotonic completion IDs and deduplication-window eviction.
+- Verify that owner shutdown drains queued completion closures and that no completion can be accepted after `completionsClosed` is published.
