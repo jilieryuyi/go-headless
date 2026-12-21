@@ -408,11 +408,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		return nil, nil, fmt.Errorf("goheadless: %s", unsupportedType)
 	}
 
-	// Keep the existing sequential execution contract while routing execution
-	// through the explicit plan. Scheduling-specific timing is implemented by
-	// later lifecycle stages; this ordered view must not imply async/defer support.
+	// Execute parser-blocking work first, then async-class work, and hold
+	// defer-class scripts until the end of parsing. Async fetch-completion timing
+	// is still sequential in this fallback and is implemented by a later stage.
 	plan := planPageScriptExecution(scripts)
-	scripts = plan.ordered
+	scripts = plan.executionOrder()
 
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancel()
