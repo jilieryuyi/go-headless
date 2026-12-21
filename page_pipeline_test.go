@@ -1897,3 +1897,27 @@ func TestResourceDiscoveryCapturesPrecedingStylesheetBlockers(t *testing.T) {
 		t.Fatalf("resource order/kinds = %#v, want stylesheet(0), async script(2), stylesheet(3)", discovery.Resources)
 	}
 }
+
+func TestBuildScriptResourceCheckpointsResolveOnlyPrecedingStylesheets(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><link rel="stylesheet" href="/before.css"><script src="/blocking.js">ignored</script><link rel="stylesheet" href="/after.css"><script async src="/async.js"></script><script defer>deferred()</script>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	base, _ := url.Parse("https://example.test/index.html")
+	discovery := doc.DiscoverResources(base)
+	checkpoints := BuildScriptResourceCheckpoints(discovery)
+	if len(checkpoints) != 1 {
+		t.Fatalf("checkpoints = %d, want only one parser-blocking classic checkpoint", len(checkpoints))
+	}
+	checkpoint := checkpoints[0]
+	if checkpoint.Script.Order != 1 || checkpoint.Script.Kind != ScriptKindClassic || checkpoint.Script.Scheduling != ScriptSchedulingParserBlocking {
+		t.Fatalf("checkpoint script = %#v, want parser-blocking classic script at order 1", checkpoint.Script)
+	}
+	if len(checkpoint.Stylesheets) != 1 || checkpoint.Stylesheets[0].Order != 0 || checkpoint.Stylesheets[0].URL.Path != "/before.css" {
+		t.Fatalf("checkpoint stylesheets = %#v, want only preceding /before.css", checkpoint.Stylesheets)
+	}
+	if checkpoint.ExternalScript == nil || checkpoint.ExternalScript.Order != 1 || checkpoint.ExternalScript.URL.Path != "/blocking.js" {
+		t.Fatalf("external script request = %#v, want /blocking.js at order 1", checkpoint.ExternalScript)
+	}
+	if reflect.DeepEqual(checkpoint.Stylesheets, []ResourceRequest{discovery.Resources[0], discovery.Resources[2]}) {
+		t.Fatal("checkpoint unexpectedly includes stylesheet after the parser-blocking script")
+	}
+}
