@@ -4749,6 +4749,60 @@ func TestResourceObserverRequestPreservesFallbackIdentity(t *testing.T) {
 	}
 }
 
+// Stage 1049: response snapshots recover request metadata from ResourceResponse.Request.
+func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/resource.css")
+	if err != nil { t.Fatal(err) }
+	resourceRequest := ResourceRequest{
+		URL: requestURL,
+		Kind: ResourceKindStylesheet,
+		Method: http.MethodGet,
+		Header: http.Header{"Accept": []string{"text/css"}, "X-Resource": []string{"call-site"}},
+	}
+	responseRequest := &http.Request{
+		Method: http.MethodGet,
+		URL: cloneURL(requestURL),
+		Header: make(http.Header),
+	}
+	resource := &ResourceResponse{
+		Request: resourceRequest,
+		FinalURL: cloneURL(requestURL),
+		StatusCode: http.StatusOK,
+		Header: http.Header{"Content-Type": []string{"text/css"}},
+		Body: []byte("body"),
+		Response: &http.Response{
+			Request: responseRequest,
+			Header: make(http.Header),
+			Trailer: http.Header{"X-Trailer": []string{"preserved"}},
+			TransferEncoding: []string{"chunked"},
+		},
+	}
+
+	got := resourceHTTPResponseSnapshot(resource)
+	if got.Request == nil {
+		t.Fatal("snapshot request is nil")
+	}
+	if got.Request.Header.Get("Accept") != "text/css" || got.Request.Header.Get("X-Resource") != "call-site" {
+		t.Fatalf("snapshot request headers = %#v, want ResourceResponse.Request headers", got.Request.Header)
+	}
+	if responseRequest.Header == nil || len(responseRequest.Header) != 0 {
+		t.Fatal("snapshot normalization mutated the fetcher's response request")
+	}
+	if got.Header.Get("Content-Type") != "text/css" {
+		t.Fatalf("snapshot response headers = %#v, want top-level resource headers", got.Header)
+	}
+	if got.Trailer.Get("X-Trailer") != "preserved" {
+		t.Fatalf("snapshot trailer = %#v, want preserved trailer", got.Trailer)
+	}
+	if len(got.TransferEncoding) != 1 || got.TransferEncoding[0] != "chunked" {
+		t.Fatalf("snapshot transfer encoding = %#v, want cloned transfer encoding", got.TransferEncoding)
+	}
+	got.Request.Header.Set("X-Resource", "mutated")
+	if resourceRequest.Header.Get("X-Resource") != "call-site" {
+		t.Fatal("snapshot header mutation changed the ResourceResponse request")
+	}
+}
+
 // Stage 1045: redirect-aware observer requests retain known method and headers.
 func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 	fallbackURL, err := url.Parse("https://example.test/requested.css")
