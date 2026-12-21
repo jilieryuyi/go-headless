@@ -19,3 +19,13 @@
 
 - [ ] Implement `Atomics.waitAsync` only after defining Runtime-safe Promise/job-queue settlement and cancellation ownership.
 - [ ] Add end-to-end Test262 coverage for wait/notify and asynchronous wait behavior.
+
+
+## Follow-up concurrency coverage
+
+- [x] Add a 200-iteration concurrent timeout-removal versus notify race test.
+- [x] Assert exactly one operation claims each waiter.
+- [x] Assert the ready channel is closed if and only if notify wins.
+- [x] Assert no waiter remains registered after either outcome.
+- [ ] Run the focused test repeatedly and under the Go race detector.
+- [ ] Confirm exact-head cross-platform CI.
