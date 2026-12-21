@@ -10344,3 +10344,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1057-stage-preserve-complete-http-response-request.md](1057-stage-preserve-complete-http-response-request.md).
+
+
+### Stage 1058 — Verify request snapshot metadata isolation
+
+- [x] Add focused coverage for cloned scalar request metadata and independent URL.
+- [x] Verify isolation of Header, Trailer, TransferEncoding, Form, PostForm, multipart values, and multipart file-header metadata.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run focused snapshot and loader tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1058-stage-request-snapshot-metadata-isolation.md](1058-stage-request-snapshot-metadata-isolation.md).
