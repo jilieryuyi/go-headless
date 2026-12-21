@@ -247,3 +247,21 @@ Test harness correction commit: `1dc8146f9ac72e89748ae081dd86141dff0f4c03`.
 
 Implementation commit: `cc6f7f057749c6afd568349a0e86e9134e115d6e`.
 Regression test commit: `85c5f8f95cbce2e7a507ecf8fd999254f1fa9c30`.
+
+
+### 1006.7c — shared DOM EventTarget foundation (2026-12-21)
+
+- [x] Replace the Window-only listener registry with a registry keyed by the JavaScript EventTarget object.
+- [x] Extract common `addEventListener` / `removeEventListener` behavior, including function and `handleEvent` object listeners, duplicate suppression, and removal.
+- [x] Install the shared listener API on Window, Document, and Element objects.
+- [x] Add a common listener dispatch path with listener-removal checks and exception isolation.
+- [x] Expose a basic `dispatchEvent` path that sets target/currentTarget/eventPhase and returns false when a cancelable event has been prevented.
+- [x] Route Promise rejection events through the shared Window listener dispatcher while preserving their event-specific fields and `onunhandledrejection` / `onrejectionhandled` properties.
+- [x] Add focused tests for Window/Document/Element registration, dispatch, listener receiver, cancellation return value, and exception isolation in `page_pipeline_test.go`.
+- [ ] Add standards-compatible Event object construction and readonly event state.
+- [ ] Add capture/options support, once/passive/signal semantics, and capture/target/bubble propagation across the DOM tree.
+- [ ] Decide and implement host default reporting semantics for canceled Promise rejection events.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and verify exact-head CI.
+
+Implementation commit: `8af1fa056bc1d211eddd12adfff48717dc94ab30`.
+Regression test commits: `0b02088b7fc7bdd6c72e0b07079f794358a8197f`, `873165fefb121c23e84f993ce34b34c72292ce04`.
