@@ -3396,6 +3396,11 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 			if (event.target !== window || event.currentTarget !== window || event.eventPhase !== 2) throw new Error("wrong dispatch state");
 			if (event.promise !== originalPromise) throw new Error("wrong promise");
 			if (event.reason.code !== 17) throw new Error("wrong rejection reason");
+			if (Object.getOwnPropertyDescriptor(event, "promise").set !== undefined ||
+				Object.getOwnPropertyDescriptor(event, "reason").set !== undefined) throw new Error("payload properties are writable");
+			event.promise = null;
+			event.reason = null;
+			if (event.promise !== originalPromise || event.reason.code !== 17) throw new Error("payload properties changed");
 			event.preventDefault();
 			if (!event.defaultPrevented || !event.cancelable) throw new Error("preventDefault not reflected");
 		});
