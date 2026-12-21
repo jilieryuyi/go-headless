@@ -1630,7 +1630,13 @@ func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *tes
 	case <-time.After(120 * time.Millisecond):
 		t.Fatal("fast result was not streamed before slow sibling completed")
 	}
-	for range results {}
+	select {
+	case result := <-results:
+		if result.err != nil { t.Fatalf("slow fetch error: %v", result.err) }
+		if result.script.src != "/slow.js" { t.Fatalf("second streamed result = %q, want slow.js", result.script.src) }
+	case <-time.After(time.Second):
+		t.Fatal("slow result was not delivered")
+	}
 	if err := <-done; err != nil { t.Fatalf("fetch coordinator: %v", err) }
 }
 
