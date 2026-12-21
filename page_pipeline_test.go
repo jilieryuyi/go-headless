@@ -2714,6 +2714,35 @@ func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
 }
 
 
+func TestBrowserEventLoopClearsHandledPromiseFromPendingOrderBackingArray(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`globalThis.pending = Promise.reject("handled before checkpoint");`); err != nil {
+		t.Fatalf("create rejected promise: %v", err)
+	}
+	if got := len(loop.pendingPromiseRejectionOrder); got != 1 {
+		t.Fatalf("pending rejection order length = %d, want 1", got)
+	}
+	// Keep a view of the backing array so the test catches stale references
+	// beyond the visible slice length.
+	storage := loop.pendingPromiseRejectionOrder[:cap(loop.pendingPromiseRejectionOrder)]
+	if _, err := runtime.RunString(`pending.catch(function() {});`); err != nil {
+		t.Fatalf("attach same-checkpoint handler: %v", err)
+	}
+	if got := len(loop.pendingPromiseRejectionOrder); got != 0 {
+		t.Fatalf("pending rejection order length after handler = %d, want 0", got)
+	}
+	if storage[0] != nil {
+		t.Fatal("handled Promise remains referenced by pending-order backing array")
+	}
+	if got := len(loop.pendingPromiseRejections); got != 0 {
+		t.Fatalf("pending rejection map length after handler = %d, want 0", got)
+	}
+}
+
 func TestBrowserEventLoopPreservesPromiseRejectionReasonValue(t *testing.T) {
 	runtime := goja.New()
 	loop := &browserEventLoop{}
