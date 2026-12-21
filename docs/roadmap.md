@@ -12082,12 +12082,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - [x] Add same-file tests that characterize implied table section insertion and foster-parented table text.
 - [x] Add raw-text script regression coverage proving markup-like JavaScript text does not become DOM elements.
+- [x] Add malformed nested-formatting coverage for HTML5 adoption-agency recovery.
 - [ ] Map the upstream `x/net/html` tokenizer/tree-builder boundary and determine the smallest maintainable resumability seam.
 - [ ] Prototype a resumable tree-construction driver without changing default navigation behavior.
 - [ ] Demonstrate pause/resume correctness against malformed markup, insertion modes, script raw text, and DOM ordering before integrating it into navigation.
 - [ ] Run focused/full tests and exact-head cross-platform CI.
 - Detailed record: [981-stage-html5-tree-builder-compatibility-characterization.md](development/981-stage-html5-tree-builder-compatibility-characterization.md).
-- Exact-head CI run [50728841124](https://github.com/jilieryuyi/go-headless/actions/runs/50728841124) is queued; Linux/macOS/Windows validation remains pending.
+- Exact-head CI run [50729175936](https://github.com/jilieryuyi/go-headless/actions/runs/50729175936) is queued; Linux/macOS/Windows validation remains pending.
 
 ### Stage 980 — Incremental classic-script parser coordinator
 **Status: TOKENIZER-LEVEL COORDINATOR AND COLOCATED REGRESSIONS COMMITTED; HTML5 TREE-BUILDER INTEGRATION AND CI VALIDATION PENDING**
