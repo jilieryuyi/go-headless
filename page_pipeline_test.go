@@ -4013,3 +4013,56 @@ func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 		t.Fatal("non-cancelable Event was canceled")
 	}
 }
+
+
+func TestDOMEventCaptureTargetBubblePropagation(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const parent = document.createElement("div");
+		const child = document.createElement("button");
+		parent.appendChild(child);
+		globalThis.propagationOrder = [];
+		parent.addEventListener("tree", () => propagationOrder.push("parent-capture"), true);
+		parent.addEventListener("tree", () => propagationOrder.push("parent-bubble"));
+		child.addEventListener("tree", () => propagationOrder.push("target-capture"), true);
+		child.addEventListener("tree", () => propagationOrder.push("target-bubble"));
+		child.dispatchEvent(new Event("tree", { bubbles: true }));
+	
+globalThis.stoppedOrder = [];
+		parent.addEventListener("stopped", event => {
+			stoppedOrder.push("parent-capture");
+			event.stopPropagation();
+		}, true);
+		child.addEventListener("stopped", () => stoppedOrder.push("target"));
+		child.dispatchEvent(new Event("stopped", { bubbles: true }));
+		globalThis.immediateOrder = [];
+		child.addEventListener("immediate", event => {
+			immediateOrder.push("first-capture");
+			event.stopImmediatePropagation();
+		}, true);
+		child.addEventListener("immediate", () => immediateOrder.push("second-capture"), true);
+		child.addEventListener("immediate", () => immediateOrder.push("target-bubble"));
+		child.dispatchEvent(new Event("immediate", { bubbles: true }));
+	`); err != nil {
+		t.Fatalf("dispatch propagated DOM events: %v", err)
+	}
+	assertOrder := func(name string, want []interface{}) {
+		t.Helper()
+		got, ok := runtime.Get(name).Export().([]interface{})
+		if !ok || len(got) != len(want) {
+			t.Fatalf("%s = %#v, want %#v", name, got, want)
+		}
+		for i := range want {
+			if got[i] != want[i] {
+				t.Fatalf("%s = %#v, want %#v", name, got, want)
+			}
+		}
+	}
+	assertOrder("propagationOrder", []interface{}{"parent-capture", "target-capture", "target-bubble", "parent-bubble"})
+	assertOrder("stoppedOrder", []interface{}{"parent-capture"})
+	assertOrder("immediateOrder", []interface{}{"first-capture"})
+}
