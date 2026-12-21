@@ -15,6 +15,7 @@ func createAtomicsTemplate() *objectTemplate {
 	t.putStr("and", func(r *Runtime) Value { return r.methodProp(r.atomics_and, "and", 3) })
 	t.putStr("or", func(r *Runtime) Value { return r.methodProp(r.atomics_or, "or", 3) })
 	t.putStr("xor", func(r *Runtime) Value { return r.methodProp(r.atomics_xor, "xor", 3) })
+	t.putStr("isLockFree", func(r *Runtime) Value { return r.methodProp(r.atomics_isLockFree, "isLockFree", 1) })
 	return t
 }
 
@@ -161,4 +162,10 @@ func (r *Runtime) atomics_xor(call FunctionCall) Value {
 }
 func (r *Runtime) atomics_compareExchange(call FunctionCall) Value {
 	return r.atomicsRMW(call, atomicCompareExchange)
+}
+
+func (r *Runtime) atomics_isLockFree(call FunctionCall) Value {
+	// All current shared-memory operations use the synchronized byte-store lock.
+	call.Argument(0).ToInteger() // Preserve the required argument coercion and abrupt completion.
+	return valueFalse
 }
