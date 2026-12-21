@@ -955,3 +955,34 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 		t.Fatalf("shared target bytes = %v", got)
 	}
 }
+
+
+func TestDataViewConstructorBoundsAvoidIntegerOverflow(t *testing.T) {
+	vm := New()
+	_, err := vm.RunString(`
+		var buffer = new ArrayBuffer(4);
+		var threw = false;
+		try {
+			new DataView(buffer, 1, Number.MAX_SAFE_INTEGER);
+		} catch (e) {
+			threw = e instanceof RangeError;
+		}
+		if (!threw) throw new Error("oversized DataView length must throw RangeError");
+
+		threw = false;
+		try {
+			new DataView(buffer, Number.MAX_SAFE_INTEGER, 1);
+		} catch (e) {
+			threw = e instanceof RangeError;
+		}
+		if (!threw) throw new Error("oversized DataView offset must throw RangeError");
+
+		var exact = new DataView(buffer, 4, 0);
+		if (exact.byteLength !== 0 || exact.byteOffset !== 4) {
+			throw new Error("zero-length DataView at end of buffer was rejected");
+		}
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+}
