@@ -8130,3 +8130,46 @@ func TestPageRuntimeOwnerCompletionIDSequenceExhaustion(t *testing.T) {
 		t.Fatal("owner did not resume after release")
 	}
 }
+
+func TestPageRuntimeOwnerContextCancellationInterruptsWakeCheckpoint(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	started := make(chan struct{})
+	var cleaned atomic.Bool
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1052, nil, func(runtime *goja.Runtime) {
+		close(started)
+		_, _ = runtime.RunString("while (true) {}")
+	}, func(*goja.Runtime) {
+		cleaned.Store(true)
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	owner.notify()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("owner did not start its wake checkpoint")
+	}
+
+	cancel()
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("parent context cancellation did not interrupt the wake checkpoint")
+	}
+	if !cleaned.Load() {
+		t.Fatal("Runtime cleanup handler did not run after wake cancellation")
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 1052,
+		kind: "after-wake-cancellation",
+		apply: func(*goja.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("completion after wake cancellation error = %v, want owner-closed error", err)
+	}
+}
