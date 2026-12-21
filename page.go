@@ -1082,6 +1082,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			}()
 			callback(requestSnapshot, responseSnapshot)
 		}()
+		dispatchSuperseded := false
 		func() {
 			// The pristine source may own a replayable body reader. Release it
 			// after error dispatch (also when an error observer itself panics).
@@ -1102,6 +1103,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				current = navigationSeq == p.navSeq
 				p.navMu.Unlock()
 				if !current {
+					dispatchSuperseded = true
 					return
 				}
 				errorRequestSnapshot := cloneRequestSnapshot(errorRequestBase)
@@ -1115,6 +1117,9 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				}()
 			}
 		}()
+		if dispatchSuperseded {
+			return
+		}
 		}
 	}
 }
