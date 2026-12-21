@@ -656,3 +656,18 @@ func TestExecuteTest262MissingIncludeDoesNotPassRuntimeNegative(t *testing.T) {
 		t.Fatalf("missing harness must not satisfy runtime negative: %#v", got)
 	}
 }
+
+func TestExecuteTest262ScheduledNonReadyNeverRuns(t *testing.T) {
+	for _, status := range []test262CaseStatus{test262Skipped, test262Unsupported} {
+		t.Run(string(status), func(t *testing.T) {
+			tc := test262ScheduledCase{
+				ID: "not-ready.js", Source: `throw new Error("must not run");`,
+				Status: status, Reasons: []string{"first reason", "second reason"},
+			}
+			got := executeTest262Case(tc, test262ExecutionOptions{})
+			if got.ID != tc.ID || got.Status != status || got.Reason != "first reason; second reason" {
+				t.Fatalf("non-ready case must preserve scheduling outcome: %#v", got)
+			}
+		})
+	}
+}
