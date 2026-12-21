@@ -1295,3 +1295,35 @@ func TestSharedTypedArrayCallbackMethodsObserveLiveIndexedValues(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+
+func TestSharedTypedArraySortComparatorThrowDoesNotWriteSortedSnapshot(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if err := vm.Set("sharedSortThrowBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := vm.RunString(`
+		const values = new Int32Array(sharedSortThrowBacking);
+		values.set([3, 1, 2]);
+		try {
+			values.sort((a, b) => {
+				values[0] = 99;
+				throw new Error("stop comparator");
+			});
+			throw new Error("sort comparator exception was swallowed");
+		} catch (error) {
+			if (error.message !== "stop comparator") throw error;
+		}
+		if (values.join(",") !== "99,1,2") {
+			throw new Error("sort wrote its sorted snapshot after comparator threw: " + values);
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+}
