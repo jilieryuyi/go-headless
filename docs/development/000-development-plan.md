@@ -9710,3 +9710,29 @@ Commits: `f2a0b9dca4ce`, `766dcb2e942c`.
 
 - Reconcile explicit-ID completion producers and tests with the ordered-ID API; retain explicit IDs only where stable replay/deduplication is intentional.
 - Add the navigation-scheduler infrastructure-failure regression only if queue failure can be injected without production test hooks.
+
+
+# Stage 1021 — Fatal classification for completion sequence exhaustion
+
+**Status: classifier fix and colocated regression committed; execution and CI validation pending.**
+
+## Finding
+
+The Stage 1020 sequence-exhausted error is an owner infrastructure failure, but the classic-script recoverability classifier did not yet exclude it. Without this follow-up, the scheduler could misclassify an exhausted completion-ID allocator as a per-script failure and dispatch a script `error` event rather than aborting the navigation.
+
+## Changes
+
+- [x] Exclude `errPageRuntimeOwnerCompletionSequenceExhausted` from recoverable classic-script failures.
+- [x] Extend the existing `TestIsRecoverableClassicScriptFailureSeparatesScriptAndNavigationErrors` table to assert the new error is navigation-fatal.
+- [x] Audit production completion enqueue paths: async script fetch delivery uses `enqueueNextHostCompletion`; remaining explicit-ID calls are confined to Runtime-owner tests for stable-ID, duplicate, ordering, queue-capacity, and shutdown behavior.
+- [x] Keep regression coverage in `page_pipeline_test.go`; no new test file.
+- [ ] Run focused classifier, completion sequence exhaustion, queue-saturation, async scheduling, and cancellation regressions.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commits: `a0007a41304f`, `835c1a6bff4f`.
+
+## Next increments
+
+- Add an end-to-end navigation scheduler regression for completion queue infrastructure failures if it can be injected through existing test seams without production-only hooks.
+- Continue reviewing completion queue shutdown, deduplication-window boundaries, and async worker terminal delivery.
