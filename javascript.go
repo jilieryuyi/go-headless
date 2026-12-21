@@ -1422,13 +1422,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 func (b *jsDOMBridge) installAbortController() error {
 	rt := b.runtime
 	signalConstructor := func(call goja.ConstructorCall) *goja.Object {
-		if len(call.Arguments) != 0 {
-			panic(rt.NewTypeError("Illegal constructor"))
-		}
-		object := call.This
-		b.abortSignalStates[object] = &browserAbortSignalState{reason: goja.Undefined()}
-		if err := b.installEventTarget(object); err != nil { panic(err) }
-		return object
+		panic(rt.NewTypeError("Illegal constructor"))
 	}
 	if err := rt.Set("AbortSignal", signalConstructor); err != nil { return err }
 	signalPrototype := rt.Get("AbortSignal").ToObject(rt).Get("prototype").ToObject(rt)
@@ -1454,7 +1448,6 @@ func (b *jsDOMBridge) installAbortController() error {
 	controllerConstructor := func(call goja.ConstructorCall) *goja.Object {
 		controller := call.This
 		signal := rt.NewObject()
-		if _, err := rt.RunString("Object.setPrototypeOf"); err != nil { panic(err) }
 		setPrototype, ok := goja.AssertFunction(rt.Get("Object").ToObject(rt).Get("setPrototypeOf"))
 		if !ok { panic(rt.NewTypeError("Object.setPrototypeOf is unavailable")) }
 		if _, err := setPrototype(rt.Get("Object"), signal, signalPrototype); err != nil { panic(err) }
