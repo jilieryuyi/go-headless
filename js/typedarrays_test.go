@@ -30,7 +30,7 @@ func TestArrayBufferGoWrapper(t *testing.T) {
 	vm := New()
 	data := []byte{0xAA, 0xBB}
 	buf := vm.NewArrayBuffer(data)
-	vm.Set("buf", buf.val)
+	vm.Set("buf", buf)
 	_, err := vm.RunString(`
 	var a = new Uint8Array(buf);
 	if (a.length !== 2 || a[0] !== 0xAA || a[1] !== 0xBB) {
