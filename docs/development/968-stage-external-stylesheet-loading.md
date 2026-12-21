@@ -17,6 +17,7 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 - [x] Keep all stylesheet state on the uncommitted candidate document. Fetch or parse errors abort the candidate; the previous active document remains installed.
 - [x] Add a colocated integration regression for relative URLs, redirects, request observation, and external-versus-embedded cascade order.
 - [x] Add a regression proving an HTTP failure loading an external stylesheet prevents the candidate document from committing.
+- [x] Verify a failed stylesheet navigation preserves the previously committed document and its title.
 
 ## Current policy and limitations
 
@@ -28,7 +29,7 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 
 ## Validation status
 
-- Regression tests are committed in `page_pipeline_test.go`.
+- Regression tests are committed in `page_pipeline_test.go`, including redirect/cascade and failed-candidate preservation cases.
 - Exact-head Linux, macOS, and Windows Actions run must complete before marking this stage verified.
 - Run focused page-pipeline tests, full `CGO_ENABLED=0 go test ./...`, race-sensitive tests, and `CGO_ENABLED=0 go vet ./...`.
 
