@@ -156,7 +156,10 @@ func (b *Browser) NewPage() (*Page, error) {
 		return nil, errors.New("goheadless: browser is not initialized")
 	}
 	doc := newDocument()
-	page := &Page{client: b.client, userAgent: b.userAgent, renderConfig: b.renderConfig, document: doc}
+	page := &Page{
+		client: b.client, userAgent: b.userAgent, renderConfig: b.renderConfig, document: doc,
+		resourceFetcher: &HTTPResourceLoader{Client: b.client, UserAgent: b.userAgent},
+	}
 	doc.onChange = func() { page.notifyChange(doc) }
 	return page, nil
 }
