@@ -2267,7 +2267,7 @@ func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
 			const mismatch = Atomics.waitAsync(view, 0, 1, {
 				valueOf() { coerced = true; return 10; }
 			});
-			if (mismatch.async || mismatch.value !== "not-equal" || coerced) return false;
+			if (mismatch.async || mismatch.value !== "not-equal" || !coerced) return false;
 
 			const negative = Atomics.waitAsync(view, 0, 0, -1);
 			if (negative.async || negative.value !== "timed-out") return false;
