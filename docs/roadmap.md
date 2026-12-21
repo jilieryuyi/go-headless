@@ -10446,3 +10446,13 @@ Test: 7a13ee485f468dc455f8b3e3732c58419db6e594. Existing implementation unchange
 - [ ] Verify exact-head CI.
 
 Test: 6f1efd153d615b279eb51e17944148d0371c5bb2. Existing implementation unchanged.
+
+
+## Stage 878 — Duplicate Test262 IDs are atomic
+
+**Status: regression strengthened; CI pending.**
+
+- [x] Assert exact duplicate-ID error and no partial suite report.
+- [ ] Verify exact-head CI.
+
+Test: 33ef6e460a255616c42cd17a774ad6005a635403. Existing implementation unchanged.
