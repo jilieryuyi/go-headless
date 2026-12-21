@@ -10765,3 +10765,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Correct shared ArrayBuffer test fixtures to pass the JavaScript object rather than a reflected Go internal struct (6485bfe, 3d5978d).
 - [ ] Re-run full suite and inspect remaining failures, including shared TypedArray and Atomics tests.
 - [ ] Verify exact-head CI on Ubuntu, macOS and Windows; do not mark complete until validated.
+
+### Stage 1099 — Full-suite Windows log follow-up
+
+**Status: IN PROGRESS; VALIDATION PENDING.**
+
+- [x] Inspect supplied full-suite log; compilation now proceeds to tests.
+- [x] Correct signed BigInt shared typed-array raw bit conversion and shared snapshot export for multi-byte element types (a83709c).
+- [x] Prefer canonical request metadata for incomplete resource response snapshots (95a7d80).
+- [x] Fix Test262 injected read-error fixture to override the embedded MapFS ReadFile fast path (2c0528c).
+- [ ] Re-run shared TypedArray, Atomics, runtime waitAsync and Test262 discovery tests.
+- [ ] Investigate remaining page pipeline resource discovery, script executor and nil-pointer panic; inspect fresh full-suite output.
+- [ ] Verify full suite and CI on the latest main commit before marking complete.
