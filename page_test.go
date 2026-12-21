@@ -4782,6 +4782,17 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 		}
 	})
 
+	t.Run("fills empty response headers", func(t *testing.T) {
+		responseRequest := &http.Request{Method: http.MethodGet, URL: finalURL, Header: make(http.Header)}
+		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest})
+		if got.Header.Get("Accept") != "text/css" || got.Header.Get("X-Resource") != "known" {
+			t.Fatalf("observer headers = %#v, want fallback headers", got.Header)
+		}
+		if responseRequest.Header == nil || len(responseRequest.Header) != 0 {
+			t.Fatal("observer metadata merge mutated empty fetcher headers")
+		}
+	})
+
 	t.Run("keeps explicit response metadata", func(t *testing.T) {
 		responseRequest := &http.Request{
 			Method: http.MethodHead,
