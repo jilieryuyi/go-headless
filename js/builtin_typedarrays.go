@@ -1152,7 +1152,7 @@ func (r *Runtime) typedArrayProto_slice(call FunctionCall) Value {
 		} else {
 			for i := 0; i < count; i++ {
 				ta.viewedArrayBuf.ensureNotDetached(true)
-				dst.typedArray.set(i, ta.typedArray.get(ta.offset+start+i))
+				dst._putIdx(i, ta._getIdx(start+i))
 			}
 		}
 		return dst.val
