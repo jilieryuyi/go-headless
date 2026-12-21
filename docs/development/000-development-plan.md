@@ -10567,3 +10567,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: d597c42.
+
+### Stage 1080 — Child-Realm lexical redeclaration recovery
+
+**Status: REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING.**
+
+- [x] Cover SyntaxError on duplicate global lexical declaration.
+- [x] Verify the original binding survives and remains isolated from the parent.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: 3b89f5f.
