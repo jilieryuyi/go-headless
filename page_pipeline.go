@@ -118,6 +118,7 @@ type ResourceResponse struct {
 	StatusCode int
 	Header http.Header
 	Body []byte
+	Response *http.Response
 }
 
 // ResourceFetcher is the single network boundary for document and subresource
@@ -197,9 +198,16 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	}
 	finalURL := req.URL
 	if resp.Request != nil && resp.Request.URL != nil { finalURL = resp.Request.URL }
+	responseSnapshot := new(http.Response)
+	*responseSnapshot = *resp
+	responseSnapshot.Header = resp.Header.Clone()
+	responseSnapshot.Trailer = resp.Trailer.Clone()
+	responseSnapshot.TransferEncoding = append([]string(nil), resp.TransferEncoding...)
+	responseSnapshot.Request = &http.Request{Method: req.Method, URL: cloneURL(finalURL), Header: req.Header.Clone()}
+	responseSnapshot.Body = io.NopCloser(strings.NewReader(string(body)))
 	return &ResourceResponse{
 		Request: resource, FinalURL: cloneURL(finalURL), StatusCode: resp.StatusCode,
-		Header: resp.Header.Clone(), Body: body,
+		Header: resp.Header.Clone(), Body: body, Response: responseSnapshot,
 	}, nil
 }
 
