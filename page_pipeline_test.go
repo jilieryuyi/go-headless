@@ -6573,3 +6573,109 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
+
+
+func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T) {
+	// Repeatedly release the Runtime owner and begin shutdown at the same
+	// boundary. Either terminal path may win, but every fetch must be
+	// delivered exactly once and all workers must be joined.
+	for iteration := 0; iteration < 32; iteration++ {
+		fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
+			"/race.js": time.Millisecond,
+		}}
+		page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+		owner, err := newPageRuntimeOwnerForGeneration(context.Background(), uint64(1100+iteration), nil)
+		if err != nil {
+			t.Fatalf("iteration %d: create Runtime owner: %v", iteration, err)
+		}
+		baseURL, _ := url.Parse("https://example.test/index.html")
+		entered := make(chan struct{})
+		release := make(chan struct{})
+		requestDone := make(chan error, 1)
+		go func() {
+			_, runErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+				close(entered)
+				<-release
+				return nil, nil
+			})
+			requestDone <- runErr
+		}()
+		select {
+		case <-entered:
+		case <-time.After(time.Second):
+			owner.close()
+			t.Fatalf("iteration %d: Runtime owner did not enter blocking request", iteration)
+		}
+		results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner,
+			[]pageScript{{src: "/race.js", order: 0}}, baseURL, NewResourceBudget(1024), 1024)
+		if err != nil {
+			close(release)
+			owner.close()
+			t.Fatalf("iteration %d: start async fetch: %v", iteration, err)
+		}
+		deadline := time.After(time.Second)
+		for len(owner.completions) == 0 {
+			select {
+			case <-deadline:
+				close(release)
+				owner.close()
+				t.Fatalf("iteration %d: completion was not queued", iteration)
+			case <-time.After(time.Millisecond):
+			}
+		}
+		start := make(chan struct{})
+		var racers sync.WaitGroup
+		racers.Add(2)
+		go func() {
+			defer racers.Done()
+			<-start
+			owner.close()
+		}()
+		go func() {
+			defer racers.Done()
+			<-start
+			close(release)
+		}()
+		close(start)
+		racers.Wait()
+		select {
+		case requestErr := <-requestDone:
+			if requestErr != nil {
+				t.Fatalf("iteration %d: blocking owner request: %v", iteration, requestErr)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: Runtime owner request did not finish", iteration)
+		}
+		select {
+		case result, open := <-results:
+			if !open {
+				t.Fatalf("iteration %d: result stream closed without a result", iteration)
+			}
+			if result.script.src != "/race.js" {
+				t.Fatalf("iteration %d: result script = %q, want /race.js", iteration, result.script.src)
+			}
+			if result.err != nil && !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+				t.Fatalf("iteration %d: unexpected completion error: %v", iteration, result.err)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: fetch completion was lost during owner shutdown", iteration)
+		}
+		select {
+		case _, open := <-results:
+			if open {
+				t.Fatalf("iteration %d: duplicate completion result delivered", iteration)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: result stream did not close", iteration)
+		}
+		if err := <-done; err != nil {
+			t.Fatalf("iteration %d: fetch coordinator: %v", iteration, err)
+		}
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		if active != 0 {
+			t.Fatalf("iteration %d: active fetch workers = %d, want 0", iteration, active)
+		}
+	}
+}
