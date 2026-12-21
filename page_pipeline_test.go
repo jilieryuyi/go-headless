@@ -3665,3 +3665,54 @@ func TestWindowRejectionEventSkipsListenerRemovedDuringDispatch(t *testing.T) {
 		t.Fatalf("removed listener calls = %d, want 0", got)
 	}
 }
+
+
+func TestSharedEventTargetRegistrationAndDispatch(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.eventTargets = [];
+		const element = document.createElement("div");
+		function onPing(event) {
+			eventTargets.push(this === event.currentTarget);
+		}
+		document.addEventListener("ping", onPing);
+		element.addEventListener("ping", onPing);
+		window.addEventListener("ping", onPing);
+		const makeEvent = () => ({
+			type: "ping",
+			defaultPrevented: false,
+			preventDefault() { this.defaultPrevented = true; }
+		});
+		globalThis.documentDispatchResult = document.dispatchEvent(makeEvent());
+		globalThis.elementDispatchResult = element.dispatchEvent(makeEvent());
+		globalThis.windowDispatchResult = window.dispatchEvent(makeEvent());
+		globalThis.eventElement = element;
+	`); err != nil {
+		t.Fatalf("register and dispatch events: %v", err)
+	}
+	if got := runtime.Get("eventTargets").Export().([]interface{}); len(got) != 3 || got[0] != true || got[1] != true || got[2] != true {
+		t.Fatalf("event listener target bindings = %#v, want three true values", got)
+	}
+	for _, name := range []string{"documentDispatchResult", "elementDispatchResult", "windowDispatchResult"} {
+		if got := runtime.Get(name).ToBoolean(); !got {
+			t.Fatalf("%s = false, want true", name)
+		}
+	}
+	if _, err := runtime.RunString(`
+		eventElement.addEventListener("cancel", function(event) { event.preventDefault(); });
+		globalThis.cancelDispatchResult = eventElement.dispatchEvent({
+			type: "cancel",
+			defaultPrevented: false,
+			preventDefault() { this.defaultPrevented = true; }
+		});
+	`); err != nil {
+		t.Fatalf("dispatch cancelable event: %v", err)
+	}
+	if got := runtime.Get("cancelDispatchResult").ToBoolean(); got {
+		t.Fatal("dispatchEvent returned true after preventDefault")
+	}
+}
