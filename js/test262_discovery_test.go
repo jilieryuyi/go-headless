@@ -268,10 +268,11 @@ func BenchmarkDiscoverTest262CasesLargeSuite(b *testing.B) {
 
 func TestDiscoverAndExecuteTest262SuiteEndToEnd(t *testing.T) {
 	files := fstest.MapFS{
-		"test/a-pass.js":        {Data: []byte("/*---\n---*/\ntrue;")},
+		"test/a-pass.js":        {Data: []byte("/*---\nincludes: [helper.js]\n---*/\nif (test262Helper !== 42) throw new Error('harness include missing');")},
 		"test/b-skip.js":        {Data: []byte("/*---\nfeatures: [Promise]\n---*/\ntrue;")},
 		"test/c-unsupported.js": {Data: []byte("/*---\nfeatures: [Temporal]\n---*/\ntrue;")},
 		"test/d-fail.js":        {Data: []byte("/*---\n---*/\nthrow new Error('expected failure');")},
+		"test/harness/helper.js": {Data: []byte("var test262Helper = 42;")},
 	}
 	discovered, err := discoverTest262Cases(files, "test", test262ScheduleOptions{
 		SkipIDs: map[string]string{"b-skip.js": "known integration exclusion"},
@@ -279,7 +280,11 @@ func TestDiscoverAndExecuteTest262SuiteEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	summary, err := executeTest262Suite(discovered, test262ExecutionOptions{})
+	includes, err := loadTest262Includes(files, "test/harness", []string{"helper.js"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	summary, err := executeTest262Suite(discovered, test262ExecutionOptions{Includes: includes})
 	if err != nil {
 		t.Fatal(err)
 	}
