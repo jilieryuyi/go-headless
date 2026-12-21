@@ -1571,3 +1571,23 @@ func TestSharedByteStoreConcurrentReadsObserveWholeWrites(t *testing.T) {
 	close(start)
 	wg.Wait()
 }
+
+
+func TestSharedByteStoreZeroLengthAndOverflowBounds(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.readAt(4, nil) || !store.writeAt(4, nil) {
+		t.Fatal("zero-length access at the end of the store must succeed")
+	}
+	maxInt := int(^uint(0) >> 1)
+	for _, offset := range []int{-1, 5, maxInt} {
+		if store.readAt(offset, nil) {
+			t.Errorf("readAt(%d, empty) unexpectedly succeeded", offset)
+		}
+		if store.writeAt(offset, nil) {
+			t.Errorf("writeAt(%d, empty) unexpectedly succeeded", offset)
+		}
+	}
+}
