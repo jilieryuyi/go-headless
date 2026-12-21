@@ -209,7 +209,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			model.Href = cloneURL(finalStylesheetURL)
 			model.Order = stylesheet.Order
 			rootKey := stylesheetURLKey(finalStylesheetURL)
-			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, model.Source, finalStylesheetURL, navigationSeq, candidate.budget, processor, map[string]struct{}{rootKey: {}}, make(map[string]string), 0, new(int))
+			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, model.Source, finalStylesheetURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, make(map[string]string), 0, new(int))
 			if importErr != nil { return importErr }
 			model.Source = expandedSource
 			candidate.stylesheets = append(candidate.stylesheets, model)
@@ -269,7 +269,7 @@ func stylesheetURLKey(value *url.URL) string {
 
 // expandStylesheetImports resolves and fetches applicable @imports before the
 // containing stylesheet, preserving CSS source order and sharing navigation limits.
-func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, ancestors map[string]struct{}, cache map[string]string, depth int, count *int) (string, error) {
+func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, candidate *navigationCandidate, ancestors map[string]struct{}, cache map[string]string, depth int, count *int) (string, error) {
 	if err := ctx.Err(); err != nil { return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err) }
 	if depth > maxCSSImportDepth { return "", fmt.Errorf("goheadless: CSS @import nesting exceeds limit %d", maxCSSImportDepth) }
 	imports := parseCSSImportPrelude(source)
@@ -302,6 +302,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			return "", fmt.Errorf("goheadless: load CSS import %s: %w", resolved.Redacted(), err)
 		}
 		if loaded == nil { return "", fmt.Errorf("goheadless: load CSS import %s: resource loader returned an empty response", resolved.Redacted()) }
+		if candidate != nil { candidate.loadedResources = append(candidate.loadedResources, loaded) }
 		request := &http.Request{Method: http.MethodGet, URL: cloneURL(resolved), Header: headers.Clone()}
 		response := loaded.Response
 		if response == nil {
@@ -329,7 +330,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		for ancestor := range ancestors { nextAncestors[ancestor] = struct{}{} }
 		nextAncestors[key] = struct{}{}
 		nextAncestors[finalKey] = struct{}{}
-		nested, nestedErr := p.expandStylesheetImports(ctx, model.Source, finalURL, navigationSeq, budget, processor, nextAncestors, cache, depth+1, count)
+		nested, nestedErr := p.expandStylesheetImports(ctx, model.Source, finalURL, navigationSeq, budget, processor, candidate, nextAncestors, cache, depth+1, count)
 		if nestedErr != nil { return "", nestedErr }
 		cache[key] = nested
 		cache[finalKey] = nested
