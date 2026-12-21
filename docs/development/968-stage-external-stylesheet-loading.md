@@ -64,7 +64,7 @@ Implementation commits include `15348bdd2b23a34f615e95c10d560b7ef7d66da9` and `5
 ## Progress update — viewport-aware stylesheet activation
 
 - [x] Reuse the page's configured viewport dimensions during stylesheet discovery.
-- [x] Evaluate supported width/height, orientation, and aspect-ratio features for linked stylesheets and nested `@import` rules.
+- [x] Evaluate supported width/height, orientation, and aspect-ratio features for linked stylesheets and nested `@import` rules, including Media Queries Level 4 range syntax and CSS absolute/font-relative length units.
 - [x] Support `only`/`not` modifiers and comma-separated alternatives within the bounded query grammar.
 - [x] Keep unknown media features inactive until their environment inputs are modeled.
 - [x] Add unit, discovery, and navigation regressions.
