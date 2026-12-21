@@ -11688,7 +11688,8 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 - [x] Skip disabled and alternate stylesheets during discovery.
 - [x] Apply basic media-type filtering for `all` and `screen`, including comma-separated alternatives; ignore `print`-only links.
 - [x] Explicitly ignore unsupported media feature queries until a viewport/media model exists; cover this behavior in discovery tests.
-- [ ] Add CSS `@import` fetching with recursion/cycle protection and shared navigation budget.
+- [x] Extract top-level `@import` URL and media metadata in the no-I/O stylesheet parser.
+- [ ] Fetch applicable imports recursively with cycle/depth/count protection and the shared navigation budget.
 
 
 
@@ -11731,3 +11732,16 @@ Implementation head before this roadmap update: `4e22a8af10ae76cd5f471f18f9049db
 - [x] Add a colocated discovery regression covering disabled, alternate, print, screen, and comma-separated media values.
 - [ ] Add viewport-aware media feature evaluation and CSS `@import` loading.
 - [ ] Verify exact-head CI and run race/vet/CGO-disabled validation.
+
+
+### Stage 968 progress — CSS import prelude parsing
+
+- [x] Add a structured `CSSImport` record to `StylesheetModel`.
+- [x] Extract top-level quoted-string and `url(...)` imports, preserving media qualifiers.
+- [x] Respect the stylesheet prelude boundary; ignore late imports after ordinary rules.
+- [x] Keep parsing local and network-free; add a colocated parser regression.
+- [ ] Resolve import URLs against the containing stylesheet's final URL and fetch applicable imports recursively under the navigation budget.
+- [ ] Add cycle, depth, count, media, redirect, cancellation, and budget regressions.
+
+Implementation commit: `88e1ce2b4115e973bb425ac8f00fdbfdc7a2d08e`.
+Regression commit: `b842935331c496b125befbf83e1e65861a024113`.
