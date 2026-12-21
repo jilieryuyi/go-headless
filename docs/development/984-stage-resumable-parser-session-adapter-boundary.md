@@ -38,4 +38,4 @@ Page navigation currently prepares document resources and stylesheets before scr
 
 ## Validation status
 
-The code and tests are committed on `main`. Exact-head Actions run [50730287380](https://github.com/jilieryuyi/go-headless/actions/runs/50730287380) is queued; no platform result is available yet.
+The code and tests are committed on `main`. Exact-head Actions runs for the live-DOM adapter and cancellation tests are queued; see [the latest workflow runs](https://github.com/jilieryuyi/go-headless/actions).
