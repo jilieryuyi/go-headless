@@ -2336,34 +2336,42 @@ func (p *parser) parseNext() (bool, error) {
 func (p *parser) parse() error {
 	for {
 		done, err := p.parseNext()
-		if err != nil { return err }
-		if done { return nil }
+		if err != nil {
+			return err
+		}
+		if done {
+			return nil
+		}
 	}
 }
 
 // ParserSession incrementally drives the upstream HTML5 tree builder.
 type ParserSession struct {
-	p *parser
+	p    *parser
 	done bool
-	err error
+	err  error
 }
 
 // NewParserSession creates a resumable HTML5 document parser session.
 func NewParserSession(r io.Reader, opts ...ParseOption) *ParserSession {
 	p := &parser{
-		tokenizer: NewTokenizer(r),
-		doc: &Node{Type: DocumentNode},
-		scripting: true,
+		tokenizer:  NewTokenizer(r),
+		doc:        &Node{Type: DocumentNode},
+		scripting:  true,
 		framesetOK: true,
-		im: initialIM,
+		im:         initialIM,
 	}
-	for _, option := range opts { option(p) }
+	for _, option := range opts {
+		option(p)
+	}
 	return &ParserSession{p: p}
 }
 
 // Document returns the live, partially or fully constructed document tree.
 func (s *ParserSession) Document() *Node {
-	if s == nil || s.p == nil { return nil }
+	if s == nil || s.p == nil {
+		return nil
+	}
 	return s.p.doc
 }
 
@@ -2371,17 +2379,29 @@ func (s *ParserSession) Document() *Node {
 // element has been consumed, or EOF is reached. A nil node with nil error
 // means parsing is complete. Execute the returned script, then call again.
 func (s *ParserSession) NextScript() (*Node, error) {
-	if s == nil || s.p == nil { return nil, errors.New("html: nil parser session") }
-	if s.err != nil { return nil, s.err }
-	if s.done { return nil, nil }
+	if s == nil || s.p == nil {
+		return nil, errors.New("html: nil parser session")
+	}
+	if s.err != nil {
+		return nil, s.err
+	}
+	if s.done {
+		return nil, nil
+	}
 	for {
 		done, err := s.p.parseNext()
-		if err != nil { s.err = err; return nil, err }
+		if err != nil {
+			s.err = err
+			return nil, err
+		}
 		if script := s.p.scriptCompleted; script != nil {
 			s.p.scriptCompleted = nil
 			return script, nil
 		}
-		if done { s.done = true; return nil, nil }
+		if done {
+			s.done = true
+			return nil, nil
+		}
 	}
 }
 
