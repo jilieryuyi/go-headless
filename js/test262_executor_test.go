@@ -871,3 +871,29 @@ func TestExecuteTest262AsyncNegativeRemainsUnsupported(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteTest262BaselineIncludesAreNotRepeated(t *testing.T) {
+	tc := readyTest262Case("baseline-once.js",
+		"if (baselineCount !== 2) throw new Error('baseline repeated');",
+		test262Metadata{Includes: []string{"sta.js", "assert.js", "sta.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"sta.js": "var baselineCount = 1;",
+		"assert.js": "baselineCount++;",
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("explicit baseline includes must not execute twice: %#v", got)
+	}
+}
+
+func TestExecuteTest262DeclaredIncludesRunInOrder(t *testing.T) {
+	tc := readyTest262Case("include-order.js",
+		"if (includeOrder !== 'AB') throw new Error('wrong include order');",
+		test262Metadata{Includes: []string{"a.js", "b.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"a.js": "var includeOrder = 'A';",
+		"b.js": "includeOrder += 'B';",
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("declared includes must run in metadata order: %#v", got)
+	}
+}
