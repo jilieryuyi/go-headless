@@ -11268,7 +11268,7 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [x] Add a nested outer > empty block > overflow-hidden BFC > child regression to layout_test.go.
 - [x] Use mixed positive and negative margins on the outer chain, BFC root, descendant, and adjacent siblings.
 - [x] Compare descendant top margins of 10px and 40px; assert the 30px delta is contained in BFC/ancestor heights and reaches the following sibling.
-- [x] Assert ancestor/BFC top coordinates and the external sibling-to-sibling flow distance remain unchanged.
+- [x] Assert ancestor/BFC top coordinates and the external preceding/following sibling margin gaps remain unchanged.
 - [x] Reuse layout_test.go; no new test file and no production layout changes.
 - [ ] Run the focused test and related nested-empty/BFC/margin-collapse tests with a 10-second timeout.
 - [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
