@@ -9298,7 +9298,9 @@ Regression commit: `42288c693a42`, `0b57240c6d2a`.
 - [x] After parser/script processing and defer execution, transition to `interactive`, dispatch `readystatechange`, then `DOMContentLoaded`.
 - [x] After candidate commit and parser-time mutation publication, transition to `complete`, dispatch window `readystatechange`, then `load`.
 - [x] Run a Microtask checkpoint after each lifecycle event pair on the owning Runtime.
-- [x] Add colocated regression coverage for event targets, state values, and event order.
+- [x] Add colocated regression coverage for initial `loading`, event targets, state values, and event order.
+- [x] Verify the `DOMContentLoaded`-queued microtask is drained before window `load` listeners execute.
+- [x] Dispatch post-commit `load` with an independent bounded context so caller cancellation after commit does not suppress the event.
 - [ ] Audit navigation reentrancy and listener-triggered failures around lifecycle dispatch.
 - [ ] Expand resource-load timing semantics; current navigation still waits for its current subresource/script pipeline before commit.
 - [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head Ubuntu/macOS/Windows CI.
