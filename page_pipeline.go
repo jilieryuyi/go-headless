@@ -35,6 +35,7 @@ func newPagePipeline(client *http.Client, userAgent string) pagePipeline {
 	return pagePipeline{
 		fetcher: &HTTPResourceLoader{Client: client, UserAgent: userAgent},
 		stylesheetProcessor: cssStylesheetProcessor{},
+		scriptExecutor: gojaScriptExecutor{},
 		maxDocumentBytes: defaultMaxDocumentBytes,
 		maxResourceBytes: defaultMaxResourceBytes,
 		maxNavigationBytes: defaultMaxNavigationBytes,
@@ -280,6 +281,9 @@ type ScriptExecution struct {
 	Source string
 	Document *Document
 	BaseURL *url.URL
+	// Runtime is an opaque engine-owned realm handle. Pipeline code never
+	// inspects or mutates it; the selected ScriptExecutor owns its type.
+	Runtime any
 }
 
 // ScriptExecutor is the replaceable boundary between navigation and a JS
