@@ -12685,3 +12685,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Stage 1011 validation remains: focused repeated runs, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 
 - [x] Extend the existing deferred-fetch pump regression to verify Promise microtasks queued by an async script are drained before the next defer script executes; no additional test file. Test commit: `81406be40a65fd21d6cb7f022f2da14003cf6081`.
+
+
+## Stage 1012 — Runtime owner parent-context cancellation during host completion (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING**
+
+- [x] Add a deterministic regression that cancels the owner context while a host completion is executing an interruptible JavaScript loop.
+- [x] Assert cancellation interrupts the active completion, waits for Runtime shutdown, invokes the cleanup handler, and rejects later completion enqueues as owner-closed.
+- [x] Keep the regression beside existing Runtime-owner lifecycle tests in `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused test repeatedly, full CGO-disabled tests, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Test commit: `843bc9e216b8075676ff5ee82f80148f1e396632`.
