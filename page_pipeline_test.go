@@ -672,3 +672,52 @@ func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
 		}
 	}
 }
+
+
+// TestStylesheetMediaAppliesForViewport evaluates supported CSS viewport
+// media features using the same dimensions supplied to page rendering.
+func TestStylesheetMediaAppliesForViewport(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		width, height int
+		want bool
+	}{
+		{"screen and (min-width: 600px)", 800, 600, true},
+		{"screen and (max-width: 600px)", 800, 600, false},
+		{"screen and (min-height: 600px)", 800, 600, true},
+		{"screen and (max-height: 599px)", 800, 600, false},
+		{"(orientation: landscape)", 800, 600, true},
+		{"(orientation: portrait)", 800, 600, false},
+		{"(aspect-ratio: 4/3)", 800, 600, true},
+		{"(min-aspect-ratio: 16/9)", 800, 600, false},
+		{"only screen and (min-width: 700px)", 800, 600, true},
+		{"not screen and (min-width: 700px)", 800, 600, false},
+		{"not screen and (min-width: 900px)", 800, 600, true},
+		{"print, screen and (min-width: 700px)", 800, 600, true},
+		{"screen and (min-width: 900px)", 800, 600, false},
+		{"screen and (prefers-color-scheme: dark)", 800, 600, false},
+		{"screen and (min-width: 700px)", 0, 0, false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, tc.width, tc.height); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", tc.media, tc.width, tc.height, got, tc.want)
+		}
+	}
+}
+
+// TestDiscoverResourcesForViewport filters stylesheet links with viewport
+// feature queries before any network request is made.
+func TestDiscoverResourcesForViewport(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head>
+<link rel="stylesheet" href="/wide.css" media="screen and (min-width: 700px)">
+<link rel="stylesheet" href="/narrow.css" media="screen and (max-width: 699px)">
+<link rel="stylesheet" href="/portrait.css" media="(orientation: portrait)">
+<link rel="stylesheet" href="/unknown.css" media="(prefers-color-scheme: dark)">
+</head><body></body></html>`))
+	if err != nil { t.Fatal(err) }
+	base, err := url.Parse("https://example.test/")
+	if err != nil { t.Fatal(err) }
+	got := doc.DiscoverResourcesForViewport(base, 800, 600)
+	if len(got.Resources) != 1 || got.Resources[0].URL.Path != "/wide.css" {
+		t.Fatalf("viewport stylesheet resources = %#v, want only /wide.css", got.Resources)
+	}
+}
