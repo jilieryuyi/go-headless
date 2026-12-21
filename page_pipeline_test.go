@@ -377,3 +377,34 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	}
 	if calls != 1 { t.Fatalf("script executor calls = %d, want 1", calls) }
 }
+
+
+// TestDiscoverResourcesHonorsBasicStylesheetActivation verifies disabled,
+// alternate, and non-screen stylesheets are not fetched by the current engine.
+func TestDiscoverResourcesHonorsBasicStylesheetActivation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head>
+<link rel="stylesheet" href="/default.css">
+<link rel="stylesheet" href="/disabled.css" disabled>
+<link rel="alternate stylesheet" href="/alternate.css" title="alternate">
+<link rel="stylesheet" href="/print.css" media="print">
+<link rel="stylesheet" href="/screen.css" media="screen">
+<link rel="stylesheet" href="/mixed.css" media="print, screen">
+</head><body></body></html>`))
+	if err != nil { t.Fatalf("parse document: %v", err) }
+	base, err := url.Parse("https://example.test/index.html")
+	if err != nil { t.Fatal(err) }
+	discovery := doc.DiscoverResources(base)
+	if len(discovery.Resources) != 3 {
+		t.Fatalf("discovered stylesheets = %d, want 3", len(discovery.Resources))
+	}
+	want := []string{
+		"https://example.test/default.css",
+		"https://example.test/screen.css",
+		"https://example.test/mixed.css",
+	}
+	for i, request := range discovery.Resources {
+		if got := request.URL.String(); got != want[i] {
+			t.Errorf("stylesheet[%d] URL = %q, want %q", i, got, want[i])
+		}
+	}
+}
