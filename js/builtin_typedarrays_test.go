@@ -1866,9 +1866,13 @@ func TestAtomicsWaitCanBeInterrupted(t *testing.T) {
 }
 
 func TestSharedByteStoreNotifyCountPreservesFIFO(t *testing.T) {
-	store, err := newSharedByteStore(4)
+	store, err := newSharedByteStore(8)
 	if err != nil {
 		t.Fatal(err)
+	}
+	otherOffsetWaiter, equal, ok := store.waitAt(4, 4, bool(nativeEndian), 0)
+	if !ok || !equal {
+		t.Fatalf("register waiter at independent offset: equal=%v ok=%v", equal, ok)
 	}
 	waiters := make([]*sharedWaiter, 3)
 	for i := range waiters {
@@ -1910,6 +1914,22 @@ func TestSharedByteStoreNotifyCountPreservesFIFO(t *testing.T) {
 	}
 	if got := store.waiterCountAt(0, 4); got != 0 {
 		t.Fatalf("remaining waiter count = %d, want 0", got)
+	}
+	select {
+	case <-otherOffsetWaiter.ready:
+		t.Fatal("notify at offset zero woke a waiter registered at offset four")
+	default:
+	}
+	if got := store.waiterCountAt(4, 4); got != 1 {
+		t.Fatalf("independent-offset waiter count = %d, want 1", got)
+	}
+	if got := store.notifyAt(4, 4, 1, nil); got != 1 {
+		t.Fatalf("notify at independent offset = %d, want 1", got)
+	}
+	select {
+	case <-otherOffsetWaiter.ready:
+	default:
+		t.Fatal("notify at offset four did not wake its waiter")
 	}
 }
 
