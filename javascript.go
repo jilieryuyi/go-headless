@@ -1049,6 +1049,15 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				// Prefer async completions already delivered at this checkpoint
 				// before advancing the parser/defer script sequence.
 				if err := drainReadyAsyncResults(); err != nil { return "", "", nil, err }
+				// Async scripts may have consumed source budget while this fetch
+				// was in flight. Revalidate against the navigation-owned total
+				// immediately before committing the concurrently fetched resource.
+				if result.fetched == nil || result.fetched.resource == nil {
+					return "", "", nil, fmt.Errorf("goheadless: required script fetch returned an incomplete resource")
+				}
+				if int64(len(result.fetched.resource.Body)) > int64(maxTotalScriptBytes-totalBytes) {
+					return "", "", nil, fmt.Errorf("goheadless: aggregate script source budget exceeded")
+				}
 				source, sourceURL, commitErr := p.commitFetchedScriptResource(result.fetched, navigationSeq, candidate)
 				return source, sourceURL, resolved, commitErr
 			case completed := <-asyncResults:
