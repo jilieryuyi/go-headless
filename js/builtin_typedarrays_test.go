@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"sync"
 	"testing"
+	"time"
 )
 
 /*
@@ -1678,5 +1679,76 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 	`)
 	if err != nil { t.Fatal(err) }
 	if !result.ToBoolean() { t.Fatal("public SharedArrayBuffer construction, slicing, or Atomics brand checks failed") }
+}
+
+
+func TestAtomicsWaitNotifyAcrossRuntimes(t *testing.T) {
+	store, err := newSharedByteStore(8)
+	if err != nil { t.Fatal(err) }
+	waitVM := New()
+	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
+	waitBuffer.sharedData = store
+	if err := waitVM.Set("waitBuffer", waitBuffer); err != nil { t.Fatal(err) }
+
+	notifyVM := New()
+	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
+	notifyBuffer.sharedData = store
+	if err := notifyVM.Set("notifyBuffer", notifyBuffer); err != nil { t.Fatal(err) }
+
+	done := make(chan string, 1)
+	errs := make(chan error, 1)
+	go func() {
+		result, runErr := waitVM.RunString(`Atomics.wait(new Int32Array(waitBuffer), 0, 0, 2000)`)
+		if runErr != nil { errs <- runErr; return }
+		done <- result.String()
+	}()
+
+	deadline := time.Now().Add(time.Second)
+	for store.waiterCountAt(0, 4) == 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if store.waiterCountAt(0, 4) != 1 {
+		t.Fatal("Atomics.wait did not register its waiter")
+	}
+	result, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyBuffer), 0, 1)`)
+	if err != nil { t.Fatal(err) }
+	if result.ToInteger() != 1 {
+		t.Fatalf("Atomics.notify returned %v, want 1", result)
+	}
+	select {
+	case runErr := <-errs:
+		t.Fatal(runErr)
+	case status := <-done:
+		if status != "ok" { t.Fatalf("Atomics.wait returned %q, want ok", status) }
+	case <-time.After(time.Second):
+		t.Fatal("Atomics.wait was not woken by Atomics.notify")
+	}
+}
+
+func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("waitOrderBuffer", buf); err != nil { t.Fatal(err) }
+	result, err := vm.RunString(`
+		(() => {
+			const view = new Int32Array(waitOrderBuffer);
+			if (Atomics.wait(view, 0, 1, 100) !== "not-equal") return false;
+			if (Atomics.wait(view, 0, 0, 1) !== "timed-out") return false;
+			const timeout = { valueOf() { Atomics.store(view, 0, 1); return 100; } };
+			if (Atomics.wait(view, 0, 0, timeout) !== "not-equal") return false;
+			let unsupported = false;
+			try { Atomics.wait(new Uint32Array(waitOrderBuffer), 0, 0, 1); }
+			catch (e) { unsupported = e instanceof TypeError; }
+			return unsupported;
+		})()
+	`)
+	if err != nil { t.Fatal(err) }
+	if !result.ToBoolean() { t.Fatal("Atomics.wait mismatch, timeout, coercion order, or type validation failed") }
+	if count := store.waiterCountAt(0, 4); count != 0 {
+		t.Fatalf("Atomics.wait left %d stale waiters", count)
+	}
 }
 
