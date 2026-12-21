@@ -1160,6 +1160,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	for index, script := range plan.parserBlocking {
 		source, sourceURL := script.code, ""
 		var resolved *url.URL
+		scriptReady := true
 		if script.src != "" {
 			var err error
 			source, sourceURL, resolved, err = fetchRequiredAndPump(script)
@@ -1167,12 +1168,13 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
 					return nil, fmt.Errorf("goheadless: load script %q: %w", script.src, reportErr)
 				}
-				continue
+				scriptReady = false
 			}
 		} else if baseURL != nil { sourceURL = baseURL.String() }
-		if err := execute(script, source, sourceURL, resolved, index); err != nil {
-			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
-			continue
+		if scriptReady {
+			if err := execute(script, source, sourceURL, resolved, index); err != nil {
+				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+			}
 		}
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
 	}
@@ -1199,6 +1201,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
 		source, sourceURL := script.code, ""
 		var resolved *url.URL
+		scriptReady := true
 		if script.src != "" {
 			var err error
 			source, sourceURL, resolved, err = fetchRequiredAndPump(script)
@@ -1206,12 +1209,13 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
 					return nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, reportErr)
 				}
-				continue
+				scriptReady = false
 			}
 		} else if baseURL != nil { sourceURL = baseURL.String() }
-		if err := execute(script, source, sourceURL, resolved, index); err != nil {
-			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
-			continue
+		if scriptReady {
+			if err := execute(script, source, sourceURL, resolved, index); err != nil {
+				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return nil, reportErr }
+			}
 		}
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
 	}
