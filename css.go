@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"errors"
+	"context"
 	"math"
 	"math/big"
 	neturl "net/url"
@@ -90,7 +91,7 @@ func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
 	if d == nil || d.root == nil { return ComputedStyle{}, errors.New("goheadless: document is not initialized") }
 	node := findCSSMatch(d.root, trimCSSWhitespace(selector))
 	if node == nil { return ComputedStyle{}, errors.New("goheadless: selector did not match an element") }
-	return ComputedStyle{values: computeNodeStyle(node, collectCSSRules(d.root))}, nil
+	return ComputedStyle{values: computeNodeStyle(node, collectCSSRules(d))}, nil
 }
 
 func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
@@ -107,17 +108,34 @@ func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
 	return found
 }
 
-func collectCSSRules(root *xhtml.Node) []cssRule {
+func collectCSSRules(document *Document) []cssRule {
+	if document == nil || document.root == nil { return nil }
 	var rules []cssRule
-	walk(root, func(node *xhtml.Node) {
-		if node.Type != xhtml.ElementNode || node.Data != "style" { return }
-		var source strings.Builder
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+	walk(document.root, func(node *xhtml.Node) {
+		if node.Type != xhtml.ElementNode { return }
+		switch node.Data {
+		case "style":
+			var source strings.Builder
+			for child := node.FirstChild; child != nil; child = child.NextSibling {
+				if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+			}
+			rules = append(rules, parseCSS(source.String(), len(rules))...)
+		case "link":
+			if source, ok := document.externalStyleSheets[node]; ok {
+				rules = append(rules, parseCSS(source, len(rules))...)
+			}
 		}
-		rules = append(rules, parseCSS(source.String(), len(rules))...)
 	})
 	return rules
+}
+
+// cssStylesheetProcessor adapts the existing CSS parser to the navigation
+// pipeline. Parsing is local and never performs network I/O.
+type cssStylesheetProcessor struct{}
+
+func (cssStylesheetProcessor) ParseStylesheet(ctx context.Context, source string, href *neturl.URL) (*StylesheetModel, error) {
+	if err := ctx.Err(); err != nil { return nil, err }
+	return &StylesheetModel{Href: cloneURL(href), Source: source}, nil
 }
 
 func parseCSS(source string, baseOrder int) []cssRule {
