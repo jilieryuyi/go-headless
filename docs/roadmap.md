@@ -12539,3 +12539,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Stage 1004 follow-up: add a colocated parser-session regression proving a panicking host `unhandledrejection` callback is recovered, recorded as a bounded diagnostic, and does not escape the Runtime Owner request. Test added to `page_pipeline_test.go`; exact-head execution/CI pending. Commit: `5d7d3a8`.
 
 - [x] Stage 1004 follow-up: add a colocated regression for bounded diagnostics when the configured host Promise-rejection callback repeatedly panics; verifies the final retained slot and dropped-error counter. Commit: `aceded85`.
+
+- [x] JS package compile regression: keep `Atomics.notify` aligned with the runtime-aware `notifyAt(..., r)` signature; remove the stale unused `unsafe` import from `builtin_typedarrays.go`; and keep `TypedArray.prototype.copyWithin` element counts in `int64` while converting byte-slice lengths back to `int`. Existing shared/multi-byte `copyWithin` regressions remain colocated in `js/builtin_typedarrays_test.go`. Fix: `dacf82a`; exact-head CI pending. Consumers pinned to older pseudo-versions must update to a commit containing these fixes.
