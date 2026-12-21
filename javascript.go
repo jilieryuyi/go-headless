@@ -1224,6 +1224,7 @@ type jsDOMBridge struct {
 	eventStates map[*goja.Object]*browserDOMEventState
 	abortSignalStates map[*goja.Object]*browserAbortSignalState
 	eventLoop *browserEventLoop
+	closed bool
 }
 
 func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
@@ -1415,6 +1416,28 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	return err
 }
 
+
+
+ // Close releases EventTarget listener registrations and their AbortSignal
+ // hooks. It is safe to call more than once and must run on the Runtime owner.
+func (b *jsDOMBridge) Close() {
+	if b == nil || b.closed { return }
+	b.closed = true
+	for target, byType := range b.eventListeners {
+		for eventType, listeners := range byType {
+			for _, listener := range append([]browserEventListener(nil), listeners...) {
+				b.removeEventListenerRegistration(target, eventType, listener.callback, listener.capture)
+			}
+		}
+	}
+	clear(b.eventListeners)
+	clear(b.eventStates)
+	clear(b.abortSignalStates)
+	clear(b.elements)
+	clear(b.nodes)
+	b.documentTarget = nil
+	b.windowTarget = nil
+}
 
 // installAbortController provides the native AbortController / AbortSignal
 // surface used by addEventListener({signal}). AbortSignal dispatches through the
