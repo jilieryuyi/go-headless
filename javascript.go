@@ -1310,6 +1310,11 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 	event := rt.NewObject()
 	defaultPrevented := false
 	_ = event.Set("type", eventType)
+	window := rt.GlobalObject()
+	_ = event.Set("target", window)
+	_ = event.Set("currentTarget", window)
+	_ = event.Set("eventPhase", 2)
+	_ = event.Set("isTrusted", false)
 	_ = event.Set("promise", rejection.Promise.Value())
 	_ = event.Set("reason", rejection.Reason)
 	_ = event.Set("cancelable", true)
@@ -1320,11 +1325,17 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 	_ = event.DefineAccessorProperty("defaultPrevented",
 		rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(defaultPrevented) }),
 		goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE)
-	window := rt.GlobalObject()
 	dispatch := func(listener goja.Value) {
 		callback, ok := goja.AssertFunction(listener)
+		thisValue := goja.Value(window)
+		if !ok {
+			if object, isObject := listener.(*goja.Object); isObject {
+				callback, ok = goja.AssertFunction(object.Get("handleEvent"))
+				thisValue = object
+			}
+		}
 		if !ok { return }
-		if _, err := callback(window, event); err != nil && b.eventLoop != nil {
+		if _, err := callback(thisValue, event); err != nil && b.eventLoop != nil {
 			if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
 				b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s listener: %w", eventType, err))
 			} else {
