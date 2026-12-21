@@ -311,7 +311,7 @@ func TestParseTest262FrontmatterRejectsBlankOrPaddedRequirementNames(t *testing.
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := "/*---\\n" + tc.field + ": [" + tc.value + "]\\n---*/\\ntrue;"
+			source := "/*---\n" + tc.field + ": [" + tc.value + "]\n---*/\ntrue;"
 			_, _, err := parseTest262Frontmatter(source)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("error = %v, want message containing %q", err, tc.want)
@@ -327,12 +327,12 @@ func TestParseTest262FrontmatterRejectsPaddedNegativeFields(t *testing.T) {
 		negative string
 		want     string
 	}{
-		{name: "phase", negative: "phase: ' runtime '\\n  type: TypeError", want: "negative phase must not have surrounding whitespace"},
-		{name: "type", negative: "phase: runtime\\n  type: ' TypeError '", want: "negative type must not have surrounding whitespace"},
+		{name: "phase", negative: "phase: ' runtime '\n  type: TypeError", want: "negative phase must not have surrounding whitespace"},
+		{name: "type", negative: "phase: runtime\n  type: ' TypeError '", want: "negative type must not have surrounding whitespace"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := "/*---\\nnegative:\\n  " + strings.ReplaceAll(tc.negative, "\\n", "\\n  ") + "\\n---*/\\ntrue;"
+			source := "/*---\nnegative:\n  " + strings.ReplaceAll(tc.negative, "\n", "\n  ") + "\n---*/\ntrue;"
 			_, _, err := parseTest262Frontmatter(source)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("error = %v, want message containing %q", err, tc.want)
