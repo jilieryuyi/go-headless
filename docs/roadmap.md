@@ -13006,3 +13006,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run the focused Stage 1136–1137 regressions with a 10-second timeout.
 - [ ] Run the broader layout package tests and record actual results.
 - [ ] Continue to the next untested BFC margin-collapse boundary; CI status is not a development gate.
+
+
+### Stage 1138 — Padding and border stop empty-block margin collapse
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add grouped layout coverage proving top padding and top border prevent an otherwise empty block from transmitting its margin strut.
+- [x] Verify the adjacent BFC margins collapse independently on each side of the separator.
+- [ ] Run focused Stage 1136–1138 regressions with a 10-second timeout.
+- [ ] Run the broader layout package tests and record actual results.
+- [ ] Continue with other non-collapsing empty-block boundaries; CI status is not a development gate.
