@@ -1418,3 +1418,47 @@ func TestExecuteDocumentScriptsRejectsNilContext(t *testing.T) {
 	_, _, err := (&Page{}).executeDocumentScripts(nil, nil, nil, 0, nil)
 	if err == nil || !strings.Contains(err.Error(), "context must not be nil") { t.Fatalf("execution error = %v, want nil-context error", err) }
 }
+
+type recordingScriptFetcher struct {
+	maxBytes int64
+	calls int
+}
+
+func (f *recordingScriptFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	f.calls++
+	f.maxBytes = maxBytes
+	body := []byte("external")
+	if !budget.Reserve(int64(len(body))) { return nil, errors.New("resource budget exhausted") }
+	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
+}
+
+func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testing.T) {
+	fetcher := &recordingScriptFetcher{}
+	var executions int
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error { executions++; return nil })}}
+	candidate, err := newNavigationCandidate(context.Background(), 3)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	var first, last *xhtml.Node
+	appendScript := func(node *xhtml.Node) {
+		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
+		last = node
+	}
+	for i := 0; i < 3; i++ { appendScript(newScriptTextNode(strings.Repeat("x", maxScriptBytes))) }
+	appendScript(newScriptTextNode(strings.Repeat("y", 3<<20)))
+	external := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/external.js"}}}
+	appendScript(external)
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
+	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	_, _, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 3, candidate)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	wantLimit := int64(1 << 20)
+	if fetcher.calls != 1 { t.Fatalf("external fetch calls = %d, want 1", fetcher.calls) }
+	if fetcher.maxBytes != wantLimit { t.Fatalf("external fetch maxBytes = %d, want remaining budget %d", fetcher.maxBytes, wantLimit) }
+	if executions != 5 { t.Fatalf("script executions = %d, want 5", executions) }
+	if len(candidate.scripts) != 5 || !candidate.scripts[4].Record.External { t.Fatalf("external execution record missing: %#v", candidate.scripts) }
+}
