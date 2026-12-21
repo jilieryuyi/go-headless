@@ -7071,7 +7071,13 @@ func TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic(t *testing.T) {
 
 	if _, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		_, runErr := runtime.RunString(`Promise.reject("host callback must be isolated");`)
-		return nil, runErr
+		if runErr != nil {
+			return nil, runErr
+		}
+		if checkpointErr := session.eventLoop.performMicrotaskCheckpoint(context.Background()); checkpointErr != nil {
+			return nil, checkpointErr
+		}
+		return nil, nil
 	}); err != nil {
 		t.Fatalf("rejected Promise escaped through Runtime owner request: %v", err)
 	}
@@ -7114,7 +7120,13 @@ func TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics(t *tes
 			Promise.reject("first callback panic");
 			Promise.reject("second callback panic");
 		`)
-		return nil, runErr
+		if runErr != nil {
+			return nil, runErr
+		}
+		if checkpointErr := session.eventLoop.performMicrotaskCheckpoint(context.Background()); checkpointErr != nil {
+			return nil, checkpointErr
+		}
+		return nil, nil
 	}); err != nil {
 		t.Fatalf("rejected Promises escaped through Runtime owner request: %v", err)
 	}
@@ -7768,9 +7780,11 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 		t.Fatalf("successful async scripts = %#v, want only /good-status.js", candidate.scripts)
 	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+		badStatus := runtime.Get("badStatusMustNotRun")
+		asyncSibling := runtime.Get("asyncHTTPSiblingRan")
 		return []bool{
-			runtime.Get("badStatusMustNotRun").ToBoolean(),
-			runtime.Get("asyncHTTPSiblingRan").ToBoolean(),
+			badStatus != nil && badStatus.ToBoolean(),
+			asyncSibling != nil && asyncSibling.ToBoolean(),
 		}, nil
 	})
 	if err != nil { t.Fatalf("read async HTTP sibling state: %v", err) }
