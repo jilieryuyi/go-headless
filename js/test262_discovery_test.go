@@ -92,3 +92,14 @@ func TestDiscoverTest262CasesRejectsSymlinkedJavaScript(t *testing.T) {
 		t.Fatalf("expected symlinked Test262 input to be rejected, got %v", err)
 	}
 }
+
+func TestDiscoverTest262CasesRejectsSymlinkedRoot(t *testing.T) {
+	files := fstest.MapFS{
+		"test":           {Mode: fs.ModeSymlink, Data: []byte("actual")},
+		"actual/case.js": {Data: []byte("/*---\n---*/\ntrue;")},
+	}
+	_, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "test root") || !strings.Contains(err.Error(), "must not be a symlink") {
+		t.Fatalf("expected symlinked Test262 root to be rejected, got %v", err)
+	}
+}
