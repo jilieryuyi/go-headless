@@ -11618,7 +11618,6 @@ Stage notes: docs/development/963-stage-atomics-wait-notify-ordering.md.
 - [x] Keep tests in the existing `js/builtin_typedarrays_test.go` module.
 - [ ] Run focused/full Go tests, race detector, and vet.
 - [ ] Confirm exact-head CI on supported platforms; queued runs do not count as passes.
-- [x] Implement `Atomics.waitAsync` with Runtime-safe Promise/job-queue integration, timeout and notify completion, and FIFO/count behavior.
 - [ ] Expand Test262 wait/notify and waitAsync coverage.
 
 Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
