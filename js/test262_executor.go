@@ -247,9 +247,9 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 	}
 	if async {
 		// Async tests that complete through same-agent host completions (for
-			// example Atomics.waitAsync followed by Atomics.notify in the same
-			// script) must drain Runtime-owned async jobs on the owner goroutine
-			// before checking the bounded $DONE protocol.
+		// example Atomics.waitAsync followed by Atomics.notify in the same
+		// script) must drain Runtime-owned async jobs on the owner goroutine
+		// before checking the bounded $DONE protocol.
 		runtime.RunJobs()
 		switch {
 		case !completion.called:
