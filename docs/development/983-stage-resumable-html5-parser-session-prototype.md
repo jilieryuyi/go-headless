@@ -11,7 +11,7 @@ Introduce a narrowly scoped copy of the pinned upstream HTML5 parser and expose 
 - Tag commit: `e1fcd82abba34df74614020343be8eb1fe85f0d9`
 - Local package: `internal/html5`
 - Production source copied: 13 Go files across `internal/html5` and `internal/html5/atom`, approximately 281 KB (275 KiB) as committed, including package docs.
-- Original Go Authors BSD license headers are preserved in copied source files.
+- Original Go Authors BSD license headers are preserved in copied source files, and the upstream BSD license text is included at `internal/html5/LICENSE`.
 - Atom imports are rewritten to the repository-local `internal/html5/atom` package.
 - The upstream `parse.go` delta is intentionally narrow: extract one-token advancement into `parseNext`, retain the original parse loop on top of it, track a completed HTML script in text insertion mode, and expose `ParserSession`.
 
@@ -33,7 +33,7 @@ The pause marker is set only in upstream text insertion mode when the current op
 
 - Added a same-file test proving that the session yields after the script element is complete, leaves following markup unconsumed, resumes the same document, and remains terminal after EOF.
 - Compared the resumed final DOM serialization against one-shot parsing for a document containing foster-parented table text, implied table sections, adoption-agency formatting recovery, SVG foreign content, and post-script markup.
-- Corrected the malformed formatting recovery assertion to match adoption-agency behavior: the reconstructed italic element is a sibling after the bold element, rather than remaining nested inside it.
+- Kept the malformed-formatting assertion aligned with the no-furthest-block adoption-agency path: the existing nested italic text remains under the bold element, and following text order is preserved.
 - Exact-head CI run [50729684551](https://github.com/jilieryuyi/go-headless/actions/runs/50729684551) is queued. No test result is claimed until the platform jobs complete.
 
 ## Acceptance criteria
