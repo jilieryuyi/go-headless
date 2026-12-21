@@ -148,7 +148,13 @@ func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit fu
 				// their position in the document order, but do not emit them.
 			}
 		case xhtml.TextToken:
-			if current != nil { current.code += string(tokenizer.Text()) }
+			if current != nil && current.src == "" {
+				text := tokenizer.Text()
+				if len(text) > maxScriptBytes-len(current.code) {
+					return fmt.Errorf("goheadless: inline script exceeds %d byte limit", maxScriptBytes)
+				}
+				current.code += string(text)
+			}
 		case xhtml.EndTagToken:
 			name, _ := tokenizer.TagName()
 			if current != nil && strings.EqualFold(string(name), "script") {
