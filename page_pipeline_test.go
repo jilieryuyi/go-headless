@@ -2677,10 +2677,13 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
+	var laterScriptExecutions int
 	page := &Page{pipeline: pagePipeline{
 		fetcher: &recordingScriptFetcher{},
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if strings.Contains(execution.Source, "laterScriptRan") { laterScriptExecutions++ }
+			if strings.Contains(execution.Source, "laterScriptRan") {
+				laterScriptExecutions++
+			}
 			if strings.Contains(execution.Source, "script execution failed") { return errors.New("script execution failed") }
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
@@ -2693,7 +2696,6 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
-	var laterScriptExecutions int
 	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
 	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() }); err != nil {
 		t.Fatalf("install script error handler: %v", err)
