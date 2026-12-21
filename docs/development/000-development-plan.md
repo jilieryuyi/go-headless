@@ -10795,3 +10795,18 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Rename gojaScriptExecutor to headlessJSScriptExecutor in the root package.
 - [ ] Run the full suite and verify CI; investigate remaining failures.
 - [ ] Audit remaining upstream package-name references in subpackages and documentation, preserving attribution.
+
+### Stage 1102 — Full-suite debug.log follow-up
+
+**Status: IN PROGRESS; validation pending.**
+
+- [x] Inspect supplied Windows log (37,784 lines); root package panics in event listener re-registration; JS package reports shared typed-array and waitAsync failures.
+- [x] Recreate listener map after last listener removal (1bd5da7).
+- [x] Fix missing matching element in executor style fixture (68b0e5e).
+- [x] Restore inline execution recording in async ordering test (a847b94).
+- [x] Add missing parser checkpoint fixture ID (ac40d54).
+- [x] Align active stylesheet discovery fixture with alternate stylesheet exclusion (5be243d).
+- [ ] Investigate aggregate script budget error and HTTP 404 handling failures.
+- [ ] Investigate rejectionhandled dispatch during unhandledrejection.
+- [ ] Investigate shared DataView, typed-array offsets, species, constructor and Atomics.waitAsync failures.
+- [ ] Run full suite and CI on current main; do not mark complete until verified.
