@@ -2,6 +2,7 @@ package goja
 
 import (
 	"io/fs"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -157,5 +158,35 @@ func TestDiscoverTest262CasesDoesNotReturnPartialResultsOnMalformedCase(t *testi
 	}
 	if got != nil {
 		t.Fatalf("discovery must not return a partial case list after an error: %#v", got)
+	}
+}
+
+type test262DiscoveryReadErrorFS struct {
+	fstest.MapFS
+	failPath string
+}
+
+func (f test262DiscoveryReadErrorFS) Open(name string) (fs.File, error) {
+	if name == f.failPath {
+		return nil, errors.New("injected read failure")
+	}
+	return f.MapFS.Open(name)
+}
+
+func TestDiscoverTest262CasesReturnsContextualReadErrorWithoutPartialResults(t *testing.T) {
+	files := test262DiscoveryReadErrorFS{
+		MapFS: fstest.MapFS{
+			"test/a-valid.js": {Data: []byte("/*---\n---*/\ntrue;")},
+			"test/z-unreadable.js": {Data: []byte("/*---\n---*/\ntrue;")},
+		},
+		failPath: "test/z-unreadable.js",
+	}
+	got, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "read Test262 case \"z-unreadable.js\"") ||
+		!strings.Contains(err.Error(), "injected read failure") {
+		t.Fatalf("expected contextual injected read error, got %v", err)
+	}
+	if got != nil {
+		t.Fatalf("discovery must discard partial results after a read error: %#v", got)
 	}
 }
