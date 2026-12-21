@@ -369,40 +369,117 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 
 func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
-	name, value, ok := strings.Cut(strings.TrimSpace(raw[1:len(raw)-1]), ":")
-	if !ok { return false }
-	name, value = strings.TrimSpace(name), strings.TrimSpace(value)
-	if name == "orientation" {
-		if width <= 0 || height <= 0 { return false }
-		return (value == "landscape" && width >= height) || (value == "portrait" && height > width)
-	}
-	if name == "min-width" || name == "max-width" || name == "width" {
-		return cssViewportLengthMatches(value, width, name)
-	}
-	if name == "min-height" || name == "max-height" || name == "height" {
-		return cssViewportLengthMatches(value, height, name)
-	}
-	if name == "min-aspect-ratio" || name == "max-aspect-ratio" || name == "aspect-ratio" {
-		if width <= 0 || height <= 0 { return false }
-		numerator, denominator, ok := strings.Cut(value, "/")
-		if !ok { return false }
-		n, err1 := strconv.ParseFloat(strings.TrimSpace(numerator), 64)
-		d, err2 := strconv.ParseFloat(strings.TrimSpace(denominator), 64)
-		if err1 != nil || err2 != nil || n <= 0 || d <= 0 { return false }
-		actual, expected := float64(width)/float64(height), n/d
-		switch name {
-		case "min-aspect-ratio": return actual >= expected
-		case "max-aspect-ratio": return actual <= expected
-		default: return actual == expected
+	body := strings.TrimSpace(raw[1:len(raw)-1])
+	if name, value, ok := strings.Cut(body, ":"); ok {
+		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+		if name == "orientation" {
+			if width <= 0 || height <= 0 { return false }
+			return (value == "landscape" && width >= height) || (value == "portrait" && height > width)
 		}
+		if name == "min-width" || name == "max-width" || name == "width" {
+			return cssViewportLengthMatches(value, width, name)
+		}
+		if name == "min-height" || name == "max-height" || name == "height" {
+			return cssViewportLengthMatches(value, height, name)
+		}
+		if name == "min-aspect-ratio" || name == "max-aspect-ratio" || name == "aspect-ratio" {
+			return cssViewportRatioMatches(value, width, height, name)
+		}
+		return false
+	}
+	// Media Queries Level 4 range syntax: (width >= 600px),
+	// (600px < width), and chained ranges such as (600px < width < 1200px).
+	fields := strings.Fields(body)
+	if len(fields) == 3 {
+		if actual, ok := cssViewportFeatureValue(fields[0], width, height); ok {
+			if actual < 0 { return false }
+			bound, ok := cssViewportLength(fields[2])
+			if !ok { return false }
+			return cssViewportCompare(actual, fields[1], bound)
+		}
+		if actual, ok := cssViewportFeatureValue(fields[2], width, height); ok {
+			bound, valid := cssViewportLength(fields[0])
+			if !valid { return false }
+			return cssViewportCompare(bound, reverseCSSComparison(fields[1]), actual)
+		}
+	}
+	if len(fields) == 5 {
+		actual, ok := cssViewportFeatureValue(fields[2], width, height)
+		if !ok { return false }
+		lower, okLower := cssViewportLength(fields[0])
+		upper, okUpper := cssViewportLength(fields[4])
+		return okLower && okUpper &&
+			cssViewportCompare(lower, reverseCSSComparison(fields[1]), actual) &&
+			cssViewportCompare(actual, fields[3], upper)
 	}
 	return false
 }
 
+func cssViewportFeatureValue(name string, width, height int) (float64, bool) {
+	switch name {
+	case "width": if width > 0 { return float64(width), true }
+	case "height": if height > 0 { return float64(height), true }
+	}
+	return 0, false
+}
+
+func cssViewportLength(raw string) (float64, bool) {
+	raw = strings.TrimSpace(strings.ToLower(raw))
+	units := []struct { suffix string; factor float64 }{
+		{"px", 1}, {"em", 16}, {"rem", 16}, {"in", 96},
+		{"cm", 96 / 2.54}, {"mm", 96 / 25.4}, {"q", 96 / 101.6},
+		{"pt", 96 / 72}, {"pc", 16},
+	}
+	for _, unit := range units {
+		if strings.HasSuffix(raw, unit.suffix) {
+			value, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix)), 64)
+			if err != nil || value < 0 { return 0, false }
+			return value * unit.factor, true
+		}
+	}
+	return 0, false
+}
+
+func cssViewportRatioMatches(raw string, width, height int, feature string) bool {
+	if width <= 0 || height <= 0 { return false }
+	numerator, denominator, ok := strings.Cut(raw, "/")
+	if !ok { return false }
+	n, err1 := strconv.ParseFloat(strings.TrimSpace(numerator), 64)
+	d, err2 := strconv.ParseFloat(strings.TrimSpace(denominator), 64)
+	if err1 != nil || err2 != nil || n <= 0 || d <= 0 { return false }
+	actual, expected := float64(width)/float64(height), n/d
+	switch feature {
+	case "min-aspect-ratio": return actual >= expected
+	case "max-aspect-ratio": return actual <= expected
+	default: return actual == expected
+	}
+}
+
+func cssViewportCompare(left float64, operator string, right float64) bool {
+	switch operator {
+	case ">": return left > right
+	case ">=": return left >= right
+	case "<": return left < right
+	case "<=": return left <= right
+	case "=": return left == right
+	}
+	return false
+}
+
+func reverseCSSComparison(operator string) string {
+	switch operator {
+	case ">": return "<"
+	case ">=": return "<="
+	case "<": return ">"
+	case "<=": return ">="
+	}
+	return operator
+}
+
 func cssViewportLengthMatches(raw string, actual int, feature string) bool {
-	if actual <= 0 || !strings.HasSuffix(raw, "px") { return false }
-	want, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(raw, "px")), 64)
-	if err != nil || want < 0 { return false }
+	if actual <= 0 { return false }
+	want, ok := cssViewportLength(raw)
+	if !ok { return false }
 	value := float64(actual)
 	switch feature {
 	case "min-width", "min-height": return value >= want
