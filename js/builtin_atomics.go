@@ -197,37 +197,41 @@ func (r *Runtime) validateAtomicsWaitableArray(call FunctionCall) *typedArrayObj
 }
 
 func (r *Runtime) atomics_wait(call FunctionCall) Value {
-	ta, index := r.validateAtomicsWaitArgs(call)
+	ta := r.validateAtomicsWaitableArray(call)
+	if ta.viewedArrayBuf.sharedData == nil {
+		panic(r.NewTypeError("Atomics.wait requires a SharedArrayBuffer-backed TypedArray"))
+	}
+	index := r.toIndex(call.Argument(1))
+	if index >= ta.length || !ta.isValidIntegerIndex(index) {
+		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
+	}
 	expected := ta.typedArray.toRaw(call.Argument(2))
-	offset := (ta.offset + index) * ta.elemSize
-	store := ta.viewedArrayBuf.sharedData
-	current, ok := store.loadAt(offset, ta.elemSize, bool(nativeEndian))
-	if !ok {
-		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
-	}
-	if current != expected {
-		return asciiString("not-equal")
-	}
-
 	timeout := math.Inf(1)
 	if arg := call.Argument(3); arg != _undefined {
 		timeout = arg.ToFloat()
 	}
-	if math.IsNaN(timeout) || timeout < 0 {
+	if math.IsNaN(timeout) || math.IsInf(timeout, 1) {
+		timeout = math.Inf(1)
+	} else if math.IsInf(timeout, -1) || timeout < 0 {
 		timeout = 0
 	}
-	if timeout == 0 {
-		return asciiString("timed-out")
-	}
 
-	// Recheck and enqueue under one store lock so a write between the first
-	// comparison and queue registration cannot create a stale waiter.
+	offset := (ta.offset + index) * ta.elemSize
+	store := ta.viewedArrayBuf.sharedData
+	// Compare and enqueue under one store lock. This prevents a notify from
+	// being lost between the value check and waiter registration.
 	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected)
 	if !ok {
 		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
 	}
 	if !equal {
 		return asciiString("not-equal")
+	}
+	if timeout == 0 {
+		if store.removeWaiter(offset, ta.elemSize, waiter) {
+			return asciiString("timed-out")
+		}
+		return asciiString("ok")
 	}
 
 	var timer *time.Timer
