@@ -1023,7 +1023,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		// and responseSnapshot.Request intentionally share the mutable callback
 		// snapshot, so cloning that snapshot after a panic would leak callback
 		// mutations into OnRequestError.
-		errorRequestBase := cloneRequestSnapshot(requestSnapshot)
+		errorRequestBase := cloneRequestMetadataSnapshot(requestSnapshot)
 		// An empty URL path is serialized as "/" by HTTP transports. Expose
 		// that same effective path to observers without mutating the request
 		// owned by net/http or another callback.
@@ -1126,10 +1126,10 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 
 // cloneRequestSnapshot copies mutable request metadata for one observer.
 func cloneRequestSnapshot(request *http.Request) *http.Request {
-	if request == nil {
+	snapshot := cloneRequestMetadataSnapshot(request)
+	if snapshot == nil {
 		return nil
 	}
-	snapshot := request.Clone(request.Context())
 	// GetBody is the only safe way to create an independent reader without
 	// consuming the source stream. If it is unavailable (or fails), retain
 	// net/http's documented shallow-copy behavior for Body.
@@ -1138,6 +1138,17 @@ func cloneRequestSnapshot(request *http.Request) *http.Request {
 			snapshot.Body = body
 		}
 	}
+	return snapshot
+}
+
+// cloneRequestMetadataSnapshot deep-copies mutable request metadata without
+// allocating another Body reader. It is used as the pristine source for error
+// observers, which create their own replayable Body only if dispatch is needed.
+func cloneRequestMetadataSnapshot(request *http.Request) *http.Request {
+	if request == nil {
+		return nil
+	}
+	snapshot := request.Clone(request.Context())
 	snapshot.TransferEncoding = append([]string(nil), request.TransferEncoding...)
 	snapshot.Form = cloneURLValues(request.Form)
 	snapshot.PostForm = cloneURLValues(request.PostForm)
