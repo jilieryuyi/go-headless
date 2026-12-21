@@ -51,6 +51,8 @@ type pageRuntimeOwner struct {
 	cleanupHandler func(*goja.Runtime)
 	requests   chan pageRuntimeOwnerRequest
 	completions chan pageRuntimeHostCompletion
+	completionMu sync.Mutex
+	completionsClosed bool
 	wake       chan struct{}
 	stop       chan struct{}
 	done       chan struct{}
@@ -95,7 +97,10 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 }
 
 func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtime) error, initialized chan<- error) {
-	defer close(o.done)
+	defer func() {
+		o.closePendingHostCompletions()
+		close(o.done)
+	}()
 	if err := ctx.Err(); err != nil {
 		initialized <- err
 		return
@@ -259,23 +264,44 @@ func (o *pageRuntimeOwner) enqueueHostCompletion(completion pageRuntimeHostCompl
 	if completion.generation != o.generation {
 		return errPageRuntimeOwnerStaleGeneration
 	}
-	select {
-	case <-o.stop:
+
+	// Serialize enqueue with shutdown draining. Without this lock, a producer
+	// could pass the stop check, race with the owner's final drain, and append
+	// a completion (including arbitrary captured references) after cleanup.
+	o.completionMu.Lock()
+	if o.completionsClosed || isClosed(o.stop) || isClosed(o.done) {
+		o.completionMu.Unlock()
 		return errPageRuntimeOwnerClosed
-	case <-o.done:
-		return errPageRuntimeOwnerClosed
-	default:
 	}
 	select {
-	case <-o.stop:
-		return errPageRuntimeOwnerClosed
-	case <-o.done:
-		return errPageRuntimeOwnerClosed
 	case o.completions <- completion:
+		o.completionMu.Unlock()
 		o.notify()
 		return nil
 	default:
+		o.completionMu.Unlock()
 		return errPageRuntimeOwnerCompletionQueueFull
+	}
+}
+
+// closePendingHostCompletions prevents future producers and clears every
+// completion that was queued but not applied before Runtime shutdown.
+func (o *pageRuntimeOwner) closePendingHostCompletions() {
+	if o == nil {
+		return
+	}
+	o.completionMu.Lock()
+	defer o.completionMu.Unlock()
+	o.completionsClosed = true
+	for {
+		select {
+		case completion := <-o.completions:
+			// Explicitly zero the received value so its data and apply closure
+			// become unreachable as soon as this iteration completes.
+			completion = pageRuntimeHostCompletion{}
+		default:
+			return
+		}
 	}
 }
 
