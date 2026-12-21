@@ -58,7 +58,7 @@ This stage is an upstream source audit and architecture decision, not an impleme
 
 ## Fork footprint measurement
 
-At the pinned v0.38.0 tag, the production source needed by the `html` and `html/atom` packages is approximately 273 KiB across 13 Go source files (excluding tests, testdata, charset helpers, and generators). The largest pieces are the entity table, parser/tree-construction implementation, tokenizer, and atom table.
+At the pinned v0.38.0 tag, the production source needed by the `html` and `html/atom` packages is approximately 275 KiB (281 KB) across 13 Go source files (excluding tests, testdata, charset helpers, and generators). The largest pieces are the entity table, parser/tree-construction implementation, tokenizer, and atom table.
 
 This is a meaningful but bounded maintenance cost. It is substantially safer than reimplementing HTML5 tree construction, but the prototype must keep the fork delta small, preserve upstream license headers, record the exact upstream tag/commit, and include an explicit upstream-sync procedure. Before introducing a module-level `replace`, verify that no other transitive dependency requires unrelated `golang.org/x/net` packages from the same module.
 
