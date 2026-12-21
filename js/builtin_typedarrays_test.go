@@ -1156,6 +1156,7 @@ func TestSharedDataViewAndTypedArrayCrossViewAliasing(t *testing.T) {
 	if err := vm.Set("crossViewDataView", view); err != nil { t.Fatal(err) }
 	if err := vm.Set("crossViewBacking", buf); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString(`
+		var crossViewBytes = new Uint8Array(crossViewBacking);
 		crossViewDataView.setUint32(2, 0x12345678, true);
 		if (crossViewBytes[2] !== 0x78 || crossViewBytes[3] !== 0x56 || crossViewBytes[4] !== 0x34 || crossViewBytes[5] !== 0x12) {
 			throw new Error("DataView writes must be visible through TypedArray aliases");
