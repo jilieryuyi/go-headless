@@ -20,6 +20,7 @@ import (
 var (
 	errScriptSourceBudgetExceeded = errors.New("goheadless: script source budget exceeded")
 	errScriptHTTPStatus = errors.New("goheadless: script returned an unsuccessful HTTP status")
+	errScriptExecutionInfrastructure = errors.New("goheadless: script execution infrastructure failure")
 )
 
 const (
@@ -495,7 +496,8 @@ func isRecoverableClassicScriptFailure(err error) bool {
 		!errors.Is(err, context.DeadlineExceeded) &&
 		!errors.Is(err, errPageRuntimeOwnerClosed) &&
 		!errors.Is(err, errResourceBudgetExceeded) &&
-		!errors.Is(err, errScriptSourceBudgetExceeded)
+		!errors.Is(err, errScriptSourceBudgetExceeded) &&
+		!errors.Is(err, errScriptExecutionInfrastructure)
 }
 
 // reportRecoverableScriptFailure dispatches the script element error event only
@@ -981,14 +983,14 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
 				return executor.Execute(taskCtx, execution)
 			}); err != nil {
-				return nil, err
+				return nil, fmt.Errorf("%w: enqueue script task: %v", errScriptExecutionInfrastructure, err)
 			}
 			if ran, err := eventLoop.runNextTask(execCtx); err != nil {
 				label := sourceURL
 				if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
 				return nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
 			} else if !ran {
-				return nil, fmt.Errorf("goheadless: script task %d was not scheduled", index+1)
+				return nil, fmt.Errorf("%w: script task %d was not scheduled", errScriptExecutionInfrastructure, index+1)
 			}
 			// Only successfully completed classic scripts are published as
 			// executed candidate scripts. A thrown exception must not make a
