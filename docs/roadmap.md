@@ -11547,3 +11547,15 @@ Stage notes: docs/development/957-stage-typedarray-set-coercion-order.md.
 
 Regression: 218ffdd920f9703ac576a4bf837c4c72cb24da72.
 Stage notes: docs/development/958-stage-shared-typedarray-overlap-movement.md.
+
+### Stage 959 — Shared memory and Atomics capability audit
+
+- [x] Audit shared byte-store encapsulation, bounds checks, and RWMutex synchronization.
+- [x] Review multi-byte DataView endian and concurrent access coverage.
+- [x] Confirm the JavaScript Atomics namespace and operations are not implemented yet.
+- [x] Record that host mutex synchronization is not a substitute for ECMAScript Atomics semantics.
+- [ ] Implement the first Atomics integer TypedArray operation set with spec-ordered validation.
+- [ ] Design and implement wait/notify only with a safe blocking/wakeup model.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+
+Stage notes: docs/development/959-stage-shared-memory-atomics-capability-audit.md.
