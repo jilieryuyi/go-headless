@@ -1700,12 +1700,15 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 	if err != nil { t.Fatalf("execute document scripts: %v", err) }
 	defer owner.close()
 	if len(executions) != 2 { t.Fatalf("executed scripts = %d, want 2", len(executions)) }
-	_, err = owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
-		value, err := runtime.RunString(`order.join(",")`)
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, err := runtime.RunString(`order.join(",")`)
 		if err != nil { return nil, err }
-		return value.String(), nil
+		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read final script order: %v", err) }
+	if got, want := value.(string), "script-1,microtask-1,script-2"; got != want {
+		t.Fatalf("final script order = %q, want %q", got, want)
+	}
 }
 
 func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing.T) {
