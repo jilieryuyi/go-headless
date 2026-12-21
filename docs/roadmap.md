@@ -12820,3 +12820,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Verify request snapshot independence and deferred cleanup on the error-observer panic path.
 - [ ] Run focused/race/full tests and vet; verify exact-head cross-platform CI.
 - [Development record](development/1062-error-observer-panic-cleanup.md).
+
+
+## Stage 1063 — Error-observer request-body isolation (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Verify multiple OnRequestError handlers receive independent replayable request-body readers.
+- [x] Verify reading and closing one handler's body does not affect the next handler.
+- [ ] Run focused/race/full tests and vet; verify exact-head cross-platform CI.
+- [Development record](development/1063-error-observer-request-body-isolation.md).
