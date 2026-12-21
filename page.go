@@ -127,10 +127,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	req, err := http.NewRequestWithContext(navigationCtx, http.MethodGet, parsed.String(), nil)
 	if err != nil { return fmt.Errorf("goheadless: create navigation request snapshot: %w", err) }
 	req.Header = requestHeaders.Clone()
-	resp := &http.Response{
-		StatusCode: resource.StatusCode, Header: resource.Header.Clone(),
-		Request: &http.Request{Method: http.MethodGet, URL: cloneURL(resource.FinalURL)},
-		Body: io.NopCloser(bytes.NewReader(body)),
+	resp := resource.Response
+	if resp == nil {
+		resp = &http.Response{
+			StatusCode: resource.StatusCode, Header: resource.Header.Clone(),
+			Request: &http.Request{Method: http.MethodGet, URL: cloneURL(resource.FinalURL)},
+			Body: io.NopCloser(bytes.NewReader(body)),
+		}
 	}
 
 	p.notifyRequest(req, resp, body, navigationSeq)
