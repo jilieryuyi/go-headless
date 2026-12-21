@@ -1331,7 +1331,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		object := call.This
 		b.eventStates[object] = state
 		define := func(name string, getter func() goja.Value) {
-			_ = object.DefineAccessorProperty(name, rt.ToValue(func(goja.FunctionCall) goja.Value { return getter() }), goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE)
+			_ = object.DefineAccessorProperty(name, rt.ToValue(func(goja.FunctionCall) goja.Value { return getter() }), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE)
 		}
 		define("type", func() goja.Value { return rt.ToValue(state.eventType) })
 		define("bubbles", func() goja.Value { return rt.ToValue(state.bubbles) })
@@ -1510,7 +1510,9 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		if !ok { return }
 		state := b.eventStates[event]
 		originalPreventDefault := event.Get("preventDefault")
+		previousStatePassive := false
 		if state != nil {
+			previousStatePassive = state.passiveDispatch
 			state.passiveDispatch = passive
 		} else {
 			_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
@@ -1529,7 +1531,7 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		_, callbackErr := callback(thisValue, event)
 		listenerPassiveDispatch = previousPassiveDispatch
 		if state != nil {
-			state.passiveDispatch = false
+			state.passiveDispatch = previousStatePassive
 		} else {
 			_ = event.Set("preventDefault", originalPreventDefault)
 		}
