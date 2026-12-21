@@ -71,9 +71,14 @@ func installTest262Done(r *Runtime) (*test262AsyncCompletion, error) {
 // Promise-job checkpoint; modules and resolution-negative cases remain unsupported.
 func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions) test262ExecutionResult {
 	result := test262ExecutionResult{ID: tc.ID, Status: test262Failed}
-	if tc.Status != test262Ready {
+	if tc.Status == test262Skipped || tc.Status == test262Unsupported {
 		result.Status = tc.Status
 		result.Reason = strings.Join(tc.Reasons, "; ")
+		return result
+	}
+	if tc.Status != test262Ready {
+		result.Status = test262Unsupported
+		result.Reason = fmt.Sprintf("invalid pre-execution Test262 status %q", tc.Status)
 		return result
 	}
 	if containsTest262Flag(tc.Metadata.Flags, "onlyStrict") && containsTest262Flag(tc.Metadata.Flags, "noStrict") {
