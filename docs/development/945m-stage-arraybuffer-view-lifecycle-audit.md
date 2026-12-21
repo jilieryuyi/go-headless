@@ -30,3 +30,13 @@ The audit found that the ordinary TypedArray Go export path could expose the old
 - Regression test commit: `039c8255280988620e64301ab1bdb39c0466558b`.
 - Runtime tests and CI remain pending; this is not yet marked verified.
 
+## Follow-up: ExportTo after detachment
+
+A second host-facing path, `exportToArrayOrSlice`, bypassed the guard previously added to `typedArrayObject.export`. The TypedArray and DataView implementations now reject stale storage on the byte-slice export path by returning an empty byte slice after detachment.
+
+- Added detached checks to TypedArray and DataView `exportToArrayOrSlice`.
+- Added `TestDetachedViewExportToBytesDoesNotExposeBackingBytes` to the existing test file, covering both view kinds and non-zero offsets.
+- Implementation commit: `a375ecbdd3d7cf87cf004b2d1f3f8b1823e3396a`.
+- Regression test commit: `20a658a67967d29a8d4cd3c1ecd2feb3eaa29472`.
+- Runtime execution and CI verification remain pending.
+
