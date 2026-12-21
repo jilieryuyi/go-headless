@@ -259,3 +259,15 @@ Regression-test commit: `cc51b5397123ccf493df92fb80805f4a0d194d0f`.
 - [ ] Run focused/full Go tests and confirm all CI matrix jobs; current Actions queue remains unresolved.
 
 Regression-test commit: `39a49157aa8598a5c83e5c75c299af3ae55a8984`.
+
+
+### Stage 945o follow-up — shared TypedArray indexed-access atomicity
+
+- [x] Add a cross-Runtime regression test that accesses the same synchronized backing store through independent `Uint32Array` views.
+- [x] Race indexed element writes against indexed reads and reject any value other than the two complete 32-bit patterns.
+- [x] Initialize the shared slot to an accepted pattern before releasing the reader, avoiding scheduler-dependent startup behavior.
+- [x] Keep the regression in the existing `js/builtin_typedarrays_test.go` module test file; no new test file.
+- [ ] Run the focused regression, full `CGO_ENABLED=0 go test ./...`, race tests, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Confirm exact-head GitHub Actions on Ubuntu, macOS, and Windows; queued runs are not passes. Repair any failure and continue development.
+
+Regression-test commit: `2bfc2a96973c15d5f8585200fa452094b379f96f`.
