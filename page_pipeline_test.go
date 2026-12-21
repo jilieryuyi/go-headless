@@ -1785,3 +1785,29 @@ func TestHTMLDocumentParserSessionHonorsCancellation(t *testing.T) {
 		t.Fatalf("NextScript error = %v, want context.Canceled", err)
 	}
 }
+
+
+func TestIncrementalHTML5ParserDistinguishesTemplateAndForeignScripts(t *testing.T) {
+	session := xhtml.NewParserSession(strings.NewReader(`<!doctype html><template id="template"><script id="inert">template()</script></template><svg><script>foreign()</script></svg><script id="active">active()</script>`))
+	first, err := session.NextScript()
+	if err != nil { t.Fatalf("first NextScript: %v", err) }
+	if first == nil || first.Data != "script" || first.Namespace != "" {
+		t.Fatalf("first script = %#v, want HTML-namespace template script", first)
+	}
+	insideTemplate := false
+	for ancestor := first.Parent; ancestor != nil; ancestor = ancestor.Parent {
+		if ancestor.Type == xhtml.ElementNode && ancestor.Data == "template" { insideTemplate = true }
+	}
+	if !insideTemplate { t.Fatal("first yielded script is not inside the template; caller cannot classify it as inert") }
+	second, err := session.NextScript()
+	if err != nil { t.Fatalf("second NextScript: %v", err) }
+	if second == nil || second.Data != "script" { t.Fatalf("second script = %#v, want active HTML script", second) }
+	activeID := ""
+	for _, attr := range second.Attr {
+		if attr.Key == "id" { activeID = attr.Val }
+	}
+	if activeID != "active" { t.Fatalf("second script id = %q, want active (foreign SVG script must not pause HTML parsing)", activeID) }
+	if third, err := session.NextScript(); err != nil || third != nil {
+		t.Fatalf("third NextScript = (%#v, %v), want (nil, nil)", third, err)
+	}
+}
