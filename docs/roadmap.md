@@ -100,6 +100,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Implement explicit BFC boundaries and float/clearance interactions.
 - [x] Recognize physical and flow-relative float keywords (`left`, `right`, `inline-start`, `inline-end`) as BFC roots; float positioning and clearance remain unsupported (Stages 1124–1125).
 - [x] Recognize independent formatting-context display modes (`flow-root`, inline-block, table, flex, and grid variants); full layout algorithms remain future work (Stage 1126).
+- [x] Verify `display: flow-root` contains first-child top margins and preserves following-sibling flow in the block-layout integration path (Stage 1127).
 
 ## Milestone 4 — Paint and screenshots
 
