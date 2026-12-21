@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"net"
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"bytes"
@@ -5742,6 +5743,30 @@ func TestCloneCertificateSnapshotSyntheticNameAttributes(t *testing.T) {
 		if cert.Subject.Names[0].Type[0] != 1 || cert.Subject.Names[0].Value.([]byte)[0] != 4 ||
 			cert.Subject.ExtraNames[0].Value.(asn1.ObjectIdentifier)[0] != 1 {
 			t.Fatal("synthetic certificate name attributes alias another snapshot")
+		}
+	}
+}
+
+// Stage 1076: synthetic certificate constraints must be independent.
+func TestCloneCertificateSnapshotSyntheticConstraints(t *testing.T) {
+	source := &x509.Certificate{
+		PermittedDNSDomains: []string{"example.com"},
+		PermittedIPRanges: []*net.IPNet{{IP: net.IP{10, 0, 0, 0}, Mask: net.IPMask{255, 0, 0, 0}}, nil},
+		PolicyIdentifiers: []asn1.ObjectIdentifier{{1, 2, 3}},
+		UnhandledCriticalExtensions: []asn1.ObjectIdentifier{{1, 2, 4}},
+	}
+	first := cloneCertificateSnapshot(source)
+	second := cloneCertificateSnapshot(source)
+	first.PermittedDNSDomains[0] = "changed"
+	first.PermittedIPRanges[0].IP[0] = 11
+	first.PermittedIPRanges[0].Mask[0] = 0
+	first.PolicyIdentifiers[0][0] = 9
+	first.UnhandledCriticalExtensions[0][0] = 9
+	for _, cert := range []*x509.Certificate{source, second} {
+		if cert.PermittedDNSDomains[0] != "example.com" || cert.PermittedIPRanges[0].IP[0] != 10 ||
+			cert.PermittedIPRanges[0].Mask[0] != 255 || cert.PermittedIPRanges[1] != nil ||
+			cert.PolicyIdentifiers[0][0] != 1 || cert.UnhandledCriticalExtensions[0][0] != 1 {
+			t.Fatal("synthetic certificate constraints alias another snapshot")
 		}
 	}
 }
