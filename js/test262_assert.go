@@ -147,8 +147,8 @@ assert.throwsInstanceOf = function throwsInstanceOf(callback, expectedError, mes
 assert.compareArray = function assertCompareArray(actual, expected, message) {
     message = message === undefined ? "" : message;
     if (typeof message === "symbol") message = message.toString();
-    if (isPrimitive(actual)) throw new Test262Error("Actual argument [" + actual + "] shouldn't be primitive. " + String(message));
-    if (isPrimitive(expected)) throw new Test262Error("Expected argument [" + expected + "] shouldn't be primitive. " + String(message));
+    if (isPrimitive(actual)) throw new Test262Error("Actual argument [" + String(actual) + "] shouldn't be primitive. " + String(message));
+    if (isPrimitive(expected)) throw new Test262Error("Expected argument [" + String(expected) + "] shouldn't be primitive. " + String(message));
     if (compareArray(actual, expected)) return;
     throw new Test262Error("Actual " + compareArray.format(actual) + " and expected " + compareArray.format(expected) + " should have the same contents. " + String(message));
 };
