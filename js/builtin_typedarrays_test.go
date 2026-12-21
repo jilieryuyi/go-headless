@@ -1184,3 +1184,38 @@ func TestSharedDataViewAndTypedArrayCrossViewAliasing(t *testing.T) {
 		t.Fatalf("cross-view backing bytes = %x, want %x", got, want)
 	}
 }
+
+
+func TestSharedTypedArraySortComparatorUsesInitialSnapshot(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if err := vm.Set("sharedSortSnapshotBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := vm.RunString(`
+		const values = new Int32Array(sharedSortSnapshotBacking);
+		values.set([3, 1, 2]);
+		values.sort((a, b) => {
+			values[0] = 99;
+			return a - b;
+		});
+		if (values.join(",") !== "1,2,3") {
+			throw new Error("shared TypedArray sort must order the initial snapshot: " + values.join(","));
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+	var got [12]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect shared sort backing store")
+	}
+	want := [12]byte{1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0}
+	if got != want {
+		t.Fatalf("shared sort backing bytes = %x, want %x", got, want)
+	}
+}
