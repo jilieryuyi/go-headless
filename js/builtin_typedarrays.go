@@ -1248,16 +1248,18 @@ func (r *Runtime) typedArrayProto_with(call FunctionCall) Value {
 	} else {
 		actualIndex = toIntStrict(int64(length) + relativeIndex)
 	}
-	if !ta.isValidIntegerIndex(actualIndex) {
-		panic(r.newError(r.getRangeError(), "Invalid typed array index"))
-	}
-
 	var numericValue Value
 	switch ta.typedArray.(type) {
 	case *bigInt64Array, *bigUint64Array:
 		numericValue = toBigInt(call.Argument(1))
 	default:
 		numericValue = call.Argument(1).ToNumber()
+	}
+
+	// Value conversion may run user code that detaches the backing buffer.
+	// The index validity check follows conversion in the specification.
+	if !ta.isValidIntegerIndex(actualIndex) {
+		panic(r.newError(r.getRangeError(), "Invalid typed array index"))
 	}
 
 	a := r.typedArrayCreate(ta.defaultCtor, intToValue(int64(length)))
