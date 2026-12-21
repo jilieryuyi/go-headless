@@ -10283,3 +10283,16 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1052-stage-cross-origin-redirect-credential-metadata.md](1052-stage-cross-origin-redirect-credential-metadata.md).
+
+### Stage 1053 — Verify the complete sensitive-header redirect policy
+
+- [x] Extend the cross-host redirect regression to cover both Authorization and Cookie stripping.
+- [x] Verify unrelated custom headers continue to reach the final request.
+- [x] Verify both the final net/http request and observer snapshot do not resurrect stripped credentials.
+- [x] Verify original ResourceRequest metadata remains unchanged and retains the caller's original credentials.
+- [x] Reuse page_pipeline_test.go; no additional test file.
+- [ ] Run focused redirect and snapshot tests repeatedly.
+- [ ] Run focused tests under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1053-stage-sensitive-redirect-header-policy.md](1053-stage-sensitive-redirect-header-policy.md).
