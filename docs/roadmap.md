@@ -11400,3 +11400,14 @@ Test commit: `0007166a513162ecaaa4c3f5169a45db1460243c`.
 - [ ] Complete the shared-access bypass audit before implementing public SharedArrayBuffer and Atomics APIs.
 
 Test commit: `0f91625897d2c3e4a022c337ea6fe4a97b45d7db`.
+
+
+### Stage 946 — Shared backing-store access-path audit
+
+- [x] Audit core TypedArray indexed/raw element and DataView numeric access routing.
+- [x] Confirm shared exports are snapshots and document the legacy typed-slice maintenance hazard.
+- [x] Extend colocated shared DataView coverage to Float64 and BigUint64 operations.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+- [ ] Audit all TypedArray prototype algorithms and copy/constructor paths before public SharedArrayBuffer exposure.
+
+Regression-test commit: `d1192a18cfff875db922da055d9b2baeda61679f`.
