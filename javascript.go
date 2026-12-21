@@ -71,6 +71,74 @@ func (l *scriptParserLifecycle) fail() {
 	if l != nil && l.state != scriptParserStateCompleted { l.state = scriptParserStateFailed }
 }
 
+// scriptParserCoordinator connects incremental classic-script discovery to the
+// parser-blocking execution boundary. It is intentionally tokenizer-level: the
+// HTML5 tree builder remains a separate parser implementation until an
+// incremental tree-builder API can preserve the complete WHATWG insertion-mode
+// semantics.
+type scriptParserCoordinator struct {
+	lifecycle scriptParserLifecycle
+	execute   func(context.Context, pageScript) error
+	async     []pageScript
+	deferred  []pageScript
+}
+
+func (c *scriptParserCoordinator) Parse(ctx context.Context, reader io.Reader, execute func(context.Context, pageScript) error) error {
+	if c == nil {
+		return fmt.Errorf("goheadless: nil script parser coordinator")
+	}
+	if execute == nil {
+		return fmt.Errorf("goheadless: nil parser script executor")
+	}
+	if c.lifecycle.state != scriptParserStateParsing {
+		return fmt.Errorf("goheadless: parser coordinator is not ready (state %d)", c.lifecycle.state)
+	}
+	c.execute = execute
+	err := scanHTMLScriptTokensContext(ctx, reader, func(script pageScript) error {
+		switch script.scheduling {
+		case ScriptSchedulingAsync:
+			c.async = append(c.async, script)
+			return nil
+		case ScriptSchedulingDefer:
+			c.deferred = append(c.deferred, script)
+			return nil
+		default:
+			if err := c.lifecycle.pauseForBlockingScript(script); err != nil {
+				return err
+			}
+			if err := c.execute(ctx, script); err != nil {
+				c.lifecycle.fail()
+				return fmt.Errorf("goheadless: execute parser-blocking script %d: %w", script.order, err)
+			}
+			return c.lifecycle.resumeAfterBlockingScript()
+		}
+	})
+	if err != nil {
+		c.lifecycle.fail()
+		return err
+	}
+	return c.lifecycle.complete()
+}
+
+// DeferredScripts returns a copy of deferred scripts in document order. They
+// are not executed by Parse; the navigation scheduler owns their later timing.
+func (c *scriptParserCoordinator) DeferredScripts() []pageScript {
+	if c == nil {
+		return nil
+	}
+	return append([]pageScript(nil), c.deferred...)
+}
+
+// AsyncScripts returns a copy of async scripts in discovery order. Fetch
+// completion and event-loop scheduling remain the responsibility of the
+// navigation scheduler.
+func (c *scriptParserCoordinator) AsyncScripts() []pageScript {
+	if c == nil {
+		return nil
+	}
+	return append([]pageScript(nil), c.async...)
+}
+
 type pageScriptExecutionPlan struct {
 	ordered        []pageScript
 	parserBlocking []pageScript
