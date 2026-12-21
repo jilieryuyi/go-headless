@@ -6018,6 +6018,40 @@ func TestBrowserUnhandledPromiseRejectionHandlerOptionValidationAndWiring(t *tes
 }
 
 
+func TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic(t *testing.T) {
+	page := &Page{
+		pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
+		unhandledPromiseRejectionHandler: func(any) {
+			panic("host rejection callback failure")
+		},
+	}
+	baseURL, err := url.Parse("https://example.test/index.html")
+	if err != nil {
+		t.Fatalf("parse base URL: %v", err)
+	}
+	session, err := page.newParserScriptExecutionSession(newDocument(), baseURL, 1004)
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
+	defer session.owner.close()
+
+	if _, err := session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		_, runErr := runtime.RunString(`Promise.reject("host callback must be isolated");`)
+		return nil, runErr
+	}); err != nil {
+		t.Fatalf("rejected Promise escaped through Runtime owner request: %v", err)
+	}
+	if got := len(session.eventLoop.unhandledPromiseRejections); got != 1 {
+		t.Fatalf("unhandled rejection records = %d, want 1", got)
+	}
+	if got := len(session.eventLoop.reportedErrors); got != 1 {
+		t.Fatalf("isolated host callback errors = %d, want 1", got)
+	}
+	if !strings.Contains(session.eventLoop.reportedErrors[0].Error(), "host rejection handler panicked: host rejection callback failure") {
+		t.Fatalf("isolated host callback error = %v", session.eventLoop.reportedErrors[0])
+	}
+}
+
 func TestBrowserEventLoopCloseReleasesRetainedRuntimeState(t *testing.T) {
 	loop := &browserEventLoop{
 		tasks: []func(context.Context) error{func(context.Context) error { return nil }},
