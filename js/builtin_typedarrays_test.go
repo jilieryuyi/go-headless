@@ -2274,10 +2274,8 @@ func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
 
 			const nan = Atomics.waitAsync(view, 0, 0, NaN);
 			if (!nan.async || !(nan.value instanceof Promise)) return false;
-			let status;
-			nan.value.then(value => { status = value; });
+			nan.value.then(value => { globalThis.waitAsyncCoercionStatus = value; });
 			if (Atomics.notify(view, 0, 1) !== 1) return false;
-			if (status !== "ok") return false;
 
 			let rejected = false;
 			try {
@@ -2293,6 +2291,13 @@ func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
 	}
 	if !result.ToBoolean() {
 		t.Fatal("waitAsync timeout coercion, NaN, or buffer brand behavior is incorrect")
+	}
+	status, err := vm.RunString("globalThis.waitAsyncCoercionStatus")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status.String() != "ok" {
+		t.Fatalf("NaN-timeout waitAsync resolved to %q, want ok", status)
 	}
 	if got := store.waiterCountAt(0, 4); got != 0 {
 		t.Fatalf("waitAsync coercion test left %d stale waiters", got)
