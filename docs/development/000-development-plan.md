@@ -9525,5 +9525,26 @@ Regression commits: `061d2359096f`, `65a41cd4cce0` (shutdown ordering made deter
 
 ## Next increments
 
-- Exercise fatal async fetch failures through the complete navigation scheduler and prove they remain navigation-fatal rather than becoming script-element error events.
+- [x] Exercise a fatal async resource-budget failure through the complete navigation scheduler; verify navigation aborts, a sibling fetch is canceled, and no external script/resource is committed.
 - Audit whether the async coordinator's terminal `done` result should distinguish internal worker cancellation from parent navigation cancellation; preserve the existing recoverable per-script failure behavior.
+
+
+# Stage 1014 — Fatal async resource-budget propagation
+
+**Status: navigation-level regression committed; exact-head validation pending.**
+
+## Scope and acceptance criteria
+
+- [x] Inject a fatal resource-budget failure from one async external script while a sibling fetch is still in flight.
+- [x] Assert the failure propagates through `executeDocumentScripts` as navigation-fatal.
+- [x] Assert no external async script executes, no candidate resource is committed, and sibling workers are joined.
+- [ ] Run focused fatal-budget, multi-completion owner-shutdown, defer-order, and cancellation regressions.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Regression commit: `cb6e17b77f85`.
+
+## Next increments
+
+- Audit the async coordinator's `done` channel contract: distinguish parent navigation cancellation from internal pool cancellation without masking the actual fatal result delivered for a script.
+- Add a regression proving ordinary per-script network/HTTP errors remain recoverable while fatal budget errors abort navigation.
