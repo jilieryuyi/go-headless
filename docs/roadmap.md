@@ -12995,3 +12995,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run the focused regression with a 10-second timeout.
 - [ ] Run the full layout test group and broader package tests; record actual results.
 - [ ] Continue with the next BFC margin-boundary case without treating CI status as a development gate.
+
+
+### Stage 1137 — Signed margin collapse across multiple empty sibling blocks
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the grouped layout regression coverage to two consecutive empty normal-flow blocks between adjacent BFC roots.
+- [x] Cover positive, negative, and mixed-sign margin struts across both empty blocks.
+- [ ] Run the focused Stage 1136–1137 regressions with a 10-second timeout.
+- [ ] Run the broader layout package tests and record actual results.
+- [ ] Continue to the next untested BFC margin-collapse boundary; CI status is not a development gate.
