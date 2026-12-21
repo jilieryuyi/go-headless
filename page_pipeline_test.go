@@ -1523,9 +1523,9 @@ func TestExecuteDocumentScriptsRejectsOversizedInlineSourceBeforeRuntime(t *test
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
-	runtime, _, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 1, candidate)
+	owner, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 1, candidate)
 	if err == nil || !strings.Contains(err.Error(), "inline script exceeds") { t.Fatalf("execution error = %v, want inline source limit error", err) }
-	if runtime != nil { t.Fatal("JavaScript runtime was initialized for rejected source") }
+	if owner != nil { t.Fatal("JavaScript Runtime owner was initialized for rejected source") }
 	if len(candidate.scripts) != 0 { t.Fatalf("recorded executions = %d, want none", len(candidate.scripts)) }
 }
 
@@ -1546,14 +1546,14 @@ func TestExecuteDocumentScriptsRejectsAggregateInlineSourceBeforeRuntime(t *test
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
-	runtime, _, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 2, candidate)
+	owner, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 2, candidate)
 	if err == nil || !strings.Contains(err.Error(), "total inline script source exceeds") { t.Fatalf("execution error = %v, want aggregate inline source limit error", err) }
 	if runtime != nil { t.Fatal("JavaScript runtime was initialized for aggregate-rejected source") }
 	if len(candidate.scripts) != 0 { t.Fatalf("recorded executions = %d, want none", len(candidate.scripts)) }
 }
 
 func TestExecuteDocumentScriptsRejectsNilContext(t *testing.T) {
-	_, _, err := (&Page{}).executeDocumentScripts(nil, nil, nil, 0, nil)
+	_, err := (&Page{}).executeDocumentScripts(nil, nil, nil, 0, nil)
 	if err == nil || !strings.Contains(err.Error(), "context must not be nil") { t.Fatalf("execution error = %v, want nil-context error", err) }
 }
 
@@ -1703,7 +1703,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	if _, _, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 32, candidate); err != nil {
+	if _, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 32, candidate); err != nil {
 		t.Fatalf("execute document scripts: %v", err)
 	}
 	mu.Lock()
@@ -1779,7 +1779,7 @@ func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testi
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	_, _, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 3, candidate)
+	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 3, candidate)
 	if err != nil { t.Fatalf("execute document scripts: %v", err) }
 	wantLimit := int64(1 << 20)
 	if fetcher.calls != 1 { t.Fatalf("external fetch calls = %d, want 1", fetcher.calls) }
@@ -1802,7 +1802,7 @@ func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(
 	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}; body.Parent = html
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	_, _, err = page.executeDocumentScripts(context.Background(), &Document{root: html}, baseURL, 4, candidate)
+	_, err = page.executeDocumentScripts(context.Background(), &Document{root: html}, baseURL, 4, candidate)
 	if err == nil || !strings.Contains(err.Error(), "total script source exceeds") { t.Fatalf("execution error = %v, want exhausted aggregate budget error", err) }
 	if fetcher.calls != 0 { t.Fatalf("external fetch calls = %d, want 0", fetcher.calls) }
 }
@@ -1815,7 +1815,7 @@ func TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL(t *testing.T) 
 	script := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "https://origin.example.test/app.js"}}}
 	doc := scriptDocument(script)
 	baseURL, _ := url.Parse("https://origin.example.test/index.html")
-	_, _, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 5, candidate); if err != nil { t.Fatalf("execute scripts: %v", err) }
+	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 5, candidate); if err != nil { t.Fatalf("execute scripts: %v", err) }
 	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.SourceURL == nil { t.Fatalf("script record missing final URL: %#v", candidate.scripts) }
 	if got := candidate.scripts[0].Record.SourceURL.String(); got != fetchedURL.String() { t.Fatalf("record source URL = %q, want final URL %q", got, fetchedURL) }
 	if len(candidate.loadedResources) != 1 { t.Fatalf("loaded resources = %d, want 1", len(candidate.loadedResources)) }
@@ -1826,7 +1826,7 @@ func TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource(t *testing
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { t.Fatal("executor called for HTTP error"); return nil })}}
 	candidate, err := newNavigationCandidate(context.Background(), 6); if err != nil { t.Fatal(err) }; defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	_, _, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/missing.js"}}}), baseURL, 6, candidate)
+	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/missing.js"}}}), baseURL, 6, candidate)
 	if err == nil || !strings.Contains(err.Error(), "unexpected HTTP status 404") { t.Fatalf("execution error = %v, want HTTP 404", err) }
 	if len(candidate.loadedResources) != 0 { t.Fatalf("failed response polluted loaded resources: %d", len(candidate.loadedResources)) }
 	if len(candidate.scripts) != 0 { t.Fatalf("failed response created script executions: %d", len(candidate.scripts)) }
@@ -1837,7 +1837,7 @@ func TestExecuteDocumentScriptsPreservesFetchCancellation(t *testing.T) {
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	candidate, err := newNavigationCandidate(context.Background(), 7); if err != nil { t.Fatal(err) }; defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	_, _, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/cancel.js"}}}), baseURL, 7, candidate)
+	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/cancel.js"}}}), baseURL, 7, candidate)
 	if !errors.Is(err, context.Canceled) { t.Fatalf("execution error = %v, want context.Canceled", err) }
 	if len(candidate.loadedResources) != 0 || len(candidate.scripts) != 0 { t.Fatalf("cancelled fetch changed candidate state: resources=%d scripts=%d", len(candidate.loadedResources), len(candidate.scripts)) }
 }
@@ -2208,7 +2208,7 @@ func TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts(t *testing.T) {
 	}}
 	candidate := &navigationCandidate{budget: NewResourceBudget(defaultMaxNavigationBytes)}
 	base, _ := url.Parse("https://example.test/index.html")
-	if _, _, err := page.executeDocumentScripts(context.Background(), doc, base, 1, candidate); err != nil {
+	if _, err := page.executeDocumentScripts(context.Background(), doc, base, 1, candidate); err != nil {
 		t.Fatalf("executeDocumentScripts: %v", err)
 	}
 	if !reflect.DeepEqual(executed, []string{"active()"}) {
