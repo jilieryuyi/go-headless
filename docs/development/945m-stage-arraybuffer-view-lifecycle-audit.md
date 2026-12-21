@@ -142,3 +142,13 @@ Regression-test commit: `3aa93bf65842067d4b9d694d861a945f67c13553`.
 
 Implementation commit: `cf252ebeb9c1af048b03d745fd6f358f6e75641e`.
 Regression-test commit: `890964d7af0f3b50e9bd599332c6820f8f0e091a`.
+
+### Stage 945m follow-up — copyWithin target-view boundary
+
+- [x] Compared `TypedArray.prototype.copyWithin` with the current specification: the byte-copy count is clamped to `min(endIndex - startIndex, viewLength - targetIndex)`.
+- [x] Fixed the implementation to clamp the element count to the remaining elements in the target TypedArray view before computing the byte count. This prevents writes from spilling into adjacent views that share the same backing buffer.
+- [x] Added `TestTypedArrayCopyWithinDoesNotWritePastViewBounds` to the existing `js/typedarrays_test.go`; it checks both ArrayBuffer and SharedArrayBuffer using a nonzero-offset view and verifies the adjacent suffix remains unchanged.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending.
+
+Implementation commits: `823b652afba316fa153aee81f5fdc0cb59a2942d`, `9cc3cbc7f7ccc0a32322c3e89a17a63616547f1d`.
+Regression-test commit: `d7378641e0413384af1c1a4e621a638fa1e5096c`.
