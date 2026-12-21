@@ -1780,6 +1780,53 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	}
 }
 
+func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing.T) {
+	script := newScriptTextNode("")
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
+	script.Parent = body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 36)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+
+	_, err = session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		_, runErr := runtime.RunString(`
+			globalThis.scriptErrorEvent = null;
+			globalThis.parentErrorCount = 0;
+			var script = document.querySelector("script");
+			var body = document.querySelector("body");
+			script.addEventListener("error", function(event) {
+				scriptErrorEvent = {
+					targetIsScript: event.target === script,
+						currentTargetIsScript: event.currentTarget === script,
+						bubbles: event.bubbles,
+						cancelable: event.cancelable
+				};
+			});
+			body.addEventListener("error", function() { parentErrorCount++; });
+		`)
+		return nil, runErr
+	})
+	if err != nil { t.Fatalf("install script error listeners: %v", err) }
+
+	if err := session.dispatchScriptError(context.Background(), script); err != nil {
+		t.Fatalf("dispatch script error: %v", err)
+	}
+	value, err := session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, runErr := runtime.RunString(`JSON.stringify({event: scriptErrorEvent, parentCount: parentErrorCount})`)
+		if runErr != nil { return nil, runErr }
+		return result.String(), nil
+	})
+	if err != nil { t.Fatalf("read script error event result: %v", err) }
+	got := value.(string)
+	want := `{"event":{"targetIsScript":true,"currentTargetIsScript":true,"bubbles":false,"cancelable":false},"parentCount":0}`
+	if got != want { t.Fatalf("script error event result = %s, want %s", got, want) }
+}
+
 func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	script := newScriptTextNode(`
 		if (document.readyState !== "loading") throw new Error("initial readyState must be loading");
