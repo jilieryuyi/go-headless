@@ -1038,6 +1038,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, candidate.budget, int64(remaining))
 			required <- requiredFetchResult{fetched: fetched, err: fetchErr}
 		}()
+		stopRequiredFetch := func() {
+			cancel()
+			<-required // Fetch workers must honor the shared execution context.
+		}
 		for {
 			select {
 			case result := <-required:
@@ -1048,10 +1052,15 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				source, sourceURL, commitErr := p.commitFetchedScriptResource(result.fetched, navigationSeq, candidate)
 				return source, sourceURL, resolved, commitErr
 			case completed := <-asyncResults:
-				if err := processAsyncCompletion(completed); err != nil { return "", "", nil, err }
+				if err := processAsyncCompletion(completed); err != nil {
+					stopRequiredFetch()
+					return "", "", nil, err
+				}
 			case <-execCtx.Done():
+				stopRequiredFetch()
 				return "", "", nil, fmt.Errorf("goheadless: required script loading interrupted: %w", execCtx.Err())
 			case <-parserSession.owner.done:
+				stopRequiredFetch()
 				return "", "", nil, errPageRuntimeOwnerClosed
 			}
 		}
