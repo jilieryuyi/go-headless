@@ -171,3 +171,12 @@ Regression-test commit: `e904e288577211e46b3e2e0f8fc8d80b3313bf11`.
 - [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
 
 Regression-test commit: `dac2798b9765b961d0080a8ca5b61cd835299be1`.
+
+### Stage 945p follow-up — DataView offset and numeric-width coverage
+
+- [x] Exercise a DataView with a non-zero byte offset over shared storage.
+- [x] Cover signed 16-bit little-endian access and Float32 big-endian access through JavaScript-visible methods.
+- [x] Verify the resulting bytes at the translated backing-store offsets.
+- [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
+
+Regression-test commit: `a2a23d408a51097aee2eb2fc54e915554e2247c6`.
