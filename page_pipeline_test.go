@@ -1176,3 +1176,18 @@ func TestScanHTMLScriptTokensRejectsUnterminatedScript(t *testing.T) {
 	err := scanHTMLScriptTokens(strings.NewReader(`<script>unfinished`), func(pageScript) error { return nil })
 	if err == nil { t.Fatal("unterminated script accepted") }
 }
+
+func TestScanHTMLScriptTokensTreatsSelfClosingFlagAsHTMLScriptStart(t *testing.T) {
+	input := `<script/>window.after = true;</script><script src="/next.js"></script>`
+	var got []pageScript
+	if err := scanHTMLScriptTokens(strings.NewReader(input), func(script pageScript) error { got = append(got, script); return nil }); err != nil { t.Fatalf("scanHTMLScriptTokens: %v", err) }
+	if len(got) != 2 { t.Fatalf("script count = %d, want 2", len(got)) }
+	if got[0].code != "window.after = true;" { t.Fatalf("self-closing-flag script source = %q", got[0].code) }
+	if got[1].src != "/next.js" { t.Fatalf("following script src = %q", got[1].src) }
+}
+
+func TestScanHTMLScriptTokensPropagatesVisitorError(t *testing.T) {
+	want := errors.New("stop scanning")
+	err := scanHTMLScriptTokens(strings.NewReader(`<script>1</script><script>2</script>`), func(pageScript) error { return want })
+	if !errors.Is(err, want) { t.Fatalf("error = %v, want %v", err, want) }
+}
