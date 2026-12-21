@@ -12705,4 +12705,4 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - [x] Extend Stage 1012 to cover parent-context cancellation while the asynchronous wake/microtask checkpoint is executing JavaScript; assert the owner exits, cleanup runs, and completion producers are rejected.
 - [ ] Run the focused initialization, host-completion, and wake-cancellation regressions repeatedly, then the full validation matrix.
-- Wake regression commit: pending.
+- Wake regression commit: `a2cf676692ebc7c1d1ea93acc08beb8e3bb013b3`.
