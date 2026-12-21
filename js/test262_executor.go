@@ -106,7 +106,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		}
 	}
 
-	var prelude strings.Builder
+	var harness []struct { name, source string }
 	if raw {
 		if len(tc.Metadata.Includes) != 0 {
 			result.Status = test262Unsupported
@@ -127,8 +127,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 				result.Reason = "unavailable harness include: " + baseline
 				return result
 			}
-			prelude.WriteString(source)
-			prelude.WriteByte('\n')
+			harness = append(harness, struct { name, source string }{baseline, source})
 		}
 
 		for _, include := range tc.Metadata.Includes {
@@ -146,8 +145,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 				result.Reason = "unavailable harness include: " + include
 				return result
 			}
-			prelude.WriteString(source)
-			prelude.WriteByte('\n')
+			harness = append(harness, struct { name, source string }{include, source})
 		}
 	}
 
@@ -168,15 +166,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 	}
 
 	negative := tc.Metadata.Negative
-	var preludeProgram *Program
 	var err error
-	if preludeSource := prelude.String(); preludeSource != "" {
-		preludeProgram, err = Compile(tc.ID+"<harness>", preludeSource, false)
-		if err != nil {
-			result.Reason = "compile harness failed: " + err.Error()
-			return result
-		}
-	}
 
 	runtime := New()
 	if err := installTest262Host(runtime); err != nil {
@@ -191,8 +181,14 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 			return result
 		}
 	}
-	if preludeProgram != nil {
-		if _, err = runtime.RunProgram(preludeProgram); err != nil {
+	// Compile and execute each include as a separate script in the same runtime.
+	for _, include := range harness {
+		program, compileErr := Compile(tc.ID+"<harness:"+include.name+">", include.source, false)
+		if compileErr != nil {
+			result.Reason = "compile harness failed: " + compileErr.Error()
+			return result
+		}
+		if _, err = runtime.RunProgram(program); err != nil {
 			result.Reason = "execute harness failed: " + err.Error()
 			return result
 		}
