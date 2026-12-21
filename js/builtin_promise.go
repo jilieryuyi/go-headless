@@ -70,6 +70,14 @@ func (p *Promise) Result() Value {
 	return p.result
 }
 
+// Value returns the JavaScript Promise object associated with p.
+func (p *Promise) Value() Value {
+	if p == nil || p.val == nil {
+		return _null
+	}
+	return p.val
+}
+
 func (p *Promise) toValue(r *Runtime) Value {
 	if p == nil || p.val == nil {
 		return _null
