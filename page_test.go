@@ -4748,3 +4748,49 @@ func TestResourceObserverRequestPreservesFallbackIdentity(t *testing.T) {
 		})
 	}
 }
+
+// Stage 1045: redirect-aware observer requests retain known method and headers.
+func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
+	fallbackURL, err := url.Parse("https://example.test/requested.css")
+	if err != nil { t.Fatal(err) }
+	finalURL, err := url.Parse("https://cdn.example.test/final.css")
+	if err != nil { t.Fatal(err) }
+	fallback := &http.Request{
+		Method: http.MethodGet,
+		URL: fallbackURL,
+		Header: http.Header{"Accept": []string{"text/css"}, "X-Resource": []string{"known"}},
+	}
+
+	t.Run("fills missing method and headers", func(t *testing.T) {
+		responseRequest := &http.Request{URL: finalURL}
+		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest})
+		if got == nil || got.URL == nil || got.URL.String() != finalURL.String() {
+			t.Fatalf("observer URL = %#v, want %s", got, finalURL)
+		}
+		if got.Method != http.MethodGet {
+			t.Fatalf("observer method = %q, want GET", got.Method)
+		}
+		if got.Header.Get("Accept") != "text/css" || got.Header.Get("X-Resource") != "known" {
+			t.Fatalf("observer headers = %#v, want fallback headers", got.Header)
+		}
+		got.Header.Set("X-Resource", "mutated")
+		if fallback.Header.Get("X-Resource") != "known" {
+			t.Fatal("observer header mutation changed fallback request")
+		}
+		if responseRequest.Method != "" || responseRequest.Header != nil {
+			t.Fatal("observer metadata merge mutated the fetcher's response request")
+		}
+	})
+
+	t.Run("keeps explicit response metadata", func(t *testing.T) {
+		responseRequest := &http.Request{
+			Method: http.MethodHead,
+			URL: finalURL,
+			Header: http.Header{"X-Resource": []string{"redirected"}},
+		}
+		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest})
+		if got.Method != http.MethodHead || got.Header.Get("X-Resource") != "redirected" {
+			t.Fatalf("observer request metadata = method %q headers %#v, want response metadata", got.Method, got.Header)
+		}
+	})
+}
