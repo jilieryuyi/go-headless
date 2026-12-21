@@ -10950,3 +10950,21 @@ The log also contains many passing DOM and shared-buffer regression tests. Do no
 A follow-up documentation-only test comment clarification was committed as `a26040e` (filter captures source values before copying into an overlapping Species destination). Its workflow run `50822298273` is queued.
 
 **Failure inventory:** see root `bugfix.md`, section “Latest failure inventory — debug(5).log” (BF-009 through BF-018). The Test262 missing-checkout message is an environment prerequisite notice and is not counted as a failing test.
+
+
+### Stage 1113 — debug(6).log navigation and Runtime-owner regressions
+
+- [x] Inventory all 15 root-package failures (including the test active at package timeout) and the one `js` package failure from `debug(6).log`; record each in root `bugfix.md` as BF-019 through BF-034.
+- [x] Restore Runtime-owner shutdown semantics and closed-owner completion rejection precedence.
+- [x] Join accepted async completion handoffs when the parent navigation context is canceled, without waiting on a blocked owner for internal queue-saturation cancellation.
+- [x] Preserve retained `OnRequest` response bodies and stop stale candidate/lifecycle work after synchronous navigation callbacks commit a replacement.
+- [x] Treat parser-blocking script execution exceptions as candidate-navigation failures while retaining async script error-event recovery.
+- [x] Correct the subarray Species test fixture so backing-store bounds do not mask the Number/BigInt content-type check.
+- [ ] Run the 15 focused root-package tests from BF-019 through BF-033 and the focused TypedArray Species test BF-034.
+- [ ] Resolve every remaining failure from the new log without weakening semantic assertions.
+- [ ] Run `go test ./... -count=1` and `go vet ./...`.
+- [ ] Inspect exact-head Actions for Linux, macOS, and Windows; update statuses only from completed job results.
+
+**Commits:** `aae13d7` (Runtime owner), `f0b3aa3` (Page callback/body lifecycle), `88521e7` (parser-blocking script failures), `4403842` (async completion handoff), `c4408ab` (TypedArray fixture), and `7ca1eb4` (preserve async script error recovery).
+
+**CI:** exact code head `7ca1eb442e04d52b4cf5a250c5ee649e81aa9dbc` is tracked by Actions run [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604), queued at the time of this record. All Stage 1113 test and CI acceptance items remain pending.
