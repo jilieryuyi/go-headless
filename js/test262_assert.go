@@ -57,7 +57,7 @@ function formatSimpleValue(value) {
     try {
         return String(value);
     } catch (error) {
-        if (error.name === "TypeError") return Object.prototype.toString.call(value);
+        if (error != null && error.name === "TypeError") return Object.prototype.toString.call(value);
         throw error;
     }
 }
