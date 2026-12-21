@@ -1322,3 +1322,17 @@ func TestScanHTMLScriptTokensDoesNotAccumulateExternalScriptBody(t *testing.T) {
 		t.Fatalf("external script discovery = %#v", got)
 	}
 }
+
+func TestScanHTMLScriptTokensEnforcesAggregateInlineScriptLimit(t *testing.T) {
+	var input strings.Builder
+	for i := 0; i < maxTotalScriptBytes/maxScriptBytes; i++ {
+		input.WriteString(`<script>`)
+		input.WriteString(strings.Repeat("x", maxScriptBytes))
+		input.WriteString(`</script>`)
+	}
+	input.WriteString(`<script>x</script>`)
+	err := scanHTMLScriptTokens(strings.NewReader(input.String()), func(pageScript) error { return nil })
+	if err == nil || !strings.Contains(err.Error(), "total inline script source exceeds") {
+		t.Fatalf("scan error = %v, want aggregate inline script size-limit error", err)
+	}
+}
