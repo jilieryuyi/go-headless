@@ -10987,6 +10987,6 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Run `go test ./... -count=1` and `go vet ./...`; resolve every new failure without weakening semantic assertions.
 - [ ] Inspect exact-head Actions jobs on Linux, macOS, and Windows; record only completed results.
 
-**Commits:** `a11d224` (Runtime owner shutdown result), `f127a00` (async queue saturation and cancellation checkpoint), `930afc4` (parser exception expectations and deferred fixture), `014b40f` (later parser fetch boundary), and `c8ec009` (async cancellation fixture).
+**Commits:** `a11d224` (Runtime owner shutdown result), `f127a00` (async queue saturation and cancellation checkpoint), `930afc4` (parser exception expectations and deferred fixture), `014b40f` (later parser fetch boundary), and `c8ec009` (async cancellation fixture), followed by `3c64f29` (remove stale assertions after the parser-blocking fatal-error expectation update).
 
 **Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(7).log” (BF-035 through BF-040). The previous Stage 1113 inventory remains open pending verification; the new log does not establish that all earlier BF-019 through BF-034 cases pass.
