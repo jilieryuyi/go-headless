@@ -1544,7 +1544,7 @@ func (b *jsDOMBridge) installAbortController() error {
 		state := b.abortSignalStates[signal]
 		if state == nil || state.aborted { return goja.Undefined() }
 		state.aborted = true
-		if len(call.Arguments) > 0 {
+		if len(call.Arguments) > 0 && !goja.IsUndefined(call.Argument(0)) {
 			state.reason = call.Argument(0)
 		} else {
 			reason := rt.NewGoError(fmt.Errorf("This operation was aborted"))

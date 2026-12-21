@@ -4110,7 +4110,12 @@ func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 		const controller = new AbortController();
 		const defaultController = new AbortController();
 		defaultController.abort();
-		globalThis.abortDefaultReason = [defaultController.signal.reason.name, defaultController.signal.aborted];
+		const undefinedController = new AbortController();
+		undefinedController.abort(undefined);
+		globalThis.abortDefaultReason = [
+			defaultController.signal.reason.name, defaultController.signal.aborted,
+			undefinedController.signal.reason.name, undefinedController.signal.aborted
+		];
 		globalThis.abortSignalStable = controller.signal === controller.signal;
 		globalThis.abortSignalIllegalConstructor = false;
 		try { new AbortSignal(); } catch (error) { abortSignalIllegalConstructor = true; }
@@ -4145,7 +4150,7 @@ func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 		t.Fatal("AbortController.signal identity or AbortSignal constructor visibility failed")
 	}
 	defaultReason, ok := runtime.Get("abortDefaultReason").Export().([]interface{})
-	if !ok || !reflect.DeepEqual(defaultReason, []interface{}{"AbortError", true}) {
+	if !ok || !reflect.DeepEqual(defaultReason, []interface{}{"AbortError", true, "AbortError", true}) {
 		t.Fatalf("abortDefaultReason = %#v", runtime.Get("abortDefaultReason").Export())
 	}
 }
