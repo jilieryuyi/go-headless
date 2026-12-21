@@ -10183,3 +10183,16 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1044-stage-resource-observer-request-identity.md](1044-stage-resource-observer-request-identity.md).
+
+
+### Stage 1045 — Preserve method and headers in redirect-aware observer requests
+
+- [x] Audit the request metadata supplied by custom ResourceFetcher response snapshots.
+- [x] Keep the effective response URL while filling a missing method from the known call-site request.
+- [x] Fill a nil response-request header map from an independent copy of call-site headers.
+- [x] Preserve explicit response method/header values and avoid mutating fetcher-owned request metadata.
+- [x] Add focused regression coverage to the existing page_test.go observer test group; no new test file.
+- [ ] Run focused observer/navigation/resource tests repeatedly and under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1045-stage-resource-observer-request-metadata.md](1045-stage-resource-observer-request-metadata.md).
