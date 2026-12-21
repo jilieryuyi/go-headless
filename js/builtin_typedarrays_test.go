@@ -1521,7 +1521,10 @@ func TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch(t *testing.T) {
 		});
 		checks.push(["slice Number to BigInt", throwsTypeError(() => sliceSource.slice(0, 1))]);
 
-		const subarraySource = setSpecies(new Uint8Array([1, 2]), function(buffer, byteOffset, length) {
+		// The shared backing buffer must be large enough for the BigInt64Array
+		// view; otherwise the constructor's RangeError masks the Species content-
+		// type mismatch that this assertion is intended to cover.
+		const subarraySource = setSpecies(new Uint8Array(new ArrayBuffer(16), 0, 2), function(buffer, byteOffset, length) {
 			return new BigInt64Array(buffer, byteOffset, length);
 		});
 		checks.push(["subarray Number to BigInt", throwsTypeError(() => subarraySource.subarray(0, 1))]);
