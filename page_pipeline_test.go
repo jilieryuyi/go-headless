@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
@@ -1468,6 +1469,76 @@ func (f *recordingScriptFetcher) Fetch(ctx context.Context, request ResourceRequ
 	finalURL := f.finalURL
 	if finalURL == nil { finalURL = request.URL }
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(finalURL), StatusCode: status, Header: make(http.Header), Body: body}, nil
+}
+
+type concurrentScriptTestFetcher struct {
+	mu sync.Mutex
+	active int
+	maxActive int
+	delays map[string]time.Duration
+}
+
+func (f *concurrentScriptTestFetcher) SupportsConcurrentFetch() bool { return true }
+
+func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	f.mu.Lock()
+	f.active++
+	if f.active > f.maxActive { f.maxActive = f.active }
+	delay := f.delays[request.URL.Path]
+	f.mu.Unlock()
+	select {
+	case <-ctx.Done():
+		f.mu.Lock(); f.active--; f.mu.Unlock()
+		return nil, ctx.Err()
+	case <-time.After(delay):
+	}
+	f.mu.Lock(); f.active--; f.mu.Unlock()
+	body := []byte(request.URL.Path)
+	if int64(len(body)) > maxBytes { return nil, errors.New("test response exceeds resource limit") }
+	if !budget.Reserve(int64(len(body))) { return nil, errors.New("test resource budget exhausted") }
+	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
+}
+
+func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
+		"/slow.js": 60 * time.Millisecond,
+		"/fast.js": 10 * time.Millisecond,
+		"/middle.js": 30 * time.Millisecond,
+	}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	candidate, err := newNavigationCandidate(context.Background(), 31)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	scripts := []pageScript{
+		{src: "/slow.js", order: 0, scheduling: ScriptSchedulingAsync},
+		{src: "/fast.js", order: 1, scheduling: ScriptSchedulingAsync},
+		{src: "/middle.js", order: 2, scheduling: ScriptSchedulingAsync},
+	}
+	completed, err := page.fetchAsyncScriptResources(context.Background(), scripts, baseURL, candidate.budget, maxTotalScriptBytes)
+	if err != nil { t.Fatalf("fetch async scripts: %v", err) }
+	want := []string{"/fast.js", "/middle.js", "/slow.js"}
+	if len(completed) != len(want) { t.Fatalf("completed fetches = %d, want %d", len(completed), len(want)) }
+	for i, path := range want {
+		if got := completed[i].script.src; got != path { t.Errorf("completion[%d] = %q, want %q", i, got, path) }
+		if completed[i].err != nil { t.Errorf("completion[%d] error = %v", i, completed[i].err) }
+	}
+	fetcher.mu.Lock()
+	maxActive := fetcher.maxActive
+	fetcher.mu.Unlock()
+	if maxActive < 2 || maxActive > maxConcurrentScriptFetches {
+		t.Fatalf("maximum concurrent fetches = %d, want 2..%d", maxActive, maxConcurrentScriptFetches)
+	}
+	if len(candidate.loadedResources) != 0 { t.Fatalf("fetch workers mutated candidate resources: %d", len(candidate.loadedResources)) }
+}
+
+func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
+	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	baseURL, _ := url.Parse("https://example.test/")
+	_, err := page.fetchAsyncScriptResources(context.Background(), []pageScript{{src: "/async.js"}}, baseURL, NewResourceBudget(1024), 1024)
+	if err == nil || !strings.Contains(err.Error(), "does not opt in") {
+		t.Fatalf("fetch error = %v, want concurrent-fetch opt-in error", err)
+	}
 }
 
 func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T) {
