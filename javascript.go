@@ -78,7 +78,6 @@ func (l *scriptParserLifecycle) fail() {
 // semantics.
 type scriptParserCoordinator struct {
 	lifecycle scriptParserLifecycle
-	execute   func(context.Context, pageScript) error
 	async     []pageScript
 	deferred  []pageScript
 }
@@ -93,7 +92,6 @@ func (c *scriptParserCoordinator) Parse(ctx context.Context, reader io.Reader, e
 	if c.lifecycle.state != scriptParserStateParsing {
 		return fmt.Errorf("goheadless: parser coordinator is not ready (state %d)", c.lifecycle.state)
 	}
-	c.execute = execute
 	err := scanHTMLScriptTokensContext(ctx, reader, func(script pageScript) error {
 		switch script.scheduling {
 		case ScriptSchedulingAsync:
@@ -106,7 +104,7 @@ func (c *scriptParserCoordinator) Parse(ctx context.Context, reader io.Reader, e
 			if err := c.lifecycle.pauseForBlockingScript(script); err != nil {
 				return err
 			}
-			if err := c.execute(ctx, script); err != nil {
+			if err := execute(ctx, script); err != nil {
 				c.lifecycle.fail()
 				return fmt.Errorf("goheadless: execute parser-blocking script %d: %w", script.order, err)
 			}
