@@ -682,7 +682,7 @@ func (a *float64Array) exportType() reflect.Type {
 }
 
 func (a *bigInt64Array) toRaw(value Value) uint64 {
-	return toBigInt64(value).Uint64()
+	return uint64(toBigInt64(value).Int64())
 }
 
 func (a *bigInt64Array) ptr(idx int) *int64 {
@@ -1233,10 +1233,12 @@ func (a *typedArrayObject) export(_ *objectExportCtx) interface{} {
 		return nil
 	}
 	sliceType := reflect.TypeOf(a.typedArray).Elem()
-	copySlice := reflect.MakeSlice(sliceType, len(data), len(data))
-	reflect.Copy(copySlice, reflect.ValueOf(data))
 	copyPtr := reflect.New(sliceType)
+	copySlice := reflect.MakeSlice(sliceType, a.length, a.length)
 	copyPtr.Elem().Set(copySlice)
+	if len(data) != 0 {
+		copy(unsafe.Slice((*byte)(unsafe.Pointer(copySlice.Pointer())), len(data)), data)
+	}
 	return copyPtr.Interface().(typedArray).export(0, a.length)
 }
 
