@@ -213,3 +213,17 @@ Regression commit: `5b3010c3148281561800a0ac8d55f6b4ac40c216`.
 
 Implementation commit: `88e1ce2b4115e973bb425ac8f00fdbfdc7a2d08e`.
 Regression commit: `b842935331c496b125befbf83e1e65861a024113`.
+
+
+## Progress update — recursive CSS import loading
+
+- [x] Resolve top-level imports relative to the stylesheet's redirect-final URL.
+- [x] Fetch applicable imports recursively through the page pipeline's shared ResourceFetcher and navigation-wide ResourceBudget.
+- [x] Expand imported source before the containing stylesheet to preserve cascade order.
+- [x] Suppress cycles and enforce a maximum nesting depth of 16 and 128 imports per stylesheet tree.
+- [x] Preserve request notifications and fail the uncommitted candidate on import fetch/status/parse errors.
+- [x] Add an end-to-end regression for nested relative imports, imported declarations, and a cyclic reference.
+- [ ] Add explicit shared-budget, HTTP failure, cancellation, and limit-boundary tests; validate exact-head CI and race/vet/CGO-disabled builds.
+
+Implementation commit: `50e6b2c7c4c71de2a00c220b60490d1803d937bc`.
+Regression commits: `13894ee7c147d5a59b7afca55f46d44d94c7b02e`, `abbda662d7df2971d977555d1d970665c12adc94`.
