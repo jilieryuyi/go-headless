@@ -57,7 +57,7 @@ func scheduleTest262Case(id, source string, options test262ScheduleOptions) (tes
 			return test262ScheduledCase{}, fmt.Errorf("Test262 case %q: explicit skip requires a reason", id)
 		}
 		result.Status = test262Skipped
-		result.Reasons = []string{reason}
+		result.Reasons = []string{strings.TrimSpace(reason)}
 		return result, nil
 	}
 	for _, feature := range metadata.Features {
@@ -66,7 +66,7 @@ func scheduleTest262Case(id, source string, options test262ScheduleOptions) (tes
 				return test262ScheduledCase{}, fmt.Errorf("Test262 feature %q: explicit skip requires a reason", feature)
 			}
 			result.Status = test262Skipped
-			result.Reasons = []string{"feature " + feature + ": " + reason}
+			result.Reasons = []string{"feature " + feature + ": " + strings.TrimSpace(reason)}
 			return result, nil
 		}
 	}
