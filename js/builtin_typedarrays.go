@@ -110,7 +110,7 @@ func (r *Runtime) arrayBufferProto_getByteLength(call FunctionCall) Value {
 	o := r.toObject(call.This)
 	if b, ok := o.self.(*arrayBufferObject); ok {
 		if b.ensureNotDetached(false) {
-			return intToValue(int64(len(b.data)))
+			return intToValue(int64(b.byteLength()))
 		}
 		return intToValue(0)
 	}
@@ -187,7 +187,7 @@ func (r *Runtime) newDataView(args []Value, newTarget *Object) *Object {
 		offsetArg := nilSafe(args[1])
 		byteOffset = r.toIndex(offsetArg)
 		buffer.ensureNotDetached(true)
-		if byteOffset > len(buffer.data) {
+		if byteOffset > buffer.byteLength() {
 			panic(r.newError(r.getRangeError(), "Start offset %s is outside the bounds of the buffer", offsetArg.String()))
 		}
 	}
