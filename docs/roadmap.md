@@ -12475,6 +12475,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve parser/defer order and async completion order; parser-blocking and defer waits both pump async results; early exits cancel and join required fetch workers.
 - [x] Revalidate the aggregate source-byte budget after required fetch completion and cover the async/required concurrent over-budget race.
 - [x] Enforce the aggregate script-source ceiling during concurrent reads using a child resource budget linked to the navigation-wide budget, including prior parser-session and inline script bytes.
+- [x] Cover simultaneous child-script and direct-navigation reservations racing for the same aggregate budget.
 - [x] Add deterministic colocated regression coverage in page_pipeline_test.go.
 - [x] Add overlapping-fetch cancellation coverage and assert no late candidate resource commit.
 - [x] Add overlapping-fetch cancellation and Runtime-owner shutdown regressions; assert worker exit and absence of late candidate commits.
