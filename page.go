@@ -416,7 +416,10 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		previousOwner.close()
 	}
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
-	doc.onChange = func() { p.notifyChange(doc) }
+	// Runtime wakeups may mutate the document on the owner goroutine.
+	// Dispatch observer callbacks asynchronously so they can safely call Page APIs
+	// without re-entering the Runtime owner.
+	doc.onChange = func() { go p.notifyChange(doc) }
 	for range pendingChanges {
 		p.notifyChange(doc)
 	}
