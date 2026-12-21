@@ -20,6 +20,33 @@ Browser script processing treats an individual classic-script fetch or execution
 - [ ] Keep tests in the existing consolidated test file; do not create a separate test file for this stage.
 - [ ] Run focused script/event tests, `CGO_ENABLED=0 go test ./...`, race tests, `CGO_ENABLED=0 go vet ./...`, and exact-head Ubuntu/macOS/Windows CI. Fix failures and continue.
 
+## Implementation design from the source audit
+
+The implementation must preserve the current owner-thread boundary. The fetch goroutines in `startAsyncScriptResourceFetches` may only produce `completedScriptFetch` values; they must never create DOM wrappers, dispatch JavaScript events, mutate `candidate`, or invoke the script executor.
+
+### Execution and event boundary
+
+- The current `execute` closure in `parserScriptExecutionSession.ExecuteDocumentScripts` appends a `ScriptExecution` diagnostic before running the event-loop task. Move successful-execution recording to after `runNextTask` succeeds so failed scripts are not represented as successful executions.
+- Add a parser-session helper that accepts the originating `*xhtml.Node`, enters `owner.doForGeneration`, obtains the stable element wrapper through `bridge.elementValue(&Element{node: node, document: document})`, creates a plain `Event("error")`, and dispatches it on that element. The event must be non-bubbling and non-cancelable. Run the existing microtask checkpoint after dispatch, consistently with lifecycle dispatch.
+- If the script node has been detached before reporting, do not dispatch into a stale/closed bridge; treat the dispatch as a no-op only when the candidate/session is still valid. Owner closure and generation mismatch remain fatal.
+- Keep event-listener exceptions on the existing DOM listener reporting path; do not turn a listener exception into a second navigation failure.
+
+### Failure classification and scheduler accounting
+
+- Keep cancellation/deadline errors, `errPageRuntimeOwnerClosed`, resource-budget errors, incomplete fetched-resource records, and candidate commit/integrity errors fatal.
+- Treat an ordinary external fetch failure and a JavaScript executor exception as a recoverable script failure. Invalid script URLs and missing base URLs need an explicit policy and tests; they must not accidentally mask context cancellation or budget exhaustion.
+- In `processAsyncCompletion`, decrement the outstanding count exactly once for every received completion, including recoverable fetch, commit-policy, and execution failures. A recoverable failure dispatches the originating element's error event and returns success to the scheduler so siblings continue. A fatal failure still aborts navigation and the deferred cleanup must cancel and join the worker group.
+- Await `asyncDone` only after all completion messages have been consumed; surface a worker-group fatal error even if individual script failures were recovered.
+- For parser-blocking and defer scripts, recover only the script-local failure, dispatch the element error event, then advance to the next script in that class. Preserve parser pause/resume invariants and document order.
+- For async scripts, preserve completion-order execution and ensure each completion has one terminal accounting path. `asyncRemaining` must not be decremented by both a recoverable handler and a shared completion-finalizer.
+
+### Required test assertions
+
+- Assert the failing element receives exactly one `error` event, the event target/currentTarget is that element, `bubbles === false`, and an ancestor does not receive it.
+- Assert a failed script is absent from successful `candidate.scripts` diagnostics while later successful scripts remain present and execute in order.
+- Assert mixed async success/failure reaches completion without hanging, still waits for every async fetch, and dispatches only the failing element's error.
+- Assert fatal cancellation, owner shutdown, and source-budget exhaustion remain navigation errors and still join workers.
+
 ## Explicit non-goals
 
 This stage does not add module scripts, dynamic import, full browser console formatting, source maps, or complete WHATWG task-source scheduling. It does not make resource-budget or navigation cancellation failures recoverable.
@@ -32,3 +59,4 @@ This stage does not add module scripts, dynamic import, full browser console for
 ## Progress record
 
 - 2026-12-21: Audited `javascript.go` async completion and script execution paths. The current implementation returns immediately on individual async fetch/commit/execution errors and on parser-blocking/defer script execution errors. Recorded this stage to separate recoverable script errors from navigation-fatal infrastructure failures before changing scheduling behavior.
+- 2026-12-21: Completed a second source-level design pass. Identified the pre-execution success-diagnostic append, the originating DOM node available on each `pageScript`, the existing stable `jsDOMBridge.elementValue` wrapper cache, and the exact async completion/worker-join boundary. Added implementation constraints and test assertions. Runtime code and executable tests remain pending; no behavior is marked implemented.
