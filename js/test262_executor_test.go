@@ -580,3 +580,17 @@ func TestExecuteTest262SuiteEmpty(t *testing.T) {
 		t.Fatalf("empty suite must return an initialized empty report, got %#v", got)
 	}
 }
+
+func TestExecuteTest262SuiteIsolatesCaseGlobals(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("a.js", "globalThis.suiteLeak = 42;", test262Metadata{}),
+		readyTest262Case("b.js", "if ('suiteLeak' in globalThis) throw new Error('shared global');", test262Metadata{}),
+	}
+	got, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Results) != 2 || got.Counts[test262Passed] != 2 {
+		t.Fatalf("suite cases must run in isolated runtimes: %#v", got)
+	}
+}
