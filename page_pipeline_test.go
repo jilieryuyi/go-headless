@@ -1113,3 +1113,26 @@ func TestNavigateKeepsActiveDocumentWhenNextStylesheetFails(t *testing.T) {
 		t.Fatal("previous document is no longer queryable")
 	}
 }
+
+func TestPlanPageScriptExecutionPreservesOrderWithinSchedulingClasses(t *testing.T) {
+	scripts := []pageScript{
+		{order: 4, scheduling: ScriptSchedulingDefer, src: "/defer-b.js"},
+		{order: 1, scheduling: ScriptSchedulingAsync, src: "/async-a.js"},
+		{order: 3, scheduling: ScriptSchedulingParserBlocking, src: "/blocking-b.js"},
+		{order: 0, scheduling: ScriptSchedulingParserBlocking, src: "/blocking-a.js"},
+		{order: 2, scheduling: ScriptSchedulingAsync, src: "/async-b.js"},
+		{order: 5, scheduling: ScriptSchedulingDefer, src: "/defer-c.js"},
+	}
+	plan := planPageScriptExecution(scripts)
+	assertSources := func(name string, got []pageScript, want []string) {
+		t.Helper()
+		if len(got) != len(want) { t.Fatalf("%s script count = %d, want %d", name, len(got), len(want)) }
+		for i := range want {
+			if got[i].src != want[i] { t.Errorf("%s[%d] = %q, want %q", name, i, got[i].src, want[i]) }
+		}
+	}
+	assertSources("parser-blocking", plan.parserBlocking, []string{"/blocking-a.js", "/blocking-b.js"})
+	assertSources("async", plan.async, []string{"/async-a.js", "/async-b.js"})
+	assertSources("defer", plan.deferScripts, []string{"/defer-b.js", "/defer-c.js"})
+	if scripts[0].src != "/defer-b.js" { t.Fatal("execution planning mutated caller's script slice") }
+}
