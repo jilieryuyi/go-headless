@@ -10684,3 +10684,14 @@ Test: bec55d2fa5ef3a80f7d70ba40e58bfc7ac5210da. CI remains non-blocking.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS and Windows; repair failures without blocking development.
 
 Implementation: afc1627a01e469132f76487dc21f3b6947ed0f75; regression: e34323a7f02c755c4a6f7569a974e47a1470e984. No new test files.
+
+## Stage 902 — Repeated harness includes and failure ordering
+
+**Status: regression coverage committed; CI pending.**
+
+- [x] Verify repeated non-baseline includes execute once per metadata entry.
+- [x] Verify an earlier runtime failure stops later includes, even if the later script has a syntax error.
+- [x] Reuse the existing executor test file; tidy the internal harness script representation.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS and Windows; repair failures without blocking development.
+
+Tests: 0aa4a8513c2c52fb7c569b6470a2f37e410dcb1e. Cleanup: 7a7cb43ee2a4ba4ad11c214310a9355688a170d6. Existing execution behavior unchanged.
