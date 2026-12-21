@@ -1695,6 +1695,9 @@ func (r *Runtime) sharedArrayBufferProto_slice(call FunctionCall) Value {
 	if ret == o {
 		panic(r.NewTypeError("Species constructor returned the same SharedArrayBuffer"))
 	}
+	if int64(target.byteLength()) < newLen {
+		panic(r.NewTypeError("Species constructor returned a SharedArrayBuffer that is too small: %d", target.byteLength()))
+	}
 	snapshot := make([]byte, int(newLen))
 	if !b.readBytes(int(start), snapshot) || !target.writeBytes(0, snapshot) {
 		panic(r.NewTypeError("SharedArrayBuffer slice access out of bounds"))
