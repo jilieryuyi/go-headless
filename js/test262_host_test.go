@@ -321,3 +321,30 @@ func TestTest262HostEvalScriptPreservesLexicalBindingOnRedeclaration(t *testing.
 		t.Fatalf("failed redeclaration must preserve child-Realm lexical binding: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptRejectsNonStringWithoutCoercion(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var touched = false;
+			var input = { toString: function () { touched = true; return "42"; } };
+			var hosts = [$262, $262.createRealm()];
+			var invalid = [undefined, null, false, 42, input];
+			for (var h = 0; h < hosts.length; h++) {
+				for (var i = 0; i < invalid.length; i++) {
+					var caught = false;
+					try {
+						hosts[h].evalScript(invalid[i]);
+					} catch (error) {
+						caught = error instanceof TypeError;
+					}
+					if (!caught || touched) return false;
+				}
+			}
+			return true;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must reject non-strings without coercion: value=%v err=%v", got, err)
+	}
+}
