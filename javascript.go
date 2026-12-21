@@ -966,6 +966,26 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	// Async scripts are independent tasks: run completed fetches at safe
 	// Runtime-owner boundaries, but never hold parser completion or defer
 	// execution hostage to a slower async sibling.
+	processAsyncCompletion := func(completed completedScriptFetch) error {
+		if completed.err != nil {
+			return fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err)
+		}
+		source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
+		if err != nil {
+			return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err)
+		}
+		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order); err != nil {
+			return err
+		}
+		asyncRemaining--
+		if asyncRemaining == 0 && asyncDone != nil {
+			if err := <-asyncDone; err != nil {
+				return fmt.Errorf("goheadless: load async scripts: %w", err)
+			}
+			asyncFinished = true
+		}
+		return nil
+	}
 	processAsyncResult := func(wait bool) (bool, error) {
 		if asyncRemaining == 0 || asyncResults == nil {
 			return false, nil
@@ -986,24 +1006,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				return false, nil
 			}
 		}
-		if completed.err != nil {
-			return true, fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err)
-		}
-		source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
-		if err != nil {
-			return true, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err)
-		}
-		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order); err != nil {
-			return true, err
-		}
-		asyncRemaining--
-		if asyncRemaining == 0 && asyncDone != nil {
-			if err := <-asyncDone; err != nil {
-				return true, fmt.Errorf("goheadless: load async scripts: %w", err)
-			}
-			asyncFinished = true
-		}
-		return true, nil
+		return true, processAsyncCompletion(completed)
 	}
 	drainReadyAsyncResults := func() error {
 		for {
@@ -1017,12 +1020,46 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 	}
 
+	// Required parser/defer script fetches run independently so the navigation
+	// goroutine can keep applying completed async fetches at safe script-task
+	// boundaries while the required resource is still in flight.
+	fetchRequiredAndPump := func(script pageScript) (string, string, *url.URL, error) {
+		if asyncResults == nil || asyncRemaining == 0 {
+			return fetchAndCommit(script)
+		}
+		if baseURL == nil { return "", "", nil, fmt.Errorf("goheadless: page URL is unavailable") }
+		reference, err := url.Parse(script.src)
+		if err != nil { return "", "", nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err) }
+		resolved := baseURL.ResolveReference(reference)
+		remaining := maxTotalScriptBytes-totalBytes
+		type requiredFetchResult struct { fetched *fetchedScriptResource; err error }
+		required := make(chan requiredFetchResult, 1)
+		go func() {
+			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, candidate.budget, int64(remaining))
+			required <- requiredFetchResult{fetched: fetched, err: fetchErr}
+		}()
+		for {
+			select {
+			case result := <-required:
+				if result.err != nil { return "", "", nil, result.err }
+				source, sourceURL, commitErr := p.commitFetchedScriptResource(result.fetched, navigationSeq, candidate)
+				return source, sourceURL, resolved, commitErr
+			case completed := <-asyncResults:
+				if err := processAsyncCompletion(completed); err != nil { return "", "", nil, err }
+			case <-execCtx.Done():
+				return "", "", nil, fmt.Errorf("goheadless: required script loading interrupted: %w", execCtx.Err())
+			case <-parserSession.owner.done:
+				return "", "", nil, errPageRuntimeOwnerClosed
+			}
+		}
+	}
+
 	for index, script := range plan.parserBlocking {
 		source, sourceURL := script.code, ""
 		var resolved *url.URL
 		if script.src != "" {
 			var err error
-			source, sourceURL, resolved, err = fetchAndCommit(script)
+			source, sourceURL, resolved, err = fetchRequiredAndPump(script)
 			if err != nil { return nil, fmt.Errorf("goheadless: load script %q: %w", script.src, err) }
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
