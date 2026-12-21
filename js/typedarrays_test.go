@@ -1459,3 +1459,35 @@ func TestTypedArrayCopyWithinDoesNotWritePastViewBounds(t *testing.T) {
 		t.Fatal("copyWithin must clamp the copy count to the remaining elements in the target view")
 	}
 }
+
+func TestTypedArrayCopyWithinOverlappingOffsetViews(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		for (const BufferCtor of [ArrayBuffer, SharedArrayBuffer]) {
+			const buffer = new BufferCtor(16);
+			const all = new Uint16Array(buffer);
+			const view = new Uint16Array(buffer, 4, 4);
+
+			all.set([0xaaaa, 0xbbbb, 1, 2, 3, 4, 0xcccc, 0xdddd]);
+			view.copyWithin(1, 0, 3);
+			if (view.join(",") !== "1,1,2,3" ||
+				all.join(",") !== "43690,48059,1,1,2,3,52428,56797") {
+				return false;
+			}
+
+			all.set([0xaaaa, 0xbbbb, 1, 2, 3, 4, 0xcccc, 0xdddd]);
+			view.copyWithin(0, 1, 4);
+			if (view.join(",") !== "2,3,4,4" ||
+				all.join(",") !== "43690,48059,2,3,4,4,52428,56797") {
+				return false;
+			}
+		}
+		return true;
+	})()`);
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("copyWithin must preserve overlapping source values and stay within an offset view for ordinary and shared buffers")
+	}
+}
