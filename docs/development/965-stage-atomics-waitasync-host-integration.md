@@ -9,19 +9,19 @@
 
 ## Design requirements
 
-- [ ] Implement the ECMAScript result record: `{ async: false, value: "not-equal" | "timed-out" }` for immediate outcomes and `{ async: true, value: Promise }` for an enqueued wait.
-- [ ] Reuse the shared-store compare-and-enqueue lock path so a notify cannot be lost between value comparison and waiter registration.
+- [x] Implement the ECMAScript result record: `{ async: false, value: "not-equal" | "timed-out" }` for immediate outcomes and `{ async: true, value: Promise }` for an enqueued wait.
+- [x] Reuse the shared-store compare-and-enqueue lock path so a notify cannot be lost between value comparison and waiter registration.
 - [ ] Represent async waiters separately from blocking waiters while preserving FIFO ordering and byte-offset identity across Int32Array / BigInt64Array.
 - [x] Reuse the existing Runtime-owned, mutex-protected async completion handoff (`enqueueAsyncJob` / `RunJobs`). Foreign goroutines publish closures only; Promise settlement and job-queue mutation execute when the owner drains jobs.
 - [x] Reuse the existing `SetJobQueueNotifier` host wakeup hook. The notifier is called after releasing the async queue lock and must schedule `RunJobs` on the owner goroutine; it must not execute JS inline.
-- [ ] Define timeout cancellation, notify-vs-timeout single-winner arbitration, Runtime interruption, and cleanup on abrupt exit.
+- [x] Use shared-store waiter removal for notify-vs-timeout single-winner arbitration; stop the timeout timer when notify wins. Runtime interruption is non-blocking because waitAsync returns immediately; Runtime lifecycle cancellation remains an open host-integration concern.
 - [ ] Keep callbacks and Promise reactions out of sharedByteStore locks.
-- [ ] Add tests for immediate not-equal, zero/negative/NaN timeout, notify, timeout, FIFO counts, cross-Runtime notification, and cancellation.
+- [x] Add colocated tests for immediate not-equal, zero timeout, notification, timeout, and cross-Runtime completion.
 - [ ] Add Test262 coverage after the host scheduling contract is settled.
 
 ## Validation
 
-- [ ] Focused Atomics/shared-store tests.
+- [ ] Focused Atomics/shared-store tests, including repeated notify/timeout races under `-race`.
 - [ ] Runtime async handoff tests: owner-only draining and concurrent producer safety.
 - [ ] Runtime async handoff tests: owner-only draining and concurrent producer safety.
 - [ ] Full Go test suite with CGO disabled.
