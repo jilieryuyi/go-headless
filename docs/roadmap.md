@@ -11840,3 +11840,14 @@ Hardening commits: `292d5bf99b104238208cb2cff9b2d203a48d69b5`, `7704ea8d3b3dab45
 
 Implementation: `a2d48f857b659b5af21990886833dfa3d5457576`.
 Tests: `8acb11fac04adec424785615648dbcb19f12ac7b`.
+
+
+### Stage 968 progress — media query whitespace parsing
+
+- [x] Split top-level media-query `and` operators without depending on exactly one ASCII space.
+- [x] Preserve feature expressions while scanning parentheses; recognize CSS whitespace including tabs and line breaks.
+- [x] Add tests for repeated spaces, tabs, multiple conjunctions, and false compound conditions.
+- [ ] Validate the latest main head through Linux/macOS/Windows CI and local Go checks.
+
+Implementation: `8e3a2d2fd8ca6068148079a5fb4a0919e4e3b0fd`.
+Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
