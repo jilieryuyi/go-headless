@@ -3561,3 +3561,51 @@ func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
 		t.Fatalf("events after second checkpoint = %#v, want [first second]", all)
 	}
 }
+
+
+func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+
+	if _, err := runtime.RunString(`
+		globalThis.listenerCalls = 0;
+		globalThis.listenerThis = false;
+		function duplicateListener(event) {
+			throw new Error("removed duplicate listener should not run");
+		}
+		window.addEventListener("unhandledrejection", duplicateListener);
+		window.addEventListener("unhandledrejection", duplicateListener);
+		window.removeEventListener("unhandledrejection", duplicateListener);
+		globalThis.objectListener = {
+			handleEvent: function(event) {
+				listenerCalls++;
+				listenerThis = this === objectListener;
+				if (event.target !== window || event.currentTarget !== window) {
+					throw new Error("wrong event target");
+				}
+			}
+		};
+		window.addEventListener("unhandledrejection", objectListener);
+		Promise.reject("listener object");
+	`); err != nil {
+		t.Fatalf("register event listeners: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform checkpoint: %v", err)
+	}
+	if got := runtime.Get("listenerCalls").ToInteger(); got != 1 {
+		t.Fatalf("object listener calls = %d, want 1", got)
+	}
+	if got := runtime.Get("listenerThis").ToBoolean(); !got {
+		t.Fatal("object listener this value was not the listener object")
+	}
+	if got := len(loop.reportedErrors); got != 0 {
+		t.Fatalf("reported listener errors = %d, want 0", got)
+	}
+}
