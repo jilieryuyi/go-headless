@@ -185,3 +185,38 @@ The following Go workflow runs were created for the code and tracker commits. Al
 | `2e046c2` | [50822051460](https://github.com/jilieryuyi/go-headless/actions/runs/50822051460) | queued |
 | `a26040e` | [50822298273](https://github.com/jilieryuyi/go-headless/actions/runs/50822298273) | queued |
 
+
+
+## Latest failure inventory — debug(6).log
+
+The uploaded log contains 15 root-package test failures (including the test active when the 5-minute package timeout fired) and one `js` package failure. The following entries track the reported cases and the first corrective pass. **All fixes remain pending focused-test and CI verification.**
+
+| ID | Failing test | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-019 | `TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses` | Runtime owner shutdown had stopped overriding a still-running callback's result. Restored the terminal closed result when `stop` is published before that callback returns. | Code committed; validation pending |
+| BF-020 | `TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation` | Accepted async completions were not joined as part of cancellation cleanup. Added completion-delivery handoff tracking and cancellation-time joining. | Code committed; validation pending |
+| BF-021 | `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal` | Internal worker-pool cancellation must not wait for a queued completion to be applied by a deliberately blocked Runtime owner. Coordinator now waits for delivery handoffs only for parent-context cancellation. | Code committed; validation pending |
+| BF-022 | `TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation` | Coordinator could report completion before an already accepted result reached its consumer. Parent cancellation now joins accepted delivery handoffs and preserves the parent context error. | Code committed; validation pending |
+| BF-023 | `TestPageRuntimeOwnerContextCancellationInterruptsWakeCheckpoint` | Completion payload validation ran before shutdown-state validation, returning invalid-completion for an already closed owner. Closed-state rejection now takes precedence. | Code committed; validation pending |
+| BF-024 | `TestPageLifecycleAndRequestHooks` | `OnRequest` closed the callback-owned response body, but a retained response snapshot still pointed at that closed reader. Restore a fresh reader after each callback. | Code committed; validation pending |
+| BF-025 | `TestPageScriptErrorPreservesPreviousDocument` | Parser-blocking JavaScript execution exceptions were incorrectly treated as recoverable script-element failures. Parser-blocking execution errors now fail the candidate navigation; fetch/status failures remain independently recoverable. | Code committed; validation pending |
+| BF-026 | `TestPageJavaScriptRuntimeLifecycle` | Same parser-blocking script-execution classification defect as BF-025. | Covered by BF-025; validation pending |
+| BF-027 | `TestPageEvalFailedNavigationKeepsCommittedRealm` | A throwing candidate script was swallowed as recoverable, allowing the failed candidate to commit. Covered by BF-025. | Covered by BF-025; validation pending |
+| BF-028 | `TestPageOnChangeNavigationSuppressesStaleOnLoad` | An `OnChange` callback could synchronously commit a replacement and close the old Runtime owner; the outer navigation then dispatched load on the closed owner. Check whether the committed document is still active before lifecycle dispatch. | Code committed; validation pending |
+| BF-029 | `TestPageOnChangeNavigationStopsStaleCallbackBatch` | Same reentrant replacement boundary as BF-028; the old document's callback/lifecycle batch must stop after replacement. | Covered by BF-028; validation pending |
+| BF-030 | `TestPageOnRequestNavigationStopsStaleCallbackBatch` | A synchronous `OnRequest` replacement committed successfully, but the superseded candidate continued into parser-session creation with its canceled context. Stop the stale candidate and preserve the successful replacement result. | Code committed; validation pending |
+| BF-031 | `TestPageFailedScriptNavigationPreservesCommittedLifecycleState` | Parser-blocking script exceptions were swallowed, allowing candidate lifecycle metadata to be committed. Covered by BF-025. | Covered by BF-025; validation pending |
+| BF-032 | `TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad` | Same post-commit reentrant navigation boundary as BF-028. | Covered by BF-028; validation pending |
+| BF-033 | `TestPageFailedSupersedingNavigationPreservesCommittedPage` | The newer candidate's thrown parser-blocking script was treated as recoverable, so the test failed before releasing its older blocked request; `httptest.Server.Close` then contributed to the package timeout. Covered by BF-025. | Covered by BF-025; validation pending |
+| BF-034 | `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | The subarray Species fixture used a 2-byte backing store to construct a one-element BigInt64 view, so a constructor RangeError masked the intended Number/BigInt content-type check. Increased the fixture backing store while keeping the source view length at two. | Test fixture committed; validation pending |
+
+### Changes committed directly to main for debug(6).log
+
+- `aae13d7` — restore Runtime owner shutdown result semantics and prioritize closed-owner completion rejection.
+- `f0b3aa3` — preserve retained `OnRequest` response bodies and stop stale navigation work after synchronous callback replacements.
+- `88521e7` — make parser-blocking classic-script execution errors fail the candidate navigation.
+- `4403842` — join accepted async completion deliveries on parent cancellation without blocking queue-saturation failure on a busy owner.
+- `c4408ab` — give the subarray Species mismatch fixture a sufficiently large backing buffer.
+- `7ca1eb4` — retain recoverable error-event handling for async script execution exceptions; only parser-blocking execution errors are made navigation-fatal.
+
+**Verification:** no local Go test run was available in this environment. The latest Actions run for exact code head `7ca1eb442e04d52b4cf5a250c5ee649e81aa9dbc` is [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604), currently queued. Do not mark BF-019 through BF-034 as passed until focused tests and exact-head CI complete.
