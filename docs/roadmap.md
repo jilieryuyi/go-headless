@@ -12064,6 +12064,20 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 984 — Resumable parser session adapter boundary
+**Status: OPTIONAL SESSION ADAPTER AND LIVE-DOM REGRESSIONS COMMITTED; NAVIGATION SCHEDULING INTEGRATION PENDING**
+
+- [x] Add optional `ResumableHTMLDocumentParser` and `HTMLDocumentParserSession` interfaces without breaking existing parser implementations.
+- [x] Adapt the parser's live internal node tree into the existing `Document` and `Element` wrappers without copying or detaching nodes.
+- [x] Propagate navigation context cancellation before and after each parser continuation.
+- [x] Add colocated tests for live-DOM mutation persistence, pause-boundary visibility, and cancellation.
+- [ ] Design resource discovery/loading checkpoints so stylesheets preceding a parser-blocking script can gate its execution.
+- [ ] Define classic, async, defer, module, and template-inert script classification at parser pause points.
+- [ ] Integrate parser sessions into navigation while preserving candidate isolation and existing resource/script byte budgets.
+- [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- Detailed record: [984-stage-resumable-parser-session-adapter-boundary.md](development/984-stage-resumable-parser-session-adapter-boundary.md).
+- Exact-head CI run for the adapter and live-DOM tests is pending; see [Actions](https://github.com/jilieryuyi/go-headless/actions).
+
 ### Stage 983 — Resumable HTML5 parser session prototype
 **Status: PINNED UPSTREAM FORK AND SESSION API PROTOTYPE COMMITTED; VALIDATION AND COMPATIBILITY EXPANSION PENDING**
 
