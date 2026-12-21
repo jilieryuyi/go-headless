@@ -10,7 +10,7 @@
 - [x] Add `Runtime.RunJobs()` and `Runtime.SetJobQueueNotifier(func())` so hosts can schedule Promise completions on the Runtime owner goroutine.
 - [x] Drain asynchronous completions and Promise reactions at normal Runtime exit.
 - [x] Make waiter completion single-shot and cancel timeout timers when a waiter is notified.
-- [x] Add colocated tests for cross-Runtime notification, immediate mismatch/timeout, and asynchronous timeout completion.
+- [x] Add colocated tests for cross-Runtime notification, immediate mismatch/timeout, asynchronous timeout completion, and FIFO/count behavior across multiple waiters.
 
 ## Host integration contract
 
@@ -20,7 +20,8 @@ The Runtime itself remains single-owner and is not made generally goroutine-safe
 
 ## Remaining
 
-- [ ] Add multiple-waiter FIFO/count tests and stress/race-detector coverage.
+- [x] Add multiple-waiter FIFO/count tests.
+- [ ] Add stress/race-detector coverage.
 - [ ] Verify DoWaitAsync ordering, timeout conversion, and promise behavior against Test262.
 - [ ] Run focused/full Go tests, race detector, vet, and exact-head cross-platform CI.
 - [ ] Integrate the notifier with go-headless host/event-loop adapters where applicable.
