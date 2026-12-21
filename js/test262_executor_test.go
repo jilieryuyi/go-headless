@@ -137,6 +137,24 @@ func TestExecuteTest262SuiteRejectsDuplicateIDs(t *testing.T) {
 	}
 }
 
+func TestExecuteTest262SuiteRejectsInvalidIDsAtomically(t *testing.T) {
+	for _, id := range []string{"", " ", "../escape.js", "/absolute.js", "a//b.js", "./case.js", `dir\case.js`} {
+		t.Run(fmt.Sprintf("%q", id), func(t *testing.T) {
+			cases := []test262ScheduledCase{
+				readyTest262Case("a-valid.js", "throw new Error('must not execute');", test262Metadata{}),
+				readyTest262Case(id, "true;", test262Metadata{}),
+			}
+			got, err := executeTest262Suite(cases, test262ExecutionOptions{})
+			if err == nil || !strings.Contains(err.Error(), "invalid Test262 case ID") {
+				t.Fatalf("expected invalid ID error, got %v", err)
+			}
+			if got.Results != nil || got.Counts != nil {
+				t.Fatalf("invalid IDs must not return a partial report: %#v", got)
+			}
+		})
+	}
+}
+
 func TestExecuteTest262SuiteDoesNotMutateInputOrder(t *testing.T) {
 	cases := []test262ScheduledCase{
 		readyTest262Case("z.js", "true;", test262Metadata{}),
