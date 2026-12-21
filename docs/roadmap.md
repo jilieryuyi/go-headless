@@ -11508,3 +11508,17 @@ Regression: `ac86b350b015b8a3217a1a53f12e7a985facf179`.
 
 Implementation: `fefd680c76b02bb8293e116a4adda9f4274c06a8`.
 Regression: `4942b23ac84fffe647c467cee7d0b92fdc6dc89f`.
+
+### Stage 956 — TypedArray Species constructor detachment side effects
+
+- [x] Cover map Species construction detaching the source before callbacks, with detached indexed reads observed as undefined.
+- [x] Cover filter preserving values captured before its Species constructor detaches the source.
+- [x] Cover slice rejecting a non-empty copy after Species construction detaches the source.
+- [x] Cover subarray accepting an independent Species result after source detachment.
+- [x] Keep regression cases in js/typedarrays_test.go; no extra test file.
+- [ ] Run focused/full Go tests, race detector, and vet.
+- [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows; repair failures and continue.
+
+Regression: c1bf36f5b241a527a87482a12f75e5eb021c5009.
+
+Stage notes: docs/development/956-stage-typedarray-species-detachment.md.
