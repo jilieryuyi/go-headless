@@ -8866,3 +8866,18 @@ This is a deliberately incomplete migration step: the new field is not yet popul
 - [x] Add focused numeric and BigInt comparison tests.
 - [ ] Migrate bulk operations (set/copyWithin/slice/fill/map/filter/etc.).
 - [ ] Migrate exports and prevent mutable backing-slice aliases.
+
+# Stage 945f — Snapshot shared backing-store exports
+
+**Status: shared ArrayBuffer, TypedArray, and DataView byte exports now return independent snapshots; exact-head CI and remaining bulk-operation audit pending.**
+
+- [x] Keep ordinary ArrayBuffer Bytes() and TypedArray exports on their existing zero-copy path.
+- [x] Return a copied byte snapshot from ArrayBuffer.Bytes() when the backing store is shared.
+- [x] Return a copied TypedArray export for shared storage, preserving the concrete Go slice type.
+- [x] Return copied []byte values from TypedArray/DataView byte-slice export paths when storage is shared.
+- [x] Add regression coverage in the existing js/typedarrays_test.go proving exported slices do not observe later shared writes.
+- [ ] Audit remaining TypedArray bulk operations, ArrayBuffer slice/copy operations, and all direct .data access paths before exposing SharedArrayBuffer.
+- [ ] Run focused TypedArray tests, CGO_ENABLED=0 go test ./..., CGO_ENABLED=0 go test -race ./js, and CGO_ENABLED=0 go vet ./...; inspect exact-head CI on Linux, macOS, and Windows and fix failures.
+
+Implementation: d5ace891c1d64fc174c5671c8217534641c50a1a.
+Regression tests: ffa9bef08ffa5b2b80bfd635e51c33a05b0cf223.
