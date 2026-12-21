@@ -167,3 +167,20 @@ The supplied Windows full-suite log reports **10 failing tests**: five in the ro
 2. Run the five `js` tests BF-014 through BF-018.
 3. Fix any remaining assertion failures from the resulting named diagnostics; do not weaken semantic assertions without a spec/source explanation.
 4. Run `go test ./... -count=1`, then `go vet ./...`, and inspect the exact-head CI jobs.
+
+
+### CI checkpoint for Stage 1112
+
+Current `main` head: `2e046c27a221988f35fd4d32e0830cc99494018d`.
+
+The following Go workflow runs were created for the code and tracker commits. All were still **queued** at the latest status check; no job result or test pass is claimed:
+
+| Commit | Workflow run | Status |
+| --- | ---: | --- |
+| `4d5ee9e` | [50821490200](https://github.com/jilieryuyi/go-headless/actions/runs/50821490200) | queued |
+| `e538a86` | [50821523537](https://github.com/jilieryuyi/go-headless/actions/runs/50821523537) | queued |
+| `93ced2a` | [50821912733](https://github.com/jilieryuyi/go-headless/actions/runs/50821912733) | queued |
+| `9a25c3e` | [50821922500](https://github.com/jilieryuyi/go-headless/actions/runs/50821922500) | queued |
+| `e2ad202` | [50822035821](https://github.com/jilieryuyi/go-headless/actions/runs/50822035821) | queued |
+| `2e046c2` | [50822051460](https://github.com/jilieryuyi/go-headless/actions/runs/50822051460) | queued |
+
