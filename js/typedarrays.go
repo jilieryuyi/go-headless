@@ -879,6 +879,22 @@ func (a *typedArrayObject) setSharedElement(idx int, value Value) {
 	}
 }
 
+func (a *typedArrayObject) setSharedRawElement(idx int, raw uint64) {
+	byteOffset := (a.offset + idx) * a.elemSize
+	switch a.elemSize {
+	case 1:
+		a.viewedArrayBuf.setUint8(byteOffset, uint8(raw))
+	case 2:
+		a.viewedArrayBuf.setUint16(byteOffset, uint16(raw), nativeEndian)
+	case 4:
+		a.viewedArrayBuf.setUint32(byteOffset, uint32(raw), nativeEndian)
+	case 8:
+		a.viewedArrayBuf.setUint64(byteOffset, raw, nativeEndian)
+	default:
+		panic("unsupported TypedArray element size")
+	}
+}
+
 // lessSharedElements compares elements without exposing the shared backing
 // bytes to the unsafe typed-slice implementation.
 func (a *typedArrayObject) lessSharedElements(i, j int) bool {
