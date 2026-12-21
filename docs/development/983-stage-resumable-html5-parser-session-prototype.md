@@ -34,6 +34,7 @@ The pause marker is set only in upstream text insertion mode when the current op
 
 - Added a same-file test proving that the session yields at multiple completed script boundaries in document order, leaves following markup unconsumed at each pause, resumes the same document, and remains terminal after EOF.
 - Compared the resumed final DOM serialization against one-shot parsing for a document containing foster-parented table text, implied table sections, adoption-agency formatting recovery, SVG foreign content, and post-script markup.
+- Verified that a template-contained HTML script is yielded for caller-side inertness classification, while an SVG-namespace script does not create an HTML parser pause.
 - Kept the malformed-formatting assertion aligned with the no-furthest-block adoption-agency path: the original italic node remains under the bold element for `two`, then the active formatting element is reconstructed as a sibling for `three`.
 - The source migration and session regression commits have exact-head Actions runs queued; see [the latest workflow runs](https://github.com/jilieryuyi/go-headless/actions). No test result is claimed until the platform jobs complete.
 
@@ -45,6 +46,7 @@ The pause marker is set only in upstream text insertion mode when the current op
 - [x] Add a regression test for partial DOM visibility and continuation.
 - [ ] Run focused and full tests, vet, race, and CGO-disabled validation.
 - [x] Compare resumed and one-shot tree output across foster parenting, implied table sections, formatting reconstruction, and foreign content.
-- [ ] Extend pause/resume coverage to templates and script-in-template inertness.
+- [x] Verify template-contained scripts are surfaced for caller-side inertness classification and foreign SVG scripts do not pause HTML tree construction.
+- [ ] Add caller-side template-inertness filtering before navigation script execution.
 - [x] Migrate existing root-package DOM and HTML parser references to the local fork while retaining whole-document parsing as the navigation default.
 - [ ] Integrate the incremental session behind the Page HTML parser abstraction without changing default navigation until compatibility gates pass.
