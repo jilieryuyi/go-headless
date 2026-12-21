@@ -12429,7 +12429,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - Stage 1006.7a: partially implemented. The owner now has a bounded non-blocking completion queue, generation/shutdown checks, duplicate-ID suppression, interruptible owner-side application, and colocated tests. Concrete host-operation producers are not yet connected.
 - Stage 1006.7b: public window unhandledrejection / rejectionhandled lifecycle is implemented with PromiseRejectionEvent dispatch, cancellation, late handling, and reentrancy coverage; uncanceled host-console reporting remains pending.
 - Stage 1006.8: race, shutdown, replacement, reentrancy, and exact-head cross-platform acceptance remain pending.
-- Current code head: `541ace043c233c7cbf3527f5bec9cdc219033e7c`; the latest visible Actions runs are queued. Documentation updates after that code head do not establish CI success.
+- Latest implementation checkpoint: `87aa3857f17262ec551e06e8910111d5a15eafe2`; payload-immutability regression follow-up: `1b68b58cbd5bd0cd7f20ca1c22facca3039834c1`. Exact-head Actions run `50752951558` is queued; no passing result is claimed.
 
 
 ## EventTarget listener-retention hardening (2026-12-21)
