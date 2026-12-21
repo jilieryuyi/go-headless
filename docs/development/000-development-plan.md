@@ -11128,3 +11128,18 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **Vet:** user reports `go vet ./...` returned no output on 2026-12-22; this records the user-provided result, not a local execution.
 
 **CI:** current `main` exact-head push run [50907505321](https://github.com/jilieryuyi/go-headless/actions/runs/50907505321) (run #9852) was queued at the latest check. Earlier code-head run [50835366255](https://github.com/jilieryuyi/go-headless/actions/runs/50835366255) (run #9850) also remains queued.
+
+### Stage 1123 — Mixed signed margins across BFC boundaries
+
+**STATUS: COLOCATED REGRESSION COMMITTED; EXECUTION AND EXACT-HEAD CI VALIDATION PENDING.**
+
+- [x] Review the existing BFC implementation and current positive-margin coverage in `layout.go` and `layout_test.go`.
+- [x] Add two colocated regression cases for mixed positive/negative parent and child vertical margins, including sibling margin collapse on both positive and negative resulting struts.
+- [x] Keep the tests in the existing `layout_test.go`; do not create another test file.
+- [ ] Run the focused regression and adjacent BFC/margin-collapse tests with a 10-second timeout.
+- [ ] Run the full suite and vet; repair any failures without weakening expected geometry.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows Actions jobs; queued jobs are not passes.
+
+**Code commit:** `159f63de76b28c29bd096093b3def4438c8cb6ab` — add mixed signed BFC margin regressions.
+
+**Expected geometry:** case 1 parent Y=-10, child Y=20, parent content height=20, following sibling Y=30; case 2 parent Y=10, child Y=-20, parent content height=20, following sibling Y=20. These expectations exercise containment of child margins inside the BFC and signed sibling strut collapse outside it.
