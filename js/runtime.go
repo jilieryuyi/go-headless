@@ -69,6 +69,7 @@ type global struct {
 	AsyncFunction *Object
 
 	ArrayBuffer       *Object
+	SharedArrayBuffer *Object
 	DataView          *Object
 	TypedArray        *Object
 	Uint8Array        *Object
@@ -110,8 +111,9 @@ type global struct {
 	DatePrototype     *Object
 	SymbolPrototype   *Object
 
-	ArrayBufferPrototype *Object
-	DataViewPrototype    *Object
+	ArrayBufferPrototype       *Object
+	SharedArrayBufferPrototype *Object
+	DataViewPrototype          *Object
 	TypedArrayPrototype  *Object
 	WeakSetPrototype     *Object
 	WeakMapPrototype     *Object
