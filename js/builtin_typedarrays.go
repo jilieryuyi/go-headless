@@ -1287,7 +1287,7 @@ func (r *Runtime) typedArrayProto_toReversed(call FunctionCall) Value {
 	for k := 0; k < length; k++ {
 		from := length - k - 1
 		fromValue := ta._getIdx(from)
-		a.typedArray.set(ta.offset+k, fromValue)
+		a._putIdx(k, fromValue)
 	}
 
 	return a.val
