@@ -352,3 +352,12 @@ Regression commits: `98e5bae1fd8a005be4c2f95c4a836dbb379b7738`, `74a662197b20429
 - [ ] Execute focused callback-method regression, full Go tests, race detector, vet, and confirm platform CI.
 
 Regression-test commit: `1a8c4ee21368bce4f2b16f9dc4ce5eb23e09d06f`.
+
+
+### Stage 945w — Predicate callbacks and sort exception safety
+
+- [x] Extend the shared live-index callback regression to `every()`, `some()`, `find()`, and `findIndex()`; each callback mutates a later shared element and verifies the later iteration observes it.
+- [x] Add `TestSharedTypedArraySortComparatorThrowDoesNotWriteSortedSnapshot`: comparator-side mutation remains visible, while a thrown comparator prevents the sorted temporary snapshot from being written back.
+- [ ] Execute focused callback/sort tests, full Go tests, race detector, vet, and confirm platform CI.
+
+Regression-test commits: `7827dd7ed3ee4bccc62c5a038d258e5f81ceb3de`, `e9f153c16fc16d72d45b2a7346df79d62dbbbc61`.
