@@ -23,7 +23,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 | --- | --- | --- | --- |
 | BF-001 | root: `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` | Go nil-pointer panic at `page_pipeline_test.go:6657` while reading `getterExceptionDispatchResult` | Test observation corrected; focused validation pending |
 | BF-002 | js: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Combined assertion fails at `builtin_typedarrays_test.go:1537` | Fix committed; focused validation pending |
-| BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion fails at `builtin_typedarrays_test.go:1681` | Pending |
+| BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion fails at `builtin_typedarrays_test.go:1681` | Diagnostic assertions committed; validation pending |
 | BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Pending |
 | BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion fails at `typedarrays_test.go:2036` | Pending |
 | BF-006 | js: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Destination view offset assertion fails at `typedarrays_test.go:2188` | Pending |
@@ -45,8 +45,8 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 ### BF-003 — SharedArrayBuffer public constructor and Atomics brands
 
-- [ ] Split constructor/instanceof/byteLength/toString, Atomics operations, SharedArrayBuffer slice, fake receiver checks, and ArrayBuffer-vs-SharedArrayBuffer brand checks.
-- [ ] Identify the first failing semantic assertion.
+- [x] Split constructor/instanceof/byteLength/toString, Atomics operations, SharedArrayBuffer slice, fake receiver checks, and ArrayBuffer-vs-SharedArrayBuffer brand checks into named results.
+- [ ] Run the focused test to identify the failing semantic assertion from its named output.
 - [ ] Fix the precise public constructor, slice, or brand-check path.
 - [ ] Run the focused test and related ArrayBuffer/Atomics tests.
 
@@ -89,6 +89,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 - 2026-12-21: Created the tracker from the complete `debug(4).log` failure inventory. Confirmed exactly seven failing tests. Existing passing DOM propagation tests are excluded from the open list.
 - 2026-12-21: BF-001 test now captures the dispatch completion directly from `RunString` instead of re-reading a global; commit `90cbdb8`. Validation remains pending.
 - 2026-12-21: BF-002 fixed the missing Number/BigInt Species content-type check in the custom `filter` path; commit `222159b`. Validation remains pending.
+- 2026-12-21: BF-003 now reports each SharedArrayBuffer constructor, slice, Atomics, and brand assertion separately; diagnostic test commit `67e9096`. Validation pending.
  -count=1 -v` and confirm both getter errors are reported.
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
