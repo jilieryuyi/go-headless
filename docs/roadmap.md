@@ -11411,3 +11411,13 @@ Test commit: `0f91625897d2c3e4a022c337ea6fe4a97b45d7db`.
 - [ ] Audit all TypedArray prototype algorithms and copy/constructor paths before public SharedArrayBuffer exposure.
 
 Regression-test commit: `d1192a18cfff875db922da055d9b2baeda61679f`.
+
+
+### Stage 947 — Shared TypedArray ordering and copying
+
+- [x] Audit core prototype algorithm backing-slice accesses and their shared-store branches.
+- [x] Add colocated coverage for shared sort/reverse/toSorted/toReversed/with and verify resulting bytes.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+- [ ] Continue constructor/species, aliasing, and callback-detachment audit before public SharedArrayBuffer exposure.
+
+Regression-test commit: `aebf76add5056579c9550b6a1b79ba1825630c87`.
