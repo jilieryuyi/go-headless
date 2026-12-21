@@ -146,7 +146,7 @@ func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected u
 func (s *sharedByteStore) removeWaiter(offset, size int, waiter *sharedWaiter) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	key := sharedWaitKey{offset: offset, size: size}
+	key := sharedWaitKey{offset: offset}
 	queue := s.waiters[key]
 	for i, candidate := range queue {
 		if candidate == waiter {
@@ -168,7 +168,7 @@ func (s *sharedByteStore) notifyAt(offset, size, count int) int {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	key := sharedWaitKey{offset: offset, size: size}
+	key := sharedWaitKey{offset: offset}
 	queue := s.waiters[key]
 	if len(queue) == 0 {
 		return 0
@@ -191,5 +191,5 @@ func (s *sharedByteStore) notifyAt(offset, size, count int) int {
 func (s *sharedByteStore) waiterCountAt(offset, size int) int {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return len(s.waiters[sharedWaitKey{offset: offset, size: size}])
+	return len(s.waiters[sharedWaitKey{offset: offset}])
 }
