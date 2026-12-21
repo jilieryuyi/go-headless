@@ -484,6 +484,15 @@ func (p *Page) ResponseHeaders() http.Header {
 	return p.headers.Clone()
 }
 
+// ResourceErrors returns a snapshot of non-fatal subresource loading errors
+// from the active page's most recent successful navigation.
+func (p *Page) ResourceErrors() []error {
+	if p == nil { return nil }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	return append([]error(nil), p.resourceErrors...)
+}
+
 // HTML serializes the current document as HTML.
 func (p *Page) HTML() (string, error) {
 	if p == nil { return "", errors.New("goheadless: page has no document") }
