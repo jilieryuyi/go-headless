@@ -300,3 +300,24 @@ func TestTest262HostEvalScriptRecoversAfterSyntaxError(t *testing.T) {
 		t.Fatalf("evalScript must recover from child-Realm syntax errors: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptPreservesLexicalBindingOnRedeclaration(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var child = $262.createRealm();
+			child.evalScript("let persistent = 42;");
+			var caught = false;
+			try {
+				child.evalScript("let persistent = 7;");
+			} catch (error) {
+				caught = error instanceof child.global.SyntaxError;
+			}
+			return caught && child.evalScript("persistent") === 42 &&
+				typeof persistent === "undefined";
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("failed redeclaration must preserve child-Realm lexical binding: value=%v err=%v", got, err)
+	}
+}
