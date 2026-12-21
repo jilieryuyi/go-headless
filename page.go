@@ -162,12 +162,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	currentNavigation := p.navSeq
 	p.navMu.Unlock()
 	if requestSuperseded {
-		p.jsMu.Lock()
-		replacementCommitted := p.jsGeneration == currentNavigation && p.jsGeneration > navigationSeq
-		p.jsMu.Unlock()
-		if replacementCommitted {
-			return nil
-		}
 		return errors.New("goheadless: navigation superseded by a newer navigation")
 	}
 
