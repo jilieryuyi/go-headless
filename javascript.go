@@ -229,47 +229,60 @@ func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLo
 // HTML parser lifecycle. It deliberately performs no resource I/O; the
 // navigation checkpoint handler fetches source before calling Execute.
 type parserScriptExecutionSession struct {
-	runtime *goja.Runtime
-	bridge *jsDOMBridge
+	owner *pageRuntimeOwner
+	eventLoop *browserEventLoop
 	document *Document
 	baseURL *url.URL
 	executor ScriptExecutor
 	totalBytes int
 	executedNodes map[*xhtml.Node]struct{}
-	eventLoop browserEventLoop
 }
 
-func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL) (*parserScriptExecutionSession, error) {
+func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, generation uint64) (*parserScriptExecutionSession, error) {
 	if p == nil || doc == nil || doc.root == nil {
 		return nil, fmt.Errorf("goheadless: parser script execution requires a page and document")
 	}
-	runtime := goja.New()
-	runtime.SetMaxCallStackSize(256)
-	bridge := newJSDOMBridge(runtime, doc)
-	if err := bridge.install(); err != nil {
-		return nil, fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
-	}
 	executor := p.pipeline.scriptExecutor
-	if executor == nil { executor = gojaScriptExecutor{} }
+	if executor == nil {
+		executor = gojaScriptExecutor{}
+	}
 	session := &parserScriptExecutionSession{
-		runtime: runtime, bridge: bridge, document: doc,
-		baseURL: cloneURL(baseURL), executor: executor,
+		document: doc,
+		baseURL: cloneURL(baseURL),
+		executor: executor,
 		executedNodes: make(map[*xhtml.Node]struct{}),
 	}
-	if err := installBrowserEventLoopBindings(runtime, &session.eventLoop); err != nil {
-		return nil, fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err)
+	session.eventLoop = &browserEventLoop{}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *goja.Runtime) error {
+		runtime.SetMaxCallStackSize(256)
+		bridge := newJSDOMBridge(runtime, doc)
+		if err := bridge.install(); err != nil {
+			return fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
+		}
+		if err := installBrowserEventLoopBindings(runtime, session.eventLoop); err != nil {
+			return fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
+	session.owner = owner
 	return session, nil
 }
 
-// Execute runs one already-fetched classic script in the persistent realm.
-// The same Runtime and Document bridge are reused for every parser pause.
+// Execute runs one already-fetched parser-blocking classic script on the
+// candidate's persistent Runtime owner.
 func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *navigationCandidate, record ScriptRecord, source string) error {
-	if s == nil || s.runtime == nil || s.bridge == nil || s.document == nil || s.executor == nil {
+	if s == nil || s.owner == nil || s.eventLoop == nil || s.document == nil || s.executor == nil {
 		return fmt.Errorf("goheadless: parser script execution session is not initialized")
 	}
-	if ctx == nil { return fmt.Errorf("goheadless: JavaScript execution context must not be nil") }
-	if err := ctx.Err(); err != nil { return err }
+	if ctx == nil {
+		return fmt.Errorf("goheadless: JavaScript execution context must not be nil")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if record.Kind != ScriptKindClassic || record.Scheduling != ScriptSchedulingParserBlocking {
 		return fmt.Errorf("goheadless: parser execution session only accepts parser-blocking classic scripts")
 	}
@@ -280,21 +293,35 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	defer cancel()
 	execution := ScriptExecution{
 		Record: record, Source: source, Document: s.document,
-		BaseURL: cloneURL(s.baseURL), Runtime: s.runtime,
+		BaseURL: cloneURL(s.baseURL),
 	}
-	if candidate != nil { candidate.scripts = append(candidate.scripts, execution) }
-	if err := s.eventLoop.enqueueTask(func(taskCtx context.Context) error {
-		return s.executor.Execute(taskCtx, execution)
-	}); err != nil { return err }
-	if ran, err := s.eventLoop.runNextTask(execCtx); err != nil {
+	_, err := s.owner.doForGeneration(execCtx, candidate.sequence, func(runtime *goja.Runtime) (any, error) {
+		execution.Runtime = runtime
+		if candidate != nil {
+			candidate.scripts = append(candidate.scripts, execution)
+		}
+		if err := s.eventLoop.enqueueTask(func(taskCtx context.Context) error {
+			return s.executor.Execute(taskCtx, execution)
+		}); err != nil {
+			return nil, err
+		}
+		if ran, err := s.eventLoop.runNextTask(execCtx); err != nil {
+			return nil, err
+		} else if !ran {
+			return nil, fmt.Errorf("goheadless: parser script task was not scheduled")
+		}
+		return nil, nil
+	})
+	if err != nil {
 		return err
-	} else if !ran {
-		return fmt.Errorf("goheadless: parser script task was not scheduled")
 	}
 	s.totalBytes += len(source)
-	if record.node != nil { s.executedNodes[record.node] = struct{}{} }
+	if record.node != nil {
+		s.executedNodes[record.node] = struct{}{}
+	}
 	return nil
 }
+
 type pageScript struct {
 	node       *xhtml.Node
 	src        string
