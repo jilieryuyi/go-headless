@@ -287,6 +287,10 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
 		}
 		inlineSource := source.String()
+		if !stylesheetMediaAppliesForViewport(attribute(node, "media"), p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
+			doc.parsedStyleSheets[node] = nil
+			return
+		}
 		model, parseErr := processor.ParseStylesheet(navigationCtx, inlineSource, finalURL)
 		if parseErr != nil {
 			embeddedStyleErr = fmt.Errorf("goheadless: parse embedded stylesheet: %w", parseErr)
@@ -531,8 +535,11 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 			if _, exists := doc.parsedStyleSheets[node]; !exists {
 				media := ""
 				for _, attr := range node.Attr { if strings.EqualFold(attr.Key, "media") { media = attr.Val; break } }
-				if stylesheetMediaAppliesForViewport(media, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
-					var source strings.Builder
+				if !stylesheetMediaAppliesForViewport(media, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
+					doc.parsedStyleSheets[node] = nil
+					return false, nil
+				}
+				var source strings.Builder
 					for child := node.FirstChild; child != nil; child = child.NextSibling {
 						if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
 					}
