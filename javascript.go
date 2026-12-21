@@ -150,6 +150,12 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 		}
 		if _, pending := l.pendingPromiseRejections[promise]; pending {
 			delete(l.pendingPromiseRejections, promise)
+			for i, queued := range l.pendingPromiseRejectionOrder {
+				if queued == promise {
+					l.pendingPromiseRejectionOrder = append(l.pendingPromiseRejectionOrder[:i], l.pendingPromiseRejectionOrder[i+1:]...)
+					break
+				}
+			}
 			return
 		}
 		if reason, reported := l.reportedPromiseRejections[promise]; reported {
@@ -171,7 +177,9 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	}
 	// Preserve tracker notification order. A map alone would make the
 	// observable unhandledrejection event order nondeterministic.
-	for _, promise := range l.pendingPromiseRejectionOrder {
+	pendingOrder := l.pendingPromiseRejectionOrder
+	l.pendingPromiseRejectionOrder = nil
+	for _, promise := range pendingOrder {
 		reason, pending := l.pendingPromiseRejections[promise]
 		if !pending {
 			continue
@@ -196,17 +204,17 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		}
 		delete(l.pendingPromiseRejections, promise)
 	}
-	l.pendingPromiseRejectionOrder = nil
 
 	// The handled transition is queued rather than dispatched from Goja's
 	// rejection tracker callback. This avoids re-entering page script while
 	// Promise internals are still processing the handler attachment.
-	for _, rejection := range l.pendingHandledPromiseRejections {
+	handledQueue := l.pendingHandledPromiseRejections
+	l.pendingHandledPromiseRejections = nil
+	for _, rejection := range handledQueue {
 		if l.dispatchPromiseRejection != nil {
 			l.dispatchPromiseRejection("rejectionhandled", rejection)
 		}
 	}
-	l.pendingHandledPromiseRejections = nil
 }
 
 // runNextTask executes one task and then its microtask checkpoint. Tasks queued
