@@ -10456,3 +10456,13 @@ Test: 6f1efd153d615b279eb51e17944148d0371c5bb2. Existing implementation unchange
 - [ ] Verify exact-head CI.
 
 Test: 33ef6e460a255616c42cd17a774ad6005a635403. Existing implementation unchanged.
+
+
+## Stage 879 — Test262 suite runtime isolation
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify a global written by one case is absent in the next case.
+- [ ] Verify exact-head CI.
+
+Test: 76d9b2d7eb0c1c6b9223ce4d8d0a9a131bf32ab8. Existing implementation unchanged.
