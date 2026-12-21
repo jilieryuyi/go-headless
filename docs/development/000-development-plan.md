@@ -10643,3 +10643,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: cf23bf1.
+
+
+### Stage 1087 — Empty evalScript completion isolation
+
+**Status: COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover empty and declaration-only scripts after a value-producing evaluation in current and child Realms.
+- [x] Verify prior global bindings remain intact; reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: 503a984.
