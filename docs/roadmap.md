@@ -12551,3 +12551,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Atomics wait-width follow-up: apply the same explicit supported-width-first guard ordering to `waitAt` (the earlier `6f277ab` change applied to `loadAt`). Keep the existing invalid-width regression in place. This is defensive validation clarity; the prior implementation already rejected unsupported widths before decoding, so this is not a newly discovered out-of-bounds panic. Commit: `968aa58`; CI pending.
 
 - [x] Extend the shared-store invalid-width regression to cover both `loadAt` and `waitAt` with unsupported widths at a boundary offset; kept in the existing `builtin_typedarrays_test.go`. Commit: `8ca0542`; CI pending.
+
+- [x] Extend the existing shared DataView numeric-access regression to verify bidirectional alias visibility through a `Uint8Array` over the same `SharedArrayBuffer` backing store, including the DataView's non-zero byte offset. Test commit: `a9fdabf`; documentation commit: `8a6c6ec`; exact-head CI pending.
