@@ -1656,3 +1656,27 @@ func TestHTML5TreeBuilderKeepsScriptRawTextOutOfDOMMarkup(t *testing.T) {
 	}
 	if doc.GetElementByID("p") != nil { t.Fatal("parsed markup-like script text as a DOM paragraph") }
 }
+
+
+func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><p id="formatting"><b>one<i>two</b>three</i>four`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	paragraph := doc.GetElementByID("formatting")
+	if paragraph == nil { t.Fatal("HTML5 tree builder lost paragraph after misnested formatting markup") }
+	bold := findFirst(paragraph.node, func(node *xhtml.Node) bool {
+		return node.Type == xhtml.ElementNode && node.Data == "b"
+	})
+	italic := findFirst(bold, func(node *xhtml.Node) bool {
+		return node.Type == xhtml.ElementNode && node.Data == "i"
+	})
+	if bold == nil || italic == nil { t.Fatal("HTML5 adoption-agency recovery lost formatting elements") }
+	if bold.Parent != paragraph.node || italic.Parent != bold {
+		t.Fatalf("recovered formatting ancestry = b:%v i:%v, want p > b > i", bold.Parent == paragraph.node, italic.Parent == bold)
+	}
+	if got := textContent(italic); got != "twothree" {
+		t.Fatalf("recovered italic text = %q, want twothree", got)
+	}
+	if got := textContent(paragraph.node); got != "onetwothreefour" {
+		t.Fatalf("recovered paragraph text = %q, want onetwothreefour", got)
+	}
+}
