@@ -189,3 +189,12 @@ Regression-test commit: `a2a23d408a51097aee2eb2fc54e915554e2247c6`.
 - [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
 
 Regression-test commit: `4df06885558b4f633dd032621c48497bf658bb1e`.
+
+### Stage 945p follow-up — DataView index and conversion boundaries
+
+- [x] Verify fractional DataView indices use integer-index conversion before access.
+- [x] Verify BigInt setter converts index and value before reporting an out-of-bounds access.
+- [x] Verify very large safe-integer indices fail with `RangeError` without overflowing access-width arithmetic.
+- [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
+
+Regression-test commit: `a0eacacd8df93b072ae792968743650163512997`.
