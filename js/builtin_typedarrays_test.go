@@ -1024,6 +1024,10 @@ func TestSharedTypedArrayCopyWithinMultiByteOverlapAndClampedConversions(t *test
 		if (words.join(",") !== "258,258,772,1286") {
 			throw new Error("overlapping multi-byte copyWithin mismatch: " + words.join(","));
 		}
+		words.copyWithin(3, 0, 4);
+		if (words.join(",") !== "258,258,772,258") {
+			throw new Error("copyWithin count was not clipped to the remaining target length: " + words.join(","));
+		}
 
 		const clamped = new Uint8ClampedArray(sharedCopyWithinBacking, 8, 5);
 		clamped.set([1.5, 2.5, 3.5, -1, 256]);
