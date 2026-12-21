@@ -1981,6 +1981,7 @@ type concurrentScriptTestFetcher struct {
 	fetchStarted chan struct{}
 	fetchStartedOnce sync.Once
 	fetchRelease chan struct{}
+	fetchCompleted chan string
 }
 
 func (f *concurrentScriptTestFetcher) SupportsConcurrentFetch() bool { return true }
@@ -2030,6 +2031,12 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	}
 	if !budget.Reserve(int64(len(body))) {
 		return nil, fmt.Errorf("%w: test resource budget exhausted", errResourceBudgetExceeded)
+	}
+	if f.fetchCompleted != nil {
+		select {
+		case f.fetchCompleted <- request.URL.Path:
+		default:
+		}
 	}
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
 }
@@ -7020,6 +7027,70 @@ func TestFetchResourceBatchPreservesSlotsWhenSomeConcurrentFetchesFail(t *testin
 	active := fetcher.active
 	fetcher.mu.Unlock()
 	if active != 0 { t.Errorf("active fetches after batch = %d, want 0", active) }
+}
+
+
+
+func TestFetchResourceBatchCancellationKeepsCompletedResultsAndCancelsPending(t *testing.T) {
+	base, err := url.Parse("https://example.test")
+	if err != nil { t.Fatal(err) }
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/completed.js"}, Kind: ResourceKindClassicScript},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/pending-one.js"}, Kind: ResourceKindClassicScript},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/pending-two.js"}, Kind: ResourceKindClassicScript},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/pending-three.js"}, Kind: ResourceKindClassicScript},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/queued.js"}, Kind: ResourceKindClassicScript},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	completed := make(chan string, len(requests))
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{
+			"/completed.js": time.Millisecond,
+			"/pending-one.js": time.Hour,
+			"/pending-two.js": time.Hour,
+			"/pending-three.js": time.Hour,
+			"/queued.js": time.Hour,
+		},
+		bodies: map[string][]byte{"/completed.js": []byte("done")},
+		fetchCompleted: completed,
+	}
+	budget := NewResourceBudget(64)
+	batchDone := make(chan []resourceFetchResult, 1)
+	go func() { batchDone <- fetchResourceBatch(ctx, fetcher, requests, 16, budget) }()
+
+	select {
+	case path := <-completed:
+		if path != "/completed.js" { cancel(); t.Fatalf("first completed path = %q, want /completed.js", path) }
+	case <-time.After(time.Second):
+		cancel()
+		t.Fatal("successful request did not complete before cancellation")
+	}
+	cancel()
+
+	var results []resourceFetchResult
+	select {
+	case results = <-batchDone:
+	case <-time.After(time.Second):
+		t.Fatal("batch did not drain workers after cancellation")
+	}
+	if len(results) != len(requests) { t.Fatalf("result count = %d, want %d", len(results), len(requests)) }
+	if results[0].err != nil || results[0].response == nil || string(results[0].response.Body) != "done" {
+		t.Fatalf("completed result = (%#v, %v), want retained successful response", results[0].response, results[0].err)
+	}
+	for i := 1; i < len(results); i++ {
+		if !errors.Is(results[i].err, context.Canceled) {
+			t.Errorf("pending result %d error = %v, want context.Canceled", i, results[i].err)
+		}
+		if results[i].response != nil { t.Errorf("pending result %d unexpectedly returned a response", i) }
+	}
+	if got := budget.Used(); got != int64(len("done")) {
+		t.Errorf("budget used after cancellation = %d, want %d", got, len("done"))
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 { t.Errorf("active fetches after canceled batch = %d, want 0", active) }
 }
 
 
