@@ -152,3 +152,12 @@ Regression-test commit: `01baf40f9289ebb76199bf38edf7d4882d2e0db3`.
 - [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
 
 Regression-test commit: `c91d4ef9c5b707072976d32864027a65a582847a`.
+
+### Stage 945o follow-up — concurrent multi-byte shared access
+
+- [x] Add concurrent 32-bit shared-store readers/writers using two distinct bit patterns.
+- [x] Assert every observed value is one complete written pattern, never a torn mixture.
+- [x] Keep the regression test in the existing `js/builtin_typedarrays_test.go`.
+- [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
+
+Regression-test commit: `e904e288577211e46b3e2e0f8fc8d80b3313bf11`.
