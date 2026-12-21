@@ -9343,11 +9343,11 @@ The current navigation loop drains completed external async-script fetches at sa
 - [x] Keep candidate commits and script execution on the navigation path; fetch workers return fetched-resource snapshots only.
 - [x] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
 - [x] Reuse existing cancellation context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; cancel and join required fetch workers on early exit.
-- [x] Cover overlapping required/async fetch cancellation, worker join, and absence of late candidate commits; Runtime-owner shutdown stress coverage remains pending.
+- [x] Cover overlapping required/async fetch cancellation and Runtime-owner shutdown, worker joins, and absence of late candidate commits.
 - [x] Add deterministic regression coverage in the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
-Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, and `d5d429c`; defer fetching now pumps async completions and early exits cancel/join required fetch workers. Exact-head CI is queued.
+Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `d5d429c`, and `bc3bbcb`; parser-blocking and defer fetch waits pump async results, and cancellation/Runtime-owner shutdown join required fetch workers. Exact-head CI is queued.
 
 ## Explicit non-goals
 
