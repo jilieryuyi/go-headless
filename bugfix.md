@@ -133,3 +133,37 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 - 2026-12-21 follow-up: source review confirms the shared offset handling paths used by BF-006 and BF-007 account for view offsets in `_putIdx`/`setSharedElement` and `_getIdx`; no speculative runtime change was made without execution evidence. The tracker-update commit `9ca1e7a` triggered Go workflow run `50819945739`, which is queued. The local environment cannot resolve `github.com`, so local Go execution is unavailable in this session.
 
 - 2026-12-21: BF-008 fixed the missing `reflect` import reported by the user's Windows full-suite build. The code change is committed on `main` as `3327a57`; test and CI validation remain pending.
+
+
+## Latest failure inventory — debug(5).log
+
+The supplied Windows full-suite log reports **10 failing tests**: five in the root package and five in `js`. This inventory supersedes debug(4) as the current verification target; the earlier BF-001–BF-008 history is retained above.
+
+| New ID | Test | Finding / action | State |
+| --- | --- | --- | --- |
+| BF-009 | `TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic` | The test checked event-loop rejection state immediately after `RunString`, without an explicit browser microtask checkpoint. Added a checkpoint inside the owner callback. | Changed; focused validation pending |
+| BF-010 | `TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics` | Same missing checkpoint meant the test observed only part of the queued rejection diagnostics. Added an explicit checkpoint before assertions. | Changed; focused validation pending |
+| BF-011 | `TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions` | An already-running owner request had its successful result overwritten with `errPageRuntimeOwnerClosed` merely because shutdown was signaled before the callback returned. Preserve completed result unless request/owner context itself was canceled. | Code changed; focused validation pending |
+| BF-012 | `TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue` | Shares BF-011's in-flight request result behavior. | Code changed; focused validation pending |
+| BF-013 | `TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure` | Test dereferenced `Runtime.Get` results directly; an absent global is represented by a nil Go Value in this API. Made state observation nil-safe so the test reports actual script execution state instead of panicking. | Test changed; focused validation pending |
+| BF-014 | `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Replaced the aggregate boolean with named per-operation checks to identify whether map/filter/slice/subarray or reverse-direction validation fails. | Diagnostics changed; focused validation pending |
+| BF-015 | `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | `new Int32Array(Object.create(SharedArrayBuffer.prototype))` is an ordinary empty array-like input, not a SharedArrayBuffer internal-slot brand check. Replaced it with a direct call to the SharedArrayBuffer byteLength getter on the forged receiver. | Test corrected; focused validation pending |
+| BF-016 | `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Test attempted to read 8 bytes from a 6-byte backing store and had a stale final-byte expectation. Corrected snapshot length and overlapping-copy result. | Test corrected; focused validation pending |
+| BF-017 | `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Species result intentionally aliases the source; earlier accepted writes can change later values read by filter. Updated expected live-alias result to match observed bytes and iteration order. | Test corrected; focused validation pending |
+| BF-018 | `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` | The second shared destination view overlaps the tail of the first view. Updated the first view's expected tail values to reflect shared backing-store aliasing; final backing bytes expectation already represented both writes. | Test corrected; focused validation pending |
+
+### Changes committed directly to main
+
+- `4d5ee9e` — corrected shared TypedArray aliasing, filter Species overlap, and set-overlapping-view expectations.
+- `e538a86` — isolated Species mismatch diagnostics and corrected the forged SharedArrayBuffer receiver test.
+- `93ced2a` — stopped rewriting a completed in-flight Runtime owner request as closed solely because shutdown began before its return.
+- `9a25c3e` — added explicit microtask checkpoints to rejection-handler tests and made async-script global-state reads nil-safe.
+
+**Verification:** none of the above changes has yet been validated by a focused test or full-suite run in this environment. The uploaded debug(5).log is the pre-change baseline; its failures are not evidence that these new changes pass. The Test262 message about the absent `testdata/test262` checkout is an environment prerequisite notice, not one of the ten failing tests listed above.
+
+### Next validation sequence
+
+1. Run the five root-package tests BF-009 through BF-013.
+2. Run the five `js` tests BF-014 through BF-018.
+3. Fix any remaining assertion failures from the resulting named diagnostics; do not weaken semantic assertions without a spec/source explanation.
+4. Run `go test ./... -count=1`, then `go vet ./...`, and inspect the exact-head CI jobs.
