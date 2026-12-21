@@ -15,7 +15,7 @@
 - [ ] Complete resizable/growable SharedArrayBuffer semantics and maxByteLength/grow.
 - [ ] Verify exact spec ordering and error classes against Test262 for constructor and slice.
 - [x] Implement blocking wait and notify with per-byte-range wait queues, timeout conversion, atomic compare-and-enqueue, Runtime interruption cancellation, and cross-Runtime wakeup tests, cross-width waiter identity, NaN timeout behavior, ordinary-buffer notify behavior, and value-before-timeout coercion ordering.
-- [ ] Implement waitAsync and promise/job-queue integration with safe cancellation and ordering.
+- [x] Implement waitAsync and promise/job-queue integration with safe cancellation and ordering; see Stage 964.
 - [ ] Run focused/full Go tests, race detector, vet, and exact-head CI on Linux/macOS/Windows.
 
 ## Implementation notes
