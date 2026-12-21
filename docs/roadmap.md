@@ -12899,3 +12899,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep the regression in the existing page_test.go.
 - [ ] Run focused observer tests repeatedly, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+## Stage 1070 — Detach certificate DER in observer snapshots (2026-12-21)
+
+**Status: FIX AND REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Copy certificate DER before parsing so parsed fields do not alias the source bytes.
+- [x] Deep-copy synthetic certificate IP address bytes and URI values.
+- [x] Add DER isolation regression in existing page_test.go.
+- [ ] Run focused tests, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
