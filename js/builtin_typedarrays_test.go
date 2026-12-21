@@ -1760,25 +1760,42 @@ func TestAtomicsWaitNotifyUsesSharedByteOffsetAcrossElementWidths(t *testing.T) 
 }
 
 func TestAtomicsWaitNaNTimeoutAndNotifyOrdinaryBuffer(t *testing.T) {
-	vm := New()
-	shared := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 	store, err := newSharedByteStore(4)
 	if err != nil { t.Fatal(err) }
-	shared.sharedData = store
-	ordinary := vm.NewArrayBuffer(make([]byte, 4))
-	if err := vm.Set("waitNaNShared", shared); err != nil { t.Fatal(err) }
-	if err := vm.Set("waitOrdinary", ordinary); err != nil { t.Fatal(err) }
-	result, err := vm.RunString(`
-		(() => {
-			const sharedView = new Int32Array(waitNaNShared);
-			const ordinaryView = new Int32Array(waitOrdinary);
-			if (Atomics.notify(ordinaryView, 0) !== 0) return false;
-			const timeout = { valueOf() { return NaN; } };
-			return Atomics.wait(sharedView, 0, 0, timeout) === "timed-out";
-		})()
-	`)
+	waitVM := New()
+	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
+	waitBuffer.sharedData = store
+	if err := waitVM.Set("waitNaNShared", waitBuffer); err != nil { t.Fatal(err) }
+	notifyVM := New()
+	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
+	notifyBuffer.sharedData = store
+	if err := notifyVM.Set("notifyNaNShared", notifyBuffer); err != nil { t.Fatal(err) }
+	ordinaryVM := New()
+	ordinary := ordinaryVM.NewArrayBuffer(make([]byte, 4))
+	if err := ordinaryVM.Set("waitOrdinary", ordinary); err != nil { t.Fatal(err) }
+	ordinaryResult, err := ordinaryVM.RunString(`Atomics.notify(new Int32Array(waitOrdinary), 0)`)
 	if err != nil { t.Fatal(err) }
-	if !result.ToBoolean() { t.Fatal("Atomics.wait NaN timeout or ordinary-buffer notify behavior failed") }
+	if ordinaryResult.ToInteger() != 0 { t.Fatalf("Atomics.notify on ordinary buffer returned %v, want 0", ordinaryResult) }
+
+	done := make(chan string, 1)
+	errs := make(chan error, 1)
+	go func() {
+		result, runErr := waitVM.RunString(`Atomics.wait(new Int32Array(waitNaNShared), 0, 0, { valueOf() { return NaN; } })`)
+		if runErr != nil { errs <- runErr; return }
+		done <- result.String()
+	}()
+	deadline := time.Now().Add(time.Second)
+	for store.waiterCountAt(0, 4) == 0 && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
+	if store.waiterCountAt(0, 4) != 1 { t.Fatal("NaN-timeout waiter was not registered as an infinite wait") }
+	result, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyNaNShared), 0, 1)`)
+	if err != nil { t.Fatal(err) }
+	if result.ToInteger() != 1 { t.Fatalf("Atomics.notify returned %v, want 1", result) }
+	select {
+	case runErr := <-errs: t.Fatal(runErr)
+	case status := <-done:
+		if status != "ok" { t.Fatalf("NaN-timeout wait returned %q, want ok", status) }
+	case <-time.After(time.Second): t.Fatal("NaN-timeout waiter was not woken")
+	}
 }
 
 func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
