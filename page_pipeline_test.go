@@ -6849,3 +6849,86 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
+
+
+// TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch
+// verifies recoverable async failures are dispatched while a required
+// parser-blocking external script is still being fetched.
+func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t *testing.T) {
+	fetcher := &concurrentStatusScriptTestFetcher{
+		concurrentScriptTestFetcher: &concurrentScriptTestFetcher{
+			delays: map[string]time.Duration{
+				"/bad-async.js": 15 * time.Millisecond,
+				"/slow-blocking.js": 180 * time.Millisecond,
+			},
+			bodies: map[string][]byte{
+				"/slow-blocking.js": []byte(`globalThis.blockingScriptRan = true`),
+			},
+		},
+		statuses: map[string]int{"/bad-async.js": http.StatusServiceUnavailable},
+	}
+	var badErrorEvents int
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if execution.Record.SourceURL.Path == "/slow-blocking.js" && badErrorEvents != 1 {
+				return fmt.Errorf("parser-blocking script began before async HTTP error was dispatched: %d", badErrorEvents)
+			}
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1014)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	defer candidate.close()
+	listener := newScriptTextNode(`globalThis.lifecycle = []; document.addEventListener("DOMContentLoaded", function() { lifecycle.push("DOMContentLoaded"); });`)
+	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/bad-async.js"}, {Key: "async", Val: ""}}}
+	blocking := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/slow-blocking.js"}}}
+	listener.NextSibling, bad.PrevSibling = bad, listener
+	bad.NextSibling, blocking.PrevSibling = blocking, bad
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: listener, LastChild: blocking}
+	listener.Parent, bad.Parent, blocking.Parent = body, body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1014)
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value {
+		badErrorEvents++
+		return goja.Undefined()
+	}); err != nil {
+		t.Fatalf("install async error handler: %v", err)
+	}
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1014, candidate, session)
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
+	if badErrorEvents != 1 {
+		t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, runErr := runtime.RunString(`[blockingScriptRan, lifecycle.join("|")]`)
+		if runErr != nil {
+			return nil, runErr
+		}
+		return result.Export(), nil
+	})
+	if err != nil {
+		t.Fatalf("read parser-blocking lifecycle state: %v", err)
+	}
+	state := value.([]interface{})
+	if !state[0].(bool) {
+		t.Fatal("parser-blocking script did not execute after async HTTP failure")
+	}
+	if got, want := state[1].(string), "DOMContentLoaded"; got != want {
+		t.Fatalf("lifecycle order = %q, want %q", got, want)
+	}
+}
