@@ -1591,7 +1591,6 @@ func TestLayoutNestedEmptyAncestorContainsMixedSignedBFCMargins(t *testing.T) {
 		}
 		empty := outer.Children[0]
 		isolated := empty.Children[0]
-		child := isolated.Children[0]
 		return body.Children[0], outer, empty, isolated, next
 	}
 
