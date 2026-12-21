@@ -858,3 +858,60 @@ func TestSharedDataViewOutOfBoundsMultiByteAccessDoesNotWrite(t *testing.T) {
 		t.Fatalf("out-of-bounds DataView write changed backing bytes: got %x, want %x", got, initial)
 	}
 }
+
+
+func TestSharedTypedArrayElementTypesAndBigIntBoundaries(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if err := vm.Set("sharedTypedBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := vm.RunString(`
+		const i8 = new Int8Array(sharedTypedBacking, 0, 1);
+		const u8 = new Uint8Array(sharedTypedBacking, 1, 1);
+		const i16 = new Int16Array(sharedTypedBacking, 2, 1);
+		const u16 = new Uint16Array(sharedTypedBacking, 4, 1);
+		const i32 = new Int32Array(sharedTypedBacking, 8, 1);
+		const u32 = new Uint32Array(sharedTypedBacking, 12, 1);
+		const f32 = new Float32Array(sharedTypedBacking, 16, 1);
+		const f64 = new Float64Array(sharedTypedBacking, 24, 1);
+		const bi64 = new BigInt64Array(sharedTypedBacking, 32, 1);
+		const bu64 = new BigUint64Array(sharedTypedBacking, 40, 1);
+
+		i8[0] = -128;
+		u8[0] = 255;
+		i16[0] = -32768;
+		u16[0] = 65535;
+		i32[0] = -2147483648;
+		u32[0] = 4294967295;
+		f32[0] = 1.5;
+		f64[0] = -Math.PI;
+		bi64[0] = -9223372036854775808n;
+		bu64[0] = 18446744073709551615n;
+
+		if (i8[0] !== -128 || u8[0] !== 255 ||
+			i16[0] !== -32768 || u16[0] !== 65535 ||
+			i32[0] !== -2147483648 || u32[0] !== 4294967295 ||
+			f32[0] !== 1.5 || f64[0] !== -Math.PI ||
+			bi64[0] !== -9223372036854775808n ||
+			bu64[0] !== 18446744073709551615n) {
+			throw new Error("shared TypedArray element conversion or BigInt boundary mismatch");
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	var got [48]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect shared TypedArray backing bytes")
+	}
+	if bytes.Equal(got[:], make([]byte, len(got))) {
+		t.Fatal("shared TypedArray writes did not update backing storage")
+	}
+}
