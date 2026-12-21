@@ -37,6 +37,9 @@ func installTest262Host(r *Runtime) error {
 		if !ok || buffer.buf == nil {
 			panic(r.NewTypeError("$262.detachArrayBuffer requires an ArrayBuffer"))
 		}
+		if buffer.buf.sharedData != nil {
+			panic(r.NewTypeError("$262.detachArrayBuffer cannot detach a SharedArrayBuffer"))
+		}
 		buffer.Detach()
 		return _undefined
 	}, unistring.NewFromString("detachArrayBuffer"), 1)
