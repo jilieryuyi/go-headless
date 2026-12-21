@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	xhtml "golang.org/x/net/html"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestCSSFormAggregateValidityIncludesOwnedControls(t *testing.T) {
