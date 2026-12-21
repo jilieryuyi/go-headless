@@ -12076,6 +12076,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Integrate parser sessions into navigation while preserving candidate isolation and existing resource/script byte budgets.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [984-stage-resumable-parser-session-adapter-boundary.md](development/984-stage-resumable-parser-session-adapter-boundary.md).
+- Exact-head CI for the live-DOM adapter and cancellation tests is queued; see [Actions](https://github.com/jilieryuyi/go-headless/actions).
 - Exact-head CI run for the adapter and live-DOM tests is pending; see [Actions](https://github.com/jilieryuyi/go-headless/actions).
 
 ### Stage 983 — Resumable HTML5 parser session prototype
