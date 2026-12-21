@@ -1178,6 +1178,7 @@ func (r *Runtime) typedArrayProto_sort(call FunctionCall) Value {
 
 func (r *Runtime) typedArrayProto_subarray(call FunctionCall) Value {
 	if ta, ok := r.toObject(call.This).self.(*typedArrayObject); ok {
+		ta.viewedArrayBuf.ensureNotDetached(true)
 		l := int64(ta.length)
 		beginIdx := relToIdx(call.Argument(0).ToInteger(), l)
 		var relEnd int64
