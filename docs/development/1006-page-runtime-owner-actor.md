@@ -94,8 +94,8 @@ Callers submit typed requests and receive results through buffered response chan
 - Added `pageRuntimeHostCompletion` and a capacity-64 completion queue to `runtime_owner.go`.
 - Host producers enqueue without waiting for JavaScript execution; owner wakeups remain coalesced.
 - Completion callbacks and their microtask checkpoint execute only on the owning goroutine, with a bounded execution context and interruption on shutdown.
-- Duplicate non-zero completion IDs are ignored by the owner; invalid IDs, stale generations, queue saturation, and closed owners return explicit errors.
-- Regression coverage is colocated in `page_pipeline_test.go`. The queue is currently an internal foundation: concrete network/timer/host-operation producers have not yet been migrated to it. Completion-ID retention also needs a bounded lifecycle policy before long-lived production use.
+- Duplicate non-zero completion IDs are ignored within a bounded 256-ID rolling window; IDs must be monotonically increasing per owner. Invalid IDs, stale generations, queue saturation, and closed owners return explicit errors.
+- Regression coverage is colocated in `page_pipeline_test.go`. The queue is currently an internal foundation: concrete network/timer/host-operation producers have not yet been migrated to it. Completion IDs are monotonic per owner and deduplicated in a bounded 256-ID rolling window; completions older than that window are discarded as stale.
 
 ## Acceptance criteria
 
@@ -115,7 +115,7 @@ Callers submit typed requests and receive results through buffered response chan
 
 ## Stage 1006.7 — stale host completions and rejection lifecycle (next implementation)
 
-**Status: in progress.** The first owner-bound completion queue and focused regression tests are committed; production host-operation adapters and bounded completion-ID retention still need integration/review. Do not count Stage 1006.7 as complete.
+**Status: in progress.** The first owner-bound completion queue and focused regression tests are committed; production host-operation adapters still need integration/review. Do not count Stage 1006.7 as complete.
 
 ### 1006.7a — owner-bound host completion envelope
 - [x] Define a host completion envelope containing the originating navigation generation, completion ID/kind, and host-owned Go data/error; document that Goja Runtime values must never cross goroutines.
