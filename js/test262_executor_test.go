@@ -828,3 +828,12 @@ func TestExecuteTest262RuntimeNegativeRequiresThrow(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteTest262AsyncDoneErrorFormattingThrows(t *testing.T) {
+	got := executeTest262Case(readyTest262Case("async-format-error.js",
+		`$DONE({toString: function() { throw new Error("format failed"); }});`,
+		test262Metadata{Flags: []string{"async"}}), test262ExecutionOptions{})
+	if got.Status != test262Failed || got.Reason != "$DONE called with error: <error formatting failed>" {
+		t.Fatalf("throwing error coercion must produce a failed result: %#v", got)
+	}
+}
