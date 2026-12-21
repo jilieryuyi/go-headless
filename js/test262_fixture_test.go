@@ -38,7 +38,10 @@ func TestPinnedTest262FixturesDiscoverAndExecute(t *testing.T) {
 		"built-ins/Array/prototype/includes/samevaluezero.js",
 		"built-ins/Atomics/store/expected-return-value-negative-zero.js",
 		"built-ins/Atomics/waitAsync/negative-timeout.js",
+		"built-ins/Atomics/waitAsync/symbol-for-timeout-throws.js",
+		"built-ins/Atomics/waitAsync/symbol-for-value-throws.js",
 		"built-ins/Atomics/waitAsync/undefined-for-timeout.js",
+		"built-ins/Atomics/waitAsync/validate-arraytype-before-timeout-coercion.js",
 		"built-ins/Atomics/waitAsync/value-not-equal.js",
 		"built-ins/Error/name.js",
 	}
@@ -77,7 +80,10 @@ func TestPinnedTest262FixtureSourcesRetainUpstreamFrontmatter(t *testing.T) {
 		"test/built-ins/Array/prototype/includes/samevaluezero.js",
 		"test/built-ins/Atomics/store/expected-return-value-negative-zero.js",
 		"test/built-ins/Atomics/waitAsync/negative-timeout.js",
+		"test/built-ins/Atomics/waitAsync/symbol-for-timeout-throws.js",
+		"test/built-ins/Atomics/waitAsync/symbol-for-value-throws.js",
 		"test/built-ins/Atomics/waitAsync/undefined-for-timeout.js",
+		"test/built-ins/Atomics/waitAsync/validate-arraytype-before-timeout-coercion.js",
 		"test/built-ins/Atomics/waitAsync/value-not-equal.js",
 		"test/built-ins/Error/name.js",
 	} {
