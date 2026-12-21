@@ -2841,14 +2841,7 @@ func (r *Runtime) getHash() *maphash.Hash {
 
 // called when the top level function returns normally (i.e. control is passed outside the Runtime).
 func (r *Runtime) leave() {
-	var jobs []func()
-	for len(r.jobQueue) > 0 {
-		jobs, r.jobQueue = r.jobQueue, jobs[:0]
-		for _, job := range jobs {
-			job()
-		}
-	}
-	r.jobQueue = nil
+	r.RunJobs()
 	r.vm.stack = nil
 }
 
