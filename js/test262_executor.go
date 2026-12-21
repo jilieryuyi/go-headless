@@ -217,13 +217,18 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		return result
 	}
 
+	// Capture the expected constructor before the test can replace the global.
+	var negativeConstructor *Object
+	if negative != nil && negative.Phase == "runtime" {
+		negativeConstructor, _ = runtime.Get(negative.Type).(*Object)
+	}
 	_, err = runtime.RunProgram(program)
 	if negative != nil && negative.Phase == "runtime" {
 		if err == nil {
 			result.Reason = "expected runtime error " + negative.Type + ", but execution succeeded"
 			return result
 		}
-		if !test262RuntimeErrorHasType(err, negative.Type) {
+		if !test262RuntimeErrorHasConstructor(err, negativeConstructor) {
 			result.Reason = fmt.Sprintf("expected runtime error instance %s, got %v", negative.Type, err)
 			return result
 		}
@@ -270,8 +275,19 @@ func test262RuntimeErrorHasType(err error, name string) bool {
 	if !ok || thrown == nil || thrown.runtime == nil {
 		return false
 	}
-	constructor, ok := thrown.runtime.Get(name).(*Object)
-	if !ok || constructor == nil || constructor.self == nil {
+	constructor, _ := thrown.runtime.Get(name).(*Object)
+	return test262RuntimeErrorHasConstructor(err, constructor)
+}
+
+// The executor captures the constructor before running the test, so changes
+// to the global binding cannot change the expected negative error type.
+func test262RuntimeErrorHasConstructor(err error, constructor *Object) bool {
+	exception, ok := err.(*Exception)
+	if !ok || exception == nil || constructor == nil || constructor.self == nil {
+		return false
+	}
+	thrown, ok := exception.Value().(*Object)
+	if !ok || thrown == nil {
 		return false
 	}
 	return constructor.self.hasInstance(thrown)
