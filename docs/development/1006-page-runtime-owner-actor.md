@@ -73,7 +73,8 @@ Callers submit typed requests and receive results through buffered response chan
 - [x] 1006.5 Publish/swap the candidate owner at commit and close superseded owners safely.
 - [x] 1006.6 Route Page.Eval through the active owner; export values before returning.
 - [x] Run the browser microtask checkpoint and flush bounded Promise rejection diagnostics on persistent owner wakeups.
-- [ ] 1006.7 Add end-to-end post-Navigate async completion tests and finish stale host-completion/rejection event integration.
+- [x] Verify a queued `queueMicrotask` DOM mutation runs after `Page.Eval` returns and dispatches `OnChange` outside the owner.
+- [ ] 1006.7 Finish stale host-completion handling and public `unhandledrejection`/`rejectionhandled` event integration.
 - [ ] 1006.8 Add race, shutdown, navigation replacement, callback reentrancy, and cross-platform CI coverage.
 
 ## Progress
@@ -83,7 +84,9 @@ Callers submit typed requests and receive results through buffered response chan
 - Navigation commit publishes the candidate owner and its generation with the document, then closes the previous owner outside Page locks. Failed candidates close their unpublished owner.
 - `Page.Eval` now submits a generation-bound request and exports the result on the owner goroutine. Candidate script diagnostics omit Runtime pointers.
 - `Page.Close` cancels navigation and closes the active owner. `Browser` tracks pages, closes them during `Browser.Close`, rejects new pages after shutdown, and removes individually closed pages from its registry.
-- Added colocated tests for owner publication, navigation replacement/old-owner shutdown, and Browser shutdown cleanup, in addition to the isolated owner tests.
+- Added colocated tests for owner publication, navigation replacement/old-owner shutdown, Browser shutdown cleanup, owner-wakeup Promise rejection flushing, and post-Eval `queueMicrotask` execution.
+- `Page.Eval` now captures/restores its DOM mutation hook inside the owner request. Dispatched requests wait for owner-side interruption/cleanup before returning cancellation, preventing caller/owner races over document hooks.
+- Candidate DOM mutations are buffered atomically until commit; the commit handoff cannot lose mutations racing with an asynchronous owner wake. Owner-triggered `OnChange` callbacks are dispatched outside the owner, while direct Go DOM mutations and `Page.Eval` notifications remain synchronous.
 - Owner wakeups now run the browser microtask checkpoint, including bounded Promise rejection diagnostic flushing. Post-Navigate asynchronous Page completion tests and public `unhandledrejection`/`rejectionhandled` event dispatch remain incomplete; do not claim those public events are implemented.
 - DOM change notifications caused by owner wakeups are dispatched outside the owner so callbacks can safely call Page APIs. A colocated reentrancy test covers `OnChange` calling `Page.Eval`.
 
