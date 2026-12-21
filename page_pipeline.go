@@ -301,11 +301,43 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 					results[i].err = err
 					continue
 				}
-				results[i].response, results[i].err = fetcher.Fetch(ctx, requests[i], maxBytes, budget)
+				// Isolate each fetch's streaming accounting. The shared navigation
+				// budget is charged below in discovery order, not network completion
+				// order, so aggregate-limit outcomes remain deterministic.
+				resourceBudget := NewResourceBudget(maxBytes)
+				results[i].response, results[i].err = fetcher.Fetch(ctx, requests[i], maxBytes, resourceBudget)
+				if results[i].err != nil {
+					results[i].response = nil
+				}
 			}
 		}()
 	}
 	wg.Wait()
+	for i := range results {
+		result := &results[i]
+		if result.err != nil && errors.Is(result.err, context.Canceled) {
+			continue
+		}
+		consumed := int64(0)
+		if result.response != nil {
+			consumed = int64(len(result.response.Body))
+			if consumed > maxBytes {
+				result.response = nil
+				result.err = fmt.Errorf("goheadless: resource batch item exceeds %d byte resource limit", maxBytes)
+				continue
+			}
+		}
+		// ResourceFetcher implementations account streamed chunks in the
+		// per-resource budget. Also account the returned body length for custom
+		// fetchers that only expose complete response snapshots.
+		if result.response != nil {
+			consumed = max(consumed, int64(len(result.response.Body)))
+		}
+		if !budget.Reserve(consumed) {
+			result.response = nil
+			result.err = errors.New("goheadless: navigation resource byte budget exceeded")
+		}
+	}
 	if err := ctx.Err(); err != nil {
 		for i := range results {
 			if results[i].response == nil && results[i].err == nil {
