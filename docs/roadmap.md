@@ -11603,7 +11603,7 @@ Stage notes: `docs/development/962-stage-arraybuffer-sharedarraybuffer-brand-iso
 - [x] Compare and enqueue under one store lock; zero-timeout path handles notify races.
 - [x] Key wait queues by shared block byte offset across element widths.
 - [x] Add colocated tests for cross-width wakeups, NaN timeout, ordinary-buffer notify, timeout and coercion ordering.
-- [ ] Implement waitAsync with Promise/job-queue integration.
+- [x] Implement waitAsync with Promise/job-queue integration and cancellation; see Stage 964.
 - [ ] Run focused/full tests, race, vet, and exact-head cross-platform CI.
 
 Stage notes: docs/development/963-stage-atomics-wait-notify-ordering.md.
@@ -11635,3 +11635,14 @@ Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
 Stage notes: `docs/development/965-stage-atomics-waitasync-host-integration.md`.
+
+### Stage 964 — Atomics.waitAsync and host-scheduled Promise jobs
+
+- [x] Implement waitAsync immediate and Promise-backed results.
+- [x] Add thread-safe async completion queue, RunJobs, and SetJobQueueNotifier host integration.
+- [x] Ensure completion jobs run only on the Runtime owner goroutine and cancel timers after notify.
+- [x] Add cross-Runtime notify, immediate-result, and timeout-completion regressions.
+- [ ] Add multi-waiter FIFO/count and stress tests; run focused/full tests, race, vet, and exact-head CI.
+- [ ] Integrate the notifier with host/event-loop adapters and complete Test262 validation.
+
+Stage notes: docs/development/964-stage-atomics-wait-async.md.
