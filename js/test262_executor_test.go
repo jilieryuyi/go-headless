@@ -723,3 +723,18 @@ func TestExecuteTest262SuiteContinuesAfterFailure(t *testing.T) {
 		t.Fatalf("suite must count failed and passed cases: %#v", got.Counts)
 	}
 }
+
+func TestExecuteTest262SuiteDuplicateAfterValidCaseIsAtomic(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("a.js", "throw new Error('must not execute');", test262Metadata{}),
+		{ID: "z.js", Status: test262Skipped},
+		{ID: "z.js", Status: test262Unsupported},
+	}
+	got, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err == nil || err.Error() != `duplicate Test262 case ID "z.js"` {
+		t.Fatalf("duplicate ID must be reported: %v", err)
+	}
+	if got.Results != nil || got.Counts != nil {
+		t.Fatalf("duplicate IDs must not produce a partial report: %#v", got)
+	}
+}
