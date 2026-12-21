@@ -336,7 +336,7 @@ func TestTest262HostEvalScriptRejectsNonStringWithoutCoercion(t *testing.T) {
 					try {
 						hosts[h].evalScript(invalid[i]);
 					} catch (error) {
-						caught = error instanceof TypeError;
+						caught = error instanceof hosts[h].global.TypeError;
 					}
 					if (!caught || touched) return false;
 				}
