@@ -1,6 +1,11 @@
 package goja
 
-import "testing"
+import (
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
 
 func TestRuntimeGlobalStateIsIsolated(t *testing.T) {
 	first := New()
