@@ -9504,5 +9504,26 @@ Regression commits: `c9512fa4b622`, `8d7509e606a3` (external-script identificati
 
 ## Next increments
 
-- Add explicit owner-shutdown coverage for multiple queued async completions, ensuring every delivery path terminates without a send-on-closed-channel panic or blocked coordinator.
+- [x] Add explicit owner-shutdown coverage for multiple queued async completions, ensuring every delivery path terminates and all fetch workers are joined.
 - Verify that a fatal error from one async fetch cannot be mistaken for an ordinary per-script error by the navigation scheduler.
+
+
+# Stage 1013 — Multi-completion Runtime-owner shutdown
+
+**Status: deterministic regression committed; exact-head validation pending.**
+
+## Scope and acceptance criteria
+
+- [x] Hold the Runtime owner inside an in-flight request while three concurrent async resource fetches finish and queue host completions.
+- [x] Close the Runtime owner with all three completions pending; verify each producer receives exactly one terminal `errPageRuntimeOwnerClosed` result through the completion-delivery fallback.
+- [x] Verify the coordinator exits and all fetch workers are joined after owner shutdown.
+- [ ] Run the focused owner-shutdown, aggregate-budget, defer-order, and cancellation regressions.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Regression commit: `061d2359096f`.
+
+## Next increments
+
+- Exercise fatal async fetch failures through the complete navigation scheduler and prove they remain navigation-fatal rather than becoming script-element error events.
+- Audit whether the async coordinator's terminal `done` result should distinguish internal worker cancellation from parent navigation cancellation; preserve the existing recoverable per-script failure behavior.
