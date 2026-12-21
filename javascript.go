@@ -1271,7 +1271,15 @@ func (b *jsDOMBridge) install() error {
 		if len(call.Arguments) < 2 { panic(rt.NewTypeError("addEventListener requires an event type and listener")) }
 		eventType := call.Argument(0).String()
 		listener := call.Argument(1)
-		if _, ok := goja.AssertFunction(listener); !ok { return goja.Undefined() }
+		if _, ok := goja.AssertFunction(listener); !ok {
+			object, isObject := listener.(*goja.Object)
+			if !isObject {
+				return goja.Undefined()
+			}
+			if _, callable := goja.AssertFunction(object.Get("handleEvent")); !callable {
+				return goja.Undefined()
+			}
+		}
 		for _, existing := range b.windowListeners[eventType] {
 			if existing.SameAs(listener) { return goja.Undefined() }
 		}
