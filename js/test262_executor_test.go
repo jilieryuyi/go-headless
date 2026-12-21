@@ -671,3 +671,24 @@ func TestExecuteTest262ScheduledNonReadyNeverRuns(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteTest262SuiteStableOrderAndCounts(t *testing.T) {
+	cases := []test262ScheduledCase{
+		{ID: "z.js", Status: test262Skipped, Reasons: []string{"excluded"}},
+		readyTest262Case("a.js", "void 0;", test262Metadata{}),
+		{ID: "m.js", Status: test262Unsupported, Reasons: []string{"not supported"}},
+	}
+	got, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Results) != 3 || got.Results[0].ID != "a.js" || got.Results[1].ID != "m.js" || got.Results[2].ID != "z.js" {
+		t.Fatalf("suite results must be sorted by ID: %#v", got.Results)
+	}
+	if len(got.Counts) != 3 || got.Counts[test262Passed] != 1 || got.Counts[test262Unsupported] != 1 || got.Counts[test262Skipped] != 1 {
+		t.Fatalf("suite counts must reflect final outcomes: %#v", got.Counts)
+	}
+	if cases[0].ID != "z.js" || cases[1].ID != "a.js" || cases[2].ID != "m.js" {
+		t.Fatalf("suite must not reorder caller cases: %#v", cases)
+	}
+}
