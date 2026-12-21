@@ -388,3 +388,25 @@ func TestTest262HostDetachArrayBufferDetachesAllViews(t *testing.T) {
 		t.Fatalf("detaching must invalidate all typed array views: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostDetachArrayBufferInvalidatesDataView(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var buffer = new ArrayBuffer(8);
+			var view = new DataView(buffer, 2, 4);
+			view.setUint8(0, 42);
+			$262.detachArrayBuffer(buffer);
+			var caught = false;
+			try {
+				view.getUint8(0);
+			} catch (error) {
+				caught = error instanceof TypeError;
+			}
+			return caught && buffer.byteLength === 0;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("detached DataView access must throw TypeError: value=%v err=%v", got, err)
+	}
+}
