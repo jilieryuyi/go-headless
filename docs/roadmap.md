@@ -10485,3 +10485,13 @@ Test: 48b185f3aa7aaa85a8bbae3ea5ca0ea78baa23c0. Existing implementation unchange
 - [ ] Verify the exact head on Ubuntu, macOS and Windows; investigate failures without blocking subsequent development.
 
 Fix: 46eb36ca2215c5dd3264e63c6dcbd8d70d966022. Existing executor tests remain colocated; no new test file was added.
+
+## Stage 882 — Runtime-negative harness failure isolation
+
+**Status: regression committed; exact-head CI pending.**
+
+- [x] Verify a harness runtime TypeError cannot satisfy a test's expected runtime TypeError.
+- [x] Keep regression in the existing js/test262_executor_test.go module.
+- [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
+
+Test commit: 536e7caada7f84fcddeb0f4b4b8f6873199a6008. Existing executor already isolates harness execution from test execution; no production change required.
