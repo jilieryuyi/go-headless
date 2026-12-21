@@ -25,10 +25,9 @@ type pageRuntimeOwnerRequest struct {
 	result     chan pageRuntimeOwnerResult
 }
 
-// pageRuntimeOwner is an isolated ownership primitive. It creates its Runtime
-// on the owner goroutine and never exposes Runtime-bound values to callers.
-// Page navigation and Eval are migrated to this primitive in later Stage 1006
-// slices; the existing Page Runtime is not wrapped after the fact.
+// pageRuntimeOwner is the sole owner of one Page JavaScript Runtime. It creates
+// the Runtime on its goroutine, serializes requests, and never exposes
+// Runtime-bound values to callers.
 type pageRuntimeOwner struct {
 	generation uint64
 	wakeHandler func(*goja.Runtime)
