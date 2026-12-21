@@ -1183,12 +1183,18 @@ func runPageJavaScriptValue(ctx context.Context, runtime *goja.Runtime, source s
 	return value, err
 }
 
+type browserEventListener struct {
+	callback goja.Value
+	capture bool
+	once bool
+}
+
 type jsDOMBridge struct {
 	runtime  *goja.Runtime
 	document *Document
 	elements map[*xhtml.Node]*goja.Object
 	nodes    map[*goja.Object]*Element
-	eventListeners map[*goja.Object]map[string][]goja.Value
+	eventListeners map[*goja.Object]map[string][]browserEventListener
 	eventLoop *browserEventLoop
 }
 
@@ -1288,27 +1294,34 @@ func (b *jsDOMBridge) install() error {
 // EventTarget object. Propagation is intentionally handled separately.
 func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 	if b.eventListeners[target] == nil {
-		b.eventListeners[target] = make(map[string][]goja.Value)
+		b.eventListeners[target] = make(map[string][]browserEventListener)
 	}
 	if err := target.Set("addEventListener", func(call goja.FunctionCall) goja.Value {
 		if len(call.Arguments) < 2 {
 			panic(b.runtime.NewTypeError("addEventListener requires an event type and listener"))
 		}
 		eventType, listener := call.Argument(0).String(), call.Argument(1)
+		if goja.IsNull(listener) || goja.IsUndefined(listener) { return goja.Undefined() }
 		if _, ok := goja.AssertFunction(listener); !ok {
 			object, isObject := listener.(*goja.Object)
-			if !isObject {
-				return goja.Undefined()
-			}
-			if _, callable := goja.AssertFunction(object.Get("handleEvent")); !callable {
-				return goja.Undefined()
+			if !isObject { return goja.Undefined() }
+			if _, callable := goja.AssertFunction(object.Get("handleEvent")); !callable { return goja.Undefined() }
+		}
+		capture, once := false, false
+		if len(call.Arguments) > 2 {
+			options := call.Argument(2)
+			if object, ok := options.(*goja.Object); ok {
+				capture = object.Get("capture").ToBoolean()
+				once = object.Get("once").ToBoolean()
+			} else {
+				capture = options.ToBoolean()
 			}
 		}
 		listeners := b.eventListeners[target][eventType]
 		for _, existing := range listeners {
-			if existing.SameAs(listener) { return goja.Undefined() }
+			if existing.callback.SameAs(listener) && existing.capture == capture { return goja.Undefined() }
 		}
-		b.eventListeners[target][eventType] = append(listeners, listener)
+		b.eventListeners[target][eventType] = append(listeners, browserEventListener{callback: listener, capture: capture, once: once})
 		return goja.Undefined()
 	}); err != nil { return err }
 	if err := target.Set("removeEventListener", func(call goja.FunctionCall) goja.Value {
@@ -1316,9 +1329,14 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			panic(b.runtime.NewTypeError("removeEventListener requires an event type and listener"))
 		}
 		eventType, listener := call.Argument(0).String(), call.Argument(1)
+		capture := false
+		if len(call.Arguments) > 2 {
+			options := call.Argument(2)
+			if object, ok := options.(*goja.Object); ok { capture = object.Get("capture").ToBoolean() } else { capture = options.ToBoolean() }
+		}
 		listeners := b.eventListeners[target][eventType]
 		for i, existing := range listeners {
-			if existing.SameAs(listener) {
+			if existing.callback.SameAs(listener) && existing.capture == capture {
 				b.eventListeners[target][eventType] = append(listeners[:i], listeners[i+1:]...)
 				break
 			}
@@ -1326,13 +1344,11 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		return goja.Undefined()
 	}); err != nil { return err }
 	if err := target.Set("dispatchEvent", func(call goja.FunctionCall) goja.Value {
-		if len(call.Arguments) < 1 {
-			panic(b.runtime.NewTypeError("dispatchEvent requires an event"))
-		}
+		if len(call.Arguments) < 1 { panic(b.runtime.NewTypeError("dispatchEvent requires an event")) }
 		event, ok := call.Argument(0).(*goja.Object)
 		if !ok { panic(b.runtime.NewTypeError("dispatchEvent argument must be an object")) }
 		eventType := event.Get("type")
-		if eventType == nil || goja.IsUndefined(eventType) {
+		if eventType == nil || goja.IsUndefined(eventType) || eventType.String() == "" {
 			panic(b.runtime.NewTypeError("event type must not be empty"))
 		}
 		if targetValue := event.Get("target"); targetValue != nil && !goja.IsNull(targetValue) && !goja.IsUndefined(targetValue) {
@@ -1364,18 +1380,21 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		if _, err := callback(thisValue, event); err != nil && b.eventLoop != nil {
 			if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
 				b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s listener: %w", eventType, err))
-			} else {
-				b.eventLoop.droppedReportedErrors++
-			}
+			} else { b.eventLoop.droppedReportedErrors++ }
 		}
 	}
-	listeners := append([]goja.Value(nil), b.eventListeners[target][eventType]...)
+	listeners := append([]browserEventListener(nil), b.eventListeners[target][eventType]...)
 	for _, listener := range listeners {
-		registered := false
-		for _, current := range b.eventListeners[target][eventType] {
-			if current.SameAs(listener) { registered = true; break }
+		current := b.eventListeners[target][eventType]
+		index := -1
+		for i, registered := range current {
+			if registered.callback.SameAs(listener.callback) && registered.capture == listener.capture { index = i; break }
 		}
-		if registered { dispatch(listener) }
+		if index < 0 { continue }
+		if listener.once {
+			b.eventListeners[target][eventType] = append(current[:index], current[index+1:]...)
+		}
+		dispatch(listener.callback)
 	}
 	if listener := target.Get("on" + eventType); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
 		dispatch(listener)
