@@ -26,7 +26,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 | BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion fails at `builtin_typedarrays_test.go:1681` | Diagnostic assertions committed; validation pending |
 | BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Fixture correction committed; validation pending |
 | BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion fails at `typedarrays_test.go:2036` | Expected values corrected to TypedArray overlap semantics; validation pending |
-| BF-006 | js: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Destination view offset assertion fails at `typedarrays_test.go:2188` | Pending |
+| BF-006 | js: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Destination view offset assertion fails at `typedarrays_test.go:2188` | Diagnostic assertion committed; validation pending |
 | BF-007 | js: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` | Offset/element-width matrix assertion fails at `typedarrays_test.go:2294` | Pending |
 
 ## Detailed work items
@@ -64,10 +64,10 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 ### BF-006 — Shared TypedArray filter Species destination offset
 
-- [ ] Trace the Species result's buffer, byteOffset, byteLength, and element writes.
-- [ ] Ensure selected values are written through the returned TypedArray view, not its backing buffer at offset zero.
-- [ ] Add/retain a regression with a non-zero destination byte offset.
-- [ ] Run the focused test and adjacent map/slice Species offset tests.
+- [x] Upgrade the failure to report the actual returned `byteOffset`, filtered values, and mutated source values as a single diagnostic record.
+- [x] Retain an explicit backing-store byte assertion for the non-zero destination offset.
+- [ ] Run the focused test to inspect the exact mismatch, then fix the implementation if the view/backing-store result is incorrect.
+- [ ] Run adjacent map/slice Species offset tests.
 
 ### BF-007 — TypedArray.set shared backing-store offset/width matrix
 
@@ -80,7 +80,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 | Date | Commit | Focused tests | Full suite / vet | CI |
 | --- | --- | --- | --- | --- |
-| 2026-12-21 | `1dc3683` (BF-005 alias/copy expected values correction) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
+| 2026-12-21 | `1ee6601` (BF-006 filter Species diagnostics) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
 
 ## Change log
 
@@ -90,6 +90,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 - 2026-12-21: BF-003 now reports each SharedArrayBuffer constructor, slice, Atomics, and brand assertion separately; diagnostic test commit `67e9096`. Validation pending.
 - 2026-12-21: BF-004 corrected stale expected values after the test's DataView writes mutated the same shared backing store; commit `99a6154`. Focused validation pending.
 - 2026-12-21: BF-005 corrected the alias/copy expected values to reflect overlapping `TypedArray.set` and independent slice/copy snapshots; commit `1dc3683`. Focused validation pending.
+- 2026-12-21: BF-006 now prints Species result byte offset, result values, source values, and backing-store bytes separately; commit `1ee6601`. Validation pending.
  -count=1 -v` and confirm both getter errors are reported.
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
