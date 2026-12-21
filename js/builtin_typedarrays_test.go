@@ -664,7 +664,7 @@ func TestTypedArraySharedArrayBufferOperationsUseSharedStore(t *testing.T) {
 		t.Fatal(err)
 	}
 	buf.sharedData = store
-	if err := vm.Set("sharedBacking", buf); err != nil {
+	if err := vm.Set("sharedBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 
@@ -712,7 +712,7 @@ func TestTypedArraySharedArrayBufferCallbackAndCopyMethods(t *testing.T) {
 	if !store.writeAt(0, []byte{4, 1, 3, 2}) {
 		t.Fatal("failed to initialize shared TypedArray store")
 	}
-	if err := vm.Set("sharedCallbackBacking", buf); err != nil {
+	if err := vm.Set("sharedCallbackBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 
@@ -879,7 +879,7 @@ func TestSharedTypedArrayElementTypesAndBigIntBoundaries(t *testing.T) {
 		t.Fatal(err)
 	}
 	buf.sharedData = store
-	if err := vm.Set("sharedTypedBacking", buf); err != nil {
+	if err := vm.Set("sharedTypedBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 
@@ -946,7 +946,7 @@ func TestSharedTypedArraySetOverlappingViewsUsesSnapshotSemantics(t *testing.T) 
 	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6, 7, 8}) {
 		t.Fatal("failed to initialize shared TypedArray store")
 	}
-	if err := vm.Set("sharedOverlapBacking", buf); err != nil {
+	if err := vm.Set("sharedOverlapBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 
@@ -984,7 +984,7 @@ func TestSharedTypedArraySetOverlappingDifferentElementWidths(t *testing.T) {
 	if !store.writeAt(0, []byte{2, 1, 4, 3, 6, 5, 7, 8}) {
 		t.Fatal("failed to initialize shared mixed-width backing store")
 	}
-	if err := vm.Set("sharedMixedWidthBacking", buf); err != nil {
+	if err := vm.Set("sharedMixedWidthBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1023,7 +1023,7 @@ func TestSharedTypedArrayCopyWithinMultiByteOverlapAndClampedConversions(t *test
 		t.Fatal(err)
 	}
 	buf.sharedData = store
-	if err := vm.Set("sharedCopyWithinBacking", buf); err != nil {
+	if err := vm.Set("sharedCopyWithinBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1069,7 +1069,7 @@ func TestSharedTypedArrayConcurrentIndexedAccessIsAtomic(t *testing.T) {
 		vm := New()
 		buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 		buf.sharedData = store
-		if err := vm.Set("sharedBacking", buf); err != nil { return nil, err }
+		if err := vm.Set("sharedBacking", buf.val); err != nil { return nil, err }
 		if _, err := vm.RunString("var sharedArray = new Uint32Array(sharedBacking)"); err != nil { return nil, err }
 		return vm, nil
 	}
@@ -1102,7 +1102,7 @@ func TestSharedTypedArraySubarrayAliasesAndSliceSnapshots(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if !store.writeAt(0, []byte{10, 20, 30, 40, 50, 60, 70, 80}) { t.Fatal("failed to initialize shared view store") }
 	buf.sharedData = store
-	if err := vm.Set("sharedViewBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedViewBacking", buf.val); err != nil { t.Fatal(err) }
 
 	if _, err := vm.RunString("var sourceView = new Uint8Array(sharedViewBacking, 1, 6); var aliasView = sourceView.subarray(2, 5); var copiedView = sourceView.slice(2, 5);"); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString("sourceView[3] = 99; if (aliasView.join(',') !== '40,99,60') throw new Error('subarray did not retain shared backing alias'); if (copiedView.join(',') !== '40,50,60') throw new Error('slice did not retain its independent snapshot'); copiedView[0] = 7; if (sourceView[2] !== 40) throw new Error('slice mutation leaked into shared source');"); err != nil { t.Fatal(err) }
@@ -1119,7 +1119,7 @@ func TestSharedTypedArraySearchMethodsUseSynchronizedBacking(t *testing.T) {
 	store, err := newSharedByteStore(20)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("sharedSearchBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedSearchBacking", buf.val); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString("var searchable = new Uint32Array(sharedSearchBacking, 4, 3); searchable.set([11, 22, 11]); if (!searchable.includes(22) || searchable.includes(99)) throw new Error('shared includes mismatch'); if (searchable.indexOf(11) !== 0 || searchable.indexOf(22) !== 1 || searchable.indexOf(99) !== -1) throw new Error('shared indexOf mismatch'); if (searchable.lastIndexOf(11) !== 2 || searchable.lastIndexOf(22) !== 1 || searchable.lastIndexOf(99) !== -1) throw new Error('shared lastIndexOf mismatch'); if (searchable.indexOf(11, 1) !== 2 || searchable.lastIndexOf(11, -2) !== 0) throw new Error('shared search start-index mismatch');"); err != nil { t.Fatal(err) }
 	var got [20]byte
 	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared search backing") }
@@ -1132,7 +1132,7 @@ func TestSharedBigIntTypedArraySearchMethods(t *testing.T) {
 	store, err := newSharedByteStore(24)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("sharedBigIntSearchBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedBigIntSearchBacking", buf.val); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString("var bigSearch = new BigInt64Array(sharedBigIntSearchBacking, 8, 2); bigSearch.set([11n, -22n]); if (!bigSearch.includes(-22n) || bigSearch.includes(22n)) throw new Error('shared BigInt includes mismatch'); if (bigSearch.indexOf(11n) !== 0 || bigSearch.indexOf(-22n) !== 1 || bigSearch.indexOf(22n) !== -1) throw new Error('shared BigInt indexOf mismatch'); if (bigSearch.lastIndexOf(11n) !== 0 || bigSearch.lastIndexOf(-22n) !== 1 || bigSearch.lastIndexOf(22n) !== -1) throw new Error('shared BigInt lastIndexOf mismatch');"); err != nil { t.Fatal(err) }
 	var got [24]byte
 	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared BigInt search backing") }
@@ -1145,7 +1145,7 @@ func TestSharedTypedArraySearchMethodsAcrossElementWidths(t *testing.T) {
 	store, err := newSharedByteStore(32)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("sharedSearchWidthsBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedSearchWidthsBacking", buf.val); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString("var byteSearch = new Uint8Array(sharedSearchWidthsBacking, 1, 3); byteSearch.set([7, 8, 7]); if (!byteSearch.includes(8) || byteSearch.indexOf(7) !== 0 || byteSearch.lastIndexOf(7) !== 2) throw new Error('Uint8 shared search mismatch'); var shortSearch = new Uint16Array(sharedSearchWidthsBacking, 8, 3); shortSearch.set([300, 400, 300]); if (!shortSearch.includes(400) || shortSearch.indexOf(300) !== 0 || shortSearch.lastIndexOf(300) !== 2) throw new Error('Uint16 shared search mismatch'); var unsignedBigSearch = new BigUint64Array(sharedSearchWidthsBacking, 16, 2); unsignedBigSearch.set([99n, 18446744073709551615n]); if (!unsignedBigSearch.includes(18446744073709551615n) || unsignedBigSearch.indexOf(99n) !== 0 || unsignedBigSearch.lastIndexOf(99n) !== 0 || unsignedBigSearch.includes(100n)) throw new Error('BigUint64 shared search mismatch');"); err != nil { t.Fatal(err) }
 	var got [32]byte
 	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared search backing") }
@@ -1164,7 +1164,7 @@ func TestSharedDataViewAndTypedArrayCrossViewAliasing(t *testing.T) {
 	if err := vm.Set("crossViewDataView", view); err != nil {
 		t.Fatal(err)
 	}
-	if err := vm.Set("crossViewBacking", buf); err != nil {
+	if err := vm.Set("crossViewBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := vm.RunString(`
@@ -1199,7 +1199,7 @@ func TestSharedTypedArraySortComparatorUsesInitialSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	buf.sharedData = store
-	if err := vm.Set("sharedSortSnapshotBacking", buf); err != nil {
+	if err := vm.Set("sharedSortSnapshotBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := vm.RunString(`
@@ -1234,7 +1234,7 @@ func TestSharedTypedArrayCallbackMethodsObserveLiveIndexedValues(t *testing.T) {
 		t.Fatal(err)
 	}
 	buf.sharedData = store
-	if err := vm.Set("sharedCallbackBacking", buf); err != nil {
+	if err := vm.Set("sharedCallbackBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := vm.RunString(`
@@ -1308,7 +1308,7 @@ func TestSharedTypedArraySortComparatorThrowDoesNotWriteSortedSnapshot(t *testin
 		t.Fatal(err)
 	}
 	buf.sharedData = store
-	if err := vm.Set("sharedSortThrowBacking", buf); err != nil {
+	if err := vm.Set("sharedSortThrowBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := vm.RunString(`
@@ -1337,7 +1337,7 @@ func TestSharedTypedArrayReverseCallbackIterationMethodsObserveLiveValues(t *tes
 	store, err := newSharedByteStore(12)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("sharedReverseCallbackBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedReverseCallbackBacking", buf.val); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString(`
 		const values = new Int32Array(sharedReverseCallbackBacking);
 		values.set([1, 2, 3]);
@@ -1369,7 +1369,7 @@ func TestSharedTypedArrayFillBoundsAndBigIntConversion(t *testing.T) {
 	store, err := newSharedByteStore(24)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("sharedFillBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedFillBacking", buf.val); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString(`
 		const bytes = new Uint8Array(sharedFillBacking, 2, 6);
 		bytes.set([1, 2, 3, 4, 5, 6]);
@@ -1395,7 +1395,7 @@ func TestSharedTypedArrayIteratorsObserveLiveValues(t *testing.T) {
 	store, err := newSharedByteStore(12)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("sharedIteratorBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedIteratorBacking", buf.val); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString(`
 		const values = new Int32Array(sharedIteratorBacking);
 		values.set([1, 2, 3]);
@@ -1419,7 +1419,7 @@ func TestSharedTypedArrayFilterCapturesValueBeforeCallbackMutation(t *testing.T)
 	store, err := newSharedByteStore(12)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("sharedFilterCaptureBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedFilterCaptureBacking", buf.val); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString(`
 		const values = new Int32Array(sharedFilterCaptureBacking);
 		values.set([1, 2, 3]);
@@ -1543,7 +1543,7 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 	store, err := newSharedByteStore(16)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("atomicBacking", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("atomicBacking", buf.val); err != nil { t.Fatal(err) }
 	result, err := vm.RunString(`
 		(() => {
 			const bytes = new Uint8Array(atomicBacking);
@@ -1584,7 +1584,7 @@ func TestAtomicsRejectsUnsupportedTypedArraysAndSupportsOrdinaryIntegerViews(t *
 	store, err := newSharedByteStore(8)
 	if err != nil { t.Fatal(err) }
 	shared.sharedData = store
-	if err := vm.Set("sharedAtomicBuffer", shared); err != nil { t.Fatal(err) }
+	if err := vm.Set("sharedAtomicBuffer", shared.val); err != nil { t.Fatal(err) }
 	result, err := vm.RunString(`
 		(() => {
 			let floatRejected = false;
@@ -1612,7 +1612,7 @@ func TestAtomicsAddIsAtomicAcrossRuntimes(t *testing.T) {
 			vm := New()
 			buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 			buf.sharedData = store
-			if err := vm.Set("atomicShared", buf); err != nil { errs <- err; return }
+			if err := vm.Set("atomicShared", buf.val); err != nil { errs <- err; return }
 			if _, err := vm.RunString(`
 				const atomicView = new Int32Array(atomicShared);
 				for (let i = 0; i < 300; i++) Atomics.add(atomicView, 0, 1);
@@ -1686,12 +1686,12 @@ func TestAtomicsWaitNotifyAcrossRuntimes(t *testing.T) {
 	waitVM := New()
 	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
 	waitBuffer.sharedData = store
-	if err := waitVM.Set("waitBuffer", waitBuffer); err != nil { t.Fatal(err) }
+	if err := waitVM.Set("waitBuffer", waitBuffer.val); err != nil { t.Fatal(err) }
 
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
-	if err := notifyVM.Set("notifyBuffer", notifyBuffer); err != nil { t.Fatal(err) }
+	if err := notifyVM.Set("notifyBuffer", notifyBuffer.val); err != nil { t.Fatal(err) }
 
 	done := make(chan string, 1)
 	errs := make(chan error, 1)
@@ -1729,11 +1729,11 @@ func TestAtomicsWaitNotifyUsesSharedByteOffsetAcrossElementWidths(t *testing.T) 
 	waitVM := New()
 	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
 	waitBuffer.sharedData = store
-	if err := waitVM.Set("waitBufferWide", waitBuffer); err != nil { t.Fatal(err) }
+	if err := waitVM.Set("waitBufferWide", waitBuffer.val); err != nil { t.Fatal(err) }
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
-	if err := notifyVM.Set("notifyBufferNarrow", notifyBuffer); err != nil { t.Fatal(err) }
+	if err := notifyVM.Set("notifyBufferNarrow", notifyBuffer.val); err != nil { t.Fatal(err) }
 
 	done := make(chan string, 1)
 	errs := make(chan error, 1)
@@ -1762,11 +1762,11 @@ func TestAtomicsWaitNaNTimeoutAndNotifyOrdinaryBuffer(t *testing.T) {
 	waitVM := New()
 	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
 	waitBuffer.sharedData = store
-	if err := waitVM.Set("waitNaNShared", waitBuffer); err != nil { t.Fatal(err) }
+	if err := waitVM.Set("waitNaNShared", waitBuffer.val); err != nil { t.Fatal(err) }
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
-	if err := notifyVM.Set("notifyNaNShared", notifyBuffer); err != nil { t.Fatal(err) }
+	if err := notifyVM.Set("notifyNaNShared", notifyBuffer.val); err != nil { t.Fatal(err) }
 	ordinaryVM := New()
 	ordinary := ordinaryVM.NewArrayBuffer(make([]byte, 4))
 	if err := ordinaryVM.Set("waitOrdinary", ordinary); err != nil { t.Fatal(err) }
@@ -1811,7 +1811,7 @@ func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 	store, err := newSharedByteStore(8)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("waitOrderBuffer", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("waitOrderBuffer", buf.val); err != nil { t.Fatal(err) }
 	result, err := vm.RunString(`
 		(() => {
 			const view = new Int32Array(waitOrderBuffer);
@@ -1848,7 +1848,7 @@ func TestAtomicsWaitCanBeInterrupted(t *testing.T) {
 	store, err := newSharedByteStore(4)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("interruptWaitBuffer", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("interruptWaitBuffer", buf.val); err != nil { t.Fatal(err) }
 	done := make(chan error, 1)
 	go func() {
 		_, runErr := vm.RunString(`Atomics.wait(new Int32Array(interruptWaitBuffer), 0, 0)`)
@@ -2046,7 +2046,7 @@ func TestAtomicsWaitAsyncCrossRuntimePromiseCompletion(t *testing.T) {
 	waitVM := New()
 	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
 	waitBuffer.sharedData = store
-	if err := waitVM.Set("waitAsyncBuffer", waitBuffer); err != nil { t.Fatal(err) }
+	if err := waitVM.Set("waitAsyncBuffer", waitBuffer.val); err != nil { t.Fatal(err) }
 	notifier := make(chan struct{}, 4)
 	waitVM.SetJobQueueNotifier(func() { notifier <- struct{}{} })
 	if _, err := waitVM.RunString(`
@@ -2058,7 +2058,7 @@ func TestAtomicsWaitAsyncCrossRuntimePromiseCompletion(t *testing.T) {
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
-	if err := notifyVM.Set("notifyAsyncBuffer", notifyBuffer); err != nil { t.Fatal(err) }
+	if err := notifyVM.Set("notifyAsyncBuffer", notifyBuffer.val); err != nil { t.Fatal(err) }
 	if _, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyAsyncBuffer), 0, 1)`); err != nil { t.Fatal(err) }
 	select {
 	case <-notifier:
@@ -2080,7 +2080,7 @@ func TestAtomicsWaitAsyncNotifyAcrossElementWidths(t *testing.T) {
 	waitVM := New()
 	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
 	waitBuffer.sharedData = store
-	if err := waitVM.Set("waitAsyncWideBuffer", waitBuffer); err != nil {
+	if err := waitVM.Set("waitAsyncWideBuffer", waitBuffer.val); err != nil {
 		t.Fatal(err)
 	}
 	notified := make(chan struct{}, 1)
@@ -2103,7 +2103,7 @@ func TestAtomicsWaitAsyncNotifyAcrossElementWidths(t *testing.T) {
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
-	if err := notifyVM.Set("notifyAsyncNarrowBuffer", notifyBuffer); err != nil {
+	if err := notifyVM.Set("notifyAsyncNarrowBuffer", notifyBuffer.val); err != nil {
 		t.Fatal(err)
 	}
 	count, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyAsyncNarrowBuffer), 0, 1)`)
@@ -2138,7 +2138,7 @@ func TestAtomicsWaitAsyncImmediateAndTimeoutCompletion(t *testing.T) {
 	store, err := newSharedByteStore(4)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("waitAsyncImmediateBuffer", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("waitAsyncImmediateBuffer", buf.val); err != nil { t.Fatal(err) }
 	result, err := vm.RunString(`
 		(() => {
 			const view = new Int32Array(waitAsyncImmediateBuffer);
@@ -2176,7 +2176,7 @@ func TestAtomicsWaitAsyncImmediateAndNotify(t *testing.T) {
 	waitVM := New()
 	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
 	waitBuffer.sharedData = store
-	if err := waitVM.Set("waitAsyncBuffer", waitBuffer); err != nil {
+	if err := waitVM.Set("waitAsyncBuffer", waitBuffer.val); err != nil {
 		t.Fatal(err)
 	}
 
@@ -2228,7 +2228,7 @@ func TestAtomicsWaitAsyncImmediateAndNotify(t *testing.T) {
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
-	if err := notifyVM.Set("notifyAsyncBuffer", notifyBuffer); err != nil {
+	if err := notifyVM.Set("notifyAsyncBuffer", notifyBuffer.val); err != nil {
 		t.Fatal(err)
 	}
 	notifyResult, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyAsyncBuffer), 0, 1)`)
@@ -2258,7 +2258,7 @@ func TestAtomicsWaitAsyncTimeout(t *testing.T) {
 	vm := New()
 	buffer := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 	buffer.sharedData = store
-	if err := vm.Set("waitAsyncTimeoutBuffer", buffer); err != nil {
+	if err := vm.Set("waitAsyncTimeoutBuffer", buffer.val); err != nil {
 		t.Fatal(err)
 	}
 	notified := make(chan struct{}, 1)
@@ -2306,7 +2306,7 @@ func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
 		vm := New()
 		buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 		buf.sharedData = store
-		if err := vm.Set(bufferName, buf); err != nil { t.Fatal(err) }
+		if err := vm.Set(bufferName, buf.val); err != nil { t.Fatal(err) }
 		notifier := make(chan struct{}, 2)
 		vm.SetJobQueueNotifier(func() { notifier <- struct{}{} })
 		script := "const outcome = Atomics.waitAsync(new Int32Array(" + bufferName + ", " + byteOffset + "), 0, 0); outcome.value.then(value => { globalThis." + resultName + " = value; });"
@@ -2319,7 +2319,7 @@ func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
-	if err := notifyVM.Set("notifyWaitAsyncBuffer", notifyBuffer); err != nil { t.Fatal(err) }
+	if err := notifyVM.Set("notifyWaitAsyncBuffer", notifyBuffer.val); err != nil { t.Fatal(err) }
 
 	result, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyWaitAsyncBuffer), 0, 1)`)
 	if err != nil { t.Fatal(err) }
@@ -2382,7 +2382,7 @@ func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
 		t.Fatal(err)
 	}
 	shared.sharedData = store
-	if err := vm.Set("waitAsyncCoercionBuffer", shared); err != nil {
+	if err := vm.Set("waitAsyncCoercionBuffer", shared.val); err != nil {
 		t.Fatal(err)
 	}
 	ordinary := vm.NewArrayBuffer(make([]byte, 4))
@@ -2443,7 +2443,7 @@ func TestAtomicsWaitAsyncValueAndTimeoutCoercionOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	buf.sharedData = store
-	if err := vm.Set("waitAsyncOrderBuffer", buf); err != nil {
+	if err := vm.Set("waitAsyncOrderBuffer", buf.val); err != nil {
 		t.Fatal(err)
 	}
 
@@ -2474,7 +2474,7 @@ func TestAtomicsWaitAsyncBigInt64Notify(t *testing.T) {
 	waitVM := New()
 	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
 	waitBuffer.sharedData = store
-	if err := waitVM.Set("waitAsyncBigIntBuffer", waitBuffer); err != nil {
+	if err := waitVM.Set("waitAsyncBigIntBuffer", waitBuffer.val); err != nil {
 		t.Fatal(err)
 	}
 	notified := make(chan struct{}, 1)
@@ -2495,7 +2495,7 @@ func TestAtomicsWaitAsyncBigInt64Notify(t *testing.T) {
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
-	if err := notifyVM.Set("notifyAsyncBigIntBuffer", notifyBuffer); err != nil {
+	if err := notifyVM.Set("notifyAsyncBigIntBuffer", notifyBuffer.val); err != nil {
 		t.Fatal(err)
 	}
 	count, err := notifyVM.RunString(`Atomics.notify(new BigInt64Array(notifyAsyncBigIntBuffer), 0, 1)`)
@@ -2530,7 +2530,7 @@ func TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce(t *testing.T) {
 		waitVM := New()
 		waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
 		waitBuffer.sharedData = store
-		if err := waitVM.Set("waitAsyncRaceBuffer", waitBuffer); err != nil {
+		if err := waitVM.Set("waitAsyncRaceBuffer", waitBuffer.val); err != nil {
 			t.Fatal(err)
 		}
 		completed := make(chan struct{}, 1)
@@ -2553,7 +2553,7 @@ func TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce(t *testing.T) {
 		notifyVM := New()
 		notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 		notifyBuffer.sharedData = store
-		if err := notifyVM.Set("notifyAsyncRaceBuffer", notifyBuffer); err != nil {
+		if err := notifyVM.Set("notifyAsyncRaceBuffer", notifyBuffer.val); err != nil {
 			t.Fatal(err)
 		}
 		type notifyResult struct {
@@ -2614,7 +2614,7 @@ func TestAtomicsWaitAsyncSameRuntimeNotifyPreservesPromiseJobOrder(t *testing.T)
 	store, err := newSharedByteStore(4)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
-	if err := vm.Set("sameRuntimeWaitAsyncBuffer", buf); err != nil { t.Fatal(err) }
+	if err := vm.Set("sameRuntimeWaitAsyncBuffer", buf.val); err != nil { t.Fatal(err) }
 	if _, err := vm.RunString(`
 		globalThis.sameRuntimeWaitAsyncOrder = [];
 		const view = new Int32Array(sameRuntimeWaitAsyncBuffer);
