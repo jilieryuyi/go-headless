@@ -11782,3 +11782,15 @@ Regression commit: `4bbf5a1e2fa49e7f7d34c9053c45e22aeef08d6b`.
 - [ ] Verify exact-head cross-platform CI and run race/vet/CGO-disabled validation.
 
 Regression commit: `c16d72894823a9ab889285d670a4052f9c505ee8`.
+
+
+### Stage 968 progress — stylesheet media-type modifiers
+
+- [x] Support the `only` and `not` modifiers for the currently supported `screen`/`all` media-type subset.
+- [x] Preserve comma-separated media-list matching.
+- [x] Keep viewport feature queries inactive rather than guessing without viewport evaluation.
+- [x] Add focused regression coverage for positive, negative, mixed-list, and unsupported feature-query cases.
+- [ ] Add viewport-aware media feature evaluation after the viewport model is available.
+
+Implementation commit: `1d17ea08f9204ad2a31f17f0a84917655ddab64d`.
+Test commit: `5c5d469afe4dbae13807d861ada788e66571cb0f`.
