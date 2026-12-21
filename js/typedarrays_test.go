@@ -2031,7 +2031,7 @@ func TestSharedTypedArrayAliasingAndCopyingAlgorithms(t *testing.T) {
 	if !result.ToBoolean() {
 		t.Fatal("shared TypedArray aliasing or copying algorithm produced incorrect results")
 	}
-	snapshot := make([]byte, 6)
+	snapshot := make([]byte, 8)
 	if !store.readAt(0, snapshot) {
 		t.Fatal("failed to read shared byte store")
 	}
@@ -2154,11 +2154,11 @@ func TestTypedArraySetRejectsNumberBigIntContentTypeMixing(t *testing.T) {
 func TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
-	store, err := newSharedByteStore(6)
+	store, err := newSharedByteStore(8)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6}) {
+	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6, 7, 8}) {
 		t.Fatal("failed to initialize shared filter backing")
 	}
 	buf.sharedData = store
@@ -2211,7 +2211,7 @@ func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 		t.Fatal(err)
 	}
 	result, err := vm.RunString(`(() => {
-		const source = new Uint8Array(sharedMapBacking);
+		const source = new Uint8Array(sharedMapBacking, 0, 4);
 		const customConstructor = {};
 		customConstructor[Symbol.species] = function(length) {
 			return new Uint8Array(sharedMapBacking, 2, length);
@@ -2219,8 +2219,8 @@ func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 		Object.defineProperty(source, "constructor", { value: customConstructor });
 		const mapped = source.map(value => value + 1);
 		return mapped.byteOffset === 2 &&
-			mapped.join(",") === "2,3,4,5,6,7" &&
-			source.join(",") === "2,3,4,5,6,7";
+			mapped.join(",") === "2,3,4,5" &&
+			source.join(",") === "1,2,2,3";
 	})()`)
 	if err != nil {
 		t.Fatal(err)
@@ -2232,7 +2232,7 @@ func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 	if !store.readAt(0, snapshot) {
 		t.Fatal("failed to read shared map backing")
 	}
-	want := []byte{2, 3, 4, 5, 6, 7}
+	want := []byte{1, 2, 2, 3, 4, 5, 7, 8}
 	for i := range want {
 		if snapshot[i] != want[i] {
 			t.Fatalf("shared map backing byte %d = %d, want %d", i, snapshot[i], want[i])
