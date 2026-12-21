@@ -614,7 +614,7 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 	if method == "" { method = http.MethodGet }
 	var responseRequest http.Request
 	if response.Request != nil { responseRequest = *response.Request }
-	if responseRequest.Method == "" {
+	if responseRequest.Method == "" && !resource.ResponseRequestMetadataComplete {
 		responseRequest.Method = method
 	}
 	responseRequest.URL = cloneURL(finalURL)
@@ -639,7 +639,7 @@ func resourceObserverRequest(fallback *http.Request, response *http.Response, re
 	// instead of exposing an otherwise incomplete request to observers.
 	request := cloneRequestSnapshot(response.Request)
 	if fallback != nil {
-		if request.Method == "" {
+		if request.Method == "" && !responseRequestMetadataComplete {
 			request.Method = fallback.Method
 		}
 		if !responseRequestMetadataComplete && len(request.Header) == 0 && len(fallback.Header) > 0 {
