@@ -12,28 +12,17 @@ import (
 )
 
 type typedArraySortCtx struct {
-	ta           *typedArrayObject
-	compare      func(FunctionCall) Value
-	needValidate bool
-	detached     bool
+	ta      *typedArrayObject
+	compare func(FunctionCall) Value
 }
 
 func (ctx *typedArraySortCtx) Len() int {
 	return ctx.ta.length
 }
 
-func (ctx *typedArraySortCtx) checkDetached() {
-	if !ctx.detached && ctx.needValidate {
-		ctx.detached = !ctx.ta.viewedArrayBuf.ensureNotDetached(false)
-		ctx.needValidate = false
-	}
-}
+
 
 func (ctx *typedArraySortCtx) Less(i, j int) bool {
-	ctx.checkDetached()
-	if ctx.detached {
-		return false
-	}
 	offset := ctx.ta.offset
 	if ctx.compare != nil {
 		var x, y Value
@@ -46,7 +35,6 @@ func (ctx *typedArraySortCtx) Less(i, j int) bool {
 			This:      _undefined,
 			Arguments: []Value{x, y},
 		}).ToNumber()
-		ctx.needValidate = true
 		if i, ok := res.(valueInt); ok {
 			return i < 0
 		}
@@ -70,10 +58,6 @@ func (ctx *typedArraySortCtx) Less(i, j int) bool {
 }
 
 func (ctx *typedArraySortCtx) Swap(i, j int) {
-	ctx.checkDetached()
-	if ctx.detached {
-		return
-	}
 	offset := ctx.ta.offset
 	if ctx.ta.viewedArrayBuf.sharedData != nil {
 		ctx.ta.swapSharedElements(i, j)
@@ -1197,12 +1181,23 @@ func (r *Runtime) typedArrayProto_sort(call FunctionCall) Value {
 			compareFn = r.toCallable(arg)
 		}
 
-		ctx := typedArraySortCtx{
-			ta:      ta,
-			compare: compareFn,
+		// SortIndexedProperties operates on a snapshot. Comparator code may
+		// detach the source buffer, so sorting must not keep reading from it.
+		sorted := r.typedArrayCreate(ta.defaultCtor, intToValue(int64(ta.length)))
+		for i := 0; i < ta.length; i++ {
+			sorted._putIdx(i, ta._getIdx(i))
 		}
 
+		ctx := typedArraySortCtx{
+			ta:      sorted,
+			compare: compareFn,
+		}
 		sort.Stable(&ctx)
+
+		// Integer-indexed writes to a detached TypedArray are ignored.
+		for i := 0; i < ta.length; i++ {
+			ta._putIdx(i, sorted._getIdx(i))
+		}
 		return call.This
 	}
 	panic(r.NewTypeError("Method TypedArray.prototype.sort called on incompatible receiver %s", r.objectproto_toString(FunctionCall{This: call.This})))
