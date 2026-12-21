@@ -12064,6 +12064,20 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 987 — Per-script stylesheet blocking checkpoints
+**Status: PRECEDING STYLESHEET DEPENDENCIES RECORDED; NAVIGATION CHECKPOINT EXECUTION PENDING**
+
+- [x] Track applicable stylesheet resource order during document-order discovery.
+- [x] Attach preceding stylesheet order snapshots to parser-blocking classic ScriptRecords only.
+- [x] Exclude stylesheets after a script and async/deferred scripts from its parser-blocking dependency set.
+- [x] Add colocated tests for per-script blocker snapshots and stable mixed-resource ordering.
+- [ ] Resolve blocker orders against candidate stylesheet load results at each parser pause.
+- [ ] Fetch external classic scripts and execute them at parser pauses under existing resource budgets.
+- [ ] Resume the same parser session and preserve candidate cancellation/commit isolation.
+- [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- Detailed record: [987-stage-per-script-stylesheet-blocking-checkpoints.md](development/987-stage-per-script-stylesheet-blocking-checkpoints.md).
+- Exact-head CI run [50731132769](https://github.com/jilieryuyi/go-headless/actions/runs/50731132769) is queued; no platform result is available yet.
+
 ### Stage 986 — Script kind and scheduling classification baseline
 **Status: SCRIPT KIND/SCHEDULING METADATA AND REGRESSIONS COMMITTED; NAVIGATION SCHEDULER PENDING**
 
