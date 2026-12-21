@@ -2150,7 +2150,8 @@ func (b *jsDOMBridge) installEventTarget(target *headlessjs.Object) error {
 		}
 		_ = event.Set("currentTarget", headlessjs.Null())
 		_ = event.Set("eventPhase", 0)
-		return b.runtime.ToValue(!event.Get("defaultPrevented").ToBoolean())
+		prevented := event.Get("defaultPrevented")
+		return b.runtime.ToValue(prevented == nil || !prevented.ToBoolean())
 	}); err != nil { return err }
 	return nil
 }
