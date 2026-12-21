@@ -10433,3 +10433,12 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: tracked in this development plan and docs/roadmap.md to avoid a redundant stage document.
+
+### Stage 1066 — Isolate mutable request metadata across error observers
+
+- [x] Add colocated coverage proving URL, Header, Form, PostForm, and TransferEncoding mutations in one OnRequestError handler do not affect the next handler.
+- [x] Verify error-observer mutations do not escape into the original request.
+- [x] Reuse page_test.go; no new test file.
+- [ ] Run focused observer metadata tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
