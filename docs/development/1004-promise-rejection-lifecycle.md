@@ -48,3 +48,16 @@ The latest observed main documentation checkpoint is e64cd4c80443001a69385261d1b
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
 
 Commits: source `112ac4d273de16bf21252c5a084af64473eae795`; regression test `b8f6bc00aebdcef28d09c1df9103edb8c60f8a6c`.
+
+## Increment — configurable host reporting and cancellation policy (2026-12-21)
+
+- [x] Add `WithUnhandledPromiseRejectionHandler(func(reason any))` as a browser option; nil handlers are rejected.
+- [x] Inherit the configured handler into each new Page and its parser Runtime session.
+- [x] Dispatch the page's `unhandledrejection` event before host reporting.
+- [x] Honor `preventDefault()`: canceled events suppress the host callback; uncanceled events invoke it with the original rejection reason exported to Go.
+- [x] Keep page event delivery independent from host reporting; the event remains observable even when canceled.
+- [x] Isolate host callback panics and retain them in bounded Runtime diagnostics rather than aborting the event-loop checkpoint.
+- [x] Add tests for cancellation, default host reporting, option validation, and Browser-to-Page option inheritance in the existing `page_pipeline_test.go`.
+- [ ] Run focused/full tests, race detector, vet, and verify CI across Ubuntu/macOS/Windows.
+
+API note: no host callback is installed by default, so existing applications retain their previous behavior unless they opt in.
