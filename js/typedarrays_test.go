@@ -1524,3 +1524,50 @@ func TestSharedTypedArrayToSortedCopiesOffsetViewRange(t *testing.T) {
 		t.Fatal("shared toSorted must snapshot exactly the elements in an offset view")
 	}
 }
+
+
+func TestSharedByteStoreConcurrentReadsObserveWholeWrites(t *testing.T) {
+	store, err := newSharedByteStore(64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := bytes.Repeat([]byte{0x55}, 64)
+	second := bytes.Repeat([]byte{0xaa}, 64)
+	if !store.writeAt(0, first) {
+		t.Fatal("initial shared-store write failed")
+	}
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		for i := 0; i < 10000; i++ {
+			value := first
+			if i%2 != 0 {
+				value = second
+			}
+			if !store.writeAt(0, value) {
+				t.Errorf("write %d failed", i)
+				return
+			}
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		got := make([]byte, 64)
+		for i := 0; i < 10000; i++ {
+			if !store.readAt(0, got) {
+				t.Errorf("read %d failed", i)
+				return
+			}
+			if !bytes.Equal(got, first) && !bytes.Equal(got, second) {
+				t.Errorf("read %d observed a torn write: %x", i, got)
+				return
+			}
+		}
+	}()
+	close(start)
+	wg.Wait()
+}
