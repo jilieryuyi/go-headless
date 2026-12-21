@@ -12712,3 +12712,16 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Execute the focused cancellation regressions repeatedly and complete the full validation matrix.
 - Fix commit: `c2fb862fbec28bc36e819dddd0eb178abb17b77e`.
 - Regression commit: `b144f723034ed81aa23e1bd28e40ea08aa26c2c9`.
+
+
+## Stage 1013 — Reject queued Runtime requests after parent cancellation (2026-12-21)
+
+**Status: FIX AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
+
+- [x] Recheck the owner parent Context after receiving a request from the unbuffered handoff channel; a simultaneous context cancellation/request readiness must not allow a new callback to start.
+- [x] Return the parent-context error and terminate the owner before executing a queued request.
+- [x] Add a colocated stress regression that queues a second request behind an active callback, cancels the owner, and asserts the second callback never runs.
+- [x] Keep Runtime-owner tests in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run the new regression repeatedly, the full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Fix commit: `360c8ed51543fcd18408c57656c739f6e4cd36b8`.
+- Regression commit: `3154d57774b077ac3af792920b53577ba6742c86`.
