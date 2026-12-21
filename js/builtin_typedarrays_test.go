@@ -2190,7 +2190,6 @@ func TestAtomicsWaitAsyncTimeout(t *testing.T) {
 	}
 }
 
-
 func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
 	store, err := newSharedByteStore(4)
 	if err != nil { t.Fatal(err) }
@@ -2245,3 +2244,57 @@ func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
 	if secondResult.String() != "ok" { t.Fatalf("second waiter resolved to %q", secondResult) }
 }
 
+func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
+	vm := New()
+	shared := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared.sharedData = store
+	if err := vm.Set("waitAsyncCoercionBuffer", shared); err != nil {
+		t.Fatal(err)
+	}
+	ordinary := vm.NewArrayBuffer(make([]byte, 4))
+	if err := vm.Set("waitAsyncOrdinaryBuffer", ordinary); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := vm.RunString(`
+		(() => {
+			const view = new Int32Array(waitAsyncCoercionBuffer);
+			let coerced = false;
+			const mismatch = Atomics.waitAsync(view, 0, 1, {
+				valueOf() { coerced = true; return 10; }
+			});
+			if (mismatch.async || mismatch.value !== "not-equal" || coerced) return false;
+
+			const negative = Atomics.waitAsync(view, 0, 0, -1);
+			if (negative.async || negative.value !== "timed-out") return false;
+
+			const nan = Atomics.waitAsync(view, 0, 0, NaN);
+			if (!nan.async || !(nan.value instanceof Promise)) return false;
+			let status;
+			nan.value.then(value => { status = value; });
+			if (Atomics.notify(view, 0, 1) !== 1) return false;
+			if (status !== "ok") return false;
+
+			let rejected = false;
+			try {
+				Atomics.waitAsync(new Int32Array(waitAsyncOrdinaryBuffer), 0, 0, 1);
+			} catch (e) {
+				rejected = e instanceof TypeError;
+			}
+			return rejected;
+		})()
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("waitAsync timeout coercion, NaN, or buffer brand behavior is incorrect")
+	}
+	if got := store.waiterCountAt(0, 4); got != 0 {
+		t.Fatalf("waitAsync coercion test left %d stale waiters", got)
+	}
+}
