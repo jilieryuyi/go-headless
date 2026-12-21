@@ -10653,3 +10653,14 @@ Test: b3451a0b6fda0ac6d2f7cb8a5dd2a56f90ed7730. CI remains non-blocking.
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Test: d00f943f8cd77c0ad06f40993a1596d42b42b353. CI remains non-blocking.
+
+## Stage 899 — Harness include ordering and baseline deduplication
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify explicit baseline includes do not execute a second time.
+- [x] Verify declared helper includes execute in metadata order.
+- [x] Reuse js/test262_executor_test.go; implementation unchanged.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Test: 208535d7bb8a9f8d44db67397f0882313444d897. CI remains non-blocking.
