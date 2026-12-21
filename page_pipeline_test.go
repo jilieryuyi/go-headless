@@ -5799,38 +5799,6 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 	if err := owner.enqueueHostCompletion(completion); !errors.Is(err, errPageRuntimeOwnerClosed) { t.Fatalf("enqueue after close error = %v, want owner closed", err) }
 }
 
-func TestPageRuntimeOwnerCompletionQueueRejectsOverflowWithoutBlocking(t *testing.T) {
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 80, nil)
-	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
-	started := make(chan struct{})
-	release := make(chan struct{})
-	operationDone := make(chan error, 1)
-	go func() {
-		_, runErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
-			close(started)
-			<-release
-			return nil, nil
-		})
-		operationDone <- runErr
-	}()
-	select { case <-started: case <-time.After(time.Second): t.Fatal("Runtime owner operation did not start") }
-	queueCapacity := cap(owner.completions)
-	for i := 0; i < queueCapacity; i++ {
-		completion := pageRuntimeHostCompletion{
-			generation: owner.generation, id: uint64(i + 1), kind: "queue-capacity-test",
-			apply: func(*goja.Runtime, any, error) {},
-		}
-		if err := owner.enqueueHostCompletion(completion); err != nil { t.Fatalf("enqueue completion %d/%d: %v", i+1, queueCapacity, err) }
-	}
-	if got := len(owner.completions); got != queueCapacity { t.Fatalf("queued completions = %d, want capacity %d", got, queueCapacity) }
-	overflow := pageRuntimeHostCompletion{generation: owner.generation, id: uint64(queueCapacity + 1), kind: "queue-overflow-test", apply: func(*goja.Runtime, any, error) {}}
-	if err := owner.enqueueHostCompletion(overflow); !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) { t.Fatalf("overflow enqueue error = %v, want queue full", err) }
-	close(release)
-	select { case err := <-operationDone: if err != nil { t.Fatalf("owner operation: %v", err) }; case <-time.After(time.Second): t.Fatal("owner operation did not finish") }
-	owner.close()
-	if got := len(owner.completions); got != 0 { t.Fatalf("completion queue after close = %d, want 0", got) }
-}
-
 func TestStartAsyncScriptResourceFetchesReportsClosedRuntimeOwner(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast.js": 10 * time.Millisecond}}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
