@@ -1753,6 +1753,33 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 	}
 }
 
+func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T) {
+	page := &Page{pipeline: pagePipeline{
+		fetcher: &recordingScriptFetcher{},
+		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+			return errors.New("script execution failed")
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 35)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+
+	script := newScriptTextNode("throw new Error('script execution failed')")
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
+	script.Parent = body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 35, candidate)
+	if owner != nil { defer owner.close() }
+	if err == nil { t.Fatal("expected script execution error") }
+	if len(candidate.scripts) != 0 {
+		t.Fatalf("failed script was recorded as successfully executed: got %d records", len(candidate.scripts))
+	}
+}
+
 func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	script := newScriptTextNode(`
 		if (document.readyState !== "loading") throw new Error("initial readyState must be loading");
