@@ -11334,3 +11334,11 @@ Regression-test commit: `15d08e6115f36d22842c7197fc744885d3027bb2`.
 - [ ] Confirm latest-head Actions completion; queued runs do not count as successful verification.
 
 Regression-test commit: `f82e25ae2ec258b3c00443581dcb5f8bbcc0f235`.
+
+### Stage 945n follow-up — cross-type shared BigInt aliases
+
+- [x] Verify a shared BigInt64Array write is observed with the corresponding unsigned BigUint64Array bit pattern.
+- [x] Verify a shared BigUint64Array all-ones write is observed as `-1n` through a BigInt64Array alias.
+- [ ] Execute the focused and full test suites; confirm CI completion before marking validation complete.
+
+Regression-test commit: `80c753def36bf98d036fe56a6ac99fe9aaff37bc`.
