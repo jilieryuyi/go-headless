@@ -116,6 +116,15 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 	}
 	switch operation {
 	case goja.PromiseRejectionReject:
+		// Host trackers may report the same transition more than once. Once a
+		// Promise is pending or already reported, another reject notification
+		// must not create a second unhandled-rejection record.
+		if _, pending := l.pendingPromiseRejections[promise]; pending {
+			return
+		}
+		if _, reported := l.reportedPromiseRejections[promise]; reported {
+			return
+		}
 		if l.pendingPromiseRejections == nil {
 			l.pendingPromiseRejections = make(map[*goja.Promise]goja.Value)
 		}
