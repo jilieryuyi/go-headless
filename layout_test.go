@@ -1806,3 +1806,57 @@ func TestLayoutAdjacentBFCSignedSiblingMarginsExcludeDescendantMargins(t *testin
 		})
 	}
 }
+
+
+func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
+	tests := []struct {
+		name string
+		firstBottom string
+		emptyTop string
+		emptyBottom string
+		secondTop string
+		wantGap float64
+	}{
+		{name: "positive and negative chain", firstBottom: "30px", emptyTop: "-20px", emptyBottom: "15px", secondTop: "25px", wantGap: 10},
+		{name: "negative chain", firstBottom: "-20px", emptyTop: "25px", emptyBottom: "-35px", secondTop: "-10px", wantGap: -10},
+		{name: "positive chain", firstBottom: "12px", emptyTop: "8px", emptyBottom: "15px", secondTop: "20px", wantGap: 20},
+		{name: "mixed chain", firstBottom: "5px", emptyTop: "-15px", emptyBottom: "10px", secondTop: "-2px", wantGap: -5},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.first { overflow: hidden; margin-bottom: ` + tc.firstBottom + `; }
+				.first-child, .second-child { height: 10px; }
+				.empty { margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
+				.second { display: flow-root; margin-top: ` + tc.secondTop + `; }
+			</style></head><body>
+				<div class="first"><div class="first-child"></div></div>
+				<div class="empty"></div>
+				<div class="second"><div class="second-child"></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 3 || len(body.Children[0].Children) != 1 ||
+				len(body.Children[2].Children) != 1 {
+				t.Fatalf("unexpected BFC/empty-block structure: %+v", body.Children)
+			}
+			first, empty, second := body.Children[0], body.Children[1], body.Children[2]
+			if empty.Content.Height != 0 || len(empty.Children) != 0 {
+				t.Fatalf("intervening block should be empty: %+v", empty)
+			}
+			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+			if gotGap != tc.wantGap {
+				t.Fatalf("collapsed margin chain gap = %v, want %v; first=%+v empty=%+v second=%+v",
+					gotGap, tc.wantGap, first, empty, second)
+			}
+		})
+	}
+}
