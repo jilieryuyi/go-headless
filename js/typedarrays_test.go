@@ -1591,3 +1591,132 @@ func TestSharedByteStoreZeroLengthAndOverflowBounds(t *testing.T) {
 		}
 	}
 }
+
+
+func TestSharedTypedArrayCallbacksReadLiveValues(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		script string
+	}{
+		{
+			name: "forEach",
+			script: `(() => {
+				const values = new Int32Array(sharedCallbackBacking);
+				values.set([1, 2, 3]);
+				const seen = [];
+				values.forEach((value, index) => {
+					seen.push(value);
+					if (index === 0) values[1] = 20;
+				});
+				return seen.join(",") === "1,20,3";
+			})()`,
+		},
+		{
+			name: "map",
+			script: `(() => {
+				const values = new Int32Array(sharedCallbackBacking);
+				values.set([1, 2, 3]);
+				const mapped = values.map((value, index) => {
+					if (index === 0) values[1] = 20;
+					return value;
+				});
+				return mapped.join(",") === "1,20,3";
+			})()`,
+		},
+		{
+			name: "reduce",
+			script: `(() => {
+				const values = new Int32Array(sharedCallbackBacking);
+				values.set([1, 2, 3]);
+				const seen = [];
+				const sum = values.reduce((total, value, index) => {
+					seen.push(value);
+					if (index === 0) values[1] = 20;
+					return total + value;
+				}, 0);
+				return seen.join(",") === "1,20,3" && sum === 24;
+			})()`,
+		},
+		{
+			name: "reduceRight",
+			script: `(() => {
+				const values = new Int32Array(sharedCallbackBacking);
+				values.set([1, 2, 3]);
+				const seen = [];
+				const sum = values.reduceRight((total, value, index) => {
+					seen.push(value);
+					if (index === 2) values[1] = 50;
+					return total + value;
+				}, 0);
+				return seen.join(",") === "3,50,1" && sum === 54;
+			})()`,
+		},
+		{
+			name: "some",
+			script: `(() => {
+				const values = new Int32Array(sharedCallbackBacking);
+				values.set([1, 2, 3]);
+				return values.some((value, index) => {
+					if (index === 0) values[1] = 20;
+					return index === 1 && value === 20;
+				});
+			})()`,
+		},
+		{
+			name: "every",
+			script: `(() => {
+				const values = new Int32Array(sharedCallbackBacking);
+				values.set([1, 2, 3]);
+				const seen = [];
+				const result = values.every((value, index) => {
+					seen.push(value);
+					if (index === 0) values[1] = 20;
+					return true;
+				});
+				return result && seen.join(",") === "1,20,3";
+			})()`,
+		},
+		{
+			name: "find",
+			script: `(() => {
+				const values = new Int32Array(sharedCallbackBacking);
+				values.set([1, 2, 3]);
+				return values.find((value, index) => {
+					if (index === 0) values[1] = 20;
+					return index === 1 && value === 20;
+				}) === 20;
+			})()`,
+		},
+		{
+			name: "findLast",
+			script: `(() => {
+				const values = new Int32Array(sharedCallbackBacking);
+				values.set([1, 2, 3]);
+				return values.findLast((value, index) => {
+					if (index === 2) values[1] = 50;
+					return index === 1 && value === 50;
+				}) === 50;
+			})()`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			vm := New()
+			buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+			store, err := newSharedByteStore(12)
+			if err != nil {
+				t.Fatal(err)
+			}
+			buf.sharedData = store
+			if err := vm.Set("sharedCallbackBacking", buf); err != nil {
+				t.Fatal(err)
+			}
+			result, err := vm.RunString(tc.script)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !result.ToBoolean() {
+				t.Fatal("callback must read the current shared element value when its index is visited")
+			}
+		})
+	}
+}
