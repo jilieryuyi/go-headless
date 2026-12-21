@@ -886,6 +886,13 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 		if (sliced.join(",") !== "7,8") throw new Error("slice: " + sliced);
 		var sorted = target.toSorted((a, b) => b - a);
 		if (sorted.join(",") !== "9,8,7,1") throw new Error("toSorted: " + sorted);
+		if (!target.every((v) => v > 0)) throw new Error("every failed");
+		if (target.at(-1) !== 9) throw new Error("at failed");
+		if (target.map((v) => v + 1).join(",") !== "2,8,9,10") throw new Error("map failed");
+		if (target.filter((v) => v > 7).join(",") !== "8,9") throw new Error("filter failed");
+		if (target.toReversed().join(",") !== "9,8,7,1") throw new Error("toReversed failed");
+		if (target.with(0, 6).join(",") !== "6,7,8,9") throw new Error("with failed");
+		if (target.reduce((sum, v) => sum + v, 0) !== 25) throw new Error("reduce failed");
 	`); err != nil {
 		t.Fatal(err)
 	}
