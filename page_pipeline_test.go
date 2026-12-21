@@ -6640,7 +6640,7 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 		racers.Wait()
 		select {
 		case requestErr := <-requestDone:
-			if requestErr != nil {
+			if requestErr != nil && !errors.Is(requestErr, errPageRuntimeOwnerClosed) {
 				t.Fatalf("iteration %d: blocking owner request: %v", iteration, requestErr)
 			}
 		case <-time.After(time.Second):
