@@ -11930,3 +11930,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Correct Go import formatting in `javascript.go`.
 - [ ] CI for corrected head pending.
 - [ ] Execution-plan helper remains a tested planning primitive; async/defer navigation integration is still open.
+
+
+### Stage 569 — Connect classic-script plan to navigation
+**Status: ORDERED PLAN CONNECTED; BROWSER SCHEDULING SEMANTICS PENDING**
+
+- [x] Route the existing sequential script loop through the explicit plan's stable ordered view.
+- [x] Extend `page_pipeline_test.go` to assert full order and scheduling groups.
+- [ ] Implement parser pause/resume for parser-blocking scripts.
+- [ ] Implement defer-after-parse and async-fetch-completion scheduling.
+- [ ] Run focused/full tests, race, vet, and exact-head cross-platform CI.
+- Detailed record: [569-stage-2-script-plan-navigation-integration.md](development/569-stage-2-script-plan-navigation-integration.md).
