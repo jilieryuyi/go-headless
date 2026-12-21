@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -1689,7 +1690,7 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 }
 
 func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
-	source := `<!doctype html><html><body><p id="before">before</p><script id="blocking">window.flag = 1;</script><p id="after">after</p></body></html>`
+	source := `<!doctype html><html><body><p id="before">before</p><table id="grid">before<tr><td>cell</td></tr>after</table><p id="formatting"><b>one<i>two</b>three</i>four</p><svg><title>vector</title></svg><script id="blocking">window.flag = 1;</script><table id="later">x<tr><td>y</td></tr></table><p id="after">after</p></body></html>`
 	session := html5.NewParserSession(strings.NewReader(source))
 	script, err := session.NextScript()
 	if err != nil { t.Fatalf("NextScript: %v", err) }
@@ -1721,10 +1722,18 @@ func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 	next, err := session.NextScript()
 	if err != nil { t.Fatalf("resume NextScript: %v", err) }
 	if next != nil { t.Fatalf("next script = %#v, want EOF", next) }
-	if !hasID(session.Document(), "after") {
+	if !hasID(session.Document(), "after") || !hasID(session.Document(), "later") {
 		t.Fatal("resumed parser did not construct markup after the script")
 	}
 	if next, err = session.NextScript(); err != nil || next != nil {
 		t.Fatalf("NextScript after EOF = (%#v, %v), want (nil, nil)", next, err)
+	}
+	want, err := html5.Parse(strings.NewReader(source))
+	if err != nil { t.Fatalf("one-shot HTML5 parse: %v", err) }
+	var gotMarkup, wantMarkup bytes.Buffer
+	if err := html5.Render(&gotMarkup, session.Document()); err != nil { t.Fatalf("render resumed tree: %v", err) }
+	if err := html5.Render(&wantMarkup, want); err != nil { t.Fatalf("render one-shot tree: %v", err) }
+	if !bytes.Equal(gotMarkup.Bytes(), wantMarkup.Bytes()) {
+		t.Fatalf("resumed HTML5 tree differs from one-shot tree\nresumed: %s\none-shot: %s", gotMarkup.String(), wantMarkup.String())
 	}
 }
