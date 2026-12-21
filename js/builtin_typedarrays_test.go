@@ -1508,34 +1508,46 @@ func TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch(t *testing.T) {
 		const mapSource = setSpecies(new Uint8Array([1, 2]), function(length) {
 			return new BigInt64Array(length);
 		});
-		if (!throwsTypeError(() => mapSource.map(value => value + 1))) return false;
+		const checks = [];
+		checks.push(["map Number to BigInt", throwsTypeError(() => mapSource.map(value => value + 1))]);
 
 		const filterSource = setSpecies(new Uint8Array([1, 2]), function(length) {
 			return new BigInt64Array(length);
 		});
-		if (!throwsTypeError(() => filterSource.filter(value => true))) return false;
+		checks.push(["filter Number to BigInt", throwsTypeError(() => filterSource.filter(value => true))]);
 
 		const sliceSource = setSpecies(new Uint8Array([1, 2]), function(length) {
 			return new BigInt64Array(length);
 		});
-		if (!throwsTypeError(() => sliceSource.slice(0, 1))) return false;
+		checks.push(["slice Number to BigInt", throwsTypeError(() => sliceSource.slice(0, 1))]);
 
 		const subarraySource = setSpecies(new Uint8Array([1, 2]), function(buffer, byteOffset, length) {
 			return new BigInt64Array(buffer, byteOffset, length);
 		});
-		if (!throwsTypeError(() => subarraySource.subarray(0, 1))) return false;
+		checks.push(["subarray Number to BigInt", throwsTypeError(() => subarraySource.subarray(0, 1))]);
 
 		const bigIntSource = setSpecies(new BigInt64Array([1n, 2n]), function(length) {
 			return new Uint8Array(length);
 		});
-		if (!throwsTypeError(() => bigIntSource.slice(0, 1))) return false;
-		return true;
+		checks.push(["slice BigInt to Number", throwsTypeError(() => bigIntSource.slice(0, 1))]);
+		return checks;
 	})()`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !result.ToBoolean() {
-		t.Fatal("TypedArray Species creation must reject Number/BigInt content type mismatches for map, filter, slice, and subarray")
+	got, ok := result.Export().([]interface{})
+	if !ok {
+		t.Fatalf("TypedArray Species checks export = %#v", result.Export())
+	}
+	want := []interface{}{
+		[]interface{}{"map Number to BigInt", true},
+		[]interface{}{"filter Number to BigInt", true},
+		[]interface{}{"slice Number to BigInt", true},
+		[]interface{}{"subarray Number to BigInt", true},
+		[]interface{}{"slice BigInt to Number", true},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("TypedArray Species Number/BigInt checks failed: %#v", got)
 	}
 }
 
@@ -1654,7 +1666,8 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 			let fakeBufferRejected = false;
 			let fakeViewRejected = false;
 			let borrowedGetterRejected = false;
-			try { new Int32Array(Object.create(SharedArrayBuffer.prototype)); }
+			const fakeBuffer = Object.create(SharedArrayBuffer.prototype);
+			try { Object.getOwnPropertyDescriptor(SharedArrayBuffer.prototype, "byteLength").get.call(fakeBuffer); }
 			catch (e) { fakeBufferRejected = e instanceof TypeError; }
 			try { Atomics.load(Object.create(Int32Array.prototype), 0); }
 			catch (e) { fakeViewRejected = e instanceof TypeError; }
