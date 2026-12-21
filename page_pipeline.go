@@ -34,6 +34,7 @@ type pagePipeline struct {
 func newPagePipeline(client *http.Client, userAgent string) pagePipeline {
 	return pagePipeline{
 		fetcher: &HTTPResourceLoader{Client: client, UserAgent: userAgent},
+		stylesheetProcessor: cssStylesheetProcessor{},
 		maxDocumentBytes: defaultMaxDocumentBytes,
 		maxResourceBytes: defaultMaxResourceBytes,
 		maxNavigationBytes: defaultMaxNavigationBytes,
@@ -137,6 +138,7 @@ type ResourceRequest struct {
 	Order int
 	Method string
 	Header http.Header
+	node *xhtml.Node
 }
 
 // ResourceResponse is an immutable-by-convention snapshot returned by a loader.
@@ -326,7 +328,7 @@ func (d *Document) DiscoverResources(baseURL *url.URL) ResourceDiscovery {
 				if hasSpaceSeparatedToken(attributeValue(node, "rel"), "stylesheet") {
 					if raw := strings.TrimSpace(attributeValue(node, "href")); raw != "" {
 						if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
-							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindStylesheet, Initiator: "link", Order: order})
+							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindStylesheet, Initiator: "link", Order: order, node: node})
 							order++
 						}
 					}
