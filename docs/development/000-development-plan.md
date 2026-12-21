@@ -9351,10 +9351,9 @@ The navigation loop now pumps completed external async-script fetches while pars
 - [x] Cover overlapping required/async fetch cancellation and Runtime-owner shutdown, worker joins, and absence of late candidate commits.
 - [x] Add deterministic regression coverage in the existing page_pipeline_test.go; no new test file created.
 - [x] Verify Runtime-owner shutdown serializes with completion producers, drains queued completion closures, rejects late enqueues, and does not apply pending completions after shutdown starts.
-- [x] Verify the bounded Runtime-owner completion queue rejects overflow immediately without blocking producers, then drains remaining entries during shutdown.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
-Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `d5d429c`, and `bc3bbcb`; parser-blocking and defer fetch waits pump async results, and cancellation/Runtime-owner shutdown join required fetch workers. Latest budget guard/test commits: `e08f7ca`, `19fe98f`, `8bcc984`, `10e6198`, `133b344`, `96cdc16`, `942520c`, `4043707`, `03ebf18`, `8b9cf72`, `a6e0117`, and `0002252`. Exact-head CI is queued.
+Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `d5d429c`, and `bc3bbcb`; parser-blocking and defer fetch waits pump async results, and cancellation/Runtime-owner shutdown join required fetch workers. Latest budget guard/test commits: `e08f7ca`, `19fe98f`, `8bcc984`, `10e6198`, `133b344`, `96cdc16`, `942520c`, `4043707`, `03ebf18`, `8b9cf72`, `a6e0117`. Exact-head CI is queued.
 
 ## Explicit non-goals
 
