@@ -297,7 +297,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	scriptOrder := 0
 	totalInlineBytes := 0
 	walk(doc.root, func(node *xhtml.Node) {
-		if extractionErr != nil || node.Type != xhtml.ElementNode || !strings.EqualFold(node.Data, "script") {
+		if extractionErr != nil || !isExecutableHTMLScriptNode(node) {
 			return
 		}
 		scriptType := strings.ToLower(strings.TrimSpace(strings.Split(attribute(node, "type"), ";")[0]))
