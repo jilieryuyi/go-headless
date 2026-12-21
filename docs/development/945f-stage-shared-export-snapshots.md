@@ -208,3 +208,13 @@ Regression-test commit: `a0eacacd8df93b072ae792968743650163512997`.
 - [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
 
 Regression-test commit: `1fa7a11be092966bc0b58f441ea63da1a88fc818`.
+
+### Stage 945p follow-up — callback and copy methods on shared TypedArrays
+
+- [x] Exercise `map`, `filter`, `reduce`, and `forEach` on a shared-backed Uint8Array.
+- [x] Exercise mutating `fill` and `sort` against shared backing storage.
+- [x] Verify `with` returns a separate copy and leaves the shared source unchanged.
+- [x] Verify the final backing-store bytes after callback and mutation methods.
+- [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
+
+Regression-test commit: `311736a0d837695c325b3fd3dc54006199f928d8`.
