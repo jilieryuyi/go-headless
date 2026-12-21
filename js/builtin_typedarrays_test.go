@@ -1,7 +1,7 @@
 package goja
 
 import (
-	"testing"
+	"bytes"\n\t"sync"\n\t"testing"
 )
 
 /*
@@ -323,4 +323,79 @@ func TestTypedArrayDeleteUnconfigurable(t *testing.T) {
 	`
 
 	testScript(SCRIPT, _undefined, t)
+}
+
+func TestSharedByteStoreBoundsAndZeroLengthAccess(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if store.byteLength() != 4 {
+		t.Fatalf("byteLength() = %d, want 4", store.byteLength())
+	}
+
+	if !store.writeAt(0, []byte{1, 2, 3, 4}) {
+		t.Fatal("writeAt should accept an exact-size write")
+	}
+	got := make([]byte, 4)
+	if !store.readAt(0, got) || !bytes.Equal(got, []byte{1, 2, 3, 4}) {
+		t.Fatalf("readAt returned %v, want [1 2 3 4]", got)
+	}
+
+	if !store.readAt(4, nil) || !store.writeAt(4, nil) {
+		t.Fatal("zero-length access at the end boundary should succeed")
+	}
+	if store.readAt(-1, nil) || store.writeAt(-1, nil) ||
+		store.readAt(5, nil) || store.writeAt(5, nil) {
+		t.Fatal("access outside the store should fail, including empty accesses")
+	}
+	if store.readAt(1, make([]byte, 4)) || store.writeAt(1, make([]byte, 4)) {
+		t.Fatal("access extending beyond the store should fail")
+	}
+	if store.readAt(int(^uint(0)>>1), []byte{1}) ||
+		store.writeAt(int(^uint(0)>>1), []byte{1}) {
+		t.Fatal("large offsets must fail without integer overflow")
+	}
+}
+
+func TestSharedByteStoreConcurrentReadsAndWrites(t *testing.T) {
+	const workers = 8
+	const rounds = 500
+	store, err := newSharedByteStore(64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var wg sync.WaitGroup
+	for worker := 0; worker < workers; worker++ {
+		wg.Add(1)
+		go func(worker int) {
+			defer wg.Done()
+			pattern := bytes.Repeat([]byte{byte(worker + 1)}, 64)
+			for i := 0; i < rounds; i++ {
+				if !store.writeAt(0, pattern) {
+					t.Errorf("worker %d: writeAt failed", worker)
+					return
+				}
+				read := make([]byte, 64)
+				if !store.readAt(0, read) {
+					t.Errorf("worker %d: readAt failed", worker)
+					return
+				}
+				for _, value := range read {
+					if value != read[0] {
+						t.Errorf("worker %d: observed a torn read: %v", worker, read)
+						return
+					}
+				}
+			}
+		}(worker)
+	}
+	wg.Wait()
+}
+
+func TestNewSharedByteStoreRejectsNegativeSize(t *testing.T) {
+	if store, err := newSharedByteStore(-1); err == nil || store != nil {
+		t.Fatalf("newSharedByteStore(-1) = (%v, %v), want (nil, error)", store, err)
+	}
 }
