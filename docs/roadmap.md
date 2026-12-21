@@ -11621,3 +11621,16 @@ Stage notes: docs/development/963-stage-atomics-wait-notify-ordering.md.
 - [ ] Expand Test262 wait/notify coverage.
 
 Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
+
+
+### Stage 965 — Atomics.waitAsync host integration design
+
+- [x] Audit Promise job-queue ownership and Runtime leave behavior.
+- [x] Identify that foreign goroutines must not settle Promise objects or mutate Runtime job queues.
+- [x] Specify the waitAsync result record, atomic waiter registration, FIFO identity, timeout/notify arbitration, cancellation, and host wakeup requirements.
+- [ ] Implement a Runtime-owned thread-safe completion handoff and explicit idle-Runtime wakeup contract.
+- [ ] Implement Atomics.waitAsync only after the host scheduling contract is testable.
+- [ ] Add colocated focused tests and Test262 coverage.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+
+Stage notes: `docs/development/965-stage-atomics-waitasync-host-integration.md`.
