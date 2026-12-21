@@ -1717,6 +1717,31 @@ func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, event
 	}
 }
 
+// safeDOMEventPropertyGet contains exceptions raised by script-defined getters
+// so a hostile EventListener object or on<type> property cannot abort dispatch.
+func safeDOMEventPropertyGet(object *goja.Object, name string) (value goja.Value, err error) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			if recoveredErr, ok := recovered.(error); ok {
+				err = recoveredErr
+			} else {
+				err = fmt.Errorf("property %q getter panicked: %v", name, recovered)
+			}
+		}
+	}()
+	return object.Get(name), nil
+}
+
+func (b *jsDOMBridge) reportDOMEventListenerError(eventType, phase string, err error) {
+	if b == nil || b.eventLoop == nil || err == nil { return }
+	wrapped := fmt.Errorf("%s %s: %w", eventType, phase, err)
+	if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
+		b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, wrapped)
+	} else {
+		b.eventLoop.droppedReportedErrors++
+	}
+}
+
 func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType string, event *goja.Object, capture bool, atTarget bool) {
 	listenerPassiveDispatch := false
 	if b == nil || target == nil || event == nil { return }
@@ -1725,7 +1750,12 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		thisValue := goja.Value(target)
 		if !ok {
 			if object, isObject := listener.(*goja.Object); isObject {
-				callback, ok = goja.AssertFunction(object.Get("handleEvent"))
+				handleEvent, getterErr := safeDOMEventPropertyGet(object, "handleEvent")
+				if getterErr != nil {
+					b.reportDOMEventListenerError(eventType, "handleEvent getter", getterErr)
+					return
+				}
+				callback, ok = goja.AssertFunction(handleEvent)
 				thisValue = object
 			}
 		}
@@ -1779,7 +1809,10 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		if state := b.eventStates[event]; state != nil && state.immediatePropagationStopped { return }
 	}
 	if !capture {
-		if listener := target.Get("on" + eventType); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
+		listener, getterErr := safeDOMEventPropertyGet(target, "on"+eventType)
+		if getterErr != nil {
+			b.reportDOMEventListenerError(eventType, "property handler getter", getterErr)
+		} else if listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
 			dispatch(listener, false)
 		}
 	}
