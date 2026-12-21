@@ -692,3 +692,17 @@ func TestExecuteTest262SuiteStableOrderAndCounts(t *testing.T) {
 		t.Fatalf("suite must not reorder caller cases: %#v", cases)
 	}
 }
+
+func TestExecuteTest262RuntimeNegativeRejectsPrimitiveThrows(t *testing.T) {
+	for _, source := range []string{"throw null;", "throw undefined;", "throw 1;", "throw 'TypeError';"} {
+		t.Run(source, func(t *testing.T) {
+			tc := readyTest262Case("language/negative-primitive.js", source, test262Metadata{
+				Negative: &test262Negative{Phase: "runtime", Type: "TypeError"},
+			})
+			got := executeTest262Case(tc, test262ExecutionOptions{})
+			if got.Status != test262Failed || !strings.Contains(got.Reason, "expected runtime error instance TypeError") {
+				t.Fatalf("primitive throw must not satisfy a TypeError negative: %#v", got)
+			}
+		})
+	}
+}
