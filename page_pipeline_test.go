@@ -1470,6 +1470,40 @@ func (f *recordingScriptFetcher) Fetch(ctx context.Context, request ResourceRequ
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(finalURL), StatusCode: status, Header: make(http.Header), Body: body}, nil
 }
 
+func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T) {
+	fetcher := &recordingScriptFetcher{}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	var observed int
+	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
+		observed++
+		if request.URL.String() != "https://example.test/external.js" {
+			t.Errorf("observed request URL = %q", request.URL)
+		}
+		if response.StatusCode != http.StatusOK {
+			t.Errorf("observed response status = %d", response.StatusCode)
+		}
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	scriptURL, _ := url.Parse("https://example.test/external.js")
+
+	fetched, err := page.fetchScriptResource(context.Background(), scriptURL, candidate.budget, maxScriptBytes)
+	if err != nil { t.Fatalf("fetch script resource: %v", err) }
+	if observed != 0 { t.Fatalf("request callbacks before commit = %d, want 0", observed) }
+	if len(candidate.loadedResources) != 0 { t.Fatalf("candidate resources before commit = %d, want 0", len(candidate.loadedResources)) }
+	if fetched == nil || fetched.resource == nil || string(fetched.resource.Body) != "external" {
+		t.Fatalf("fetched resource = %#v, want external body", fetched)
+	}
+
+	source, sourceURL, err := page.commitFetchedScriptResource(fetched, 0, candidate)
+	if err != nil { t.Fatalf("commit fetched script resource: %v", err) }
+	if source != "external" { t.Fatalf("source = %q, want external", source) }
+	if sourceURL != scriptURL.String() { t.Fatalf("source URL = %q, want %q", sourceURL, scriptURL) }
+	if observed != 1 { t.Fatalf("request callbacks after commit = %d, want 1", observed) }
+	if len(candidate.loadedResources) != 1 { t.Fatalf("candidate resources after commit = %d, want 1", len(candidate.loadedResources)) }
+}
+
 func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
 	var executions int
