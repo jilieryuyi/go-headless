@@ -9656,3 +9656,30 @@ Commit: `32214b3bd276`.
 
 - Trace how `processAsyncCompletion` handles a queue-full terminal result in the navigation scheduler and decide whether an end-to-end regression can inject the infrastructure error without exposing test-only hooks in production code.
 - Audit the completion ID deduplication window against out-of-order concurrent producers and long-lived owners.
+
+
+# Stage 1019 — Monotonic completion IDs match publication order
+
+**Status: producer publication fix and concurrent regression committed; validation pending.**
+
+## Finding
+
+Async workers previously allocated a completion ID with an atomic increment and only afterward called `enqueueHostCompletion`. A producer descheduled between those operations could allow a later ID to enter the FIFO queue first. The Runtime owner's bounded deduplication window assumes old IDs do not arrive after sufficiently newer IDs; a delayed but valid completion could therefore be discarded as stale.
+
+## Changes
+
+- [x] Add `enqueueNextHostCompletion`, allocating the ID under `completionMu` in the same critical section as queue publication.
+- [x] Keep `enqueueHostCompletion` for callers/tests that intentionally supply stable IDs (including duplicate-delivery coverage).
+- [x] Switch async script fetch completion delivery to the ordered-ID API.
+- [x] Add `TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder` with 48 concurrent producers and a blocked owner; assert FIFO queue IDs are exactly increasing and no producer fails.
+- [ ] Run focused completion lifecycle, concurrent duplicate, queue-saturation, async scheduling, and cancellation regressions.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commits: `57544b7acfb1`, `8ba890e80efe`, `1ff959101d78`.
+
+## Next increments
+
+- Review explicit-ID producers and tests to ensure no production path bypasses the ordered-ID API.
+- Check overflow and queue-full ID consumption semantics; preserve monotonicity across rejected attempts.
+- Add a navigation-scheduler regression for infrastructure failures only if it can be injected without adding production test hooks.
