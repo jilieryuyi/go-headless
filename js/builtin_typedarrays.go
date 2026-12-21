@@ -1511,11 +1511,10 @@ func (r *Runtime) _newTypedArrayFromArrayBuffer(ab *arrayBufferObject, args []Va
 }
 
 func checkTypedArrayMixBigInt(src, dst *Object) {
-	srcType := src.self.getStr("name", nil).String()
-	if strings.HasPrefix(srcType, "Big") {
-		if !strings.HasPrefix(dst.self.getStr("name", nil).String(), "Big") {
-			panic(errMixBigIntType)
-		}
+	srcIsBigInt := strings.HasPrefix(src.self.getStr("name", nil).String(), "Big")
+	dstIsBigInt := strings.HasPrefix(dst.self.getStr("name", nil).String(), "Big")
+	if srcIsBigInt != dstIsBigInt {
+		panic(errMixBigIntType)
 	}
 }
 
