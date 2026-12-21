@@ -11522,3 +11522,16 @@ Regression: `4942b23ac84fffe647c467cee7d0b92fdc6dc89f`.
 Regression: c1bf36f5b241a527a87482a12f75e5eb021c5009.
 
 Stage notes: docs/development/956-stage-typedarray-species-detachment.md.
+
+### Stage 957 — TypedArray.set source conversion ordering
+
+- [x] Align offset coercion and negative-offset validation ahead of non-TypedArray source ToObject conversion.
+- [x] Preserve the typed-array source path and existing shared/overlap/content-type handling.
+- [x] Add a colocated regression test proving offset valueOf runs before null-source conversion throws.
+- [x] Keep coverage in js/typedarrays_test.go.
+- [ ] Run focused/full Go tests, race detector, and vet.
+- [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows; repair failures and continue.
+
+Implementation: 18fc8fcc99b95cd4e8e4cfc10960ac1e200cfb02.
+Regression: a704984ffada524b51a8422c9cd83a5f8b473d97.
+Stage notes: docs/development/957-stage-typedarray-set-coercion-order.md.
