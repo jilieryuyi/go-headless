@@ -19,7 +19,7 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 - [x] Keep all stylesheet state on the uncommitted candidate document. Fetch or parse errors abort the candidate; the previous active document remains installed.
 - [x] Add a colocated integration regression for relative URLs, redirects, request observation, and external-versus-embedded cascade order.
 - [x] Add a regression proving an HTTP failure loading an external stylesheet prevents the candidate document from committing.
-- [x] Expand top-level CSS `@import` recursively using the containing stylesheet's final URL, shared navigation budget, and bounded depth/count.
+- [x] Expand top-level CSS `@import` recursively from both external and embedded stylesheets using the containing stylesheet's final URL, shared navigation budget, and bounded depth/count.
 - [x] Prevent import cycles and cache fetched imports while preserving duplicate import positions in the CSS cascade.
 - [x] Verify a failed stylesheet navigation preserves the previously committed document and its title.
 
@@ -57,7 +57,7 @@ Implementation commits include `15348bdd2b23a34f615e95c10d560b7ef7d66da9` and `5
 - [x] Apply imported CSS before the containing stylesheet rules.
 - [x] Guard import depth and total fetch count; stop recursive cycles.
 - [x] Cache fetched/expanded imports so duplicate references avoid duplicate HTTP requests while preserving each import's cascade position.
-- [x] Test nested relative imports, cycles, rule application, and shared budget enforcement.
+- [x] Test nested relative imports, imports from embedded `<style>` blocks, cycles, duplicate import positions, rule application, and shared budget enforcement.
 - [ ] Validate the exact current head on Linux, macOS, and Windows; run race/vet and full CGO-disabled tests.
 
 
