@@ -362,6 +362,9 @@ func TestSharedByteStoreBoundsAndZeroLengthAccess(t *testing.T) {
 	}
 
 	for _, size := range []int{0, 1, 2, 3, 5, 7} {
+		if _, ok := store.loadAt(3, size, bool(nativeEndian)); ok {
+			t.Fatalf("loadAt with unsupported element width %d unexpectedly succeeded", size)
+		}
 		waiter, equal, ok := store.waitAt(3, size, bool(nativeEndian), 0, nil)
 		if ok || equal || waiter != nil {
 			t.Fatalf("waitAt with unsupported element width %d = (%v, %v, %v), want (nil, false, false)", size, waiter, equal, ok)
