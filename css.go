@@ -135,7 +135,77 @@ type cssStylesheetProcessor struct{}
 
 func (cssStylesheetProcessor) ParseStylesheet(ctx context.Context, source string, href *neturl.URL) (*StylesheetModel, error) {
 	if err := ctx.Err(); err != nil { return nil, err }
-	return &StylesheetModel{Href: cloneURL(href), Source: source}, nil
+	return &StylesheetModel{Href: cloneURL(href), Source: source, Imports: parseCSSImportPrelude(source)}, nil
+}
+
+// parseCSSImportPrelude extracts valid top-level @import statements from the
+// stylesheet prelude. It performs no URL resolution or network I/O.
+func parseCSSImportPrelude(source string) []CSSImport {
+	var imports []CSSImport
+	for len(source) > 0 {
+		for len(source) > 0 {
+			if isCSSWhitespace(source[0]) { source = source[1:]; continue }
+			if next, comment := skipCSSComment(source, 0); comment { source = source[next:]; continue }
+			break
+		}
+		if !strings.HasPrefix(source, "@") { break }
+		end := findCSSStatementEnd(source)
+		if end < 0 { break }
+		statement := trimCSSWhitespaceAndBoundaryComments(source[:end])
+		source = source[end+1:]
+		name, nameEnd := cssAtRuleNameToken(statement)
+		if name == "charset" { continue }
+		if name != "import" { break }
+		value := trimCSSWhitespace(statement[nameEnd:])
+		var rawURL, media string
+		if strings.HasPrefix(strings.ToLower(value), "url(") {
+			value = trimCSSWhitespace(value[4:])
+			close := cssImportURLClose(value)
+			if close < 0 { continue }
+			rawURL = strings.TrimSpace(value[:close])
+			media = trimCSSWhitespace(value[close+1:])
+			if strings.HasPrefix(media, ")") { media = trimCSSWhitespace(media[1:]) }
+			if strings.HasPrefix(rawURL, "\"") || strings.HasPrefix(rawURL, "'") {
+				if len(rawURL) < 2 || rawURL[len(rawURL)-1] != rawURL[0] { continue }
+				decoded, ok := decodeCSSString(rawURL[1:len(rawURL)-1])
+				if !ok { continue }
+				rawURL = decoded
+			} else {
+				decoded, ok := decodeCSSURLToken(rawURL)
+				if !ok { continue }
+				rawURL = decoded
+			}
+		} else if len(value) > 0 && (value[0] == '"' || value[0] == '\'') {
+			quote := value[0]
+			close := -1
+			for i := 1; i < len(value); i++ {
+				if value[i] == '\\' { next := consumeCSSEscape(value, i); if next <= i+1 { break }; i = next-1; continue }
+				if value[i] == quote { close = i; break }
+			}
+			if close < 0 { continue }
+			decoded, ok := decodeCSSString(value[1:close])
+			if !ok { continue }
+			rawURL = decoded
+			media = trimCSSWhitespace(value[close+1:])
+		} else { continue }
+		if strings.TrimSpace(rawURL) == "" { continue }
+		imports = append(imports, CSSImport{URL: rawURL, Media: media})
+	}
+	return imports
+}
+
+// cssImportURLClose finds the closing parenthesis of a url() token while
+// respecting quoted strings and CSS escapes.
+func cssImportURLClose(source string) int {
+	var quote byte
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 { return -1 }; i = next-1; continue }
+		if quote != 0 { if ch == quote { quote = 0 }; continue }
+		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == ')' { return i }
+	}
+	return -1
 }
 
 func parseCSS(source string, baseOrder int) []cssRule {
