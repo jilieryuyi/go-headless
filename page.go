@@ -618,7 +618,7 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 		responseRequest.Method = method
 	}
 	responseRequest.URL = cloneURL(finalURL)
-	if len(responseRequest.Header) == 0 && len(resource.Request.Header) > 0 {
+	if !resource.ResponseRequestMetadataComplete && len(responseRequest.Header) == 0 && len(resource.Request.Header) > 0 {
 		responseRequest.Header = resource.Request.Header.Clone()
 	}
 	response.Request = &responseRequest
