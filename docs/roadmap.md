@@ -12064,6 +12064,16 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 1006 — Page Runtime owner actor design
+**Status: ARCHITECTURE AND INCREMENTAL MIGRATION PLAN DOCUMENTED; IMPLEMENTATION PENDING**
+
+- [x] Audit current Runtime creation, parser execution, Page commit, and Page.Eval ownership boundaries.
+- [x] Define a persistent owner goroutine as the sole Runtime/DOM bridge executor.
+- [x] Specify candidate navigation generations, owner publication/swap, stale completion handling, and shutdown.
+- [x] Define request/response, cancellation, callback reentrancy, lock ordering, and API compatibility constraints.
+- [ ] Implement owner lifecycle and request types, then migrate parser execution and Page.Eval in incremental slices.
+- Detailed record: [1006-page-runtime-owner-actor.md](development/1006-page-runtime-owner-actor.md).
+
 ### Stage 1004 — Promise rejection lifecycle tracking
 **Status: INTERNAL REJECT/HANDLE TRACKING AND REGRESSION TESTS COMMITTED; PUBLIC EVENT DELIVERY AND VALIDATION PENDING**
 
