@@ -106,7 +106,7 @@ func (r *Runtime) atomics_store(call FunctionCall) Value {
 		converted = toBigInt(call.Argument(2))
 	default:
 		number := call.Argument(2).ToNumber().ToFloat()
-		if math.IsNaN(number) {
+		if math.IsNaN(number) || number == 0 {
 			number = 0
 		} else if !math.IsInf(number, 0) {
 			number = math.Trunc(number)
