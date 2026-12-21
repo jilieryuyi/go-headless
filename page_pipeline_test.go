@@ -7009,7 +7009,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		t.Fatalf("script execution order = %q, want %q", got, want)
 	}
 	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
-		result, runErr := runtime.RunString(`[asyncErrorEvents, asyncErrorMicrotask, blockingScriptRan, lifecycle.join("|")]`)
+		result, runErr := runtime.RunString(`[asyncErrorEvents === 1, asyncErrorMicrotask, blockingScriptRan, lifecycle.join("|")]`)
 		if runErr != nil {
 			return nil, runErr
 		}
@@ -7019,8 +7019,8 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		t.Fatalf("read async exception lifecycle state: %v", err)
 	}
 	state := value.([]interface{})
-	if state[0].(int64) != 1 {
-		t.Fatalf("async error events = %v, want 1", state[0])
+	if !state[0].(bool) {
+		t.Fatalf("async error events = %v, want exactly one", state[0])
 	}
 	if !state[1].(bool) {
 		t.Fatal("async error-listener microtask was not checkpointed before parser-blocking execution")
