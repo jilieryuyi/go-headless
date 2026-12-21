@@ -2611,6 +2611,99 @@ func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t 
 	}
 }
 
+// TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins verifies
+// the inverse completion order: a defer resource reserves the shared navigation
+// budget before concurrently fetched async siblings. The later async fetches must
+// not exceed the aggregate ceiling or turn a budget failure into a recoverable
+// per-script network error.
+func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testing.T) {
+	largeSource := []byte(strings.Repeat("x", maxScriptBytes))
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{
+			"/async-1.js": 100 * time.Millisecond,
+			"/async-2.js": 100 * time.Millisecond,
+			"/async-3.js": 100 * time.Millisecond,
+			"/async-4.js": 100 * time.Millisecond,
+			"/defer.js": 5 * time.Millisecond,
+		},
+		bodies: map[string][]byte{
+			"/async-1.js": largeSource,
+			"/async-2.js": largeSource,
+			"/async-3.js": largeSource,
+			"/async-4.js": largeSource,
+			"/defer.js": []byte("globalThis.deferBudgetWinner = true"),
+		},
+	}
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1030)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	defer candidate.close()
+
+	var first, last *xhtml.Node
+	appendScript := func(node *xhtml.Node) {
+		if first == nil {
+			first = node
+		} else {
+			last.NextSibling = node
+			node.PrevSibling = last
+		}
+		last = node
+	}
+	for i := 1; i <= 4; i++ {
+		appendScript(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+			{Key: "src", Val: fmt.Sprintf("/async-%d.js", i)},
+			{Key: "async", Val: ""},
+		}})
+	}
+	appendScript(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/defer.js"},
+		{Key: "defer", Val: ""},
+	}})
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
+	for node := first; node != nil; node = node.NextSibling {
+		node.Parent = body
+	}
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+
+	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 1030, candidate)
+	if err == nil || !errors.Is(err, errResourceBudgetExceeded) {
+		t.Fatalf("execution error = %v, want fatal aggregate resource budget error", err)
+	}
+	deferCommitted := false
+	var committedBytes int
+	for _, resource := range candidate.loadedResources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/defer.js" {
+			deferCommitted = true
+		}
+		committedBytes += len(resource.Body)
+	}
+	if !deferCommitted {
+		t.Fatal("fast required defer resource was not committed before slower async siblings")
+	}
+	if committedBytes > maxTotalScriptBytes {
+		t.Fatalf("committed script bytes = %d, exceed aggregate limit %d", committedBytes, maxTotalScriptBytes)
+	}
+	if len(candidate.loadedResources) >= 5 {
+		t.Fatalf("all async resources were committed despite the defer reservation: %d resources", len(candidate.loadedResources))
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("async fetch workers still active after budget failure: %d", active)
+	}
+}
+
 func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *testing.T) {
 	largeSource := []byte(strings.Repeat("x", maxScriptBytes))
 	fetcher := &concurrentScriptTestFetcher{
