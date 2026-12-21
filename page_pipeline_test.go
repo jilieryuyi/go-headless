@@ -2015,6 +2015,9 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 		case <-time.After(delay):
 		}
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if failure := f.failures[request.URL.Path]; failure != nil {
 		return nil, failure
 	}
@@ -2022,13 +2025,52 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	if configured, ok := f.bodies[request.URL.Path]; ok {
 		body = configured
 	}
-	if int64(len(body)) > maxBytes {
-		return nil, errors.New("test response exceeds resource limit")
+	if maxBytes <= 0 || int64(len(body)) > maxBytes {
+		return nil, fmt.Errorf("%w: test response exceeds %d byte resource limit", errResourceBudgetExceeded, maxBytes)
 	}
 	if !budget.Reserve(int64(len(body))) {
 		return nil, fmt.Errorf("%w: test resource budget exhausted", errResourceBudgetExceeded)
 	}
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
+}
+
+
+
+func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
+	resourceURL, err := url.Parse("https://example.test/resource.js")
+	if err != nil { t.Fatal(err) }
+	request := ResourceRequest{URL: resourceURL, Kind: ResourceKindClassicScript}
+
+	t.Run("canceled after release becomes available", func(t *testing.T) {
+		release := make(chan struct{})
+		close(release)
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		budget := NewResourceBudget(64)
+		fetcher := &concurrentScriptTestFetcher{fetchRelease: release}
+		response, fetchErr := fetcher.Fetch(ctx, request, 64, budget)
+		if !errors.Is(fetchErr, context.Canceled) { t.Fatalf("fetch error = %v, want context.Canceled", fetchErr) }
+		if response != nil { t.Fatalf("canceled fetch returned response: %#v", response) }
+		if got := budget.Used(); got != 0 { t.Fatalf("budget used after cancellation = %d, want 0", got) }
+	})
+
+	t.Run("per-response limit", func(t *testing.T) {
+		budget := NewResourceBudget(64)
+		fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{resourceURL.Path: []byte("123456")}}
+		response, fetchErr := fetcher.Fetch(context.Background(), request, 5, budget)
+		if !errors.Is(fetchErr, errResourceBudgetExceeded) { t.Fatalf("fetch error = %v, want resource-limit error", fetchErr) }
+		if response != nil { t.Fatalf("oversized fetch returned response: %#v", response) }
+		if got := budget.Used(); got != 0 { t.Fatalf("budget used after size rejection = %d, want 0", got) }
+	})
+
+	t.Run("aggregate budget", func(t *testing.T) {
+		budget := NewResourceBudget(5)
+		fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{resourceURL.Path: []byte("123456")}}
+		response, fetchErr := fetcher.Fetch(context.Background(), request, 64, budget)
+		if !errors.Is(fetchErr, errResourceBudgetExceeded) { t.Fatalf("fetch error = %v, want aggregate-budget error", fetchErr) }
+		if response != nil { t.Fatalf("budget-rejected fetch returned response: %#v", response) }
+		if got := budget.Used(); got != 0 { t.Fatalf("budget used after aggregate rejection = %d, want 0", got) }
+	})
 }
 
 func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *testing.T) {
