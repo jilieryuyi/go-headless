@@ -10437,3 +10437,12 @@ Implementation: 537996c9748a5161937719ef55f79060051fd9fe; test: 59a2c1613197a460
 - [ ] Verify exact-head CI.
 
 Test: 7a13ee485f468dc455f8b3e3732c58419db6e594. Existing implementation unchanged.
+
+## Stage 877 — Empty Test262 suite report
+
+**Status: regression test committed; CI pending.**
+
+- [x] Verify an empty suite returns initialized empty results and counts without error.
+- [ ] Verify exact-head CI.
+
+Test: 6f1efd153d615b279eb51e17944148d0371c5bb2. Existing implementation unchanged.
