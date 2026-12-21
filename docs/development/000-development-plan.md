@@ -10994,14 +10994,15 @@ A follow-up documentation-only test comment clarification was committed as `a260
 
 ### Stage 1115 — Windows debug(8).log test-contract follow-up
 
-**Status: TEST FIXES COMMITTED; VALIDATION PENDING.**
+**Status: TEST FIXES AND FOLLOW-UP COMPILE FIX COMMITTED; VALIDATION PENDING.**
 
 - [x] Inspect the complete 37,573-line `debug(8).log`; identify the owner-shutdown assertion failure and the subsequent nil-pointer panic.
 - [x] Align the in-flight Runtime owner callback assertion with BF-037: a callback already running may complete successfully; queued host completions must still terminate as owner-closed.
 - [x] Remove the post-failure Runtime access from the parser-blocking script regression; count ScriptExecutor submissions to prove later scripts are not executed after the fatal exception.
+- [x] Fix BF-042 counter declaration order so the ScriptExecutor closure captures a declared variable (BF-043).
 - [ ] Run the two focused regressions from BF-041 and BF-042.
 - [ ] Run `go test ./... -count=1` and `go vet ./...`; investigate all newly exposed failures.
 - [ ] Verify the exact updated `main` head in GitHub Actions on supported platforms and record completed job results only.
 
-**Commit:** `780c533` — test: align runtime shutdown regressions.
+**Commits:** `780c533` — test: align runtime shutdown regressions; `c0264b8` — test: fix script execution counter scope.
 
