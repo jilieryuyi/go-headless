@@ -1091,7 +1091,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		var resolved *url.URL
 		if script.src != "" {
 			var err error
-			source, sourceURL, resolved, err = fetchAndCommit(script)
+			source, sourceURL, resolved, err = fetchRequiredAndPump(script)
 			if err != nil { return nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, err) }
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
