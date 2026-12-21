@@ -268,6 +268,16 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		return nil, err
 	}
 	session.owner = owner
+	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *goja.Runtime) (any, error) {
+		runtime.SetJobQueueNotifier(func() {
+			session.eventLoop.notifyRuntimeJobs()
+			owner.notify()
+		})
+		return nil, nil
+	}); err != nil {
+		owner.close()
+		return nil, err
+	}
 	return session, nil
 }
 
@@ -294,6 +304,9 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	execution := ScriptExecution{
 		Record: record, Source: source, Document: s.document,
 		BaseURL: cloneURL(s.baseURL),
+	}
+	if candidate == nil {
+		return fmt.Errorf("goheadless: parser script execution requires a navigation candidate")
 	}
 	_, err := s.owner.doForGeneration(execCtx, candidate.sequence, func(runtime *goja.Runtime) (any, error) {
 		execution.Runtime = runtime
@@ -599,11 +612,11 @@ func boundedScriptTextContent(root *xhtml.Node, remainingScriptBytes, remainingT
 	return builder.String(), total, nil
 }
 
-func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate, parserSessions ...*parserScriptExecutionSession) (*goja.Runtime, *jsDOMBridge, error) {
+func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate, parserSessions ...*parserScriptExecutionSession) (*pageRuntimeOwner, error) {
 	var parserSession *parserScriptExecutionSession
 	if len(parserSessions) > 0 { parserSession = parserSessions[0] }
-	if ctx == nil { return nil, nil, fmt.Errorf("goheadless: JavaScript execution context must not be nil") }
-	if p == nil || doc == nil || doc.root == nil { return nil, nil, nil }
+	if ctx == nil { return nil, fmt.Errorf("goheadless: JavaScript execution context must not be nil") }
+	if p == nil || doc == nil || doc.root == nil { return nil, nil }
 	if candidate == nil { return nil, nil, fmt.Errorf("navigation candidate is not initialized") }
 
 	var scripts []pageScript
@@ -637,32 +650,20 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			unsupportedType = "JavaScript module scripts are not supported yet"
 		}
 	})
-	if extractionErr != nil { return nil, nil, extractionErr }
-	if unsupportedType != "" { return nil, nil, fmt.Errorf("goheadless: %s", unsupportedType) }
+	if extractionErr != nil { return nil, extractionErr }
+	if unsupportedType != "" { return nil, fmt.Errorf("goheadless: %s", unsupportedType) }
 
 	plan := planPageScriptExecution(scripts)
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancel()
-	var runtime *goja.Runtime
-	var bridge *jsDOMBridge
-	if parserSession != nil {
-		runtime, bridge = parserSession.runtime, parserSession.bridge
-	} else {
-		runtime = goja.New()
-		runtime.SetMaxCallStackSize(256)
-		bridge = newJSDOMBridge(runtime, doc)
-		if err := bridge.install(); err != nil { return nil, nil, fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err) }
+	if parserSession == nil || parserSession.owner == nil {
+		return nil, fmt.Errorf("goheadless: candidate JavaScript Runtime owner is not initialized")
 	}
 	totalBytes := 0
 	if parserSession != nil { totalBytes = parserSession.totalBytes }
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = gojaScriptExecutor{} }
-	eventLoop := &browserEventLoop{}
-	if parserSession != nil {
-		eventLoop = &parserSession.eventLoop
-	} else if err := installBrowserEventLoopBindings(runtime, eventLoop); err != nil {
-		return nil, nil, fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err)
-	}
+	eventLoop := parserSession.eventLoop
 	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int) error {
 		if err := execCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
 		if script.node != nil && script.node.Parent == nil { return nil }
@@ -675,21 +676,24 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if finalURL, parseErr := url.Parse(sourceURL); parseErr == nil { recordURL = finalURL }
 		}
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
-		execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
-		candidate.scripts = append(candidate.scripts, execution)
-		if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
-			return executor.Execute(taskCtx, execution)
-		}); err != nil {
-			return err
-		}
-		if ran, err := eventLoop.runNextTask(execCtx); err != nil {
-			label := sourceURL
-			if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
-			return fmt.Errorf("goheadless: execute %s: %w", label, err)
-		} else if !ran {
-			return fmt.Errorf("goheadless: script task %d was not scheduled", index+1)
-		}
-		return nil
+		_, err := parserSession.owner.doForGeneration(execCtx, candidate.sequence, func(runtime *goja.Runtime) (any, error) {
+			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
+			candidate.scripts = append(candidate.scripts, execution)
+			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
+				return executor.Execute(taskCtx, execution)
+			}); err != nil {
+				return nil, err
+			}
+			if ran, err := eventLoop.runNextTask(execCtx); err != nil {
+				label := sourceURL
+				if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
+				return nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
+			} else if !ran {
+				return nil, fmt.Errorf("goheadless: script task %d was not scheduled", index+1)
+			}
+			return nil, nil
+		})
+		return err
 	}
 	fetchAndCommit := func(script pageScript) (string, string, *url.URL, error) {
 		if baseURL == nil { return "", "", nil, fmt.Errorf("goheadless: page URL is unavailable") }
@@ -779,7 +783,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
 	}
-	return runtime, bridge, nil
+	return parserSession.owner, nil
 }
 
 func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL, navigationSeq uint64, budget *ResourceBudget) (string, string, error) {
