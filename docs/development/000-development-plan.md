@@ -10030,3 +10030,17 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1033-stage-nested-resource-budget-accounting.md](1033-stage-nested-resource-budget-accounting.md).
 
+
+
+### Stage 1034 — HTTP resource response limit boundaries
+
+- [x] Audit the HTTP loader's order: per-response size check, shared-budget reservation, then body retention.
+- [x] Add exact-limit and one-byte-over-limit cases to the existing HTTPResourceLoader test group in page_pipeline_test.go.
+- [x] Assert oversized responses return no partial response and do not charge rejected chunks to child or parent budgets.
+- [x] Assert an exact-limit response succeeds and charges both child and parent budgets by the retained byte count.
+- [x] Reuse the existing test file; no new test file.
+- [ ] Run focused HTTPResourceLoader and ResourceBudget tests repeatedly and under the race detector.
+- [ ] Run full CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1034-stage-http-resource-response-limits.md](1034-stage-http-resource-response-limits.md).
+
