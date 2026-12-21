@@ -102,3 +102,33 @@ func TestScheduleTest262CaseRejectsInvalidPathIDs(t *testing.T) {
 		})
 	}
 }
+
+func TestScheduleTest262CaseTrimsSkipReasons(t *testing.T) {
+	tests := []struct {
+		name    string
+		options test262ScheduleOptions
+		want    string
+	}{
+		{
+			name: "case skip",
+			options: test262ScheduleOptions{SkipIDs: map[string]string{"case.js": "  known incompatibility  "}},
+			want: "known incompatibility",
+		},
+		{
+			name: "feature skip",
+			options: test262ScheduleOptions{SkipFeatures: map[string]string{"Temporal": "  engine support pending  "}},
+			want: "feature Temporal: engine support pending",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := scheduleTest262Case("case.js", "/*---\nfeatures: [Temporal]\n---*/\ntrue;", tc.options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Status != test262Skipped || !reflect.DeepEqual(got.Reasons, []string{tc.want}) {
+				t.Fatalf("schedule result = %#v, want skip reason %q", got, tc.want)
+			}
+		})
+	}
+}
