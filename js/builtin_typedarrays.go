@@ -476,12 +476,20 @@ func (r *Runtime) typedArrayProto_copyWithin(call FunctionCall) Value {
 			relEnd = l
 		}
 		final := toIntStrict(relToIdx(relEnd, l))
-		data := ta.viewedArrayBuf.data
-		offset := ta.offset
-		elemSize := ta.elemSize
 		if final > from {
 			ta.viewedArrayBuf.ensureNotDetached(true)
-			copy(data[(offset+to)*elemSize:], data[(offset+from)*elemSize:(offset+final)*elemSize])
+			byteCount := (final - from) * ta.elemSize
+			byteOffset := (ta.offset + from) * ta.elemSize
+			if ta.viewedArrayBuf.sharedData != nil {
+				snapshot := make([]byte, byteCount)
+				if !ta.viewedArrayBuf.readBytes(byteOffset, snapshot) ||
+					!ta.viewedArrayBuf.writeBytes((ta.offset+to)*ta.elemSize, snapshot) {
+					panic("TypedArray access out of bounds")
+				}
+			} else {
+				data := ta.viewedArrayBuf.data
+				copy(data[(ta.offset+to)*ta.elemSize:], data[byteOffset:byteOffset+byteCount])
+			}
 		}
 		return call.This
 	}
@@ -536,7 +544,11 @@ func (r *Runtime) typedArrayProto_fill(call FunctionCall) Value {
 		value := ta.typedArray.toRaw(call.Argument(0))
 		ta.viewedArrayBuf.ensureNotDetached(true)
 		for ; k < final; k++ {
-			ta.typedArray.setRaw(ta.offset+k, value)
+			if ta.viewedArrayBuf.sharedData != nil {
+				ta.setSharedElement(k, call.Argument(0))
+			} else {
+				ta.typedArray.setRaw(ta.offset+k, value)
+			}
 		}
 		return call.This
 	}
@@ -1023,7 +1035,18 @@ func (r *Runtime) typedArrayProto_set(call FunctionCall) Value {
 			if x := srcLen + targetOffset; x < 0 || x > targetLen {
 				panic(r.newError(r.getRangeError(), "Source is too large"))
 			}
-			if src.defaultCtor == ta.defaultCtor {
+			if src.viewedArrayBuf.sharedData != nil || ta.viewedArrayBuf.sharedData != nil {
+				checkTypedArrayMixBigInt(src.defaultCtor, ta.defaultCtor)
+				values := make([]Value, srcLen)
+				for i := range values { values[i] = src._getIdx(i) }
+				for i, value := range values {
+					if ta.viewedArrayBuf.sharedData != nil {
+						ta.setSharedElement(targetOffset+i, value)
+					} else {
+						ta.typedArray.set(ta.offset+targetOffset+i, value)
+					}
+				}
+			} else if src.defaultCtor == ta.defaultCtor {
 				copy(ta.viewedArrayBuf.data[(ta.offset+targetOffset)*ta.elemSize:],
 					src.viewedArrayBuf.data[src.offset*src.elemSize:(src.offset+srcLen)*src.elemSize])
 			} else {
@@ -1106,9 +1129,16 @@ func (r *Runtime) typedArrayProto_slice(call FunctionCall) Value {
 		if dst.defaultCtor == ta.defaultCtor {
 			if count > 0 {
 				ta.viewedArrayBuf.ensureNotDetached(true)
-				offset := ta.offset
-				elemSize := ta.elemSize
-				copy(dst.viewedArrayBuf.data, ta.viewedArrayBuf.data[(offset+start)*elemSize:(offset+start+count)*elemSize])
+				offset := (ta.offset + start) * ta.elemSize
+				byteCount := count * ta.elemSize
+				if ta.viewedArrayBuf.sharedData != nil {
+					snapshot := make([]byte, byteCount)
+					if !ta.viewedArrayBuf.readBytes(offset, snapshot) || !dst.viewedArrayBuf.writeBytes(0, snapshot) {
+						panic("TypedArray access out of bounds")
+					}
+				} else {
+					copy(dst.viewedArrayBuf.data, ta.viewedArrayBuf.data[offset:offset+byteCount])
+				}
 			}
 		} else {
 			for i := 0; i < count; i++ {
@@ -1303,7 +1333,11 @@ func (r *Runtime) typedArrayProto_toSorted(call FunctionCall) Value {
 	length := ta.length
 
 	a := r.typedArrayCreate(ta.defaultCtor, intToValue(int64(length)))
-	copy(a.viewedArrayBuf.data, ta.viewedArrayBuf.data)
+	if ta.viewedArrayBuf.sharedData != nil {
+		for i := 0; i < length; i++ { a._putIdx(i, ta._getIdx(i)) }
+	} else {
+		copy(a.viewedArrayBuf.data, ta.viewedArrayBuf.data)
+	}
 
 	ctx := typedArraySortCtx{
 		ta:      a,
