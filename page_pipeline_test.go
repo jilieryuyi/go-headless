@@ -1137,3 +1137,26 @@ func TestPlanPageScriptExecutionPreservesOrderWithinSchedulingClasses(t *testing
 	assertSources("defer", plan.deferScripts, []string{"/defer-b.js", "/defer-c.js"})
 	if scripts[0].src != "/defer-b.js" { t.Fatal("execution planning mutated caller's script slice") }
 }
+
+func TestScriptParserLifecyclePauseResumeAndTerminalStates(t *testing.T) {
+	var lifecycle scriptParserLifecycle
+	blocking := pageScript{order: 7, scheduling: ScriptSchedulingParserBlocking}
+	if err := lifecycle.pauseForBlockingScript(blocking); err != nil { t.Fatalf("pause: %v", err) }
+	if lifecycle.state != scriptParserStatePausedForBlockingScript || lifecycle.pausedOrder != 7 { t.Fatalf("paused lifecycle = %#v", lifecycle) }
+	if err := lifecycle.complete(); err == nil { t.Fatal("completed while paused") }
+	if err := lifecycle.resumeAfterBlockingScript(); err != nil { t.Fatalf("resume: %v", err) }
+	if err := lifecycle.complete(); err != nil { t.Fatalf("complete: %v", err) }
+	if lifecycle.state != scriptParserStateCompleted { t.Fatalf("state = %d, want completed", lifecycle.state) }
+	lifecycle.fail()
+	if lifecycle.state != scriptParserStateCompleted { t.Fatal("failure changed completed lifecycle") }
+}
+
+func TestScriptParserLifecycleRejectsNonBlockingPauseAndInvalidResume(t *testing.T) {
+	var lifecycle scriptParserLifecycle
+	async := pageScript{order: 2, scheduling: ScriptSchedulingAsync}
+	if err := lifecycle.pauseForBlockingScript(async); err == nil { t.Fatal("async script paused parser") }
+	if err := lifecycle.resumeAfterBlockingScript(); err == nil { t.Fatal("resumed parser that was not paused") }
+	lifecycle.fail()
+	if lifecycle.state != scriptParserStateFailed { t.Fatalf("state = %d, want failed", lifecycle.state) }
+	if err := lifecycle.complete(); err == nil { t.Fatal("completed failed parser") }
+}
