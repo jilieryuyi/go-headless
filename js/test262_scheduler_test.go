@@ -80,3 +80,14 @@ func TestScheduleTest262CaseDoesNotAssignExecutionResult(t *testing.T) {
 		t.Fatalf("scheduler must not assign execution result %s", got.Status)
 	}
 }
+
+func TestScheduleTest262CaseRejectsPaddedID(t *testing.T) {
+	for _, id := range []string{" language/example.js", "language/example.js ", "\tlanguage/example.js"} {
+		t.Run(id, func(t *testing.T) {
+			_, err := scheduleTest262Case(id, "/*---\nflags: []\n---*/\ntrue;", test262ScheduleOptions{})
+			if err == nil || !strings.Contains(err.Error(), "leading or trailing whitespace") {
+				t.Fatalf("expected padded ID to be rejected, got %v", err)
+			}
+		})
+	}
+}
