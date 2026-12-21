@@ -19,7 +19,11 @@ type Document struct {
 }
 
 func newDocument() *Document {
-	return &Document{root: &xhtml.Node{Type: xhtml.DocumentNode}}
+	return newDocumentFromRoot(&xhtml.Node{Type: xhtml.DocumentNode})
+}
+
+func newDocumentFromRoot(root *xhtml.Node) *Document {
+	return &Document{root: root}
 }
 
 func parseDocument(reader interface{ Read([]byte) (int, error) }) (*Document, error) {
@@ -27,7 +31,7 @@ func parseDocument(reader interface{ Read([]byte) (int, error) }) (*Document, er
 	if err != nil {
 		return nil, err
 	}
-	return &Document{root: root}, nil
+	return newDocumentFromRoot(root), nil
 }
 
 
