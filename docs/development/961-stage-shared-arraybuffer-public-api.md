@@ -14,7 +14,7 @@
 
 - [ ] Complete resizable/growable SharedArrayBuffer semantics and maxByteLength/grow.
 - [ ] Verify exact spec ordering and error classes against Test262 for constructor and slice.
-- [x] Implement blocking wait and notify with per-byte-range wait queues, timeout conversion, atomic compare-and-enqueue, Runtime interruption cancellation, and cross-Runtime wakeup tests.
+- [x] Implement blocking wait and notify with per-byte-range wait queues, timeout conversion, atomic compare-and-enqueue, Runtime interruption cancellation, and cross-Runtime wakeup tests, cross-width waiter identity, NaN timeout behavior, ordinary-buffer notify behavior, and value-before-timeout coercion ordering.
 - [ ] Implement waitAsync and promise/job-queue integration with safe cancellation and ordering.
 - [ ] Run focused/full Go tests, race detector, vet, and exact-head CI on Linux/macOS/Windows.
 
@@ -25,4 +25,4 @@ The current public object is represented by the existing internal arrayBufferObj
 The current API is intentionally bounded: no growable buffers or Atomics.waitAsync support is claimed.
 
 
-The synchronous wait path blocks only the calling Go goroutine. It does not hold the shared-store mutex while waiting, so another Runtime can notify it. A short interrupt poll also removes the waiter and propagates InterruptedError when Runtime.Interrupt is called. waitAsync remains deliberately separate because it must integrate with the Runtime promise/job queue rather than block.
+The synchronous wait path blocks only the calling Go goroutine. It does not hold the shared-store mutex while waiting, so another Runtime can notify it. A short interrupt poll also removes the waiter and propagates InterruptedError when Runtime.Interrupt is called. Waiter lists are keyed by shared-store byte offset so a compatible view of another waitable width can notify the same memory location. waitAsync remains deliberately separate because it must integrate with the Runtime promise/job queue rather than block.
