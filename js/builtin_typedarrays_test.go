@@ -1431,3 +1431,59 @@ func TestSharedTypedArrayFilterCapturesValueBeforeCallbackMutation(t *testing.T)
 		if (values[0] !== 99) throw new Error("filter callback mutation was not retained in shared storage");
 	`); err != nil { t.Fatal(err) }
 }
+
+func TestTypedArrayMapAndFilterSpeciesValidationAndOrdering(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		function withSpecies(source, species) {
+			Object.defineProperty(source, "constructor", {
+				configurable: true,
+				value: { [Symbol.species]: species }
+			});
+			return source;
+		}
+		function throwsTypeError(fn) {
+			try { fn(); } catch (error) { return error instanceof TypeError; }
+			return false;
+		}
+
+		const mapSource = withSpecies(new Uint8Array([1, 2]), function(length) {
+			if (length !== 2) throw new Error("map species length");
+			return new Uint8Array(1);
+		});
+		if (!throwsTypeError(() => mapSource.map(value => value + 1))) return false;
+
+		const mapWrongType = withSpecies(new Uint8Array([1]), function() { return {}; });
+		if (!throwsTypeError(() => mapWrongType.map(value => value))) return false;
+
+		let filterCallbackRan = false;
+		const filterSource = withSpecies(new Uint8Array([1, 2]), function(length) {
+			if (!filterCallbackRan || length !== 2) throw new Error("filter species must run after callbacks");
+			return new Uint8Array(1);
+		});
+		if (!throwsTypeError(() => filterSource.filter(value => {
+			filterCallbackRan = true;
+			return true;
+		}))) return false;
+
+		const filterWrongType = withSpecies(new Uint8Array([1]), function() { return {}; });
+		if (!throwsTypeError(() => filterWrongType.filter(value => true))) return false;
+
+		let mapSpeciesRan = false;
+		const mapOrder = withSpecies(new Uint8Array([1]), function(length) {
+			mapSpeciesRan = true;
+			return new Uint8Array(length);
+		});
+		mapOrder.map(value => {
+			if (!mapSpeciesRan) throw new Error("map species must run before callbacks");
+			return value + 1;
+		});
+		return true;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("TypedArray map/filter must validate Species results and preserve constructor/callback ordering")
+	}
+}
