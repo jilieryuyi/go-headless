@@ -102,12 +102,21 @@ func planPageScriptExecution(scripts []pageScript) pageScriptExecutionPlan {
 // tokenizer without requiring a completed DOM. It is an incremental discovery
 // primitive; DOM tree construction and parser pause/resume are not yet wired.
 func scanHTMLScriptTokens(reader io.Reader, visit func(pageScript) error) error {
+	return scanHTMLScriptTokensContext(context.Background(), reader, visit)
+}
+
+// scanHTMLScriptTokensContext incrementally discovers classic scripts while
+// honoring cancellation between tokenizer reads.
+func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit func(pageScript) error) error {
+	if ctx == nil { return fmt.Errorf("goheadless: nil HTML token context") }
 	if reader == nil { return fmt.Errorf("goheadless: nil HTML token reader") }
 	if visit == nil { return fmt.Errorf("goheadless: nil script token visitor") }
-	tokenizer := xhtml.NewTokenizer(reader)
+	if err := ctx.Err(); err != nil { return err }
+	tokenizer := xhtml.NewTokenizer(contextReader{ctx: ctx, reader: reader})
 	var current *pageScript
 	order := 0
 	for {
+		if err := ctx.Err(); err != nil { return err }
 		switch tokenizer.Next() {
 		case xhtml.ErrorToken:
 			if err := tokenizer.Err(); err != nil && err != io.EOF { return err }
