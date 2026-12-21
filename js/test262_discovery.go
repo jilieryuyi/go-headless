@@ -34,6 +34,9 @@ func discoverTest262Cases(fsys fs.FS, root string, options test262ScheduleOption
 		if filePath == root {
 			return nil
 		}
+		if entry.Type()&fs.ModeSymlink != 0 {
+			return fmt.Errorf("Test262 path %q must not be a symlink", filePath)
+		}
 		prefix := root + "/"
 		if root == "." {
 			prefix = "./"
