@@ -1129,7 +1129,7 @@ func TestJavaScriptDOMBridgeReflectsElementPropertiesAndMethods(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	changes := 0
 	doc.onChange = func() { changes++ }
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, doc)
 	if err := bridge.install(); err != nil { t.Fatal(err) }
 	if _, err := runtime.RunString(`
@@ -1190,7 +1190,7 @@ func TestJavaScriptDOMBridgeCreatesAndRemovesElements(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	changes := 0
 	doc.onChange = func() { changes++ }
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, doc)
 	if err := bridge.install(); err != nil { t.Fatal(err) }
 	if _, err := runtime.RunString(`

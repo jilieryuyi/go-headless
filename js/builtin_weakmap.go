@@ -1,4 +1,4 @@
-package goja
+package headlessjs
 
 type weakMap uint64
 

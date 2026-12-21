@@ -1,4 +1,4 @@
-package goja
+package headlessjs
 
 // test262BuiltinInclude returns the project-maintained, deliberately bounded
 // source for a well-known Test262 include. Caller-provided sources take

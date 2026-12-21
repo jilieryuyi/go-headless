@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	goja "github.com/jilieryuyi/go-headless/js"
+	headlessjs "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
@@ -42,11 +42,11 @@ type browserEventLoop struct {
 	runRuntimeJobs func()
 	reportedErrors []error
 	droppedReportedErrors uint64
-	pendingPromiseRejections map[*goja.Promise]goja.Value
-	pendingPromiseRejectionOrder []*goja.Promise
+	pendingPromiseRejections map[*headlessjs.Promise]headlessjs.Value
+	pendingPromiseRejectionOrder []*headlessjs.Promise
 	pendingHandledPromiseRejections []browserPromiseRejection
-	reportedPromiseRejections map[*goja.Promise]goja.Value
-	handledPromiseSet map[*goja.Promise]struct{}
+	reportedPromiseRejections map[*headlessjs.Promise]headlessjs.Value
+	handledPromiseSet map[*headlessjs.Promise]struct{}
 	unhandledPromiseRejections []browserPromiseRejection
 	handledPromiseRejections []browserPromiseRejection
 	dispatchPromiseRejection func(string, browserPromiseRejection) bool
@@ -150,16 +150,16 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 }
 
 type browserPromiseRejection struct {
-	Promise *goja.Promise
-	Reason goja.Value
+	Promise *headlessjs.Promise
+	Reason headlessjs.Value
 }
 
-func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operation goja.PromiseRejectionOperation) {
+func (l *browserEventLoop) trackPromiseRejection(promise *headlessjs.Promise, operation headlessjs.PromiseRejectionOperation) {
 	if l == nil || promise == nil {
 		return
 	}
 	switch operation {
-	case goja.PromiseRejectionReject:
+	case headlessjs.PromiseRejectionReject:
 		// Host trackers may report the same transition more than once. Once a
 		// Promise is pending or already reported, another reject notification
 		// must not create a second unhandled-rejection record.
@@ -173,7 +173,7 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 			return
 		}
 		if l.pendingPromiseRejections == nil {
-			l.pendingPromiseRejections = make(map[*goja.Promise]goja.Value)
+			l.pendingPromiseRejections = make(map[*headlessjs.Promise]headlessjs.Value)
 		}
 		if len(l.pendingPromiseRejections) >= maxReportedMicrotaskErrors {
 			l.droppedPromiseRejectionEvents++
@@ -181,9 +181,9 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 		}
 		l.pendingPromiseRejections[promise] = promise.Result()
 		l.pendingPromiseRejectionOrder = append(l.pendingPromiseRejectionOrder, promise)
-	case goja.PromiseRejectionHandle:
+	case headlessjs.PromiseRejectionHandle:
 		if l.handledPromiseSet == nil {
-			l.handledPromiseSet = make(map[*goja.Promise]struct{})
+			l.handledPromiseSet = make(map[*headlessjs.Promise]struct{})
 		}
 		if len(l.handledPromiseSet) < maxReportedMicrotaskErrors {
 			l.handledPromiseSet[promise] = struct{}{}
@@ -236,7 +236,7 @@ func (l *browserEventLoop) flushPromiseRejections() {
 			// attached from inside unhandledrejection must observe this Promise
 			// as already reported and produce the matching handled transition.
 			if l.reportedPromiseRejections == nil {
-				l.reportedPromiseRejections = make(map[*goja.Promise]goja.Value)
+				l.reportedPromiseRejections = make(map[*headlessjs.Promise]headlessjs.Value)
 			}
 			if len(l.reportedPromiseRejections) < maxReportedMicrotaskErrors {
 				l.reportedPromiseRejections[promise] = reason
@@ -294,18 +294,18 @@ func (l *browserEventLoop) runUntilIdle(ctx context.Context) error {
 // queueMicrotask callbacks to the navigation-owned FIFO job checkpoint.
 // queueMicrotask callbacks are ordinary jobs, not Promise reactions: thrown
 // exceptions are reported independently and do not become Promise rejections.
-func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLoop) error {
+func installBrowserEventLoopBindings(runtime *headlessjs.Runtime, loop *browserEventLoop) error {
 	if runtime == nil || loop == nil { return fmt.Errorf("goheadless: JavaScript event loop requires a runtime and loop") }
 	loop.runRuntimeJobs = runtime.RunJobs
 	runtime.SetJobQueueNotifier(loop.notifyRuntimeJobs)
 	runtime.SetPromiseRejectionTracker(loop.trackPromiseRejection)
-	if err := runtime.Set("queueMicrotask", func(call goja.FunctionCall) goja.Value {
-		callback, ok := goja.AssertFunction(call.Argument(0))
+	if err := runtime.Set("queueMicrotask", func(call headlessjs.FunctionCall) headlessjs.Value {
+		callback, ok := headlessjs.AssertFunction(call.Argument(0))
 		if !ok {
 			panic(runtime.NewTypeError("queueMicrotask callback must be a function"))
 		}
 		runtime.EnqueueJob(func() {
-			if _, err := callback(goja.Undefined()); err != nil {
+			if _, err := callback(headlessjs.Undefined()); err != nil {
 				if len(loop.reportedErrors) < maxReportedMicrotaskErrors {
 					loop.reportedErrors = append(loop.reportedErrors, fmt.Errorf("queueMicrotask callback: %w", err))
 				} else {
@@ -313,7 +313,7 @@ func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLo
 				}
 			}
 		})
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil {
 		return fmt.Errorf("goheadless: install queueMicrotask: %w", err)
 	}
@@ -378,7 +378,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		}
 	}
 	var bridge *jsDOMBridge
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *goja.Runtime) error {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
 		bridge = newJSDOMBridge(runtime, doc)
 		session.bridge = bridge
@@ -403,7 +403,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 			}
 		}
 		return nil
-	}, func(runtime *goja.Runtime) {
+	}, func(runtime *headlessjs.Runtime) {
 		if err := session.eventLoop.performMicrotaskCheckpoint(context.Background()); err != nil {
 			if len(session.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
 				session.eventLoop.reportedErrors = append(session.eventLoop.reportedErrors, fmt.Errorf("asynchronous Runtime checkpoint: %w", err))
@@ -411,7 +411,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 				session.eventLoop.droppedReportedErrors++
 			}
 		}
-	}, func(runtime *goja.Runtime) {
+	}, func(runtime *headlessjs.Runtime) {
 		if bridge != nil {
 			bridge.Close()
 		}
@@ -421,7 +421,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		return nil, err
 	}
 	session.owner = owner
-	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *goja.Runtime) (any, error) {
+	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
 		runtime.SetJobQueueNotifier(func() {
 			session.eventLoop.notifyRuntimeJobs()
 			owner.notify()
@@ -444,7 +444,7 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 	if ctx == nil {
 		return fmt.Errorf("goheadless: parser lifecycle context must not be nil")
 	}
-	_, err := s.owner.doForGeneration(ctx, s.owner.generation, func(runtime *goja.Runtime) (any, error) {
+	_, err := s.owner.doForGeneration(ctx, s.owner.generation, func(runtime *headlessjs.Runtime) (any, error) {
 		if readyState != "" {
 			s.bridge.readyState = readyState
 		}
@@ -454,7 +454,7 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 		} else if target != "document" {
 			return nil, fmt.Errorf("goheadless: unsupported lifecycle event target %q", target)
 		}
-		dispatch, ok := goja.AssertFunction(targetObject.Get("dispatchEvent"))
+		dispatch, ok := headlessjs.AssertFunction(targetObject.Get("dispatchEvent"))
 		if !ok {
 			return nil, fmt.Errorf("goheadless: lifecycle EventTarget is unavailable")
 		}
@@ -522,16 +522,16 @@ func (s *parserScriptExecutionSession) dispatchScriptError(ctx context.Context, 
 	if node == nil || node.Type != xhtml.ElementNode || node.Data != "script" {
 		return fmt.Errorf("goheadless: script error event requires a script element")
 	}
-	_, err := s.owner.doForGeneration(ctx, s.owner.generation, func(runtime *goja.Runtime) (any, error) {
+	_, err := s.owner.doForGeneration(ctx, s.owner.generation, func(runtime *headlessjs.Runtime) (any, error) {
 		if s.bridge.closed {
 			return nil, errPageRuntimeOwnerClosed
 		}
 		target := s.bridge.elementValue(&Element{node: node, document: s.document})
-		targetObject, ok := target.(*goja.Object)
+		targetObject, ok := target.(*headlessjs.Object)
 		if !ok {
 			return nil, fmt.Errorf("goheadless: script error EventTarget is unavailable")
 		}
-		dispatch, ok := goja.AssertFunction(targetObject.Get("dispatchEvent"))
+		dispatch, ok := headlessjs.AssertFunction(targetObject.Get("dispatchEvent"))
 		if !ok {
 			return nil, fmt.Errorf("goheadless: script error dispatchEvent is unavailable")
 		}
@@ -591,7 +591,7 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	if generation == 0 {
 		generation = s.owner.generation
 	}
-	_, err := s.owner.doForGeneration(execCtx, generation, func(runtime *goja.Runtime) (any, error) {
+	_, err := s.owner.doForGeneration(execCtx, generation, func(runtime *headlessjs.Runtime) (any, error) {
 		execution.Runtime = runtime
 		if err := s.eventLoop.enqueueTask(func(taskCtx context.Context) error {
 			return s.executor.Execute(taskCtx, execution)
@@ -860,7 +860,7 @@ func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit fu
 type gojaScriptExecutor struct{}
 
 func (gojaScriptExecutor) Execute(ctx context.Context, execution ScriptExecution) error {
-	runtime, ok := execution.Runtime.(*goja.Runtime)
+	runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 	if !ok || runtime == nil {
 		return fmt.Errorf("JavaScript realm is not initialized")
 	}
@@ -978,7 +978,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if finalURL, parseErr := url.Parse(sourceURL); parseErr == nil { recordURL = finalURL }
 		}
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
-		_, err := parserSession.owner.doForGeneration(execCtx, ownerGeneration, func(runtime *goja.Runtime) (any, error) {
+		_, err := parserSession.owner.doForGeneration(execCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
 			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
 			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
 				return executor.Execute(taskCtx, execution)
@@ -1363,7 +1363,7 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					}
 					completion := pageRuntimeHostCompletion{
 						generation: owner.generation, kind: "async-script-resource",
-						apply: func(_ *goja.Runtime, _ any, completionErr error) {
+						apply: func(_ *headlessjs.Runtime, _ any, completionErr error) {
 							result := completed
 							if completionErr != nil { result.err = completionErr }
 							deliver(result)
@@ -1565,12 +1565,12 @@ func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *
 	return p.commitFetchedScriptResource(fetched, navigationSeq, candidate)
 }
 
-func runPageJavaScript(ctx context.Context, runtime *goja.Runtime, source string) error {
+func runPageJavaScript(ctx context.Context, runtime *headlessjs.Runtime, source string) error {
 	_, err := runPageJavaScriptValue(ctx, runtime, source)
 	return err
 }
 
-func runPageJavaScriptValue(ctx context.Context, runtime *goja.Runtime, source string) (goja.Value, error) {
+func runPageJavaScriptValue(ctx context.Context, runtime *headlessjs.Runtime, source string) (headlessjs.Value, error) {
 	if ctx == nil {
 		return nil, fmt.Errorf("JavaScript context must not be nil")
 	}
@@ -1606,101 +1606,101 @@ func runPageJavaScriptValue(ctx context.Context, runtime *goja.Runtime, source s
 type browserDOMEventState struct {
 	eventType string
 	timeStamp float64
-	detail goja.Value
+	detail headlessjs.Value
 	bubbles bool
 	cancelable bool
 	composed bool
-	target goja.Value
-	currentTarget goja.Value
+	target headlessjs.Value
+	currentTarget headlessjs.Value
 	eventPhase int
 	defaultPrevented bool
 	dispatching bool
 	propagationStopped bool
 	immediatePropagationStopped bool
 	passiveDispatch bool
-	path []goja.Value
+	path []headlessjs.Value
 }
 
 type browserEventListener struct {
-	callback goja.Value
+	callback headlessjs.Value
 	capture bool
 	once bool
 	passive bool
-	signal *goja.Object
-	abortCallback goja.Value
+	signal *headlessjs.Object
+	abortCallback headlessjs.Value
 }
 
 type browserAbortSignalState struct {
 	aborted bool
-	reason goja.Value
+	reason headlessjs.Value
 }
 
 type jsDOMBridge struct {
-	runtime  *goja.Runtime
+	runtime  *headlessjs.Runtime
 	timeOrigin time.Time
 	readyState string
 	document *Document
-	documentTarget *goja.Object
-	windowTarget *goja.Object
-	elements map[*xhtml.Node]*goja.Object
-	nodes    map[*goja.Object]*Element
-	eventListeners map[*goja.Object]map[string][]browserEventListener
-	eventStates map[*goja.Object]*browserDOMEventState
-	abortSignalStates map[*goja.Object]*browserAbortSignalState
-	abortControllerSignals map[*goja.Object]*goja.Object
+	documentTarget *headlessjs.Object
+	windowTarget *headlessjs.Object
+	elements map[*xhtml.Node]*headlessjs.Object
+	nodes    map[*headlessjs.Object]*Element
+	eventListeners map[*headlessjs.Object]map[string][]browserEventListener
+	eventStates map[*headlessjs.Object]*browserDOMEventState
+	abortSignalStates map[*headlessjs.Object]*browserAbortSignalState
+	abortControllerSignals map[*headlessjs.Object]*headlessjs.Object
 	eventLoop *browserEventLoop
 	closed bool
 }
 
-func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
+func newJSDOMBridge(runtime *headlessjs.Runtime, document *Document) *jsDOMBridge {
 	return &jsDOMBridge{
 		runtime: runtime, timeOrigin: time.Now(), readyState: "loading", document: document,
-		elements: make(map[*xhtml.Node]*goja.Object),
-		nodes: make(map[*goja.Object]*Element),
-		eventListeners: make(map[*goja.Object]map[string][]browserEventListener),
-		eventStates: make(map[*goja.Object]*browserDOMEventState),
-		abortSignalStates: make(map[*goja.Object]*browserAbortSignalState),
-		abortControllerSignals: make(map[*goja.Object]*goja.Object),
+		elements: make(map[*xhtml.Node]*headlessjs.Object),
+		nodes: make(map[*headlessjs.Object]*Element),
+		eventListeners: make(map[*headlessjs.Object]map[string][]browserEventListener),
+		eventStates: make(map[*headlessjs.Object]*browserDOMEventState),
+		abortSignalStates: make(map[*headlessjs.Object]*browserAbortSignalState),
+		abortControllerSignals: make(map[*headlessjs.Object]*headlessjs.Object),
 	}
 }
 
 func (b *jsDOMBridge) install() error {
 	rt := b.runtime
 	document := rt.NewObject()
-	requireArguments := func(call goja.FunctionCall, count int, method string) {
+	requireArguments := func(call headlessjs.FunctionCall, count int, method string) {
 		if len(call.Arguments) < count {
 			panic(rt.NewTypeError(fmt.Sprintf("%s requires at least %d argument(s)", method, count)))
 		}
 	}
-	if err := document.Set("createElement", func(call goja.FunctionCall) goja.Value {
+	if err := document.Set("createElement", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.createElement")
 		element, err := b.document.CreateElement(call.Argument(0).String())
 		if err != nil { panic(rt.NewGoError(err)) }
 		return b.elementValue(element)
 	}); err != nil { return err }
-	if err := document.Set("getElementById", func(call goja.FunctionCall) goja.Value {
+	if err := document.Set("getElementById", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.getElementById")
 		return b.elementValue(b.document.GetElementByID(call.Argument(0).String()))
 	}); err != nil { return err }
-	if err := document.Set("querySelector", func(call goja.FunctionCall) goja.Value {
+	if err := document.Set("querySelector", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.querySelector")
 		return b.elementValue(b.document.QuerySelector(call.Argument(0).String()))
 	}); err != nil { return err }
-	if err := document.Set("querySelectorAll", func(call goja.FunctionCall) goja.Value {
+	if err := document.Set("querySelectorAll", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.querySelectorAll")
 		matches := b.document.QuerySelectorAll(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
-	if err := document.Set("getElementsByTagName", func(call goja.FunctionCall) goja.Value {
+	if err := document.Set("getElementsByTagName", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.getElementsByTagName")
 		matches := b.document.GetElementsByTagName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
-	if err := document.Set("getElementsByClassName", func(call goja.FunctionCall) goja.Value {
+	if err := document.Set("getElementsByClassName", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Document.getElementsByClassName")
 		matches := b.document.GetElementsByClassName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
@@ -1708,27 +1708,27 @@ func (b *jsDOMBridge) install() error {
 		return rt.NewArray(values...)
 	}); err != nil { return err }
 
-	titleGetter := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(b.document.Title()) })
-	titleSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+	titleGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(b.document.Title()) })
+	titleSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 		if title := b.document.QuerySelector("title"); title != nil {
 			_ = title.SetTextContent(call.Argument(0).String())
 		}
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	})
-	if err := document.DefineAccessorProperty("title", titleGetter, titleSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
-	if err := document.DefineAccessorProperty("readyState", rt.ToValue(func(goja.FunctionCall) goja.Value {
+	if err := document.DefineAccessorProperty("title", titleGetter, titleSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { return err }
+	if err := document.DefineAccessorProperty("readyState", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 		return rt.ToValue(b.readyState)
-	}), goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
+	}), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { return err }
 	for _, entry := range []struct{name, tag string}{
 		{name: "body", tag: "body"}, {name: "head", tag: "head"}, {name: "documentElement", tag: "html"},
 	} {
 		tag := entry.tag
-		getter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		getter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 			elements := b.document.GetElementsByTagName(tag)
-			if len(elements) == 0 { return goja.Null() }
+			if len(elements) == 0 { return headlessjs.Null() }
 			return b.elementValue(elements[0])
 		})
-		if err := document.DefineAccessorProperty(entry.name, getter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
+		if err := document.DefineAccessorProperty(entry.name, getter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { return err }
 	}
 	if err := rt.Set("document", document); err != nil { return err }
 	b.documentTarget = document
@@ -1745,7 +1745,7 @@ func (b *jsDOMBridge) install() error {
 	if err := document.Set("defaultView", window); err != nil { return err }
 
 	console := rt.NewObject()
-	noop := func(goja.FunctionCall) goja.Value { return goja.Undefined() }
+	noop := func(headlessjs.FunctionCall) headlessjs.Value { return headlessjs.Undefined() }
 	for _, method := range []string{"log", "info", "warn", "error", "debug"} {
 		if err := console.Set(method, noop); err != nil { return err }
 	}
@@ -1758,15 +1758,15 @@ func (b *jsDOMBridge) install() error {
 // observable state. Dispatch mutates the private state record, never JS properties.
 func (b *jsDOMBridge) installEventConstructor() error {
 	rt := b.runtime
-	constructor := func(call goja.ConstructorCall) *goja.Object {
+	constructor := func(call headlessjs.ConstructorCall) *headlessjs.Object {
 		eventType := ""
-		if len(call.Arguments) > 0 && !goja.IsUndefined(call.Arguments[0]) {
+		if len(call.Arguments) > 0 && !headlessjs.IsUndefined(call.Arguments[0]) {
 			eventType = call.Arguments[0].String()
 		}
-		init := goja.Undefined()
+		init := headlessjs.Undefined()
 		if len(call.Arguments) > 1 { init = call.Arguments[1] }
-		state := &browserDOMEventState{eventType: eventType, timeStamp: float64(time.Since(b.timeOrigin)) / float64(time.Millisecond), detail: goja.Null(), target: goja.Null(), currentTarget: goja.Null()}
-		if options, ok := init.(*goja.Object); ok {
+		state := &browserDOMEventState{eventType: eventType, timeStamp: float64(time.Since(b.timeOrigin)) / float64(time.Millisecond), detail: headlessjs.Null(), target: headlessjs.Null(), currentTarget: headlessjs.Null()}
+		if options, ok := init.(*headlessjs.Object); ok {
 			if v := options.Get("bubbles"); v != nil { state.bubbles = v.ToBoolean() }
 			if v := options.Get("cancelable"); v != nil { state.cancelable = v.ToBoolean() }
 			if v := options.Get("composed"); v != nil { state.composed = v.ToBoolean() }
@@ -1778,67 +1778,67 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	if err := rt.Set("Event", constructor); err != nil { return err }
 	eventConstructor := rt.Get("Event").ToObject(rt)
 	eventPrototype := eventConstructor.Get("prototype").ToObject(rt)
-	stateFor := func(this goja.Value) *browserDOMEventState {
-		object, ok := this.(*goja.Object)
+	stateFor := func(this headlessjs.Value) *browserDOMEventState {
+		object, ok := this.(*headlessjs.Object)
 		if !ok { return nil }
 		return b.eventStates[object]
 	}
-	defineReadonly := func(prototype *goja.Object, name string, getter func(*browserDOMEventState) goja.Value) error {
-		return prototype.DefineAccessorProperty(name, rt.ToValue(func(call goja.FunctionCall) goja.Value {
+	defineReadonly := func(prototype *headlessjs.Object, name string, getter func(*browserDOMEventState) headlessjs.Value) error {
+		return prototype.DefineAccessorProperty(name, rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 			state := stateFor(call.This)
-			if state == nil { return goja.Undefined() }
+			if state == nil { return headlessjs.Undefined() }
 			return getter(state)
-		}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE)
+		}), headlessjs.Undefined(), headlessjs.FLAG_FALSE, headlessjs.FLAG_TRUE)
 	}
 	for _, property := range []struct {
 		name string
-		get func(*browserDOMEventState) goja.Value
+		get func(*browserDOMEventState) headlessjs.Value
 	}{
-		{"type", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.eventType) }},
-		{"bubbles", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.bubbles) }},
-		{"cancelable", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.cancelable) }},
-		{"composed", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.composed) }},
-		{"target", func(s *browserDOMEventState) goja.Value { return s.target }},
-		{"currentTarget", func(s *browserDOMEventState) goja.Value { return s.currentTarget }},
-		{"eventPhase", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.eventPhase) }},
-		{"defaultPrevented", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.defaultPrevented) }},
-		{"isTrusted", func(*browserDOMEventState) goja.Value { return rt.ToValue(false) }},
-		{"timeStamp", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.timeStamp) }},
+		{"type", func(s *browserDOMEventState) headlessjs.Value { return rt.ToValue(s.eventType) }},
+		{"bubbles", func(s *browserDOMEventState) headlessjs.Value { return rt.ToValue(s.bubbles) }},
+		{"cancelable", func(s *browserDOMEventState) headlessjs.Value { return rt.ToValue(s.cancelable) }},
+		{"composed", func(s *browserDOMEventState) headlessjs.Value { return rt.ToValue(s.composed) }},
+		{"target", func(s *browserDOMEventState) headlessjs.Value { return s.target }},
+		{"currentTarget", func(s *browserDOMEventState) headlessjs.Value { return s.currentTarget }},
+		{"eventPhase", func(s *browserDOMEventState) headlessjs.Value { return rt.ToValue(s.eventPhase) }},
+		{"defaultPrevented", func(s *browserDOMEventState) headlessjs.Value { return rt.ToValue(s.defaultPrevented) }},
+		{"isTrusted", func(*browserDOMEventState) headlessjs.Value { return rt.ToValue(false) }},
+		{"timeStamp", func(s *browserDOMEventState) headlessjs.Value { return rt.ToValue(s.timeStamp) }},
 	} {
 		if err := defineReadonly(eventPrototype, property.name, property.get); err != nil { return err }
 	}
-	if err := eventPrototype.Set("preventDefault", func(call goja.FunctionCall) goja.Value {
+	if err := eventPrototype.Set("preventDefault", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if state := stateFor(call.This); state != nil && state.cancelable && !state.passiveDispatch {
 			state.defaultPrevented = true
 		}
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { return err }
-	if err := eventPrototype.Set("stopPropagation", func(call goja.FunctionCall) goja.Value {
+	if err := eventPrototype.Set("stopPropagation", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if state := stateFor(call.This); state != nil { state.propagationStopped = true }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { return err }
-	if err := eventPrototype.Set("stopImmediatePropagation", func(call goja.FunctionCall) goja.Value {
+	if err := eventPrototype.Set("stopImmediatePropagation", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if state := stateFor(call.This); state != nil {
 			state.propagationStopped = true
 			state.immediatePropagationStopped = true
 		}
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { return err }
-	if err := eventPrototype.Set("composedPath", func(call goja.FunctionCall) goja.Value {
+	if err := eventPrototype.Set("composedPath", func(call headlessjs.FunctionCall) headlessjs.Value {
 		state := stateFor(call.This)
 		if state == nil || !state.dispatching || len(state.path) == 0 { return rt.NewArray() }
 		values := make([]interface{}, 0, len(state.path))
 		for _, entry := range state.path { values = append(values, entry) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
-	promiseRejectionConstructor := func(call goja.ConstructorCall) *goja.Object {
-		event := constructor(goja.ConstructorCall{This: call.This, Arguments: call.Arguments})
-		init := goja.Undefined()
+	promiseRejectionConstructor := func(call headlessjs.ConstructorCall) *headlessjs.Object {
+		event := constructor(headlessjs.ConstructorCall{This: call.This, Arguments: call.Arguments})
+		init := headlessjs.Undefined()
 		if len(call.Arguments) > 1 {
 			init = call.Arguments[1]
 		}
-		promise, reason := goja.Undefined(), goja.Undefined()
-		if options, ok := init.(*goja.Object); ok {
+		promise, reason := headlessjs.Undefined(), headlessjs.Undefined()
+		if options, ok := init.(*headlessjs.Object); ok {
 			if value := options.Get("promise"); value != nil {
 				promise = value
 			}
@@ -1846,10 +1846,10 @@ func (b *jsDOMBridge) installEventConstructor() error {
 				reason = value
 			}
 		}
-		if err := event.DefineAccessorProperty("promise", rt.ToValue(func(goja.FunctionCall) goja.Value { return promise }), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
+		if err := event.DefineAccessorProperty("promise", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return promise }), headlessjs.Undefined(), headlessjs.FLAG_FALSE, headlessjs.FLAG_TRUE); err != nil {
 			panic(err)
 		}
-		if err := event.DefineAccessorProperty("reason", rt.ToValue(func(goja.FunctionCall) goja.Value { return reason }), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
+		if err := event.DefineAccessorProperty("reason", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return reason }), headlessjs.Undefined(), headlessjs.FLAG_FALSE, headlessjs.FLAG_TRUE); err != nil {
 			panic(err)
 		}
 		return event
@@ -1860,11 +1860,11 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	if _, err := rt.RunString("Object.setPrototypeOf(PromiseRejectionEvent.prototype, Event.prototype)"); err != nil {
 		return err
 	}
-	customConstructor := func(call goja.ConstructorCall) *goja.Object {
+	customConstructor := func(call headlessjs.ConstructorCall) *headlessjs.Object {
 		event := constructor(call)
 		if len(call.Arguments) > 1 {
-			if options, ok := call.Arguments[1].(*goja.Object); ok {
-				if value := options.Get("detail"); value != nil && !goja.IsUndefined(value) {
+			if options, ok := call.Arguments[1].(*headlessjs.Object); ok {
+				if value := options.Get("detail"); value != nil && !headlessjs.IsUndefined(value) {
 					if state := b.eventStates[event]; state != nil { state.detail = value }
 				}
 			}
@@ -1873,7 +1873,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	}
 	if err := rt.Set("CustomEvent", customConstructor); err != nil { return err }
 	customPrototype := rt.Get("CustomEvent").ToObject(rt).Get("prototype").ToObject(rt)
-	if err := defineReadonly(customPrototype, "detail", func(state *browserDOMEventState) goja.Value {
+	if err := defineReadonly(customPrototype, "detail", func(state *browserDOMEventState) headlessjs.Value {
 		return state.detail
 	}); err != nil { return err }
 	// CustomEvent instances inherit Event state accessors and methods.
@@ -1910,60 +1910,60 @@ func (b *jsDOMBridge) Close() {
 // same EventTarget implementation as the DOM targets.
 func (b *jsDOMBridge) installAbortController() error {
 	rt := b.runtime
-	signalConstructor := func(call goja.ConstructorCall) *goja.Object {
+	signalConstructor := func(call headlessjs.ConstructorCall) *headlessjs.Object {
 		panic(rt.NewTypeError("Illegal constructor"))
 	}
 	if err := rt.Set("AbortSignal", signalConstructor); err != nil { return err }
 	signalPrototype := rt.Get("AbortSignal").ToObject(rt).Get("prototype").ToObject(rt)
-	if err := signalPrototype.DefineAccessorProperty("aborted", rt.ToValue(func(call goja.FunctionCall) goja.Value {
-		if object, ok := call.This.(*goja.Object); ok {
+	if err := signalPrototype.DefineAccessorProperty("aborted", rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
+		if object, ok := call.This.(*headlessjs.Object); ok {
 			if state := b.abortSignalStates[object]; state != nil { return rt.ToValue(state.aborted) }
 		}
 		return rt.ToValue(false)
-	}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil { return err }
-	if err := signalPrototype.DefineAccessorProperty("reason", rt.ToValue(func(call goja.FunctionCall) goja.Value {
-		if object, ok := call.This.(*goja.Object); ok {
+	}), headlessjs.Undefined(), headlessjs.FLAG_FALSE, headlessjs.FLAG_TRUE); err != nil { return err }
+	if err := signalPrototype.DefineAccessorProperty("reason", rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
+		if object, ok := call.This.(*headlessjs.Object); ok {
 			if state := b.abortSignalStates[object]; state != nil { return state.reason }
 		}
-		return goja.Undefined()
-	}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil { return err }
-	if err := signalPrototype.Set("throwIfAborted", func(call goja.FunctionCall) goja.Value {
-		if object, ok := call.This.(*goja.Object); ok {
+		return headlessjs.Undefined()
+	}), headlessjs.Undefined(), headlessjs.FLAG_FALSE, headlessjs.FLAG_TRUE); err != nil { return err }
+	if err := signalPrototype.Set("throwIfAborted", func(call headlessjs.FunctionCall) headlessjs.Value {
+		if object, ok := call.This.(*headlessjs.Object); ok {
 			if state := b.abortSignalStates[object]; state != nil && state.aborted { panic(state.reason) }
 		}
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { return err }
-	controllerConstructor := func(call goja.ConstructorCall) *goja.Object {
+	controllerConstructor := func(call headlessjs.ConstructorCall) *headlessjs.Object {
 		controller := call.This
 		signal := rt.NewObject()
-		setPrototype, ok := goja.AssertFunction(rt.Get("Object").ToObject(rt).Get("setPrototypeOf"))
+		setPrototype, ok := headlessjs.AssertFunction(rt.Get("Object").ToObject(rt).Get("setPrototypeOf"))
 		if !ok { panic(rt.NewTypeError("Object.setPrototypeOf is unavailable")) }
 		if _, err := setPrototype(rt.Get("Object"), signal, signalPrototype); err != nil { panic(err) }
-		b.abortSignalStates[signal] = &browserAbortSignalState{reason: goja.Undefined()}
+		b.abortSignalStates[signal] = &browserAbortSignalState{reason: headlessjs.Undefined()}
 		if err := b.installEventTarget(signal); err != nil { panic(err) }
 		b.abortControllerSignals[controller] = signal
 		return controller
 	}
 	if err := rt.Set("AbortController", controllerConstructor); err != nil { return err }
 	controllerPrototype := rt.Get("AbortController").ToObject(rt).Get("prototype").ToObject(rt)
-	if err := controllerPrototype.DefineAccessorProperty("signal", rt.ToValue(func(call goja.FunctionCall) goja.Value {
-		if controller, ok := call.This.(*goja.Object); ok {
+	if err := controllerPrototype.DefineAccessorProperty("signal", rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
+		if controller, ok := call.This.(*headlessjs.Object); ok {
 			if signal := b.abortControllerSignals[controller]; signal != nil { return signal }
 		}
-		return goja.Undefined()
-	}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil { return err }
-	if err := controllerPrototype.Set("abort", func(call goja.FunctionCall) goja.Value {
+		return headlessjs.Undefined()
+	}), headlessjs.Undefined(), headlessjs.FLAG_FALSE, headlessjs.FLAG_TRUE); err != nil { return err }
+	if err := controllerPrototype.Set("abort", func(call headlessjs.FunctionCall) headlessjs.Value {
 		// A retained controller may outlive its Page bridge. Treat abort as a
 		// harmless no-op after teardown, just like dispatchEvent on closed targets.
-		if b.closed { return goja.Undefined() }
-		controller, ok := call.This.(*goja.Object)
+		if b.closed { return headlessjs.Undefined() }
+		controller, ok := call.This.(*headlessjs.Object)
 		if !ok { panic(rt.NewTypeError("AbortController.abort called on incompatible receiver")) }
 		signal := b.abortControllerSignals[controller]
 		if signal == nil { panic(rt.NewTypeError("AbortController.abort called on incompatible receiver")) }
 		state := b.abortSignalStates[signal]
-		if state == nil || state.aborted { return goja.Undefined() }
+		if state == nil || state.aborted { return headlessjs.Undefined() }
 		state.aborted = true
-		if len(call.Arguments) > 0 && !goja.IsUndefined(call.Argument(0)) {
+		if len(call.Arguments) > 0 && !headlessjs.IsUndefined(call.Argument(0)) {
 			state.reason = call.Argument(0)
 		} else {
 			reason := rt.NewGoError(fmt.Errorf("This operation was aborted"))
@@ -1972,50 +1972,50 @@ func (b *jsDOMBridge) installAbortController() error {
 		}
 		event, err := rt.New(rt.Get("Event"), rt.ToValue("abort"))
 		if err != nil { panic(err) }
-		dispatch, ok := goja.AssertFunction(signal.Get("dispatchEvent"))
+		dispatch, ok := headlessjs.AssertFunction(signal.Get("dispatchEvent"))
 		if !ok { panic(rt.NewTypeError("AbortSignal dispatchEvent is unavailable")) }
 		if _, err := dispatch(signal, event); err != nil { panic(err) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { return err }
 	return nil
 }
 
 // installEventTarget installs the shared listener registration surface on a DOM
 // EventTarget object. Propagation is intentionally handled separately.
-func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
+func (b *jsDOMBridge) installEventTarget(target *headlessjs.Object) error {
 	if b.eventListeners[target] == nil {
 		b.eventListeners[target] = make(map[string][]browserEventListener)
 	}
-	if err := target.Set("addEventListener", func(call goja.FunctionCall) goja.Value {
-		if b.closed { return goja.Undefined() }
+	if err := target.Set("addEventListener", func(call headlessjs.FunctionCall) headlessjs.Value {
+		if b.closed { return headlessjs.Undefined() }
 		if len(call.Arguments) < 2 {
 			panic(b.runtime.NewTypeError("addEventListener requires an event type and listener"))
 		}
 		eventType, listener := call.Argument(0).String(), call.Argument(1)
-		if goja.IsNull(listener) || goja.IsUndefined(listener) { return goja.Undefined() }
-		if _, ok := goja.AssertFunction(listener); !ok {
+		if headlessjs.IsNull(listener) || headlessjs.IsUndefined(listener) { return headlessjs.Undefined() }
+		if _, ok := headlessjs.AssertFunction(listener); !ok {
 			// EventListener objects are resolved at dispatch time. Do not read
 			// handleEvent here: it may be a dynamic or throwing script getter.
-			if _, isObject := listener.(*goja.Object); !isObject { return goja.Undefined() }
+			if _, isObject := listener.(*headlessjs.Object); !isObject { return headlessjs.Undefined() }
 		}
 		capture, once, passive := false, false, false
-		var signal *goja.Object
+		var signal *headlessjs.Object
 		if len(call.Arguments) > 2 {
 			options := call.Argument(2)
-			if object, ok := options.(*goja.Object); ok {
+			if object, ok := options.(*headlessjs.Object); ok {
 				capture = object.Get("capture").ToBoolean()
 				once = object.Get("once").ToBoolean()
 				passive = object.Get("passive").ToBoolean()
 				signalValue := object.Get("signal")
-				if signalValue != nil && !goja.IsNull(signalValue) && !goja.IsUndefined(signalValue) {
+				if signalValue != nil && !headlessjs.IsNull(signalValue) && !headlessjs.IsUndefined(signalValue) {
 					var isObject bool
-					signal, isObject = signalValue.(*goja.Object)
+					signal, isObject = signalValue.(*headlessjs.Object)
 					if !isObject { panic(b.runtime.NewTypeError("addEventListener signal must be an AbortSignal-like object")) }
-					if signal.Get("aborted").ToBoolean() { return goja.Undefined() }
-					if _, ok := goja.AssertFunction(signal.Get("addEventListener")); !ok {
+					if signal.Get("aborted").ToBoolean() { return headlessjs.Undefined() }
+					if _, ok := headlessjs.AssertFunction(signal.Get("addEventListener")); !ok {
 						panic(b.runtime.NewTypeError("addEventListener signal must provide addEventListener"))
 					}
-					if _, ok := goja.AssertFunction(signal.Get("removeEventListener")); !ok {
+					if _, ok := headlessjs.AssertFunction(signal.Get("removeEventListener")); !ok {
 						panic(b.runtime.NewTypeError("addEventListener signal must provide removeEventListener"))
 					}
 				}
@@ -2025,26 +2025,26 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		}
 		listeners := b.eventListeners[target][eventType]
 		for _, existing := range listeners {
-			if existing.callback.SameAs(listener) && existing.capture == capture { return goja.Undefined() }
+			if existing.callback.SameAs(listener) && existing.capture == capture { return headlessjs.Undefined() }
 		}
 		record := browserEventListener{callback: listener, capture: capture, once: once, passive: passive, signal: signal}
 		if signal != nil {
-			record.abortCallback = b.runtime.ToValue(func(goja.FunctionCall) goja.Value {
+			record.abortCallback = b.runtime.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 				b.removeEventListenerRegistration(target, eventType, listener, capture)
-				return goja.Undefined()
+				return headlessjs.Undefined()
 			})
 		}
 		b.eventListeners[target][eventType] = append(listeners, record)
 		if signal != nil {
-			addAbort, _ := goja.AssertFunction(signal.Get("addEventListener"))
+			addAbort, _ := headlessjs.AssertFunction(signal.Get("addEventListener"))
 			if _, err := addAbort(signal, b.runtime.ToValue("abort"), record.abortCallback, b.runtime.NewObject()); err != nil {
 				b.removeEventListenerRegistration(target, eventType, listener, capture)
 				panic(err)
 			}
 		}
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { return err }
-	if err := target.Set("removeEventListener", func(call goja.FunctionCall) goja.Value {
+	if err := target.Set("removeEventListener", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if len(call.Arguments) < 2 {
 			panic(b.runtime.NewTypeError("removeEventListener requires an event type and listener"))
 		}
@@ -2052,20 +2052,20 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		capture := false
 		if len(call.Arguments) > 2 {
 			options := call.Argument(2)
-			if object, ok := options.(*goja.Object); ok { capture = object.Get("capture").ToBoolean() } else { capture = options.ToBoolean() }
+			if object, ok := options.(*headlessjs.Object); ok { capture = object.Get("capture").ToBoolean() } else { capture = options.ToBoolean() }
 		}
 		b.removeEventListenerRegistration(target, eventType, listener, capture)
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { return err }
-	if err := target.Set("dispatchEvent", func(call goja.FunctionCall) goja.Value {
+	if err := target.Set("dispatchEvent", func(call headlessjs.FunctionCall) headlessjs.Value {
 		if b.closed { return b.runtime.ToValue(true) }
 		if len(call.Arguments) < 1 { panic(b.runtime.NewTypeError("dispatchEvent requires an event")) }
-		event, ok := call.Argument(0).(*goja.Object)
+		event, ok := call.Argument(0).(*headlessjs.Object)
 		if !ok { panic(b.runtime.NewTypeError("dispatchEvent argument must be an object")) }
 		state := b.eventStates[event]
 		eventType := event.Get("type")
 		if state != nil { eventType = b.runtime.ToValue(state.eventType) }
-		if eventType == nil || goja.IsUndefined(eventType) || eventType.String() == "" {
+		if eventType == nil || headlessjs.IsUndefined(eventType) || eventType.String() == "" {
 			panic(b.runtime.NewTypeError("event type must not be empty"))
 		}
 		if state != nil {
@@ -2074,7 +2074,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			// Always restore transient dispatch state, including when a host-side
 			// property accessor or other unexpected runtime operation panics.
 			defer func() {
-				state.currentTarget = goja.Null()
+				state.currentTarget = headlessjs.Null()
 				state.eventPhase = 0
 				state.dispatching = false
 				state.path = nil
@@ -2085,7 +2085,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			state.propagationStopped = false
 			state.immediatePropagationStopped = false
 		} else {
-			if targetValue := event.Get("target"); targetValue != nil && !goja.IsNull(targetValue) && !goja.IsUndefined(targetValue) {
+			if targetValue := event.Get("target"); targetValue != nil && !headlessjs.IsNull(targetValue) && !headlessjs.IsUndefined(targetValue) {
 				panic(b.runtime.NewTypeError("event is already being dispatched"))
 			}
 			_ = event.Set("target", target)
@@ -2094,10 +2094,10 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		}
 		path := b.eventPropagationPath(target)
 		if state != nil {
-			state.path = make([]goja.Value, 0, len(path))
+			state.path = make([]headlessjs.Value, 0, len(path))
 			for _, entry := range path { state.path = append(state.path, entry) }
 		}
-		setCurrent := func(current *goja.Object, phase int) {
+		setCurrent := func(current *headlessjs.Object, phase int) {
 			if state != nil {
 				state.currentTarget = current
 				state.eventPhase = phase
@@ -2142,7 +2142,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		if state != nil {
 			return b.runtime.ToValue(!state.defaultPrevented)
 		}
-		_ = event.Set("currentTarget", goja.Null())
+		_ = event.Set("currentTarget", headlessjs.Null())
 		_ = event.Set("eventPhase", 0)
 		return b.runtime.ToValue(!event.Get("defaultPrevented").ToBoolean())
 	}); err != nil { return err }
@@ -2151,7 +2151,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 
 // removeEventListenerRegistration removes one callback/capture registration and
 // detaches its AbortSignal hook so completed registrations do not retain targets.
-func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, eventType string, callback goja.Value, capture bool) {
+func (b *jsDOMBridge) removeEventListenerRegistration(target *headlessjs.Object, eventType string, callback headlessjs.Value, capture bool) {
 	if b == nil || target == nil { return }
 	listeners := b.eventListeners[target][eventType]
 	for i, existing := range listeners {
@@ -2187,7 +2187,7 @@ func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, event
 						b.reportDOMEventListenerError(eventType, "abort signal cleanup getter", getterErr)
 						return
 					}
-					if removeAbort, ok := goja.AssertFunction(removeValue); ok {
+					if removeAbort, ok := headlessjs.AssertFunction(removeValue); ok {
 						if _, err := removeAbort(existing.signal, b.runtime.ToValue("abort"), existing.abortCallback, b.runtime.ToValue(false)); err != nil {
 							b.reportDOMEventListenerError(eventType, "abort signal cleanup", err)
 						}
@@ -2201,7 +2201,7 @@ func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, event
 
 // safeDOMEventPropertyGet contains exceptions raised by script-defined getters
 // so a hostile EventListener object or on<type> property cannot abort dispatch.
-func safeDOMEventPropertyGet(object *goja.Object, name string) (value goja.Value, err error) {
+func safeDOMEventPropertyGet(object *headlessjs.Object, name string) (value headlessjs.Value, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			if recoveredErr, ok := recovered.(error); ok {
@@ -2224,20 +2224,20 @@ func (b *jsDOMBridge) reportDOMEventListenerError(eventType, phase string, err e
 	}
 }
 
-func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType string, event *goja.Object, capture bool, atTarget bool) {
+func (b *jsDOMBridge) dispatchEventListeners(target *headlessjs.Object, eventType string, event *headlessjs.Object, capture bool, atTarget bool) {
 	listenerPassiveDispatch := false
 	if b == nil || target == nil || event == nil { return }
-	dispatch := func(listener goja.Value, passive bool) {
-		callback, ok := goja.AssertFunction(listener)
-		thisValue := goja.Value(target)
+	dispatch := func(listener headlessjs.Value, passive bool) {
+		callback, ok := headlessjs.AssertFunction(listener)
+		thisValue := headlessjs.Value(target)
 		if !ok {
-			if object, isObject := listener.(*goja.Object); isObject {
+			if object, isObject := listener.(*headlessjs.Object); isObject {
 				handleEvent, getterErr := safeDOMEventPropertyGet(object, "handleEvent")
 				if getterErr != nil {
 					b.reportDOMEventListenerError(eventType, "handleEvent getter", getterErr)
 					return
 				}
-				callback, ok = goja.AssertFunction(handleEvent)
+				callback, ok = headlessjs.AssertFunction(handleEvent)
 				thisValue = object
 			}
 		}
@@ -2245,7 +2245,7 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		state := b.eventStates[event]
 		previousStatePassive := false
 		previousPassiveDispatch := listenerPassiveDispatch
-		var originalPreventDefault goja.Value
+		var originalPreventDefault headlessjs.Value
 		if state != nil {
 			previousStatePassive = state.passiveDispatch
 			state.passiveDispatch = passive
@@ -2254,24 +2254,24 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 			originalPreventDefault, getterErr = safeDOMEventPropertyGet(event, "preventDefault")
 			if getterErr != nil {
 				b.reportDOMEventListenerError(eventType, "preventDefault getter", getterErr)
-				originalPreventDefault = goja.Undefined()
+				originalPreventDefault = headlessjs.Undefined()
 			}
-			_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
-				if listenerPassiveDispatch { return goja.Undefined() }
+			_ = event.Set("preventDefault", func(headlessjs.FunctionCall) headlessjs.Value {
+				if listenerPassiveDispatch { return headlessjs.Undefined() }
 				cancelable, err := safeDOMEventPropertyGet(event, "cancelable")
 				if err != nil {
 					b.reportDOMEventListenerError(eventType, "cancelable getter", err)
-					return goja.Undefined()
+					return headlessjs.Undefined()
 				}
-				if cancelable != nil && !cancelable.ToBoolean() { return goja.Undefined() }
-				if prevent, ok := goja.AssertFunction(originalPreventDefault); ok {
-					if _, err := prevent(event, goja.Undefined()); err != nil {
+				if cancelable != nil && !cancelable.ToBoolean() { return headlessjs.Undefined() }
+				if prevent, ok := headlessjs.AssertFunction(originalPreventDefault); ok {
+					if _, err := prevent(event, headlessjs.Undefined()); err != nil {
 						b.reportDOMEventListenerError(eventType, "preventDefault", err)
 					}
 				} else {
 					_ = event.Set("defaultPrevented", true)
 				}
-				return goja.Undefined()
+				return headlessjs.Undefined()
 			})
 		}
 		listenerPassiveDispatch = passive
@@ -2312,7 +2312,7 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		listener, getterErr := safeDOMEventPropertyGet(target, "on"+eventType)
 		if getterErr != nil {
 			b.reportDOMEventListenerError(eventType, "property handler getter", getterErr)
-		} else if listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
+		} else if listener != nil && !headlessjs.IsNull(listener) && !headlessjs.IsUndefined(listener) {
 			dispatch(listener, false)
 		}
 	}
@@ -2320,9 +2320,9 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 
 // eventPropagationPath returns [target, parent, ..., document, window]. A
 // detached element stops at its highest connected Element ancestor.
-func (b *jsDOMBridge) eventPropagationPath(target *goja.Object) []*goja.Object {
+func (b *jsDOMBridge) eventPropagationPath(target *headlessjs.Object) []*headlessjs.Object {
 	if b == nil || target == nil { return nil }
-	path := []*goja.Object{target}
+	path := []*headlessjs.Object{target}
 	if target == b.windowTarget { return path }
 	if target == b.documentTarget {
 		if b.windowTarget != nil { path = append(path, b.windowTarget) }
@@ -2337,7 +2337,7 @@ func (b *jsDOMBridge) eventPropagationPath(target *goja.Object) []*goja.Object {
 			break
 		}
 		parentValue := b.elementValue(parent)
-		parentObject, ok := parentValue.(*goja.Object)
+		parentObject, ok := parentValue.(*headlessjs.Object)
 		if !ok || parentObject == nil { break }
 		path = append(path, parentObject)
 		current = parent
@@ -2361,7 +2361,7 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 		b.reportDOMEventListenerError(eventType, "event construction", err)
 		return false
 	}
-	dispatch, ok := goja.AssertFunction(b.windowTarget.Get("dispatchEvent"))
+	dispatch, ok := headlessjs.AssertFunction(b.windowTarget.Get("dispatchEvent"))
 	if !ok {
 		b.reportDOMEventListenerError(eventType, "dispatch", fmt.Errorf("window.dispatchEvent is unavailable"))
 		return false
@@ -2374,16 +2374,16 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 	return !result.ToBoolean()
 }
 
-func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
-	if element == nil || element.node == nil { return goja.Null() }
+func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
+	if element == nil || element.node == nil { return headlessjs.Null() }
 	if existing := b.elements[element.node]; existing != nil { return existing }
 	rt := b.runtime
-	requireArguments := func(call goja.FunctionCall, count int, method string) {
+	requireArguments := func(call headlessjs.FunctionCall, count int, method string) {
 		if len(call.Arguments) < count {
 			panic(rt.NewTypeError(fmt.Sprintf("%s requires at least %d argument(s)", method, count)))
 		}
 	}
-	requireElementArgument := func(call goja.FunctionCall, index int, method string) *Element {
+	requireElementArgument := func(call headlessjs.FunctionCall, index int, method string) *Element {
 		child := b.elementFromValue(call.Argument(index))
 		if child == nil {
 			panic(rt.NewTypeError(fmt.Sprintf("%s argument %d must be an Element", method, index+1)))
@@ -2396,84 +2396,84 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	if err := b.installEventTarget(object); err != nil { panic(err) }
 
 
-	if err := object.Set("appendChild", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("appendChild", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.appendChild")
 		child := requireElementArgument(call, 0, "Element.appendChild")
 		if err := element.AppendChild(child); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(0)
 	}); err != nil { panic(err) }
-	if err := object.Set("removeChild", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("removeChild", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.removeChild")
 		child := requireElementArgument(call, 0, "Element.removeChild")
 		if err := element.RemoveChild(child); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(0)
 	}); err != nil { panic(err) }
-	if err := object.Set("prependChild", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("prependChild", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.prependChild")
 		child := requireElementArgument(call, 0, "Element.prependChild")
 		if err := element.PrependChild(child); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(0)
 	}); err != nil { panic(err) }
-	if err := object.Set("replaceChild", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("replaceChild", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 2, "Element.replaceChild")
 		newChild := requireElementArgument(call, 0, "Element.replaceChild")
 		oldChild := requireElementArgument(call, 1, "Element.replaceChild")
 		if err := element.ReplaceChild(newChild, oldChild); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(1)
 	}); err != nil { panic(err) }
-	if err := object.Set("remove", func(goja.FunctionCall) goja.Value {
+	if err := object.Set("remove", func(headlessjs.FunctionCall) headlessjs.Value {
 		if err := element.Remove(); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
 
-	if err := object.Set("getAttribute", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("getAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.getAttribute")
 		value, ok := element.GetAttribute(call.Argument(0).String())
-		if !ok { return goja.Null() }
+		if !ok { return headlessjs.Null() }
 		return rt.ToValue(value)
 	}); err != nil { panic(err) }
-	if err := object.Set("hasAttribute", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("hasAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.hasAttribute")
 		_, ok := element.GetAttribute(call.Argument(0).String())
 		return rt.ToValue(ok)
 	}); err != nil { panic(err) }
-	if err := object.Set("setAttribute", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("setAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 2, "Element.setAttribute")
 		if err := element.SetAttribute(call.Argument(0).String(), call.Argument(1).String()); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
-	if err := object.Set("removeAttribute", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("removeAttribute", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.removeAttribute")
 		element.RemoveAttribute(call.Argument(0).String())
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
-	if err := object.Set("querySelector", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("querySelector", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.querySelector")
 		return b.elementValue(element.QuerySelector(call.Argument(0).String()))
 	}); err != nil { panic(err) }
-	if err := object.Set("matches", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("matches", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.matches")
 		return rt.ToValue(element.Matches(call.Argument(0).String()))
 	}); err != nil { panic(err) }
-	if err := object.Set("closest", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("closest", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.closest")
 		return b.elementValue(element.Closest(call.Argument(0).String()))
 	}); err != nil { panic(err) }
-	if err := object.Set("querySelectorAll", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("querySelectorAll", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.querySelectorAll")
 		matches := element.QuerySelectorAll(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
 		return rt.NewArray(values...)
 	}); err != nil { panic(err) }
-	if err := object.Set("getElementsByTagName", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("getElementsByTagName", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.getElementsByTagName")
 		matches := element.GetElementsByTagName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
 		return rt.NewArray(values...)
 	}); err != nil { panic(err) }
-	if err := object.Set("getElementsByClassName", func(call goja.FunctionCall) goja.Value {
+	if err := object.Set("getElementsByClassName", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "Element.getElementsByClassName")
 		matches := element.GetElementsByClassName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
@@ -2482,15 +2482,15 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	}); err != nil { panic(err) }
 
 	defineAccessor := func(name string, getter func() string, setter func(string) error) {
-		get := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(getter()) })
-		set := goja.Undefined()
+		get := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(getter()) })
+		set := headlessjs.Undefined()
 		if setter != nil {
-			set = rt.ToValue(func(call goja.FunctionCall) goja.Value {
+			set = rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 				if err := setter(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
-				return goja.Undefined()
+				return headlessjs.Undefined()
 			})
 		}
-		if err := object.DefineAccessorProperty(name, get, set, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+		if err := object.DefineAccessorProperty(name, get, set, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 	}
 	defineAccessor("textContent", element.TextContent, element.SetTextContent)
 	defineAccessor("innerHTML", func() string {
@@ -2506,125 +2506,125 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 
 	classList := rt.NewObject()
 	tokenList := element.ClassList()
-	if err := classList.Set("add", func(call goja.FunctionCall) goja.Value {
+	if err := classList.Set("add", func(call headlessjs.FunctionCall) headlessjs.Value {
 		tokens := make([]string, len(call.Arguments))
 		for i, arg := range call.Arguments { tokens[i] = arg.String() }
 		if err := tokenList.Add(tokens...); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
-	if err := classList.Set("remove", func(call goja.FunctionCall) goja.Value {
+	if err := classList.Set("remove", func(call headlessjs.FunctionCall) headlessjs.Value {
 		tokens := make([]string, len(call.Arguments))
 		for i, arg := range call.Arguments { tokens[i] = arg.String() }
 		if err := tokenList.Remove(tokens...); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { panic(err) }
-	if err := classList.Set("contains", func(call goja.FunctionCall) goja.Value {
+	if err := classList.Set("contains", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "DOMTokenList.contains")
 		contains, err := tokenList.Contains(call.Argument(0).String())
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(contains)
 	}); err != nil { panic(err) }
-	if err := classList.Set("toggle", func(call goja.FunctionCall) goja.Value {
+	if err := classList.Set("toggle", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "DOMTokenList.toggle")
 		var force []bool
-		if len(call.Arguments) > 1 && !goja.IsUndefined(call.Argument(1)) {
+		if len(call.Arguments) > 1 && !headlessjs.IsUndefined(call.Argument(1)) {
 			force = append(force, call.Argument(1).ToBoolean())
 		}
 		changed, err := tokenList.Toggle(call.Argument(0).String(), force...)
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(changed)
 	}); err != nil { panic(err) }
-	if err := classList.Set("replace", func(call goja.FunctionCall) goja.Value {
+	if err := classList.Set("replace", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 2, "DOMTokenList.replace")
 		changed, err := tokenList.Replace(call.Argument(0).String(), call.Argument(1).String())
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(changed)
 	}); err != nil { panic(err) }
-	if err := classList.Set("item", func(call goja.FunctionCall) goja.Value {
+	if err := classList.Set("item", func(call headlessjs.FunctionCall) headlessjs.Value {
 		requireArguments(call, 1, "DOMTokenList.item")
 		value, ok := tokenList.Item(int(call.Argument(0).ToInteger()))
-		if !ok { return goja.Null() }
+		if !ok { return headlessjs.Null() }
 		return rt.ToValue(value)
 	}); err != nil { panic(err) }
-	classListValue := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(tokenList.Value()) })
-	if err := classList.DefineAccessorProperty("value", classListValue, rt.ToValue(func(call goja.FunctionCall) goja.Value {
+	classListValue := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(tokenList.Value()) })
+	if err := classList.DefineAccessorProperty("value", classListValue, rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 		if err := tokenList.SetValue(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
-	}), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
-	classListLength := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(tokenList.Length()) })
-	if err := classList.DefineAccessorProperty("length", classListLength, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
-	if err := object.DefineAccessorProperty("classList", rt.ToValue(func(goja.FunctionCall) goja.Value { return classList }), goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
-	childrenGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		return headlessjs.Undefined()
+	}), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+	classListLength := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return rt.ToValue(tokenList.Length()) })
+	if err := classList.DefineAccessorProperty("length", classListLength, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+	if err := object.DefineAccessorProperty("classList", rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value { return classList }), headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+	childrenGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 		children := element.Children()
 		values := make([]interface{}, 0, len(children))
 		for _, child := range children { values = append(values, b.elementValue(child)) }
 		return rt.NewArray(values...)
 	})
-	if err := object.DefineAccessorProperty("children", childrenGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	if err := object.DefineAccessorProperty("children", childrenGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 
-	idGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+	idGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 		value, _ := element.GetAttribute("id")
 		return rt.ToValue(value)
 	})
-	idSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+	idSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 		if err := element.SetAttribute("id", call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	})
-	if err := object.DefineAccessorProperty("id", idGetter, idSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	if err := object.DefineAccessorProperty("id", idGetter, idSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 
-	classNameGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+	classNameGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 		value, _ := element.GetAttribute("class")
 		return rt.ToValue(value)
 	})
-	classNameSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+	classNameSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 		if err := element.SetAttribute("class", call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	})
-	if err := object.DefineAccessorProperty("className", classNameGetter, classNameSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	if err := object.DefineAccessorProperty("className", classNameGetter, classNameSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 
-	textContentGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+	textContentGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 		return rt.ToValue(element.TextContent())
 	})
-	textContentSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+	textContentSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 		if err := element.SetTextContent(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	})
-	if err := object.DefineAccessorProperty("textContent", textContentGetter, textContentSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	if err := object.DefineAccessorProperty("textContent", textContentGetter, textContentSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 
-	innerHTMLGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+	innerHTMLGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 		value, err := element.InnerHTML()
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(value)
 	})
-	innerHTMLSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+	innerHTMLSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
 		if err := element.SetInnerHTML(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	})
-	if err := object.DefineAccessorProperty("innerHTML", innerHTMLGetter, innerHTMLSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	if err := object.DefineAccessorProperty("innerHTML", innerHTMLGetter, innerHTMLSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 
 	defineElementAccessor := func(name string, getter func() *Element) {
-		get := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		get := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 			return b.elementValue(getter())
 		})
-		if err := object.DefineAccessorProperty(name, get, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+		if err := object.DefineAccessorProperty(name, get, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 	}
 	defineElementAccessor("parentElement", element.ParentElement)
 	defineElementAccessor("firstElementChild", element.FirstElementChild)
 	defineElementAccessor("lastElementChild", element.LastElementChild)
 	defineElementAccessor("nextElementSibling", element.NextElementSibling)
 	defineElementAccessor("previousElementSibling", element.PreviousElementSibling)
-	childElementCountGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+	childElementCountGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 		return rt.ToValue(len(element.Children()))
 	})
-	if err := object.DefineAccessorProperty("childElementCount", childElementCountGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	if err := object.DefineAccessorProperty("childElementCount", childElementCountGetter, headlessjs.Undefined(), headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 	tagName := strings.ToUpper(element.node.Data)
 	_ = object.Set("tagName", tagName)
 	_ = object.Set("nodeName", tagName)
 	return object
 }
 
-func (b *jsDOMBridge) elementFromValue(value goja.Value) *Element {
-	if value == nil || goja.IsNull(value) || goja.IsUndefined(value) {
+func (b *jsDOMBridge) elementFromValue(value headlessjs.Value) *Element {
+	if value == nil || headlessjs.IsNull(value) || headlessjs.IsUndefined(value) {
 		return nil
 	}
 	object := value.ToObject(b.runtime)

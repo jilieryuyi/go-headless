@@ -1,4 +1,4 @@
-package goja
+package headlessjs
 
 import (
 	"github.com/jilieryuyi/go-headless/js/unistring"
@@ -622,12 +622,12 @@ func (r *Runtime) wrapPromiseReaction(fObj *Object) func(interface{}) error {
 //	loop := NewEventLoop()
 //	loop.Start()
 //	defer loop.Stop()
-//	loop.RunOnLoop(func(vm *goja.Runtime) {
+//	loop.RunOnLoop(func(vm *headlessjs.Runtime) {
 //	    p, resolve, _ := vm.NewPromise()
 //	    vm.Set("p", p)
 //	    go func() {
 //	        time.Sleep(500 * time.Millisecond)   // or perform any other blocking operation
-//	        loop.RunOnLoop(func(*goja.Runtime) { // resolve() must be called on the loop, cannot call it here
+//	        loop.RunOnLoop(func(*headlessjs.Runtime) { // resolve() must be called on the loop, cannot call it here
 //	            err := resolve(result)
 //	            // Handle uncatchable errors (e.g. by stopping the loop, panicking or setting a flag)
 //	        })

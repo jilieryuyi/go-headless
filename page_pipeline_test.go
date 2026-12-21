@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	goja "github.com/jilieryuyi/go-headless/js"
+	headlessjs "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
@@ -1843,7 +1843,7 @@ func TestScriptParserLifecycleRejectsNonBlockingPauseAndInvalidResume(t *testing
 }
 
 func TestBrowserEventLoopDrainsPromiseAndQueueMicrotaskJobsAfterScript(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
 		t.Fatalf("install event-loop bindings: %v", err)
@@ -2390,7 +2390,7 @@ func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *te
 	releaseOwner := make(chan struct{})
 	ownerCallDone := make(chan error, 1)
 	go func() {
-		_, callErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, callErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(ownerEntered)
 			<-releaseOwner
 			return nil, nil
@@ -2625,7 +2625,7 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 	if err != nil { t.Fatalf("execute document scripts: %v", err) }
 	defer owner.close()
 	if len(executions) != 2 { t.Fatalf("executed scripts = %d, want 2", len(executions)) }
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join(",")`)
 		if err != nil { return nil, err }
 		return result.String(), nil
@@ -2687,8 +2687,8 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
-	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { errorEvents++; return goja.Undefined() }); err != nil {
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() }); err != nil {
 		t.Fatalf("install script error handler: %v", err)
 	}
 
@@ -2700,12 +2700,12 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	if got := candidate.scripts[0].Source; got != goodSource {
 		t.Fatalf("recorded successful script source = %q", got)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("laterScriptRan").ToBoolean(), nil
 	})
 	if err != nil { t.Fatalf("read later script state: %v", err) }
 	if !value.(bool) { t.Fatal("later script did not execute after the failure") }
-	dcl, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	dcl, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("domContentLoadedAfterScriptFailure").ToBoolean(), nil
 	})
 	if err != nil { t.Fatalf("read DOMContentLoaded state: %v", err) }
@@ -2736,8 +2736,8 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
-	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { badErrorEvents++; return goja.Undefined() }); err != nil {
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() }); err != nil {
 		t.Fatalf("install async script error handler: %v", err)
 	}
 
@@ -2749,7 +2749,7 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
 	if got := candidate.scripts[0].Record.SourceURL.Path; got != "/good.js" {
 		t.Fatalf("successful async script URL = %q, want /good.js", got)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("asyncSiblingRan").ToBoolean(), nil
 	})
 	if err != nil { t.Fatalf("read async sibling state: %v", err) }
@@ -2779,8 +2779,8 @@ func TestExecuteDocumentScriptsContinuesAfterDeferredFetchFailure(t *testing.T) 
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
-	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { badErrorEvents++; return goja.Undefined() }); err != nil {
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() }); err != nil {
 		t.Fatalf("install deferred script error handler: %v", err)
 	}
 
@@ -2792,7 +2792,7 @@ func TestExecuteDocumentScriptsContinuesAfterDeferredFetchFailure(t *testing.T) 
 	if got := candidate.scripts[0].Record.SourceURL.Path; got != "/good-defer.js" {
 		t.Fatalf("successful defer script URL = %q, want /good-defer.js", got)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("deferredSiblingRan").ToBoolean(), nil
 	})
 	if err != nil { t.Fatalf("read deferred sibling state: %v", err) }
@@ -2812,7 +2812,7 @@ func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
 
-	_, err = session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	_, err = session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		_, runErr := runtime.RunString(`
 			globalThis.scriptErrorEvent = null;
 			globalThis.parentErrorCount = 0;
@@ -2835,7 +2835,7 @@ func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing
 	if err := session.dispatchScriptError(context.Background(), script); err != nil {
 		t.Fatalf("dispatch script error: %v", err)
 	}
-	value, err := session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, runErr := runtime.RunString(`JSON.stringify({event: scriptErrorEvent, parentCount: parentErrorCount})`)
 		if runErr != nil { return nil, runErr }
 		return result.String(), nil
@@ -2859,7 +2859,7 @@ func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
 
-	_, err = session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	_, err = session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		_, runErr := runtime.RunString(`
 			globalThis.afterThrowingErrorListener = 0;
 			var script = document.querySelector("script");
@@ -2872,7 +2872,7 @@ func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 	if err := session.dispatchScriptError(context.Background(), script); err != nil {
 		t.Fatalf("dispatch script error after listener exception: %v", err)
 	}
-	value, err := session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("afterThrowingErrorListener").ToInteger(), nil
 	})
 	if err != nil { t.Fatalf("read subsequent listener count: %v", err) }
@@ -2930,7 +2930,7 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	if err := session.dispatchLifecycleEvent(context.Background(), "window", "load", "complete"); err != nil {
 		t.Fatalf("dispatch window load: %v", err)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`lifecycle.join("|") + "|" + document.readyState`)
 		if err != nil { return nil, err }
 		return result.String(), nil
@@ -2993,7 +2993,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	if want := []string{"/async.js", "/async-later.js", "/defer.js"}; !reflect.DeepEqual(gotExecutions, want) {
 		t.Fatalf("external script execution order = %#v, want %#v", gotExecutions, want)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join("|")`)
 		if err != nil { return nil, err }
 		return result.String(), nil
@@ -3369,7 +3369,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	want := []string{`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`, `order.push("inline-async")`, `order.push("deferred")`, "/fast.js", "/slow.js"}
 	if !reflect.DeepEqual(got, want) { t.Fatalf("script execution order = %#v, want %#v", got, want) }
 	owner := candidate.runtimeOwner
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join("|")`)
 		if err != nil { return nil, err }
 		return result.String(), nil
@@ -3410,7 +3410,7 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 35, candidate)
 	if err != nil { t.Fatalf("execute document scripts: %v", err) }
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join("|")`)
 		if err != nil { return nil, err }
 		return result.String(), nil
@@ -4340,7 +4340,7 @@ func TestBrowserEventLoopRuntimeNotifierCoalescesSignals(t *testing.T) {
 
 
 func TestBrowserEventLoopDrainsAtomicsWaitAsyncAfterWake(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	var loop browserEventLoop
 	if err := installBrowserEventLoopBindings(runtime, &loop); err != nil {
 		t.Fatalf("install browser event-loop bindings: %v", err)
@@ -4384,7 +4384,7 @@ func TestBrowserEventLoopRuntimeWaitHonorsContextCancellation(t *testing.T) {
 
 
 func TestBrowserEventLoopQueueMicrotaskReportsExceptionWithoutPromiseRejection(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
 		t.Fatalf("install event-loop bindings: %v", err)
@@ -4421,7 +4421,7 @@ func TestBrowserEventLoopQueueMicrotaskReportsExceptionWithoutPromiseRejection(t
 
 
 func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
 		t.Fatalf("install event-loop bindings: %v", err)
@@ -4461,7 +4461,7 @@ func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
 
 
 func TestBrowserEventLoopClearsHandledPromiseFromPendingOrderBackingArray(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
 		t.Fatalf("install event-loop bindings: %v", err)
@@ -4490,7 +4490,7 @@ func TestBrowserEventLoopClearsHandledPromiseFromPendingOrderBackingArray(t *tes
 }
 
 func TestBrowserEventLoopPreservesPromiseRejectionReasonValue(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
 		t.Fatalf("install event-loop bindings: %v", err)
@@ -4515,7 +4515,7 @@ func TestBrowserEventLoopPreservesPromiseRejectionReasonValue(t *testing.T) {
 }
 
 func TestBrowserEventLoopBoundsPromiseRejectionDiagnostics(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
 		t.Fatalf("install event-loop bindings: %v", err)
@@ -4541,7 +4541,7 @@ func TestBrowserEventLoopBoundsPromiseRejectionDiagnostics(t *testing.T) {
 
 
 func TestPageRuntimeOwnerSerializesRequests(t *testing.T) {
-	owner, err := newPageRuntimeOwner(context.Background(), func(runtime *goja.Runtime) error {
+	owner, err := newPageRuntimeOwner(context.Background(), func(runtime *headlessjs.Runtime) error {
 		return runtime.Set("counter", 0)
 	})
 	if err != nil {
@@ -4550,14 +4550,14 @@ func TestPageRuntimeOwnerSerializesRequests(t *testing.T) {
 	defer owner.close()
 
 	for i := 0; i < 3; i++ {
-		if _, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		if _, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 			_, err := runtime.RunString("counter++")
 			return nil, err
 		}); err != nil {
 			t.Fatalf("increment counter: %v", err)
 		}
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("counter").String(), nil
 	})
 	if err != nil {
@@ -4570,7 +4570,7 @@ func TestPageRuntimeOwnerSerializesRequests(t *testing.T) {
 
 func TestPageRuntimeOwnerDrainsAsyncJobsAfterWake(t *testing.T) {
 	completed := make(chan struct{})
-	owner, err := newPageRuntimeOwner(context.Background(), func(runtime *goja.Runtime) error {
+	owner, err := newPageRuntimeOwner(context.Background(), func(runtime *headlessjs.Runtime) error {
 		loop := &browserEventLoop{}
 		if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
 			return err
@@ -4588,7 +4588,7 @@ func TestPageRuntimeOwnerDrainsAsyncJobsAfterWake(t *testing.T) {
 	}
 	defer owner.close()
 
-	_, err = owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	_, err = owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		_, err := runtime.RunString(`
 			Atomics.waitAsync(
 				new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5
@@ -4615,7 +4615,7 @@ func TestPageRuntimeOwnerRejectsCancelledRequestsAndCloses(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	called := make(chan struct{}, 1)
-	if _, err := owner.do(ctx, func(*goja.Runtime) (any, error) {
+	if _, err := owner.do(ctx, func(*headlessjs.Runtime) (any, error) {
 		called <- struct{}{}
 		return nil, nil
 	}); !errors.Is(err, context.Canceled) {
@@ -4627,7 +4627,7 @@ func TestPageRuntimeOwnerRejectsCancelledRequestsAndCloses(t *testing.T) {
 	default:
 	}
 	owner.close()
-	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+	if _, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 		return nil, nil
 	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
 		t.Fatalf("request after close error = %v, want owner-closed error", err)
@@ -4648,7 +4648,7 @@ func TestPageRuntimeOwnerDoesNotStartQueuedRequestAfterParentCancellation(t *tes
 		releaseFirst := make(chan struct{})
 		firstDone := make(chan error, 1)
 		go func() {
-			_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 				close(firstStarted)
 				<-releaseFirst
 				return nil, nil
@@ -4668,7 +4668,7 @@ func TestPageRuntimeOwnerDoesNotStartQueuedRequestAfterParentCancellation(t *tes
 		secondDone := make(chan error, 1)
 		go func() {
 			close(secondAttempting)
-			_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 				secondCalled.Store(true)
 				return nil, nil
 			})
@@ -4717,7 +4717,7 @@ func TestPageRuntimeOwnerInterruptsActiveScriptOnCancellation(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer cancel()
-	_, err = owner.do(ctx, func(runtime *goja.Runtime) (any, error) {
+	_, err = owner.do(ctx, func(runtime *headlessjs.Runtime) (any, error) {
 		_, err := runtime.RunString("while (true) {}")
 		return nil, err
 	})
@@ -4725,7 +4725,7 @@ func TestPageRuntimeOwnerInterruptsActiveScriptOnCancellation(t *testing.T) {
 		t.Fatalf("infinite script error = %v, want context deadline exceeded", err)
 	}
 
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString("6 * 7")
 		if err != nil {
 			return nil, err
@@ -4753,7 +4753,7 @@ func TestPageRuntimeOwnerRejectsStaleGeneration(t *testing.T) {
 
 	called := false
 	for _, generation := range []uint64{11, 13} {
-		if _, err := owner.doForGeneration(context.Background(), generation, func(*goja.Runtime) (any, error) {
+		if _, err := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
 			called = true
 			return nil, nil
 		}); !errors.Is(err, errPageRuntimeOwnerStaleGeneration) {
@@ -4764,7 +4764,7 @@ func TestPageRuntimeOwnerRejectsStaleGeneration(t *testing.T) {
 		t.Fatal("stale-generation request callback must not execute")
 	}
 
-	if _, err := owner.doForGeneration(context.Background(), 12, func(runtime *goja.Runtime) (any, error) {
+	if _, err := owner.doForGeneration(context.Background(), 12, func(runtime *headlessjs.Runtime) (any, error) {
 		value, err := runtime.RunString("40 + 2")
 		if err != nil {
 			return nil, err
@@ -4786,7 +4786,7 @@ func TestPageRuntimeOwnerContextCancellationInterruptsActiveScript(t *testing.T)
 	started := make(chan struct{})
 	result := make(chan error, 1)
 	go func() {
-		_, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		_, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 			close(started)
 			_, err := runtime.RunString("while (true) {}")
 			return nil, err
@@ -4819,7 +4819,7 @@ func TestPageRuntimeOwnerCloseInterruptsActiveScript(t *testing.T) {
 	started := make(chan struct{})
 	result := make(chan error, 1)
 	go func() {
-		_, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		_, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 			close(started)
 			_, err := runtime.RunString("while (true) {}")
 			return nil, err
@@ -4855,9 +4855,9 @@ func TestPageRuntimeOwnerCloseInterruptsActiveScript(t *testing.T) {
 func TestPageRuntimeOwnerWakeRunsBrowserMicrotaskCheckpoint(t *testing.T) {
 	loop := &browserEventLoop{}
 	wakeHandled := make(chan struct{}, 1)
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 33, func(runtime *goja.Runtime) error {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 33, func(runtime *headlessjs.Runtime) error {
 		return installBrowserEventLoopBindings(runtime, loop)
-	}, func(runtime *goja.Runtime) {
+	}, func(runtime *headlessjs.Runtime) {
 		if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
 			t.Errorf("perform asynchronous browser checkpoint: %v", err)
 		}
@@ -4868,7 +4868,7 @@ func TestPageRuntimeOwnerWakeRunsBrowserMicrotaskCheckpoint(t *testing.T) {
 	}
 	defer owner.close()
 
-	if _, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	if _, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		_, err := runtime.RunString("queueMicrotask(() => { globalThis.asyncCheckpointRan = true }); Promise.reject({ reason: 'unhandled' })")
 		return nil, err
 	}); err != nil {
@@ -4881,7 +4881,7 @@ func TestPageRuntimeOwnerWakeRunsBrowserMicrotaskCheckpoint(t *testing.T) {
 		t.Fatal("owner did not perform the asynchronous browser checkpoint")
 	}
 
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString("asyncCheckpointRan")
 		if err != nil {
 			return nil, err
@@ -4905,7 +4905,7 @@ func TestPageRuntimeOwnerWakeRunsBrowserMicrotaskCheckpoint(t *testing.T) {
 
 func TestPageRuntimeOwnerCloseInterruptsWakeCheckpoint(t *testing.T) {
 	started := make(chan struct{})
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 34, nil, func(runtime *goja.Runtime) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 34, nil, func(runtime *headlessjs.Runtime) {
 		close(started)
 		_, _ = runtime.RunString("while (true) {}")
 	})
@@ -4946,7 +4946,7 @@ func TestPageRuntimeOwnerHostCompletionLifecycle(t *testing.T) {
 		id:         1,
 		kind:       "test-result",
 		data:       "ready",
-		apply: func(runtime *goja.Runtime, data any, completionErr error) {
+		apply: func(runtime *headlessjs.Runtime, data any, completionErr error) {
 			if completionErr != nil {
 				t.Errorf("completion error = %v", completionErr)
 			}
@@ -4978,12 +4978,12 @@ func TestPageRuntimeOwnerHostCompletionLifecycle(t *testing.T) {
 	}
 
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
-		generation: 50, id: 2, kind: "stale", apply: func(*goja.Runtime, any, error) {},
+		generation: 50, id: 2, kind: "stale", apply: func(*headlessjs.Runtime, any, error) {},
 	}); !errors.Is(err, errPageRuntimeOwnerStaleGeneration) {
 		t.Fatalf("stale completion error = %v, want stale-generation error", err)
 	}
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
-		generation: 51, id: 0, kind: "invalid", apply: func(*goja.Runtime, any, error) {},
+		generation: 51, id: 0, kind: "invalid", apply: func(*headlessjs.Runtime, any, error) {},
 	}); !errors.Is(err, errPageRuntimeOwnerInvalidCompletion) {
 		t.Fatalf("zero-ID completion error = %v, want invalid-completion error", err)
 	}
@@ -5005,7 +5005,7 @@ func TestPageRuntimeOwnerHostCompletionQueueDoesNotBlockAndBoundsCapacity(t *tes
 	release := make(chan struct{})
 	requestDone := make(chan error, 1)
 	go func() {
-		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(entered)
 			<-release
 			return nil, nil
@@ -5020,13 +5020,13 @@ func TestPageRuntimeOwnerHostCompletionQueueDoesNotBlockAndBoundsCapacity(t *tes
 
 	for i := uint64(1); i <= 64; i++ {
 		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
-			generation: 52, id: i, kind: "queued", apply: func(*goja.Runtime, any, error) {},
+			generation: 52, id: i, kind: "queued", apply: func(*headlessjs.Runtime, any, error) {},
 		}); err != nil {
 			t.Fatalf("enqueue completion %d: %v", i, err)
 		}
 	}
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
-		generation: 52, id: 65, kind: "overflow", apply: func(*goja.Runtime, any, error) {},
+		generation: 52, id: 65, kind: "overflow", apply: func(*headlessjs.Runtime, any, error) {},
 	}); !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) {
 		t.Fatalf("overflow enqueue error = %v, want queue-full error", err)
 	}
@@ -5048,11 +5048,11 @@ func TestPageRuntimeOwnerContextCancellationInterruptsInitialization(t *testing.
 	var cleaned atomic.Bool
 	initDone := make(chan error, 1)
 	go func() {
-		_, err := newPageRuntimeOwnerForGeneration(ctx, 1051, func(runtime *goja.Runtime) error {
+		_, err := newPageRuntimeOwnerForGeneration(ctx, 1051, func(runtime *headlessjs.Runtime) error {
 			close(started)
 			_, runErr := runtime.RunString("while (true) {}")
 			return runErr
-		}, nil, func(*goja.Runtime) {
+		}, nil, func(*headlessjs.Runtime) {
 			cleaned.Store(true)
 		})
 		initDone <- err
@@ -5085,11 +5085,11 @@ func TestPageRuntimeOwnerContextCancellationInterruptsHostCompletion(t *testing.
 	var completionStarted atomic.Bool
 	var wakeAfterCompletion atomic.Int32
 	var cleaned atomic.Bool
-	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1050, nil, func(*goja.Runtime) {
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1050, nil, func(*headlessjs.Runtime) {
 		if completionStarted.Load() {
 			wakeAfterCompletion.Add(1)
 		}
-	}, func(*goja.Runtime) {
+	}, func(*headlessjs.Runtime) {
 		cleaned.Store(true)
 	})
 	if err != nil {
@@ -5099,7 +5099,7 @@ func TestPageRuntimeOwnerContextCancellationInterruptsHostCompletion(t *testing.
 		generation: 1050,
 		id:         1,
 		kind:       "context-canceled-script",
-		apply: func(runtime *goja.Runtime, _ any, _ error) {
+		apply: func(runtime *headlessjs.Runtime, _ any, _ error) {
 			completionStarted.Store(true)
 			close(started)
 			_, _ = runtime.RunString("while (true) {}")
@@ -5132,7 +5132,7 @@ func TestPageRuntimeOwnerContextCancellationInterruptsHostCompletion(t *testing.
 		generation: 1050,
 		id:         2,
 		kind:       "after-context-cancel",
-		apply:      func(*goja.Runtime, any, error) {},
+		apply:      func(*headlessjs.Runtime, any, error) {},
 	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
 		t.Fatalf("enqueue after context cancellation = %v, want owner-closed", err)
 	}
@@ -5148,7 +5148,7 @@ func TestPageRuntimeOwnerCloseInterruptsHostCompletion(t *testing.T) {
 		generation: 53,
 		id:         1,
 		kind:       "blocking-script",
-		apply: func(runtime *goja.Runtime, _ any, _ error) {
+		apply: func(runtime *headlessjs.Runtime, _ any, _ error) {
 			close(started)
 			_, _ = runtime.RunString("while (true) {}")
 		},
@@ -5184,7 +5184,7 @@ func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T)
 	release := make(chan struct{})
 	requestDone := make(chan error, 1)
 	go func() {
-		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(entered)
 			<-release
 			return nil, nil
@@ -5202,7 +5202,7 @@ func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T)
 		generation: 54,
 		id:         99,
 		kind:       "concurrent-duplicate",
-		apply: func(*goja.Runtime, any, error) {
+		apply: func(*headlessjs.Runtime, any, error) {
 			applied.Add(1)
 		},
 	}
@@ -5251,7 +5251,7 @@ func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T)
 		}
 	}
 	// A request round trip is an owner-thread barrier after the last completion.
-	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+	if _, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 		return nil, nil
 	}); err != nil {
 		t.Fatalf("owner barrier request: %v", err)
@@ -5263,7 +5263,7 @@ func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T)
 
 
 func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
 		t.Fatalf("install event-loop bindings: %v", err)
@@ -5271,14 +5271,14 @@ func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testin
 	if _, err := runtime.RunString(`globalThis.duplicateRejection = Promise.reject("duplicate");`); err != nil {
 		t.Fatalf("create rejected promise: %v", err)
 	}
-	promise, ok := runtime.Get("duplicateRejection").Export().(*goja.Promise)
+	promise, ok := runtime.Get("duplicateRejection").Export().(*headlessjs.Promise)
 	if !ok || promise == nil {
 		t.Fatal("export rejected Promise")
 	}
 
 	// Replaying the reject transition while pending must not duplicate it.
-	loop.trackPromiseRejection(promise, goja.PromiseRejectionReject)
-	loop.trackPromiseRejection(promise, goja.PromiseRejectionReject)
+	loop.trackPromiseRejection(promise, headlessjs.PromiseRejectionReject)
+	loop.trackPromiseRejection(promise, headlessjs.PromiseRejectionReject)
 	if got := len(loop.pendingPromiseRejections); got != 1 {
 		t.Fatalf("pending rejection count = %d, want 1", got)
 	}
@@ -5294,7 +5294,7 @@ func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testin
 	}
 
 	// Replaying the same transition after reporting must remain idempotent.
-	loop.trackPromiseRejection(promise, goja.PromiseRejectionReject)
+	loop.trackPromiseRejection(promise, headlessjs.PromiseRejectionReject)
 	if got := len(loop.pendingPromiseRejections); got != 0 {
 		t.Fatalf("pending rejection count after duplicate = %d, want 0", got)
 	}
@@ -5303,8 +5303,8 @@ func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testin
 	}
 	// Once the rejection has been handled, a delayed duplicate reject
 	// notification must not resurrect it as unhandled.
-	loop.trackPromiseRejection(promise, goja.PromiseRejectionHandle)
-	loop.trackPromiseRejection(promise, goja.PromiseRejectionReject)
+	loop.trackPromiseRejection(promise, headlessjs.PromiseRejectionHandle)
+	loop.trackPromiseRejection(promise, headlessjs.PromiseRejectionReject)
 	if got := len(loop.pendingPromiseRejections); got != 0 {
 		t.Fatalf("pending rejection count after late duplicate = %d, want 0", got)
 	}
@@ -5315,7 +5315,7 @@ func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testin
 
 
 func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -5363,10 +5363,10 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 	if got := runtime.Get("unhandledCount").ToInteger(); got != 1 {
 		t.Fatalf("unhandledrejection handler calls = %d, want 1", got)
 	}
-	if event, ok := runtime.Get("unhandledEvent").(*goja.Object); !ok {
+	if event, ok := runtime.Get("unhandledEvent").(*headlessjs.Object); !ok {
 		t.Fatal("unhandledrejection event was not retained")
 	} else {
-		if got := event.Get("currentTarget"); !goja.IsNull(got) {
+		if got := event.Get("currentTarget"); !headlessjs.IsNull(got) {
 			t.Fatalf("currentTarget after dispatch = %v, want null", got)
 		}
 		if got := event.Get("eventPhase").ToInteger(); got != 0 {
@@ -5392,7 +5392,7 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 
 
 func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -5434,7 +5434,7 @@ func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
 
 
 func TestBrowserEventLoopDispatchesUnhandledRejectionsInTrackerOrder(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -5466,7 +5466,7 @@ func TestBrowserEventLoopDispatchesUnhandledRejectionsInTrackerOrder(t *testing.
 }
 
 func TestBrowserEventLoopDefersRejectionHandledUntilCheckpointFlush(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -5506,7 +5506,7 @@ func TestBrowserEventLoopDefersRejectionHandledUntilCheckpointFlush(t *testing.T
 
 
 func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -5546,7 +5546,7 @@ func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
 
 
 func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -5597,7 +5597,7 @@ func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
 
 
 func TestWindowRejectionEventSkipsListenerRemovedDuringDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -5635,7 +5635,7 @@ func TestWindowRejectionEventSkipsListenerRemovedDuringDispatch(t *testing.T) {
 
 
 func TestSharedEventTargetRegistrationAndDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -5686,7 +5686,7 @@ func TestSharedEventTargetRegistrationAndDispatch(t *testing.T) {
 
 
 func TestSharedEventTargetContinuesAfterListenerException(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -5720,7 +5720,7 @@ func TestSharedEventTargetContinuesAfterListenerException(t *testing.T) {
 
 
 func TestSharedEventTargetPropertyHandler(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -5747,7 +5747,7 @@ func TestSharedEventTargetPropertyHandler(t *testing.T) {
 
 
 func TestEventTargetOnceAndCaptureListenerIdentity(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -5778,7 +5778,7 @@ func TestEventTargetOnceAndCaptureListenerIdentity(t *testing.T) {
 
 
 func TestEventTargetPassiveListenerCannotCancelEvent(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -5829,7 +5829,7 @@ func TestEventTargetPassiveListenerCannotCancelEvent(t *testing.T) {
 
 
 func TestEventTargetAbortSignalRemovesListenersAndDetachesHooks(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -5900,7 +5900,7 @@ func TestEventTargetAbortSignalRemovesListenersAndDetachesHooks(t *testing.T) {
 
 
 func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -5989,7 +5989,7 @@ func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 
 
 func TestDOMEventCaptureTargetBubblePropagation(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6044,7 +6044,7 @@ globalThis.stoppedOrder = [];
 
 
 func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6103,7 +6103,7 @@ func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 
 func TestPageRuntimeOwnerRunsCleanupOnClose(t *testing.T) {
 	cleaned := make(chan struct{}, 1)
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 7, nil, nil, func(runtime *goja.Runtime) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 7, nil, nil, func(runtime *headlessjs.Runtime) {
 		if runtime == nil {
 			t.Error("cleanup received nil Runtime")
 		}
@@ -6130,9 +6130,9 @@ func TestPageRuntimeOwnerRunsCleanupOnClose(t *testing.T) {
 func TestPageRuntimeOwnerRunsCleanupAfterInitializationFailure(t *testing.T) {
 	cleaned := false
 	wantErr := errors.New("initialize failed")
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 8, func(runtime *goja.Runtime) error {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 8, func(runtime *headlessjs.Runtime) error {
 		return wantErr
-	}, nil, func(runtime *goja.Runtime) {
+	}, nil, func(runtime *headlessjs.Runtime) {
 		cleaned = runtime != nil
 	})
 	if err == nil || !errors.Is(err, wantErr) {
@@ -6147,7 +6147,7 @@ func TestPageRuntimeOwnerRunsCleanupAfterInitializationFailure(t *testing.T) {
 }
 
 func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6186,7 +6186,7 @@ func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
 
 
 func TestDOMEventComposedPathSnapshot(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6225,7 +6225,7 @@ func TestDOMEventComposedPathSnapshot(t *testing.T) {
 }
 
 func TestDOMCustomEventReadonlyDetail(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6270,7 +6270,7 @@ func TestDOMEventConnectedPathAndPropagationSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse document: %v", err)
 	}
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, document)
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6325,7 +6325,7 @@ func TestDOMEventConnectedPathAndPropagationSnapshot(t *testing.T) {
 
 
 func TestDOMEventListenerMutationUsesDispatchSnapshot(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6359,7 +6359,7 @@ func TestDOMEventListenerMutationUsesDispatchSnapshot(t *testing.T) {
 }
 
 func TestDOMEventPropagationStopsAtCorrectPhaseBoundaries(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6399,7 +6399,7 @@ func TestDOMEventPropagationStopsAtCorrectPhaseBoundaries(t *testing.T) {
 }
 
 func TestDOMEventListenerExceptionDoesNotAbortDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6423,7 +6423,7 @@ func TestDOMEventListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 }
 
 func TestDOMEventRejectsReentrantDispatchAndAllowsRedispatchAfterCompletion(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6469,7 +6469,7 @@ func TestDOMEventRejectsReentrantDispatchAndAllowsRedispatchAfterCompletion(t *t
 }
 
 func TestDOMAbortSignalRemovesSiblingListenerDuringDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6504,7 +6504,7 @@ func TestDOMAbortSignalRemovesSiblingListenerDuringDispatch(t *testing.T) {
 }
 
 func TestDOMEventDispatchRestoresStateAfterHostAccessorPanic(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6546,7 +6546,7 @@ func TestDOMEventDispatchRestoresStateAfterHostAccessorPanic(t *testing.T) {
 }
 
 func TestDOMEventPropagationUsesPathSnapshotAfterNodeReparenting(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6585,7 +6585,7 @@ func TestDOMEventPropagationUsesPathSnapshotAfterNodeReparenting(t *testing.T) {
 }
 
 func TestDOMEventPropagationRecomputesPathAfterDetachAndReattach(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6620,7 +6620,7 @@ func TestDOMEventPropagationRecomputesPathAfterDetachAndReattach(t *testing.T) {
 }
 
 func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = &browserEventLoop{}
 	if err := bridge.install(); err != nil {
@@ -6660,7 +6660,7 @@ func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
 }
 
 func TestDOMEventSyntheticPreventDefaultGetterDoesNotAbortDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = &browserEventLoop{}
 	if err := bridge.install(); err != nil {
@@ -6691,7 +6691,7 @@ func TestDOMEventSyntheticPreventDefaultGetterDoesNotAbortDispatch(t *testing.T)
 }
 
 func TestDOMEventObjectListenerResolvesHandleEventAtDispatchTime(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6728,7 +6728,7 @@ func TestDOMEventObjectListenerResolvesHandleEventAtDispatchTime(t *testing.T) {
 }
 
 func TestDOMEventObjectListenerCanChangeHandleEventBetweenDispatches(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6756,7 +6756,7 @@ func TestDOMEventObjectListenerCanChangeHandleEventBetweenDispatches(t *testing.
 }
 
 func TestDOMEventOnceObjectListenerIsRemovedBeforeRecursiveDispatch(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6782,7 +6782,7 @@ func TestDOMEventOnceObjectListenerIsRemovedBeforeRecursiveDispatch(t *testing.T
 }
 
 func TestDOMEventOnceListenerSurvivesAbortSignalCleanupGetterFailure(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = &browserEventLoop{}
 	if err := bridge.install(); err != nil {
@@ -6815,7 +6815,7 @@ func TestDOMEventOnceListenerSurvivesAbortSignalCleanupGetterFailure(t *testing.
 }
 
 func TestDOMEventOncePassiveListenerWithAbortSignal(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6850,7 +6850,7 @@ func TestDOMEventOncePassiveListenerWithAbortSignal(t *testing.T) {
 }
 
 func TestDOMAbortSignalAlreadyAbortedAndDuplicateRegistration(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6888,7 +6888,7 @@ func TestDOMAbortSignalAlreadyAbortedAndDuplicateRegistration(t *testing.T) {
 }
 
 func TestDOMEventSignalSynchronousAbortDuringRegistration(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
@@ -6925,7 +6925,7 @@ func TestDOMEventSignalSynchronousAbortDuringRegistration(t *testing.T) {
 // TestEventListenerRemovalReleasesBackingArrayReferences ensures removing a
 // listener clears the old slice slot as well as shortening the visible list.
 func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
 	target := runtime.NewObject()
 	if err := bridge.installEventTarget(target); err != nil {
@@ -6985,7 +6985,7 @@ func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
 
 
 func TestBrowserEventLoopReportsUnhandledRejectionOnlyWhenNotCanceled(t *testing.T) {
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
 	bridge := newJSDOMBridge(runtime, newDocument())
 	bridge.eventLoop = loop
@@ -7063,7 +7063,7 @@ func TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic(t *testing.T) {
 	}
 	defer session.owner.close()
 
-	if _, err := session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	if _, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		_, runErr := runtime.RunString(`Promise.reject("host callback must be isolated");`)
 		return nil, runErr
 	}); err != nil {
@@ -7103,7 +7103,7 @@ func TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics(t *tes
 	for i := range session.eventLoop.reportedErrors {
 		session.eventLoop.reportedErrors[i] = errors.New("prior diagnostic")
 	}
-	if _, err := session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	if _, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		_, runErr := runtime.RunString(`
 			Promise.reject("first callback panic");
 			Promise.reject("second callback panic");
@@ -7126,13 +7126,13 @@ func TestBrowserEventLoopCloseReleasesRetainedRuntimeState(t *testing.T) {
 		microtasks: []func(context.Context) error{func(context.Context) error { return nil }},
 		runRuntimeJobs: func() {},
 		reportedErrors: []error{context.Canceled},
-		pendingPromiseRejections: map[*goja.Promise]goja.Value{nil: goja.Undefined()},
-		pendingPromiseRejectionOrder: []*goja.Promise{nil},
-		pendingHandledPromiseRejections: []browserPromiseRejection{{Reason: goja.Undefined()}},
-		reportedPromiseRejections: map[*goja.Promise]goja.Value{nil: goja.Undefined()},
-		handledPromiseSet: map[*goja.Promise]struct{}{nil: {}},
-		unhandledPromiseRejections: []browserPromiseRejection{{Reason: goja.Undefined()}},
-		handledPromiseRejections: []browserPromiseRejection{{Reason: goja.Undefined()}},
+		pendingPromiseRejections: map[*headlessjs.Promise]headlessjs.Value{nil: headlessjs.Undefined()},
+		pendingPromiseRejectionOrder: []*headlessjs.Promise{nil},
+		pendingHandledPromiseRejections: []browserPromiseRejection{{Reason: headlessjs.Undefined()}},
+		reportedPromiseRejections: map[*headlessjs.Promise]headlessjs.Value{nil: headlessjs.Undefined()},
+		handledPromiseSet: map[*headlessjs.Promise]struct{}{nil: {}},
+		unhandledPromiseRejections: []browserPromiseRejection{{Reason: headlessjs.Undefined()}},
+		handledPromiseRejections: []browserPromiseRejection{{Reason: headlessjs.Undefined()}},
 		dispatchPromiseRejection: func(string, browserPromiseRejection) bool { return false },
 		reportUnhandledPromiseRejection: func(browserPromiseRejection) {},
 	}
@@ -7174,7 +7174,7 @@ func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 		generation: 55,
 		id: 1,
 		kind: "blocking-shutdown",
-		apply: func(runtime *goja.Runtime, _ any, _ error) {
+		apply: func(runtime *headlessjs.Runtime, _ any, _ error) {
 			close(started)
 			_, _ = runtime.RunString("while (true) {}")
 		},
@@ -7199,7 +7199,7 @@ func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 				id: id,
 				kind: "pending-shutdown",
 				data: &struct{ value int }{value: int(id)},
-				apply: func(*goja.Runtime, any, error) { applied.Add(1) },
+				apply: func(*headlessjs.Runtime, any, error) { applied.Add(1) },
 			})
 			if err != nil && !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) &&
 				!errors.Is(err, errPageRuntimeOwnerClosed) {
@@ -7227,7 +7227,7 @@ func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 	}
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 		generation: 55, id: 100, kind: "after-shutdown",
-		apply: func(*goja.Runtime, any, error) {},
+		apply: func(*headlessjs.Runtime, any, error) {},
 	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
 		t.Fatalf("enqueue after shutdown error = %v, want owner-closed", err)
 	}
@@ -7465,7 +7465,7 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 	release := make(chan struct{})
 	operationDone := make(chan error, 1)
 	go func() {
-		_, runErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, runErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(started)
 			<-release
 			return nil, nil
@@ -7476,7 +7476,7 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 	var applied atomic.Bool
 	completion := pageRuntimeHostCompletion{
 		generation: owner.generation, id: 1, kind: "test-close-drain",
-		apply: func(*goja.Runtime, any, error) { applied.Store(true) },
+		apply: func(*headlessjs.Runtime, any, error) { applied.Store(true) },
 	}
 	if err := owner.enqueueHostCompletion(completion); err != nil { t.Fatalf("enqueue completion: %v", err) }
 	closed := make(chan struct{})
@@ -7502,7 +7502,7 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 	release := make(chan struct{})
 	requestDone := make(chan error, 1)
 	go func() {
-		_, runErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, runErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(entered)
 			<-release
 			return nil, nil
@@ -7613,8 +7613,8 @@ func TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL(t *testing.T) {
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
-	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { errorEvents++; return goja.Undefined() }); err != nil {
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() }); err != nil {
 		t.Fatalf("install invalid-URL error handler: %v", err)
 	}
 
@@ -7625,7 +7625,7 @@ func TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL(t *testing.T) {
 	if len(candidate.scripts) != 1 || candidate.scripts[0].Source != "globalThis.afterInvalidScriptURL = true" {
 		t.Fatalf("successful scripts after invalid URL = %#v", candidate.scripts)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("afterInvalidScriptURL").ToBoolean(), nil
 	})
 	if err != nil { t.Fatalf("read later script state: %v", err) }
@@ -7658,8 +7658,8 @@ func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
-	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { errorEvents++; return goja.Undefined() }); err != nil {
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() }); err != nil {
 		t.Fatalf("install async invalid-URL error handler: %v", err)
 	}
 
@@ -7670,7 +7670,7 @@ func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *
 	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.SourceURL.Path != "/good-async.js" {
 		t.Fatalf("successful async scripts = %#v", candidate.scripts)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("afterInvalidAsyncURL").ToBoolean(), nil
 	})
 	if err != nil { t.Fatalf("read sibling async script state: %v", err) }
@@ -7749,8 +7749,8 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
-	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { badErrorEvents++; return goja.Undefined() }); err != nil {
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() }); err != nil {
 		t.Fatalf("install async HTTP error handler: %v", err)
 	}
 
@@ -7761,7 +7761,7 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.SourceURL.Path != "/good-status.js" {
 		t.Fatalf("successful async scripts = %#v, want only /good-status.js", candidate.scripts)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return []bool{
 			runtime.Get("badStatusMustNotRun").ToBoolean(),
 			runtime.Get("asyncHTTPSiblingRan").ToBoolean(),
@@ -7809,16 +7809,16 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
-	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value {
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value {
 		badErrorEvents++
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil { t.Fatalf("install async error handler: %v", err) }
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1013, candidate, session)
 	if err != nil { t.Fatalf("execute document scripts: %v", err) }
 	if badErrorEvents != 1 { t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents) }
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, runErr := runtime.RunString(`lifecycle.join("|")`)
 		if runErr != nil { return nil, runErr }
 		return result.String(), nil
@@ -7848,7 +7848,7 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 		release := make(chan struct{})
 		requestDone := make(chan error, 1)
 		go func() {
-			_, runErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			_, runErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 				close(entered)
 				<-release
 				return nil, nil
@@ -8011,7 +8011,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 	if want := []string{"/async.js", "/blocking.js"}; !reflect.DeepEqual(gotExecutions, want) {
 		t.Fatalf("external script execution order = %#v, want %#v", gotExecutions, want)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join("|")`)
 		if err != nil {
 			return nil, err
@@ -8075,10 +8075,10 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
-	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value {
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value {
 		badErrorEvents++
-		return goja.Undefined()
+		return headlessjs.Undefined()
 	}); err != nil {
 		t.Fatalf("install async error handler: %v", err)
 	}
@@ -8090,7 +8090,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	if badErrorEvents != 1 {
 		t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, runErr := runtime.RunString(`[blockingScriptRan, lifecycle.join("|")]`)
 		if runErr != nil {
 			return nil, runErr
@@ -8129,7 +8129,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if execution.Record.SourceURL.Path == "/slow-blocking.js" {
-				runtime, ok := execution.Runtime.(*goja.Runtime)
+				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 				if !ok { return errors.New("unexpected runtime type") }
 				if !runtime.Get("asyncErrorMicrotask").ToBoolean() {
 					return errors.New("parser-blocking script began before async error-listener microtask")
@@ -8164,8 +8164,8 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	_, err = session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
-		target, ok := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	_, err = session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+		target, ok := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
 		if !ok {
 			return nil, errors.New("async script element did not resolve to an EventTarget")
 		}
@@ -8189,7 +8189,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	if got, want := strings.Join(executionOrder, "|"), "async|blocking"; got != want {
 		t.Fatalf("script execution order = %q, want %q", got, want)
 	}
-	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, runErr := runtime.RunString(`[asyncErrorEvents === 1, asyncErrorMicrotask, blockingScriptRan, lifecycle.join("|")]`)
 		if runErr != nil {
 			return nil, runErr
@@ -8315,7 +8315,7 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 	defer releaseOwnerFunc()
 	ownerCallDone := make(chan error, 1)
 	go func() {
-		_, callErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, callErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(ownerEntered)
 			<-releaseOwner
 			return nil, nil
@@ -8335,7 +8335,7 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 			generation: owner.generation,
 			id: id,
 			kind: "queue-saturation-test",
-			apply: func(*goja.Runtime, any, error) {},
+			apply: func(*headlessjs.Runtime, any, error) {},
 		}); err != nil {
 			t.Fatalf("fill completion queue at slot %d: %v", i, err)
 		}
@@ -8435,7 +8435,7 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 	defer release()
 	ownerDone := make(chan error, 1)
 	go func() {
-		_, callErr := session.owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, callErr := session.owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(ownerEntered)
 			<-releaseOwner
 			return nil, nil
@@ -8452,7 +8452,7 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 		if err := session.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 			generation: session.owner.generation,
 			kind: "queue-saturation-test",
-			apply: func(*goja.Runtime, any, error) {},
+			apply: func(*headlessjs.Runtime, any, error) {},
 		}); err != nil {
 			t.Fatalf("fill completion queue at slot %d: %v", i, err)
 		}
@@ -8524,7 +8524,7 @@ func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
 	defer releaseOwner()
 	requestDone := make(chan error, 1)
 	go func() {
-		_, requestErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, requestErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(entered)
 			<-release
 			return nil, nil
@@ -8543,7 +8543,7 @@ func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
 			generation: 1023,
 			id: id,
 			kind: "dedup-window-boundary",
-			apply: func(*goja.Runtime, any, error) { applied.Add(1) },
+			apply: func(*headlessjs.Runtime, any, error) { applied.Add(1) },
 		}); err != nil {
 			t.Fatalf("enqueue completion %d: %v", id, err)
 		}
@@ -8566,7 +8566,7 @@ func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
 		case <-time.After(time.Millisecond):
 		}
 	}
-	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+	if _, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 		return nil, nil
 	}); err != nil {
 		t.Fatalf("owner barrier request: %v", err)
@@ -8592,7 +8592,7 @@ func TestPageRuntimeOwnerCompletionDeduplicationNearUint64Maximum(t *testing.T) 
 
 	requestDone := make(chan error, 1)
 	go func() {
-		_, requestErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, requestErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(entered)
 			<-release
 			return nil, nil
@@ -8612,7 +8612,7 @@ func TestPageRuntimeOwnerCompletionDeduplicationNearUint64Maximum(t *testing.T) 
 			generation: 1024,
 			id:         id,
 			kind:       "max-id-dedup-boundary",
-			apply:      func(*goja.Runtime, any, error) { applied.Add(1) },
+			apply:      func(*headlessjs.Runtime, any, error) { applied.Add(1) },
 		}); err != nil {
 			t.Fatalf("enqueue completion %d: %v", id, err)
 		}
@@ -8636,7 +8636,7 @@ func TestPageRuntimeOwnerCompletionDeduplicationNearUint64Maximum(t *testing.T) 
 		case <-time.After(time.Millisecond):
 		}
 	}
-	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) { return nil, nil }); err != nil {
+	if _, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) { return nil, nil }); err != nil {
 		t.Fatalf("owner barrier request: %v", err)
 	}
 	if got := applied.Load(); got != 3 {
@@ -8709,7 +8709,7 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 	release := make(chan struct{})
 	requestDone := make(chan error, 1)
 	go func() {
-		_, requestErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, requestErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(entered)
 			<-release
 			return nil, nil
@@ -8795,7 +8795,7 @@ func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 	defer releaseOwner()
 	requestDone := make(chan error, 1)
 	go func() {
-		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(entered)
 			<-release
 			return nil, nil
@@ -8818,7 +8818,7 @@ func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 			if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 				generation: owner.generation,
 				kind: "ordered-producer",
-				apply: func(*goja.Runtime, any, error) {},
+				apply: func(*headlessjs.Runtime, any, error) {},
 			}); err != nil {
 				producerErrors <- err
 			}
@@ -8870,7 +8870,7 @@ func TestPageRuntimeOwnerCompletionIDSequenceExhaustion(t *testing.T) {
 	defer releaseOwner()
 	requestDone := make(chan error, 1)
 	go func() {
-		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 			close(entered)
 			<-release
 			return nil, nil
@@ -8887,7 +8887,7 @@ func TestPageRuntimeOwnerCompletionIDSequenceExhaustion(t *testing.T) {
 	completion := pageRuntimeHostCompletion{
 		generation: owner.generation,
 		kind:       "last-ordered-completion",
-		apply:      func(*goja.Runtime, any, error) {},
+		apply:      func(*headlessjs.Runtime, any, error) {},
 	}
 	if err := owner.enqueueNextHostCompletion(completion); err != nil {
 		t.Fatalf("enqueue final completion ID: %v", err)
@@ -8921,10 +8921,10 @@ func TestPageRuntimeOwnerContextCancellationInterruptsWakeCheckpoint(t *testing.
 
 	started := make(chan struct{})
 	var cleaned atomic.Bool
-	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1052, nil, func(runtime *goja.Runtime) {
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1052, nil, func(runtime *headlessjs.Runtime) {
 		close(started)
 		_, _ = runtime.RunString("while (true) {}")
-	}, func(*goja.Runtime) {
+	}, func(*headlessjs.Runtime) {
 		cleaned.Store(true)
 	})
 	if err != nil {
@@ -8952,7 +8952,7 @@ func TestPageRuntimeOwnerContextCancellationInterruptsWakeCheckpoint(t *testing.
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 		generation: 1052,
 		kind: "after-wake-cancellation",
-		apply: func(*goja.Runtime, any, error) {},
+		apply: func(*headlessjs.Runtime, any, error) {},
 	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
 		t.Fatalf("completion after wake cancellation error = %v, want owner-closed error", err)
 	}

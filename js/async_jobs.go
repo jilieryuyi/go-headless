@@ -1,4 +1,4 @@
-package goja
+package headlessjs
 
 // SetJobQueueNotifier registers a host callback that is invoked when an
 // asynchronous operation queues work for this Runtime. The callback may be

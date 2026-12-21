@@ -22,7 +22,7 @@ import (
 	"testing"
 	"time"
 
-	goja "github.com/jilieryuyi/go-headless/js"
+	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
 func TestNavigateAndInspectDocument(t *testing.T) {
@@ -4571,7 +4571,7 @@ func TestAsyncOwnerDOMNotificationCanReenterPageEval(t *testing.T) {
 	owner := page.jsOwner
 	generation := page.jsGeneration
 	page.jsMu.Unlock()
-	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *goja.Runtime) (any, error) {
+	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
 		_, err := runtime.RunString("document.title = 'async-owner-change'")
 		return nil, err
 	}); err != nil {

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	goja "github.com/jilieryuyi/go-headless/js"
+	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
 var (
@@ -33,13 +33,13 @@ type pageRuntimeHostCompletion struct {
 	kind       string
 	data       any
 	err        error
-	apply      func(*goja.Runtime, any, error)
+	apply      func(*headlessjs.Runtime, any, error)
 }
 
 type pageRuntimeOwnerRequest struct {
 	ctx        context.Context
 	generation uint64
-	run        func(*goja.Runtime) (any, error)
+	run        func(*headlessjs.Runtime) (any, error)
 	result     chan pageRuntimeOwnerResult
 }
 
@@ -48,8 +48,8 @@ type pageRuntimeOwnerRequest struct {
 // Runtime-bound values to callers.
 type pageRuntimeOwner struct {
 	generation uint64
-	wakeHandler func(*goja.Runtime)
-	cleanupHandler func(*goja.Runtime)
+	wakeHandler func(*headlessjs.Runtime)
+	cleanupHandler func(*headlessjs.Runtime)
 	requests   chan pageRuntimeOwnerRequest
 	completions chan pageRuntimeHostCompletion
 	completionMu sync.Mutex
@@ -62,13 +62,13 @@ type pageRuntimeOwner struct {
 	executing  atomic.Bool
 }
 
-func newPageRuntimeOwner(ctx context.Context, initialize func(*goja.Runtime) error) (*pageRuntimeOwner, error) {
+func newPageRuntimeOwner(ctx context.Context, initialize func(*headlessjs.Runtime) error) (*pageRuntimeOwner, error) {
 	return newPageRuntimeOwnerForGeneration(ctx, 1, initialize)
 }
 
 // newPageRuntimeOwnerForGeneration creates an owner bound to one navigation
 // generation. Generation zero is reserved for an uninitialized Page.
-func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, initialize func(*goja.Runtime) error, handlers ...func(*goja.Runtime)) (*pageRuntimeOwner, error) {
+func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, initialize func(*headlessjs.Runtime) error, handlers ...func(*headlessjs.Runtime)) (*pageRuntimeOwner, error) {
 	if generation == 0 {
 		return nil, errors.New("goheadless: page Runtime owner generation must be non-zero")
 	}
@@ -98,7 +98,7 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 	return owner, nil
 }
 
-func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtime) error, initialized chan<- error) {
+func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.Runtime) error, initialized chan<- error) {
 	defer func() {
 		o.closePendingHostCompletions()
 		close(o.done)
@@ -107,7 +107,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 		initialized <- err
 		return
 	}
-	runtime := goja.New()
+	runtime := headlessjs.New()
 	if o.cleanupHandler != nil {
 		defer o.cleanupHandler(runtime)
 	}
@@ -369,7 +369,7 @@ func (o *pageRuntimeOwner) notify() {
 // do serializes one operation on the owner goroutine. The callback must export
 // any Runtime-bound result before returning; callers must not retain Runtime,
 // Value, Object, Promise, or DOM bridge references.
-func (o *pageRuntimeOwner) do(ctx context.Context, run func(*goja.Runtime) (any, error)) (any, error) {
+func (o *pageRuntimeOwner) do(ctx context.Context, run func(*headlessjs.Runtime) (any, error)) (any, error) {
 	if o == nil {
 		return nil, errPageRuntimeOwnerClosed
 	}
@@ -377,7 +377,7 @@ func (o *pageRuntimeOwner) do(ctx context.Context, run func(*goja.Runtime) (any,
 }
 
 // doForGeneration rejects requests created for an older or newer Page realm.
-func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint64, run func(*goja.Runtime) (any, error)) (any, error) {
+func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint64, run func(*headlessjs.Runtime) (any, error)) (any, error) {
 	if o == nil {
 		return nil, errPageRuntimeOwnerClosed
 	}

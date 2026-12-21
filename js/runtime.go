@@ -1,4 +1,4 @@
-package goja
+package headlessjs
 
 import (
 	"bytes"
@@ -1662,7 +1662,7 @@ func(FunctionCall, *Runtime) Value is treated as above, except the *Runtime is a
 func(ConstructorCall) *Object is treated as a native constructor, allowing to use it with the new
 operator:
 
-	func MyObject(call goja.ConstructorCall) *goja.Object {
+	func MyObject(call headlessjs.ConstructorCall) *headlessjs.Object {
 	   // call.This contains the newly created object as per http://www.ecma-international.org/ecma-262/5.1/index.html#sec-13.2.2
 	   // call.Arguments contain arguments passed to the function
 
@@ -1672,7 +1672,7 @@ operator:
 
 	   // If return value is a non-nil *Object, it will be used instead of call.This
 	   // This way it is possible to return a Go struct or a map converted
-	   // into goja.Value using ToValue(), however in this case
+	   // into headlessjs.Value using ToValue(), however in this case
 	   // instanceof will not work as expected, unless you set the prototype:
 	   //
 	   // instance := &myCustomStruct{}

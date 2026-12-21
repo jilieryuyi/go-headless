@@ -18,7 +18,7 @@ import (
 	"strings"
 	"sync"
 
-	goja "github.com/jilieryuyi/go-headless/js"
+	headlessjs "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
@@ -763,7 +763,7 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	}
 	doc, owner, generation := p.document, p.jsOwner, p.jsGeneration
 	pendingChanges := 0
-	value, err := owner.doForGeneration(ctx, generation, func(runtime *goja.Runtime) (any, error) {
+	value, err := owner.doForGeneration(ctx, generation, func(runtime *headlessjs.Runtime) (any, error) {
 		previousHook := doc.onChange
 		doc.onChange = func() { pendingChanges++ }
 		defer func() { doc.onChange = previousHook }()
