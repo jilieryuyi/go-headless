@@ -15,6 +15,7 @@ External classic scripts were fetched with the per-script limit, while the docum
 ## Regression coverage
 
 - `TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget` uses 15 MiB of inline script source and verifies the external fetcher receives a 1 MiB maximum.
+- `TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted` verifies no network fetch occurs after inline scripts consume the entire aggregate allowance.
 - Tests remain in `page_pipeline_test.go`.
 
 ## Status
