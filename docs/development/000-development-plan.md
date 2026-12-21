@@ -10578,3 +10578,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: 3b89f5f.
+
+### Stage 1081 — evalScript argument validation
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover non-string arguments in current and child Realms.
+- [x] Verify rejection without invoking object string coercion.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: 2cd3917.
