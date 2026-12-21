@@ -11595,11 +11595,15 @@ Stage notes: docs/development/961-stage-shared-arraybuffer-public-api.md.
 - [ ] Run focused/full Go tests, race detector, vet, and exact-head CI on supported platforms.
 
 Stage notes: `docs/development/962-stage-arraybuffer-sharedarraybuffer-brand-isolation.md`.
-### Stage 962 — ArrayBuffer / SharedArrayBuffer cross-brand isolation
 
-- [x] Make ArrayBuffer.prototype.byteLength and ArrayBuffer.prototype.slice reject SharedArrayBuffer receivers.
-- [x] Reject SharedArrayBuffer results from ArrayBuffer slice Species and ordinary ArrayBuffer results from SharedArrayBuffer slice Species.
-- [x] Add colocated getter, method borrowing, and cross-brand Species regression tests.
-- [ ] Run focused/full tests, race, vet, and exact-head CI.
+### Stage 963 — Atomics wait/notify ordering and waiter identity
 
-Stage notes: docs/development/962-stage-arraybuffer-sharedarraybuffer-brand-isolation.md.
+- [x] Separate waitable TypedArray validation from shared-buffer validation; notify on ordinary buffers returns 0.
+- [x] Correct wait timeout handling for NaN/+Infinity and negative values.
+- [x] Compare and enqueue under one store lock; zero-timeout path handles notify races.
+- [x] Key wait queues by shared block byte offset across element widths.
+- [x] Add colocated tests for cross-width wakeups, NaN timeout, ordinary-buffer notify, timeout and coercion ordering.
+- [ ] Implement waitAsync with Promise/job-queue integration.
+- [ ] Run focused/full tests, race, vet, and exact-head cross-platform CI.
+
+Stage notes: docs/development/963-stage-atomics-wait-notify-ordering.md.
