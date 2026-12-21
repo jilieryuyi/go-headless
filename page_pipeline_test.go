@@ -1626,6 +1626,7 @@ type concurrentScriptTestFetcher struct {
 	maxActive int
 	delays map[string]time.Duration
 	bodies map[string][]byte
+	failures map[string]error
 }
 
 func (f *concurrentScriptTestFetcher) SupportsConcurrentFetch() bool { return true }
@@ -1643,6 +1644,7 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	case <-time.After(delay):
 	}
 	f.mu.Lock(); f.active--; f.mu.Unlock()
+	if failure := f.failures[request.URL.Path]; failure != nil { return nil, failure }
 	body := []byte(request.URL.Path)
 	if configured, ok := f.bodies[request.URL.Path]; ok { body = configured }
 	if int64(len(body)) > maxBytes { return nil, errors.New("test response exceeds resource limit") }
@@ -1754,30 +1756,90 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 }
 
 func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T) {
+	bad := newScriptTextNode("throw new Error('script execution failed')")
+	good := newScriptTextNode("globalThis.laterScriptRan = true")
+	bad.NextSibling, good.PrevSibling = good, bad
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: bad, LastChild: good}
+	bad.Parent, good.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
 	page := &Page{pipeline: pagePipeline{
 		fetcher: &recordingScriptFetcher{},
-		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
-			return errors.New("script execution failed")
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if strings.Contains(execution.Source, "script execution failed") { return errors.New("script execution failed") }
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 35)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 35)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	var errorEvents int
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { errorEvents++; return goja.Undefined() }); err != nil {
+		t.Fatalf("install script error handler: %v", err)
+	}
 
-	script := newScriptTextNode("throw new Error('script execution failed')")
-	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
-	script.Parent = body
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 35, candidate, session)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
+	if errorEvents != 1 { t.Fatalf("script error events = %d, want 1", errorEvents) }
+	if len(candidate.scripts) != 1 { t.Fatalf("successful script records = %d, want 1", len(candidate.scripts)) }
+	if got := candidate.scripts[0].Source; got != "globalThis.laterScriptRan = true" {
+		t.Fatalf("recorded successful script source = %q", got)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		return runtime.Get("laterScriptRan").ToBoolean(), nil
+	})
+	if err != nil { t.Fatalf("read later script state: %v", err) }
+	if !value.(bool) { t.Fatal("later script did not execute after the failure") }
+}
+
+func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{"/bad.js": 5 * time.Millisecond, "/good.js": 20 * time.Millisecond},
+		bodies: map[string][]byte{"/good.js": []byte("globalThis.asyncSiblingRan = true")},
+		failures: map[string]error{"/bad.js": errors.New("network unavailable")},
+	}
+	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/bad.js"}, {Key: "async", Val: ""}}}
+	good := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/good.js"}, {Key: "async", Val: ""}}}
+	bad.NextSibling, good.PrevSibling = good, bad
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: bad, LastChild: good}
+	bad.Parent, good.Parent = body, body
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-
-	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 35, candidate)
-	if owner != nil { defer owner.close() }
-	if err == nil { t.Fatal("expected script execution error") }
-	if len(candidate.scripts) != 0 {
-		t.Fatalf("failed script was recorded as successfully executed: got %d records", len(candidate.scripts))
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	candidate, err := newNavigationCandidate(context.Background(), 1008)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1008)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	var badErrorEvents int
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { badErrorEvents++; return goja.Undefined() }); err != nil {
+		t.Fatalf("install async script error handler: %v", err)
 	}
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1008, candidate, session)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
+	if badErrorEvents != 1 { t.Fatalf("failed async script error events = %d, want 1", badErrorEvents) }
+	if len(candidate.scripts) != 1 { t.Fatalf("successful script records = %d, want 1", len(candidate.scripts)) }
+	if got := candidate.scripts[0].Record.SourceURL.Path; got != "/good.js" {
+		t.Fatalf("successful async script URL = %q, want /good.js", got)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		return runtime.Get("asyncSiblingRan").ToBoolean(), nil
+	})
+	if err != nil { t.Fatalf("read async sibling state: %v", err) }
+	if !value.(bool) { t.Fatal("successful async sibling did not execute") }
 }
 
 func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing.T) {
