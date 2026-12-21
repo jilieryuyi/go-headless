@@ -1303,3 +1303,22 @@ func TestScanHTMLScriptTokensContextStopsAfterCancellation(t *testing.T) {
 	if visited != 0 { t.Fatalf("visitor calls = %d, want 0 after early cancellation", visited) }
 	if reader.reads == 0 { t.Fatal("scanner did not read input") }
 }
+
+func TestScanHTMLScriptTokensEnforcesInlineScriptLimit(t *testing.T) {
+	input := `<script>` + strings.Repeat("x", maxScriptBytes+1) + `</script>`
+	err := scanHTMLScriptTokens(strings.NewReader(input), func(pageScript) error { return nil })
+	if err == nil || !strings.Contains(err.Error(), "inline script exceeds") {
+		t.Fatalf("scan error = %v, want inline script size-limit error", err)
+	}
+}
+
+func TestScanHTMLScriptTokensDoesNotAccumulateExternalScriptBody(t *testing.T) {
+	input := `<script src="/external.js">` + strings.Repeat("x", maxScriptBytes+1) + `</script>`
+	var got []pageScript
+	if err := scanHTMLScriptTokens(strings.NewReader(input), func(script pageScript) error { got = append(got, script); return nil }); err != nil {
+		t.Fatalf("scan external script: %v", err)
+	}
+	if len(got) != 1 || got[0].src != "/external.js" || got[0].code != "" {
+		t.Fatalf("external script discovery = %#v", got)
+	}
+}
