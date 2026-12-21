@@ -300,3 +300,21 @@ assert.sameValue(caught, true);
 		t.Fatalf("expected original thrown value, got %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertFormattingThrownPrimitive(t *testing.T) {
+	source := `
+[undefined, 0, false, "failure"].forEach(function (value) {
+    var caught = false;
+    try {
+        assert._toString({ toString: function () { throw value; } });
+    } catch (error) {
+        caught = true;
+        assert.sameValue(error, value);
+    }
+    assert.sameValue(caught, true);
+});
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("expected original primitive exceptions, got %#v", got)
+	}
+}
