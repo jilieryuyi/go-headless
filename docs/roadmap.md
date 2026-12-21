@@ -11580,7 +11580,8 @@ Stage notes: docs/development/960-stage-integer-atomics-foundation.md.
 - [x] Implement byteLength and slice with shared-store copying and species construction.
 - [x] Test public construction, TypedArray interoperability, Atomics, slice, and prototype spoof rejection.
 - [ ] Implement resizable/growable SharedArrayBuffer features and complete Test262 validation.
-- [ ] Design safe wait/waitAsync/notify queues and cancellation.
+- [x] Implement synchronous Atomics.wait/notify queues, timeout conversion, atomic compare-and-enqueue, and cross-Runtime wakeup tests.
+- [ ] Implement Atomics.waitAsync with Promise/job-queue integration and cancellation.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
 Stage notes: docs/development/961-stage-shared-arraybuffer-public-api.md.
