@@ -10675,3 +10675,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: ca345da.
+
+### Stage 1090 — Nested Realm global isolation
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover parent, child and grandchild Realm global state isolation.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: 2c504d0.
