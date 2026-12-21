@@ -11177,3 +11177,17 @@ A follow-up documentation-only test comment clarification was committed as `a260
 
 **Code scope:** this increment only recognizes additional valid float values as BFC-establishing. It does not implement float geometry or clearance placement.
 
+
+
+### Stage 1126 — Independent formatting-context display modes
+
+**STATUS: IMPLEMENTATION AND COLOCATED REGRESSIONS COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Extend the formatting-context boundary predicate to recognize `flow-root`, `inline-block`, `table`, `inline-table`, `table-cell`, `table-caption`, `flex`, `inline-flex`, `grid`, and `inline-grid` display modes.
+- [x] Keep `block`, `inline`, and `contents` as non-establishing controls in the same table-driven regression test.
+- [x] Add all cases to the existing `TestLayoutFloatAndClearFormattingContextBoundaries` in `layout_test.go`; no new test file.
+- [ ] Run the focused formatting-context and margin-collapse tests with a 10-second timeout.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; continue fixing failures without blocking on CI.
+- [ ] Record exact-head CI results separately; CI is not a gate for continued implementation.
+
+**Code scope:** this increment updates formatting-context classification only. It does not implement inline formatting, table layout, Flexbox, or Grid layout algorithms.
