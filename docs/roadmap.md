@@ -11324,3 +11324,13 @@ Regression-test commit: `0412cdfda19ca9053ce67936db2c9aefdb75f28f`.
 - [ ] Confirm latest-head Actions completion; current queued runs are not evidence of a pass.
 
 Regression-test commit: `15d08e6115f36d22842c7197fc744885d3027bb2`.
+
+### Stage 945n follow-up — shared TypedArray element conversion matrix
+
+- [x] Add shared-backing coverage for Int8/Uint8, Int16/Uint16, Int32/Uint32, Float32/Float64, BigInt64, and BigUint64 element reads and writes.
+- [x] Exercise signed/unsigned minimum or maximum integer values, floating-point round trips, and 64-bit BigInt lower/upper boundaries.
+- [x] Keep the type matrix in the existing `js/builtin_typedarrays_test.go` test module.
+- [ ] Run focused TypedArray tests, full CGO-disabled suite, race, and vet; resolve failures.
+- [ ] Confirm latest-head Actions completion; queued runs do not count as successful verification.
+
+Regression-test commit: `f82e25ae2ec258b3c00443581dcb5f8bbcc0f235`.
