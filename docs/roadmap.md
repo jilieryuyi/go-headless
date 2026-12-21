@@ -11431,3 +11431,13 @@ Regression-test commit: `aebf76add5056579c9550b6a1b79ba1825630c87`.
 - [ ] Continue Species, differing element types, callback mutation/detachment, and buffer lifecycle audit.
 
 Regression-test commit: `f38ccf47abd743419fcf759a187e0207e828fa75`.
+
+
+### Stage 949 — TypedArray slice Species destination offsets
+
+- [x] Fix same-type `slice` fast paths to honor the destination TypedArray view byte offset for shared and ordinary backing stores.
+- [x] Add a colocated regression for custom Species returning a non-zero-offset view over shared storage.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+- [ ] Audit other bulk-copy fast paths for custom Species destination offsets and aliasing.
+
+Implementation: `00d948c228bdbbef381a429ecbe16160a3ad4000`; regression: `30c07eaa330f7f69bda1b0d010803f9e99133bd8`.
