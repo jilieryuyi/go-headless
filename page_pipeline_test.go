@@ -6419,3 +6419,53 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 	if states[0] { t.Fatal("script with unsuccessful HTTP status executed") }
 	if !states[1] { t.Fatal("valid async sibling did not execute after HTTP status failure") }
 }
+
+func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testing.T) {
+	fetcher := &concurrentStatusScriptTestFetcher{
+		concurrentScriptTestFetcher: &concurrentScriptTestFetcher{delays: map[string]time.Duration{
+			"/bad-async.js": 15 * time.Millisecond,
+			"/slow-defer.js": 180 * time.Millisecond,
+		}},
+		statuses: map[string]int{"/bad-async.js": http.StatusServiceUnavailable},
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	candidate, err := newNavigationCandidate(context.Background(), 1013)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	listener := newScriptTextNode(`globalThis.lifecycle = []; document.addEventListener("DOMContentLoaded", function() { lifecycle.push("DOMContentLoaded"); });`)
+	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/bad-async.js"}, {Key: "async", Val: ""}}}
+	deferred := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/slow-defer.js"}, {Key: "defer", Val: ""}}}
+	listener.NextSibling, bad.PrevSibling = bad, listener
+	bad.NextSibling, deferred.PrevSibling = deferred, bad
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: listener, LastChild: deferred}
+	listener.Parent, bad.Parent, deferred.Parent = body, body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1013)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+	var badErrorEvents int
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value {
+		badErrorEvents++
+		_, runErr := session.owner.runtime.RunString(`lifecycle.push("async-error")`)
+		if runErr != nil { panic(runErr) }
+		return goja.Undefined()
+	}); err != nil { t.Fatalf("install async error handler: %v", err) }
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1013, candidate, session)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if badErrorEvents != 1 { t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents) }
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, runErr := runtime.RunString(`lifecycle.join("|")`)
+		if runErr != nil { return nil, runErr }
+		return result.String(), nil
+	})
+	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
+	if got, want := value.(string), "async-error|DOMContentLoaded"; got != want {
+		t.Fatalf("lifecycle order = %q, want %q", got, want)
+	}
+}
