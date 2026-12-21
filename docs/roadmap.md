@@ -12978,3 +12978,4 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [Stage 3 nested flow-root descendant-margin containment](development/1129-stage-3-nested-flow-root-descendant-margin-containment.md)
 - [Stage 3 empty margin chain at nested flow-root boundary](development/1130-stage-3-empty-margin-chain-flow-root-boundary.md)
 - [Stage 3 flow-root sibling margin strut isolation](development/1131-stage-3-flow-root-sibling-margin-strut-isolation.md)
+- [Stage 3 nested BFC mixed-sign margin containment](development/1132-stage-3-nested-bfc-mixed-sign-margin-containment.md)
