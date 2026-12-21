@@ -12682,3 +12682,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run the focused regression repeatedly, full CGO-disabled tests, race, vet, and exact-head Ubuntu/macOS/Windows CI; repair failures and continue to the next scheduler boundary.
 - Test commit: `a110e076e9cc35c7cbbb4e0e76a50dc88da96e4c`.
 - [ ] Stage 1011 remaining: audit the async/required fetch boundary for additional deterministic completion-order and cancellation interleavings before marking the stage complete.
+
+- [x] Extend the existing deferred-fetch pump regression to verify Promise microtasks queued by an async script are drained before the next defer script executes; no additional test file. Test commit: `81406be40a65fd21d6cb7f022f2da14003cf6081`.
