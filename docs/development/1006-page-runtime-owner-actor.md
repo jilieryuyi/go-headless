@@ -491,3 +491,15 @@ Compatibility boundary: this exposes the current light-DOM dispatch path only; i
 Regression test commit: `4bc28bfb2a1a15b261ced5f9135d0e43b61d6413`.
 
 Compatibility note: this locks down the existing snapshot-and-live-registration-check behavior; it does not claim complete DOM event listener semantics (for example, shadow-tree retargeting and full browser event-handler attributes remain outside this increment).
+
+### 1006.7c follow-up — Propagation stop boundaries and listener exception isolation (2026-12-21)
+
+- [x] Verify ancestor-capture `stopPropagation()` prevents reaching the target and later ancestors.
+- [x] Verify target-capture `stopPropagation()` still permits other listeners on the same target, while preventing bubbling.
+- [x] Verify `stopImmediatePropagation()` suppresses remaining listeners and the `on<type>` handler on the current target.
+- [x] Verify a throwing listener does not abort dispatch or prevent later listeners from running.
+- [x] Keep the regression coverage in `page_pipeline_test.go`.
+- [ ] Verify focused and full CI results for the exact main-branch head; fix failures and continue the plan.
+
+Test commits: `d4211a4170ed0b152af9c3e526fbfc3786a9a8f9`, `ac04125b59b1c929d50b9430117ea3a457b24ff8`.
+
