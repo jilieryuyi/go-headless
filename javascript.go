@@ -1347,22 +1347,33 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		define("defaultPrevented", func() goja.Value { return rt.ToValue(state.defaultPrevented) })
 		define("isTrusted", func() goja.Value { return rt.ToValue(false) })
 		define("timeStamp", func() goja.Value { return rt.ToValue(int64(0)) })
-		_ = object.Set("preventDefault", func(goja.FunctionCall) goja.Value {
-			if state.cancelable && !state.passiveDispatch { state.defaultPrevented = true }
-			return goja.Undefined()
-		})
-		_ = object.Set("stopPropagation", func(goja.FunctionCall) goja.Value {
-			state.propagationStopped = true
-			return goja.Undefined()
-		})
-		_ = object.Set("stopImmediatePropagation", func(goja.FunctionCall) goja.Value {
-			state.propagationStopped = true
-			state.immediatePropagationStopped = true
-			return goja.Undefined()
-		})
 		return object
 	}
 	if err := rt.Set("Event", constructor); err != nil { return err }
+	eventConstructor := rt.Get("Event").ToObject(rt)
+	eventPrototype := eventConstructor.Get("prototype").ToObject(rt)
+	stateFor := func(this goja.Value) *browserDOMEventState {
+		object, ok := this.(*goja.Object)
+		if !ok { return nil }
+		return b.eventStates[object]
+	}
+	if err := eventPrototype.Set("preventDefault", func(call goja.FunctionCall) goja.Value {
+		if state := stateFor(call.This); state != nil && state.cancelable && !state.passiveDispatch {
+			state.defaultPrevented = true
+		}
+		return goja.Undefined()
+	}); err != nil { return err }
+	if err := eventPrototype.Set("stopPropagation", func(call goja.FunctionCall) goja.Value {
+		if state := stateFor(call.This); state != nil { state.propagationStopped = true }
+		return goja.Undefined()
+	}); err != nil { return err }
+	if err := eventPrototype.Set("stopImmediatePropagation", func(call goja.FunctionCall) goja.Value {
+		if state := stateFor(call.This); state != nil {
+			state.propagationStopped = true
+			state.immediatePropagationStopped = true
+		}
+		return goja.Undefined()
+	}); err != nil { return err }
 	customConstructor := func(call goja.ConstructorCall) *goja.Object {
 		event := constructor(call)
 		detail := goja.Value(goja.Null())
@@ -1378,7 +1389,10 @@ func (b *jsDOMBridge) installEventConstructor() error {
 			goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE)
 		return event
 	}
-	return rt.Set("CustomEvent", customConstructor)
+	if err := rt.Set("CustomEvent", customConstructor); err != nil { return err }
+	// CustomEvent instances inherit their Event methods through the prototype chain.
+	_, err := rt.RunString("Object.setPrototypeOf(CustomEvent.prototype, Event.prototype)")
+	return err
 }
 
 // installEventTarget installs the shared listener registration surface on a DOM
