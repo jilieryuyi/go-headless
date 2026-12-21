@@ -545,7 +545,7 @@ func (r *Runtime) typedArrayProto_fill(call FunctionCall) Value {
 		ta.viewedArrayBuf.ensureNotDetached(true)
 		for ; k < final; k++ {
 			if ta.viewedArrayBuf.sharedData != nil {
-				ta.setSharedElement(k, call.Argument(0))
+				ta.setSharedRawElement(k, value)
 			} else {
 				ta.typedArray.setRaw(ta.offset+k, value)
 			}
