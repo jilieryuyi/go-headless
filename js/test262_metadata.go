@@ -80,9 +80,14 @@ func classifyTest262(metadata test262Metadata, capabilities test262Capabilities)
 		}
 	}
 	for _, flag := range metadata.Flags {
-		// The executor deliberately has no module linker yet. A caller
-		// capability must not advertise module execution prematurely.
-		if flag == "module" || !capabilities.Flags[flag] {
+		// Keep the scheduler's allowlist aligned with the executor. A
+		// capability map must not advertise flags the executor cannot run.
+		switch flag {
+		case "onlyStrict", "noStrict", "raw", "async":
+			if !capabilities.Flags[flag] {
+				result.Reasons = append(result.Reasons, "unsupported flag: "+flag)
+			}
+		default:
 			result.Reasons = append(result.Reasons, "unsupported flag: "+flag)
 		}
 	}
