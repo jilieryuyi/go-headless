@@ -30599,3 +30599,13 @@ func TestCSSDirAutoBidiMarksAndIsolateControls(t *testing.T) {
 	content.Data = "‎⁧שלום⁩"
 	assertDirection("ltr")
 }
+
+func TestComputedStyleIgnoresTemplateContainedStyles(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><template><style>p { color: red; }</style></template><p id="outside">outside</p>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	style, err := doc.ComputedStyle("#outside")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if got, _ := style.Get("color"); got != "black" {
+		t.Fatalf("template style leaked into live document: color = %q, want initial black", got)
+	}
+}
