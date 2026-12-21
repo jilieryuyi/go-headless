@@ -9335,7 +9335,7 @@ Regression commits: `80ac624103f9`, `922db87a1d8e`.
 
 ## Finding
 
-The current navigation loop drains completed external async-script fetches at safe Runtime-owner boundaries between parser-blocking and defer script tasks. However, fetching an external parser-blocking/defer script is still synchronous on the navigation goroutine. While that fetch is pending, already-completed async scripts cannot be committed and executed. The current implementation therefore provides DOMContentLoaded independence from pending async fetches, but not prompt async task execution during every blocking resource wait.
+The navigation loop now pumps completed external async-script fetches while parser-blocking and defer resources are pending. Fetch workers return snapshots only; commits and execution remain on the navigation/Runtime-owner path. Cancellation and Runtime-owner shutdown cancel and join required fetch workers before exit. The shared script-source child budget also enforces the remaining aggregate source ceiling during concurrent reads while reserving the same bytes against the navigation-wide resource budget.
 
 ## Scope and acceptance criteria
 
@@ -9343,12 +9343,13 @@ The current navigation loop drains completed external async-script fetches at sa
 - [x] Keep candidate commits and script execution on the navigation path; fetch workers return fetched-resource snapshots only.
 - [x] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
 - [x] Revalidate remaining aggregate source budget after concurrent required fetch completion; add a colocated over-budget regression.
+- [x] Enforce the aggregate script-source ceiling during concurrent reads with a child `ResourceBudget` linked to the navigation budget; account for prior parser-session and inline source bytes.
 - [x] Reuse existing cancellation context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; cancel and join required fetch workers on early exit.
 - [x] Cover overlapping required/async fetch cancellation and Runtime-owner shutdown, worker joins, and absence of late candidate commits.
 - [x] Add deterministic regression coverage in the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
-Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `d5d429c`, and `bc3bbcb`; parser-blocking and defer fetch waits pump async results, and cancellation/Runtime-owner shutdown join required fetch workers. Latest budget guard/test commits: `e08f7ca` and `19fe98f`. Exact-head CI is queued.
+Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `d5d429c`, and `bc3bbcb`; parser-blocking and defer fetch waits pump async results, and cancellation/Runtime-owner shutdown join required fetch workers. Latest budget guard/test commits: `e08f7ca`, `19fe98f`, `8bcc984`, `10e6198`, `133b344`, and `96cdc16`. Exact-head CI is queued.
 
 ## Explicit non-goals
 
