@@ -11635,3 +11635,14 @@ Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
 Stage notes: `docs/development/965-stage-atomics-waitasync-host-integration.md`.
+
+### Stage 966 — Atomics standard behavior corrections
+
+- [x] Support non-wait Atomics operations on ordinary integer TypedArrays.
+- [x] Restrict wait/waitAsync to shared Int32Array/BigInt64Array and return zero from notify on ordinary buffers.
+- [x] Correct isLockFree(4), DoWait coercion order, and sync/async zero-timeout distinction.
+- [x] Revalidate ordinary-buffer operations after conversion side effects.
+- [x] Add colocated regression tests for ordinary buffers, lock-free sizes, and timeout ordering.
+- [ ] Add focused Test262 fixtures and run focused/full tests, race, vet, and exact-head cross-platform CI.
+
+Stage notes: docs/development/966-stage-atomics-standard-behavior-corrections.md.
