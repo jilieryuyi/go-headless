@@ -10927,3 +10927,24 @@ Go workflow 50811267280 was queued at last check; no passing result confirmed.
 7. JS package: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` — shared/ordinary offset and element-width matrix mismatch.
 
 The log also contains many passing DOM and shared-buffer regression tests. Do not treat passing tests as outstanding failures, and do not assume the seven failures share one root cause.
+
+
+### Stage 1112 — Windows debug(5).log triage and first correction pass
+
+**Status: CODE AND TEST CHANGES COMMITTED; FOCUSED VALIDATION PENDING.**
+
+- [x] Read the complete uploaded `debug(5).log` and enumerate all ten failing tests (five root-package, five `js`).
+- [x] Keep the existing module test files; no new one-off test files were added.
+- [x] Add explicit browser microtask checkpoints to the two Promise-rejection handler panic tests so their assertions run after the rejection-reporting checkpoint.
+- [x] Preserve a successfully completed in-flight Runtime owner request when shutdown begins before the callback returns; request/owner context cancellation still overrides the result.
+- [x] Make the async HTTP sibling-state test tolerate nil Go Values returned for absent globals, so the test reports state instead of panicking.
+- [x] Replace the aggregate TypedArray Species mismatch assertion with named checks for map/filter/slice/subarray and reverse-direction slice.
+- [x] Correct the SharedArrayBuffer forged-receiver test: call the byteLength getter on `Object.create(SharedArrayBuffer.prototype)` instead of passing that ordinary array-like object to a TypedArray constructor.
+- [x] Correct shared TypedArray test fixtures/expectations for a six-byte backing store, filter Species aliasing, and overlapping shared destination views.
+- [ ] Run the ten focused tests and resolve any remaining semantic failures from the named diagnostics.
+- [ ] Run `go test ./... -count=1` and `go vet ./...`.
+- [ ] Inspect Actions for the exact updated `main` head on Linux, macOS, and Windows; record completed results, not queued states.
+
+**Commits:** `4d5ee9e` (shared TypedArray expectations), `e538a86` (Species/SAB diagnostics), `93ced2a` (Runtime owner request result), `9a25c3e` (Promise checkpoint and async test safety).
+
+**Failure inventory:** see root `bugfix.md`, section “Latest failure inventory — debug(5).log” (BF-009 through BF-018). The Test262 missing-checkout message is an environment prerequisite notice and is not counted as a failing test.
