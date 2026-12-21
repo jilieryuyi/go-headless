@@ -26,3 +26,5 @@ A tokenizer callback alone is insufficient for browser-like parser blocking. The
 ## Validation status
 
 Implementation and tests are committed on `main`. CI status is pending; the previous Stage 980 workflow run [50728570521](https://github.com/jilieryuyi/go-headless/actions/runs/50728570521) remains queued and does not validate this commit.
+
+The exact-head GitHub Actions run [50728841124](https://github.com/jilieryuyi/go-headless/actions/runs/50728841124) was created for this documentation commit. At the time of this update, the run is queued; no platform result is available yet.
