@@ -68,17 +68,21 @@ Callers submit typed requests and receive results through buffered response chan
 - [x] Bind owners to non-zero navigation generations and reject mismatched requests before Runtime execution.
 - [x] Interrupt active scripts when the owner context is cancelled or the owner is closed; wait for Runtime shutdown.
 - [ ] Add generation-aware publication/swap and stale asynchronous completion rejection at Page integration.
-- [ ] 1006.4 Move parser script execution and DOM bridge initialization into the candidate owner without changing navigation commit semantics.
-- [ ] 1006.5 Publish/swap the candidate owner at commit and close superseded owners safely.
-- [ ] 1006.6 Route Page.Eval and JS-backed Page accessors through the active owner; export values before returning.
+- [x] 1006.4 Move parser script execution and DOM bridge initialization into the candidate owner without changing navigation commit semantics.
+- [x] 1006.5 Publish/swap the candidate owner at commit and close superseded owners safely.
+- [x] 1006.6 Route Page.Eval through the active owner; export values before returning.
 - [ ] 1006.7 Connect async Runtime wakeups to the persistent owner and test Promise/queueMicrotask completion after Navigate returns.
 - [ ] 1006.8 Add race, shutdown, navigation replacement, callback reentrancy, and cross-platform CI coverage.
 
 ## Progress
 
 - Added internal `pageRuntimeOwner` in `runtime_owner.go`. It creates the Runtime on its own goroutine, serializes request callbacks, and installs a signal-only notifier that wakes the owner to call `RunJobs`.
-- Added colocated tests in `page_pipeline_test.go` for sequential request ordering, a real `Atomics.waitAsync` completion drained after a wake, cancelled requests, closed-owner rejection, stale-generation rejection, and active infinite-script interruption for request cancellation, owner-context cancellation, and explicit close.
-- This is an isolated owner primitive, not yet wired into `Page.Navigate`, parser sessions, or `Page.Eval`. The current Page still uses its legacy `jsMu`-serialized caller-owned Runtime. Do not claim post-navigation async execution for Page until the integration slices below are complete.
+- Parser sessions now initialize the DOM bridge and browser event loop on the candidate owner. Parser-blocking, async, and deferred classic scripts execute through owner requests; `ScriptExecution.Runtime` is only passed to the executor during the owner callback.
+- Navigation commit publishes the candidate owner and its generation with the document, then closes the previous owner outside Page locks. Failed candidates close their unpublished owner.
+- `Page.Eval` now submits a generation-bound request and exports the result on the owner goroutine. Candidate script diagnostics omit Runtime pointers.
+- `Page.Close` cancels navigation and closes the active owner. `Browser` tracks pages, closes them during `Browser.Close`, rejects new pages after shutdown, and removes individually closed pages from its registry.
+- Added colocated tests for owner publication, navigation replacement/old-owner shutdown, and Browser shutdown cleanup, in addition to the isolated owner tests.
+- Post-navigation owner wakeups currently drain Goja jobs. Full browser microtask checkpoint/rejection-event semantics and asynchronous Page integration tests remain in Stage 1006.7; do not claim that public Promise rejection events or all host async callbacks are complete.
 
 ## Acceptance criteria
 
