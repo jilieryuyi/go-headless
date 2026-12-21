@@ -3316,3 +3316,45 @@ func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T)
 		t.Fatalf("completion apply count = %d, want exactly 1", got)
 	}
 }
+
+
+func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`globalThis.duplicateRejection = Promise.reject("duplicate");`); err != nil {
+		t.Fatalf("create rejected promise: %v", err)
+	}
+	promise, ok := runtime.Get("duplicateRejection").Export().(*goja.Promise)
+	if !ok || promise == nil {
+		t.Fatal("export rejected Promise")
+	}
+
+	// Replaying the reject transition while pending must not duplicate it.
+	loop.trackPromiseRejection(promise, goja.PromiseRejectionReject)
+	loop.trackPromiseRejection(promise, goja.PromiseRejectionReject)
+	if got := len(loop.pendingPromiseRejections); got != 1 {
+		t.Fatalf("pending rejection count = %d, want 1", got)
+	}
+	if got := loop.droppedPromiseRejectionEvents; got != 0 {
+		t.Fatalf("dropped rejection count = %d, want 0", got)
+	}
+
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform checkpoint: %v", err)
+	}
+	if got := len(loop.unhandledPromiseRejections); got != 1 {
+		t.Fatalf("unhandled rejection count = %d, want 1", got)
+	}
+
+	// Replaying the same transition after reporting must remain idempotent.
+	loop.trackPromiseRejection(promise, goja.PromiseRejectionReject)
+	if got := len(loop.pendingPromiseRejections); got != 0 {
+		t.Fatalf("pending rejection count after duplicate = %d, want 0", got)
+	}
+	if got := len(loop.unhandledPromiseRejections); got != 1 {
+		t.Fatalf("unhandled rejection count after duplicate = %d, want 1", got)
+	}
+}
