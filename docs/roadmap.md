@@ -12064,6 +12064,17 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 999 — Browser event-loop foundation
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add a navigation-goroutine-owned FIFO task queue and microtask queue.
+- [x] Run a microtask checkpoint after each task and drain nested microtasks to quiescence.
+- [x] Add cancellation, error propagation, closed-queue checks, and a microtask starvation guard.
+- [x] Route resumable parser-blocking script execution through event-loop tasks.
+- [x] Add queue and parser-session regression tests in `page_pipeline_test.go`.
+- [ ] Connect Goja Promise/queueMicrotask hooks and async resource completion dispatch; then run full validation and CI.
+- Detailed record: [999-browser-event-loop-foundation.md](development/999-browser-event-loop-foundation.md).
+
 ### Stage 998 — Inline classic-script parser semantics
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
