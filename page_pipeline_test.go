@@ -4870,3 +4870,41 @@ func TestDOMEventOncePassiveListenerWithAbortSignal(t *testing.T) {
 		t.Fatal("test event should be cancelable")
 	}
 }
+
+func TestDOMAbortSignalAlreadyAbortedAndDuplicateRegistration(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		const alreadyAborted = new AbortController();
+		alreadyAborted.abort("too late");
+		globalThis.alreadyAbortedCalls = 0;
+		target.addEventListener("already-aborted", () => alreadyAbortedCalls++, {
+			signal: alreadyAborted.signal
+		});
+
+		const first = new AbortController();
+		const second = new AbortController();
+		globalThis.duplicateSignalCalls = 0;
+		const sharedListener = () => duplicateSignalCalls++;
+		target.addEventListener("duplicate-signal", sharedListener, { signal: first.signal });
+		// Duplicate callback + capture must preserve the original registration,
+		// including its original AbortSignal.
+		target.addEventListener("duplicate-signal", sharedListener, { signal: second.signal });
+		second.abort();
+		target.dispatchEvent(new Event("duplicate-signal"));
+		first.abort();
+		target.dispatchEvent(new Event("duplicate-signal"));
+	`); err != nil {
+		t.Fatalf("exercise AbortSignal registration boundaries: %v", err)
+	}
+	if got := runtime.Get("alreadyAbortedCalls").ToInteger(); got != 0 {
+		t.Fatalf("alreadyAbortedCalls = %d, want 0", got)
+	}
+	if got := runtime.Get("duplicateSignalCalls").ToInteger(); got != 1 {
+		t.Fatalf("duplicateSignalCalls = %d, want 1", got)
+	}
+}
