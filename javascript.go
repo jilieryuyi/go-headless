@@ -39,6 +39,7 @@ type browserEventLoop struct {
 	handledPromiseSet map[*goja.Promise]struct{}
 	unhandledPromiseRejections []browserPromiseRejection
 	handledPromiseRejections []browserPromiseRejection
+	dispatchPromiseRejection func(string, browserPromiseRejection)
 	droppedPromiseRejectionEvents uint64
 	wakeOnce sync.Once
 	wake chan struct{}
@@ -151,10 +152,11 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 		if reason, reported := l.reportedPromiseRejections[promise]; reported {
 			delete(l.reportedPromiseRejections, promise)
 			if len(l.handledPromiseRejections) < maxReportedMicrotaskErrors {
-				l.handledPromiseRejections = append(l.handledPromiseRejections, browserPromiseRejection{
-					Promise: promise,
-					Reason: reason,
-				})
+				rejection := browserPromiseRejection{Promise: promise, Reason: reason}
+				l.handledPromiseRejections = append(l.handledPromiseRejections, rejection)
+				if l.dispatchPromiseRejection != nil {
+					l.dispatchPromiseRejection("rejectionhandled", rejection)
+				}
 			} else {
 				l.droppedPromiseRejectionEvents++
 			}
@@ -168,10 +170,11 @@ func (l *browserEventLoop) flushPromiseRejections() {
 	}
 	for promise, reason := range l.pendingPromiseRejections {
 		if len(l.unhandledPromiseRejections) < maxReportedMicrotaskErrors {
-			l.unhandledPromiseRejections = append(l.unhandledPromiseRejections, browserPromiseRejection{
-				Promise: promise,
-				Reason: reason,
-			})
+			rejection := browserPromiseRejection{Promise: promise, Reason: reason}
+			l.unhandledPromiseRejections = append(l.unhandledPromiseRejections, rejection)
+			if l.dispatchPromiseRejection != nil {
+				l.dispatchPromiseRejection("unhandledrejection", rejection)
+			}
 			if l.reportedPromiseRejections == nil {
 				l.reportedPromiseRejections = make(map[*goja.Promise]goja.Value)
 			}
@@ -284,6 +287,8 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *goja.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
 		bridge := newJSDOMBridge(runtime, doc)
+		bridge.eventLoop = session.eventLoop
+		session.eventLoop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 		if err := bridge.install(); err != nil {
 			return fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
 		}
@@ -1154,6 +1159,8 @@ type jsDOMBridge struct {
 	document *Document
 	elements map[*xhtml.Node]*goja.Object
 	nodes    map[*goja.Object]*Element
+	windowListeners map[string][]goja.Value
+	eventLoop *browserEventLoop
 }
 
 func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
@@ -1161,6 +1168,7 @@ func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 		runtime: runtime, document: document,
 		elements: make(map[*xhtml.Node]*goja.Object),
 		nodes: make(map[*goja.Object]*Element),
+		windowListeners: make(map[string][]goja.Value),
 	}
 }
 
@@ -1230,6 +1238,29 @@ func (b *jsDOMBridge) install() error {
 	if err := rt.Set("document", document); err != nil { return err }
 
 	window := rt.GlobalObject()
+	if err := window.Set("addEventListener", func(call goja.FunctionCall) goja.Value {
+		if len(call.Arguments) < 2 { panic(rt.NewTypeError("addEventListener requires an event type and listener")) }
+		eventType := call.Argument(0).String()
+		listener := call.Argument(1)
+		if _, ok := goja.AssertFunction(listener); !ok { return goja.Undefined() }
+		for _, existing := range b.windowListeners[eventType] {
+			if existing.SameAs(listener) { return goja.Undefined() }
+		}
+		b.windowListeners[eventType] = append(b.windowListeners[eventType], listener)
+		return goja.Undefined()
+	}); err != nil { return err }
+	if err := window.Set("removeEventListener", func(call goja.FunctionCall) goja.Value {
+		if len(call.Arguments) < 2 { panic(rt.NewTypeError("removeEventListener requires an event type and listener")) }
+		eventType, listener := call.Argument(0).String(), call.Argument(1)
+		listeners := b.windowListeners[eventType]
+		for i, existing := range listeners {
+			if existing.SameAs(listener) {
+				b.windowListeners[eventType] = append(listeners[:i], listeners[i+1:]...)
+				break
+			}
+		}
+		return goja.Undefined()
+	}); err != nil { return err }
 	if err := window.Set("document", document); err != nil { return err }
 	if err := window.Set("window", window); err != nil { return err }
 	if err := window.Set("self", window); err != nil { return err }
@@ -1241,6 +1272,47 @@ func (b *jsDOMBridge) install() error {
 		if err := console.Set(method, noop); err != nil { return err }
 	}
 	return rt.Set("console", console)
+}
+
+
+func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection browserPromiseRejection) {
+	if b == nil || b.runtime == nil { return }
+	rt := b.runtime
+	event := rt.NewObject()
+	defaultPrevented := false
+	_ = event.Set("type", eventType)
+	_ = event.Set("promise", rejection.Promise)
+	_ = event.Set("reason", rejection.Reason)
+	_ = event.Set("cancelable", true)
+	_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
+		defaultPrevented = true
+		return goja.Undefined()
+	})
+	_ = event.DefineAccessorProperty("defaultPrevented",
+		rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(defaultPrevented) }),
+		goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE)
+	window := rt.GlobalObject()
+	dispatch := func(listener goja.Value) {
+		callback, ok := goja.AssertFunction(listener)
+		if !ok { return }
+		if _, err := callback(window, event); err != nil && b.eventLoop != nil {
+			if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
+				b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s listener: %w", eventType, err))
+			} else {
+				b.eventLoop.droppedReportedErrors++
+			}
+		}
+	}
+	for _, listener := range append([]goja.Value(nil), b.windowListeners[eventType]...) {
+		dispatch(listener)
+	}
+	property := "on" + eventType
+	if listener := window.Get(property); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
+		dispatch(listener)
+	}
+	// The event object exposes preventDefault/defaultPrevented. The current
+	// host has no console/reporting surface yet, so cancellation is observable
+	// to script but does not suppress an external console report.
 }
 
 func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
