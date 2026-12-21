@@ -238,9 +238,13 @@ type parserScriptExecutionSession struct {
 	executedNodes map[*xhtml.Node]struct{}
 }
 
-func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, generation uint64) (*parserScriptExecutionSession, error) {
+func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, generations ...uint64) (*parserScriptExecutionSession, error) {
 	if p == nil || doc == nil || doc.root == nil {
 		return nil, fmt.Errorf("goheadless: parser script execution requires a page and document")
+	}
+	generation := uint64(1)
+	if len(generations) > 0 {
+		generation = generations[0]
 	}
 	executor := p.pipeline.scriptExecutor
 	if executor == nil {
@@ -308,7 +312,11 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	if candidate == nil {
 		return fmt.Errorf("goheadless: parser script execution requires a navigation candidate")
 	}
-	_, err := s.owner.doForGeneration(execCtx, candidate.sequence, func(runtime *goja.Runtime) (any, error) {
+	generation := candidate.sequence
+	if generation == 0 {
+		generation = s.owner.generation
+	}
+	_, err := s.owner.doForGeneration(execCtx, generation, func(runtime *goja.Runtime) (any, error) {
 		execution.Runtime = runtime
 		if candidate != nil {
 			recorded := execution
