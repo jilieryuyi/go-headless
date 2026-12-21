@@ -1862,6 +1862,54 @@ func TestLayoutSignedMarginsCollapseAcrossMultipleEmptyBlocksBetweenBFCs(t *test
 	}
 }
 
+
+func TestLayoutEmptyBlockPaddingStopsMarginCollapseBetweenBFCs(t *testing.T) {
+	tests := []struct {
+		name string
+		separatorStyle string
+	}{
+		{name: "top padding", separatorStyle: "padding-top: 1px;"},
+		{name: "top border", separatorStyle: "border-top: 1px solid;"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.first { overflow: hidden; margin-bottom: 30px; }
+				.first-child, .second-child { height: 10px; }
+				.empty { margin-top: -20px; margin-bottom: 15px; ` + tc.separatorStyle + ` }
+				.second { display: flow-root; margin-top: 25px; }
+			</style></head><body>
+				<div class="first"><div class="first-child"></div></div>
+				<div class="empty"></div>
+				<div class="second"><div class="second-child"></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 3 || len(body.Children[0].Children) != 1 ||
+				len(body.Children[2].Children) != 1 {
+				t.Fatalf("unexpected BFC/separator structure: %+v", body.Children)
+			}
+			first, empty, second := body.Children[0], body.Children[1], body.Children[2]
+			if empty.Content.Height != 0 || len(empty.Children) != 0 {
+				t.Fatalf("separator should have zero content height and no children: %+v", empty)
+			}
+			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+			if gotGap != 36 {
+				t.Fatalf("padding/border should stop empty-block margin collapse: gap=%v, want 36; first=%+v empty=%+v second=%+v",
+					gotGap, first, empty, second)
+			}
+		})
+	}
+}
+
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name        string
