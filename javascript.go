@@ -842,6 +842,8 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	unsupportedType := ""
 	var extractionErr error
 	scriptOrder, totalInlineBytes := 0, 0
+	priorScriptBytes := 0
+	if parserSession != nil { priorScriptBytes = parserSession.totalBytes }
 	walk(doc.root, func(node *xhtml.Node) {
 		if extractionErr != nil || !isExecutableHTMLScriptNode(node) { return }
 		scriptType := strings.ToLower(strings.TrimSpace(strings.Split(attribute(node, "type"), ";")[0]))
@@ -861,7 +863,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				// script a deferred network task; it executes in document order.
 				scheduling = ScriptSchedulingParserBlocking
 				var sourceBytes int
-				code, sourceBytes, extractionErr = boundedScriptTextContent(node, maxScriptBytes, maxTotalScriptBytes-totalInlineBytes)
+				code, sourceBytes, extractionErr = boundedScriptTextContent(node, maxScriptBytes, maxTotalScriptBytes-priorScriptBytes-totalInlineBytes)
 				totalInlineBytes += sourceBytes
 			}
 			scripts = append(scripts, pageScript{node: node, src: src, code: code, order: currentOrder, scheduling: scheduling})
@@ -886,8 +888,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	if parserSession.owner == nil || parserSession.eventLoop == nil {
 		return nil, fmt.Errorf("goheadless: candidate JavaScript Runtime owner is not initialized")
 	}
-	totalBytes := 0
-	if parserSession != nil { totalBytes = parserSession.totalBytes }
+	totalBytes := priorScriptBytes
+	remainingSourceBytes := maxTotalScriptBytes-priorScriptBytes-totalInlineBytes
+	if remainingSourceBytes < 0 { return nil, fmt.Errorf("goheadless: total script source exceeds the configured size limit") }
+	scriptBudget := newChildResourceBudget(int64(remainingSourceBytes), candidate.budget)
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = gojaScriptExecutor{} }
 	eventLoop := parserSession.eventLoop
@@ -933,8 +937,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		reference, err := url.Parse(script.src)
 		if err != nil { return "", "", nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err) }
 		resolved := baseURL.ResolveReference(reference)
-		remaining := maxTotalScriptBytes-totalBytes
-		fetched, err := p.fetchScriptResource(execCtx, resolved, candidate.budget, int64(remaining))
+		fetched, err := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remainingSourceBytes))
 		if err != nil { return "", "", nil, err }
 		source, finalURL, err := p.commitFetchedScriptResource(fetched, navigationSeq, candidate)
 		return source, finalURL, resolved, err
@@ -948,9 +951,8 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	var asyncDone <-chan error
 	if len(asyncExternal) > 0 {
 		if fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher); ok && fetcher.SupportsConcurrentFetch() {
-			remaining := maxTotalScriptBytes-totalInlineBytes
 			var startErr error
-			asyncResults, asyncDone, startErr = p.startAsyncScriptResourceFetches(execCtx, parserSession.owner, asyncExternal, baseURL, candidate.budget, int64(remaining))
+			asyncResults, asyncDone, startErr = p.startAsyncScriptResourceFetches(execCtx, parserSession.owner, asyncExternal, baseURL, scriptBudget, int64(remainingSourceBytes))
 			if startErr != nil { return nil, startErr }
 		}
 	}
@@ -1035,7 +1037,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		type requiredFetchResult struct { fetched *fetchedScriptResource; err error }
 		required := make(chan requiredFetchResult, 1)
 		go func() {
-			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, candidate.budget, int64(remaining))
+			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remainingSourceBytes))
 			required <- requiredFetchResult{fetched: fetched, err: fetchErr}
 		}()
 		stopRequiredFetch := func() {
