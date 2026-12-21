@@ -12064,6 +12064,20 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 992 — Resumable parser navigation integration
+**Status: DEFAULT NAVIGATION PATH INTEGRATED; CI VALIDATION PENDING**
+
+- [x] Use `ResumableHTMLDocumentParser.NewSession` in default navigation.
+- [x] Run parser-blocking classic scripts at parser pauses through the candidate-owned dependency handler.
+- [x] Reuse one JS Runtime and DOM bridge for parser-time scripts and remaining post-parse classic scripts.
+- [x] Avoid reloading prepared blocking stylesheets and re-executing parser-time scripts.
+- [x] Share CSS import cache across parser-time and post-parse preparation.
+- [x] Preserve custom non-resumable parser fallback.
+- [x] Add navigation-level regression coverage for dependency order, parser pause timing, runtime identity, and final DOM completion.
+- [ ] Verify Ubuntu, Windows, and macOS CI; fix any failures.
+- [ ] Follow up on true async/defer scheduling and unified DOM-order CSS cascade.
+- Detailed record: [992-stage-resumable-navigation-integration.md](development/992-stage-resumable-navigation-integration.md).
+
 ### Stage 991 — Candidate-owned parser checkpoint handler
 **Status: HANDLER AND REGRESSION TESTS COMMITTED; NAVIGATE INTEGRATION PENDING**
 
