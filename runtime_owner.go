@@ -112,8 +112,27 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 		defer o.cleanupHandler(runtime)
 	}
 	if initialize != nil {
-		if err := initialize(runtime); err != nil {
-			initialized <- err
+		// Initialization may execute arbitrary JavaScript. Keep the same
+		// cross-goroutine interruption guarantee as ordinary owner requests.
+		initializationFinished := make(chan struct{})
+		initializationWatcherFinished := make(chan struct{})
+		go func() {
+			defer close(initializationWatcherFinished)
+			select {
+			case <-ctx.Done():
+				runtime.Interrupt(ctx.Err())
+			case <-initializationFinished:
+			}
+		}()
+		initializeErr := initialize(runtime)
+		close(initializationFinished)
+		<-initializationWatcherFinished
+		runtime.ClearInterrupt()
+		if ctx.Err() != nil {
+			initializeErr = ctx.Err()
+		}
+		if initializeErr != nil {
+			initialized <- initializeErr
 			return
 		}
 	}
