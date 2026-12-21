@@ -9307,3 +9307,22 @@ Regression commit: `42288c693a42`, `0b57240c6d2a`.
 
 Implementation: `a94dcc55c3ab`, `fadb1eada565`, `59dfc602bbb6`, `9b0313b1b17f`.
 Tests: `e52dbe00a5f3`, `7ce258482d17`, `6d84052f15a1`, `e326cf08d739`, `e188d9207b46`.
+
+
+# Async classic-script scheduling follow-up — DOMContentLoaded independence (2026-12-21)
+
+**Status: scheduling change and concurrent/sequential regression coverage committed; exact-head validation pending.**
+
+- [x] Do not wait for all external async fetches before transitioning the document to `interactive`.
+- [x] Execute already-completed async fetches at safe Runtime-owner boundaries between parser-blocking/defer script tasks.
+- [x] Execute defer scripts in document order after the interactive transition.
+- [x] Dispatch `DOMContentLoaded` after defer scripts without waiting for pending external async scripts.
+- [x] Continue waiting for pending async scripts before candidate commit and window `load`.
+- [x] Preserve sequential fallback for fetchers without concurrent opt-in, while keeping their async script execution after `DOMContentLoaded`.
+- [x] Add regression coverage for concurrent completion after DOMContentLoaded and the sequential fallback.
+- [ ] Audit async error handling: network/script errors should be reported without incorrectly aborting the entire document lifecycle.
+- [ ] Add deterministic scheduler/task-queue coverage for async completion racing defer execution and DOMContentLoaded.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head multi-platform CI.
+
+Implementation commits: `a8e5fea78fb6`, `7a2b6bf41e0a`.
+Regression commits: `80ac624103f9`, `922db87a1d8e`.
