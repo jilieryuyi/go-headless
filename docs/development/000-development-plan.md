@@ -10072,3 +10072,18 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1036-stage-concurrent-fetcher-contract.md](1036-stage-concurrent-fetcher-contract.md).
 
+
+
+### Stage 1037 — Partial concurrent resource-batch failures
+
+- [x] Audit fetchResourceBatch's result-slot and worker-drain behavior.
+- [x] Add a mixed-outcome concurrent batch regression: slower success, individual failure, faster success.
+- [x] Assert every result remains associated with its original request slot despite out-of-order completion.
+- [x] Assert the failed request has no response and does not consume budget; successful responses remain accounted.
+- [x] Assert all fetch workers have exited before fetchResourceBatch returns.
+- [x] Reuse page_pipeline_test.go; no new test file.
+- [ ] Run focused batch/fetcher/ResourceBudget tests repeatedly and under the race detector.
+- [ ] Run full CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1037-stage-partial-concurrent-batch-failures.md](1037-stage-partial-concurrent-batch-failures.md).
+
