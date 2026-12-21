@@ -1666,18 +1666,12 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 		{src: "/first.js", order: 0}, {src: "/second.js", order: 1},
 	}, baseURL, NewResourceBudget(1024), 10)
 	if err != nil { t.Fatalf("start async fetches: %v", err) }
-	var received int
-	var budgetErrors int
-	for received < 2 {
-		select {
-		case result := <-results:
-			received++
-			if errors.Is(result.err, errResourceBudgetExceeded) { budgetErrors++ }
-		case <-time.After(time.Second):
-			t.Fatal("timed out waiting for both async fetch completions")
-		}
+	select {
+	case result := <-results:
+		if !errors.Is(result.err, errResourceBudgetExceeded) { t.Fatalf("async fetch error = %v, want aggregate resource budget error", result.err) }
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for aggregate budget failure")
 	}
-	if budgetErrors != 1 { t.Fatalf("aggregate budget failures = %d, want 1", budgetErrors) }
 	if err := <-done; err != nil { t.Fatalf("fetch coordinator returned unexpected error: %v", err) }
 }
 
