@@ -2042,3 +2042,53 @@ func TestSharedTypedArrayAliasingAndCopyingAlgorithms(t *testing.T) {
 		}
 	}
 }
+
+
+func TestSharedTypedArraySliceSpeciesHonorsDestinationOffset(t *testing.T) {
+	vm := New()
+	if _, err := vm.RunString(`var speciesSource = new Uint8Array([1, 2, 3, 4, 5, 6]);`); err != nil {
+		t.Fatal(err)
+	}
+	array := vm.Get("speciesSource").(*Object).self.(*typedArrayObject)
+	store, err := newSharedByteStore(len(array.viewedArrayBuf.data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.writeAt(0, array.viewedArrayBuf.data) {
+		t.Fatal("failed to initialize shared species source")
+	}
+	array.viewedArrayBuf.sharedData = store
+	array.viewedArrayBuf.data = nil
+	if err := vm.Set("speciesSource", array.val); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := vm.RunString(`(() => {
+		const backing = speciesSource.buffer;
+		const customConstructor = {};
+		customConstructor[Symbol.species] = function(length) {
+			return new Uint8Array(backing, 2, length);
+		};
+		Object.defineProperty(speciesSource, "constructor", { value: customConstructor });
+		const sliced = speciesSource.slice(1, 3);
+		return sliced.byteOffset === 2 &&
+			sliced.join(",") === "2,3" &&
+			speciesSource.join(",") === "1,2,2,3,5,6";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("slice must write copied elements at the Species result's view offset")
+	}
+	snapshot := make([]byte, 6)
+	if !store.readAt(0, snapshot) {
+		t.Fatal("failed to read shared species source")
+	}
+	want := []byte{1, 2, 2, 3, 5, 6}
+	for i := range want {
+		if snapshot[i] != want[i] {
+			t.Fatalf("shared species backing byte %d = %d, want %d", i, snapshot[i], want[i])
+		}
+	}
+}
