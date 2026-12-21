@@ -1139,7 +1139,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				// was in flight. Revalidate against the navigation-owned total
 				// immediately before committing the concurrently fetched resource.
 				if result.fetched == nil || result.fetched.resource == nil {
-					return "", "", nil, fmt.Errorf("goheadless: required script fetch returned an incomplete resource")
+					return "", "", nil, fmt.Errorf("%w: required script fetch returned an incomplete resource", errScriptCommitInfrastructure)
 				}
 				if int64(len(result.fetched.resource.Body)) > int64(maxTotalScriptBytes-totalBytes) {
 					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
@@ -1460,7 +1460,7 @@ func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budg
 		return nil, fmt.Errorf("unsupported script URL")
 	}
 	if p == nil || p.pipeline.fetcher == nil {
-		return nil, fmt.Errorf("resource loader is not initialized")
+		return nil, fmt.Errorf("%w: resource loader is not initialized", errScriptCommitInfrastructure)
 	}
 	maxBytes := int64(maxScriptBytes)
 	if remainingBytes <= 0 {
