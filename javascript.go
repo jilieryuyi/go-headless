@@ -1289,13 +1289,19 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	if owner == nil { return nil, nil, errPageRuntimeOwnerClosed }
 	fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher)
 	if !ok || !fetcher.SupportsConcurrentFetch() { return nil, nil, fmt.Errorf("goheadless: resource fetcher does not opt in to concurrent fetches") }
-	if baseURL == nil { return nil, nil, fmt.Errorf("goheadless: resolve async script: page URL is unavailable") }
-	type fetchJob struct { script pageScript; target *url.URL }
+	type fetchJob struct { script pageScript; target *url.URL; err error }
 	jobs := make(chan fetchJob, len(scripts))
 	for _, script := range scripts {
 		if script.src == "" { continue }
+		if baseURL == nil {
+			jobs <- fetchJob{script: script, err: fmt.Errorf("goheadless: page URL is unavailable")}
+			continue
+		}
 		reference, err := url.Parse(script.src)
-		if err != nil { return nil, nil, fmt.Errorf("goheadless: invalid async script URL %q: %w", script.src, err) }
+		if err != nil {
+			jobs <- fetchJob{script: script, err: fmt.Errorf("goheadless: invalid async script URL %q: %w", script.src, err)}
+			continue
+		}
 		jobs <- fetchJob{script: script, target: baseURL.ResolveReference(reference)}
 	}
 	close(jobs)
@@ -1318,7 +1324,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 				case <-fetchCtx.Done(): return
 				case job, open := <-jobs:
 					if !open { return }
-					fetched, err := p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes)
+					var fetched *fetchedScriptResource
+					err := job.err
+					if err == nil { fetched, err = p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes) }
 					completedAt := time.Now()
 					if err == nil {
 						sourceBudgetMu.Lock()
@@ -1448,7 +1456,7 @@ func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budg
 	}
 	maxBytes := int64(maxScriptBytes)
 	if remainingBytes <= 0 {
-		return nil, fmt.Errorf("goheadless: no remaining script source budget")
+		return nil, fmt.Errorf("%w: no remaining script source budget", errScriptSourceBudgetExceeded)
 	}
 	if remainingBytes < maxBytes {
 		maxBytes = remainingBytes
