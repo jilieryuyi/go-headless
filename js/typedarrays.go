@@ -822,9 +822,9 @@ func (a *typedArrayObject) getSharedElement(idx int) Value {
 	case *float64Array:
 		raw = math.Float64bits(a.viewedArrayBuf.getFloat64(byteOffset, nativeEndian))
 	case *bigInt64Array:
-		return bigIntToValue(big.NewInt(int64(a.viewedArrayBuf.getUint64(byteOffset, nativeEndian))))
+		return (*valueBigInt)(big.NewInt(int64(a.viewedArrayBuf.getUint64(byteOffset, nativeEndian))))
 	case *bigUint64Array:
-		return bigIntToValue(new(big.Int).SetUint64(a.viewedArrayBuf.getUint64(byteOffset, nativeEndian)))
+		return (*valueBigInt)(new(big.Int).SetUint64(a.viewedArrayBuf.getUint64(byteOffset, nativeEndian)))
 	default:
 		panic("unsupported TypedArray element type")
 	}
