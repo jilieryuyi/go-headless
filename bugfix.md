@@ -381,3 +381,12 @@ The complete 38,673-line Windows log contains **one failing test entry**, in the
 - `fc56a56` — expect the canonical trailing slash in the root navigation URL regression.
 
 **Verification:** this log was generated before the BF-061 test expectation update. No new Go test or vet result is available for commit `fc56a56`; rerun the focused test, full suite, and vet. Check Actions for the exact commit and record completed jobs only.
+
+
+## Latest verification — debug(20261221-214900).log
+
+The complete 38,671-line uploaded Windows test log contains **no failing test entries**. No `--- FAIL`, test panic, or compiler error was found. The root package and every package with tests report successful completion; packages without tests are reported as such. No new BF item is required for this log.
+
+**Verification evidence:** the supplied full-suite log confirms that the previously committed BF-041 through BF-061 changes are no longer producing test failures in this run. This is evidence from the user's Windows run; it does not establish `go vet ./...` or GitHub Actions success.
+
+**Remaining checks:** run `go vet ./...` and inspect exact-head Actions run [50835366255](https://github.com/jilieryuyi/go-headless/actions/runs/50835366255). The run was queued when checked, so CI remains pending.
