@@ -201,3 +201,15 @@ Regression commit: `5b3010c3148281561800a0ac8d55f6b4ac40c216`.
 - [ ] Move page `Eval` and realm ownership behind the same engine-neutral realm interface.
 - [ ] Implement parser-time, async/defer, and module execution semantics after the navigation contract is stable.
 
+
+
+## Progress update — CSS import prelude parsing
+
+- [x] Extend `StylesheetModel` with structured top-level CSS import metadata.
+- [x] Parse quoted-string and `url(...)` import forms, retaining media qualifiers.
+- [x] Stop import discovery at the first non-prelude statement; late imports are not treated as fetch candidates.
+- [x] Keep the processor network-free and add a colocated parser regression.
+- [ ] Implement recursive import fetching against each stylesheet's final URL, with media filtering, cycle/depth/count protection, cancellation, and shared navigation-budget accounting.
+
+Implementation commit: `88e1ce2b4115e973bb425ac8f00fdbfdc7a2d08e`.
+Regression commit: `b842935331c496b125befbf83e1e65861a024113`.
