@@ -1808,7 +1808,9 @@ func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 	result, err := vm.RunString(`
 		(() => {
 			const view = new Int32Array(waitOrderBuffer);
-			if (Atomics.wait(view, 0, 1, 100) !== "not-equal") return false;
+			let mismatchTimeoutCoerced = false;
+			const mismatchTimeout = { valueOf() { mismatchTimeoutCoerced = true; return 100; } };
+			if (Atomics.wait(view, 0, 1, mismatchTimeout) !== "not-equal" || mismatchTimeoutCoerced) return false;
 			if (Atomics.wait(view, 0, 0, 1) !== "timed-out") return false;
 			const timeout = { valueOf() { Atomics.store(view, 0, 1); return 100; } };
 			if (Atomics.wait(view, 0, 0, timeout) !== "not-equal") return false;
