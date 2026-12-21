@@ -17,7 +17,8 @@ Track the ECMAScript host Promise rejection lifecycle without reporting a reject
 ## Current boundaries
 
 - The event-loop object currently retains lifecycle diagnostics internally. Public Page/browser `unhandledrejection` and `rejectionhandled` event dispatch, cancellation/default-prevention behavior, and console integration are not implemented yet.
-- Rejection reasons are currently retained as diagnostic strings; a future public event should preserve the original JS reason value while the owning Runtime is alive.
+- Rejection records now preserve the original `goja.Value` reason and Promise identity while the owning Runtime is alive; regression coverage verifies object identity.
+- Pending and retained rejection diagnostics are bounded to 100 records. Overflow is counted and omitted records do not later generate misleading handled events.
 - The event-loop checkpoint currently runs at script/navigation boundaries; a persistent post-navigation Runtime owner remains a separate Stage 1003 dependency.
 
 ## Validation
@@ -25,5 +26,7 @@ Track the ECMAScript host Promise rejection lifecycle without reporting a reject
 - [x] Same-checkpoint Reject/Handle pair is not reported as unhandled.
 - [x] Rejection without a handler is reported after checkpoint completion.
 - [x] A handler attached after reporting creates a handled-later lifecycle record.
+- [x] Preserve the original JavaScript rejection reason value and Promise identity.
+- [x] Bound pending and retained rejection diagnostics and test overflow.
 - [ ] Run focused/full Go tests, race detector, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
 - [ ] Expose lifecycle records through a public Page/browser event surface.
