@@ -125,6 +125,60 @@ func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	if finalHits != 1 { t.Fatalf("final endpoint hits = %d, want 1", finalHits) }
 }
 
+func TestHTTPResourceLoaderRedirectPreservesResponseProducingMethod(t *testing.T) {
+	var finalMethod string
+	var finalHeader string
+	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		finalMethod = r.Method
+		finalHeader = r.Header.Get("X-Redirect-Metadata")
+		_, _ = w.Write([]byte("redirected response"))
+	}))
+	defer final.Close()
+	redirect := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			t.Errorf("initial request method = %q, want POST", r.Method)
+		}
+		http.Redirect(w, r, final.URL+"/final", http.StatusFound)
+	}))
+	defer redirect.Close()
+
+	requestURL, err := url.Parse(redirect.URL + "/start")
+	if err != nil { t.Fatal(err) }
+	loader := &HTTPResourceLoader{Client: redirect.Client()}
+	result, err := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL,
+		Kind: ResourceKindDocument,
+		Method: http.MethodPost,
+		Header: http.Header{"X-Redirect-Metadata": []string{"preserved"}},
+	}, 128, NewResourceBudget(128))
+	if err != nil { t.Fatal(err) }
+	if finalMethod != http.MethodGet {
+		t.Fatalf("final server method = %q, want GET after 302 redirect", finalMethod)
+	}
+	if finalHeader != "preserved" {
+		t.Fatalf("final server header = %q, want preserved custom header", finalHeader)
+	}
+	if result.Request.Method != http.MethodPost {
+		t.Fatalf("original resource request method = %q, want POST", result.Request.Method)
+	}
+	if result.Response == nil || result.Response.Request == nil {
+		t.Fatal("response-producing request snapshot is missing")
+	}
+	if result.Response.Request.Method != http.MethodGet {
+		t.Fatalf("response-producing method = %q, want GET", result.Response.Request.Method)
+	}
+	if result.Response.Request.Header.Get("X-Redirect-Metadata") != "preserved" {
+		t.Fatalf("response-producing headers = %#v, want redirected request headers", result.Response.Request.Header)
+	}
+	observer := resourceHTTPResponseSnapshot(result)
+	if observer.Request.Method != http.MethodGet {
+		t.Fatalf("observer request method = %q, want final GET method", observer.Request.Method)
+	}
+	if observer.Request.Header.Get("X-Redirect-Metadata") != "preserved" {
+		t.Fatalf("observer request headers = %#v, want response-producing request headers", observer.Request.Header)
+	}
+}
+
 func TestResourceHTTPResponseSnapshotUsesCanonicalResourceFields(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/original.css")
 	if err != nil { t.Fatal(err) }
