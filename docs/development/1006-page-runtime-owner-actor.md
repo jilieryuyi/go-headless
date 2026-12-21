@@ -562,3 +562,14 @@ Regression test commit: `85592a3076b4debfe2ecc415be0e888685bf99a5`.
 
 Regression test commit: `ae7c451e292f53c36abf6f7d2bff39c68d8dc47b`.
 
+
+### 1006.7d follow-up — AbortController retained after bridge teardown (2026-12-21)
+
+- [x] Fix `AbortController.abort()` so a controller retained by page script becomes a harmless no-op after its DOM bridge has closed.
+- [x] Avoid looking up cleared controller/signal registries after teardown; this aligns abort with the existing closed-target `dispatchEvent` behavior.
+- [x] Reuse `TestDOMBridgeCloseReleasesEventTargetAndAbortHooks`, which calls `abort()` after close and asserts the script completes without error.
+- [x] Verify the existing detached-subtree test covers fresh path computation after reattachment.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Implementation commit: `283279db30181d83ab1946bd975ed65947ff8fe2`.
+
