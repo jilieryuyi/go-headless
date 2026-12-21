@@ -1121,11 +1121,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		reference, err := url.Parse(script.src)
 		if err != nil { return "", "", nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err) }
 		resolved := baseURL.ResolveReference(reference)
-		remaining := maxTotalScriptBytes-totalBytes
 		type requiredFetchResult struct { fetched *fetchedScriptResource; err error }
 		required := make(chan requiredFetchResult, 1)
 		go func() {
-			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remaining))
+			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remainingSourceBytes))
 			required <- requiredFetchResult{fetched: fetched, err: fetchErr}
 		}()
 		stopRequiredFetch := func() {
