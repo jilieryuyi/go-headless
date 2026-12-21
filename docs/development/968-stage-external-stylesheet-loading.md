@@ -10,7 +10,7 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 
 - [x] Resource discovery records active `link` elements whose whitespace-separated `rel` contains `stylesheet`, preserving the source DOM node and document order.
 - [x] Skip disabled and alternate stylesheet links until a selected-style-set API exists.
-- [x] Apply basic media-type filtering for `all` and `screen`, including comma-separated alternatives; ignore unsupported feature-query conditions rather than guessing.
+- [x] Apply `all`/`screen` media filtering and viewport-aware `min/max/exact` width/height, orientation, and aspect-ratio feature queries using the page RenderConfig; unknown features fail closed.
 - [x] Resolve relative stylesheet URLs against the final redirected document URL.
 - [x] Fetch each stylesheet through the page-owned `ResourceFetcher`, sharing the navigation `ResourceBudget` and the configured per-resource limit.
 - [x] Preserve redirect-final URL and response metadata; dispatch the existing `OnRequest` observer for stylesheet responses.
@@ -28,7 +28,7 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 - Stylesheet fetch/parse failure currently fails the navigation candidate. This is an explicit initial policy, not a claim that it matches every browser's load-event behavior.
 - Stylesheet responses are fetched sequentially in document order.
 - The CSS parser is the repository's existing bounded subset. Unsupported rules remain unsupported.
-- Viewport-aware media feature evaluation, selected alternate stylesheet sets, CSS URL subresources, font loading, and CSSOM mutation are not implemented by this stage. `@import` is implemented for supported media qualifiers with cycle/depth/count guards.
+- Full CSS media-query grammar, unmodeled media features, selected alternate stylesheet sets, CSS URL subresources, font loading, and CSSOM mutation are not implemented by this stage. `@import` uses the same viewport evaluator and has cycle/depth/count guards.
 - The stylesheet processor returns a source model; CSS rules are currently parsed when the document's computed-style collector visits the associated stylesheet node.
 
 ## Validation status
@@ -59,3 +59,13 @@ Implementation commits include `15348bdd2b23a34f615e95c10d560b7ef7d66da9` and `5
 - [x] Cache fetched/expanded imports so duplicate references avoid duplicate HTTP requests while preserving each import's cascade position.
 - [x] Test nested relative imports, cycles, rule application, and shared budget enforcement.
 - [ ] Validate the exact current head on Linux, macOS, and Windows; run race/vet and full CGO-disabled tests.
+
+
+## Progress update — viewport-aware stylesheet activation
+
+- [x] Reuse the page's configured viewport dimensions during stylesheet discovery.
+- [x] Evaluate supported width/height, orientation, and aspect-ratio features for linked stylesheets and nested `@import` rules.
+- [x] Support `only`/`not` modifiers and comma-separated alternatives within the bounded query grammar.
+- [x] Keep unknown media features inactive until their environment inputs are modeled.
+- [x] Add unit, discovery, and navigation regressions.
+- [ ] Expand CSS media-query grammar and feature coverage; verify exact-head CI.
