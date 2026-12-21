@@ -553,7 +553,8 @@ func (p *Page) handleParserBlockingCheckpoint(
 			// ordered parse transaction. An unsuccessful HTTP response aborts
 			// that candidate; async scripts retain their element-level recovery.
 			if errors.Is(err, errScriptHTTPStatus) {
-				return fmt.Errorf("goheadless: load parser-blocking script %s: %w", checkpoint.ExternalScript.URL.Redacted(), err)
+				status := strings.TrimSpace(strings.TrimPrefix(err.Error(), errScriptHTTPStatus.Error()+":"))
+				return fmt.Errorf("goheadless: load script %s (parser-blocking): unexpected HTTP status %s: %w", checkpoint.ExternalScript.URL.Redacted(), status, err)
 			}
 			if reportErr := session.reportRecoverableScriptFailure(ctx, script, err); reportErr != nil {
 				return fmt.Errorf("goheadless: load parser-blocking script %s: %w", checkpoint.ExternalScript.URL.Redacted(), reportErr)
