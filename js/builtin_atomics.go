@@ -176,48 +176,61 @@ func (r *Runtime) atomics_isLockFree(call FunctionCall) Value {
 	return valueFalse
 }
 
-func (r *Runtime) validateAtomicsWaitArgs(call FunctionCall) (*typedArrayObject, int) {
-	ta, index := r.validateAtomicsArgs(call)
+func (r *Runtime) validateAtomicsWaitableArray(call FunctionCall) *typedArrayObject {
+	o, ok := call.Argument(0).(*Object)
+	if !ok {
+		panic(r.NewTypeError("Atomics operation requires an integer TypedArray"))
+	}
+	ta, ok := o.self.(*typedArrayObject)
+	if !ok {
+		panic(r.NewTypeError("Atomics operation requires an integer TypedArray"))
+	}
 	switch ta.typedArray.(type) {
 	case *int32Array, *bigInt64Array:
-		return ta, index
+		// Waitable integer element types.
 	default:
 		panic(r.NewTypeError("Atomics.wait and notify require an Int32Array or BigInt64Array"))
 	}
+	ta.viewedArrayBuf.ensureNotDetached(true)
+	return ta
 }
 
 func (r *Runtime) atomics_wait(call FunctionCall) Value {
-	ta, index := r.validateAtomicsWaitArgs(call)
+	ta := r.validateAtomicsWaitableArray(call)
+	if ta.viewedArrayBuf.sharedData == nil {
+		panic(r.NewTypeError("Atomics.wait requires a SharedArrayBuffer-backed TypedArray"))
+	}
+	index := r.toIndex(call.Argument(1))
+	if index >= ta.length || !ta.isValidIntegerIndex(index) {
+		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
+	}
 	expected := ta.typedArray.toRaw(call.Argument(2))
-	offset := (ta.offset + index) * ta.elemSize
-	store := ta.viewedArrayBuf.sharedData
-	current, ok := store.loadAt(offset, ta.elemSize, bool(nativeEndian))
-	if !ok {
-		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
-	}
-	if current != expected {
-		return asciiString("not-equal")
-	}
-
 	timeout := math.Inf(1)
 	if arg := call.Argument(3); arg != _undefined {
 		timeout = arg.ToFloat()
 	}
-	if math.IsNaN(timeout) || timeout < 0 {
+	if math.IsNaN(timeout) || math.IsInf(timeout, 1) {
+		timeout = math.Inf(1)
+	} else if math.IsInf(timeout, -1) || timeout < 0 {
 		timeout = 0
 	}
-	if timeout == 0 {
-		return asciiString("timed-out")
-	}
 
-	// Recheck and enqueue under one store lock so a write between the first
-	// comparison and queue registration cannot create a stale waiter.
+	offset := (ta.offset + index) * ta.elemSize
+	store := ta.viewedArrayBuf.sharedData
+	// Compare and enqueue under one store lock. This prevents a notify from
+	// being lost between the value check and waiter registration.
 	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected)
 	if !ok {
 		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
 	}
 	if !equal {
 		return asciiString("not-equal")
+	}
+	if timeout == 0 {
+		if store.removeWaiter(offset, ta.elemSize, waiter) {
+			return asciiString("timed-out")
+		}
+		return asciiString("ok")
 	}
 	if math.IsInf(timeout, 1) || timeout > float64(int64(^uint64(0)>>1)/int64(time.Millisecond)) {
 		<-waiter.ready
@@ -242,7 +255,11 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 }
 
 func (r *Runtime) atomics_notify(call FunctionCall) Value {
-	ta, index := r.validateAtomicsWaitArgs(call)
+	ta := r.validateAtomicsWaitableArray(call)
+	index := r.toIndex(call.Argument(1))
+	if index >= ta.length || !ta.isValidIntegerIndex(index) {
+		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
+	}
 	count := int(^uint(0) >> 1)
 	if arg := call.Argument(2); arg != _undefined {
 		value := arg.ToFloat()
@@ -253,6 +270,9 @@ func (r *Runtime) atomics_notify(call FunctionCall) Value {
 		} else {
 			count = int(value)
 		}
+	}
+	if ta.viewedArrayBuf.sharedData == nil {
+		return intToValue(0)
 	}
 	offset := (ta.offset + index) * ta.elemSize
 	return intToValue(int64(ta.viewedArrayBuf.sharedData.notifyAt(offset, ta.elemSize, count)))
