@@ -10315,7 +10315,7 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Pass `ResponseRequestMetadataComplete` through all resource observer normalization paths.
 - [x] Prevent fallback request headers from being restored when the final response-request metadata is explicitly complete and intentionally empty.
 - [x] Preserve historical fallback for custom fetchers that do not mark response-request metadata complete.
-- [x] Add end-to-end `OnRequest` regression coverage for stylesheet and image resources in the existing `page_test.go`.
+- [x] Add end-to-end `OnRequest` regression coverage for stylesheet, nested CSS `@import`, and image resources in the existing `page_test.go`.
 - [ ] Run focused observer and redirect tests repeatedly and under the race detector.
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
