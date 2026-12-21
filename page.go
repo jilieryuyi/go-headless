@@ -1057,6 +1057,16 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		panicked := false
 		func() {
 			defer func() {
+				// The response body is always an observer-owned reader. A request
+				// body is observer-owned only when GetBody supplied a fresh reader;
+				// otherwise Clone intentionally retains net/http's shallow-copy
+				// behavior and closing it could close the caller's stream.
+				if responseSnapshot.Body != nil {
+					_ = responseSnapshot.Body.Close()
+				}
+				if request.GetBody != nil && requestSnapshot.Body != nil {
+					_ = requestSnapshot.Body.Close()
+				}
 				if recovered := recover(); recovered != nil {
 					panicValue = recovered
 					panicked = true
@@ -1079,9 +1089,6 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				errorCallback(cloneRequestSnapshot(requestSnapshot), callbackErr)
 			}
 		}
-		// Each observer owns its reader; reset the retained snapshot after the
-		// callback so reading or closing it never affects navigation or scripts.
-		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 	}
 }
 
