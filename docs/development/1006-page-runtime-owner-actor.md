@@ -165,3 +165,15 @@ Test commits: `de3a351fc51304d30bc76cef13caedf709dd5461`, `0d2b02853748d30ce00b8
 
 Implementation commit: `20987a20f1d5744f602e5fa5a461c2755ea1d958`.
 Regression test commit: `a191ff20edd7d5534ac641e50cae8101b163e0c2`.
+
+
+### 1006.7b follow-up — suppress late duplicate reject after handling (2026-12-21)
+
+- [x] Retain a bounded owner-confined set of Promises already observed as handled.
+- [x] Ignore a delayed duplicate reject notification for a Promise whose rejection was already handled, preventing an unhandled record from being resurrected.
+- [x] Extend the existing duplicate-notification regression to cover reject-after-handle ordering and ensure only one handled record is retained.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, and vet.
+- [ ] Verify exact-head CI and record platform conclusions; latest Actions runs remain pending until GitHub reports completion.
+
+Implementation commit: `257c91dd5019ed7591a40de9d6cf732b69136981`.
+Regression test commit: `0cc4b298247a5d97bb589d38e74d87e956606e9d`.
