@@ -11819,3 +11819,14 @@ Test commits: `37cf57e03ac3861c5f2f503111ac85ca1c089732`, `e279c525c410b2a4f9494
 
 Implementation commits: `86506246cf2e25d7ddc08025abc9779a4665e76c`, `077c7d685a5c0b52c4de1fd5951ad8b33be7ef96`.
 Test commit: `4d482b4cab3bfe44b861de166bc5373dd913fe1c`.
+
+
+### Stage 968 progress — media-query range hardening
+
+- [x] Cover both operand directions and chained range comparisons.
+- [x] Reject non-finite numeric tokens (`NaN`, `Inf`) and malformed/negative lengths.
+- [x] Remove obsolete comparison helper after range evaluation was normalized.
+- [x] Add regression cases for reversed ranges, out-of-range values, and invalid numeric values.
+- [ ] Confirm latest-head Linux/macOS/Windows CI and run the full local validation matrix.
+
+Hardening commits: `292d5bf99b104238208cb2cff9b2d203a48d69b5`, `7704ea8d3b3dab452e866ccc8a39ac4bb04b3251`.
