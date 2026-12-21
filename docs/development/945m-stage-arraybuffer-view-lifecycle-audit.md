@@ -156,7 +156,7 @@ Regression-test commit: `d7378641e0413384af1c1a4e621a638fa1e5096c`.
 ### Stage 945m follow-up — overlapping TypedArray.copyWithin on offset views
 
 - [x] Add a regression test for both forward- and reverse-overlapping copies on a non-zero-offset `Uint16Array` view.
-- [x] Run the same assertions against ordinary `ArrayBuffer` and `SharedArrayBuffer`, checking prefix/suffix sentinels to detect writes outside the view.
+- [x] Exercise the same assertions against ordinary `ArrayBuffer` and `SharedArrayBuffer`, checking prefix/suffix sentinels to detect writes outside the view.
 - [x] Keep the coverage in the existing `js/typedarrays_test.go`; no new test file.
 - [ ] Execute the focused test and full CGO-disabled test suite; run race tests and vet.
 - [ ] Confirm exact-head GitHub Actions on Linux, macOS, and Windows; repair any failures without stopping subsequent development.
