@@ -901,3 +901,50 @@ func TestNavigatePreservesInterleavedStylesheetDocumentOrder(t *testing.T) {
 		})
 	}
 }
+
+// TestNavigatePreservesInlineImportCascadePositions verifies that imports in
+// embedded style blocks resolve against the document URL and occupy the
+// importing block's position in the document cascade.
+func TestNavigatePreservesInlineImportCascadePositions(t *testing.T) {
+	hits := make(map[string]int)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits[r.URL.Path]++
+		w.Header().Set("Content-Type", "text/css")
+		switch r.URL.Path {
+		case "/pages/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><head>
+<style>@import "styles/first.css"; .target { color: green; }</style>
+<link rel="stylesheet" href="/styles/middle.css">
+<style>@import "styles/last.css";</style>
+</head><body><p class="target">value</p></body></html>`))
+		case "/pages/styles/first.css":
+			_, _ = w.Write([]byte(`.target { color: red; }`))
+		case "/styles/middle.css":
+			_, _ = w.Write([]byte(`.target { color: blue; }`))
+		case "/pages/styles/last.css":
+			_, _ = w.Write([]byte(`.target { color: purple; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "inline-import-order-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/pages/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	for path, want := range map[string]int{
+		"/pages/styles/first.css": 1,
+		"/styles/middle.css": 1,
+		"/pages/styles/last.css": 1,
+	} {
+		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+	}
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if got, ok := style.Get("color"); !ok || got != "purple" {
+		t.Fatalf("computed color = %q (present %v), want purple from the last embedded import", got, ok)
+	}
+}
