@@ -10632,3 +10632,14 @@ Test: c8a944cca43db3603ff7145861d9dd7a88b8fa8e. Existing implementation unchange
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Implementation: 49696ad3dad1626950635c2dc00668972b65d74d; test: 8f199f06cfb60f06c42b631fd5970539cc2b1270.
+
+## Stage 897 — Async completion argument truthiness
+
+**Status: regression committed; CI pending.**
+
+- [x] Cover falsy primitive $DONE arguments as successful completion.
+- [x] Cover truthy object arguments without invoking valueOf during truthiness checks.
+- [x] Keep tests in js/test262_executor_test.go; implementation unchanged.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Test: b3451a0b6fda0ac6d2f7cb8a5dd2a56f90ed7730. CI remains non-blocking.
