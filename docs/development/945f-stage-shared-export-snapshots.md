@@ -161,3 +161,13 @@ Regression-test commit: `c91d4ef9c5b707072976d32864027a65a582847a`.
 - [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
 
 Regression-test commit: `e904e288577211e46b3e2e0f8fc8d80b3313bf11`.
+
+### Stage 945p — JavaScript DataView access over shared backing storage
+
+- [x] Exercise the JavaScript-visible DataView `getUint32`/`setUint32` path against an internally provisioned shared byte store.
+- [x] Cover both little-endian and big-endian byte layouts.
+- [x] Cover Float64 round-trip through the same shared backing store.
+- [x] Keep the regression test in the existing `js/builtin_typedarrays_test.go`.
+- [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
+
+Regression-test commit: `dac2798b9765b961d0080a8ca5b61cd835299be1`.
