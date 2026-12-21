@@ -738,3 +738,21 @@ func TestExecuteTest262SuiteDuplicateAfterValidCaseIsAtomic(t *testing.T) {
 		t.Fatalf("duplicate IDs must not produce a partial report: %#v", got)
 	}
 }
+
+func TestExecuteTest262AsyncCompletionFailurePrecedence(t *testing.T) {
+	for _, tc := range []struct {
+		name, source, reason string
+	}{
+		{"duplicate", `$DONE("first"); $DONE();`, "async test called $DONE more than once"},
+		{"error before rejection", `Promise.reject("unhandled"); $DONE("failure");`, "$DONE called with error:"},
+		{"missing before rejection", `Promise.reject("unhandled");`, "async test did not call $DONE"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case("async-precedence.js", tc.source,
+				test262Metadata{Flags: []string{"async"}}), test262ExecutionOptions{})
+			if got.Status != test262Failed || !strings.Contains(got.Reason, tc.reason) {
+				t.Fatalf("async failure = %#v, want reason containing %q", got, tc.reason)
+			}
+		})
+	}
+}
