@@ -415,7 +415,12 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 // an empty, margin-collapsible chain. Non-whitespace text, inline content,
 // padding, borders, and non-zero height constraints stop the chain.
 func establishesBlockFormattingContext(style map[string]string) bool {
-	if strings.EqualFold(strings.TrimSpace(style["display"]), "flow-root") {
+	// These display modes establish an independent formatting context. Their
+	// complete formatting models are not implemented, but child margins must
+	// not collapse through the container.
+	switch strings.ToLower(strings.TrimSpace(style["display"])) {
+	case "flow-root", "inline-block", "table", "inline-table", "table-cell", "table-caption",
+		"flex", "inline-flex", "grid", "inline-grid":
 		return true
 	}
 	// Floats establish an independent block formatting context even though
