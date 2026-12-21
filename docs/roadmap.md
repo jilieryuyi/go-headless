@@ -10750,3 +10750,13 @@ Implementation: 836fa465e5c633511d28a6279da027734fa65a29; tests: 0dc285cee947ff8
 - [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
 
 Implementation: 6455b29a8090d0d48fa3027fc0478fa4f34010b7; tests: 94a4787ccc6c22fd257337efb4586580dc30e98c.
+
+## Stage 908 — Enforce slash-separated Test262 identifiers
+
+**Status: implementation and colocated regression test committed; CI pending.**
+
+- [x] Reject backslash separators in scheduler case IDs so identifiers remain portable slash-separated paths.
+- [x] Add the Windows-style separator regression to the existing scheduler test file.
+- [ ] Verify exact-head CI; recent workflow runs remain queued.
+
+Implementation: ec398536798d71468c4384016f3d6d36842f70f7; test: 4bba9b46c5c1b426b860cd8f72cf9f5df6d2a374.
