@@ -171,6 +171,33 @@ func TestNavigationCandidateOwnsCancelableContext(t *testing.T) {
 // TestResourceBudgetConcurrentReservationsStayWithinLimit protects the
 // aggregate navigation cap when independent resource fetches reserve bytes
 // concurrently.
+func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *testing.T) {
+	parent := NewResourceBudget(20)
+	child := newChildResourceBudget(17, parent)
+	const workers = 128
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	accepted := 0
+	for range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if child.Reserve(1) {
+				mu.Lock()
+				accepted++
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	if accepted != 17 { t.Fatalf("child reservations = %d, want 17", accepted) }
+	if got := child.Used(); got != 17 { t.Fatalf("child used = %d, want 17", got) }
+	if got := parent.Used(); got != 17 { t.Fatalf("parent used = %d, want 17", got) }
+	if !parent.Reserve(3) { t.Fatal("parent should retain its three-byte headroom") }
+	if child.Reserve(1) { t.Fatal("child accepted bytes beyond its local limit") }
+	if got := parent.Used(); got != 20 { t.Fatalf("parent used after rejected child reservation = %d, want 20", got) }
+}
+
 func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
 	const limit = int64(17)
 	const workers = 128
@@ -1977,8 +2004,8 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate)
-	if err == nil || !strings.Contains(err.Error(), "aggregate script source budget exceeded") {
-		t.Fatalf("execution error = %v, want aggregate source budget error", err)
+	if err == nil || !strings.Contains(err.Error(), "test resource budget exhausted") {
+		t.Fatalf("execution error = %v, want shared script source budget rejection", err)
 	}
 	if len(candidate.loadedResources) != 4 {
 		t.Fatalf("committed resources = %d, want only four async resources", len(candidate.loadedResources))
