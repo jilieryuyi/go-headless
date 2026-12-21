@@ -430,3 +430,48 @@ func TestSharedArrayBufferBytesReturnsIndependentSnapshot(t *testing.T) {
 		t.Fatal("a later Bytes() call must return a fresh snapshot")
 	}
 }
+
+func TestSharedArrayBufferMultiByteAccessEndiannessAndBounds(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+
+	buf.setUint32(0, 0x12345678, littleEndian)
+	if got := buf.getUint32(0, littleEndian); got != 0x12345678 {
+		t.Fatalf("little-endian getUint32() = %#x, want %#x", got, uint32(0x12345678))
+	}
+	var little [4]byte
+	if !store.readAt(0, little[:]) || !bytes.Equal(little[:], []byte{0x78, 0x56, 0x34, 0x12}) {
+		t.Fatalf("little-endian bytes = %x, want 78563412", little)
+	}
+
+	buf.setUint32(4, 0x12345678, bigEndian)
+	if got := buf.getUint32(4, bigEndian); got != 0x12345678 {
+		t.Fatalf("big-endian getUint32() = %#x, want %#x", got, uint32(0x12345678))
+	}
+	var big [4]byte
+	if !store.readAt(4, big[:]) || !bytes.Equal(big[:], []byte{0x12, 0x34, 0x56, 0x78}) {
+		t.Fatalf("big-endian bytes = %x, want 12345678", big)
+	}
+
+	buf.setInt16(1, -1234, bigEndian)
+	if got := buf.getInt16(1, bigEndian); got != -1234 {
+		t.Fatalf("big-endian signed access = %d, want -1234", got)
+	}
+
+	assertOutOfBounds := func(name string, fn func()) {
+		t.Helper()
+		defer func() {
+			if recover() == nil {
+				t.Errorf("%s should panic for an out-of-bounds shared access", name)
+			}
+		}()
+		fn()
+	}
+	assertOutOfBounds("getUint32", func() { buf.getUint32(5, littleEndian) })
+	assertOutOfBounds("setUint32", func() { buf.setUint32(5, 1, bigEndian) })
+}
