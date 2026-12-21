@@ -3532,7 +3532,7 @@ func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}; body.Parent = html
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), &Document{root: html}, baseURL, 4, candidate)
-	if err == nil || !strings.Contains(err.Error(), "total script source exceeds") { t.Fatalf("execution error = %v, want exhausted aggregate budget error", err) }
+	if err == nil || !strings.Contains(err.Error(), "script source budget exceeded") { t.Fatalf("execution error = %v, want exhausted aggregate budget error", err) }
 	if fetcher.calls != 0 { t.Fatalf("external fetch calls = %d, want 0", fetcher.calls) }
 }
 
