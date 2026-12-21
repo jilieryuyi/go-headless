@@ -284,6 +284,9 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 				continue
 			}
 			results[i].response, results[i].err = fetcher.Fetch(ctx, request, maxBytes, budget)
+			if results[i].err == nil && results[i].response == nil {
+				results[i].err = errResourceFetcherEmptyResponse
+			}
 		}
 		return results
 	}
@@ -306,6 +309,9 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 					continue
 				}
 				results[i].response, results[i].err = fetcher.Fetch(ctx, requests[i], maxBytes, budget)
+				if results[i].err == nil && results[i].response == nil {
+					results[i].err = errResourceFetcherEmptyResponse
+				}
 			}
 		}()
 	}
@@ -330,6 +336,9 @@ func (l *HTTPResourceLoader) SupportsConcurrentFetch() bool {
 // errResourceBudgetExceeded distinguishes infrastructure limits from ordinary
 // per-script network failures, which are reported through the script element.
 var errResourceBudgetExceeded = errors.New("goheadless: resource budget exceeded")
+
+// errResourceFetcherEmptyResponse reports a broken ResourceFetcher implementation.
+var errResourceFetcherEmptyResponse = errors.New("goheadless: resource fetcher returned an empty response")
 
 // ResourceBudget accounts for bytes within a navigation scope. Child budgets
 // enforce narrower limits while atomically reserving the same bytes from their
