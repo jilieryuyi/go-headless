@@ -5109,6 +5109,42 @@ func TestPageOnRequestReplayableRequestBodiesAreIsolated(t *testing.T) {
 	if string(originalBody) != payload { t.Errorf("original request body = %q, want %q", originalBody, payload) }
 }
 
+// Stage 1061: observer-owned request body readers are closed even after callback panics.
+func TestPageOnRequestClosesReplayableBodyAfterPanic(t *testing.T) {
+	closes := 0
+	newBody := func() io.ReadCloser {
+		return &pageCloseTrackingBody{
+			ReadCloser: io.NopCloser(bytes.NewBufferString("observer body")),
+			onClose: func() { closes++ },
+		}
+	}
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body: newBody(),
+		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
+	}
+	page := &Page{navSeq: 9}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(*http.Request, *http.Response) { panic("observer failure") },
+	}
+	reported := 0
+	page.onRequestError = []func(*http.Request, error){
+		func(_ *http.Request, err error) {
+			if err == nil { t.Error("OnRequestError received a nil error") }
+			reported++
+		},
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 9)
+	if closes != 1 {
+		t.Errorf("observer request body close count = %d, want 1", closes)
+	}
+	if reported != 1 {
+		t.Errorf("OnRequestError callback count = %d, want 1", reported)
+	}
+	_ = request.Body.Close()
+}
+
 // Stage 1055: complete empty response headers must remain empty in OnRequest callbacks.
 func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/index.html")
