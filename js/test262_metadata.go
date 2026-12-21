@@ -37,6 +37,14 @@ func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 	}
 	end := headerStart + endRel
 
+	var yamlStructure yaml.MapSlice
+	if err := yaml.Unmarshal([]byte(source[headerStart:end]), &yamlStructure); err != nil {
+		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: decode YAML: %w", err)
+	}
+	if err := validateTest262YAMLKeys(yamlStructure, ""); err != nil {
+		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: %w", err)
+	}
+
 	var metadata test262Metadata
 	if err := yaml.Unmarshal([]byte(source[headerStart:end]), &metadata); err != nil {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: decode YAML: %w", err)
@@ -153,4 +161,49 @@ func containsTest262Flag(flags []string, wanted string) bool {
 		}
 	}
 	return false
+}
+
+
+// validateTest262YAMLKeys checks mapping keys before decoding into structs.
+// yaml.v2's ordinary struct decoder accepts duplicate keys and silently keeps
+// the last value; MapSlice preserves their order so malformed metadata cannot
+// silently override an earlier declaration.
+func validateTest262YAMLKeys(mapping yaml.MapSlice, parent string) error {
+	seen := make(map[interface{}]struct{}, len(mapping))
+	for _, item := range mapping {
+		key, ok := item.Key.(string)
+		if !ok {
+			return fmt.Errorf("YAML mapping key in %s must be a string", test262YAMLPath(parent))
+		}
+		if _, exists := seen[key]; exists {
+			return fmt.Errorf("duplicate YAML key %q in %s", key, test262YAMLPath(parent))
+		}
+		seen[key] = struct{}{}
+		path := key
+		if parent != "" {
+			path = parent + "." + key
+		}
+		switch value := item.Value.(type) {
+		case yaml.MapSlice:
+			if err := validateTest262YAMLKeys(value, path); err != nil {
+				return err
+			}
+		case []interface{}:
+			for _, entry := range value {
+				if nested, ok := entry.(yaml.MapSlice); ok {
+					if err := validateTest262YAMLKeys(nested, path); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func test262YAMLPath(path string) string {
+	if path == "" {
+		return "frontmatter"
+	}
+	return path
 }
