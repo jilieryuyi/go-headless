@@ -23,7 +23,6 @@ func createAtomicsTemplate() *objectTemplate {
 	t.putStr("isLockFree", func(r *Runtime) Value { return r.methodProp(r.atomics_isLockFree, "isLockFree", 1) })
 	t.putStr("wait", func(r *Runtime) Value { return r.methodProp(r.atomics_wait, "wait", 4) })
 	t.putStr("waitAsync", func(r *Runtime) Value { return r.methodProp(r.atomics_waitAsync, "waitAsync", 4) })
-	t.putStr("waitAsync", func(r *Runtime) Value { return r.methodProp(r.atomics_waitAsync, "waitAsync", 4) })
 	t.putStr("notify", func(r *Runtime) Value { return r.methodProp(r.atomics_notify, "notify", 3) })
 	return t
 }
@@ -275,101 +274,6 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 			}
 		}
 	}
-}
-
-func atomicsWaitAsyncResult(r *Runtime, async bool, value Value) Value {
-	result := r.NewObject()
-	if err := result.Set("async", async); err != nil {
-		panic(err)
-	}
-	if err := result.Set("value", value); err != nil {
-		panic(err)
-	}
-	return result
-}
-
-// atomics_waitAsync never blocks the Runtime. The shared-store waiter decides
-// the notify/timeout winner; the winning goroutine only enqueues a completion.
-// Promise settlement is deferred to RunJobs on the Runtime's owner goroutine.
-func (r *Runtime) atomics_waitAsync(call FunctionCall) Value {
-	ta := r.validateAtomicsWaitableArray(call)
-	if ta.viewedArrayBuf.sharedData == nil {
-		panic(r.NewTypeError("Atomics.waitAsync requires a SharedArrayBuffer-backed TypedArray"))
-	}
-	index := r.toIndex(call.Argument(1))
-	if index >= ta.length || !ta.isValidIntegerIndex(index) {
-		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
-	}
-	expected := ta.typedArray.toRaw(call.Argument(2))
-	offset := (ta.offset + index) * ta.elemSize
-	store := ta.viewedArrayBuf.sharedData
-
-	// As with wait(), a mismatch is observable before timeout coercion.
-	current, ok := store.loadAt(offset, ta.elemSize, bool(nativeEndian))
-	if !ok {
-		panic(r.NewTypeError("Atomics.waitAsync access is outside the shared backing store"))
-	}
-	if current != expected {
-		return atomicsWaitAsyncResult(r, false, asciiString("not-equal"))
-	}
-
-	timeout := math.Inf(1)
-	if arg := call.Argument(3); arg != _undefined {
-		timeout = arg.ToFloat()
-	}
-	if math.IsNaN(timeout) || math.IsInf(timeout, 1) {
-		timeout = math.Inf(1)
-	} else if math.IsInf(timeout, -1) || timeout < 0 {
-		timeout = 0
-	}
-
-	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected, nil)
-	if !ok {
-		panic(r.NewTypeError("Atomics.waitAsync access is outside the shared backing store"))
-	}
-	if !equal {
-		return atomicsWaitAsyncResult(r, false, asciiString("not-equal"))
-	}
-	if timeout == 0 {
-		if store.removeWaiter(offset, ta.elemSize, waiter) {
-			return atomicsWaitAsyncResult(r, false, asciiString("timed-out"))
-		}
-		return atomicsWaitAsyncResult(r, false, asciiString("ok"))
-	}
-
-	promise, resolve, _ := r.NewPromise()
-	result := atomicsWaitAsyncResult(r, true, r.ToValue(promise))
-
-	var timer *time.Timer
-	var timerC <-chan time.Time
-	maxTimerMillis := float64(int64(^uint64(0)>>1) / int64(time.Millisecond))
-	if !math.IsInf(timeout, 1) && timeout <= maxTimerMillis {
-		timer = time.NewTimer(time.Duration(timeout * float64(time.Millisecond)))
-		timerC = timer.C
-	}
-
-	go func() {
-		status := "ok"
-		if timerC == nil {
-			<-waiter.ready
-		} else {
-			select {
-			case <-waiter.ready:
-				timer.Stop()
-			case <-timerC:
-				if store.removeWaiter(offset, ta.elemSize, waiter) {
-					status = "timed-out"
-				}
-			}
-		}
-		r.enqueueAsyncJob(func() {
-			if err := resolve(status); err != nil {
-				panic(err)
-			}
-		})
-	}()
-
-	return result
 }
 
 func (r *Runtime) atomics_notify(call FunctionCall) Value {
