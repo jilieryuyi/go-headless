@@ -9,7 +9,7 @@ Exercise mixed positive and negative vertical margins when a BFC is nested insid
 - Added `TestLayoutNestedEmptyAncestorContainsMixedSignedBFCMargins` to the existing `layout_test.go`.
 - Structure: preceding sibling > outer block > empty block > `overflow: hidden` BFC > child > following sibling.
 - The fixture mixes positive and negative margins on the outer chain, BFC root, descendant, and adjacent siblings.
-- Compare child top margins of 10px and 40px. The test expects the 30px delta to change BFC and ancestor content heights and following sibling position, without moving the ancestor/BFC top edges or changing the external sibling-to-sibling flow distance.
+- Compare child top margins of 10px and 40px. The test expects the 30px delta to change BFC and ancestor content heights and following sibling position, without moving the ancestor/BFC top edges or changing the external gaps immediately before and after the ancestor.
 - No production layout code or additional test file was added.
 
 ## Validation
