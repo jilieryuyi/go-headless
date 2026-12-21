@@ -1027,7 +1027,17 @@ func (d *Document) notifyChange() {
 }
 
 func (e *Element) notifyChange() {
-	if e != nil && e.document != nil { e.document.notifyChange() }
+	if e == nil || e.document == nil || e.node == nil || e.document.root == nil {
+		return
+	}
+	// Mutations to detached nodes do not change the Document tree. Once the
+	// node is connected, mutations anywhere in its subtree are observable.
+	for node := e.node; node != nil; node = node.Parent {
+		if node == e.document.root {
+			e.document.notifyChange()
+			return
+		}
+	}
 }
 
 func validHTMLAttributeName(name string) bool {
