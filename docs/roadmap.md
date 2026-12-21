@@ -10515,3 +10515,13 @@ Test: da0c7f8142f35a80c10de1967be7bdc9f4b9dbd5. Existing implementation unchange
 - [ ] Verify exact-head CI across platforms.
 
 Test: 471ae3cd0f8bc9f4fbe54c753b73415a4a6479d8. Existing implementation unchanged.
+
+## Stage 885 — Preserve non-ready Test262 scheduling outcomes
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify skipped and unsupported cases retain their ID, status and joined reasons without execution.
+- [x] Add coverage to the existing executor test file.
+- [ ] Verify exact-head CI across platforms.
+
+Test: ed519a994efa1e118743e6cdfb9f6f8643f4cbfc. Existing implementation unchanged.
