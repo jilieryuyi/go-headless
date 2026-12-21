@@ -7628,6 +7628,58 @@ func TestPageRuntimeOwnerCompletionDeduplicationNearUint64Maximum(t *testing.T) 
 	if got := applied.Load(); got != 3 { t.Fatalf("completion apply count = %d, want 3 (maximum-256, maximum-1, maximum)", got) }
 }
 
+
+func TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+		fetchRelease: make(chan struct{}),
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1025, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	ctx, cancel := context.WithCancel(context.Background())
+	results, done, err := page.startAsyncScriptResourceFetches(ctx, owner,
+		[]pageScript{{src: "/cancel-me.js", order: 0}}, baseURL, NewResourceBudget(1024), 1024)
+	if err != nil {
+		cancel()
+		t.Fatalf("start async fetches: %v", err)
+	}
+	select {
+	case <-fetcher.fetchStarted:
+	case <-time.After(time.Second):
+		cancel()
+		t.Fatal("async fetch did not start")
+	}
+	cancel()
+	select {
+	case result, open := <-results:
+		if !open {
+			t.Fatal("async result stream closed without delivering canceled fetch")
+		}
+		if result.script.src != "/cancel-me.js" {
+			t.Fatalf("result script = %q, want /cancel-me.js", result.script.src)
+		}
+		if !errors.Is(result.err, context.Canceled) {
+			t.Fatalf("fetch result error = %v, want context.Canceled", result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("canceled async fetch result was not delivered")
+	}
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatalf("fetch coordinator error = %v, want context.Canceled", err)
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("active fetch workers after cancellation = %d, want 0", active)
+	}
+}
+
 func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 56, nil)
 	if err != nil {
