@@ -150,7 +150,7 @@ func (s *sharedByteStore) loadAt(offset, size int, littleEndian bool) (uint64, b
 func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected uint64, onWake func(string, *Runtime)) (*sharedWaiter, bool, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if offset < 0 || offset > len(s.data) || size > len(s.data)-offset || (size != 4 && size != 8) {
+	if offset < 0 || offset > len(s.data) || (size != 4 && size != 8) || size > len(s.data)-offset {
 		return nil, false, false
 	}
 	var current uint64
