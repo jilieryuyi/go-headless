@@ -1726,11 +1726,9 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 			lifecycle.push("load:" + document.readyState);
 		});
 	`)
-	deferred := newScriptTextNode(`
-		if (document.readyState !== "interactive") throw new Error("defer script must run after interactive transition");
-		lifecycle.push("defer:" + document.readyState);
-	`)
-	deferred.Attr = []xhtml.Attribute{{Key: "defer", Val: ""}}
+	deferred := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/defer.js"}, {Key: "defer", Val: ""},
+	}}
 	script.NextSibling = deferred
 	deferred.PrevSibling = script
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: deferred}
@@ -1739,7 +1737,15 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	page := &Page{pipeline: pagePipeline{
+		fetcher: &recordingScriptFetcher{},
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if execution.Record.Scheduling == ScriptSchedulingDefer {
+				execution.Source = `if (document.readyState !== "interactive") throw new Error("defer script must run after interactive transition"); lifecycle.push("defer:" + document.readyState);`
+			}
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
+		}),
+	}}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 34)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
