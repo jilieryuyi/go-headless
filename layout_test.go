@@ -1560,3 +1560,61 @@ func TestLayoutFlowRootSiblingMarginsStayExternalToDescendantStrut(t *testing.T)
 			childSmall, rootSmall, nextSmall, childLarge, rootLarge, nextLarge)
 	}
 }
+
+func TestLayoutNestedEmptyAncestorContainsMixedSignedBFCMargins(t *testing.T) {
+	layout := func(childTop string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			body { margin: 0; }
+			.previous { height: 10px; margin-bottom: 25px; }
+			.outer { margin-top: 20px; margin-bottom: -15px; }
+			.empty { margin-top: -10px; margin-bottom: 12px; }
+			.isolated { overflow: hidden; margin-top: 7px; margin-bottom: -11px; }
+			.child { height: 10px; margin-top: CHILD_TOP; margin-bottom: -35px; }
+			.next { height: 10px; margin-top: -5px; }
+		</style></head><body>
+			<div class="previous"></div>
+			<div class="outer"><div class="empty"><div class="isolated"><div class="child"></div></div></div></div>
+			<div class="next"></div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "CHILD_TOP", childTop)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil { t.Fatal(err) }
+		boxes, err := doc.Layout(800, 600)
+		if err != nil { t.Fatal(err) }
+		body := boxes[0].Children[0]
+		if len(body.Children) != 3 { t.Fatalf("body children = %d, want 3", len(body.Children)) }
+		outer, next := body.Children[1], body.Children[2]
+		if len(outer.Children) != 1 || len(outer.Children[0].Children) != 1 ||
+			len(outer.Children[0].Children[0].Children) != 1 {
+			t.Fatalf("unexpected nested BFC structure: outer=%+v", outer)
+		}
+		empty := outer.Children[0]
+		isolated := empty.Children[0]
+		child := isolated.Children[0]
+		return body.Children[0], outer, empty, isolated, next
+	}
+
+	previousSmall, outerSmall, emptySmall, isolatedSmall, nextSmall := layout("10px")
+	previousLarge, outerLarge, emptyLarge, isolatedLarge, nextLarge := layout("40px")
+	if isolatedLarge.Content.Height-isolatedSmall.Content.Height != 30 ||
+		outerLarge.Content.Height-outerSmall.Content.Height != 30 ||
+		emptyLarge.Content.Height-emptySmall.Content.Height != 30 ||
+		nextLarge.Content.Y-nextSmall.Content.Y != 30 {
+		t.Fatalf("mixed signed descendant margin should affect only contained flow by 30px: small previous/outer/empty/BFC/next=%+v/%+v/%+v/%+v/%+v; large=%+v/%+v/%+v/%+v/%+v",
+			previousSmall, outerSmall, emptySmall, isolatedSmall, nextSmall,
+			previousLarge, outerLarge, emptyLarge, isolatedLarge, nextLarge)
+	}
+	if previousSmall.Content.Y != previousLarge.Content.Y ||
+		outerSmall.Content.Y != outerLarge.Content.Y ||
+		emptySmall.Content.Y != emptyLarge.Content.Y ||
+		isolatedSmall.Content.Y != isolatedLarge.Content.Y {
+		t.Fatalf("descendant margin escaped through an ancestor/BFC top boundary: small outer/empty/BFC=%+v/%+v/%+v; large=%+v/%+v/%+v",
+			outerSmall, emptySmall, isolatedSmall, outerLarge, emptyLarge, isolatedLarge)
+	}
+	if nextSmall.Content.Y-(previousSmall.Content.Y+previousSmall.Content.Height) !=
+		nextLarge.Content.Y-(previousLarge.Content.Y+previousLarge.Content.Height) {
+		t.Fatalf("external sibling margin strut changed when only the contained descendant margin changed: small=%+v/%+v large=%+v/%+v",
+			previousSmall, nextSmall, previousLarge, nextLarge)
+	}
+}
