@@ -12579,3 +12579,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep coverage in `js/builtin_typedarrays_test.go`.
 - [ ] Run focused JS tests, full CGO-disabled suite, race, vet, and exact-head CI; fix failures and continue.
 - Test commit: `5ce7bc1`.
+
+- [x] Extend the SharedArrayBuffer slice species regression to assert start/end coercion completes in order before the species constructor is invoked; kept in the existing TypedArray test file. Commit: `4cd6a40`.
