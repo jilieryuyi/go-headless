@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -14,6 +15,11 @@ import (
 
 	goja "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
+)
+
+var (
+	errScriptSourceBudgetExceeded = errors.New("goheadless: script source budget exceeded")
+	errScriptHTTPStatus = errors.New("goheadless: script returned an unsuccessful HTTP status")
 )
 
 const (
@@ -480,6 +486,27 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 	return err
 }
 
+// isRecoverableClassicScriptFailure keeps cancellation, Runtime shutdown and
+// explicit resource limits navigation-fatal while isolating ordinary script
+// fetch, HTTP-status and execution failures.
+func isRecoverableClassicScriptFailure(err error) bool {
+	if err == nil { return false }
+	return !errors.Is(err, context.Canceled) &&
+		!errors.Is(err, context.DeadlineExceeded) &&
+		!errors.Is(err, errPageRuntimeOwnerClosed) &&
+		!errors.Is(err, errResourceBudgetExceeded) &&
+		!errors.Is(err, errScriptSourceBudgetExceeded)
+}
+
+// reportRecoverableScriptFailure dispatches the script element error event only
+// for failures whose scope is limited to that classic script.
+func (s *parserScriptExecutionSession) reportRecoverableScriptFailure(ctx context.Context, script pageScript, err error) error {
+	if !isRecoverableClassicScriptFailure(err) { return err }
+	if script.node == nil { return err }
+	if dispatchErr := s.dispatchScriptError(ctx, script.node); dispatchErr != nil { return dispatchErr }
+	return nil
+}
+
 // dispatchScriptError reports a recoverable classic-script failure on its
 // originating script element. It runs on the Runtime owner and checkpoints
 // listener-created microtasks before the scheduler advances.
@@ -928,7 +955,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	}
 	totalBytes := priorScriptBytes
 	remainingSourceBytes := maxTotalScriptBytes-priorScriptBytes-totalInlineBytes
-	if remainingSourceBytes < 0 { return nil, fmt.Errorf("goheadless: total script source exceeds the configured size limit") }
+	if remainingSourceBytes < 0 { return nil, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded) }
 	scriptBudget := newChildResourceBudget(int64(remainingSourceBytes), candidate.budget)
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = gojaScriptExecutor{} }
@@ -941,7 +968,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if err := execCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
 		if script.node != nil && script.node.Parent == nil { return nil }
 		if len(source) > maxScriptBytes || len(source) > maxTotalScriptBytes-totalBytes {
-			return fmt.Errorf("goheadless: script source exceeds the configured size limit")
+			return fmt.Errorf("%w: script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
 		}
 		totalBytes += len(source)
 		recordURL := resolvedURL
@@ -1099,7 +1126,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 					return "", "", nil, fmt.Errorf("goheadless: required script fetch returned an incomplete resource")
 				}
 				if int64(len(result.fetched.resource.Body)) > int64(maxTotalScriptBytes-totalBytes) {
-					return "", "", nil, fmt.Errorf("goheadless: aggregate script source budget exceeded")
+					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 				}
 				source, sourceURL, commitErr := p.commitFetchedScriptResource(result.fetched, navigationSeq, candidate)
 				return source, sourceURL, resolved, commitErr
@@ -1438,7 +1465,7 @@ func (p *Page) commitFetchedScriptResource(fetched *fetchedScriptResource, navig
 	}
 	p.notifyRequest(fetched.request, fetched.response, fetched.resource.Body, navigationSeq)
 	if fetched.resource.StatusCode < http.StatusOK || fetched.resource.StatusCode >= http.StatusMultipleChoices {
-		return "", "", fmt.Errorf("unexpected HTTP status %d", fetched.resource.StatusCode)
+		return "", "", fmt.Errorf("%w: %d", errScriptHTTPStatus, fetched.resource.StatusCode)
 	}
 	if candidate != nil {
 		candidate.loadedResources = append(candidate.loadedResources, fetched.resource)
