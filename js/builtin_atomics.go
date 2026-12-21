@@ -364,11 +364,12 @@ func (r *Runtime) atomics_waitAsync(call FunctionCall) Value {
 		return r.newAtomicsWaitAsyncResult(true, promise.val)
 	}
 	if !math.IsInf(timeout, 1) && timeout <= float64(int64(^uint64(0)>>1)/int64(time.Millisecond)) {
-		time.AfterFunc(time.Duration(timeout*float64(time.Millisecond)), func() {
-			if store.removeWaiter(offset, ta.elemSize, waiter) && waiter.onWake != nil {
-				waiter.onWake("timed-out")
+		timer := time.AfterFunc(time.Duration(timeout*float64(time.Millisecond)), func() {
+			if store.removeWaiter(offset, ta.elemSize, waiter) {
+				waiter.finish("timed-out")
 			}
 		})
+		waiter.setTimer(timer)
 	}
 	return r.newAtomicsWaitAsyncResult(true, promise.val)
 }
