@@ -1391,9 +1391,10 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 			} else { _ = event.Set("defaultPrevented", true) }
 			return goja.Undefined()
 		})
+		previousPassiveDispatch := listenerPassiveDispatch
 		listenerPassiveDispatch = passive
 		_, callbackErr := callback(thisValue, event)
-		listenerPassiveDispatch = false
+		listenerPassiveDispatch = previousPassiveDispatch
 		_ = event.Set("preventDefault", originalPreventDefault)
 		if callbackErr != nil && b.eventLoop != nil {
 			if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
