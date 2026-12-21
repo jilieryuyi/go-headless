@@ -67,6 +67,15 @@ func (o *arrayBufferObject) writeBytes(offset int, src []byte) bool {
 	return true
 }
 
+// bytesSnapshot returns an independent copy of the backing store.
+func (o *arrayBufferObject) bytesSnapshot() []byte {
+	data := make([]byte, o.byteLength())
+	if !o.readBytes(0, data) {
+		return nil
+	}
+	return data
+}
+
 // ArrayBuffer is a Go wrapper around ECMAScript ArrayBuffer. Calling Runtime.ToValue() on it
 // returns the underlying ArrayBuffer. Calling Export() on an ECMAScript ArrayBuffer returns a wrapper.
 // Use Runtime.NewArrayBuffer([]byte) to create one.
@@ -128,6 +137,9 @@ func (a ArrayBuffer) toValue(r *Runtime) Value {
 // Bytes returns the underlying []byte for this ArrayBuffer.
 // For detached ArrayBuffers returns nil.
 func (a ArrayBuffer) Bytes() []byte {
+	if a.buf.sharedData != nil {
+		return a.buf.bytesSnapshot()
+	}
 	return a.buf.data
 }
 
@@ -1147,14 +1159,30 @@ func (a *typedArrayObject) iterateStringKeys() iterNextFunc {
 
 func (a *typedArrayObject) exportToArrayOrSlice(dst reflect.Value, typ reflect.Type, ctx *objectExportCtx) error {
 	if typ == typeBytes {
-		dst.Set(reflect.ValueOf(a.viewedArrayBuf.data))
+		data := a.viewedArrayBuf.data
+		if a.viewedArrayBuf.sharedData != nil {
+			data = a.viewedArrayBuf.bytesSnapshot()
+		}
+		dst.Set(reflect.ValueOf(data))
 		return nil
 	}
 	return a.baseObject.exportToArrayOrSlice(dst, typ, ctx)
 }
 
 func (a *typedArrayObject) export(_ *objectExportCtx) interface{} {
-	return a.typedArray.export(a.offset, a.length)
+	if a.viewedArrayBuf.sharedData == nil {
+		return a.typedArray.export(a.offset, a.length)
+	}
+	data := make([]byte, a.length*a.elemSize)
+	if !a.viewedArrayBuf.readBytes(a.offset*a.elemSize, data) {
+		return nil
+	}
+	sliceType := reflect.TypeOf(a.typedArray).Elem()
+	copySlice := reflect.MakeSlice(sliceType, len(data), len(data))
+	reflect.Copy(copySlice, reflect.ValueOf(data))
+	copyPtr := reflect.New(sliceType)
+	copyPtr.Elem().Set(copySlice)
+	return copyPtr.Interface().(typedArray).export(0, a.length)
 }
 
 func (a *typedArrayObject) exportType() reflect.Type {
@@ -1163,7 +1191,11 @@ func (a *typedArrayObject) exportType() reflect.Type {
 
 func (o *dataViewObject) exportToArrayOrSlice(dst reflect.Value, typ reflect.Type, ctx *objectExportCtx) error {
 	if typ == typeBytes {
-		dst.Set(reflect.ValueOf(o.viewedArrayBuf.data))
+		data := o.viewedArrayBuf.data
+		if o.viewedArrayBuf.sharedData != nil {
+			data = o.viewedArrayBuf.bytesSnapshot()
+		}
+		dst.Set(reflect.ValueOf(data))
 		return nil
 	}
 	return o.baseObject.exportToArrayOrSlice(dst, typ, ctx)
