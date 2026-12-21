@@ -876,7 +876,7 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 }
 
 
-func TestNavigateContinuesAfterParserBlockingScriptFailures(t *testing.T) {
+func TestNavigateFailsAfterParserBlockingScriptException(t *testing.T) {
 	const html = `<!doctype html><html><head>
 <script src="/missing.js"></script>
 <script>window.failedScriptStarted = true; throw new Error("parser script failed");</script>
@@ -894,13 +894,18 @@ window.addEventListener("load", function() { window.loadAfterParserFailure = tru
 	defer server.Close()
 	client := server.Client()
 	page := &Page{client: client, pipeline: newPagePipeline(client, "script-failure-navigation-test")}
-	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
-		t.Fatalf("Navigate should recover from one parser-blocking script exception: %v", err)
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil || !strings.Contains(err.Error(), "parser script failed") {
+		t.Fatalf("Navigate error = %v, want parser-blocking script execution failure", err)
 	}
-	for _, name := range []string{"failedScriptStarted", "laterParserScriptRan", "dclAfterParserFailure", "loadAfterParserFailure"} {
+	for name, want := range map[string]bool{
+		"failedScriptStarted": true,
+		"laterParserScriptRan": false,
+		"dclAfterParserFailure": false,
+		"loadAfterParserFailure": false,
+	} {
 		value, err := page.Eval(context.Background(), "Boolean(window."+name+")")
 		if err != nil { t.Fatalf("evaluate %s: %v", name, err) }
-		if value != true { t.Errorf("window.%s = %v, want true", name, value) }
+		if value != want { t.Errorf("window.%s = %v, want %t", name, value, want) }
 	}
 }
 
@@ -2693,18 +2698,17 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	}
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 35, candidate, session)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
-	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
-	if errorEvents != 1 { t.Fatalf("script error events = %d, want 1", errorEvents) }
-	if len(candidate.scripts) != 1 { t.Fatalf("successful script records = %d, want 1", len(candidate.scripts)) }
-	if got := candidate.scripts[0].Source; got != goodSource {
-		t.Fatalf("recorded successful script source = %q", got)
+	if err == nil || !strings.Contains(err.Error(), "script execution failed") {
+		t.Fatalf("execute document scripts error = %v, want parser-blocking execution failure", err)
 	}
-	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+	if owner != nil { t.Fatal("failed document scripts returned an active Runtime owner") }
+	if errorEvents != 0 { t.Fatalf("script error events = %d, want no recovery event for fatal parser-blocking exception", errorEvents) }
+	if len(candidate.scripts) != 0 { t.Fatalf("successful script records = %d, want 0", len(candidate.scripts)) }
+	value, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("laterScriptRan").ToBoolean(), nil
 	})
 	if err != nil { t.Fatalf("read later script state: %v", err) }
-	if !value.(bool) { t.Fatal("later script did not execute after the failure") }
+	if value.(bool) { t.Fatal("later script executed after the fatal parser-blocking exception") }
 	dcl, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("domContentLoadedAfterScriptFailure").ToBoolean(), nil
 	})
@@ -7795,10 +7799,15 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 
 func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testing.T) {
 	fetcher := &concurrentStatusScriptTestFetcher{
-		concurrentScriptTestFetcher: &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-			"/bad-async.js": 15 * time.Millisecond,
-			"/slow-defer.js": 180 * time.Millisecond,
-		}},
+		concurrentScriptTestFetcher: &concurrentScriptTestFetcher{
+			delays: map[string]time.Duration{
+				"/bad-async.js": 15 * time.Millisecond,
+				"/slow-defer.js": 180 * time.Millisecond,
+			},
+			bodies: map[string][]byte{
+				"/slow-defer.js": []byte("globalThis.slowDeferredScriptRan = true"),
+			},
+		},
 		statuses: map[string]int{"/bad-async.js": http.StatusServiceUnavailable},
 	}
 	var badErrorEvents int
