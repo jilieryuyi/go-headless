@@ -2619,6 +2619,17 @@ func TestSharedArrayBufferSliceSpeciesValidationAndOrdering(t *testing.T) {
 		const sameBuffer = new SharedArrayBuffer(4);
 		const sameResult = withSpecies(sameBuffer, function() { return sameBuffer; });
 		if (!throwsTypeError(() => sameResult.slice(0, 1))) return false;
+
+		const order = [];
+		const ordered = withSpecies(new SharedArrayBuffer(8), function(length) {
+			order.push("species");
+			return new SharedArrayBuffer(length);
+		});
+		ordered.slice(
+			{ valueOf() { order.push("start"); return 1; } },
+			{ valueOf() { order.push("end"); return 5; } }
+		);
+		if (order.join(",") !== "start,end,species") return false;
 		return true;
 	})()`)
 	if err != nil {
