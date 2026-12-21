@@ -72,6 +72,37 @@ func (l *browserEventLoop) waitForRuntimeJobs(ctx context.Context) error {
 	}
 }
 
+// close releases queued work, Promise lifecycle records, and callbacks when
+// the owning Runtime is shutting down. It must run on the Runtime owner thread.
+func (l *browserEventLoop) close() {
+	if l == nil {
+		return
+	}
+	l.closed = true
+	for i := range l.tasks {
+		l.tasks[i] = nil
+	}
+	l.tasks = nil
+	for i := range l.microtasks {
+		l.microtasks[i] = nil
+	}
+	l.microtasks = nil
+	l.runRuntimeJobs = nil
+	for i := range l.reportedErrors {
+		l.reportedErrors[i] = nil
+	}
+	l.reportedErrors = nil
+	l.pendingPromiseRejections = nil
+	l.pendingPromiseRejectionOrder = nil
+	l.pendingHandledPromiseRejections = nil
+	l.reportedPromiseRejections = nil
+	l.handledPromiseSet = nil
+	l.unhandledPromiseRejections = nil
+	l.handledPromiseRejections = nil
+	l.dispatchPromiseRejection = nil
+	l.reportUnhandledPromiseRejection = nil
+}
+
 func (l *browserEventLoop) enqueueTask(task func(context.Context) error) error {
 	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
 	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
@@ -380,6 +411,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		if bridge != nil {
 			bridge.Close()
 		}
+		session.eventLoop.close()
 	})
 	if err != nil {
 		return nil, err
