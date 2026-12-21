@@ -438,3 +438,47 @@ func TestCSSStylesheetProcessorExtractsImportPrelude(t *testing.T) {
 		t.Fatalf("processor changed stylesheet source: %q", got)
 	}
 }
+
+
+// TestNavigateLoadsNestedCSSImports verifies relative import resolution,
+// document cascade integration, cycle protection, and request deduplication.
+func TestNavigateLoadsNestedCSSImports(t *testing.T) {
+	hits := map[string]int{}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits[r.URL.Path]++
+		w.Header().Set("Content-Type", "text/css")
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/css/main.css"></head><body><p class="target">x</p></body></html>`))
+		case "/css/main.css":
+			_, _ = w.Write([]byte(`@import "theme.css"; .target { background-color: blue; }`))
+		case "/css/theme.css":
+			_, _ = w.Write([]byte(`@import url("../shared/colors.css") screen; .target { color: red; }`))
+		case "/shared/colors.css":
+			_, _ = w.Write([]byte(`@import "../css/theme.css"; .target { border-color: green; }`))
+		default:
+			http.NotFound(w)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	for path, want := range map[string]int{
+		"/css/main.css": 1, "/css/theme.css": 1, "/shared/colors.css": 1,
+	} {
+		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+	}
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	for property, want := range map[string]string{
+		"color": "red", "background-color": "blue", "border-color": "green",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("computed %s = %q (present %v), want %q", property, got, ok, want)
+		}
+	}
+}
