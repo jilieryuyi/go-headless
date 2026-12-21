@@ -13,12 +13,12 @@ The current navigation loop drains completed external async-script fetches at sa
 - [x] Add a navigation-owned wait/pump primitive that waits for one required external script fetch while also observing completed async-script results.
 - [x] Keep candidate resource commits and script execution on the navigation path; required-fetch workers return Go-owned fetched-resource snapshots only.
 - [x] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
-- [x] Reuse the existing fetch context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; dedicated cancellation/race validation remains pending.
-- [ ] Stress cancellation and owner shutdown while required and async fetches are simultaneously in flight; verify no late candidate mutation or goroutine leak.
+- [x] Reuse the existing fetch context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; cancellation now cancels and joins the required fetch worker.
+- [x] Add a colocated cancellation regression with required and async fetches overlapping; verify prompt cancellation, joined fetches, and no late candidate resource commit. Runtime-owner shutdown stress coverage remains pending.
 - [x] Add deterministic regression coverage to the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
-Implementation commits: `64259cc` (navigation pump), `d9dacf1` (colocated regression), and `fe0de9b` (drain already-delivered async completions before advancing the required script sequence). Exact-head push workflow [50761105568](https://github.com/jilieryuyi/go-headless/actions/runs/50761105568) is queued; no passing result is claimed.
+Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8` (defer wait pumping), `86628bc` (overlapping-fetch cancellation regression), and `d5d429c` (cancel and join the required fetch worker on early exit). Exact-head CI is queued; no passing result is claimed.
 
 ## Explicit non-goals
 
