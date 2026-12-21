@@ -1807,6 +1807,61 @@ func TestLayoutAdjacentBFCSignedSiblingMarginsExcludeDescendantMargins(t *testin
 	}
 }
 
+func TestLayoutSignedMarginsCollapseAcrossMultipleEmptyBlocksBetweenBFCs(t *testing.T) {
+	tests := []struct {
+		name string
+		firstBottom string
+		firstEmptyTop string
+		firstEmptyBottom string
+		secondEmptyTop string
+		secondEmptyBottom string
+		secondTop string
+		wantGap float64
+	}{
+		{name: "positive and negative chain", firstBottom: "30px", firstEmptyTop: "-20px", firstEmptyBottom: "15px", secondEmptyTop: "40px", secondEmptyBottom: "-5px", secondTop: "25px", wantGap: 35},
+		{name: "negative chain", firstBottom: "-20px", firstEmptyTop: "25px", firstEmptyBottom: "-35px", secondEmptyTop: "10px", secondEmptyBottom: "-45px", secondTop: "-10px", wantGap: -20},
+		{name: "positive chain", firstBottom: "12px", firstEmptyTop: "8px", firstEmptyBottom: "15px", secondEmptyTop: "18px", secondEmptyBottom: "6px", secondTop: "20px", wantGap: 20},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.first { overflow: hidden; margin-bottom: ` + tc.firstBottom + `; }
+				.first-child, .second-child { height: 10px; }
+				.second { display: flow-root; margin-top: ` + tc.secondTop + `; }
+			</style></head><body>
+				<div class="first"><div class="first-child"></div></div>
+				<div class="empty" style="margin-top: ` + tc.firstEmptyTop + `; margin-bottom: ` + tc.firstEmptyBottom + `;"></div>
+				<div class="empty" style="margin-top: ` + tc.secondEmptyTop + `; margin-bottom: ` + tc.secondEmptyBottom + `;"></div>
+				<div class="second"><div class="second-child"></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 4 || len(body.Children[0].Children) != 1 ||
+				len(body.Children[3].Children) != 1 {
+				t.Fatalf("unexpected BFC/multiple-empty-block structure: %+v", body.Children)
+			}
+			first, firstEmpty, secondEmpty, second := body.Children[0], body.Children[1], body.Children[2], body.Children[3]
+			if firstEmpty.Content.Height != 0 || len(firstEmpty.Children) != 0 ||
+				secondEmpty.Content.Height != 0 || len(secondEmpty.Children) != 0 {
+				t.Fatalf("intervening blocks should both be empty: first=%+v second=%+v", firstEmpty, secondEmpty)
+			}
+			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+			if gotGap != tc.wantGap {
+				t.Fatalf("collapsed multi-empty-block margin chain gap = %v, want %v; first=%+v empty=%+v/%+v second=%+v",
+					gotGap, tc.wantGap, first, firstEmpty, secondEmpty, second)
+			}
+		})
+	}
+}
+
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name        string
