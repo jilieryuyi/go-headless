@@ -682,6 +682,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = gojaScriptExecutor{} }
 	eventLoop := parserSession.eventLoop
+	ownerGeneration := candidate.sequence
+	if ownerGeneration == 0 {
+		ownerGeneration = navigationSeq
+	}
 	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int) error {
 		if err := execCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
 		if script.node != nil && script.node.Parent == nil { return nil }
@@ -694,7 +698,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if finalURL, parseErr := url.Parse(sourceURL); parseErr == nil { recordURL = finalURL }
 		}
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
-		_, err := parserSession.owner.doForGeneration(execCtx, candidate.sequence, func(runtime *goja.Runtime) (any, error) {
+		_, err := parserSession.owner.doForGeneration(execCtx, ownerGeneration, func(runtime *goja.Runtime) (any, error) {
 			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
 			recorded := execution
 			recorded.Runtime = nil
