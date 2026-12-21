@@ -97,3 +97,11 @@ Commit: `a556b52210b4099683397b8be347790d16d80872`.
 - [ ] Focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI remain pending.
 
 Commit: `5d7d3a8580059d06a635e3394f66530ccf3548b5`.
+
+## Increment — Bounded host callback panic diagnostics (2026-12-21)
+
+- [x] Added `TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics` beside the existing Promise lifecycle tests in `page_pipeline_test.go`.
+- [x] Exercises repeated callback panics with an almost-full diagnostics buffer; verifies retained diagnostics never exceed `maxReportedMicrotaskErrors` and overflow increments `droppedReportedErrors`.
+- [ ] Focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI remain pending.
+
+Commit: `aceded85fbfe4f929d2386d5f855d7c18aaaa085`.
