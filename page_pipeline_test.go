@@ -1726,8 +1726,15 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 			lifecycle.push("load:" + document.readyState);
 		});
 	`)
-	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
-	script.Parent = body
+	deferred := newScriptTextNode(`
+		if (document.readyState !== "interactive") throw new Error("defer script must run after interactive transition");
+		lifecycle.push("defer:" + document.readyState);
+	`)
+	deferred.Attr = []xhtml.Attribute{{Key: "defer", Val: ""}}
+	script.NextSibling = deferred
+	deferred.PrevSibling = script
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: deferred}
+	script.Parent, deferred.Parent = body, body
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
@@ -1753,7 +1760,7 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read lifecycle sequence: %v", err) }
-	want := "document:interactive|DOMContentLoaded:interactive|DOMContentLoaded:microtask|window:complete|load:complete|complete"
+	want := "document:interactive|defer:interactive|DOMContentLoaded:microtask|DOMContentLoaded:interactive|window:complete|load:complete|complete"
 	if got := value.(string); got != want {
 		t.Fatalf("lifecycle sequence = %q, want %q", got, want)
 	}
