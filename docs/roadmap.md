@@ -11443,3 +11443,13 @@ Regression-test commit: `f38ccf47abd743419fcf759a187e0207e828fa75`.
 Implementation: `00d948c228bdbbef381a429ecbe16160a3ad4000`; regression: `30c07eaa330f7f69bda1b0d010803f9e99133bd8`.
 
 Stage 949 follow-up: ordinary-ArrayBuffer custom Species offset regression added (`ff5ab0f188628b34c6df6b8af206b652769771ad`).
+
+
+### Stage 950 — TypedArray.set content-type symmetry
+
+- [x] Make Number/BigInt source-target content-type validation symmetric.
+- [x] Add colocated regression tests for both mismatch directions and unchanged destinations.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+- [ ] Continue Species destination offset and aliasing audits.
+
+Implementation: `7e22e23ff116f45db413355b2b8d18b6376fd441`; regression: `7500175805c8d98f98211043daca582df8d1a2bb`.
