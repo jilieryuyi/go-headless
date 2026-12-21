@@ -13,10 +13,10 @@ type test262Negative struct {
 }
 
 type test262Metadata struct {
-	Description string          `yaml:"description"`
-	Features    []string        `yaml:"features"`
-	Flags       []string        `yaml:"flags"`
-	Includes    []string        `yaml:"includes"`
+	Description string           `yaml:"description"`
+	Features    []string         `yaml:"features"`
+	Flags       []string         `yaml:"flags"`
+	Includes    []string         `yaml:"includes"`
 	Negative    *test262Negative `yaml:"negative"`
 }
 
@@ -40,6 +40,23 @@ func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 	var metadata test262Metadata
 	if err := yaml.Unmarshal([]byte(source[headerStart:end]), &metadata); err != nil {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: decode YAML: %w", err)
+	}
+	for _, field := range []struct {
+		name   string
+		values []string
+	}{
+		{name: "features", values: metadata.Features},
+		{name: "flags", values: metadata.Flags},
+		{name: "includes", values: metadata.Includes},
+	} {
+		for i, value := range field.values {
+			if strings.TrimSpace(value) == "" {
+				return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: %s entry %d must not be empty", field.name, i)
+			}
+			if value != strings.TrimSpace(value) {
+				return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: %s entry %d must not have surrounding whitespace", field.name, i)
+			}
+		}
 	}
 	if metadata.Negative != nil && (strings.TrimSpace(metadata.Negative.Phase) == "" || strings.TrimSpace(metadata.Negative.Type) == "") {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: negative metadata requires phase and type")
@@ -114,7 +131,6 @@ func classifyTest262(metadata test262Metadata, capabilities test262Capabilities)
 	result.Supported = len(result.Reasons) == 0
 	return result
 }
-
 
 // containsTest262Flag reports whether metadata declares the given flag.
 func containsTest262Flag(flags []string, wanted string) bool {
