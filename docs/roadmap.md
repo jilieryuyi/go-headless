@@ -10816,3 +10816,14 @@ Implementation: 54c43309583e871f880b55b202a8e5274d67145d; tests: bfcbc4539d4d135
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows; repair any CI failures.
 
 Regression tests: bd88c41bb05b7774f581cd3d1fde883b446d864e.
+
+## Stage 918 — Keep Harness failures outside negative-test matching
+
+**Status: regression coverage committed; exact-head CI pending.**
+
+- [x] Reconfirm baseline and declared includes execute before the test source and return immediately on compile/runtime failure.
+- [x] Add a runtime-negative regression where a declared include throws the exact expected JavaScript error type; the case must FAIL as a harness error rather than PASS as a test-source negative.
+- [x] Keep the regression in the existing `js/test262_executor_test.go`; no additional test file.
+- [ ] Verify exact-head CI across Ubuntu, macOS, and Windows; address any failures.
+
+Regression test commit: f3f06f0b57e7731e156d553cd3aa635b36150b5c.
