@@ -11607,3 +11607,17 @@ Stage notes: `docs/development/962-stage-arraybuffer-sharedarraybuffer-brand-iso
 - [ ] Run focused/full tests, race, vet, and exact-head cross-platform CI.
 
 Stage notes: docs/development/963-stage-atomics-wait-notify-ordering.md.
+
+
+### Stage 964 — Atomics notify count and FIFO regression coverage
+
+- [x] Add deterministic shared-store coverage for multiple waiters at one byte offset.
+- [x] Verify zero-count notify wakes nobody and count-one notify wakes only the earliest waiter.
+- [x] Verify subsequent count-based notification drains the remaining queue.
+- [x] Keep tests in the existing `js/builtin_typedarrays_test.go` module.
+- [ ] Run focused/full Go tests, race detector, and vet.
+- [ ] Confirm exact-head CI on supported platforms; queued runs do not count as passes.
+- [ ] Implement `Atomics.waitAsync` with Runtime-safe Promise/job-queue integration and cancellation.
+- [ ] Expand Test262 wait/notify coverage.
+
+Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
