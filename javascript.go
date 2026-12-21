@@ -677,9 +677,10 @@ type pageScriptExecutionPlan struct {
 	deferScripts   []pageScript
 }
 
-// executionOrder returns the deterministic phase order for the sequential
-// fallback and for scheduler diagnostics. The live navigation path may order
-// external async scripts by fetch completion; deferred scripts remain last.
+// executionOrder returns a deterministic grouping for diagnostics only.
+// The live navigation scheduler runs external async scripts as fetches complete
+// at safe Runtime-owner boundaries; they may execute before or after defer
+// scripts and DOMContentLoaded. Deferred scripts remain document-ordered.
 func (p pageScriptExecutionPlan) executionOrder() []pageScript {
 	ordered := make([]pageScript, 0, len(p.ordered))
 	ordered = append(ordered, p.parserBlocking...)
