@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	xhtml "golang.org/x/net/html"
+	html5 "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestNavigationProgressTransitions(t *testing.T) {
@@ -1684,5 +1685,46 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 	}
 	if got := textContent(paragraph.node); got != "onetwothreefour" {
 		t.Fatalf("recovered paragraph text = %q, want onetwothreefour", got)
+	}
+}
+
+func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
+	source := `<!doctype html><html><body><p id="before">before</p><script id="blocking">window.flag = 1;</script><p id="after">after</p></body></html>`
+	session := html5.NewParserSession(strings.NewReader(source))
+	script, err := session.NextScript()
+	if err != nil { t.Fatalf("NextScript: %v", err) }
+	if script == nil || script.Data != "script" { t.Fatalf("script = %#v, want completed script node", script) }
+	if script.FirstChild == nil || script.FirstChild.Type != html5.TextNode || script.FirstChild.Data != "window.flag = 1;" {
+		t.Fatalf("script text node = %#v, want complete script source", script.FirstChild)
+	}
+	hasID := func(root *html5.Node, id string) bool {
+		var visit func(*html5.Node) bool
+		visit = func(node *html5.Node) bool {
+			if node == nil { return false }
+			for _, attr := range node.Attr {
+				if attr.Key == "id" && attr.Val == id { return true }
+			}
+			for child := node.FirstChild; child != nil; child = child.NextSibling {
+				if visit(child) { return true }
+			}
+			return false
+		}
+		return visit(root)
+	}
+	partial := session.Document()
+	if !hasID(partial, "before") || !hasID(partial, "blocking") {
+		t.Fatal("document at script pause is missing preceding content or the completed script")
+	}
+	if hasID(partial, "after") {
+		t.Fatal("parser consumed markup after the script before yielding control")
+	}
+	next, err := session.NextScript()
+	if err != nil { t.Fatalf("resume NextScript: %v", err) }
+	if next != nil { t.Fatalf("next script = %#v, want EOF", next) }
+	if !hasID(session.Document(), "after") {
+		t.Fatal("resumed parser did not construct markup after the script")
+	}
+	if next, err = session.NextScript(); err != nil || next != nil {
+		t.Fatalf("NextScript after EOF = (%#v, %v), want (nil, nil)", next, err)
 	}
 }
