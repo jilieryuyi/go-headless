@@ -176,3 +176,16 @@ Regression commits: `4bcef264a4b233b01c6f54ea1577fc5a174728ec`, `53bea3a25398818
 
 - [x] Verify an external stylesheet cannot exceed the shared navigation-wide byte budget after the main HTML body has already consumed part of it.
 - [ ] Await workflow run `50722517160` for commit `914757ef4ff817ac47ff6b50a3ffe98473c7a26f`; all three platform jobs were queued at the last check.
+
+
+## Progress update — basic stylesheet activation filtering
+
+- [x] Ignore stylesheet links marked `disabled`.
+- [x] Ignore alternate stylesheet links until the browser exposes a selected style set.
+- [x] Match basic `all` and `screen` media types and comma-separated alternatives; do not apply print-only or unrecognized feature-query conditions without viewport evaluation.
+- [x] Add a focused regression to the existing `page_pipeline_test.go` covering enabled, disabled, alternate, print, screen, and mixed media links.
+- [ ] Add viewport-aware media feature evaluation and CSS `@import` loading with cycle/depth protection.
+- [ ] Run tests, race, vet, CGO-disabled build, and exact-head cross-platform CI.
+
+Implementation commit: `e59c9a1c1068f1777d7b184f6daaa58ad92fb4c7`.
+Regression commit: `5b3010c3148281561800a0ac8d55f6b4ac40c216`.
