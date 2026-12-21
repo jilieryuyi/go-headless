@@ -36,6 +36,7 @@ type browserEventLoop struct {
 	droppedReportedErrors uint64
 	pendingPromiseRejections map[*goja.Promise]goja.Value
 	reportedPromiseRejections map[*goja.Promise]goja.Value
+	handledPromiseSet map[*goja.Promise]struct{}
 	unhandledPromiseRejections []browserPromiseRejection
 	handledPromiseRejections []browserPromiseRejection
 	droppedPromiseRejectionEvents uint64
@@ -125,6 +126,9 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 		if _, reported := l.reportedPromiseRejections[promise]; reported {
 			return
 		}
+		if _, handled := l.handledPromiseSet[promise]; handled {
+			return
+		}
 		if l.pendingPromiseRejections == nil {
 			l.pendingPromiseRejections = make(map[*goja.Promise]goja.Value)
 		}
@@ -134,6 +138,12 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 		}
 		l.pendingPromiseRejections[promise] = promise.Result()
 	case goja.PromiseRejectionHandle:
+		if l.handledPromiseSet == nil {
+			l.handledPromiseSet = make(map[*goja.Promise]struct{})
+		}
+		if len(l.handledPromiseSet) < maxReportedMicrotaskErrors {
+			l.handledPromiseSet[promise] = struct{}{}
+		}
 		if _, pending := l.pendingPromiseRejections[promise]; pending {
 			delete(l.pendingPromiseRejections, promise)
 			return
