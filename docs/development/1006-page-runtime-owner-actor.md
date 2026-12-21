@@ -67,11 +67,12 @@ Callers submit typed requests and receive results through buffered response chan
 - [x] Interrupt active JavaScript requests when their context is cancelled and verify the Runtime remains reusable.
 - [x] Bind owners to non-zero navigation generations and reject mismatched requests before Runtime execution.
 - [x] Interrupt active scripts when the owner context is cancelled or the owner is closed; wait for Runtime shutdown.
-- [ ] Add generation-aware publication/swap and stale asynchronous completion rejection at Page integration.
+- [x] Publish/swap candidate owners atomically with the document and generation; reject stale owner requests.
+- [ ] Add explicit stale asynchronous host-completion rejection and public async checkpoint/rejection lifecycle integration.
 - [x] 1006.4 Move parser script execution and DOM bridge initialization into the candidate owner without changing navigation commit semantics.
 - [x] 1006.5 Publish/swap the candidate owner at commit and close superseded owners safely.
 - [x] 1006.6 Route Page.Eval through the active owner; export values before returning.
-- [ ] 1006.7 Connect async Runtime wakeups to the persistent owner and test Promise/queueMicrotask completion after Navigate returns.
+- [ ] 1006.7 Complete browser microtask checkpoint/rejection bookkeeping on persistent owner wakeups and test Promise/queueMicrotask completion after Navigate returns.
 - [ ] 1006.8 Add race, shutdown, navigation replacement, callback reentrancy, and cross-platform CI coverage.
 
 ## Progress
