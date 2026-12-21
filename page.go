@@ -156,6 +156,64 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	candidate.finalURL = cloneURL(finalURL)
 	candidate.resources = doc.DiscoverResources(finalURL)
 
+	// Load external stylesheets before script preparation. CSS fetches share
+	// the navigation budget and remain owned by this candidate transaction.
+	var stylesheetRequests []ResourceRequest
+	for _, request := range candidate.resources.Resources {
+		if request.Kind == ResourceKindStylesheet { stylesheetRequests = append(stylesheetRequests, request) }
+	}
+	if len(stylesheetRequests) > 0 {
+		if err := candidate.progress.advance(NavigationPhaseLoadingResources); err != nil { return err }
+		processor := p.pipeline.stylesheetProcessor
+		if processor == nil { processor = cssStylesheetProcessor{} }
+		doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests))
+		for _, stylesheet := range stylesheetRequests {
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
+			headers := make(http.Header)
+			headers.Set("Accept", "text/css,*/*;q=0.1")
+			limit := p.pipeline.maxResourceBytes
+			if limit <= 0 { limit = defaultMaxResourceBytes }
+			loaded, fetchErr := p.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
+				URL: cloneURL(stylesheet.URL), Kind: ResourceKindStylesheet,
+				Initiator: stylesheet.Initiator, Order: stylesheet.Order,
+				Method: http.MethodGet, Header: headers, node: stylesheet.node,
+			}, limit, candidate.budget)
+			if fetchErr != nil {
+				if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
+				return fmt.Errorf("goheadless: load stylesheet %s: %w", stylesheet.URL.Redacted(), fetchErr)
+			}
+			if loaded == nil { return fmt.Errorf("goheadless: load stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted()) }
+			request := &http.Request{Method: http.MethodGet, URL: cloneURL(stylesheet.URL), Header: headers.Clone()}
+			response := loaded.Response
+			if response == nil {
+				response = &http.Response{
+					StatusCode: loaded.StatusCode, Header: loaded.Header.Clone(),
+					Request: &http.Request{Method: http.MethodGet, URL: cloneURL(loaded.FinalURL)},
+					Body: io.NopCloser(bytes.NewReader(loaded.Body)),
+				}
+			} else if response.Request != nil {
+				request = response.Request
+			}
+			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+				return fmt.Errorf("goheadless: load stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
+			}
+			finalStylesheetURL := loaded.FinalURL
+			if finalStylesheetURL == nil { finalStylesheetURL = stylesheet.URL }
+			model, parseErr := processor.ParseStylesheet(navigationCtx, string(loaded.Body), finalStylesheetURL)
+			if parseErr != nil { return fmt.Errorf("goheadless: parse stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr) }
+			if model == nil { return fmt.Errorf("goheadless: parse stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted()) }
+			model.Href = cloneURL(finalStylesheetURL)
+			model.Order = stylesheet.Order
+			candidate.stylesheets = append(candidate.stylesheets, model)
+			if stylesheet.node != nil {
+				doc.externalStyleSheets[stylesheet.node] = model.Source
+			}
+		}
+	}
+
 	pendingChanges := 0
 	doc.onChange = func() { pendingChanges++ }
 	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
@@ -164,7 +222,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
 	}
-	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil { return err }
+	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }\n\tif err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil { return err }
 	p.navMu.Lock()
 	if navigationSeq != p.navSeq {
 		p.navMu.Unlock()
