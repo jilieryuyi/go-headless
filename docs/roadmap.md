@@ -12063,3 +12063,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add colocated regressions for redirect URL recording, HTTP error state isolation, and cancellation propagation.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
+
+### Stage 979 — Canonical resource response metadata snapshots
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
+
+- [x] Snapshot the original resource request URL and headers instead of retaining caller-owned mutable references.
+- [x] Keep the response's final request URL separate from the original resource request URL.
+- [x] Normalize external-script observer response metadata from the canonical `ResourceResponse` fields, preventing an optional nested `http.Response` from overriding status, headers, URL, or body.
+- [x] Extend redirect loader regression coverage to verify top-level and `http.Response` snapshot metadata and body consistency.
+- [ ] Add a deliberately inconsistent custom-fetcher response regression at the observer boundary; run focused/full tests, race, vet, CGO-disabled checks, and exact-head cross-platform CI.
+- Detailed record: [979-stage-canonical-resource-response-metadata.md](development/979-stage-canonical-resource-response-metadata.md).
