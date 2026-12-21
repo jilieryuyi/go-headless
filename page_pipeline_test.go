@@ -258,6 +258,9 @@ func TestNavigateLoadsExternalStylesheetsIntoDocumentCascade(t *testing.T) {
 	}
 	if stylesheetHits != 1 { t.Fatalf("stylesheet requests = %d, want 1", stylesheetHits) }
 	if !observedStylesheet { t.Fatal("OnRequest did not observe the redirected stylesheet response") }
+	if got := len(page.Document().parsedStyleSheets); got != 2 {
+		t.Fatalf("parsed stylesheet models = %d, want external and embedded styles parsed during navigation", got)
+	}
 	style, err := page.Document().ComputedStyle(".target")
 	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
 	if got, _ := style.Get("color"); got != "blue" {
