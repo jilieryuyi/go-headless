@@ -119,16 +119,25 @@ func scanHTMLScriptTokens(reader io.Reader, visit func(pageScript) error) error 
 			if current != nil { return fmt.Errorf("goheadless: nested script start token") }
 			script := pageScript{order: order, scheduling: ScriptSchedulingParserBlocking}
 			order++
+			scriptType := ""
 			for hasAttr {
 				key, value, more := tokenizer.TagAttr()
 				switch strings.ToLower(string(key)) {
 				case "src": script.src = string(value)
+				case "type":
+					scriptType = strings.ToLower(strings.TrimSpace(strings.SplitN(string(value), ";", 2)[0]))
 				case "async": script.scheduling = ScriptSchedulingAsync
 				case "defer": if script.scheduling != ScriptSchedulingAsync { script.scheduling = ScriptSchedulingDefer }
 				}
 				hasAttr = more
 			}
-			current = &script
+			switch scriptType {
+			case "", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript":
+				current = &script
+			default:
+				// Module scripts and data blocks are not classic scripts. Keep
+				// their position in the document order, but do not emit them.
+			}
 		case xhtml.TextToken:
 			if current != nil { current.code += string(tokenizer.Text()) }
 		case xhtml.EndTagToken:
