@@ -12702,3 +12702,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Execute the focused initialization/host-completion cancellation regressions and the full validation matrix.
 - Initialization regression commit: `b8c6bd3844340962497676ef14008dca465616ad`.
 - Implementation commit: `600e8425d7a76e64100b8a36957cb8f8d53728ad`.
+
+- [x] Extend Stage 1012 to cover parent-context cancellation while the asynchronous wake/microtask checkpoint is executing JavaScript; assert the owner exits, cleanup runs, and completion producers are rejected.
+- [ ] Run the focused initialization, host-completion, and wake-cancellation regressions repeatedly, then the full validation matrix.
+- Wake regression commit: pending.
