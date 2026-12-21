@@ -10527,3 +10527,12 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Add regression in existing page_test.go; arbitrary attribute value types are not deep-copied.
 - [ ] Run focused tests, race, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+
+### Stage 1076 — Isolate synthetic certificate constraints
+
+**Status: FIX AND REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Copy name constraints, IP ranges, policy identifiers and unhandled critical extension OIDs.
+- [x] Add regression in existing page_test.go.
+- [ ] Run focused tests, race, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
