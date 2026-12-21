@@ -4648,3 +4648,26 @@ func TestNavigateRejectsEmptyDocumentResourceResponse(t *testing.T) {
 	}
 }
 
+
+func TestPageOnRequestRetainsFallbackWhenResponseRequestURLIsMissing(t *testing.T) {
+	fallbackURL, err := url.Parse("https://example.test/fallback.js")
+	if err != nil { t.Fatal(err) }
+	page := &Page{navSeq: 1}
+	called := false
+	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
+		called = true
+		if request.URL == nil || request.URL.String() != fallbackURL.String() {
+			t.Errorf("OnRequest URL = %v, want %s", request.URL, fallbackURL)
+		}
+		if response.Request != request {
+			t.Error("response.Request does not reference the observer request snapshot")
+		}
+		if response.Request == nil || response.Request.URL == nil || response.Request.URL.String() != fallbackURL.String() {
+			t.Errorf("response request URL = %#v, want %s", response.Request, fallbackURL)
+		}
+	}}
+	response := &http.Response{StatusCode: http.StatusOK, Request: &http.Request{Method: http.MethodGet}}
+	page.notifyRequest(&http.Request{Method: http.MethodGet, URL: fallbackURL}, response, []byte("ok"), 1)
+	if !called { t.Fatal("OnRequest callback was not invoked") }
+}
+
