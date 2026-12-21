@@ -4707,7 +4707,7 @@ func TestDOMEventSyntheticPreventDefaultGetterDoesNotAbortDispatch(t *testing.T)
 	if !ok || !reflect.DeepEqual(got, []interface{}{"first", "second"}) {
 		t.Fatalf("syntheticEventOrder = %#v, want [first second]", runtime.Get("syntheticEventOrder").Export())
 	}
-	if len(bridge.eventLoop.reportedErrors) != 1 {
-		t.Fatalf("reported errors = %d, want 1 (%v)", len(bridge.eventLoop.reportedErrors), bridge.eventLoop.reportedErrors)
+	if len(bridge.eventLoop.reportedErrors) != 2 {
+		t.Fatalf("reported errors = %d, want 2 (one accessor failure per listener; %v)", len(bridge.eventLoop.reportedErrors), bridge.eventLoop.reportedErrors)
 	}
 }
