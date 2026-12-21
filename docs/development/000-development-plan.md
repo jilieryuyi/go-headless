@@ -11245,3 +11245,18 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Check exact-head Actions on Ubuntu, macOS, and Windows; queued jobs are not passes.
 
 **Scope:** this stage tests margin-chain containment at a nested flow-root boundary. It does not implement float positioning, inline wrapping, table layout, Flexbox, Grid, or clear placement.
+
+### Stage 1131 — Flow-root descendant struts remain isolated from sibling margins
+
+**STATUS: COLOCATED INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add a preceding sibling > flow-root > child > following sibling integration regression to layout_test.go.
+- [x] Verify the flow-root's own positive top and negative bottom margins continue to collapse with adjacent sibling margins.
+- [x] Compare child top margins of 20px and 50px; verify only the flow-root content height and following flow position change by 30px.
+- [x] Verify the external preceding and following sibling margin gaps remain 30px and 5px respectively in both cases.
+- [x] Keep the regression in layout_test.go; no new test file.
+- [ ] Run the focused test and related flow-root/BFC/margin-collapse tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
+- [ ] Check exact-head Actions for all configured platforms; queued jobs are not passes.
+
+**Scope:** this stage verifies the distinction between a BFC root's external sibling margins and its internally contained descendant margins. It does not implement full float, inline, table, Flexbox, or Grid layout.
