@@ -1174,6 +1174,13 @@ func (a *typedArrayObject) iterateStringKeys() iterNextFunc {
 }
 
 func (a *typedArrayObject) exportToArrayOrSlice(dst reflect.Value, typ reflect.Type, ctx *objectExportCtx) error {
+	if !a.viewedArrayBuf.ensureNotDetached(false) {
+		if typ == typeBytes {
+			dst.Set(reflect.ValueOf([]byte{}))
+			return nil
+		}
+		return a.baseObject.exportToArrayOrSlice(dst, typ, ctx)
+	}
 	if typ == typeBytes {
 		data := a.viewedArrayBuf.data
 		if a.viewedArrayBuf.sharedData != nil {
@@ -1212,6 +1219,13 @@ func (a *typedArrayObject) exportType() reflect.Type {
 }
 
 func (o *dataViewObject) exportToArrayOrSlice(dst reflect.Value, typ reflect.Type, ctx *objectExportCtx) error {
+	if !o.viewedArrayBuf.ensureNotDetached(false) {
+		if typ == typeBytes {
+			dst.Set(reflect.ValueOf([]byte{}))
+			return nil
+		}
+		return o.baseObject.exportToArrayOrSlice(dst, typ, ctx)
+	}
 	if typ == typeBytes {
 		data := o.viewedArrayBuf.data
 		if o.viewedArrayBuf.sharedData != nil {
