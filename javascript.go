@@ -1395,6 +1395,10 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	go func() {
 		workers.Wait()
 		cancel()
+		// done reports only the parent navigation context. Internal pool
+		// cancellation is caused by a fatal per-job result and is delivered
+		// separately through results; do not turn that into a false parent
+		// cancellation or hide the original fatal error.
 		done <- ctx.Err()
 		close(done)
 	}()
