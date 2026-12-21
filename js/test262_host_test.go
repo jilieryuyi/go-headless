@@ -543,8 +543,12 @@ func TestTest262HostEvalScriptFunctionPersists(t *testing.T) {
 				var host = hosts[i];
 				host.evalScript("var counter = 0; function increment() { return ++counter; }");
 				var increment = host.evalScript("increment");
-				if (increment() !== 1 || host.evalScript("increment()") !== 2 ||
-					host.evalScript("counter") !== 2) return false;
+				var first = increment();
+				if (first !== 1) throw new Error("realm " + i + ": first increment = " + first);
+				var second = host.evalScript("increment()");
+				if (second !== 2) throw new Error("realm " + i + ": second increment = " + second);
+				var counter = host.evalScript("counter");
+				if (counter !== 2) throw new Error("realm " + i + ": counter = " + counter);
 			}
 			return true;
 		})()
@@ -567,8 +571,13 @@ func TestTest262HostEvalScriptThrownFunctionRetainsState(t *testing.T) {
 				} catch (error) {
 					fn = error;
 				}
-				if (typeof fn !== "function" || fn() !== 1 ||
-					host.evalScript("thrownCounter") !== 1 || fn() !== 2) return false;
+				if (typeof fn !== "function") throw new Error("realm " + i + ": not a function");
+				var first = fn();
+				if (first !== 1) throw new Error("realm " + i + ": first call = " + first);
+				var counter = host.evalScript("thrownCounter");
+				if (counter !== 1) throw new Error("realm " + i + ": counter = " + counter);
+				var second = fn();
+				if (second !== 2) throw new Error("realm " + i + ": second call = " + second);
 			}
 			return true;
 		})()
