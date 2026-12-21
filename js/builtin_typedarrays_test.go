@@ -686,3 +686,62 @@ func TestTypedArraySharedArrayBufferOperationsUseSharedStore(t *testing.T) {
 		t.Fatalf("shared TypedArray final bytes = %x, want 0000000002030909", got[:])
 	}
 }
+
+func TestTypedArraySharedArrayBufferCallbackAndCopyMethods(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if !store.writeAt(0, []byte{4, 1, 3, 2}) {
+		t.Fatal("failed to initialize shared TypedArray store")
+	}
+	if err := vm.Set("sharedCallbackBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := vm.RunString(`
+		const source = new Uint8Array(sharedCallbackBacking);
+		const mapped = source.map((value, index) => value + index);
+		if (mapped.join(",") !== "4,2,5,5") {
+			throw new Error("shared TypedArray map failed: " + mapped);
+		}
+		const filtered = source.filter(value => value > 2);
+		if (filtered.join(",") !== "4,3") {
+			throw new Error("shared TypedArray filter failed: " + filtered);
+		}
+		const sum = source.reduce((acc, value) => acc + value, 0);
+		if (sum !== 10) {
+			throw new Error("shared TypedArray reduce failed: " + sum);
+		}
+		let visited = 0;
+		source.forEach((value, index) => { visited += value + index; });
+		if (visited !== 16) {
+			throw new Error("shared TypedArray forEach failed: " + visited);
+		}
+		source.fill(7, 1, 3);
+		if (source.join(",") !== "4,7,7,2") {
+			throw new Error("shared TypedArray fill failed: " + source);
+		}
+		const replaced = source.with(1, 9);
+		if (replaced.join(",") !== "4,9,7,2" || source.join(",") !== "4,7,7,2") {
+			throw new Error("shared TypedArray with failed");
+		}
+		source.sort((a, b) => a - b);
+		if (source.join(",") !== "2,4,7,7") {
+			throw new Error("shared TypedArray sort failed: " + source);
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	var got [4]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect shared callback backing store")
+	}
+	if !bytes.Equal(got[:], []byte{2, 4, 7, 7}) {
+		t.Fatalf("shared callback final bytes = %v, want [2 4 7 7]", got)
+	}
+}
