@@ -10534,3 +10534,13 @@ Test: ed519a994efa1e118743e6cdfb9f6f8643f4cbfc. Existing implementation unchange
 - [ ] Verify exact-head CI across platforms.
 
 Test: 97cb36bb727114ac44799ee154bb2b3d7bcdd2d4. Existing implementation unchanged.
+
+## Stage 887 — Reject primitive runtime-negative throws
+
+**Status: regression committed; CI pending.**
+
+- [x] Cover null, undefined, number and string throws against a TypeError expectation.
+- [x] Keep coverage in the existing executor test file.
+- [ ] Verify exact-head CI across platforms.
+
+Test: 240f44aaa5b3802a5b8b699897a6b12e8130675b. Existing implementation unchanged.
