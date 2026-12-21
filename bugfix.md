@@ -390,3 +390,8 @@ The complete 38,671-line uploaded Windows test log contains **no failing test en
 **Verification evidence:** the supplied full-suite log confirms that the previously committed BF-041 through BF-061 changes are no longer producing test failures in this run. This is evidence from the user's Windows run; it does not establish `go vet ./...` or GitHub Actions success.
 
 **Remaining checks:** run `go vet ./...` and inspect exact-head Actions run [50835366255](https://github.com/jilieryuyi/go-headless/actions/runs/50835366255). The run was queued when checked, so CI remains pending.
+
+
+### Vet follow-up — user run on 2026-12-22
+
+The user reports that `go vet ./...` produced no output. This indicates no vet diagnostics were emitted in that run; the command was executed by the user, not in this environment. The full-suite evidence remains the supplied Windows `debug(20261221-214900).log` described above. GitHub Actions for the current `main` head is tracked separately and was still queued at the latest status check.
