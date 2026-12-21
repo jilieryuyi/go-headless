@@ -53,3 +53,12 @@ Regression test commits: 4a681e5bd5fff647fa043fe5b67bab1c62739067, ee5ec91d9b3cc
 
 Implementation commits: f7e50fd6dbf7b60b9ba34088d51bceb7a03ef913, 8391b8172f2abe92631f0602bee4faa927f79c20, a66225ecd5f0e290762d4d1d1296923c8c257879, cace5225d41381cf8b1464c529c54b4cad525c40.
 Regression test commit: cbd9cb037399222d837fd2723df1dda2f9dcc935.
+
+## Follow-up hardening (same Stage 945g/945h scope)
+
+- [x] Preserve TypedArray.fill's single value conversion by writing its converted raw element directly to shared storage.
+- [x] Route array-like TypedArray.set writes through the shared element writer and apply the destination offset in bounds checks.
+- [x] Add overlapping shared TypedArray.set regression coverage and verify ArrayBuffer/DataView view construction from shared stores.
+- [ ] CI run 7943 (Linux, macOS, Windows) is queued; no passing or failing conclusion is available yet.
+
+Additional commits: 1f564c625b4df649419729730fd25eb1d913336c, f9622299219f3e5f940f23ef17cbffd5d603c6fc, 195423d50a296081e7d504f81bd4055999bc44ad, aec75e006fe7667ec52a46cc4519080ff53aad22, 3ab404de0733bf808fb8def71e44ee34efe623a4, a7b68ad79a96b1a50f4f2e8a60fa8c852e9c369d.
