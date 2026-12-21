@@ -5346,3 +5346,58 @@ func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 		}
 	}
 }
+
+
+// Stage 1065: an error-observer panic stops later handlers and releases its request snapshot.
+func TestPageOnRequestErrorPanicStopsLaterHandlersAndClosesBodies(t *testing.T) {
+	closes := 0
+	newBody := func() io.ReadCloser {
+		return &pageCloseTrackingBody{
+			ReadCloser: io.NopCloser(bytes.NewBufferString("replayable error body")),
+			onClose: func() { closes++ },
+		}
+	}
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body: newBody(),
+		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
+	}
+	page := &Page{navSeq: 22}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(*http.Request, *http.Response) { panic("request observer failure") },
+	}
+	firstCalls, secondCalls := 0, 0
+	page.onRequestError = []func(*http.Request, error){
+		func(snapshot *http.Request, _ error) {
+			firstCalls++
+			if snapshot.Body == request.Body {
+				t.Error("error observer received the source request body")
+			}
+			got, err := io.ReadAll(snapshot.Body)
+			if err != nil {
+				t.Errorf("read error observer body: %v", err)
+			}
+			if string(got) != "replayable error body" {
+				t.Errorf("error observer body = %q", got)
+			}
+			panic("error observer failure")
+		},
+		func(*http.Request, error) { secondCalls++ },
+	}
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 22)
+	}()
+	if recovered != "error observer failure" {
+		t.Errorf("recovered panic = %v, want error observer failure", recovered)
+	}
+	if firstCalls != 1 || secondCalls != 0 {
+		t.Errorf("error observer calls = (%d, %d), want (1, 0)", firstCalls, secondCalls)
+	}
+	if closes != 2 {
+		t.Errorf("independent request body close count = %d, want 2", closes)
+	}
+	_ = request.Body.Close()
+}
