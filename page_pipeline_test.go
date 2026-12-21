@@ -7420,3 +7420,75 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 	}
 	owner.close()
 }
+
+
+func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 56, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	requestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(entered)
+			<-release
+			return nil, nil
+		})
+		requestDone <- err
+	}()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not enter blocking request")
+	}
+
+	const producers = 48
+	var producerGroup sync.WaitGroup
+	producerErrors := make(chan error, producers)
+	for i := 0; i < producers; i++ {
+		producerGroup.Add(1)
+		go func() {
+			defer producerGroup.Done()
+			if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: owner.generation,
+				kind: "ordered-producer",
+				apply: func(*goja.Runtime, any, error) {},
+			}); err != nil {
+				producerErrors <- err
+			}
+		}()
+	}
+	producerGroup.Wait()
+	close(producerErrors)
+	for err := range producerErrors {
+		t.Errorf("enqueue concurrent completion: %v", err)
+	}
+
+	for wantID := uint64(1); wantID <= producers; wantID++ {
+		select {
+		case completion := <-owner.completions:
+			if completion.id != wantID {
+				t.Fatalf("completion at queue position %d has ID %d", wantID, completion.id)
+			}
+		default:
+			t.Fatalf("completion queue ended before position %d", wantID)
+		}
+	}
+	if got := owner.completionSequence.Load(); got != producers {
+		t.Fatalf("completion sequence = %d, want %d", got, producers)
+	}
+
+	close(release)
+	select {
+	case err := <-requestDone:
+		if err != nil {
+			t.Fatalf("blocking owner request: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner did not resume after release")
+	}
+}
