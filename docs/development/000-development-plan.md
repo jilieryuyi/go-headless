@@ -8854,3 +8854,15 @@ This is a deliberately incomplete migration step: the new field is not yet popul
 - [ ] Migrate default sort ordering comparisons away from typed-slice unsafe reads.
 - [ ] Migrate bulk operations (set/copyWithin/slice/fill/map/filter/etc.) and raw comparisons.
 - [ ] Migrate exports and prevent mutable backing-slice aliases.
+
+
+# Stage 945e — Shared TypedArray sort comparisons
+
+**Status: shared-storage sort element reads and default ordering comparisons now use the backing-store boundary.**
+
+- [x] Route custom sort comparator arguments through shared element reads.
+- [x] Route default numeric/BigInt sort comparisons through shared element reads.
+- [x] Preserve NaN ordering semantics for floating-point typed arrays.
+- [x] Add focused numeric and BigInt comparison tests.
+- [ ] Migrate bulk operations (set/copyWithin/slice/fill/map/filter/etc.).
+- [ ] Migrate exports and prevent mutable backing-slice aliases.

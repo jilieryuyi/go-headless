@@ -36,8 +36,12 @@ func (ctx *typedArraySortCtx) Less(i, j int) bool {
 	}
 	offset := ctx.ta.offset
 	if ctx.compare != nil {
-		x := ctx.ta.typedArray.get(offset + i)
-		y := ctx.ta.typedArray.get(offset + j)
+		var x, y Value
+		if ctx.ta.viewedArrayBuf.sharedData != nil {
+			x, y = ctx.ta.getSharedElement(i), ctx.ta.getSharedElement(j)
+		} else {
+			x, y = ctx.ta.typedArray.get(offset+i), ctx.ta.typedArray.get(offset+j)
+		}
 		res := ctx.compare(FunctionCall{
 			This:      _undefined,
 			Arguments: []Value{x, y},
@@ -59,6 +63,9 @@ func (ctx *typedArraySortCtx) Less(i, j int) bool {
 		return false
 	}
 
+	if ctx.ta.viewedArrayBuf.sharedData != nil {
+		return ctx.ta.lessSharedElements(i, j)
+	}
 	return ctx.ta.typedArray.less(offset+i, offset+j)
 }
 

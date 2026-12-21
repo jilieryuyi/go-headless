@@ -867,6 +867,27 @@ func (a *typedArrayObject) setSharedElement(idx int, value Value) {
 	}
 }
 
+// lessSharedElements compares elements without exposing the shared backing
+// bytes to the unsafe typed-slice implementation.
+func (a *typedArrayObject) lessSharedElements(i, j int) bool {
+	left, right := a.getSharedElement(i), a.getSharedElement(j)
+	switch a.typedArray.(type) {
+	case *bigInt64Array, *bigUint64Array:
+		return (*big.Int)(left.(*valueBigInt)).Cmp((*big.Int)(right.(*valueBigInt))) < 0
+	case *float32Array, *float64Array:
+		x, y := left.ToFloat(), right.ToFloat()
+		if math.IsNaN(x) {
+			return false
+		}
+		if math.IsNaN(y) {
+			return true
+		}
+		return typedFloatLess(x, y)
+	default:
+		return left.ToFloat() < right.ToFloat()
+	}
+}
+
 // swapSharedElements exchanges two elements using bounded byte copies. It is
 // intentionally used only on shared stores; ordinary ArrayBuffers retain the
 // typed-slice implementation.

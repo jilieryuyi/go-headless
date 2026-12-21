@@ -759,3 +759,33 @@ func TestSharedTypedArraySwapElements(t *testing.T) {
 		t.Fatalf("swapped bytes = %v, want %v", got, want)
 	}
 }
+
+
+func TestSharedTypedArrayLessElements(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		kind typedArray
+		values []Value
+		want bool
+	}{
+		{"uint8", (*uint8Array)(nil), []Value{intToValue(2), intToValue(9)}, true},
+		{"float64", (*float64Array)(nil), []Value{floatToValue(1.5), floatToValue(2.5)}, true},
+		{"bigint64", (*bigInt64Array)(nil), []Value{(*valueBigInt)(big.NewInt(-5)), (*valueBigInt)(big.NewInt(7))}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store, err := newSharedByteStore(16)
+			if err != nil { t.Fatal(err) }
+			buf := &arrayBufferObject{sharedData: store}
+			ta := &typedArrayObject{viewedArrayBuf: buf, length: 2, elemSize: 1, typedArray: tc.kind}
+			switch tc.kind.(type) {
+			case *float64Array, *bigInt64Array:
+				ta.elemSize = 8
+			}
+			ta._putIdx(0, tc.values[0])
+			ta._putIdx(1, tc.values[1])
+			if got := ta.lessSharedElements(0, 1); got != tc.want {
+				t.Fatalf("lessSharedElements = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
