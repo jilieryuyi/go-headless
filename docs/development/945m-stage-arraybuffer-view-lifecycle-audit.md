@@ -81,3 +81,12 @@ Superseded test commits: `4a2693e2d6e41508c54e7a45a100f0f6a80b2c22`, `d76ec3237a
 
 Correction implementation commit: `630ee2e6e8e558f70b4a0ab5d6cc4522e8126d72`.
 Regression test commit: `dfb888e5472c6f6dbf1d44d7f377a3bbb54fd450`.
+
+### Stage 945m follow-up — callback iteration after detachment
+
+- [x] Audited `map`, `filter`, `forEach`, `every`, `some`, `find`, `findIndex`, `findLast`, `findLastIndex`, `reduce`, and `reduceRight` against integer-indexed property reads. After callback-triggered detachment, later indexed Gets produce `undefined`; methods continue according to their normal iteration and short-circuit rules.
+- [x] Confirmed the existing loops guard subsequent element reads with `isValidIntegerIndex` (or equivalent raw-element handling) and do not dereference detached backing bytes.
+- [x] Added `TestTypedArrayCallbacksObserveUndefinedAfterBufferDetachment` to the existing `js/typedarrays_test.go`, covering `map` and `forEach` with detachment during the first callback.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending.
+
+Regression-test commit: `02f78464266cacb1d54028c79f055fe0d181484c`.
