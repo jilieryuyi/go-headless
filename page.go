@@ -15,7 +15,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
@@ -26,12 +25,12 @@ type Page struct {
 	userAgent    string
 	renderConfig RenderConfig
 	document     *Document
-	jsRuntime    *goja.Runtime
+	jsOwner      *pageRuntimeOwner
+	jsGeneration uint64
 	jsMu         sync.Mutex
 	navMu        sync.Mutex
 	navSeq       uint64
 	navCancel    context.CancelFunc
-	jsBridge     *jsDOMBridge
 	resources    []*ResourceResponse
 	resourceErrors []error
 	current      *url.URL
@@ -164,8 +163,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		if doc == nil { return errors.New("goheadless: resumable HTML parser returned an empty document") }
 		doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule)
 		doc.externalStyleSheets = make(map[*xhtml.Node]string)
-		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL)
+		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL, navigationSeq)
 		if err != nil { return fmt.Errorf("goheadless: initialize parser JavaScript session: %w", err) }
+		candidate.runtimeOwner = parserExecution.owner
 		processor := p.pipeline.stylesheetProcessor
 		if processor == nil { processor = cssStylesheetProcessor{} }
 		err = runParserBlockingScriptSession(
@@ -184,6 +184,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		if err != nil { return fmt.Errorf("goheadless: parse HTML document: %w", err) }
 	}
 	if doc == nil { return errors.New("goheadless: HTML parser returned an empty document") }
+	if parserExecution == nil {
+		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL, navigationSeq)
+		if err != nil { return fmt.Errorf("goheadless: initialize JavaScript session: %w", err) }
+		candidate.runtimeOwner = parserExecution.owner
+	}
 
 	candidate.document = doc
 	if err := candidate.progress.advance(NavigationPhaseDiscoveringResources); err != nil { return err }
@@ -372,7 +377,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	doc.onChange = func() { pendingChanges++ }
 	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }
 	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
-	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate, parserExecution)
+	owner, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate, parserExecution)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
@@ -388,9 +393,10 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 	}
 	p.jsMu.Lock()
+	previousOwner := p.jsOwner
 	p.document = doc
-	p.jsRuntime = runtime
-	p.jsBridge = bridge
+	p.jsOwner = owner
+	p.jsGeneration = navigationSeq
 	p.current = finalURL
 	p.status = resource.StatusCode
 	p.headers = resource.Header.Clone()
@@ -398,6 +404,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.resourceErrors = append([]error(nil), candidate.resourceErrors...)
 	p.jsMu.Unlock()
 	p.navMu.Unlock()
+	if previousOwner != nil && previousOwner != owner {
+		previousOwner.close()
+	}
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
 	doc.onChange = func() { p.notifyChange(doc) }
 	for range pendingChanges {
@@ -684,21 +693,25 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	}
 
 	p.jsMu.Lock()
-	if p.document == nil || p.jsRuntime == nil || p.jsBridge == nil {
+	if p.document == nil || p.jsOwner == nil || p.jsGeneration == 0 {
 		p.jsMu.Unlock()
 		return nil, errors.New("goheadless: page has no active JavaScript context")
 	}
-	doc, runtime := p.document, p.jsRuntime
+	doc, owner, generation := p.document, p.jsOwner, p.jsGeneration
 	pendingChanges := 0
 	previousHook := doc.onChange
 	doc.onChange = func() { pendingChanges++ }
-	value, err := runPageJavaScriptValue(ctx, runtime, source)
-	var result any
-	if value != nil {
-		// Goja values belong to this runtime. Export while jsMu still protects
-		// the runtime from another Eval or a navigation commit.
-		result = value.Export()
-	}
+	value, err := owner.doForGeneration(ctx, generation, func(runtime *goja.Runtime) (any, error) {
+		value, err := runPageJavaScriptValue(ctx, runtime, source)
+		if err != nil {
+			return nil, err
+		}
+		if value == nil {
+			return nil, nil
+		}
+		// Export on the Runtime owner goroutine; no Goja value escapes.
+		return value.Export(), nil
+	})
 	doc.onChange = previousHook
 	p.jsMu.Unlock()
 
@@ -708,7 +721,7 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("goheadless: evaluate JavaScript: %w", err)
 	}
-	return result, nil
+	return value, nil
 }
 
 // Document returns the page's current document.
