@@ -1483,7 +1483,9 @@ func (b *jsDOMBridge) installAbortController() error {
 		}
 		event, err := rt.New(rt.Get("Event"), rt.ToValue("abort"))
 		if err != nil { panic(err) }
-		if _, err := goja.AssertFunction(signal.Get("dispatchEvent"))(signal, event); err != nil { panic(err) }
+		dispatch, ok := goja.AssertFunction(signal.Get("dispatchEvent"))
+		if !ok { panic(rt.NewTypeError("AbortSignal dispatchEvent is unavailable")) }
+		if _, err := dispatch(signal, event); err != nil { panic(err) }
 		return goja.Undefined()
 	}); err != nil { return err }
 	return nil
