@@ -10898,3 +10898,32 @@ Go workflow 50811267280 was queued at last check; no passing result confirmed.
 
 - Document initialization fix: 9ffd401.
 - Event getter propagation fix: 59ea09a.
+
+### Stage 1111 — Windows debug(4).log failure inventory
+
+**Status: TRIAGED; ROOT-CAUSE INVESTIGATION PENDING.**
+
+- [x] Inspect the supplied full-suite log and enumerate every reported failing test.
+- [x] Confirm the previously failing DOM event propagation, composed-path, phase-boundary, reparenting, detach/reattach, and host-accessor cleanup tests now pass in this log.
+- [ ] Diagnose the nil-pointer panic in `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` at `page_pipeline_test.go:6657`; make the test report the underlying getter/dispatch result instead of panicking.
+- [ ] Isolate which of map/filter/slice/subarray fails Number/BigInt Species content-type rejection in `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch`.
+- [ ] Split `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` into constructor/prototype, slice, and Atomics brand assertions to identify the failing behavior.
+- [ ] Trace the assertion at `<eval>:35:34` in `TestSharedTypedArrayBulkOperations`.
+- [ ] Isolate the incorrect aliasing/copying sub-operation in `TestSharedTypedArrayAliasingAndCopyingAlgorithms`.
+- [ ] Fix `filter` writes through a Species destination view with a non-zero byte offset in `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset`.
+- [ ] Isolate and fix source/destination offsets and element-width combinations in `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix`.
+- [ ] Keep related TypedArray regressions in the existing `js/typedarrays_test.go` and `js/builtin_typedarrays_test.go`; do not create one-off test files.
+- [ ] Run the seven focused failing tests, then `go test ./... -count=1` and `go vet ./...`.
+- [ ] Verify the exact resulting `main` head in CI; record actual platform results and repair any new failures.
+
+**Failure inventory from debug(4).log (7 tests):**
+
+1. Root package: `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` — Go nil-pointer panic.
+2. JS package: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` — Number/BigInt Species mismatch expectation.
+3. JS package: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` — public construction/slice/Atomics brand assertion.
+4. JS package: `TestSharedTypedArrayBulkOperations` — JavaScript assertion at `<eval>:35:34`.
+5. JS package: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` — alias/copy result mismatch.
+6. JS package: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` — Species destination offset mismatch.
+7. JS package: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` — shared/ordinary offset and element-width matrix mismatch.
+
+The log also contains many passing DOM and shared-buffer regression tests. Do not treat passing tests as outstanding failures, and do not assume the seven failures share one root cause.
