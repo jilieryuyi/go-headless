@@ -183,7 +183,7 @@ Regression commits: `4bcef264a4b233b01c6f54ea1577fc5a174728ec`, `53bea3a25398818
 - [x] Ignore stylesheet links marked `disabled`.
 - [x] Ignore alternate stylesheet links until the browser exposes a selected style set.
 - [x] Match basic `all` and `screen` media types and comma-separated alternatives; do not apply print-only or unrecognized feature-query conditions without viewport evaluation.
-- [x] Add a focused regression to the existing `page_pipeline_test.go` covering enabled, disabled, alternate, print, screen, and mixed media links.
+- [x] Add a focused regression to the existing `page_pipeline_test.go` covering enabled, disabled, alternate, print, screen, mixed media links, and unsupported viewport feature queries.
 - [ ] Add viewport-aware media feature evaluation and CSS `@import` loading with cycle/depth protection.
 - [ ] Run tests, race, vet, CGO-disabled build, and exact-head cross-platform CI.
 
