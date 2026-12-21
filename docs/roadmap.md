@@ -10852,3 +10852,15 @@ Regression test commit: 02d10908006ec6d9e955ba6e2972dd3ce80c75e1.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows; fix any failures.
 
 Regression test commit: b72ef5e306be1c0afdb28a589479249ca12d062a.
+
+## Stage 921 — Reject symlinked Test262 inputs
+
+**Status: implementation and regression test committed; CI pending.**
+
+- [x] Audit the discovery walk's treatment of symbolic links.
+- [x] Reject symlink entries before attempting to read JavaScript source. This prevents a filesystem implementation such as `os.DirFS` from following a file symlink outside the intended Test262 tree.
+- [x] Add regression coverage in the existing `js/test262_discovery_test.go`.
+- [ ] Verify exact-head CI across Ubuntu, macOS, and Windows; repair failures if any.
+
+Implementation commit: ae4ad9de5143175aa98225d1a7f464f042471ee9.
+Regression test commit: a2b6b48aabecdfe7ce4ee0bccd018a71af8cb910.
