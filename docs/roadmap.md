@@ -12616,3 +12616,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep coverage in `js/builtin_typedarrays_test.go`; no new test file.
 - [ ] Run focused Atomics tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Test commit: `622fd05`.
+
+
+## Runtime asynchronous job queue follow-up (2026-12-21)
+
+**Status: COLOCATED REGRESSION TESTS COMMITTED; EXECUTION/CI VALIDATION PENDING**
+
+- [x] Cover installing `SetJobQueueNotifier` after an async completion is already queued; verify registration signals the host without executing the job inline.
+- [x] Cover an async completion enqueuing another async completion while `RunJobs` is draining; verify both original FIFO work and the newly queued work are drained in order.
+- [x] Keep both tests in the existing `js/runtime_ownership_test.go`; no new test file.
+- [ ] Run focused Runtime ownership tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Test commit: `8d1b04e`.
