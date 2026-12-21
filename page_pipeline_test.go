@@ -4566,3 +4566,42 @@ func TestDOMEventDispatchRestoresStateAfterHostAccessorPanic(t *testing.T) {
 		t.Fatalf("dispatch state after retry = %#v", runtime.Get("dispatchStateAfterRetry").Export())
 	}
 }
+
+func TestDOMEventPropagationUsesPathSnapshotAfterNodeReparenting(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const root = document.documentElement;
+		const oldParent = document.createElement("section");
+		const newParent = document.createElement("section");
+		const target = document.createElement("button");
+		root.appendChild(oldParent);
+		root.appendChild(newParent);
+		oldParent.appendChild(target);
+		globalThis.reparentedEventOrder = [];
+		oldParent.addEventListener("reparent", () => {
+			reparentedEventOrder.push("old-parent-capture");
+			oldParent.removeChild(target);
+			newParent.appendChild(target);
+		}, true);
+		target.addEventListener("reparent", () => reparentedEventOrder.push("target"));
+		oldParent.addEventListener("reparent", () => reparentedEventOrder.push("old-parent-bubble"));
+		newParent.addEventListener("reparent", () => reparentedEventOrder.push("new-parent-bubble"));
+		root.addEventListener("reparent", () => reparentedEventOrder.push("root-bubble"));
+		target.dispatchEvent(new Event("reparent", { bubbles: true }));
+		globalThis.reparentedEventParentIsNewParent = target.parentElement === newParent;
+	`); err != nil {
+		t.Fatalf("dispatch while reparenting target: %v", err)
+	}
+	want := []interface{}{"old-parent-capture", "target", "old-parent-bubble", "root-bubble"}
+	got, ok := runtime.Get("reparentedEventOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("reparentedEventOrder = %#v, want %#v", runtime.Get("reparentedEventOrder").Export(), want)
+	}
+	if !runtime.Get("reparentedEventParentIsNewParent").ToBoolean() {
+		t.Fatal("target was not reparented during capture")
+	}
+}
