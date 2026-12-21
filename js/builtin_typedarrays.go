@@ -109,7 +109,7 @@ func (r *Runtime) builtin_newSharedArrayBuffer(args []Value, newTarget *Object) 
 
 func (r *Runtime) arrayBufferProto_getByteLength(call FunctionCall) Value {
 	o := r.toObject(call.This)
-	if b, ok := o.self.(*arrayBufferObject); ok {
+	if b, ok := o.self.(*arrayBufferObject); ok && b.sharedData == nil {
 		if b.ensureNotDetached(false) {
 			return intToValue(int64(b.byteLength()))
 		}
@@ -120,7 +120,7 @@ func (r *Runtime) arrayBufferProto_getByteLength(call FunctionCall) Value {
 
 func (r *Runtime) arrayBufferProto_slice(call FunctionCall) Value {
 	o := r.toObject(call.This)
-	if b, ok := o.self.(*arrayBufferObject); ok {
+	if b, ok := o.self.(*arrayBufferObject); ok && b.sharedData == nil {
 		l := int64(b.byteLength())
 		start := relToIdx(call.Argument(0).ToInteger(), l)
 		var stop int64
@@ -132,7 +132,7 @@ func (r *Runtime) arrayBufferProto_slice(call FunctionCall) Value {
 		stop = relToIdx(stop, l)
 		newLen := max(stop-start, 0)
 		ret := r.speciesConstructor(o, r.getArrayBuffer())([]Value{intToValue(newLen)}, nil)
-		if ab, ok := ret.self.(*arrayBufferObject); ok {
+		if ab, ok := ret.self.(*arrayBufferObject); ok && ab.sharedData == nil {
 			if newLen > 0 {
 				b.ensureNotDetached(true)
 				if ret == o {
