@@ -5913,7 +5913,8 @@ func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 		globalThis.eventBeforeDispatch = [
 			event.type, event.bubbles, event.cancelable, event.composed,
 			event.target === null, event.currentTarget === null, event.eventPhase,
-			event.defaultPrevented, event.isTrusted, event.timeStamp
+			event.defaultPrevented, event.isTrusted,
+			Number.isFinite(event.timeStamp) && event.timeStamp >= 0
 		];
 		event.type = "mutated";
 		event.cancelable = false;
@@ -5952,7 +5953,7 @@ func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 	}
 	before := runtime.Get("eventBeforeDispatch").Export().([]interface{})
 	if len(before) != 10 || before[0] != "constructed" || before[1] != true || before[2] != true || before[3] != true ||
-		before[4] != true || before[5] != true || before[6] != int64(0) || before[7] != false || before[8] != false || before[9].(float64) < 0 {
+		before[4] != true || before[5] != true || before[6] != int64(0) || before[7] != false || before[8] != false || before[9] != true {
 		t.Fatalf("initial Event state = %#v", before)
 	}
 	if !runtime.Get("eventTimestampReadonly").ToBoolean() {
