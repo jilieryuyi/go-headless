@@ -12972,3 +12972,4 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [Stage 3 independent formatting-context display modes](development/1126-stage-3-independent-formatting-context-display-modes.md)
 - [Stage 3 flow-root child-margin containment](development/1127-stage-3-flow-root-child-margin-containment.md)
 - [Stage 3 flow-root external sibling margin collapse](development/1128-stage-3-flow-root-external-sibling-margin-collapse.md)
+- [Stage 3 nested flow-root descendant-margin containment](development/1129-stage-3-nested-flow-root-descendant-margin-containment.md)
