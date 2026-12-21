@@ -475,3 +475,44 @@ func TestSharedArrayBufferMultiByteAccessEndiannessAndBounds(t *testing.T) {
 	assertOutOfBounds("getUint32", func() { buf.getUint32(5, littleEndian) })
 	assertOutOfBounds("setUint32", func() { buf.setUint32(5, 1, bigEndian) })
 }
+
+func TestSharedArrayBufferMultiByteConcurrentAccessNoTornValues(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	const first uint32 = 0x11223344
+	const second uint32 = 0xaabbccdd
+	buf.setUint32(0, first, littleEndian)
+
+	const workers = 6
+	const rounds = 1000
+	var wg sync.WaitGroup
+	errors := make(chan uint32, workers*rounds)
+	for worker := 0; worker < workers; worker++ {
+		wg.Add(1)
+		go func(worker int) {
+			defer wg.Done()
+			for i := 0; i < rounds; i++ {
+				if worker%2 == 0 {
+					buf.setUint32(0, first, littleEndian)
+				} else {
+					buf.setUint32(0, second, littleEndian)
+				}
+				got := buf.getUint32(0, littleEndian)
+				if got != first && got != second {
+					errors <- got
+					return
+				}
+			}
+		}(worker)
+	}
+	wg.Wait()
+	close(errors)
+	for got := range errors {
+		t.Errorf("observed torn 32-bit value %#08x", got)
+	}
+}
