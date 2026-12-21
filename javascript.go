@@ -503,6 +503,8 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	if parserSession != nil { totalBytes = parserSession.totalBytes }
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = gojaScriptExecutor{} }
+	eventLoop := &browserEventLoop{}
+	if parserSession != nil { eventLoop = &parserSession.eventLoop }
 	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int) error {
 		if err := execCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
 		if script.node != nil && script.node.Parent == nil { return nil }
@@ -517,10 +519,17 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
 		execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
 		candidate.scripts = append(candidate.scripts, execution)
-		if err := executor.Execute(execCtx, execution); err != nil {
+		if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
+			return executor.Execute(taskCtx, execution)
+		}); err != nil {
+			return err
+		}
+		if ran, err := eventLoop.runNextTask(execCtx); err != nil {
 			label := sourceURL
 			if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
 			return fmt.Errorf("goheadless: execute %s: %w", label, err)
+		} else if !ran {
+			return fmt.Errorf("goheadless: script task %d was not scheduled", index+1)
 		}
 		return nil
 	}
