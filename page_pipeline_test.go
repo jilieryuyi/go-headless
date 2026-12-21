@@ -6750,3 +6750,28 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 		}
 	}
 }
+
+func TestNavigationPhaseStringNames(t *testing.T) {
+	tests := []struct {
+		phase NavigationPhase
+		want  string
+	}{
+		{NavigationPhaseCreated, "created"},
+		{NavigationPhaseFetchingDocument, "fetching-document"},
+		{NavigationPhaseParsingDocument, "parsing-document"},
+		{NavigationPhaseDiscoveringResources, "discovering-resources"},
+		{NavigationPhaseLoadingResources, "loading-resources"},
+		{NavigationPhaseComputingStyles, "computing-styles"},
+		{NavigationPhasePreparingScripts, "preparing-scripts"},
+		{NavigationPhaseReadyToCommit, "ready-to-commit"},
+		{NavigationPhaseCommitted, "committed"},
+		{NavigationPhaseFailed, "failed"},
+		{NavigationPhase(255), "unknown"},
+	}
+	for _, test := range tests {
+		if got := test.phase.String(); got != test.want {
+			t.Errorf("NavigationPhase(%d).String() = %q, want %q", test.phase, got, test.want)
+		}
+	}
+}
+
