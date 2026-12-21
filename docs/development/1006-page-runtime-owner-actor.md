@@ -302,7 +302,8 @@ Regression test commit: `715b44ea851430e9f03b4b870a20138d1c1e81cf`.
 - [x] Respect `cancelable: false` for event-like objects dispatched through the shared target.
 - [x] Restore the event's original `preventDefault` method after each listener callback.
 - [x] Add regression tests for passive and non-cancelable event behavior in `page_pipeline_test.go`.
-- [ ] Add AbortSignal integration and cleanup on target/page teardown.
+- [x] Add AbortSignal-driven listener removal and detach abort hooks on abort, manual removal, and once completion (signal-like objects exposing `aborted`, `addEventListener`, and `removeEventListener`).
+- [ ] Add broader target/page teardown cleanup and native AbortController/AbortSignal construction.
 - [ ] Implement standard Event construction/readonly state and DOM capture/target/bubble traversal.
 - [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
 
@@ -310,3 +311,20 @@ Implementation commit: `0957abfe155fa2388b3247a473e2264612cc4aa2`.
 Regression test commit: `54286d19d28779b5d1e00edd6b9be7254a686073`.
 - Follow-up robustness fixes: pass each registration's passive flag explicitly into callback dispatch and restore the prior passive state after nested dispatch (`2f63e7d35429ba043d093d5c79d3eb8af87df9f1`, `72433eee8a73de1f1b07c50a3eb9bb8743f0f712`).
 
+
+
+### 1006.7c follow-up — AbortSignal listener lifecycle (2026-12-21)
+
+- [x] Parse the optional `signal` member from object-form EventListenerOptions.
+- [x] Skip registration when the supplied signal is already aborted.
+- [x] Remove the associated EventTarget listener when the signal dispatches `abort`.
+- [x] Detach the abort callback when the listener is manually removed or removed by `once`, avoiding stale signal-side references.
+- [x] Reject non-object signals and signal-like objects without callable `addEventListener` / `removeEventListener`.
+- [x] Add colocated coverage for abort, already-aborted signals, manual removal, and once cleanup in `page_pipeline_test.go`.
+- [ ] Add native AbortController/AbortSignal constructors and full DOM Event/propagation semantics.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and verify exact-head CI.
+
+Implementation commit: `72eccdecad0297acd81a0eeb879b29b8b733a30d`.
+Regression test commit: `5aa06466d79a4774116a259ea61713e2c0a8e194`.
+
+Compatibility boundary: this increment accepts an AbortSignal-like object supplied by the embedding environment or script. It does not add native `AbortController` / `AbortSignal` globals.
