@@ -9796,3 +9796,30 @@ Commit: `2eb035ba1838`.
 
 - Extend the deduplication boundary audit to explicit IDs near `math.MaxUint64` and verify subtraction remains guarded against unsigned underflow.
 - Review the queue's terminal-result path under repeated cancellation and owner shutdown.
+
+
+# Stage 1024 — Completion deduplication near uint64 exhaustion
+
+**Status: regression committed; execution and CI validation pending.**
+
+## Finding
+
+The deduplication window compares explicit completion IDs using unsigned subtraction. The production guard checks that the highest applied ID is greater than the incoming ID before subtracting; this should prevent underflow, but the previous boundary test only covered small IDs.
+
+## Changes
+
+- [x] Add `TestPageRuntimeOwnerCompletionDeduplicationNearUint64Maximum` to the existing Runtime-owner test group.
+- [x] Exercise IDs `MaxUint64-256`, `MaxUint64-1`, and `MaxUint64`.
+- [x] Verify a duplicate remains suppressed within the window, the ID at exactly 256 distance is stale/evicted, and the maximum ID can be applied without wraparound.
+- [x] Keep the regression in `page_pipeline_test.go`; no new test file.
+- [x] Audit async worker terminal delivery: each job has a once-guarded result sender; accepted completions are covered by an owner-shutdown watcher; enqueue failures deliver directly and cancel the worker pool.
+- [ ] Run focused maximum-ID, ordinary dedup-window, concurrent duplicate, sequence exhaustion, queue saturation, and async cancellation tests.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commit: `91f1b51b343d`.
+
+## Next increments
+
+- Add explicit tests for async worker terminal delivery when the owner closes immediately after enqueue and when the parent context is canceled during fetch.
+- Review result-channel drainage and goroutine exit guarantees on all fatal paths.
