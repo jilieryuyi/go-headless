@@ -12465,3 +12465,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Cover both call forms in the existing AbortController regression test.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
 - Detailed record: [Stage 1006](development/1006-page-runtime-owner-actor.md).
+
+
+### Stage 1007 — Async completion pumping during blocking resource waits
+**Status: PLANNED; IMPLEMENTATION AND REGRESSION COVERAGE PENDING**
+
+- [ ] Add a navigation-owned wait/pump primitive so completed async-script fetches can be committed and executed while an external parser-blocking or defer script fetch remains pending.
+- [ ] Keep candidate commits and JavaScript execution on the navigation/Runtime-owner path; fetch workers return Go-owned snapshots only.
+- [ ] Preserve parser/defer order, async completion order, cancellation, generation checks, aggregate byte budgets, bounded concurrency, and shutdown behavior.
+- [ ] Add deterministic colocated regression coverage in page_pipeline_test.go or page_test.go.
+- [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI; fix failures and continue.
+- Detailed record: [1007-stage-async-completion-pumping-during-blocking-waits.md](development/1007-stage-async-completion-pumping-during-blocking-waits.md).
