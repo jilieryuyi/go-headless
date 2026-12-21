@@ -128,8 +128,12 @@ func TestExecuteTest262SuiteRejectsDuplicateIDs(t *testing.T) {
 		readyTest262Case("duplicate.js", "true;", test262Metadata{}),
 		readyTest262Case("duplicate.js", "false;", test262Metadata{}),
 	}
-	if _, err := executeTest262Suite(cases, test262ExecutionOptions{}); err == nil {
-		t.Fatal("expected duplicate case ID error")
+	got, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err == nil || err.Error() != `duplicate Test262 case ID "duplicate.js"` {
+		t.Fatalf("duplicate case ID error = %v", err)
+	}
+	if got.Results != nil || got.Counts != nil {
+		t.Fatalf("duplicate IDs must not return a partial report: %#v", got)
 	}
 }
 
