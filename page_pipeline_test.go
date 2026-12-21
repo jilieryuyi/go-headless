@@ -19,8 +19,8 @@ func TestNavigationProgressTransitions(t *testing.T) {
 		NavigationPhaseParsingDocument,
 		NavigationPhaseDiscoveringResources,
 		NavigationPhaseLoadingResources,
-		NavigationPhasePreparingScripts,
 		NavigationPhaseComputingStyles,
+		NavigationPhasePreparingScripts,
 		NavigationPhaseReadyToCommit,
 		NavigationPhaseCommitted,
 	} {
