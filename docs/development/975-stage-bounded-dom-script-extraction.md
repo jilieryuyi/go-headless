@@ -16,6 +16,7 @@ The navigation execution path previously walked the completed DOM and called `te
 - `TestBoundedScriptTextContentEnforcesPerScriptLimit` rejects a script above `maxScriptBytes`.
 - `TestBoundedScriptTextContentEnforcesAggregateLimit` accepts individually bounded scripts until the aggregate budget is exhausted, then rejects the next script.
 - `TestBoundedScriptTextContentPreservesTextAndCountsBytes` checks source text and byte accounting.
+- `TestExecuteDocumentScriptsRejectsOversizedInlineSourceBeforeRuntime` verifies the real navigation execution path rejects oversized inline source before runtime initialization or execution recording.
 - Tests remain consolidated in `page_pipeline_test.go`.
 
 ## Status
