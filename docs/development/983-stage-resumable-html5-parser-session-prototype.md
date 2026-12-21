@@ -2,7 +2,7 @@
 
 ## Goal
 
-Introduce a narrowly scoped copy of the pinned upstream HTML5 parser and expose a continuation boundary after a completed HTML script element. The existing navigation parser remains unchanged until the prototype is validated.
+Introduce a narrowly scoped copy of the pinned upstream HTML5 parser and expose a continuation boundary after a completed HTML script element. The repository's document, CSS, layout, JavaScript, and navigation code now share the local fork's Node types. Navigation still uses the fork's whole-document `Parse` entry point; the incremental `ParserSession` is not yet connected to script execution.
 
 ## Upstream source pin
 
@@ -23,10 +23,11 @@ The pause marker is set only in upstream text insertion mode when the current op
 
 ## Scope and limitations
 
-- This is an isolated parser prototype, not yet connected to Page navigation or JavaScript execution.
+- The fork's Node and whole-document Parse implementation now back the existing Page/Document pipeline.
+- The incremental `ParserSession` remains a prototype and is not yet connected to Page navigation or JavaScript execution.
 - `NextScript` currently yields every completed HTML script element; the caller must decide whether it is executable, parser-blocking, async, defer, module, or inert (for example, inside a template).
 - No external script fetching, event-loop scheduling, document.write input insertion, or cancellation wrapper is added in this increment.
-- The upstream parser source is copied rather than replacing the module dependency; the repository's existing use of `golang.org/x/net/html` remains intact.
+- Root-package HTML/DOM references have been migrated to `internal/html5`; the `golang.org/x/net` module requirement remains in `go.mod` pending a dependency-usage/tidy audit.
 - The copied source needs ongoing upstream security/bug-fix synchronization. Keep the documented tag and local diff current.
 
 ## Tests and validation
@@ -34,7 +35,7 @@ The pause marker is set only in upstream text insertion mode when the current op
 - Added a same-file test proving that the session yields at multiple completed script boundaries in document order, leaves following markup unconsumed at each pause, resumes the same document, and remains terminal after EOF.
 - Compared the resumed final DOM serialization against one-shot parsing for a document containing foster-parented table text, implied table sections, adoption-agency formatting recovery, SVG foreign content, and post-script markup.
 - Kept the malformed-formatting assertion aligned with the no-furthest-block adoption-agency path: the existing nested italic text remains under the bold element, and following text order is preserved.
-- Exact-head CI run [50729886275](https://github.com/jilieryuyi/go-headless/actions/runs/50729886275) is queued. No test result is claimed until the platform jobs complete.
+- The source migration and session regression commits have exact-head Actions runs queued; see [the latest workflow runs](https://github.com/jilieryuyi/go-headless/actions). No test result is claimed until the platform jobs complete.
 
 ## Acceptance criteria
 
@@ -45,4 +46,5 @@ The pause marker is set only in upstream text insertion mode when the current op
 - [ ] Run focused and full tests, vet, race, and CGO-disabled validation.
 - [x] Compare resumed and one-shot tree output across foster parenting, implied table sections, formatting reconstruction, and foreign content.
 - [ ] Extend pause/resume coverage to templates and script-in-template inertness.
-- [ ] Integrate the session behind the existing Page HTML parser abstraction without changing default navigation until compatibility gates pass.
+- [x] Migrate existing root-package DOM and HTML parser references to the local fork while retaining whole-document parsing as the navigation default.
+- [ ] Integrate the incremental session behind the Page HTML parser abstraction without changing default navigation until compatibility gates pass.
