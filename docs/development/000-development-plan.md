@@ -11230,3 +11230,18 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
 
 **Scope:** this stage tests nested flow-root margin containment in the current block-flow subset. It does not implement float positioning, inline wrapping, table layout, Flexbox, Grid, or clear placement.
+
+### Stage 1130 — Empty margin chains around nested flow-root boundaries
+
+**STATUS: COLOCATED INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add a nested outer > empty block > empty block > flow-root > child regression to the existing layout_test.go.
+- [x] Use mixed positive and negative margins on the ordinary ancestor chain and the flow-root boundary.
+- [x] Compare child top margins of 20px and 50px: verify the 30px difference is contained in flow-root height and propagates through ancestor heights to the following sibling.
+- [x] Verify the outer, intermediate, and flow-root top coordinates remain unchanged when only the descendant margin changes.
+- [x] Keep the test in layout_test.go; no new test file.
+- [ ] Run the focused regression and related empty-block/BFC tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
+- [ ] Check exact-head Actions on Ubuntu, macOS, and Windows; queued jobs are not passes.
+
+**Scope:** this stage tests margin-chain containment at a nested flow-root boundary. It does not implement float positioning, inline wrapping, table layout, Flexbox, Grid, or clear placement.
