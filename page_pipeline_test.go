@@ -3357,4 +3357,14 @@ func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testin
 	if got := len(loop.unhandledPromiseRejections); got != 1 {
 		t.Fatalf("unhandled rejection count after duplicate = %d, want 1", got)
 	}
+	// Once the rejection has been handled, a delayed duplicate reject
+	// notification must not resurrect it as unhandled.
+	loop.trackPromiseRejection(promise, goja.PromiseRejectionHandle)
+	loop.trackPromiseRejection(promise, goja.PromiseRejectionReject)
+	if got := len(loop.pendingPromiseRejections); got != 0 {
+		t.Fatalf("pending rejection count after late duplicate = %d, want 0", got)
+	}
+	if got := len(loop.handledPromiseRejections); got != 1 {
+		t.Fatalf("handled rejection count = %d, want 1", got)
+	}
 }
