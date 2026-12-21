@@ -7094,6 +7094,41 @@ func TestFetchResourceBatchCancellationKeepsCompletedResultsAndCancelsPending(t 
 }
 
 
+
+type emptyResponseResourceFetcher struct {
+	concurrent bool
+}
+
+func (f *emptyResponseResourceFetcher) Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+	return nil, nil
+}
+
+func (f *emptyResponseResourceFetcher) SupportsConcurrentFetch() bool { return f.concurrent }
+
+func TestFetchResourceBatchRejectsEmptyFetcherResponses(t *testing.T) {
+	base, err := url.Parse("https://example.test")
+	if err != nil { t.Fatal(err) }
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/one"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/two"}, Kind: ResourceKindImage},
+	}
+	for _, concurrent := range []bool{false, true} {
+		name := "sequential"
+		if concurrent { name = "concurrent" }
+		t.Run(name, func(t *testing.T) {
+			results := fetchResourceBatch(context.Background(), &emptyResponseResourceFetcher{concurrent: concurrent}, requests, 1024, NewResourceBudget(1024))
+			if len(results) != len(requests) { t.Fatalf("result count = %d, want %d", len(results), len(requests)) }
+			for i, result := range results {
+				if !errors.Is(result.err, errResourceFetcherEmptyResponse) {
+					t.Errorf("result %d error = %v, want errResourceFetcherEmptyResponse", i, result.err)
+				}
+				if result.response != nil { t.Errorf("result %d unexpectedly returned response: %#v", i, result.response) }
+			}
+		})
+	}
+}
+
+
 func TestFetchResourceBatchFallsBackToSequentialFetcher(t *testing.T) {
 	base, err := url.Parse("https://example.test")
 	if err != nil { t.Fatal(err) }
