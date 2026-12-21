@@ -1,0 +1,24 @@
+# Stage 961 — Public SharedArrayBuffer API foundation
+
+## Implemented
+
+- [x] Register a lazy global `SharedArrayBuffer` constructor.
+- [x] Create a dedicated `SharedArrayBuffer.prototype` with constructor, byteLength accessor, slice method, and `Symbol.toStringTag`.
+- [x] Allocate a sharedByteStore for each public SharedArrayBuffer instance.
+- [x] Preserve subclass prototype selection through newTarget.
+- [x] Add constructor species behavior for slice.
+- [x] Add regression coverage for public construction, byteLength, toStringTag, typed-array views, Atomics operations, slice copying, and prototype-spoof rejection.
+- [x] Keep the existing ordinary ArrayBuffer path separate; Atomics rejects it.
+
+## Remaining
+
+- [ ] Complete resizable/growable SharedArrayBuffer semantics and maxByteLength/grow.
+- [ ] Verify exact spec ordering and error classes against Test262 for constructor and slice.
+- [ ] Design wait/waitAsync/notify with per-location wait queues, wakeup ordering, timeout conversion, cancellation, and a non-deadlocking Runtime integration.
+- [ ] Run focused/full Go tests, race detector, vet, and exact-head CI on Linux/macOS/Windows.
+
+## Implementation notes
+
+The current public object is represented by the existing internal arrayBufferObject with a non-nil sharedByteStore. This preserves existing TypedArray/DataView storage paths while keeping SharedArrayBuffer prototype identity separate from ArrayBuffer. The shared-store pointer is the internal brand used at the Atomics boundary; script-created objects that merely inherit SharedArrayBuffer.prototype do not acquire that brand.
+
+The current API is intentionally bounded: no growable buffers or blocking Atomics.wait-family operations are claimed.
