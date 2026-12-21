@@ -1754,6 +1754,7 @@ func TestHTMLDocumentParserSessionSharesLiveDocument(t *testing.T) {
 	if err != nil { t.Fatalf("resume NextScript: %v", err) }
 	if next != nil { t.Fatalf("next script = %#v, want EOF", next) }
 	blocking := session.Document().GetElementByID("blocking")
+	if blocking == nil { t.Fatal("resumed document lost the paused script element") }
 	foundMutation := false
 	for _, attr := range blocking.node.Attr {
 		if attr.Key == "data-executed" && attr.Val == "true" { foundMutation = true }
