@@ -1585,6 +1585,7 @@ type concurrentScriptTestFetcher struct {
 	active int
 	maxActive int
 	delays map[string]time.Duration
+	bodies map[string][]byte
 }
 
 func (f *concurrentScriptTestFetcher) SupportsConcurrentFetch() bool { return true }
@@ -1603,6 +1604,7 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	}
 	f.mu.Lock(); f.active--; f.mu.Unlock()
 	body := []byte(request.URL.Path)
+	if configured, ok := f.bodies[request.URL.Path]; ok { body = configured }
 	if int64(len(body)) > maxBytes { return nil, errors.New("test response exceeds resource limit") }
 	if !budget.Reserve(int64(len(body))) { return nil, errors.New("test resource budget exhausted") }
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
@@ -1929,6 +1931,63 @@ func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testi
 	fetcher.mu.Unlock()
 	if active != 0 { t.Fatalf("fetches still active after owner close returned: %d", active) }
 	if len(candidate.loadedResources) != 0 { t.Fatalf("owner-closed fetches committed %d resources", len(candidate.loadedResources)) }
+}
+
+func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *testing.T) {
+	largeSource := []byte(strings.Repeat("x", maxScriptBytes))
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{
+			"/async-1.js": 5 * time.Millisecond,
+			"/async-2.js": 10 * time.Millisecond,
+			"/async-3.js": 15 * time.Millisecond,
+			"/async-4.js": 20 * time.Millisecond,
+			"/defer.js": 120 * time.Millisecond,
+		},
+		bodies: map[string][]byte{
+			"/async-1.js": largeSource,
+			"/async-2.js": largeSource,
+			"/async-3.js": largeSource,
+			"/async-4.js": largeSource,
+			"/defer.js": []byte("x"),
+		},
+	}
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil }),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1010)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+
+	var first, last *xhtml.Node
+	appendScript := func(node *xhtml.Node) {
+		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
+		last = node
+	}
+	for i := 1; i <= 4; i++ {
+		appendScript(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+			{Key: "src", Val: fmt.Sprintf("/async-%d.js", i)}, {Key: "async", Val: ""},
+		}})
+	}
+	appendScript(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/defer.js"}, {Key: "defer", Val: ""}}})
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
+	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate)
+	if err == nil || !strings.Contains(err.Error(), "aggregate script source budget exceeded") {
+		t.Fatalf("execution error = %v, want aggregate source budget error", err)
+	}
+	if len(candidate.loadedResources) != 4 {
+		t.Fatalf("committed resources = %d, want only four async resources", len(candidate.loadedResources))
+	}
+	for _, resource := range candidate.loadedResources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/defer.js" {
+			t.Fatal("deferred resource was committed after async scripts exhausted the aggregate budget")
+		}
+	}
 }
 
 func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t *testing.T) {
