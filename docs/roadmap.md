@@ -12853,3 +12853,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused observer/panic tests repeatedly, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Test commit: `963923d`.
+
+## Stage 1066 — Error-observer request metadata isolation (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING.**
+
+- [x] Verify URL, Header, Form, PostForm, and TransferEncoding mutations by one error observer do not affect the next.
+- [x] Verify observer mutations do not alter the original request.
+- [x] Keep coverage in existing `page_test.go`; no new test file.
+- [ ] Run focused observer metadata tests repeatedly, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Test commit: `bfcbc14`.
