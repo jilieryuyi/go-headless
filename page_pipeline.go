@@ -280,8 +280,11 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	responseSnapshot.TransferEncoding = append([]string(nil), resp.TransferEncoding...)
 	responseSnapshot.Request = &http.Request{Method: req.Method, URL: cloneURL(finalURL), Header: req.Header.Clone()}
 	responseSnapshot.Body = io.NopCloser(strings.NewReader(string(body)))
+	requestSnapshot := resource
+	requestSnapshot.URL = cloneURL(resource.URL)
+	requestSnapshot.Header = resource.Header.Clone()
 	return &ResourceResponse{
-		Request: resource, FinalURL: cloneURL(finalURL), StatusCode: resp.StatusCode,
+		Request: requestSnapshot, FinalURL: cloneURL(finalURL), StatusCode: resp.StatusCode,
 		Header: resp.Header.Clone(), Body: body, Response: responseSnapshot,
 	}, nil
 }
