@@ -1,0 +1,139 @@
+package goheadless
+
+import (
+	"context"
+	"errors"
+	"sync"
+
+	goja "github.com/jilieryuyi/go-headless/js"
+)
+
+var errPageRuntimeOwnerClosed = errors.New("goheadless: page Runtime owner is closed")
+
+type pageRuntimeOwnerResult struct {
+	value any
+	err   error
+}
+
+type pageRuntimeOwnerRequest struct {
+	ctx    context.Context
+	run    func(*goja.Runtime) (any, error)
+	result chan pageRuntimeOwnerResult
+}
+
+// pageRuntimeOwner is an isolated ownership primitive. It creates its Runtime
+// on the owner goroutine and never exposes Runtime-bound values to callers.
+// Page navigation and Eval are migrated to this primitive in later Stage 1006
+// slices; the existing Page Runtime is not wrapped after the fact.
+type pageRuntimeOwner struct {
+	requests chan pageRuntimeOwnerRequest
+	wake     chan struct{}
+	stop     chan struct{}
+	done     chan struct{}
+	stopOnce sync.Once
+}
+
+func newPageRuntimeOwner(ctx context.Context, initialize func(*goja.Runtime) error) (*pageRuntimeOwner, error) {
+	if ctx == nil {
+		return nil, errors.New("goheadless: page Runtime owner context must not be nil")
+	}
+	owner := &pageRuntimeOwner{
+		requests: make(chan pageRuntimeOwnerRequest),
+		wake:     make(chan struct{}, 1),
+		stop:     make(chan struct{}),
+		done:     make(chan struct{}),
+	}
+	initialized := make(chan error, 1)
+	go owner.run(ctx, initialize, initialized)
+	if err := <-initialized; err != nil {
+		<-owner.done
+		return nil, err
+	}
+	return owner, nil
+}
+
+func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtime) error, initialized chan<- error) {
+	defer close(o.done)
+	runtime := goja.New()
+	if initialize != nil {
+		if err := initialize(runtime); err != nil {
+			initialized <- err
+			return
+		}
+	}
+	// The notifier may run on any host goroutine, but only wakes this owner.
+	runtime.SetJobQueueNotifier(o.notify)
+	initialized <- nil
+
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-o.stop:
+			return
+		case <-o.wake:
+			runtime.RunJobs()
+		case request := <-o.requests:
+			if err := request.ctx.Err(); err != nil {
+				request.result <- pageRuntimeOwnerResult{err: err}
+				continue
+			}
+			value, err := request.run(runtime)
+			request.result <- pageRuntimeOwnerResult{value: value, err: err}
+		}
+	}
+}
+
+func (o *pageRuntimeOwner) notify() {
+	if o == nil {
+		return
+	}
+	select {
+	case o.wake <- struct{}{}:
+	default:
+	}
+}
+
+// do serializes one operation on the owner goroutine. The callback must export
+// any Runtime-bound result before returning; callers must not retain Runtime,
+// Value, Object, Promise, or DOM bridge references.
+func (o *pageRuntimeOwner) do(ctx context.Context, run func(*goja.Runtime) (any, error)) (any, error) {
+	if o == nil {
+		return nil, errPageRuntimeOwnerClosed
+	}
+	if ctx == nil {
+		return nil, errors.New("goheadless: page Runtime request context must not be nil")
+	}
+	if run == nil {
+		return nil, errors.New("goheadless: page Runtime request callback must not be nil")
+	}
+	request := pageRuntimeOwnerRequest{
+		ctx:    ctx,
+		run:    run,
+		result: make(chan pageRuntimeOwnerResult, 1),
+	}
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-o.done:
+		return nil, errPageRuntimeOwnerClosed
+	case o.requests <- request:
+	}
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-o.done:
+		return nil, errPageRuntimeOwnerClosed
+	case result := <-request.result:
+		return result.value, result.err
+	}
+}
+
+// close stops the owner and waits until its Runtime can no longer be accessed.
+func (o *pageRuntimeOwner) close() {
+	if o == nil {
+		return
+	}
+	o.stopOnce.Do(func() { close(o.stop) })
+	<-o.done
+}
