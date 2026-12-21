@@ -115,13 +115,25 @@ func collectCSSRules(document *Document) []cssRule {
 		if node.Type != xhtml.ElementNode { return }
 		switch node.Data {
 		case "style":
+			if parsed, ok := document.parsedStyleSheets[node]; ok {
+				for _, rule := range parsed {
+					rule.order += len(rules)
+					rules = append(rules, rule)
+				}
+				continue
+			}
 			var source strings.Builder
 			for child := node.FirstChild; child != nil; child = child.NextSibling {
 				if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
 			}
 			rules = append(rules, parseCSS(source.String(), len(rules))...)
 		case "link":
-			if source, ok := document.externalStyleSheets[node]; ok {
+			if parsed, ok := document.parsedStyleSheets[node]; ok {
+				for _, rule := range parsed {
+					rule.order += len(rules)
+					rules = append(rules, rule)
+				}
+			} else if source, ok := document.externalStyleSheets[node]; ok {
 				rules = append(rules, parseCSS(source, len(rules))...)
 			}
 		}
@@ -135,7 +147,10 @@ type cssStylesheetProcessor struct{}
 
 func (cssStylesheetProcessor) ParseStylesheet(ctx context.Context, source string, href *neturl.URL) (*StylesheetModel, error) {
 	if err := ctx.Err(); err != nil { return nil, err }
-	return &StylesheetModel{Href: cloneURL(href), Source: source, Imports: parseCSSImportPrelude(source)}, nil
+	return &StylesheetModel{
+		Href: cloneURL(href), Source: source,
+		Imports: parseCSSImportPrelude(source), rules: parseCSS(source, 0),
+	}, nil
 }
 
 // parseCSSImportPrelude extracts valid top-level @import statements from the
