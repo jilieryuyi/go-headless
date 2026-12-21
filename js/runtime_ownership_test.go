@@ -195,3 +195,30 @@ func TestRuntimeAsyncJobsCanEnqueueMoreAsyncJobsWhileDraining(t *testing.T) {
 	}
 }
 
+func TestRuntimeEnqueueJobSharesPromiseFIFOQueue(t *testing.T) {
+	runtime := New()
+	if _, err := runtime.RunString(`
+		globalThis.hostJobOrder = [];
+		Promise.resolve().then(() => hostJobOrder.push("promise"));
+	`); err != nil {
+		t.Fatalf("queue Promise reaction: %v", err)
+	}
+
+	runtime.EnqueueJob(func() {
+		runtime.RunString(`hostJobOrder.push("host-1")`)
+		runtime.EnqueueJob(func() {
+			runtime.RunString(`hostJobOrder.push("host-2")`)
+		})
+	})
+	runtime.EnqueueJob(nil)
+	runtime.RunJobs()
+
+	value, err := runtime.RunString(`hostJobOrder.join(",")`)
+	if err != nil {
+		t.Fatalf("read job execution order: %v", err)
+	}
+	if got, want := value.String(), "promise,host-1,host-2"; got != want {
+		t.Fatalf("job execution order = %q, want %q", got, want)
+	}
+}
+
