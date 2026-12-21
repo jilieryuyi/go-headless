@@ -10087,3 +10087,18 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1037-stage-partial-concurrent-batch-failures.md](1037-stage-partial-concurrent-batch-failures.md).
 
+
+
+### Stage 1038 — Cancellation during mixed concurrent resource batches
+
+- [x] Extend the concurrent fetcher test double with a non-blocking completion signal for deterministic cancellation tests.
+- [x] Add a batch regression that waits for one successful response, then cancels while other work is pending.
+- [x] Assert the completed response remains available while all remaining result slots report context cancellation.
+- [x] Assert only completed response bytes are charged to the shared budget.
+- [x] Assert fetchResourceBatch drains all workers before returning.
+- [x] Reuse page_pipeline_test.go; no new test file.
+- [ ] Run focused concurrent batch/fetcher/ResourceBudget tests repeatedly and under the race detector.
+- [ ] Run full CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1038-stage-concurrent-batch-cancellation.md](1038-stage-concurrent-batch-cancellation.md).
+
