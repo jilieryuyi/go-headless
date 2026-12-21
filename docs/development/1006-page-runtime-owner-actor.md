@@ -265,3 +265,15 @@ Regression test commit: `85c5f8f95cbce2e7a507ecf8fd999254f1fa9c30`.
 
 Implementation commit: `8af1fa056bc1d211eddd12adfff48717dc94ab30`.
 Regression test commits: `0b02088b7fc7bdd6c72e0b07079f794358a8197f`, `873165fefb121c23e84f993ce34b34c72292ce04`.
+
+
+### 1006.7c follow-up — shared event handler properties (2026-12-21)
+
+- [x] Dispatch `on{type}` property handlers through the same shared EventTarget path for Window, Document, and Element.
+- [x] Keep Promise rejection `onunhandledrejection` and `onrejectionhandled` handlers on that same shared path, avoiding a separate duplicate dispatch implementation.
+- [x] Add Document and Element property-handler receiver/currentTarget regression coverage.
+- [ ] Add handler-property IDL accessors and standard return-false cancellation behavior; current implementation reads the corresponding `on{type}` property directly at dispatch time.
+- [ ] Complete options, propagation, and exact-head test/CI validation.
+
+Implementation commit: `e9348b37fa2647cc6cb9479269275e86b868b6a5`.
+Regression test commit: `7b91c843d12491cdf50103c0fe180e65ac105ed3`.
