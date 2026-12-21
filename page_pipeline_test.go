@@ -3368,3 +3368,54 @@ func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testin
 		t.Fatalf("handled rejection count = %d, want 1", got)
 	}
 }
+
+
+func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+
+	if _, err := runtime.RunString(`
+		globalThis.unhandledCount = 0;
+		globalThis.handledCount = 0;
+		globalThis.originalPromise = Promise.reject({ code: 17 });
+		window.addEventListener("unhandledrejection", function(event) {
+			unhandledCount++;
+			if (event.type !== "unhandledrejection") throw new Error("wrong event type");
+			if (event.promise !== originalPromise) throw new Error("wrong promise");
+			if (event.reason.code !== 17) throw new Error("wrong rejection reason");
+			event.preventDefault();
+			if (!event.defaultPrevented || !event.cancelable) throw new Error("preventDefault not reflected");
+		});
+		window.onrejectionhandled = function(event) {
+			handledCount++;
+			if (event.promise !== originalPromise) throw new Error("wrong handled promise");
+			if (event.reason.code !== 17) throw new Error("wrong handled reason");
+		};
+	`); err != nil {
+		t.Fatalf("register rejection handlers: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("dispatch unhandledrejection: %v", err)
+	}
+	if got := runtime.Get("unhandledCount").ToInteger(); got != 1 {
+		t.Fatalf("unhandledrejection handler calls = %d, want 1", got)
+	}
+	if _, err := runtime.RunString("originalPromise.catch(function() {})"); err != nil {
+		t.Fatalf("attach late handler: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("dispatch rejectionhandled: %v", err)
+	}
+	if got := runtime.Get("handledCount").ToInteger(); got != 1 {
+		t.Fatalf("rejectionhandled handler calls = %d, want 1", got)
+	}
+	if got := len(loop.reportedErrors); got != 0 {
+		t.Fatalf("reported listener errors = %d, want 0", got)
+	}
+}
