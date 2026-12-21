@@ -377,3 +377,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep lifecycle listener execution on the page Runtime owner and drain microtasks before advancing.
 - [x] Add regression coverage for the expected lifecycle event sequence.
 - [ ] Validate exact browser ordering against parser checkpoints, async scripts, and resource load semantics.
+
+
+## Progress update — async scripts no longer gate DOMContentLoaded (2026-12-21)
+
+- [x] Process completed async fetches at safe Runtime-owner boundaries while parser-blocking and defer scripts progress.
+- [x] Transition to `interactive`, execute defer scripts in order, then dispatch `DOMContentLoaded` without awaiting slower async scripts.
+- [x] Keep pending async scripts as a prerequisite for navigation commit/window `load`.
+- [x] Apply the same lifecycle separation to sequential non-concurrent fetchers.
+- [x] Add concurrent and sequential regression tests.
+- [ ] Validate exact scheduling under completion races and script/network failures.
