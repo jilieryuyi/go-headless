@@ -8425,3 +8425,9 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated regression for default, custom and empty message prefixes with NaN equality.
 - [x] Preserve runtime behavior and existing test-file organization.
 - [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
+
+### Stage 878 — Verify callable assert diagnostic messages
+
+- [x] Add colocated regression for default, custom and empty messages when callable assert fails.
+- [x] Preserve runtime behavior and existing test-file organization.
+- [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
