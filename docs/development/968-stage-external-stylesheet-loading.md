@@ -29,7 +29,7 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 - Stylesheet responses are fetched sequentially in document order.
 - The CSS parser is the repository's existing bounded subset. Unsupported rules remain unsupported.
 - Full CSS media-query grammar, unmodeled media features, selected alternate stylesheet sets, CSS URL subresources, font loading, and CSSOM mutation are not implemented by this stage. `@import` uses the same viewport evaluator and has cycle/depth/count guards.
-- The stylesheet processor returns a source model; CSS rules are currently parsed when the document's computed-style collector visits the associated stylesheet node.
+- The stylesheet processor parses rule models during navigation. The computed-style collector reuses those parsed rules and rebases their order at the stylesheet's DOM position.
 
 ## Validation status
 
