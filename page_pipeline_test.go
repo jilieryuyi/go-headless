@@ -452,7 +452,7 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 			w.Header().Set("Content-Type", "text/html")
 			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/css/main.css"></head><body><p class="target">x</p></body></html>`))
 		case "/css/main.css":
-			_, _ = w.Write([]byte(`@import "theme.css"; .target { background-color: blue; }`))
+			_, _ = w.Write([]byte(`@import "theme.css"; @import "theme.css"; .target { background-color: blue; }`))
 		case "/css/theme.css":
 			_, _ = w.Write([]byte(`@import url("../shared/colors.css") screen; .target { color: red; }`))
 		case "/shared/colors.css":
@@ -471,6 +471,9 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 		"/css/main.css": 1, "/css/theme.css": 1, "/shared/colors.css": 1,
 	} {
 		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+	}
+	if got := len(collectCSSRules(page.Document())); got != 5 {
+		t.Fatalf("expanded CSS rule count = %d, want 5 (duplicate imports retain both cascade positions)", got)
 	}
 	style, err := page.Document().ComputedStyle(".target")
 	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
