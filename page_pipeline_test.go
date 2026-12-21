@@ -721,3 +721,42 @@ func TestDiscoverResourcesForViewport(t *testing.T) {
 		t.Fatalf("viewport stylesheet resources = %#v, want only /wide.css", got.Resources)
 	}
 }
+
+
+// TestNavigateCSSImportMediaUsesViewport verifies @import media conditions
+// are evaluated against the same viewport as linked stylesheet discovery.
+func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css")
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/main.css"></head><body></body></html>`))
+		case "/main.css":
+			_, _ = w.Write([]byte(`@import "wide.css" screen and (min-width: 700px); @import "narrow.css" screen and (max-width: 699px);`))
+		case "/wide.css":
+			_, _ = w.Write([]byte(`.wide { color: red; }`))
+		case "/narrow.css":
+			_, _ = w.Write([]byte(`.narrow { color: blue; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{
+		client: client,
+		pipeline: newPagePipeline(client, "viewport-import-test"),
+		renderConfig: RenderConfig{ViewportWidth: 800, ViewportHeight: 600},
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if len(page.document.externalStyleSheets) != 1 {
+		t.Fatalf("external stylesheet entries = %d, want 1", len(page.document.externalStyleSheets))
+	}
+	for _, source := range page.document.externalStyleSheets {
+		if !strings.Contains(source, ".wide") { t.Errorf("wide import missing from stylesheet: %q", source) }
+		if strings.Contains(source, ".narrow") { t.Errorf("narrow import unexpectedly loaded: %q", source) }
+	}
+}
