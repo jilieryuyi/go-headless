@@ -387,3 +387,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Apply the same lifecycle separation to sequential non-concurrent fetchers.
 - [x] Add concurrent and sequential regression tests.
 - [ ] Validate exact scheduling under completion races and script/network failures.
+
+- [ ] Remaining timing limitation: parser-blocking and defer external-script fetches are still synchronous on the navigation scheduler, so a ready async script is applied at the next safe boundary after that fetch returns rather than during the wait.
