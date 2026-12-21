@@ -654,3 +654,21 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 	if !found { t.Fatal("successful image resource was not retained on the committed page") }
 	if page.Document() == nil { t.Fatal("non-fatal image failure prevented document commit") }
 }
+
+
+// TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers covers the supported
+// media-type grammar while keeping viewport feature queries inactive.
+func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
+	for _, tc := range []struct { media string; want bool }{
+		{"", true}, {"screen", true}, {"all", true},
+		{"only screen", true}, {"only print", false},
+		{"not print", true}, {"not screen", false}, {"not all", false},
+		{"print, only screen", true}, {"not screen, screen", true},
+		{"screen and (min-width: 600px)", false},
+		{"only screen and (min-width: 600px)", false}, {"print", false},
+	} {
+		if got := stylesheetMediaApplies(tc.media); got != tc.want {
+			t.Errorf("stylesheetMediaApplies(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
