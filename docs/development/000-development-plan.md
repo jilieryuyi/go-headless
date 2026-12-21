@@ -9295,7 +9295,7 @@ Regression commit: `42288c693a42`, `0b57240c6d2a`.
 **Status: lifecycle event skeleton and regression coverage committed; browser conformance and CI validation pending.**
 
 - [x] Expose read-only `document.readyState`, initially `loading`.
-- [x] After parser/script processing and defer execution, transition to `interactive`, dispatch `readystatechange`, then `DOMContentLoaded`.
+- [x] After parsing and async-script processing but before defer scripts, transition to `interactive` and dispatch `readystatechange`; after defer scripts, dispatch `DOMContentLoaded`.
 - [x] After candidate commit and parser-time mutation publication, transition to `complete`, dispatch window `readystatechange`, then `load`.
 - [x] Run a Microtask checkpoint after each lifecycle event pair on the owning Runtime.
 - [x] Add colocated regression coverage for initial `loading`, event targets, state values, and event order.
