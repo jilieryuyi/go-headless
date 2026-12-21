@@ -1390,3 +1390,31 @@ func TestExecuteDocumentScriptsRejectsOversizedInlineSourceBeforeRuntime(t *test
 	if runtime != nil { t.Fatal("JavaScript runtime was initialized for rejected source") }
 	if len(candidate.scripts) != 0 { t.Fatalf("recorded executions = %d, want none", len(candidate.scripts)) }
 }
+
+func TestExecuteDocumentScriptsRejectsAggregateInlineSourceBeforeRuntime(t *testing.T) {
+	candidate, err := newNavigationCandidate(context.Background(), 2)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	var first, last *xhtml.Node
+	for i := 0; i < 5; i++ {
+		source := strings.Repeat("x", maxScriptBytes)
+		if i == 4 { source = "y" }
+		script := newScriptTextNode(source)
+		if first == nil { first = script } else { last.NextSibling = script; script.PrevSibling = last }
+		last = script
+	}
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
+	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	runtime, _, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 2, candidate)
+	if err == nil || !strings.Contains(err.Error(), "total inline script source exceeds") { t.Fatalf("execution error = %v, want aggregate inline source limit error", err) }
+	if runtime != nil { t.Fatal("JavaScript runtime was initialized for aggregate-rejected source") }
+	if len(candidate.scripts) != 0 { t.Fatalf("recorded executions = %d, want none", len(candidate.scripts)) }
+}
+
+func TestExecuteDocumentScriptsRejectsNilContext(t *testing.T) {
+	_, _, err := (&Page{}).executeDocumentScripts(nil, nil, nil, 0, nil)
+	if err == nil || !strings.Contains(err.Error(), "context must not be nil") { t.Fatalf("execution error = %v, want nil-context error", err) }
+}
