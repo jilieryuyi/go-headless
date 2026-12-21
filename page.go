@@ -222,7 +222,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
 	}
-	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }\n\tif err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil { return err }
+	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }
+	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil { return err }
 	p.navMu.Lock()
 	if navigationSeq != p.navSeq {
 		p.navMu.Unlock()
