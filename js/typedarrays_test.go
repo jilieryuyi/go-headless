@@ -1857,3 +1857,39 @@ func TestSharedTypedArrayConcurrentElementAccessUsesStoreLock(t *testing.T) {
 		t.Errorf("shared 64-bit element read observed torn value %#016x", raw)
 	}
 }
+
+
+func TestSharedDataViewNumericAccessUsesBackingStore(t *testing.T) {
+	vm := New()
+	value, err := vm.RunString("new DataView(new ArrayBuffer(12), 2, 8)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	view := value.(*Object).self.(*dataViewObject)
+	store, err := newSharedByteStore(12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view.viewedArrayBuf.sharedData = store
+	view.viewedArrayBuf.data = nil
+	if err := vm.Set("sharedDataView", value); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		sharedDataView.setUint32(0, 0x12345678, false);
+		sharedDataView.setUint32(4, 0x90abcdef, true);
+		return sharedDataView.getUint32(0, false) === 0x12345678 &&
+			sharedDataView.getUint32(4, true) === 0x90abcdef &&
+			sharedDataView.getUint8(0) === 0x12 &&
+			sharedDataView.getUint8(4) === 0xef;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("DataView numeric access must honor shared storage, view offsets, and byte order")
+	}
+	if got := store.byteLength(); got != 12 {
+		t.Fatalf("shared backing length = %d, want 12", got)
+	}
+}
