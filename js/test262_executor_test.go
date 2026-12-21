@@ -980,3 +980,27 @@ func TestExecuteTest262HarnessBaselineFailurePrecedesTest(t *testing.T) {
 		t.Fatalf("baseline failure must precede later harness and test errors: %#v", got)
 	}
 }
+
+func TestExecuteTest262HarnessBaselineCompileFailure(t *testing.T) {
+	tc := readyTest262Case("baseline-compile.js", "throw new Error('test ran');",
+		test262Metadata{Negative: &test262Negative{Phase: "runtime", Type: "SyntaxError"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"sta.js": "var = ;",
+		"assert.js": "throw new Error('later baseline');",
+	}})
+	if got.Status != test262Failed || !strings.HasPrefix(got.Reason, "compile harness failed:") {
+		t.Fatalf("baseline compilation failure must not satisfy a runtime negative: %#v", got)
+	}
+}
+
+func TestExecuteTest262HarnessDeclaredCompileFailureStopsExecution(t *testing.T) {
+	tc := readyTest262Case("include-compile.js", "throw new Error('test ran');",
+		test262Metadata{Includes: []string{"bad.js", "later.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"bad.js": "var = ;",
+		"later.js": "throw new Error('later include');",
+	}})
+	if got.Status != test262Failed || !strings.HasPrefix(got.Reason, "compile harness failed:") {
+		t.Fatalf("invalid declared include must stop execution: %#v", got)
+	}
+}
