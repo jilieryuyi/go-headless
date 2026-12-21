@@ -1083,3 +1083,22 @@ func TestSharedTypedArrayConcurrentIndexedAccessIsAtomic(t *testing.T) {
 	close(start)
 	wg.Wait()
 }
+
+
+func TestSharedTypedArraySubarrayAliasesAndSliceSnapshots(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(8)
+	if err != nil { t.Fatal(err) }
+	if !store.writeAt(0, []byte{10, 20, 30, 40, 50, 60, 70, 80}) { t.Fatal("failed to initialize shared view store") }
+	buf.sharedData = store
+	if err := vm.Set("sharedViewBacking", buf); err != nil { t.Fatal(err) }
+
+	if _, err := vm.RunString("var sourceView = new Uint8Array(sharedViewBacking, 1, 6); var aliasView = sourceView.subarray(2, 5); var copiedView = sourceView.slice(2, 5);"); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString("sourceView[3] = 99; if (aliasView.join(',') !== '30,99,50') throw new Error('subarray did not retain shared backing alias'); if (copiedView.join(',') !== '30,40,50') throw new Error('slice did not retain its independent snapshot'); copiedView[0] = 7; if (sourceView[2] !== 30) throw new Error('slice mutation leaked into shared source');"); err != nil { t.Fatal(err) }
+
+	var got [8]byte
+	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared view store") }
+	want := []byte{10, 20, 30, 99, 50, 60, 70, 80}
+	if !bytes.Equal(got[:], want) { t.Fatalf("shared subarray/slice backing bytes = %v, want %v", got, want) }
+}
