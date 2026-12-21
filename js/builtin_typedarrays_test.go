@@ -1116,3 +1116,17 @@ func TestSharedTypedArraySearchMethodsUseSynchronizedBacking(t *testing.T) {
 	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared search backing") }
 	if bytes.Equal(got[4:16], make([]byte, 12)) { t.Fatal("shared search setup did not write the backing store") }
 }
+
+
+func TestSharedBigIntTypedArraySearchMethods(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(24)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("sharedBigIntSearchBacking", buf); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString("var bigSearch = new BigInt64Array(sharedBigIntSearchBacking, 8, 2); bigSearch.set([11n, -22n]); if (!bigSearch.includes(-22n) || bigSearch.includes(22n)) throw new Error('shared BigInt includes mismatch'); if (bigSearch.indexOf(11n) !== 0 || bigSearch.indexOf(-22n) !== 1 || bigSearch.indexOf(22n) !== -1) throw new Error('shared BigInt indexOf mismatch'); if (bigSearch.lastIndexOf(11n) !== 0 || bigSearch.lastIndexOf(-22n) !== 1 || bigSearch.lastIndexOf(22n) !== -1) throw new Error('shared BigInt lastIndexOf mismatch');"); err != nil { t.Fatal(err) }
+	var got [24]byte
+	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared BigInt search backing") }
+	if bytes.Equal(got[8:24], make([]byte, 16)) { t.Fatal("shared BigInt search setup did not write the backing store") }
+}
