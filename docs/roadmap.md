@@ -12555,3 +12555,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Extend the existing shared DataView numeric-access regression to verify bidirectional alias visibility through a `Uint8Array` over the same `SharedArrayBuffer` backing store, including the DataView's non-zero byte offset. Test commit: `a9fdabf`; documentation commit: `8a6c6ec`; exact-head CI pending.
 
 - [x] Fix `js` package compile failure in `TypedArray.prototype.copyWithin`: keep `count` and the remaining target capacity in `int`, matching the `int` indices returned by the relative-index conversion and the subsequent byte-slice calculations. The existing `TestSharedTypedArrayCopyWithinMultiByteOverlapAndClampedConversions` already covers clipping to the remaining target length, so no duplicate test was added. Fix commit: `c9c2a15`; exact-head CI pending.
+
+
+## JavaScript SharedArrayBuffer slice regression coverage (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; FOCUSED/FULL VALIDATION PENDING**
+
+- [x] Add coverage that `SharedArrayBuffer.prototype.slice` returns a distinct SharedArrayBuffer with the requested byte range.
+- [x] Verify the returned bytes are a snapshot and do not alias subsequent writes to the source buffer.
+- [x] Cover negative start/end index normalization.
+- [x] Keep the regression in the existing `js/builtin_typedarrays_test.go`; do not add another test file.
+- [ ] Run `CGO_ENABLED=0 go test ./js`, `CGO_ENABLED=0 go test ./...`, race tests, vet, and exact-head Ubuntu/macOS/Windows CI; repair any failures and continue.
+- Test commit: `b429338`.
