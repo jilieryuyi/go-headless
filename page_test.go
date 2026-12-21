@@ -5457,3 +5457,66 @@ func TestPageOnRequestErrorMetadataIsolatedAcrossObservers(t *testing.T) {
 		t.Error("error observer mutation escaped into the original request")
 	}
 }
+
+
+// Stage 1067: multipart form and uploaded-file metadata are isolated across error observers.
+func TestPageOnRequestErrorMultipartMetadataIsolatedAcrossObservers(t *testing.T) {
+	fileHeader := &multipart.FileHeader{
+		Filename: "original.txt",
+		Size:     int64(len("original file bytes")),
+		Header:   textproto.MIMEHeader{"Content-Type": []string{"application/octet-stream"}},
+	}
+	form := &multipart.Form{
+		Value: map[string][]string{"field": {"original-value"}},
+		File:  map[string][]*multipart.FileHeader{"upload": {fileHeader}},
+	}
+	request := &http.Request{
+		Method:       http.MethodPost,
+		URL:          &url.URL{Scheme: "https", Host: "example.test", Path: "/upload"},
+		MultipartForm: form,
+	}
+	page := &Page{navSeq: 24}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(*http.Request, *http.Response) { panic("request observer failure") },
+	}
+	firstCalls, secondCalls := 0, 0
+	page.onRequestError = []func(*http.Request, error){
+		func(snapshot *http.Request, _ error) {
+			firstCalls++
+			snapshot.MultipartForm.Value["field"][0] = "mutated-value"
+			snapshot.MultipartForm.Value["new"] = []string{"observer-only"}
+			uploaded := snapshot.MultipartForm.File["upload"][0]
+			uploaded.Filename = "mutated.txt"
+			uploaded.Header.Set("Content-Type", "application/x-mutated")
+			snapshot.MultipartForm.File["upload"][0] = nil
+		},
+		func(snapshot *http.Request, _ error) {
+			secondCalls++
+			got := snapshot.MultipartForm
+			if got.Value["field"][0] != "original-value" {
+				t.Errorf("second observer multipart value = %q, want original-value", got.Value["field"][0])
+			}
+			if _, ok := got.Value["new"]; ok {
+				t.Error("second observer saw another observer's added multipart value")
+			}
+			uploaded := got.File["upload"][0]
+			if uploaded == nil {
+				t.Fatal("second observer upload metadata is nil")
+			}
+			if uploaded.Filename != "original.txt" {
+				t.Errorf("second observer filename = %q, want original.txt", uploaded.Filename)
+			}
+			if got := uploaded.Header.Get("Content-Type"); got != "application/octet-stream" {
+				t.Errorf("second observer content type = %q, want application/octet-stream", got)
+			}
+		},
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 24)
+	if firstCalls != 1 || secondCalls != 1 {
+		t.Errorf("error observer calls = (%d, %d), want (1, 1)", firstCalls, secondCalls)
+	}
+	if form.Value["field"][0] != "original-value" || form.File["upload"][0] != fileHeader ||
+		fileHeader.Filename != "original.txt" || fileHeader.Header.Get("Content-Type") != "application/octet-stream" {
+		t.Error("error observer multipart mutation escaped into the original request")
+	}
+}
