@@ -2239,3 +2239,65 @@ func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 		}
 	}
 }
+
+func TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix(t *testing.T) {
+	vm := New()
+	sourceBuffer := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	sourceStore, err := newSharedByteStore(12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !sourceStore.writeAt(0, make([]byte, 12)) {
+		t.Fatal("failed to initialize shared set source")
+	}
+	sourceBuffer.sharedData = sourceStore
+	targetBuffer := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	targetStore, err := newSharedByteStore(16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	targetBuffer.sharedData = targetStore
+	if err := vm.Set("sharedSetSource", sourceBuffer); err != nil {
+		t.Fatal(err)
+	}
+	if err := vm.Set("sharedSetTarget", targetBuffer); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := vm.RunString(`(() => {
+		const sharedSource = new Uint16Array(sharedSetSource, 2, 3);
+		sharedSource.set([0x1234, 0x5678, 0x9abc]);
+
+		const sharedTarget = new Uint8Array(sharedSetTarget, 3, 8);
+		sharedTarget.set(sharedSource, 2);
+
+		const ordinaryTarget = new Uint8Array(8);
+		ordinaryTarget.set(sharedSource, 1);
+
+		const ordinarySource = new Uint16Array([0x1234, 0x5678, 0x9abc]);
+		const secondSharedTarget = new Uint8Array(sharedSetTarget, 8, 8);
+		secondSharedTarget.set(ordinarySource, 1);
+
+		return sharedTarget.byteOffset === 3 &&
+			sharedTarget.join(",") === "0,0,52,120,188,0,0,0" &&
+			ordinaryTarget.join(",") === "0,52,120,188,0,0,0,0" &&
+			secondSharedTarget.join(",") === "0,52,120,188,0,0,0,0";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("TypedArray.set must honor source and destination view offsets across shared/ordinary and cross-width paths")
+	}
+
+	snapshot := make([]byte, 16)
+	if !targetStore.readAt(0, snapshot) {
+		t.Fatal("failed to read shared set destination")
+	}
+	want := []byte{0, 0, 0, 0, 0, 52, 120, 188, 0, 52, 120, 188, 0, 0, 0, 0}
+	for i := range want {
+		if snapshot[i] != want[i] {
+			t.Fatalf("shared set destination byte %d = %d, want %d (all bytes: %v)", i, snapshot[i], want[i], snapshot)
+		}
+	}
+}
