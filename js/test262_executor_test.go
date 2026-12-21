@@ -706,3 +706,20 @@ func TestExecuteTest262RuntimeNegativeRejectsPrimitiveThrows(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteTest262SuiteContinuesAfterFailure(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("a.js", "throw new Error('case failed');", test262Metadata{}),
+		readyTest262Case("b.js", "void 0;", test262Metadata{}),
+	}
+	got, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Results) != 2 || got.Results[0].Status != test262Failed || got.Results[1].Status != test262Passed {
+		t.Fatalf("suite must continue after a case failure: %#v", got.Results)
+	}
+	if got.Counts[test262Failed] != 1 || got.Counts[test262Passed] != 1 {
+		t.Fatalf("suite must count failed and passed cases: %#v", got.Counts)
+	}
+}
