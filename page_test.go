@@ -4738,7 +4738,7 @@ func TestResourceObserverRequestPreservesFallbackIdentity(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got := resourceObserverRequest(fallback, tc.response)
+			got := resourceObserverRequest(fallback, tc.response, false)
 			if got == nil || got.URL == nil {
 				t.Fatalf("observer request = %#v, want URL %v", got, tc.want.URL)
 			}
@@ -4863,7 +4863,7 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 
 	t.Run("fills missing method and headers", func(t *testing.T) {
 		responseRequest := &http.Request{URL: finalURL}
-		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest})
+		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest}, false)
 		if got == nil || got.URL == nil || got.URL.String() != finalURL.String() {
 			t.Fatalf("observer URL = %#v, want %s", got, finalURL)
 		}
@@ -4884,7 +4884,7 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 
 	t.Run("fills empty response headers", func(t *testing.T) {
 		responseRequest := &http.Request{Method: http.MethodGet, URL: finalURL, Header: make(http.Header)}
-		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest})
+		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest}, false)
 		if got.Header.Get("Accept") != "text/css" || got.Header.Get("X-Resource") != "known" {
 			t.Fatalf("observer headers = %#v, want fallback headers", got.Header)
 		}
@@ -4899,7 +4899,7 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 			URL: finalURL,
 			Header: http.Header{"X-Resource": []string{"redirected"}},
 		}
-		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest})
+		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest}, false)
 		if got.Method != http.MethodHead || got.Header.Get("X-Resource") != "redirected" {
 			t.Fatalf("observer request metadata = method %q headers %#v, want response metadata", got.Method, got.Header)
 		}
@@ -4911,6 +4911,7 @@ type emptyMetadataResourceFetcher struct {
 	mu sync.Mutex
 	responses map[string][]byte
 	requests []ResourceRequest
+	responseRequestMetadataComplete bool
 }
 
 func (f *emptyMetadataResourceFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, budget *ResourceBudget) (*ResourceResponse, error) {
@@ -4931,6 +4932,7 @@ func (f *emptyMetadataResourceFetcher) Fetch(_ context.Context, request Resource
 		StatusCode: http.StatusOK,
 		Header: make(http.Header),
 		Body: append([]byte(nil), body...),
+		ResponseRequestMetadataComplete: f.responseRequestMetadataComplete,
 		Response: &http.Response{
 			StatusCode: http.StatusOK,
 			Header: make(http.Header),
@@ -5051,4 +5053,53 @@ func TestPageOnRequestSnapshotsAreIsolatedBetweenCallbacks(t *testing.T) {
 	if got := request.Header.Get("X-Request"); got != "original" { t.Errorf("source request header = %q, want original", got) }
 	if got := response.Header.Get("X-Response"); got != "original" { t.Errorf("source response header = %q, want original", got) }
 	if got := response.Trailer.Get("X-Trailer"); got != "original" { t.Errorf("source response trailer = %q, want original", got) }
+}
+
+
+// Stage 1055: complete empty response headers must remain empty in OnRequest callbacks.
+func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
+	baseURL, err := url.Parse("https://example.test/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fetcher := &emptyMetadataResourceFetcher{
+		responseRequestMetadataComplete: true,
+		responses: map[string][]byte{
+			"/index.html": []byte(`<!doctype html><html><head><link rel="stylesheet" href="/site.css"></head><body><img src="/image.png"></body></html>`),
+			"/site.css": []byte(`body { color: red; }`),
+			"/image.png": []byte("image bytes"),
+		},
+	}
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = fetcher
+
+	observed := make(map[string]http.Header)
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request == nil || request.URL == nil {
+			t.Error("OnRequest received request without URL")
+			return
+		}
+		observed[request.URL.Path] = request.Header.Clone()
+	})
+	if err := page.Navigate(context.Background(), baseURL.String()); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/site.css", "/image.png"} {
+		headers, ok := observed[path]
+		if !ok {
+			t.Errorf("OnRequest did not observe %s", path)
+			continue
+		}
+		if len(headers) != 0 {
+			t.Errorf("OnRequest headers for %s = %#v, want intentionally empty final response headers", path, headers)
+		}
+	}
 }
