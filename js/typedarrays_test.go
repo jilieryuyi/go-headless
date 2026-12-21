@@ -1983,3 +1983,62 @@ func TestSharedTypedArraySortAndReverseUseSharedAccessors(t *testing.T) {
 		}
 	}
 }
+
+
+func TestSharedTypedArrayAliasingAndCopyingAlgorithms(t *testing.T) {
+	vm := New()
+	if _, err := vm.RunString(`
+		var sharedBytes = new Uint8Array([1, 2, 3, 4, 5, 6]);
+	`); err != nil {
+		t.Fatal(err)
+	}
+	array := vm.Get("sharedBytes").(*Object).self.(*typedArrayObject)
+	store, err := newSharedByteStore(len(array.viewedArrayBuf.data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.writeAt(0, array.viewedArrayBuf.data) {
+		t.Fatal("failed to initialize shared byte store")
+	}
+	array.viewedArrayBuf.sharedData = store
+	array.viewedArrayBuf.data = nil
+
+	if err := vm.Set("sharedBytes", array.val); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		const buffer = sharedBytes.buffer;
+		const source = new Uint8Array(buffer, 0, 5);
+		const target = new Uint8Array(buffer, 1, 5);
+		target.set(source);
+		if (sharedBytes.join(",") !== "1,1,2,3,4,5") return false;
+
+		const sharedView = sharedBytes.subarray(1, 4);
+		sharedView[0] = 9;
+		if (sharedBytes[1] !== 9) return false;
+
+		const sliced = sharedBytes.slice(1, 4);
+		const copied = new Uint8Array(sharedBytes);
+		sliced[0] = 8;
+		copied[1] = 7;
+		return sharedBytes.join(",") === "1,9,3,4,5,5" &&
+			sliced.join(",") === "8,3,4" &&
+			copied.join(",") === "1,9,7,4,5,5";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("shared TypedArray aliasing or copying algorithm produced incorrect results")
+	}
+	snapshot := make([]byte, 6)
+	if !store.readAt(0, snapshot) {
+		t.Fatal("failed to read shared byte store")
+	}
+	want := []byte{1, 9, 3, 4, 5, 5}
+	for i := range want {
+		if snapshot[i] != want[i] {
+			t.Fatalf("shared backing byte %d = %d, want %d", i, snapshot[i], want[i])
+		}
+	}
+}
