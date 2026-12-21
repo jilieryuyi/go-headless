@@ -11101,7 +11101,7 @@ A follow-up documentation-only test comment clarification was committed as `a260
 
 - [x] Inspect the complete 38,673-line Windows log and enumerate all failing test entries.
 - [x] Confirm the sole failure is `TestNavigateAndInspectDocument`: the actual root URL includes the canonical trailing slash.
-- [x] Fix BF-060 by updating the colocated regression assertion to expect `server.URL + "/"`, consistent with BF-059 root-path normalization.
+- [x] Fix BF-061 by updating the colocated regression assertion to expect `server.URL + "/"`, consistent with BF-059 root-path normalization.
 - [ ] Run `go test . -run '^TestNavigateAndInspectDocument$' -count=1 -v`.
 - [ ] Run `go test ./... -count=1 -timeout 10s`.
 - [ ] Run `go vet ./...`.
@@ -11109,4 +11109,4 @@ A follow-up documentation-only test comment clarification was committed as `a260
 
 **Commit:** `fc56a56` — align the root navigation URL expectation with canonical path normalization.
 
-**Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(20261221-153219).log” (BF-060). Earlier BF-041 through BF-059 remain pending until the relevant focused tests, full suite, vet, and exact-head CI are verified.
+**Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(20261221-153219).log” (BF-061). Earlier BF-041 through BF-059 remain pending until the relevant focused tests, full suite, vet, and exact-head CI are verified.
