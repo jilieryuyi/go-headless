@@ -459,7 +459,7 @@ window.failedAsyncErrorObserved = false;
 document.getElementsByTagName("script")[0].addEventListener("error", function(event) {
   window.failedAsyncErrorObserved = event.target === this && event.currentTarget === this && event.bubbles === false && event.cancelable === false;
 });
-window.addEventListener("load", function() { window.loadObserved = true; });
+window.addEventListener("load", function() { window.loadObserved = window.failedAsyncErrorObserved; });
 </script></body></html>`)
 		case "/failed.js":
 			http.Error(w, "script unavailable", http.StatusNotFound)
