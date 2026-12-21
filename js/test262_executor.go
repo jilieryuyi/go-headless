@@ -249,7 +249,11 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 			result.Reason = "async test called $DONE more than once"
 			return result
 		case completion.err != nil:
-			result.Reason = "$DONE called with error: " + completion.err.String()
+			message := "<error formatting failed>"
+			if runtime.Try(func() { message = completion.err.String() }) != nil {
+				message = "<error formatting failed>"
+			}
+			result.Reason = "$DONE called with error: " + message
 			return result
 		case len(completion.unhandledRejections) != 0:
 			result.Reason = fmt.Sprintf("async test left %d unhandled Promise rejection(s) after the Promise-job checkpoint", len(completion.unhandledRejections))
