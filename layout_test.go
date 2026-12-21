@@ -1611,9 +1611,12 @@ func TestLayoutNestedEmptyAncestorContainsMixedSignedBFCMargins(t *testing.T) {
 		t.Fatalf("descendant margin escaped through an ancestor/BFC top boundary: small outer/empty/BFC=%+v/%+v/%+v; large=%+v/%+v/%+v",
 			outerSmall, emptySmall, isolatedSmall, outerLarge, emptyLarge, isolatedLarge)
 	}
-	if nextSmall.Content.Y-(previousSmall.Content.Y+previousSmall.Content.Height) !=
-		nextLarge.Content.Y-(previousLarge.Content.Y+previousLarge.Content.Height) {
-		t.Fatalf("external sibling margin strut changed when only the contained descendant margin changed: small=%+v/%+v large=%+v/%+v",
-			previousSmall, nextSmall, previousLarge, nextLarge)
+	previousGapSmall := outerSmall.Content.Y - (previousSmall.Content.Y + previousSmall.Content.Height)
+	previousGapLarge := outerLarge.Content.Y - (previousLarge.Content.Y + previousLarge.Content.Height)
+	nextGapSmall := nextSmall.Content.Y - (outerSmall.Content.Y + outerSmall.Content.Height)
+	nextGapLarge := nextLarge.Content.Y - (outerLarge.Content.Y + outerLarge.Content.Height)
+	if previousGapSmall != previousGapLarge || nextGapSmall != nextGapLarge {
+		t.Fatalf("external sibling margin gaps changed when only the contained descendant margin changed: previous gaps=%v/%v, next gaps=%v/%v",
+			previousGapSmall, previousGapLarge, nextGapSmall, nextGapLarge)
 	}
 }
