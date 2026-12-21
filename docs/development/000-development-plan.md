@@ -10695,3 +10695,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: b641b48.
+
+### Stage 1092 — Thrown function Realm state
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover thrown functions retaining access to their Realm globals.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: d0b2eb1.
