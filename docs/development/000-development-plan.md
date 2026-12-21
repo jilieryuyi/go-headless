@@ -10245,3 +10245,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1049-stage-resource-response-snapshot-request-headers.md](1049-stage-resource-response-snapshot-request-headers.md).
+
+### Stage 1050 — Enforce custom fetcher budget accounting and metadata precedence
+
+- [x] Audit the end-to-end custom ResourceFetcher fixture added in Stage 1048.
+- [x] Name and use the ResourceBudget parameter so the fixture reserves bytes before retaining its response body.
+- [x] Extend snapshot regression coverage to prove non-empty response-request headers remain authoritative and are not merged with fallback headers.
+- [x] Keep all related coverage in page_test.go.
+- [ ] Run the focused snapshot and resource observer tests repeatedly.
+- [ ] Run focused tests with the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1050-stage-fetcher-budget-and-metadata-precedence.md](1050-stage-fetcher-budget-and-metadata-precedence.md).
