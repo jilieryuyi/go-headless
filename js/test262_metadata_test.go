@@ -283,3 +283,13 @@ func TestParseTest262FrontmatterRejectsWhitespaceOnlyNegativeFields(t *testing.T
 		})
 	}
 }
+
+func TestClassifyTest262RejectsUnknownFlagEvenWhenCapabilityClaimsSupport(t *testing.T) {
+	got := classifyTest262(test262Metadata{Flags: []string{"futureFlag"}}, test262Capabilities{
+		Flags: map[string]bool{"futureFlag": true},
+	})
+	want := []string{"unsupported flag: futureFlag"}
+	if got.Supported || !reflect.DeepEqual(got.Reasons, want) {
+		t.Fatalf("unknown executor flag classification = %#v, want %v", got, want)
+	}
+}
