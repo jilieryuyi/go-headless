@@ -12662,3 +12662,11 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep the coverage in the existing `page_pipeline_test.go`; no new test file.
 - [ ] Run focused page-pipeline tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Test commit: `259a1db`.
+
+
+## CI compile repair follow-up (2026-12-21)
+
+- [x] Remove an unused local source-budget calculation in the async/required-script scheduler that prevented the Go package from compiling.
+- [x] Preserve the existing navigation-wide child budget and the stricter remaining-source limit passed to required fetchers; no relaxation of the aggregate inline/external script ceiling.
+- [ ] Verify exact-head CGO-disabled tests, race, vet, and Ubuntu/macOS/Windows CI; repair any additional failures and continue.
+- Fix commit: `1f9f20ef5c7eb996968af7c974e8c3f4754e0834`. Exact-head Actions run `50782005385` is queued; no passing result is claimed.
