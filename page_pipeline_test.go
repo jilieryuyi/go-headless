@@ -2454,8 +2454,11 @@ func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *te
 	case <-time.After(time.Second):
 		t.Fatal("Runtime owner did not finish shutdown")
 	}
-	if callErr := <-ownerCallDone; !errors.Is(callErr, errPageRuntimeOwnerClosed) {
-		t.Fatalf("in-flight owner request error = %v, want Runtime owner closed", callErr)
+	// A callback that was already running is allowed to finish and publish
+	// its own result. Shutdown rejects the queued host completions below, but
+	// must not rewrite a completed in-flight callback's successful result.
+	if callErr := <-ownerCallDone; callErr != nil {
+		t.Fatalf("in-flight owner request error = %v, want completed callback result", callErr)
 	}
 
 	for i := 0; i < 3; i++ {
@@ -2677,6 +2680,7 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	page := &Page{pipeline: pagePipeline{
 		fetcher: &recordingScriptFetcher{},
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if strings.Contains(execution.Source, "laterScriptRan") { laterScriptExecutions++ }
 			if strings.Contains(execution.Source, "script execution failed") { return errors.New("script execution failed") }
 			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 		}),
@@ -2689,6 +2693,7 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
+	var laterScriptExecutions int
 	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
 	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() }); err != nil {
 		t.Fatalf("install script error handler: %v", err)
@@ -2701,11 +2706,9 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	if owner != nil { t.Fatal("failed document scripts returned an active Runtime owner") }
 	if errorEvents != 0 { t.Fatalf("script error events = %d, want no recovery event for fatal parser-blocking exception", errorEvents) }
 	if len(candidate.scripts) != 0 { t.Fatalf("successful script records = %d, want 0", len(candidate.scripts)) }
-	value, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
-		return runtime.Get("laterScriptRan").ToBoolean(), nil
-	})
-	if err != nil { t.Fatalf("read later script state: %v", err) }
-	if value.(bool) { t.Fatal("later script executed after the fatal parser-blocking exception") }
+	if laterScriptExecutions != 0 {
+		t.Fatalf("later script executions = %d, want 0 after the fatal parser-blocking exception", laterScriptExecutions)
+	}
 }
 
 func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
