@@ -12064,6 +12064,18 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 982 — Upstream HTML5 parser resumability seam audit
+**Status: UPSTREAM AUDIT AND ARCHITECTURE DECISION DOCUMENTED; INCREMENTAL FORK PROTOTYPE PENDING**
+
+- [x] Inspect the pinned `golang.org/x/net/html v0.38.0` parser state and parse loop.
+- [x] Confirm the parser, tree-builder stacks, insertion modes, token-processing loop, and parser continuation state are unexported.
+- [x] Reject tokenizer-only wrapping, whole-document post-parse script walking, fragment stitching, and a second independent tree builder as faithful pause/resume solutions.
+- [x] Select a narrowly scoped upstream parser fork as the next prototype route, keeping the existing parser as fallback.
+- [ ] Measure fork/module footprint and pin the exact upstream source revision and local delta.
+- [ ] Add a bounded parser-session continuation API that pauses only after a classic script element is fully constructed and before the next token is consumed.
+- [ ] Prove that the same Tree Builder state survives script execution and continuation.
+- Detailed record: [982-stage-html5-parser-resumability-seam-audit.md](development/982-stage-html5-parser-resumability-seam-audit.md).
+
 ### Stage 981 — HTML5 tree-builder compatibility characterization
 **Status: REGRESSION BASELINE ADDED; RESUMABLE TREE-BUILDER IMPLEMENTATION PENDING**
 
