@@ -12064,6 +12064,21 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 988 — Parser-blocking resource checkpoint plan
+**Status: DETERMINISTIC CHECKPOINT PLAN AND REGRESSIONS COMMITTED; NAVIGATION INTEGRATION PENDING**
+
+- [x] Build one checkpoint for each parser-blocking classic script.
+- [x] Resolve preceding stylesheet order snapshots to matching discovered stylesheet requests.
+- [x] Attach the matching external classic-script request when present.
+- [x] Exclude async, defer, module, and unsupported scripts from parser-blocking checkpoints.
+- [x] Add colocated tests proving later stylesheets are excluded and script request association is correct.
+- [ ] Drive the resumable HTML5 parser from the navigation candidate and resolve checkpoints at yielded scripts.
+- [ ] Fetch pending stylesheets and external blocking scripts through the shared ResourceFetcher and navigation ResourceBudget.
+- [ ] Execute each blocking script in the candidate's shared JS runtime, then resume the same parser session.
+- [ ] Preserve imports, redirects, HTTP validation, cancellation, limits, and candidate commit isolation; validate focused/full tests, vet, race, CGO-disabled checks, and Linux/macOS/Windows CI.
+- Detailed record: [988-stage-parser-blocking-resource-checkpoint-plan.md](development/988-stage-parser-blocking-resource-checkpoint-plan.md).
+- Exact-head CI run [50731514739](https://github.com/jilieryuyi/go-headless/actions/runs/50731514739) is queued; no platform result is available yet.
+
 ### Stage 987 — Per-script stylesheet blocking checkpoints
 **Status: PRECEDING STYLESHEET DEPENDENCIES RECORDED; NAVIGATION CHECKPOINT EXECUTION PENDING**
 
@@ -12071,12 +12086,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Attach preceding stylesheet order snapshots to parser-blocking classic ScriptRecords only.
 - [x] Exclude stylesheets after a script and async/deferred scripts from its parser-blocking dependency set.
 - [x] Add colocated tests for per-script blocker snapshots and stable mixed-resource ordering.
-- [ ] Resolve blocker orders against candidate stylesheet load results at each parser pause.
+- [x] Resolve blocker order snapshots into deterministic `ScriptResourceCheckpoint` plans (Stage 988); candidate-time fetch/wait remains pending.
 - [ ] Fetch external classic scripts and execute them at parser pauses under existing resource budgets.
 - [ ] Resume the same parser session and preserve candidate cancellation/commit isolation.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [987-stage-per-script-stylesheet-blocking-checkpoints.md](development/987-stage-per-script-stylesheet-blocking-checkpoints.md).
-- Exact-head CI run [50731252357](https://github.com/jilieryuyi/go-headless/actions/runs/50731252357) is queued; no platform result is available yet.
+- Exact-head CI run [50731514739](https://github.com/jilieryuyi/go-headless/actions/runs/50731514739) is queued; no platform result is available yet.
 
 ### Stage 986 — Script kind and scheduling classification baseline
 **Status: SCRIPT KIND/SCHEDULING METADATA AND REGRESSIONS COMMITTED; NAVIGATION SCHEDULER PENDING**
