@@ -8,7 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"net/http/multipart"
+	"mime/multipart"
 	"net/textproto"
 	"net/url"
 	"reflect"
