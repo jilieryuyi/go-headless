@@ -10791,4 +10791,4 @@ Implementation: 2572099e7e43725c46ad2cc4b1e979b4d832f9e0; tests: 3b9e2856122c99d
 - [x] Keep tests in the existing `js/test262_metadata_test.go` file.
 - [ ] Confirm yaml.v2 alias behavior and all tests on Ubuntu, macOS, and Windows; correct any compatibility issue found by CI.
 
-Test coverage commit: e53e4e9dd615ab6848a21a63db9a7167e4df2654.
+Test coverage commits: e53e4e9dd615ab6848a21a63db9a7167e4df2654 (initial coverage), 5a4de2a7244abb099bb6c28dbf1513bd4bd566de (fixture correction).
