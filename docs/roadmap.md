@@ -12074,6 +12074,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Demonstrate pause/resume correctness against malformed markup, insertion modes, script raw text, and DOM ordering before integrating it into navigation.
 - [ ] Run focused/full tests and exact-head cross-platform CI.
 - Detailed record: [981-stage-html5-tree-builder-compatibility-characterization.md](development/981-stage-html5-tree-builder-compatibility-characterization.md).
+- Exact-head CI run [50728841124](https://github.com/jilieryuyi/go-headless/actions/runs/50728841124) is queued; Linux/macOS/Windows validation remains pending.
 
 ### Stage 980 — Incremental classic-script parser coordinator
 **Status: TOKENIZER-LEVEL COORDINATOR AND COLOCATED REGRESSIONS COMMITTED; HTML5 TREE-BUILDER INTEGRATION AND CI VALIDATION PENDING**
