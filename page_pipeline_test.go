@@ -183,3 +183,38 @@ func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
 		t.Fatalf("budget changed after rejected reservation: %d", got)
 	}
 }
+
+
+// TestExternalScriptFetchUsesNavigationResourceBudget verifies external script
+// bytes flow through the same loader and aggregate budget as the document.
+func TestExternalScriptFetchUsesNavigationResourceBudget(t *testing.T) {
+	const source = "window.sharedLoader = true;"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("User-Agent") != "pipeline-test" {
+			t.Errorf("User-Agent = %q, want pipeline-test", r.Header.Get("User-Agent"))
+		}
+		_, _ = w.Write([]byte(source))
+	}))
+	defer server.Close()
+
+	scriptURL, err := url.Parse(server.URL + "/app.js")
+	if err != nil { t.Fatal(err) }
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "pipeline-test")}
+	budget := NewResourceBudget(int64(len(source) + 1))
+	got, finalURL, err := page.fetchScript(context.Background(), scriptURL, 0, budget)
+	if err != nil { t.Fatalf("fetch external script: %v", err) }
+	if got != source { t.Fatalf("script source = %q, want %q", got, source) }
+	if finalURL != scriptURL.String() { t.Fatalf("final URL = %q, want %q", finalURL, scriptURL) }
+	if used := budget.Used(); used != int64(len(source)) {
+		t.Fatalf("navigation budget used = %d, want %d", used, len(source))
+	}
+
+	limited := NewResourceBudget(int64(len(source) - 1))
+	if _, _, err := page.fetchScript(context.Background(), scriptURL, 0, limited); err == nil {
+		t.Fatal("external script exceeded navigation budget without an error")
+	}
+	if used := limited.Used(); used > int64(len(source)-1) {
+		t.Fatalf("failed script fetch exceeded navigation budget: %d", used)
+	}
+}
