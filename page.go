@@ -627,7 +627,8 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 // existing request observer path, matching other navigation subresource loads.
 func (p *Page) notifyLoadedResource(loaded *ResourceResponse, requestURL *url.URL, headers http.Header, navigationSeq uint64) {
 	request := &http.Request{Method: http.MethodGet, URL: cloneURL(requestURL), Header: headers.Clone()}
-	response := resourceHTTPResponseSnapshot(loaded) else if response.Request != nil { request = response.Request }
+	response := resourceHTTPResponseSnapshot(loaded)
+	if response.Request != nil { request = response.Request }
 	p.notifyRequest(request, response, loaded.Body, navigationSeq)
 }
 
