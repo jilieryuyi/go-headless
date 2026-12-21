@@ -27,6 +27,9 @@ func (ctx *typedArraySortCtx) checkDetached() {
 		ctx.detached = !ctx.ta.viewedArrayBuf.ensureNotDetached(false)
 		ctx.needValidate = false
 	}
+	if ctx.detached {
+		panic(ctx.ta.val.runtime.NewTypeError("TypedArray buffer was detached during sort"))
+	}
 }
 
 func (ctx *typedArraySortCtx) Less(i, j int) bool {
@@ -47,6 +50,7 @@ func (ctx *typedArraySortCtx) Less(i, j int) bool {
 			Arguments: []Value{x, y},
 		}).ToNumber()
 		ctx.needValidate = true
+		ctx.checkDetached()
 		if i, ok := res.(valueInt); ok {
 			return i < 0
 		}
