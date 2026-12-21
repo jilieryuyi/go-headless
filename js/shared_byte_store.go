@@ -1,6 +1,9 @@
 package goja
 
-import "sync"
+import (
+	"errors"
+	"sync"
+)
 
 // sharedByteStore is the synchronized byte storage used by future
 // SharedArrayBuffer objects. It deliberately does not expose its backing
@@ -11,11 +14,13 @@ type sharedByteStore struct {
 	data []byte
 }
 
-func newSharedByteStore(size int) *sharedByteStore {
+var errNegativeSharedByteStoreSize = errors.New("shared byte store size must not be negative")
+
+func newSharedByteStore(size int) (*sharedByteStore, error) {
 	if size < 0 {
-		panic(rangeError("Invalid shared buffer size"))
+		return nil, errNegativeSharedByteStoreSize
 	}
-	return &sharedByteStore{data: make([]byte, size)}
+	return &sharedByteStore{data: make([]byte, size)}, nil
 }
 
 func (s *sharedByteStore) byteLength() int {

@@ -8781,7 +8781,7 @@ Sharing the same `[]byte` between Runtimes would permit unsynchronized Go reads/
 
 - [x] Identify all storage and direct-access paths in TypedArray, DataView, ArrayBuffer and Go wrappers.
 - [x] Record why sharing the existing byte slice or adding a constructor alone is not safe.
-- [x] Introduce the initial private synchronized shared-byte-store primitive (Stage 944); integration into ArrayBuffer/TypedArray/DataView remains in progress.
+- [x] Introduce the initial private synchronized shared-byte-store primitive (Stage 944), with explicit negative-size error handling; integration into ArrayBuffer/TypedArray/DataView remains in progress.
 - [ ] Refactor all internal byte reads/writes and typed-array element operations to use safe backing-store accessors; retain the current fast path for non-shared ArrayBuffers where practical.
 - [ ] Audit exported Go byte slices and pointer escape paths; shared storage must not expose unsynchronized mutable aliases.
 - [ ] Add SharedArrayBuffer object/prototype/constructor semantics and cross-Runtime compatibility checks.
@@ -8799,5 +8799,5 @@ Sharing the same `[]byte` between Runtimes would permit unsynchronized Go reads/
 
 ## Next step
 
-Stage 944 introduced a private synchronized byte-store primitive with bounded copy-in/copy-out access and concurrency tests. Stage 945 must integrate this primitive into ArrayBuffer/TypedArray/DataView access paths, audit exported aliases, and preserve ordinary ArrayBuffer behavior before exposing SharedArrayBuffer.
+Stage 944 introduced a private synchronized byte-store primitive with bounded copy-in/copy-out access, explicit invalid-size errors, and concurrency tests. Stage 945 must integrate this primitive into ArrayBuffer/TypedArray/DataView access paths, audit exported aliases, and preserve ordinary ArrayBuffer behavior before exposing SharedArrayBuffer.
 

@@ -545,7 +545,8 @@ func TestTypedArrayExport(t *testing.T) {
 }
 
 func TestSharedByteStoreAccess(t *testing.T) {
-	store := newSharedByteStore(4)
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
 	if store.byteLength() != 4 {
 		t.Fatalf("byteLength: %d", store.byteLength())
 	}
@@ -578,7 +579,8 @@ func TestSharedByteStoreAccess(t *testing.T) {
 }
 
 func TestSharedByteStoreConcurrentAccess(t *testing.T) {
-	store := newSharedByteStore(8)
+	store, err := newSharedByteStore(8)
+	if err != nil { t.Fatal(err) }
 	const workers = 8
 	const iterations = 500
 	var wg sync.WaitGroup
@@ -612,4 +614,10 @@ func TestSharedByteStoreConcurrentAccess(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+}
+
+func TestSharedByteStoreRejectsNegativeSize(t *testing.T) {
+	if store, err := newSharedByteStore(-1); err == nil || store != nil {
+		t.Fatalf("newSharedByteStore(-1) = (%v, %v), want (nil, error)", store, err)
+	}
 }

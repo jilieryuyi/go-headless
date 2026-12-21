@@ -4,9 +4,9 @@
 
 ## Changes
 
-- Added private `sharedByteStore` with a mutex-protected byte slice.
+- Added private `sharedByteStore` with a mutex-protected byte slice. The constructor returns an error for negative sizes instead of depending on a Runtime-specific RangeError helper.
 - Added bounded `readAt` and `writeAt` operations that copy data and never return a mutable backing-slice alias.
-- Added a locked byte-length accessor.
+- Added a locked byte-length accessor and a negative-size regression test.
 - Added focused tests to the existing `js/typedarrays_test.go` rather than creating another test file.
 - Added a concurrent read/write test that checks each copied four-byte observation is internally consistent.
 
