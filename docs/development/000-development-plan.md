@@ -11203,3 +11203,17 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; continue fixing failures without blocking on CI.
 
 **Scope:** this verifies the already-supported flow-root margin boundary only. It does not implement float positioning, inline wrapping, table layout, Flexbox, Grid, or clearance placement.
+
+### Stage 1128 — Flow-root external sibling margin collapse
+
+**STATUS: COLOCATED INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add a preceding block and following block around a flow-root container in the existing layout integration tests.
+- [x] Verify the flow-root top margin still collapses with the preceding sibling's bottom margin.
+- [x] Verify the first child's top margin remains contained by the flow-root.
+- [x] Verify the flow-root bottom margin (including a negative value) collapses with the following sibling's positive top margin.
+- [x] Keep coverage in layout_test.go; no new test file.
+- [ ] Run focused flow-root and BFC margin-collapse tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
+
+**Scope:** this stage tests external sibling margin collapse around a flow-root boundary; it does not implement float positioning, inline wrapping, table layout, Flexbox, Grid, or clear placement.
