@@ -2,6 +2,7 @@ package goja
 
 import (
 	"bytes"
+	"sync"
 	"testing"
 )
 
