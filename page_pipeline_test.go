@@ -4680,3 +4680,34 @@ func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
 		t.Fatalf("reported listener getter errors = %d, want 2 (%v)", got, bridge.eventLoop.reportedErrors)
 	}
 }
+
+func TestDOMEventSyntheticPreventDefaultGetterDoesNotAbortDispatch(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = &browserEventLoop{}
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.syntheticEventTarget = document.createElement("button");
+		globalThis.syntheticEventOrder = [];
+		syntheticEventTarget.addEventListener("synthetic", event => syntheticEventOrder.push("first"));
+		syntheticEventTarget.addEventListener("synthetic", event => syntheticEventOrder.push("second"));
+		globalThis.syntheticEvent = {};
+		Object.defineProperty(syntheticEvent, "preventDefault", {
+			get() { throw new Error("preventDefault getter failure"); }
+		});
+	`); err != nil {
+		t.Fatalf("prepare synthetic event: %v", err)
+	}
+	target := runtime.Get("syntheticEventTarget").ToObject(runtime)
+	event := runtime.Get("syntheticEvent").ToObject(runtime)
+	bridge.dispatchEventListeners(target, "synthetic", event, false, true)
+	got, ok := runtime.Get("syntheticEventOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(got, []interface{}{"first", "second"}) {
+		t.Fatalf("syntheticEventOrder = %#v, want [first second]", runtime.Get("syntheticEventOrder").Export())
+	}
+	if len(bridge.eventLoop.reportedErrors) != 1 {
+		t.Fatalf("reported errors = %d, want 1 (%v)", len(bridge.eventLoop.reportedErrors), bridge.eventLoop.reportedErrors)
+	}
+}
