@@ -364,15 +364,15 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if extractionErr != nil || !isExecutableHTMLScriptNode(node) {
 			return
 		}
-		if parserSession != nil {
-			if _, alreadyExecuted := parserSession.executedNodes[node]; alreadyExecuted { return }
-		}
 		scriptType := strings.ToLower(strings.TrimSpace(strings.Split(attribute(node, "type"), ";")[0]))
 		scheduling := ScriptSchedulingParserBlocking
 		if hasAttribute(node, "async") { scheduling = ScriptSchedulingAsync
 		} else if hasAttribute(node, "defer") { scheduling = ScriptSchedulingDefer }
 		currentOrder := scriptOrder
 		scriptOrder++
+		if parserSession != nil {
+			if _, alreadyExecuted := parserSession.executedNodes[node]; alreadyExecuted { return }
+		}
 		switch scriptType {
 		case "", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript":
 			src := attribute(node, "src")
