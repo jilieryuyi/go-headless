@@ -1880,13 +1880,13 @@ func TestSharedByteStoreNotifyCountPreservesFIFO(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	otherOffsetWaiter, equal, ok := store.waitAt(4, 4, bool(nativeEndian), 0)
+	otherOffsetWaiter, equal, ok := store.waitAt(4, 4, bool(nativeEndian), 0, nil)
 	if !ok || !equal {
 		t.Fatalf("register waiter at independent offset: equal=%v ok=%v", equal, ok)
 	}
 	waiters := make([]*sharedWaiter, 3)
 	for i := range waiters {
-		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0)
+		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0, nil)
 		if !ok || !equal {
 			t.Fatalf("register waiter %d: equal=%v ok=%v", i, equal, ok)
 		}
@@ -1949,7 +1949,7 @@ func TestSharedByteStoreWaiterNotifyTimeoutArbitration(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0)
+		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0, nil)
 		if !ok || !equal {
 			t.Fatalf("register waiter: equal=%v ok=%v", equal, ok)
 		}
@@ -1974,7 +1974,7 @@ func TestSharedByteStoreWaiterNotifyTimeoutArbitration(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0)
+		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0, nil)
 		if !ok || !equal {
 			t.Fatalf("register waiter: equal=%v ok=%v", equal, ok)
 		}
@@ -2001,7 +2001,7 @@ func TestSharedByteStoreWaiterNotifyTimeoutConcurrentRace(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0)
+		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0, nil)
 		if !ok || !equal {
 			t.Fatalf("iteration %d: register waiter: equal=%v ok=%v", iteration, equal, ok)
 		}
