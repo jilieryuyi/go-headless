@@ -12475,6 +12475,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve parser/defer order and async completion order; parser-blocking and defer waits both pump async results; early exits cancel and join required fetch workers.
 - [x] Add deterministic colocated regression coverage in page_pipeline_test.go.
 - [x] Add overlapping-fetch cancellation coverage and assert no late candidate resource commit.
-- [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI; add Runtime-owner shutdown stress coverage; fix failures and continue.
-- Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, and `d5d429c`; defer waits now pump async results, and cancellation joins required fetch workers. Exact-head CI is queued.
+- [x] Add overlapping-fetch cancellation and Runtime-owner shutdown regressions; assert worker exit and absence of late candidate commits.
+- [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI; fix failures and continue.
+- Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `d5d429c`, and `bc3bbcb`; parser-blocking and defer waits pump async results; cancellation and Runtime-owner shutdown join required fetch workers. Exact-head CI is queued.
 - Detailed record: [1007-stage-async-completion-pumping-during-blocking-waits.md](development/1007-stage-async-completion-pumping-during-blocking-waits.md).
