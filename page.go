@@ -148,7 +148,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 
 	p.notifyRequest(req, resp, body, navigationSeq)
 
-	doc, err := parseDocument(strings.NewReader(string(body)))
+	documentParser := p.pipeline.documentParser
+	if documentParser == nil { documentParser = html5DocumentParser{} }
+	doc, err := documentParser.Parse(navigationCtx, strings.NewReader(string(body)))
 	if err != nil {
 		return fmt.Errorf("goheadless: parse HTML document: %w", err)
 	}
