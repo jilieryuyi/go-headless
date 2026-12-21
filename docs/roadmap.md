@@ -12436,6 +12436,6 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - [x] Clear removed listener entries from their backing slice before shortening it, preventing stale callback and AbortSignal references from being retained by slice capacity.
 - [x] Delete empty event-type buckets after the final listener is removed.
-- [x] Add one focused regression to the existing page_pipeline_test.go covering both bucket cleanup and backing-array zeroing.
+- [x] Add focused regressions in the existing page_pipeline_test.go covering first, middle, and final listener removal, stable remaining-listener order, empty-bucket cleanup, and backing-array zeroing.
 - [ ] Run focused event tests, CGO_ENABLED=0 go test ./..., go test -race ./..., CGO_ENABLED=0 go vet ./..., and exact-head Ubuntu/macOS/Windows CI.
 - Detailed record: [1006-event-listener-reference-release.md](development/1006-event-listener-reference-release.md).

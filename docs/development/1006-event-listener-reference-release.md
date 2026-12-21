@@ -17,9 +17,10 @@ The removal path previously used an append-based slice deletion. Although the vi
 
 ## Verification
 
-- [x] Add a regression that verifies the empty bucket is deleted.
-- [x] Inspect the original backing array and verify the removed callback/signal/abort callback slot is zeroed.
-- [ ] Run focused event tests.
+- [x] Verify first, middle, and final listener removal preserve remaining-listener order.
+- [x] Verify each removed tail slot clears callback, signal, and abort callback references.
+- [x] Verify the empty event-type bucket is deleted after final removal.
+- [ ] Run focused event tests (expanded removal-position coverage).
 - [ ] Run CGO_ENABLED=0 go test ./....
 - [ ] Run go test -race ./....
 - [ ] Run CGO_ENABLED=0 go vet ./....

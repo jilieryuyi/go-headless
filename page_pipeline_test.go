@@ -4956,30 +4956,51 @@ func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
 	if err := runtime.Set("target", target); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runtime.RunString(`const listener = function () {};
-		target.addEventListener("retained", listener);
-		target.removeEventListener("retained", listener);`); err != nil {
-		t.Fatalf("register and remove listener: %v", err)
+	if _, err := runtime.RunString(`
+		const first = function () {};
+		const middle = function () {};
+		const last = function () {};
+		target.addEventListener("retained", first);
+		target.addEventListener("retained", middle);
+		target.addEventListener("retained", last);
+	`); err != nil {
+		t.Fatalf("register listeners: %v", err)
+	}
+	listeners := bridge.eventListeners[target]["retained"]
+	if len(listeners) != 3 || cap(listeners) < 3 {
+		t.Fatalf("listener slice = len %d cap %d, want three entries", len(listeners), cap(listeners))
+	}
+	backingView := listeners[:cap(listeners)]
+	if _, err := runtime.RunString(`target.removeEventListener("retained", middle);`); err != nil {
+		t.Fatalf("remove middle listener: %v", err)
+	}
+	listeners = bridge.eventListeners[target]["retained"]
+	if len(listeners) != 2 {
+		t.Fatalf("listeners after middle removal = %d, want 2", len(listeners))
+	}
+	if !listeners[0].callback.SameAs(runtime.Get("first")) || !listeners[1].callback.SameAs(runtime.Get("last")) {
+		t.Fatal("removing middle listener changed the order of remaining listeners")
+	}
+	if backingView[2].callback != nil || backingView[2].signal != nil || backingView[2].abortCallback != nil {
+		t.Fatalf("middle removal retained stale tail entry: %#v", backingView[2])
+	}
+	if _, err := runtime.RunString(`target.removeEventListener("retained", first);`); err != nil {
+		t.Fatalf("remove first listener: %v", err)
+	}
+	listeners = bridge.eventListeners[target]["retained"]
+	if len(listeners) != 1 || !listeners[0].callback.SameAs(runtime.Get("last")) {
+		t.Fatal("removing first listener did not preserve the remaining listener")
+	}
+	if backingView[1].callback != nil || backingView[1].signal != nil || backingView[1].abortCallback != nil {
+		t.Fatalf("first removal retained stale tail entry: %#v", backingView[1])
+	}
+	if _, err := runtime.RunString(`target.removeEventListener("retained", last);`); err != nil {
+		t.Fatalf("remove final listener: %v", err)
 	}
 	if _, ok := bridge.eventListeners[target]["retained"]; ok {
 		t.Fatal("empty listener bucket was retained")
 	}
-	if _, err := runtime.RunString(`const retained = function () {};
-		target.addEventListener("backing", retained);`); err != nil {
-		t.Fatalf("register backing-array listener: %v", err)
-	}
-	listeners := bridge.eventListeners[target]["backing"]
-	if len(listeners) != 1 || cap(listeners) == 0 {
-		t.Fatalf("listener slice = len %d cap %d, want one retained entry", len(listeners), cap(listeners))
-	}
-	backingView := listeners[:cap(listeners)]
-	if _, err := runtime.RunString(`target.removeEventListener("backing", retained);`); err != nil {
-		t.Fatalf("remove backing-array listener: %v", err)
-	}
-	if len(bridge.eventListeners[target]["backing"]) != 0 {
-		t.Fatal("removed listener bucket remains visible")
-	}
 	if backingView[0].callback != nil || backingView[0].signal != nil || backingView[0].abortCallback != nil {
-		t.Fatalf("removed listener remains retained in backing array: %#v", backingView[0])
+		t.Fatalf("final removal retained stale listener entry: %#v", backingView[0])
 	}
 }
