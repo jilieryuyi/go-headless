@@ -9684,3 +9684,29 @@ Commits: `57544b7acfb1`, `8ba890e80efe`, `1ff959101d78`, `406c8852ca4b`.
 - Review explicit-ID producers and tests to ensure no production path bypasses the ordered-ID API.
 - Check overflow and queue-full ID consumption semantics; preserve monotonicity across rejected attempts.
 - Add a navigation-scheduler regression for infrastructure failures only if it can be injected without adding production test hooks.
+
+
+# Stage 1020 — Completion ID sequence exhaustion
+
+**Status: overflow guard and colocated regression committed; execution and CI validation pending.**
+
+## Finding
+
+Stage 1019 moved completion ID allocation under the publication mutex, but used an atomic increment followed by a zero check. At the uint64 limit, that increment wrapped the sequence to zero; a later producer could then reuse low IDs and violate the owner's monotonic-ID/deduplication invariant.
+
+## Changes
+
+- [x] Check for the maximum uint64 sequence while holding `completionMu` before assigning the next ID.
+- [x] Return a dedicated sequence-exhausted error without mutating or wrapping the sequence.
+- [x] Preserve the existing queue-full behavior: an assigned ID remains consumed if bounded queue publication fails.
+- [x] Add `TestPageRuntimeOwnerCompletionIDSequenceExhaustion` to verify the final uint64 ID is publishable and the next attempt fails without wraparound.
+- [x] Keep the regression in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run focused Runtime-owner completion tests, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commits: `f2a0b9dca4ce`, `766dcb2e942c`.
+
+## Next increments
+
+- Reconcile explicit-ID completion producers and tests with the ordered-ID API; retain explicit IDs only where stable replay/deduplication is intentional.
+- Add the navigation-scheduler infrastructure-failure regression only if queue failure can be injected without production test hooks.
