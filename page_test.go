@@ -579,6 +579,12 @@ func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 		t.Fatalf("Eval before navigation error = %v, want no active JavaScript context", err)
 	}
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	page.jsMu.Lock()
+	owner, generation := page.jsOwner, page.jsGeneration
+	page.jsMu.Unlock()
+	if owner == nil || generation == 0 || owner.generation != generation {
+		t.Fatalf("published Runtime owner/generation = %p/%d, want matching non-zero generation", owner, generation)
+	}
 
 	value, err := page.Eval(context.Background(), "fromPageScript + 2")
 	if err != nil { t.Fatal(err) }
@@ -689,9 +695,18 @@ func TestPageEvalRealmResetsAfterSuccessfulNavigation(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	page.jsMu.Lock()
+	firstOwner := page.jsOwner
+	page.jsMu.Unlock()
+	if firstOwner == nil { t.Fatal("first navigation did not publish a Runtime owner") }
 	value, err := page.Eval(context.Background(), "onlyOnFirstPage")
 	if err != nil || fmt.Sprint(value) != "first" { t.Fatalf("first realm value = %v, err = %v", value, err) }
 	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil { t.Fatal(err) }
+	select {
+	case <-firstOwner.done:
+	case <-time.After(time.Second):
+		t.Fatal("superseded Runtime owner was not closed after navigation commit")
+	}
 	value, err = page.Eval(context.Background(), "typeof onlyOnFirstPage")
 	if err != nil || value != "undefined" { t.Fatalf("new realm typeof old global = %v, err = %v; want undefined", value, err) }
 }
