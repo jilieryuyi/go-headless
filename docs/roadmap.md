@@ -11914,3 +11914,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add a regression proving a failed CSS candidate does not replace the previously committed document.
 - [ ] Run focused/full tests, race, vet, and exact-head CI.
 - Detailed record: [567-stage-2-css-failure-navigation-rollback.md](development/567-stage-2-css-failure-navigation-rollback.md).
+
+
+### Stage 568 — Explicit classic-script scheduling plan
+**Status: PLAN MODEL AND UNIT TEST COMMITTED; NAVIGATION INTEGRATION PENDING**
+
+- [x] Audit current script discovery and execution behavior.
+- [x] Add stable scheduling groups for parser-blocking, async, and defer classic scripts.
+- [x] Test per-class document order and input immutability.
+- [ ] Integrate parser-blocking, async completion, and defer execution with navigation lifecycle.
+- Detailed record: [568-stage-2-classic-script-execution-plan.md](development/568-stage-2-classic-script-execution-plan.md).
