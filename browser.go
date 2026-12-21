@@ -41,6 +41,7 @@ type Browser struct {
 	client       *http.Client
 	userAgent    string
 	renderConfig RenderConfig
+	unhandledPromiseRejectionHandler func(reason any)
 	mu           sync.Mutex
 	pages        map[*Page]struct{}
 	closed       bool
@@ -53,6 +54,22 @@ type browserConfig struct {
 	client       *http.Client
 	userAgent    string
 	renderConfig RenderConfig
+	unhandledPromiseRejectionHandler func(reason any)
+}
+
+
+// WithUnhandledPromiseRejectionHandler registers a host callback for unhandled
+// Promise rejections. The callback runs only when the page's unhandledrejection
+// event was not canceled with preventDefault. The reason is the original
+// JavaScript rejection value exported to Go. No callback is installed by default.
+func WithUnhandledPromiseRejectionHandler(handler func(reason any)) Option {
+	return func(cfg *browserConfig) error {
+		if handler == nil {
+			return errors.New("goheadless: unhandled Promise rejection handler must not be nil")
+		}
+		cfg.unhandledPromiseRejectionHandler = handler
+		return nil
+	}
 }
 
 // WithHTTPClient replaces the default HTTP client.
@@ -153,6 +170,7 @@ func New(options ...Option) (*Browser, error) {
 
 	return &Browser{
 		client: cfg.client, userAgent: cfg.userAgent, renderConfig: cfg.renderConfig,
+		unhandledPromiseRejectionHandler: cfg.unhandledPromiseRejectionHandler,
 		pages: make(map[*Page]struct{}),
 	}, nil
 }
@@ -174,6 +192,7 @@ func (b *Browser) NewPage() (*Page, error) {
 	page := &Page{
 		browser: b,
 		client: b.client, userAgent: b.userAgent, renderConfig: b.renderConfig, document: doc,
+		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
 		pipeline: newPagePipeline(b.client, b.userAgent),
 	}
 	doc.onChange = func() { page.notifyChange(doc) }
