@@ -10760,3 +10760,15 @@ Implementation: 6455b29a8090d0d48fa3027fc0478fa4f34010b7; tests: 94a4787ccc6c22f
 - [ ] Verify exact-head CI; recent workflow runs remain queued.
 
 Implementation: ec398536798d71468c4384016f3d6d36842f70f7; test: 4bba9b46c5c1b426b860cd8f72cf9f5df6d2a374.
+
+## Stage 909 — Normalize Test262 skip diagnostics
+
+**Status: implementation and colocated regression tests committed; CI pending.**
+
+- [x] Trim surrounding whitespace from explicit case-skip reasons before reporting them.
+- [x] Apply the same normalization to feature-skip reasons.
+- [x] Preserve rejection of empty/whitespace-only reasons.
+- [x] Add both cases to the existing scheduler test file; no new test file.
+- [ ] Verify exact-head CI across the configured matrix.
+
+Implementation: 0f66fe0917dabda2ec279a1b50c2f83b9a0bdec1; tests: 7a24dabcd012c816931b757b654d5caf4bf23c52.
