@@ -1614,8 +1614,11 @@ func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *tes
 		"/fast.js": 15 * time.Millisecond,
 	}}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 77, nil)
+	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	defer owner.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), []pageScript{
+	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
 		{src: "/slow.js", order: 0}, {src: "/fast.js", order: 1},
 	}, baseURL, NewResourceBudget(1024), 1024)
 	if err != nil { t.Fatalf("start async fetches: %v", err) }
