@@ -11351,3 +11351,12 @@ Regression-test commit: `80c753def36bf98d036fe56a6ac99fe9aaff37bc`.
 - [ ] Run focused/full Go tests and confirm the latest Actions run completes successfully; queued runs remain unverified.
 
 Regression-test commit: `48c661674d37c925bfd2438f1ee09155273b0266`.
+
+
+### Stage 945n follow-up — mixed-width overlapping shared set
+
+- [x] Add a shared Uint16Array-to-Uint8Array overlapping `set` regression.
+- [x] Verify numeric element conversion, source-view post-write bytes, and exact backing-store contents.
+- [ ] Confirm the focused and full test suites on CI; the current matrix is still queued.
+
+Regression-test commit: `cc51b5397123ccf493df92fb80805f4a0d194d0f`.
