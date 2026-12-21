@@ -9629,3 +9629,30 @@ Regression commit: `19871f433554`.
 
 - Inspect the completion queue's FIFO behavior when multiple producers race, including monotonic completion IDs and deduplication-window eviction.
 - Verify that owner shutdown drains queued completion closures and that no completion can be accepted after `completionsClosed` is published.
+
+
+# Stage 1018 — Completion queue shutdown and producer-race audit
+
+**Status: queue-saturation test cleanup hardened; existing owner lifecycle coverage reconciled; validation pending.**
+
+## Findings
+
+- The existing Runtime-owner regression already exercises concurrent completion producers racing shutdown, verifies the queue is drained, checks that no pending completion callback runs, and rejects enqueue attempts after shutdown.
+- The queue-saturation worker regression previously released its deliberately blocked owner only on the success path. A failure before that point could leave the owner goroutine blocked during test cleanup. The test now uses an idempotent release closure registered with `defer`, so all failure paths unblock the owner before deferred owner shutdown.
+- The owner serializes enqueue and final queue draining with `completionMu`; accepted completions are drained during shutdown and later producers observe the closed state.
+
+## Scope and acceptance criteria
+
+- [x] Harden `TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal` so the owner is always released, including fatal assertion paths.
+- [x] Reuse existing Runtime-owner shutdown race coverage rather than adding duplicate test cases or files.
+- [ ] Add navigation-level proof that a completion-queue infrastructure failure aborts script processing without dispatching a recoverable script `error` event.
+- [ ] Run focused queue-saturation, owner-shutdown, async-budget, and recoverability-classifier regressions.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commit: `32214b3bd276`.
+
+## Next increments
+
+- Trace how `processAsyncCompletion` handles a queue-full terminal result in the navigation scheduler and decide whether an end-to-end regression can inject the infrastructure error without exposing test-only hooks in production code.
+- Audit the completion ID deduplication window against out-of-order concurrent producers and long-lived owners.
