@@ -12071,7 +12071,10 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Define a persistent owner goroutine as the sole Runtime/DOM bridge executor.
 - [x] Specify candidate navigation generations, owner publication/swap, stale completion handling, and shutdown.
 - [x] Define request/response, cancellation, callback reentrancy, lock ordering, and API compatibility constraints.
-- [ ] Implement owner lifecycle and request types, then migrate parser execution and Page.Eval in incremental slices.
+- [x] Add an isolated owner goroutine that creates its Runtime internally, serializes requests, and drains async jobs after notifier wakeups.
+- [x] Add colocated owner request-order, async-wakeup, cancellation, and close regressions.
+- [ ] Add generation/stale-request handling and active-script interruption.
+- [ ] Migrate parser execution, navigation commit, and Page.Eval to the owner in incremental slices.
 - Detailed record: [1006-page-runtime-owner-actor.md](development/1006-page-runtime-owner-actor.md).
 
 ### Stage 1004 — Promise rejection lifecycle tracking
