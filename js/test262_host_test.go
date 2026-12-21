@@ -47,6 +47,48 @@ func TestTest262HostEvalScriptRequiresString(t *testing.T) {
 	}
 }
 
+func TestTest262HostDetachArrayBuffer(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		var buffer = new ArrayBuffer(8);
+		var view = new Uint8Array(buffer);
+		view[0] = 42;
+		$262.detachArrayBuffer(buffer);
+		buffer.byteLength === 0 &&
+		view.length === 0 &&
+		view.byteLength === 0
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("detachArrayBuffer must detach the buffer and its views: value=%v err=%v", got, err)
+	}
+}
+
+func TestTest262HostDetachArrayBufferRejectsNonArrayBuffer(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	for _, source := range []string{
+		"$262.detachArrayBuffer()",
+		"$262.detachArrayBuffer({})",
+		"$262.detachArrayBuffer(new SharedArrayBuffer(8))",
+	} {
+		if _, err := r.RunString(source); err == nil || !strings.Contains(err.Error(), "TypeError") {
+			t.Errorf("expected TypeError for %s, got %v", source, err)
+		}
+	}
+}
+
+func TestTest262HostDetachArrayBufferIsIdempotent(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		var buffer = new ArrayBuffer(4);
+		$262.detachArrayBuffer(buffer);
+		$262.detachArrayBuffer(buffer);
+		buffer.byteLength === 0
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("detaching an already detached buffer must remain harmless: value=%v err=%v", got, err)
+	}
+}
+
 func TestTest262HostIsIsolatedPerRuntime(t *testing.T) {
 	first := newTest262HostRuntime(t)
 	second := newTest262HostRuntime(t)
