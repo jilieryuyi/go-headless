@@ -10755,3 +10755,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Dispatch cross-runtime callable invocations through their owning runtime instead of executing bytecode against the caller's globals (57de954).
 - [ ] Re-run focused host tests, including function persistence and thrown function state.
 - [ ] Run full CGO-disabled suite and vet; inspect exact-head CI and fix failures.
+
+
+### Stage 1098 — Local full-suite failure follow-up
+
+**Status: FIXES COMMITTED; VALIDATION PENDING.**
+
+- [x] Guard missing Event init properties before boolean conversion (7d3b062).
+- [x] Correct shared ArrayBuffer test fixtures to pass the JavaScript object rather than a reflected Go internal struct (6485bfe, 3d5978d).
+- [ ] Re-run full suite and inspect remaining failures, including shared TypedArray and Atomics tests.
+- [ ] Verify exact-head CI on Ubuntu, macOS and Windows; do not mark complete until validated.
