@@ -1548,7 +1548,7 @@ func TestExecuteDocumentScriptsRejectsAggregateInlineSourceBeforeRuntime(t *test
 	doc := &Document{root: html}
 	owner, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 2, candidate)
 	if err == nil || !strings.Contains(err.Error(), "total inline script source exceeds") { t.Fatalf("execution error = %v, want aggregate inline source limit error", err) }
-	if runtime != nil { t.Fatal("JavaScript runtime was initialized for aggregate-rejected source") }
+	if owner != nil { t.Fatal("JavaScript Runtime owner was initialized for aggregate-rejected source") }
 	if len(candidate.scripts) != 0 { t.Fatalf("recorded executions = %d, want none", len(candidate.scripts)) }
 }
 
