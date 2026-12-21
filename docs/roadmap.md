@@ -12841,3 +12841,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Retain existing integration coverage for actual nested navigation.
 - [ ] Run focused/race/full tests and vet; verify exact-head cross-platform CI.
 - [Development record](development/1064-reentrant-error-dispatch-cleanup.md).
+
+## Stage 1065 — Error-observer panic stops later dispatch (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING.**
+
+- [x] Verify an OnRequestError panic propagates unchanged.
+- [x] Verify later error handlers are not invoked after a handler panic.
+- [x] Verify the error handler receives an independent replayable request body and observer-owned snapshots are closed.
+- [x] Keep coverage in the existing `page_test.go`; no new test file or redundant stage document.
+- [ ] Run focused observer/panic tests repeatedly, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Test commit: `963923d`.
