@@ -1131,6 +1131,7 @@ func TestPlanPageScriptExecutionPreservesOrderWithinSchedulingClasses(t *testing
 			if got[i].src != want[i] { t.Errorf("%s[%d] = %q, want %q", name, i, got[i].src, want[i]) }
 		}
 	}
+	assertSources("ordered", plan.ordered, []string{"/blocking-a.js", "/async-a.js", "/async-b.js", "/blocking-b.js", "/defer-b.js", "/defer-c.js"})
 	assertSources("parser-blocking", plan.parserBlocking, []string{"/blocking-a.js", "/blocking-b.js"})
 	assertSources("async", plan.async, []string{"/async-a.js", "/async-b.js"})
 	assertSources("defer", plan.deferScripts, []string{"/defer-b.js", "/defer-c.js"})
