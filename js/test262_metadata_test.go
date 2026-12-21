@@ -355,7 +355,7 @@ func TestParseTest262FrontmatterRejectsDuplicateRequirementNames(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := "/*---\\n" + tc.field + ": " + tc.value + "\\n---*/\\ntrue;"
+			source := "/*---\n" + tc.field + ": " + tc.value + "\n---*/\ntrue;"
 			_, _, err := parseTest262Frontmatter(source)
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("error = %v, want message containing %q", err, tc.want)
