@@ -269,10 +269,11 @@ func TestClassifyTest262AcceptsEitherStrictnessFlagAlone(t *testing.T) {
 	}
 }
 
+
 func TestParseTest262FrontmatterRejectsWhitespaceOnlyNegativeFields(t *testing.T) {
-	for name, negative := range []string{
-		"phase: '   '\ntype: TypeError",
-		"phase: runtime\ntype: '   '",
+	for name, negative := range map[string]string{
+		"phase": "phase: '   '\ntype: TypeError",
+		"type":  "phase: runtime\ntype: '   '",
 	} {
 		t.Run(name, func(t *testing.T) {
 			source := "/*---\nnegative:\n  " + strings.ReplaceAll(negative, "\n", "\n  ") + "\n---*/\n"
