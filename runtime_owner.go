@@ -8,7 +8,10 @@ import (
 	goja "github.com/jilieryuyi/go-headless/js"
 )
 
-var errPageRuntimeOwnerClosed = errors.New("goheadless: page Runtime owner is closed")
+var (
+	errPageRuntimeOwnerClosed = errors.New("goheadless: page Runtime owner is closed")
+	errPageRuntimeOwnerStaleGeneration = errors.New("goheadless: page Runtime owner request has a stale generation")
+)
 
 type pageRuntimeOwnerResult struct {
 	value any
@@ -16,8 +19,9 @@ type pageRuntimeOwnerResult struct {
 }
 
 type pageRuntimeOwnerRequest struct {
-	ctx    context.Context
-	run    func(*goja.Runtime) (any, error)
+	ctx        context.Context
+	generation uint64
+	run        func(*goja.Runtime) (any, error)
 	result chan pageRuntimeOwnerResult
 }
 
@@ -26,6 +30,7 @@ type pageRuntimeOwnerRequest struct {
 // Page navigation and Eval are migrated to this primitive in later Stage 1006
 // slices; the existing Page Runtime is not wrapped after the fact.
 type pageRuntimeOwner struct {
+	generation uint64
 	requests chan pageRuntimeOwnerRequest
 	wake     chan struct{}
 	stop     chan struct{}
@@ -34,10 +39,20 @@ type pageRuntimeOwner struct {
 }
 
 func newPageRuntimeOwner(ctx context.Context, initialize func(*goja.Runtime) error) (*pageRuntimeOwner, error) {
+	return newPageRuntimeOwnerForGeneration(ctx, 1, initialize)
+}
+
+// newPageRuntimeOwnerForGeneration creates an owner bound to one navigation
+// generation. Generation zero is reserved for an uninitialized Page.
+func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, initialize func(*goja.Runtime) error) (*pageRuntimeOwner, error) {
+	if generation == 0 {
+		return nil, errors.New("goheadless: page Runtime owner generation must be non-zero")
+	}
 	if ctx == nil {
 		return nil, errors.New("goheadless: page Runtime owner context must not be nil")
 	}
 	owner := &pageRuntimeOwner{
+		generation: generation,
 		requests: make(chan pageRuntimeOwnerRequest),
 		wake:     make(chan struct{}, 1),
 		stop:     make(chan struct{}),
@@ -84,6 +99,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 				return
 			default:
 			}
+			if request.generation != o.generation {
+				request.result <- pageRuntimeOwnerResult{err: errPageRuntimeOwnerStaleGeneration}
+				continue
+			}
 			if err := request.ctx.Err(); err != nil {
 				request.result <- pageRuntimeOwnerResult{err: err}
 				continue
@@ -129,14 +148,26 @@ func (o *pageRuntimeOwner) do(ctx context.Context, run func(*goja.Runtime) (any,
 	if o == nil {
 		return nil, errPageRuntimeOwnerClosed
 	}
+	return o.doForGeneration(ctx, o.generation, run)
+}
+
+// doForGeneration rejects requests created for an older or newer Page realm.
+func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint64, run func(*goja.Runtime) (any, error)) (any, error) {
+	if o == nil {
+		return nil, errPageRuntimeOwnerClosed
+	}
 	if ctx == nil {
 		return nil, errors.New("goheadless: page Runtime request context must not be nil")
 	}
 	if run == nil {
 		return nil, errors.New("goheadless: page Runtime request callback must not be nil")
 	}
+	if generation != o.generation {
+		return nil, errPageRuntimeOwnerStaleGeneration
+	}
 	request := pageRuntimeOwnerRequest{
-		ctx:    ctx,
+		ctx:        ctx,
+		generation: generation,
 		run:    run,
 		result: make(chan pageRuntimeOwnerResult, 1),
 	}
