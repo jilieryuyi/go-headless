@@ -39,13 +39,23 @@ func (f HTMLDocumentParserFunc) Parse(ctx context.Context, reader io.Reader) (*D
 	return f(ctx, reader)
 }
 
+type contextReader struct {
+	ctx context.Context
+	reader io.Reader
+}
+
+func (r contextReader) Read(buffer []byte) (int, error) {
+	if err := r.ctx.Err(); err != nil { return 0, err }
+	return r.reader.Read(buffer)
+}
+
 type html5DocumentParser struct{}
 
 func (html5DocumentParser) Parse(ctx context.Context, reader io.Reader) (*Document, error) {
 	if ctx == nil { return nil, errors.New("goheadless: HTML parser context must not be nil") }
 	if reader == nil { return nil, errors.New("goheadless: HTML parser reader must not be nil") }
 	if err := ctx.Err(); err != nil { return nil, err }
-	document, err := parseDocument(reader)
+	document, err := parseDocument(contextReader{ctx: ctx, reader: reader})
 	if err != nil { return nil, err }
 	if err := ctx.Err(); err != nil { return nil, err }
 	return document, nil
