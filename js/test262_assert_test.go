@@ -419,3 +419,24 @@ cases.forEach(function (entry) {
 		t.Fatalf("assert.fail should preserve the converted message: %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertSameValueMessageValues(t *testing.T) {
+	source := `
+var cases = [
+    [undefined, "Expected SameValue(«0», «-0») to be true"],
+    ["context", "context Expected SameValue(«0», «-0») to be true"],
+    ["", " Expected SameValue(«0», «-0») to be true"]
+];
+cases.forEach(function (entry) {
+    var caught = false;
+    try { assert.sameValue(0, -0, entry[0]); } catch (error) {
+        caught = true;
+        assert.sameValue(error.message, entry[1]);
+    }
+    assert.sameValue(caught, true);
+});
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("sameValue should preserve diagnostic messages: %#v", got)
+	}
+}
