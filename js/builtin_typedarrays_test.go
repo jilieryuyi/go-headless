@@ -1784,7 +1784,7 @@ func TestAtomicsWaitNaNTimeoutAndNotifyOrdinaryBuffer(t *testing.T) {
 func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
-	store, err := newSharedByteStore(4)
+	store, err := newSharedByteStore(8)
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
 	if err := vm.Set("waitOrderBuffer", buf); err != nil { t.Fatal(err) }
@@ -1795,6 +1795,10 @@ func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 			if (Atomics.wait(view, 0, 0, 1) !== "timed-out") return false;
 			const timeout = { valueOf() { Atomics.store(view, 0, 1); return 100; } };
 			if (Atomics.wait(view, 0, 0, timeout) !== "not-equal") return false;
+			const big = new BigInt64Array(waitOrderBuffer);
+			if (Atomics.wait(big, 0, 1n, 1) !== "not-equal") return false;
+			if (Atomics.wait(big, 0, 0n, 1) !== "timed-out") return false;
+			if (Atomics.notify(big, 0) !== 0) return false;
 			let unsupported = false;
 			try { Atomics.wait(new Uint32Array(waitOrderBuffer), 0, 0, 1); }
 			catch (e) { unsupported = e instanceof TypeError; }
