@@ -1104,11 +1104,12 @@ func (r *Runtime) typedArrayProto_slice(call FunctionCall) Value {
 				byteCount := count * ta.elemSize
 				if ta.viewedArrayBuf.sharedData != nil {
 					snapshot := make([]byte, byteCount)
-					if !ta.viewedArrayBuf.readBytes(offset, snapshot) || !dst.viewedArrayBuf.writeBytes(0, snapshot) {
+					if !ta.viewedArrayBuf.readBytes(offset, snapshot) || !dst.viewedArrayBuf.writeBytes(dst.offset*dst.elemSize, snapshot) {
 						panic("TypedArray access out of bounds")
 					}
 				} else {
-					copy(dst.viewedArrayBuf.data, ta.viewedArrayBuf.data[offset:offset+byteCount])
+					dstOffset := dst.offset * dst.elemSize
+					copy(dst.viewedArrayBuf.data[dstOffset:dstOffset+byteCount], ta.viewedArrayBuf.data[offset:offset+byteCount])
 				}
 			}
 		} else {
