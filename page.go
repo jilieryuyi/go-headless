@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"mime/multipart"
+	"math/big"
 	"net/http"
 	"net/textproto"
 	"net/url"
@@ -1226,6 +1227,9 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	}
 	// Preserve callback availability for synthetic certificates without DER.
 	cloned := *certificate
+	if certificate.SerialNumber != nil {
+		cloned.SerialNumber = new(big.Int).Set(certificate.SerialNumber)
+	}
 	cloned.Raw = append([]byte(nil), certificate.Raw...)
 	cloned.RawTBSCertificate = append([]byte(nil), certificate.RawTBSCertificate...)
 	cloned.RawSubjectPublicKeyInfo = append([]byte(nil), certificate.RawSubjectPublicKeyInfo...)
