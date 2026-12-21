@@ -9322,6 +9322,7 @@ Tests: `e52dbe00a5f3`, `7ce258482d17`, `6d84052f15a1`, `e326cf08d739`, `e188d920
 - [x] Add regression coverage for concurrent completion after DOMContentLoaded and the sequential fallback.
 - [ ] Audit async error handling: network/script errors should be reported without incorrectly aborting the entire document lifecycle.
 - [ ] Add deterministic scheduler/task-queue coverage for async completion racing defer execution and DOMContentLoaded.
+- [ ] Pump ready async completions while parser-blocking/defer external-script fetches are pending; current fetch calls still synchronously occupy the navigation scheduler until each response arrives.
 - [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head multi-platform CI.
 
 Implementation commits: `a8e5fea78fb6`, `7a2b6bf41e0a`.
