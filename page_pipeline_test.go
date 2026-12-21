@@ -2104,3 +2104,66 @@ func TestHandleParserBlockingCheckpointStopsOnStylesheetFailure(t *testing.T) {
 	if err == nil { t.Fatal("expected stylesheet HTTP status error") }
 	if executed { t.Fatal("script executed after preceding stylesheet failed") }
 }
+
+func TestNavigateUsesResumableParserAndExecutesBlockingScriptsBeforeLaterDOM(t *testing.T) {
+	var mu sync.Mutex
+	var requests []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		requests = append(requests, r.URL.Path)
+		mu.Unlock()
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/before.css"><script src="/blocking.js"></script><script>window.inlineAfterExternal = true;</script></head><body><div id="later">parsed later</div></body></html>`)
+		case "/before.css":
+			_, _ = io.WriteString(w, `.before { color: red; }`)
+		case "/blocking.js":
+			_, _ = io.WriteString(w, `window.externalRan = true;`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	var executions []ScriptExecution
+	page := &Page{
+		client: server.Client(),
+		renderConfig: RenderConfig{ViewportWidth: 1024, ViewportHeight: 768},
+		pipeline: newPagePipeline(server.Client(), "resumable-navigation-test"),
+	}
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+		if execution.Document.GetElementByID("later") != nil {
+			return errors.New("parser-blocking script ran after later body content was parsed")
+		}
+		if len(execution.Document.parsedStyleSheets) != 1 {
+			return fmt.Errorf("blocking script observed %d prepared stylesheet nodes, want 1", len(execution.Document.parsedStyleSheets))
+		}
+		executions = append(executions, execution)
+		return nil
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if len(executions) != 2 {
+		t.Fatalf("executed scripts = %d, want two parser-blocking classic scripts", len(executions))
+	}
+	if executions[0].Record.External != true || executions[0].Source != `window.externalRan = true;` {
+		t.Fatalf("first execution = %#v, want fetched external classic script", executions[0])
+	}
+	if executions[1].Record.External || executions[1].Source != `window.inlineAfterExternal = true;` {
+		t.Fatalf("second execution = %#v, want following inline classic script", executions[1])
+	}
+	if executions[0].Runtime == nil || executions[0].Runtime != executions[1].Runtime {
+		t.Fatal("parser-blocking scripts did not share one JavaScript runtime")
+	}
+	if page.Document() == nil || page.Document().GetElementByID("later") == nil {
+		t.Fatal("committed document is missing content parsed after the scripts")
+	}
+	mu.Lock()
+	gotRequests := append([]string(nil), requests...)
+	mu.Unlock()
+	if !reflect.DeepEqual(gotRequests, []string{"/index.html", "/before.css", "/blocking.js"}) {
+		t.Fatalf("request order = %#v", gotRequests)
+	}
+}
