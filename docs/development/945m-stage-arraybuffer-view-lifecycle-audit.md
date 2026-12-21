@@ -271,3 +271,15 @@ Regression-test commit: `39a49157aa8598a5c83e5c75c299af3ae55a8984`.
 - [ ] Confirm exact-head GitHub Actions on Ubuntu, macOS, and Windows; queued runs are not passes. Repair any failure and continue development.
 
 Regression-test commit: `2bfc2a96973c15d5f8585200fa452094b379f96f`.
+
+
+### Stage 945p follow-up — shared TypedArray subarray alias and slice snapshot
+
+- [x] Verify `subarray()` retains an alias to the original shared backing store at the requested element offset.
+- [x] Verify `slice()` produces an independent snapshot: later shared-source writes do not change the copy, and copy writes do not leak back.
+- [x] Assert exact backing bytes after mixed alias/copy mutations.
+- [x] Keep coverage in `js/builtin_typedarrays_test.go`; no additional test file.
+- [ ] Run focused tests, full `CGO_ENABLED=0 go test ./...`, race tests, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Confirm exact-head Actions completion on Ubuntu, macOS, and Windows; fix failures without stopping feature work.
+
+Regression-test commit: `4a46bb0cccc4a189eb991652210491fd01e4f37a`.
