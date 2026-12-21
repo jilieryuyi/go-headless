@@ -1829,12 +1829,21 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	}, baseURL, NewResourceBudget(1024), 10)
 	if err != nil { t.Fatalf("start async fetches: %v", err) }
 	var budgetFailure, cancelledSibling bool
-	for result := range results {
-		switch {
-		case errors.Is(result.err, errResourceBudgetExceeded):
-			budgetFailure = true
-		case errors.Is(result.err, context.Canceled):
-			cancelledSibling = true
+	// The streaming results channel intentionally remains open while the
+	// navigation owner may still have queued completions. This batch has
+	// three started jobs, so consume their terminal results by count rather
+	// than ranging over a channel with no close contract.
+	for i := 0; i < 3; i++ {
+		select {
+		case result := <-results:
+			switch {
+			case errors.Is(result.err, errResourceBudgetExceeded):
+				budgetFailure = true
+			case errors.Is(result.err, context.Canceled):
+				cancelledSibling = true
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatalf("timed out waiting for terminal async fetch result %d/3", i+1)
 		}
 	}
 	if !budgetFailure { t.Fatal("async fetch batch did not report aggregate resource budget failure") }
