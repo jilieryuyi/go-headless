@@ -5077,7 +5077,8 @@ func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 		responseRequestMetadataComplete: true,
 		responses: map[string][]byte{
 			"/index.html": []byte(`<!doctype html><html><head><link rel="stylesheet" href="/site.css"></head><body><img src="/image.png"></body></html>`),
-			"/site.css": []byte(`body { color: red; }`),
+			"/site.css": []byte(`@import url("/import.css"); body { color: red; }`),
+			"/import.css": []byte(`p { color: blue; }`),
 			"/image.png": []byte("image bytes"),
 		},
 	}
@@ -5106,7 +5107,7 @@ func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	if err := page.Navigate(context.Background(), baseURL.String()); err != nil {
 		t.Fatal(err)
 	}
-	for _, path := range []string{"/site.css", "/image.png"} {
+	for _, path := range []string{"/site.css", "/import.css", "/image.png"} {
 		headers, ok := observed[path]
 		if !ok {
 			t.Errorf("OnRequest did not observe %s", path)
