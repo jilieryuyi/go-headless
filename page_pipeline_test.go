@@ -2615,3 +2615,14 @@ func TestBrowserEventLoopDrainsAtomicsWaitAsyncAfterWake(t *testing.T) {
 		t.Fatalf("waitAsync result = %#v, want timed-out", got)
 	}
 }
+
+
+func TestBrowserEventLoopRuntimeWaitHonorsContextCancellation(t *testing.T) {
+	var loop browserEventLoop
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if err := loop.waitForRuntimeJobs(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("wait error = %v, want context.Canceled", err)
+	}
+}
