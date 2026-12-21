@@ -727,7 +727,7 @@ func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
 		{"(width >= 200mm)", 800, 600, true},
 		{"(width >= 600pt)", 800, 600, true},
 		{"(width >= 37.5pc)", 800, 600, true},
-		{"(width >= 2400q)", 800, 600, true},
+		{"(width >= 600q)", 800, 600, true},
 		{"(width >= -1px)", 800, 600, false},
 		{"(width >= NaNpx)", 800, 600, false},
 		{"(width <= Infpx)", 800, 600, false},
