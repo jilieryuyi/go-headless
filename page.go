@@ -602,6 +602,10 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 		response.TransferEncoding = append([]string(nil), resource.Response.TransferEncoding...)
 	}
 	response.StatusCode = resource.StatusCode
+	response.Status = fmt.Sprintf("%d", resource.StatusCode)
+	if statusText := http.StatusText(resource.StatusCode); statusText != "" {
+		response.Status += " " + statusText
+	}
 	response.Header = resource.Header.Clone()
 	if response.Header == nil { response.Header = make(http.Header) }
 	response.Body = io.NopCloser(bytes.NewReader(resource.Body))
