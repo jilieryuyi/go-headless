@@ -12012,6 +12012,6 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - [x] Enforce the existing per-script byte limit while collecting inline script text from tokenizer chunks.
 - [x] Avoid retaining inline text for external scripts that are identified by `src`.
-- [x] Add oversized-inline and large-external-body regressions to `page_pipeline_test.go`.
+- [x] Add oversized-inline rejection and external-script non-copy regressions to `page_pipeline_test.go`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [973-stage-bounded-script-token-capture.md](development/973-stage-bounded-script-token-capture.md).
