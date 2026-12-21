@@ -855,6 +855,7 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 	if _, err := vm.RunString(`
 		var target = new Uint8Array([1, 2, 3, 4]);
 		var source = new Uint8Array([8, 9]);
+		var fillTarget = new Uint8Array(1);
 	`); err != nil {
 		t.Fatal(err)
 	}
@@ -893,6 +894,9 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 		if (target.toReversed().join(",") !== "9,8,7,1") throw new Error("toReversed failed");
 		if (target.with(0, 6).join(",") !== "6,7,8,9") throw new Error("with failed");
 		if (target.reduce((sum, v) => sum + v, 0) !== 25) throw new Error("reduce failed");
+		var conversions = 0;
+		fillTarget.fill({ valueOf() { conversions++; return 6; } });
+		if (conversions !== 1 || fillTarget[0] !== 6) throw new Error("fill conversion count: " + conversions);
 	`); err != nil {
 		t.Fatal(err)
 	}
