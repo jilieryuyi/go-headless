@@ -73,7 +73,7 @@ Callers submit typed requests and receive results through buffered response chan
 - [x] 1006.6 Route Page.Eval through the active owner; export values before returning.
 - [x] Run the browser microtask checkpoint and flush bounded Promise rejection diagnostics on persistent owner wakeups.
 - [x] Verify a queued `queueMicrotask` DOM mutation runs after `Page.Eval` returns and dispatches `OnChange` outside the owner.
-- [ ] 1006.7 Finish stale host-completion handling and public `unhandledrejection`/`rejectionhandled` event integration.
+- [ ] 1006.7 Finish production host-completion adapters and uncanceled rejection default reporting; public rejection event dispatch and shared light-DOM EventTarget foundations are implemented.
 - [ ] 1006.8 Add race, shutdown, navigation replacement, callback reentrancy, and cross-platform CI coverage.
 
 ## Progress
@@ -86,7 +86,7 @@ Callers submit typed requests and receive results through buffered response chan
 - Added colocated tests for owner publication, navigation replacement/old-owner shutdown, Browser shutdown cleanup, owner-wakeup Promise rejection flushing, post-Eval `queueMicrotask` execution, and interruption of an active async checkpoint during owner close.
 - `Page.Eval` now captures/restores its DOM mutation hook inside the owner request. Dispatched requests wait for owner-side interruption/cleanup before returning cancellation, preventing caller/owner races over document hooks.
 - Candidate DOM mutations are buffered atomically until commit; the commit handoff cannot lose mutations racing with an asynchronous owner wake. Owner-triggered `OnChange` callbacks are dispatched outside the owner, while direct Go DOM mutations and `Page.Eval` notifications remain synchronous.
-- Owner wakeups now run the browser microtask checkpoint, including bounded Promise rejection diagnostic flushing. Post-Navigate asynchronous Page completion tests and public `unhandledrejection`/`rejectionhandled` event dispatch remain incomplete; do not claim those public events are implemented.
+- Owner wakeups run the browser microtask checkpoint and rejection lifecycle dispatch. Public `unhandledrejection`/`rejectionhandled` events now use `PromiseRejectionEvent` and the shared EventTarget dispatch path; post-Navigate host-operation completion integration and default host-console reporting remain incomplete.
 - DOM change notifications caused by owner wakeups are dispatched outside the owner so callbacks can safely call Page APIs. A colocated reentrancy test covers `OnChange` calling `Page.Eval`.
 
 ### 1006.7a implementation progress (2026-12-21)
@@ -125,12 +125,14 @@ Callers submit typed requests and receive results through buffered response chan
 - [x] Add colocated tests for successful completion before close, rejection after close, stale generation, duplicate delivery, queue saturation, and shutdown interruption during completion. Add production adapter/cancellation integration tests with the host APIs.
 
 ### 1006.7b — Promise rejection event lifecycle
-- [ ] Reuse the Runtime rejection tracker as the sole source of reject/handle transitions.
-- [ ] Keep rejection records owner-confined and keyed by Promise identity; do not expose Promise pointers outside the owner.
-- [ ] Queue unhandledrejection only after the relevant microtask checkpoint and suppress it if the Promise is handled before dispatch.
-- [ ] Queue rejectionhandled when a previously reported rejection becomes handled.
-- [ ] Dispatch events through the existing page event-target model with the correct cancelable/default-reporting behavior; keep diagnostic logging distinct from public event dispatch.
-- [ ] Add colocated tests for same-checkpoint handling, late handling, duplicate tracker notifications, navigation replacement, and event-handler reentrancy.
+- [x] Reuse the Runtime rejection tracker as the sole source of reject/handle transitions.
+- [x] Keep rejection records owner-confined and keyed by Promise identity; do not expose Promise pointers outside the owner.
+- [x] Queue unhandledrejection only after the relevant microtask checkpoint and suppress it if the Promise is handled before dispatch.
+- [x] Queue rejectionhandled when a previously reported rejection becomes handled.
+- [x] Dispatch events through the shared page EventTarget model as cancelable `PromiseRejectionEvent` instances; keep diagnostic logging distinct from public event dispatch.
+- [ ] Implement host default reporting for uncanceled `unhandledrejection` events.
+- [x] Add colocated tests for same-checkpoint handling, late handling, duplicate tracker notifications, and event-handler reentrancy.
+- [ ] Add host-completion integration and navigation-replacement tests for public rejection event delivery.
 
 ### 1006.8 — lifecycle and concurrency acceptance
 - [ ] Exercise race detection across concurrent Eval, owner wakeups, navigation replacement, Page.Close, and Browser.Close.
@@ -140,7 +142,7 @@ Callers submit typed requests and receive results through buffered response chan
 - [ ] Record each platform result against the exact commit; queued jobs remain pending and failures are fixed without abandoning later independent work.
 
 ### Working boundary
-The current implementation through 1006.6 provides the Runtime owner, parser/Eval routing, wake-driven microtask checkpoints, bounded rejection diagnostics, and post-Eval queueMicrotask DOM mutation delivery. It does not yet provide general host-operation Promise completion or public unhandledrejection / rejectionhandled events. The next code increment must implement 1006.7a before adding event dispatch, so generation and shutdown semantics are established first.
+The implementation provides the Runtime owner, parser/Eval routing, wake-driven microtask checkpoints, bounded rejection tracking, public PromiseRejectionEvent dispatch, and shared Window/Document/Element EventTarget behavior with light-DOM capture/target/bubble propagation. General host-operation Promise completion adapters and uncanceled rejection default reporting remain outstanding; generation/shutdown checks must remain enforced when adapters are connected.
 
 
 ### 1006.7a concurrency follow-up (2026-12-21)
@@ -258,7 +260,7 @@ Regression test commit: `85c5f8f95cbce2e7a507ecf8fd999254f1fa9c30`.
 - [x] Expose a basic `dispatchEvent` path that sets target/currentTarget/eventPhase and returns false when a cancelable event has been prevented.
 - [x] Route Promise rejection events through the shared Window listener dispatcher while preserving their event-specific fields and `onunhandledrejection` / `onrejectionhandled` properties.
 - [x] Add focused tests for Window/Document/Element registration, dispatch, listener receiver, cancellation return value, and exception isolation in `page_pipeline_test.go`.
-- [ ] Add standards-compatible Event object construction and readonly event state.
+- [x] Add standards-compatible Event object construction and readonly event state.
 - [ ] Add capture/options support, once/passive/signal semantics, and capture/target/bubble propagation across the DOM tree.
 - [ ] Decide and implement host default reporting semantics for canceled Promise rejection events.
 - [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and verify exact-head CI.
@@ -388,7 +390,7 @@ Regression test: `65747c92b7c33967e19b4f07e9fdd7058d6824cf`.
 - [x] Initialize `detail` from the options dictionary, defaulting to `null`.
 - [x] Expose `detail` as a readonly own accessor so listener code can inspect payloads without mutating the event's stored detail.
 - [x] Add colocated coverage for detail payload, event flags, dispatch, and readonly assignment behavior.
-- [ ] Add proper Event.prototype / CustomEvent.prototype inheritance and move methods to prototypes.
+- [x] Add Event.prototype / CustomEvent.prototype inheritance and move methods and readonly state accessors to prototypes.
 - [ ] Implement native AbortController / AbortSignal, composed path / shadow-tree behavior, and page teardown listener cleanup.
 - [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
 
@@ -406,7 +408,7 @@ Compatibility boundary: this is a minimal CustomEvent constructor; it does not y
 - [x] Extend CustomEvent regression coverage for `instanceof Event`, prototype inheritance, and absence of per-instance method copies.
 - [x] Repair the CustomEvent Go test's raw JavaScript string delimiters before extending the assertions.
 - [ ] Move readonly Event state accessors from instance objects to Event.prototype and CustomEvent.detail to CustomEvent.prototype.
-- [ ] Implement native AbortController / AbortSignal and page teardown listener cleanup.
+- [x] Implement native AbortController / AbortSignal and page teardown listener cleanup.
 - [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
 
 Implementation: `d3ccbc7e1b9cc149afa90ec9e9a7f75bb6ba0972`.
@@ -671,3 +673,12 @@ Regression test commit: `f3625a7f577fcfe64517a32af27c1c9aeae326d3`.
 - [x] Extend the existing rejection-event test to verify instanceof, dispatch state, cancellation, and post-dispatch state cleanup.
 - [ ] Add configurable host-console reporting for uncanceled unhandledrejection events.
 - [ ] Run focused/full Go tests, race detector, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
+
+
+### 1006.7c follow-up — Event.timeStamp time-origin semantics (2026-12-21)
+
+- [x] Capture a monotonic time origin when the DOM bridge is created.
+- [x] Store each Event's timestamp at construction as elapsed milliseconds from that realm's time origin.
+- [x] Expose timeStamp through the readonly Event.prototype accessor for Event, CustomEvent, and PromiseRejectionEvent instances.
+- [x] Extend the existing Event constructor regression to verify a non-negative timestamp and readonly prototype descriptor.
+- [ ] Run focused/full Go tests, race detector, vet, CGO-disabled checks, and exact-head cross-platform CI.
