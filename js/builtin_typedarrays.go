@@ -588,7 +588,7 @@ func (r *Runtime) typedArrayProto_filter(call FunctionCall) Value {
 			ret := r.typedArrayCreate(c, intToValue(int64(captured)))
 			keptTa := kept.self.(*typedArrayObject)
 			for i := 0; i < captured; i++ {
-				ret.typedArray.set(i, keptTa.typedArray.get(keptTa.offset+i))
+				ret._putIdx(i, keptTa._getIdx(i))
 			}
 			return ret.val
 		}
