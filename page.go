@@ -128,6 +128,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), err)
 	}
 	body := resource.Body
+	candidate.loadedResources = append(candidate.loadedResources, resource)
 	candidate.finalURL = cloneURL(resource.FinalURL)
 	if err := candidate.progress.advance(NavigationPhaseParsingDocument); err != nil { return err }
 	req, err := http.NewRequestWithContext(navigationCtx, http.MethodGet, parsed.String(), nil)
@@ -212,6 +213,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			if importErr != nil { return importErr }
 			model.Source = expandedSource
 			candidate.stylesheets = append(candidate.stylesheets, model)
+			candidate.loadedResources = append(candidate.loadedResources, loaded)
 			if stylesheet.node != nil {
 				doc.externalStyleSheets[stylesheet.node] = model.Source
 			}
@@ -221,7 +223,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	pendingChanges := 0
 	doc.onChange = func() { pendingChanges++ }
 	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
-	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate.budget)
+	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
