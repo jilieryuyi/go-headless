@@ -2039,11 +2039,11 @@ func TestSharedTypedArrayAliasingAndCopyingAlgorithms(t *testing.T) {
 	if !result.ToBoolean() {
 		t.Fatal("shared TypedArray aliasing or copying algorithm produced incorrect results")
 	}
-	snapshot := make([]byte, 8)
+	snapshot := make([]byte, 6)
 	if !store.readAt(0, snapshot) {
 		t.Fatal("failed to read shared byte store")
 	}
-	want := []byte{1, 9, 3, 4, 5, 5}
+	want := []byte{1, 9, 2, 3, 4, 5}
 	for i := range want {
 		if snapshot[i] != want[i] {
 			t.Fatalf("shared backing byte %d = %d, want %d", i, snapshot[i], want[i])
@@ -2182,13 +2182,15 @@ func TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset(t *testing.T) {
 		});
 	})()`)
 	if err != nil { t.Fatal(err) }
-	want := `{"byteOffset":2,"filtered":"2,4","source":"1,2,2,4,5,6"}`
+	// The Species view aliases the source. Earlier accepted values can
+	// overwrite later source elements before filter reaches those indices.
+	want := `{"byteOffset":2,"filtered":"2,4,6","source":"1,2,2,4,6,6"}`
 	if result.String() != want {
 		t.Fatalf("filter Species destination view mismatch: got %s, want %s", result.String(), want)
 	}
 	snapshot := make([]byte, 6)
 	if !store.readAt(0, snapshot) { t.Fatal("failed to read shared filter backing") }
-	wantBytes := []byte{1, 2, 2, 4, 5, 6}
+	wantBytes := []byte{1, 2, 2, 4, 6, 6}
 	if !bytes.Equal(snapshot, wantBytes) {
 		t.Fatalf("shared filter backing bytes = %v, want %v", snapshot, wantBytes)
 	}
@@ -2276,7 +2278,8 @@ func TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix(t *testing.T) {
 		});
 	})()`)
 	if err != nil { t.Fatal(err) }
-	want := `{"sharedSource":"4660,22136,39612","sharedTarget":"0,0,52,120,188,0,0,0","ordinaryTarget":"0,52,120,188,0,0,0,0","secondSharedTarget":"0,52,120,188,0,0,0,0","sharedTargetByteOffset":3,"secondSharedTargetByteOffset":8}`
+	// The second shared target overlaps the tail of sharedTarget's view.
+	want := `{"sharedSource":"4660,22136,39612","sharedTarget":"0,0,52,120,188,0,52,120","ordinaryTarget":"0,52,120,188,0,0,0,0","secondSharedTarget":"0,52,120,188,0,0,0,0","sharedTargetByteOffset":3,"secondSharedTargetByteOffset":8}`
 	if result.String() != want {
 		t.Fatalf("TypedArray.set offset/width matrix mismatch: got %s, want %s", result.String(), want)
 	}
