@@ -285,3 +285,18 @@ assert.sameValue(reads, 1);
 		t.Fatalf("expected a single constructor read, got %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertFormattingThrownNull(t *testing.T) {
+	source := `
+var value = { toString: function () { throw null; } };
+var caught = false;
+try { assert._toString(value); } catch (error) {
+    caught = true;
+    assert.sameValue(error, null);
+}
+assert.sameValue(caught, true);
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("expected original thrown value, got %#v", got)
+	}
+}
