@@ -948,3 +948,58 @@ func TestNavigatePreservesInlineImportCascadePositions(t *testing.T) {
 		t.Fatalf("computed color = %q (present %v), want purple from the last embedded import", got, ok)
 	}
 }
+
+// TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL verifies
+// every imported stylesheet uses its own final response URL as the base for
+// the next relative @import, including multiple redirect hops.
+func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing.T) {
+	hits := make(map[string]int)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits[r.URL.Path]++
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<link rel="stylesheet" href="/assets/entry.css"><p class="target">x</p>`))
+		case "/assets/entry.css":
+			http.Redirect(w, r, "/cdn/v3/main.css", http.StatusFound)
+		case "/cdn/v3/main.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`@import "parts/colors.css"; .target { background-color: yellow; }`))
+		case "/cdn/v3/parts/colors.css":
+			http.Redirect(w, r, "/shared/v4/colors.css", http.StatusTemporaryRedirect)
+		case "/shared/v4/colors.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`@import "tokens/base.css"; .target { color: blue; }`))
+		case "/shared/v4/tokens/base.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`.target { font-size: 21px; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "redirected-css-import-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	for path, want := range map[string]int{
+		"/assets/entry.css": 1,
+		"/cdn/v3/main.css": 1,
+		"/cdn/v3/parts/colors.css": 1,
+		"/shared/v4/colors.css": 1,
+		"/shared/v4/tokens/base.css": 1,
+	} {
+		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+	}
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	for property, want := range map[string]string{
+		"color": "blue", "background-color": "yellow", "font-size": "21px",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("computed %s = %q (present %v), want %q", property, got, ok, want)
+		}
+	}
+}
