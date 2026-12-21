@@ -492,3 +492,22 @@ func TestTest262HostEvalScriptPreservesThrownObjectIdentity(t *testing.T) {
 		t.Fatalf("evalScript must preserve thrown object identity: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostGCReturnsUndefined(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var hosts = [$262, $262.createRealm()];
+			for (var i = 0; i < hosts.length; i++) {
+				var host = hosts[i];
+				host.evalScript("var gcMarker = { value: 42 };");
+				if (host.gc() !== undefined ||
+					host.evalScript("gcMarker.value") !== 42) return false;
+			}
+			return true;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("gc must return undefined and preserve reachable globals: value=%v err=%v", got, err)
+	}
+}
