@@ -1203,7 +1203,7 @@ func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 		runtime: runtime, document: document,
 		elements: make(map[*xhtml.Node]*goja.Object),
 		nodes: make(map[*goja.Object]*Element),
-		eventListeners: make(map[*goja.Object]map[string][]goja.Value),
+		eventListeners: make(map[*goja.Object]map[string][]browserEventListener),
 	}
 }
 
