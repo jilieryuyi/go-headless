@@ -11676,15 +11676,16 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 
 ### Stage 968 — External stylesheet loading and cascade integration
 
-**Status: planned**
+**Status: in progress**
 
-- [ ] Fetch discovered external stylesheet resources through the page's shared `ResourceFetcher` and navigation-owned `ResourceBudget`.
-- [ ] Preserve final redirect URL, response metadata, and document discovery order.
-- [ ] Parse fetched CSS without performing network I/O in the CSS parser.
-- [ ] Apply external stylesheet rules before inline style attributes and preserve source-order/specificity behavior.
-- [ ] Keep stylesheet failures isolated and observable according to an explicit navigation policy; do not silently claim unsupported resources loaded.
-- [ ] Add relative URL, redirect, failed response, cancellation, resource limit, and cascade-order regressions to existing page/CSS test files.
+- [x] Fetch discovered external stylesheet resources through the page's shared `ResourceFetcher` and navigation-owned `ResourceBudget`.
+- [x] Preserve final redirect URL, response metadata, and document discovery order.
+- [x] Parse fetched CSS through a no-I/O adapter around the existing CSS parser.
+- [x] Merge external stylesheet rules at their owning link nodes, preserving order relative to embedded style elements and existing specificity behavior.
+- [x] Make stylesheet fetch and HTTP-status failures abort the uncommitted navigation candidate with an observable error.
+- [x] Add relative URL, redirect, failed response, and cascade-order regressions to the existing page pipeline test file.
 - [ ] Verify CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
+- [ ] Add media/disabled/alternate stylesheet semantics and CSS `@import` loading incrementally.
 
 
 
