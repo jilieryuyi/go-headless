@@ -848,3 +848,53 @@ func TestSharedBackingStoreExportsAreSnapshots(t *testing.T) {
 	}
 	_ = vm
 }
+
+
+func TestSharedTypedArrayBulkOperations(t *testing.T) {
+	vm := New()
+	if _, err := vm.RunString(`
+		var target = new Uint8Array([1, 2, 3, 4]);
+		var source = new Uint8Array([8, 9]);
+	`); err != nil {
+		t.Fatal(err)
+	}
+	makeShared := func(name string) *typedArrayObject {
+		obj := vm.Get(name).(*Object).self.(*typedArrayObject)
+		buf := obj.viewedArrayBuf
+		store, err := newSharedByteStore(len(buf.data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !store.writeAt(0, buf.data) {
+			t.Fatal("initial shared-store copy failed")
+		}
+		buf.sharedData = store
+		buf.data = nil
+		return obj
+	}
+	target := makeShared("target")
+	makeShared("source")
+
+	if _, err := vm.RunString(`
+		target.copyWithin(1, 0, 3);
+		if (target.join(",") !== "1,1,2,3") throw new Error("copyWithin: " + target);
+		target.fill(7, 1, 3);
+		if (target.join(",") !== "1,7,7,3") throw new Error("fill: " + target);
+		target.set(source, 2);
+		if (target.join(",") !== "1,7,8,9") throw new Error("set: " + target);
+		var sliced = target.slice(1, 3);
+		if (sliced.join(",") !== "7,8") throw new Error("slice: " + sliced);
+		var sorted = target.toSorted((a, b) => b - a);
+		if (sorted.join(",") !== "9,8,7,1") throw new Error("toSorted: " + sorted);
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	got := make([]byte, target.length)
+	if !target.viewedArrayBuf.readBytes(0, got) {
+		t.Fatal("failed to read shared target")
+	}
+	if !bytes.Equal(got, []byte{1, 7, 8, 9}) {
+		t.Fatalf("shared target bytes = %v", got)
+	}
+}
