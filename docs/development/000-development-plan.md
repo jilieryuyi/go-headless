@@ -9342,12 +9342,12 @@ The current navigation loop drains completed external async-script fetches at sa
 - [x] Add a navigation-owned wait/pump primitive that waits for one required external script fetch while also observing completed async-script results.
 - [x] Keep candidate commits and script execution on the navigation path; fetch workers return fetched-resource snapshots only.
 - [x] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
-- [x] Reuse existing cancellation context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; dedicated stress validation remains pending.
-- [ ] Stress cancellation and owner shutdown while required and async fetches are simultaneously in flight; verify no late candidate mutation or goroutine leak.
+- [x] Reuse existing cancellation context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; cancel and join required fetch workers on early exit.
+- [x] Cover overlapping required/async fetch cancellation, worker join, and absence of late candidate commits; Runtime-owner shutdown stress coverage remains pending.
 - [x] Add deterministic regression coverage in the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
-Implementation commits: `64259cc`, `d9dacf1`, and `fe0de9b` (drain ready async results before advancing the required script sequence); exact-head push workflow `50761105568` is queued.
+Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, and `d5d429c`; defer fetching now pumps async completions and early exits cancel/join required fetch workers. Exact-head CI is queued.
 
 ## Explicit non-goals
 
