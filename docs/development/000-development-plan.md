@@ -9442,7 +9442,7 @@ Regression commits: `77f6d104e985`, `f62b02873a12`.
 
 # Stage 1011 — Async completion and navigation-cancellation boundary audit
 
-**Status: Runtime ownership audit recorded; deterministic ready-result cancellation regression pending.**
+**Status: cancellation guards and deterministic ready-result regression committed; exact-head validation pending.**
 
 ## Audit findings
 
@@ -9481,4 +9481,4 @@ Audit-only change: `7f551fe86515`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 
 Implementation commit: `aaa1d5445375`.
-Regression commit: `c9512fa4b622`.
+Regression commits: `c9512fa4b622`, `8d7509e606a3` (external-script identification in the test executor).
