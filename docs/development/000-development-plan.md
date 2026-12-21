@@ -9329,7 +9329,7 @@ Implementation commits: `a8e5fea78fb6`, `7a2b6bf41e0a`.
 Regression commits: `80ac624103f9`, `922db87a1d8e`.
 
 
-# Stage 1000 — Async completion pumping during blocking resource waits
+# Stage 1007 — Async completion pumping during blocking resource waits
 
 **Status: planned; implementation and regression coverage not yet committed.**
 
