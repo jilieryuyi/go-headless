@@ -1190,6 +1190,7 @@ func runPageJavaScriptValue(ctx context.Context, runtime *goja.Runtime, source s
 
 type browserDOMEventState struct {
 	eventType string
+	timeStamp float64
 	detail goja.Value
 	bubbles bool
 	cancelable bool
@@ -1221,6 +1222,7 @@ type browserAbortSignalState struct {
 
 type jsDOMBridge struct {
 	runtime  *goja.Runtime
+	timeOrigin time.Time
 	document *Document
 	documentTarget *goja.Object
 	windowTarget *goja.Object
@@ -1236,7 +1238,7 @@ type jsDOMBridge struct {
 
 func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 	return &jsDOMBridge{
-		runtime: runtime, document: document,
+		runtime: runtime, timeOrigin: time.Now(), document: document,
 		elements: make(map[*xhtml.Node]*goja.Object),
 		nodes: make(map[*goja.Object]*Element),
 		eventListeners: make(map[*goja.Object]map[string][]browserEventListener),
@@ -1344,7 +1346,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		}
 		init := goja.Undefined()
 		if len(call.Arguments) > 1 { init = call.Arguments[1] }
-		state := &browserDOMEventState{eventType: eventType, detail: goja.Null(), target: goja.Null(), currentTarget: goja.Null()}
+		state := &browserDOMEventState{eventType: eventType, timeStamp: float64(time.Since(b.timeOrigin)) / float64(time.Millisecond), detail: goja.Null(), target: goja.Null(), currentTarget: goja.Null()}
 		if options, ok := init.(*goja.Object); ok {
 			state.bubbles = options.Get("bubbles").ToBoolean()
 			state.cancelable = options.Get("cancelable").ToBoolean()
@@ -1382,7 +1384,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		{"eventPhase", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.eventPhase) }},
 		{"defaultPrevented", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.defaultPrevented) }},
 		{"isTrusted", func(*browserDOMEventState) goja.Value { return rt.ToValue(false) }},
-		{"timeStamp", func(*browserDOMEventState) goja.Value { return rt.ToValue(int64(0)) }},
+		{"timeStamp", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.timeStamp) }},
 	} {
 		if err := defineReadonly(eventPrototype, property.name, property.get); err != nil { return err }
 	}

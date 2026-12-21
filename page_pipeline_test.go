@@ -3967,10 +3967,13 @@ func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 		globalThis.eventBeforeDispatch = [
 			event.type, event.bubbles, event.cancelable, event.composed,
 			event.target === null, event.currentTarget === null, event.eventPhase,
-			event.defaultPrevented, event.isTrusted
+			event.defaultPrevented, event.isTrusted, event.timeStamp
 		];
 		event.type = "mutated";
 		event.cancelable = false;
+		const timestampDescriptor = Object.getOwnPropertyDescriptor(Event.prototype, "timeStamp");
+		globalThis.eventTimestampReadonly = timestampDescriptor.get !== undefined &&
+			timestampDescriptor.set === undefined && event.timeStamp >= 0;
 		document.addEventListener("constructed", function(current) {
 			eventConstructorObservations.push([
 				current === event,
@@ -4002,9 +4005,12 @@ func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 		t.Fatalf("construct and dispatch DOM Events: %v", err)
 	}
 	before := runtime.Get("eventBeforeDispatch").Export().([]interface{})
-	if len(before) != 9 || before[0] != "constructed" || before[1] != true || before[2] != true || before[3] != true ||
-		before[4] != true || before[5] != true || before[6] != int64(0) || before[7] != false || before[8] != false {
+	if len(before) != 10 || before[0] != "constructed" || before[1] != true || before[2] != true || before[3] != true ||
+		before[4] != true || before[5] != true || before[6] != int64(0) || before[7] != false || before[8] != false || before[9].(float64) < 0 {
 		t.Fatalf("initial Event state = %#v", before)
+	}
+	if !runtime.Get("eventTimestampReadonly").ToBoolean() {
+		t.Fatal("Event.timeStamp is not a readonly prototype accessor")
 	}
 	observations := runtime.Get("eventConstructorObservations").Export().([]interface{})
 	if len(observations) != 1 {
