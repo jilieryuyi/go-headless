@@ -10968,3 +10968,5 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **Commits:** `aae13d7` (Runtime owner), `f0b3aa3` (Page callback/body lifecycle), `88521e7` (parser-blocking script failures), `4403842` (async completion handoff), `c4408ab` (TypedArray fixture), and `7ca1eb4` (preserve async script error recovery).
 
 **CI:** exact code head `7ca1eb442e04d52b4cf5a250c5ee649e81aa9dbc` is tracked by Actions run [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604), queued at the time of this record. All Stage 1113 test and CI acceptance items remain pending.
+
+**Follow-up:** commit `370e219` keeps async script execution error-event recovery consistent for sequential fetchers that do not advertise concurrent-fetch support. Exact latest `main` head `370e219ab9ffaa2025c1785f040c3881e92c9698` had no associated workflow run returned at the latest check; run [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604) is still queued for the preceding head and does not validate this follow-up.
