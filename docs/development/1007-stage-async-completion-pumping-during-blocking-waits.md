@@ -13,12 +13,13 @@ The navigation loop now pumps completed external async-script fetches while both
 - [x] Add a navigation-owned wait/pump primitive that waits for one required external script fetch while also observing completed async-script results.
 - [x] Keep candidate resource commits and script execution on the navigation path; required-fetch workers return Go-owned fetched-resource snapshots only.
 - [x] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
+- [x] Revalidate the aggregate source-byte budget after a required fetch completes, because async scripts may consume budget while that fetch is in flight; add a regression covering the concurrent over-budget case.
 - [x] Reuse the existing fetch context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; cancellation now cancels and joins the required fetch worker.
 - [x] Add a colocated cancellation regression with required and async fetches overlapping; verify prompt cancellation, joined fetches, and no late candidate resource commit. Runtime-owner shutdown is covered by a colocated overlapping-fetch regression.
 - [x] Add deterministic regression coverage to the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
-Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8` (defer wait pumping), `86628bc` (overlapping-fetch cancellation regression), and `d5d429c` (cancel and join the required fetch worker on early exit). Exact-head CI is queued; no passing result is claimed.
+Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8` (defer wait pumping), `86628bc` (overlapping-fetch cancellation regression), and `d5d429c` (cancel and join the required fetch worker on early exit). The latest implementation and regression commits are `e08f7ca` and `19fe98f`. Exact-head CI is queued; no passing result is claimed.
 
 ## Explicit non-goals
 
