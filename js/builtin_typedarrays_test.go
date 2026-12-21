@@ -1535,6 +1535,7 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 			const bytes = new Uint8Array(atomicBacking);
 			if (Atomics.isLockFree(4) !== true || Atomics.isLockFree(3) !== false || Atomics.isLockFree(1) !== false || Atomics.isLockFree(2) !== false || Atomics.isLockFree(8) !== false) return false;
 			if (Atomics.store(bytes, 0, 255) !== 255 || Atomics.load(bytes, 0) !== 255) return false;
+			if (Atomics.store(bytes, 1, 257) !== 257 || Atomics.load(bytes, 1) !== 1) return false;
 			if (Atomics.add(bytes, 0, 2) !== 255 || Atomics.load(bytes, 0) !== 1) return false;
 			if (Atomics.sub(bytes, 0, 3) !== 1 || Atomics.load(bytes, 0) !== 254) return false;
 			if (Atomics.and(bytes, 0, 15) !== 254 || Atomics.load(bytes, 0) !== 14) return false;
@@ -1546,6 +1547,8 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 			const signed = new Int16Array(atomicBacking, 2, 1);
 			if (Atomics.store(signed, 0, -2) !== -2 || Atomics.add(signed, 0, 5) !== -2 || Atomics.load(signed, 0) !== 3) return false;
 			const big = new BigInt64Array(atomicBacking, 8, 1);
+			const huge = (1n << 64n) + 5n;
+			if (Atomics.store(big, 0, huge) !== huge || Atomics.load(big, 0) !== 5n) return false;
 			if (Atomics.store(big, 0, -2n) !== -2n || Atomics.add(big, 0, 5n) !== -2n || Atomics.load(big, 0) !== 3n) return false;
 			if (Atomics.compareExchange(big, 0, 3n, 11n) !== 3n || Atomics.load(big, 0) !== 11n) return false;
 			let rangeRejected = false;
