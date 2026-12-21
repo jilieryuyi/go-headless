@@ -10665,3 +10665,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: 73aae09.
+
+### Stage 1089 — Test262 host gc completion
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover gc return value and reachable global state in current and child Realms.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: ca345da.
