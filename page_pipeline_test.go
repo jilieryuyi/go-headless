@@ -3226,3 +3226,83 @@ func TestPageRuntimeOwnerCloseInterruptsHostCompletion(t *testing.T) {
 		t.Fatal("owner close did not interrupt active host completion")
 	}
 }
+
+
+func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 54, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	requestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(entered)
+			<-release
+			return nil, nil
+		})
+		requestDone <- err
+	}()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not enter blocking request")
+	}
+
+	var applied atomic.Int32
+	completion := pageRuntimeHostCompletion{
+		generation: 54,
+		id:         99,
+		kind:       "concurrent-duplicate",
+		apply: func(*goja.Runtime, any, error) {
+			applied.Add(1)
+		},
+	}
+	const producers = 32
+	var producersDone sync.WaitGroup
+	producerErrors := make(chan error, producers)
+	for i := 0; i < producers; i++ {
+		producersDone.Add(1)
+		go func() {
+			defer producersDone.Done()
+			if err := owner.enqueueHostCompletion(completion); err != nil {
+				producerErrors <- err
+			}
+		}()
+	}
+	producersDone.Wait()
+	close(producerErrors)
+	for err := range producerErrors {
+		t.Errorf("concurrent duplicate enqueue failed: %v", err)
+	}
+	close(release)
+	select {
+	case err := <-requestDone:
+		if err != nil {
+			t.Fatalf("blocking owner request: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner did not resume after releasing request")
+	}
+
+	deadline := time.After(time.Second)
+	for applied.Load() == 0 {
+		select {
+		case <-deadline:
+			t.Fatal("owner did not apply concurrent completion")
+		case <-time.After(time.Millisecond):
+		}
+	}
+	// The owner drains all queued duplicates before accepting this barrier request.
+	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		return nil, nil
+	}); err != nil {
+		t.Fatalf("owner barrier request: %v", err)
+	}
+	if got := applied.Load(); got != 1 {
+		t.Fatalf("completion apply count = %d, want exactly 1", got)
+	}
+}
