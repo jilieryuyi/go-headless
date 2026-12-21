@@ -1329,6 +1329,11 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
 	var workers sync.WaitGroup
+	// A queued completion remains owned by the Runtime owner after the fetch
+	// worker exits. On parent cancellation, join those delivery handoffs too,
+	// so callers never observe coordinator completion before accepted results
+	// have either been applied or terminated with owner shutdown.
+	var deliveries sync.WaitGroup
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
 		go func() {
@@ -1376,7 +1381,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 						cancel()
 						return
 					}
+					deliveries.Add(1)
 					go func() {
+						defer deliveries.Done()
 						select {
 						case <-owner.done:
 							result := completed
@@ -1396,11 +1403,14 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	}
 	go func() {
 		workers.Wait()
+		// If the navigation context was canceled, accepted completions still
+		// have to produce their one terminal result before the coordinator exits.
+		// Internal pool cancellation (for example, queue saturation) must not
+		// wait for an owner that may be deliberately blocked by the caller.
+		if ctx.Err() != nil {
+			deliveries.Wait()
+		}
 		cancel()
-		// done reports only the parent navigation context. Internal pool
-		// cancellation is caused by a fatal per-job result and is delivered
-		// separately through results; do not turn that into a false parent
-		// cancellation or hide the original fatal error.
 		done <- ctx.Err()
 		close(done)
 	}()
