@@ -317,8 +317,14 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if len(source) > maxScriptBytes || totalBytes > maxTotalScriptBytes {
 			return nil, nil, fmt.Errorf("goheadless: script source exceeds the configured size limit")
 		}
+		recordURL := resolvedScriptURL
+		if script.src != "" {
+			if finalURL, parseErr := url.Parse(sourceURL); parseErr == nil {
+				recordURL = finalURL
+			}
+		}
 		record := ScriptRecord{
-			SourceURL: resolvedScriptURL, InlineSource: script.code,
+			SourceURL: recordURL, InlineSource: script.code,
 			Kind: ScriptKindClassic, Scheduling: script.scheduling,
 			Order: script.order, External: script.src != "",
 		}
@@ -374,7 +380,6 @@ func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *
 	if resource == nil {
 		return "", "", fmt.Errorf("resource loader returned an empty response")
 	}
-	if candidate != nil { candidate.loadedResources = append(candidate.loadedResources, resource) }
 	request := &http.Request{Method: http.MethodGet, URL: cloneURL(scriptURL), Header: requestHeaders.Clone()}
 	response := resource.Response
 	if response == nil {
@@ -388,6 +393,9 @@ func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *
 	p.notifyRequest(request, response, resource.Body, navigationSeq)
 	if resource.StatusCode < http.StatusOK || resource.StatusCode >= http.StatusMultipleChoices {
 		return "", "", fmt.Errorf("unexpected HTTP status %d", resource.StatusCode)
+	}
+	if candidate != nil {
+		candidate.loadedResources = append(candidate.loadedResources, resource)
 	}
 	finalURL := resource.FinalURL
 	if finalURL == nil {
