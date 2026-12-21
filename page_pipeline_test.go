@@ -1542,3 +1542,82 @@ func scriptDocument(script *xhtml.Node) *Document {
 	body.Parent = html
 	return &Document{root: html}
 }
+
+
+func TestScriptParserCoordinatorExecutesBlockingScriptsAndQueuesOthers(t *testing.T) {
+	input := `<script>first()</script>
+<script async src="/async-a.js"></script>
+<script defer src="/defer-a.js"></script>
+<script>second()</script>
+<script async src="/async-b.js"></script>`
+	var coordinator scriptParserCoordinator
+	var executed []string
+	if err := coordinator.Parse(context.Background(), strings.NewReader(input), func(ctx context.Context, script pageScript) error {
+		if err := ctx.Err(); err != nil { return err }
+		executed = append(executed, script.code)
+		if coordinator.lifecycle.state != scriptParserStatePausedForBlockingScript {
+			t.Fatalf("blocking script callback observed parser state %d, want paused", coordinator.lifecycle.state)
+		}
+		if coordinator.lifecycle.pausedOrder != script.order {
+			t.Fatalf("paused script order = %d, want %d", coordinator.lifecycle.pausedOrder, script.order)
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if !reflect.DeepEqual(executed, []string{"first()", "second()"}) {
+		t.Fatalf("blocking execution order = %#v", executed)
+	}
+	if coordinator.lifecycle.state != scriptParserStateCompleted {
+		t.Fatalf("final parser state = %d, want completed", coordinator.lifecycle.state)
+	}
+	async := coordinator.AsyncScripts()
+	if len(async) != 2 || async[0].src != "/async-a.js" || async[1].src != "/async-b.js" {
+		t.Fatalf("async queue = %#v", async)
+	}
+	deferred := coordinator.DeferredScripts()
+	if len(deferred) != 1 || deferred[0].src != "/defer-a.js" {
+		t.Fatalf("deferred queue = %#v", deferred)
+	}
+	// Returned queues are snapshots and cannot mutate coordinator-owned state.
+	async[0].src = "/mutated.js"
+	if coordinator.AsyncScripts()[0].src != "/async-a.js" {
+		t.Fatal("AsyncScripts exposed its internal queue")
+	}
+}
+
+func TestScriptParserCoordinatorFailureIsTerminal(t *testing.T) {
+	wantErr := errors.New("script execution failed")
+	var coordinator scriptParserCoordinator
+	err := coordinator.Parse(context.Background(), strings.NewReader(`<script>broken()</script><script>unreached()</script>`), func(context.Context, pageScript) error {
+		return wantErr
+	})
+	if !errors.Is(err, wantErr) {
+		t.Fatalf("Parse error = %v, want wrapped execution error %v", err, wantErr)
+	}
+	if coordinator.lifecycle.state != scriptParserStateFailed {
+		t.Fatalf("parser state = %d, want failed", coordinator.lifecycle.state)
+	}
+	if err := coordinator.Parse(context.Background(), strings.NewReader(""), func(context.Context, pageScript) error { return nil }); err == nil {
+		t.Fatal("reused terminal parser coordinator")
+	}
+}
+
+func TestScriptParserCoordinatorRejectsInvalidInputsAndCancellation(t *testing.T) {
+	var coordinator scriptParserCoordinator
+	if err := coordinator.Parse(context.Background(), strings.NewReader(""), nil); err == nil {
+		t.Fatal("accepted nil script executor")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	err := coordinator.Parse(ctx, strings.NewReader(`<script>ignored()</script>`), func(context.Context, pageScript) error {
+		t.Fatal("executed script after cancellation")
+		return nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("Parse error = %v, want context.Canceled", err)
+	}
+	if coordinator.lifecycle.state != scriptParserStateFailed {
+		t.Fatalf("parser state = %d, want failed after cancellation", coordinator.lifecycle.state)
+	}
+}
