@@ -7431,6 +7431,9 @@ func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 
 	entered := make(chan struct{})
 	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseOwner := func() { releaseOnce.Do(func() { close(release) }) }
+	defer releaseOwner()
 	requestDone := make(chan error, 1)
 	go func() {
 		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
@@ -7482,7 +7485,7 @@ func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 		t.Fatalf("completion sequence = %d, want %d", got, producers)
 	}
 
-	close(release)
+	releaseOwner()
 	select {
 	case err := <-requestDone:
 		if err != nil {
