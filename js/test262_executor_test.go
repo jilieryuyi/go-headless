@@ -566,3 +566,13 @@ func TestExecuteTest262NoStrictKeepsSloppyThisBinding(t *testing.T) {
 		t.Fatalf("noStrict execution did not use non-strict mode: %#v", got)
 	}
 }
+
+func TestExecuteTest262SuiteEmpty(t *testing.T) {
+	got, err := executeTest262Suite(nil, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Results == nil || len(got.Results) != 0 || got.Counts == nil || len(got.Counts) != 0 {
+		t.Fatalf("empty suite must return an initialized empty report, got %#v", got)
+	}
+}
