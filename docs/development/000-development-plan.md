@@ -9928,3 +9928,28 @@ Commit: `abe65fc8ee55`.
 
 - Continue auditing shared test helpers used by concurrent fetch, owner shutdown, and cancellation cases for one-shot channel lifecycle assumptions.
 - Follow actual CI execution and logs; queued workflows remain unverified.
+
+
+# Stage 1029 — Make concurrent Fetch activity accounting return-safe
+
+**Status: test-harness hardening committed; runtime validation pending.**
+
+## Finding
+
+The shared `concurrentScriptTestFetcher.Fetch` helper incremented its active-worker count once but manually decremented it in multiple cancellation and success branches. Although the current paths were balanced, future early returns could silently leave the helper's activity counter elevated and contaminate concurrency assertions.
+
+## Changes
+
+- [x] Move active-worker decrement into one deferred cleanup immediately after increment.
+- [x] Remove branch-local decrements so every return path uses the same cleanup.
+- [x] Keep the helper in `page_pipeline_test.go`; no additional test file.
+- [ ] Run focused concurrent-fetch, cancellation, queue-saturation, and owner-shutdown tests.
+- [ ] Run the complete Go test suite, race detector, and vet.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+Commit: `5423c24cc4b`.
+
+## Next increments
+
+- Review the remaining test fetchers for matching active-count lifecycle and cancellation behavior.
+- Confirm whether CI queue progress exposes any existing failures; do not mark validation complete until jobs actually run.
