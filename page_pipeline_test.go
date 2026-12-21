@@ -1820,6 +1820,32 @@ func TestScriptParserCoordinatorExecutesBlockingScriptsAndQueuesOthers(t *testin
 	}
 }
 
+func TestScriptParserCoordinatorExecutesInlineAsyncAndDeferImmediately(t *testing.T) {
+	input := `<script async>inlineAsync()</script>
+<script defer>inlineDefer()</script>
+<script async src="/external.js"></script>`
+	var coordinator scriptParserCoordinator
+	var executed []string
+	if err := coordinator.Parse(context.Background(), strings.NewReader(input), func(_ context.Context, script pageScript) error {
+		executed = append(executed, script.code)
+		if script.scheduling != ScriptSchedulingParserBlocking {
+			t.Errorf("inline script scheduling = %v, want parser-blocking", script.scheduling)
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if !reflect.DeepEqual(executed, []string{"inlineAsync()", "inlineDefer()"}) {
+		t.Fatalf("executed inline scripts = %#v", executed)
+	}
+	if len(coordinator.AsyncScripts()) != 1 || coordinator.AsyncScripts()[0].src != "/external.js" {
+		t.Fatalf("external async queue = %#v", coordinator.AsyncScripts())
+	}
+	if len(coordinator.DeferredScripts()) != 0 {
+		t.Fatalf("inline defer unexpectedly queued: %#v", coordinator.DeferredScripts())
+	}
+}
+
 func TestScriptParserCoordinatorFailureIsTerminal(t *testing.T) {
 	wantErr := errors.New("script execution failed")
 	var coordinator scriptParserCoordinator
