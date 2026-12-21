@@ -413,8 +413,9 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 }
 
 
-func TestNavigateContinuesAfterParserBlockingScriptFailure(t *testing.T) {
+func TestNavigateContinuesAfterParserBlockingScriptFailures(t *testing.T) {
 	const html = `<!doctype html><html><head>
+<script src="/missing.js"></script>
 <script>window.failedScriptStarted = true; throw new Error("parser script failed");</script>
 <script>
 window.laterParserScriptRan = true;
@@ -423,6 +424,7 @@ window.addEventListener("load", function() { window.loadAfterParserFailure = tru
 </script>
 </head><body>ready</body></html>`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/missing.js" { http.Error(w, "missing script", http.StatusNotFound); return }
 		w.Header().Set("Content-Type", "text/html")
 		_, _ = w.Write([]byte(html))
 	}))
