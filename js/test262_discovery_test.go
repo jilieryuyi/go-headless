@@ -125,3 +125,23 @@ func TestDiscoverTest262CasesRejectsSymlinkedDirectory(t *testing.T) {
 		t.Fatalf("expected symlinked Test262 directory to be rejected, got %v", err)
 	}
 }
+
+func TestDiscoverTest262CasesNestedRootReturnsRelativeIDs(t *testing.T) {
+	files := fstest.MapFS{
+		"vendor/test262/test/z.js":              {Data: []byte("/*---\n---*/\ntrue;")},
+		"vendor/test262/test/a/nested.js":       {Data: []byte("/*---\n---*/\ntrue;")},
+		"vendor/test262/test/harness/assert.js": {Data: []byte("throw new Error('harness is not a test');")},
+	}
+	got, err := discoverTest262Cases(files, "vendor/test262/test", test262ScheduleOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"a/nested.js", "z.js"}
+	ids := make([]string, len(got))
+	for i := range got {
+		ids[i] = got[i].ID
+	}
+	if !reflect.DeepEqual(ids, want) {
+		t.Fatalf("nested-root discovery IDs = %v, want relative sorted IDs %v", ids, want)
+	}
+}
