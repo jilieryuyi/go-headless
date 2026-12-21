@@ -6327,3 +6327,30 @@ func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *
 	if err != nil { t.Fatalf("read sibling async script state: %v", err) }
 	if !value.(bool) { t.Fatal("valid async sibling did not execute after invalid URL") }
 }
+
+func TestIsRecoverableClassicScriptFailureSeparatesScriptAndNavigationErrors(t *testing.T) {
+	tests := []struct {
+		name string
+		err error
+		want bool
+	}{
+		{name: "network failure", err: errors.New("connection reset"), want: true},
+		{name: "HTTP status failure", err: fmt.Errorf("%w: 503", errScriptHTTPStatus), want: true},
+		{name: "script execution exception", err: errors.New("script threw"), want: true},
+		{name: "context canceled", err: context.Canceled, want: false},
+		{name: "context deadline", err: context.DeadlineExceeded, want: false},
+		{name: "runtime owner closed", err: errPageRuntimeOwnerClosed, want: false},
+		{name: "resource budget", err: fmt.Errorf("%w: aggregate limit", errResourceBudgetExceeded), want: false},
+		{name: "source budget", err: fmt.Errorf("%w: source limit", errScriptSourceBudgetExceeded), want: false},
+		{name: "execution infrastructure", err: fmt.Errorf("%w: task queue unavailable", errScriptExecutionInfrastructure), want: false},
+		{name: "commit invariant", err: fmt.Errorf("%w: incomplete resource", errScriptCommitInfrastructure), want: false},
+		{name: "nil", err: nil, want: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := isRecoverableClassicScriptFailure(test.err); got != test.want {
+				t.Fatalf("isRecoverableClassicScriptFailure(%v) = %t, want %t", test.err, got, test.want)
+			}
+		})
+	}
+}
