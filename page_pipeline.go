@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	xhtml "golang.org/x/net/html"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 
