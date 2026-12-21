@@ -11895,3 +11895,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add consolidated coverage to `page_pipeline_test.go`.
 - [ ] Run focused/full Go tests, race, and vet; inspect exact-head CI.
 - Detailed record: [565-stage-2-css-navigation-import-cache.md](development/565-stage-2-css-navigation-import-cache.md).
+
+
+### Stage 566 — CSS import URL identity and fragment deduplication
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+
+- [x] Audit URL cache keys, redirect aliases, and ancestor-cycle ordering.
+- [x] Add fragment-variant duplicate-import coverage in `page_pipeline_test.go`.
+- [x] Assert one fetch while preserving both import rule positions.
+- [ ] Run focused/full tests, race, vet, and exact-head CI.
+- Detailed record: [566-stage-2-css-import-url-identity.md](development/566-stage-2-css-import-url-identity.md).
