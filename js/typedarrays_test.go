@@ -1002,3 +1002,58 @@ func TestDataViewConstructorBoundsAvoidIntegerOverflow(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestArrayBufferDetachViewLifecycle(t *testing.T) {
+	const SCRIPT = `
+		var buffer = new ArrayBuffer(8);
+		var typed = new Uint16Array(buffer, 2, 2);
+		var view = new DataView(buffer, 2, 4);
+
+		assert.sameValue(typed.length, 2);
+		assert.sameValue(typed.byteLength, 4);
+		assert.sameValue(typed.byteOffset, 2);
+		assert.sameValue(view.byteLength, 4);
+		assert.sameValue(view.byteOffset, 2);
+
+		$DETACHBUFFER(buffer);
+		assert.sameValue(buffer.byteLength, 0);
+		assert.sameValue(typed.buffer, buffer);
+		assert.sameValue(typed.length, 0);
+		assert.sameValue(typed.byteLength, 0);
+		assert.sameValue(typed.byteOffset, 0);
+		assert.sameValue(typed[0], undefined);
+
+		assert.sameValue(view.buffer, buffer);
+		var threw = false;
+		try {
+			view.byteLength;
+		} catch (e) {
+			threw = e instanceof TypeError;
+		}
+		if (!threw) throw new Error("detached DataView byteLength must throw TypeError");
+
+		threw = false;
+		try {
+			view.byteOffset;
+		} catch (e) {
+			threw = e instanceof TypeError;
+		}
+		if (!threw) throw new Error("detached DataView byteOffset must throw TypeError");
+
+		threw = false;
+		try {
+			view.getUint8(0);
+		} catch (e) {
+			threw = e instanceof TypeError;
+		}
+		if (!threw) throw new Error("detached DataView access must throw TypeError");
+	`
+	vm := New()
+	vm.Set("$DETACHBUFFER", func(buf *ArrayBuffer) {
+		if !buf.Detach() {
+			t.Fatal("expected attached ArrayBuffer to detach")
+		}
+	})
+	vm.testScriptWithTestLib(SCRIPT, _undefined, t)
+}
+
