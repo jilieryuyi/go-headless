@@ -1241,12 +1241,12 @@ func TestTypedArraySortThrowsWhenComparatorDetachesBuffer(t *testing.T) {
 			}); err != nil {
 				t.Fatal(err)
 			}
-			_, err = vm.RunString("values.sort(" + test.compare + ")")
-			if err == nil {
-				t.Fatal("expected TypeError after comparator detached the buffer")
+			result, err := vm.RunString("(function() { try { values.sort(" + test.compare + "); return false; } catch (error) { return error instanceof TypeError; } })()")
+			if err != nil {
+				t.Fatal(err)
 			}
-			if !IsException(err) {
-				t.Fatalf("expected JavaScript exception, got %T: %v", err, err)
+			if !result.ToBoolean() {
+				t.Fatal("expected TypeError after comparator detached the buffer")
 			}
 		})
 	}
