@@ -4403,7 +4403,7 @@ func TestDOMEventPropagationStopsAtCorrectPhaseBoundaries(t *testing.T) {
 		globalThis.immediateStoppedOrder = [];
 		child.addEventListener("immediate-stop", event => { immediateStoppedOrder.push("first"); event.stopImmediatePropagation(); });
 		child.addEventListener("immediate-stop", () => immediateStoppedOrder.push("second"));
-		child.onimmediate-stop = () => immediateStoppedOrder.push("handler");
+		child["onimmediate-stop"] = () => immediateStoppedOrder.push("handler");
 		child.dispatchEvent(new Event("immediate-stop"));
 	`); err != nil {
 		t.Fatalf("dispatch stopped events: %v", err)
