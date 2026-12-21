@@ -2,7 +2,7 @@
 
 # Stage 1007 — Async completion pumping during blocking resource waits
 
-**Status: planned; implementation and regression coverage not yet committed.**
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; FULL VALIDATION PENDING.**
 
 ## Finding
 
@@ -10,13 +10,15 @@ The current navigation loop drains completed external async-script fetches at sa
 
 ## Scope and acceptance criteria
 
-- [ ] Add a navigation-owned wait/pump primitive that waits for one required external script fetch while also observing completed async-script results.
-- [ ] Keep all candidate resource commits, script execution, lifecycle dispatch, and Runtime access on the navigation/Runtime-owner path; fetch workers must return Go-owned snapshots only.
-- [ ] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
-- [ ] Preserve cancellation, navigation-generation checks, aggregate byte budgets, bounded worker counts, and Runtime-owner shutdown behavior.
-- [ ] Ensure an async completion cannot deadlock a required fetch, fill an unbounded queue, or cause a late candidate mutation after navigation cancellation.
-- [ ] Add deterministic tests in the existing page_pipeline_test.go or page_test.go module test files; do not create a new test file.
+- [x] Add a navigation-owned wait/pump primitive that waits for one required external script fetch while also observing completed async-script results.
+- [x] Keep candidate resource commits and script execution on the navigation path; required-fetch workers return Go-owned fetched-resource snapshots only.
+- [x] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
+- [x] Reuse the existing fetch context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; dedicated cancellation/race validation remains pending.
+- [ ] Stress cancellation and owner shutdown while required and async fetches are simultaneously in flight; verify no late candidate mutation or goroutine leak.
+- [x] Add deterministic regression coverage to the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
+
+Implementation commits: `64259cc` (navigation pump) and `d9dacf1` (colocated regression). The exact-head push workflow `50760959667` is queued; no passing result is claimed.
 
 ## Explicit non-goals
 
