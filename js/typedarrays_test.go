@@ -2182,8 +2182,8 @@ func TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset(t *testing.T) {
 		});
 	})()`)
 	if err != nil { t.Fatal(err) }
-	// The Species view aliases the source. Earlier accepted values can
-	// overwrite later source elements before filter reaches those indices.
+	// filter captures the source values first, then copies them into a
+	// Species view that aliases the source at a non-zero byte offset.
 	want := `{"byteOffset":2,"filtered":"2,4,6","source":"1,2,2,4,6,6"}`
 	if result.String() != want {
 		t.Fatalf("filter Species destination view mismatch: got %s, want %s", result.String(), want)
