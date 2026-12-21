@@ -323,15 +323,29 @@ type ResourceDiscovery struct {
 	Scripts []ScriptRecord
 }
 
-// stylesheetMediaApplies implements the media types supported by the
-// current non-layout engine. Feature queries are intentionally not guessed:
-// they are ignored until the page has a viewport/media evaluation model.
+// stylesheetMediaApplies evaluates the media-type subset supported before
+// viewport feature queries are implemented. It understands media lists and
+// the "only"/"not" modifiers, but deliberately does not guess feature queries.
 func stylesheetMediaApplies(raw string) bool {
 	raw = strings.ToLower(strings.TrimSpace(raw))
 	if raw == "" { return true }
 	for _, clause := range strings.Split(raw, ",") {
-		clause = strings.TrimSpace(clause)
-		if clause == "all" || clause == "screen" { return true }
+		fields := strings.Fields(strings.TrimSpace(clause))
+		if len(fields) == 0 { continue }
+		negated := false
+		if fields[0] == "only" {
+			fields = fields[1:]
+		} else if fields[0] == "not" {
+			negated = true
+			fields = fields[1:]
+		}
+		// Exactly one media-type token is supported. A trailing "and ..."
+		// denotes a feature query and remains inactive until viewport support.
+		if len(fields) != 1 { continue }
+		mediaType := fields[0]
+		matches := mediaType == "all" || mediaType == "screen"
+		if negated { matches = !matches }
+		if matches { return true }
 	}
 	return false
 }
