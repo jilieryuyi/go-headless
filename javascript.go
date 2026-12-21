@@ -549,25 +549,24 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	// Workers only fetch; callbacks, candidate writes and JS execution stay here.
 	asyncExternal := make([]pageScript, 0, len(plan.async))
 	for _, script := range plan.async { if script.src != "" { asyncExternal = append(asyncExternal, script) } }
-	type asyncResult struct { completed []completedScriptFetch; err error }
-	var asyncDone chan asyncResult
-	asyncReceived := false
-	defer func() {
-		if asyncDone != nil && !asyncReceived {
-			cancel()
-			<-asyncDone // The fetch coordinator joins every worker before returning.
-		}
-	}()
+	var asyncResults <-chan completedScriptFetch
+	var asyncDone <-chan error
 	if len(asyncExternal) > 0 {
 		if fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher); ok && fetcher.SupportsConcurrentFetch() {
-			asyncDone = make(chan asyncResult, 1)
 			remaining := maxTotalScriptBytes-totalInlineBytes
-			go func() {
-				completed, err := p.fetchAsyncScriptResources(execCtx, asyncExternal, baseURL, candidate.budget, int64(remaining))
-				asyncDone <- asyncResult{completed: completed, err: err}
-			}()
+			var startErr error
+			asyncResults, asyncDone, startErr = p.startAsyncScriptResourceFetches(execCtx, asyncExternal, baseURL, candidate.budget, int64(remaining))
+			if startErr != nil { return nil, nil, startErr }
 		}
 	}
+	asyncFinished := false
+	defer func() {
+		if asyncDone != nil && !asyncFinished {
+			cancel()
+			for range asyncResults {} // Drain and join the fetch workers before returning.
+			<-asyncDone
+		}
+	}()
 
 	for index, script := range plan.parserBlocking {
 		source, sourceURL := script.code, ""
@@ -581,15 +580,16 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	}
 
 	if asyncDone != nil {
-		result := <-asyncDone
-		asyncReceived = true
-		if result.err != nil { return nil, nil, fmt.Errorf("goheadless: load async scripts: %w", result.err) }
-		for index, completed := range result.completed {
+		index := 0
+		for completed := range asyncResults {
+			if completed.err != nil { return nil, nil, fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err) }
 			source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
 			if err != nil { return nil, nil, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err) }
-			resolved := completed.fetched.finalURL
-			if err := execute(completed.script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
+			if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, index); err != nil { return nil, nil, err }
+			index++
 		}
+		if err := <-asyncDone; err != nil { return nil, nil, fmt.Errorf("goheadless: load async scripts: %w", err) }
+		asyncFinished = true
 		// Inline scripts carrying async do not need a network fetch.
 		for index, script := range plan.async {
 			if script.src != "" { continue }
@@ -646,6 +646,68 @@ type completedScriptFetch struct {
 	fetched *fetchedScriptResource
 	completedAt time.Time
 	err error
+}
+
+// startAsyncScriptResourceFetches streams each completed fetch through a bounded
+// channel. The caller drains the channel on the navigation goroutine and is
+// therefore the only code that commits resources or touches the JS runtime.
+func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, scripts []pageScript, baseURL *url.URL, budget *ResourceBudget, remainingBytes int64) (<-chan completedScriptFetch, <-chan error, error) {
+	if ctx == nil { return nil, nil, fmt.Errorf("goheadless: async script fetch context must not be nil") }
+	if err := ctx.Err(); err != nil { return nil, nil, err }
+	fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher)
+	if !ok || !fetcher.SupportsConcurrentFetch() { return nil, nil, fmt.Errorf("goheadless: resource fetcher does not opt in to concurrent fetches") }
+	if baseURL == nil { return nil, nil, fmt.Errorf("goheadless: resolve async script: page URL is unavailable") }
+	type fetchJob struct { script pageScript; target *url.URL }
+	jobs := make(chan fetchJob, len(scripts))
+	for _, script := range scripts {
+		if script.src == "" { continue }
+		reference, err := url.Parse(script.src)
+		if err != nil { return nil, nil, fmt.Errorf("goheadless: invalid async script URL %q: %w", script.src, err) }
+		jobs <- fetchJob{script: script, target: baseURL.ResolveReference(reference)}
+	}
+	close(jobs)
+	jobCount := len(jobs)
+	results := make(chan completedScriptFetch, jobCount)
+	done := make(chan error, 1)
+	if jobCount == 0 { close(results); done <- nil; close(done); return results, done, nil }
+	workerCount := jobCount
+	if workerCount > maxConcurrentScriptFetches { workerCount = maxConcurrentScriptFetches }
+	fetchCtx, cancel := context.WithCancel(ctx)
+	var sourceBudgetMu sync.Mutex
+	var reservedSourceBytes int64
+	var workers sync.WaitGroup
+	for worker := 0; worker < workerCount; worker++ {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			for {
+				select {
+				case <-fetchCtx.Done(): return
+				case job, open := <-jobs:
+					if !open { return }
+					fetched, err := p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes)
+					completedAt := time.Now()
+					if err == nil {
+						sourceBudgetMu.Lock()
+						bodyBytes := int64(len(fetched.resource.Body))
+						if bodyBytes > remainingBytes-reservedSourceBytes { err = fmt.Errorf("goheadless: aggregate script source budget exceeded")
+						} else { reservedSourceBytes += bodyBytes }
+						sourceBudgetMu.Unlock()
+					}
+					results <- completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
+					if err != nil { cancel(); return }
+				}
+			}
+		}()
+	}
+	go func() {
+		workers.Wait()
+		close(results)
+		cancel()
+		done <- ctx.Err()
+		close(done)
+	}()
+	return results, done, nil
 }
 
 // fetchAsyncScriptResources downloads async external scripts with a bounded
