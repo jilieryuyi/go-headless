@@ -7,7 +7,11 @@ package goja
 func (r *Runtime) SetJobQueueNotifier(notifier func()) {
 	r.asyncJobsMu.Lock()
 	r.jobQueueNotifier = notifier
+	pending := len(r.asyncJobs) > 0
 	r.asyncJobsMu.Unlock()
+	if pending && notifier != nil {
+		notifier()
+	}
 }
 
 // enqueueAsyncJob is safe to call from host goroutines. The queued job itself
