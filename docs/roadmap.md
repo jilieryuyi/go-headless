@@ -12737,3 +12737,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures and continue.
 - [Development record](development/1055-stage-complete-empty-response-headers-in-observers.md).
+
+
+## Stage 1056 — Respect complete empty response request methods (2026-12-21)
+
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Do not synthesize a fallback method when response request metadata is explicitly complete.
+- [x] Keep legacy method fallback for incomplete custom-fetcher metadata.
+- [x] Add direct snapshot and observer assertions in the existing `page_test.go`; no new test file.
+- [ ] Run focused tests, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- [Development record](development/1056-stage-complete-response-request-methods.md).
