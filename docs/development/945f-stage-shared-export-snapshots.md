@@ -180,3 +180,12 @@ Regression-test commit: `dac2798b9765b961d0080a8ca5b61cd835299be1`.
 - [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
 
 Regression-test commit: `a2a23d408a51097aee2eb2fc54e915554e2247c6`.
+
+### Stage 945p follow-up — shared DataView BigInt access
+
+- [x] Exercise JavaScript-visible `getBigInt64` / `setBigInt64` on shared backing storage.
+- [x] Exercise `getBigUint64` / `setBigUint64` with a value above the signed 64-bit range.
+- [x] Verify signed little-endian and unsigned big-endian backing bytes on a non-zero-offset view.
+- [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
+
+Regression-test commit: `4df06885558b4f633dd032621c48497bf658bb1e`.
