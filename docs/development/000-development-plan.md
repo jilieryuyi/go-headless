@@ -9438,3 +9438,34 @@ Regression commits: `77f6d104e985`, `f62b02873a12`.
 - Audit async completion order when multiple fetch results and the required fetch become ready at the same scheduler checkpoint.
 - Add deterministic cancellation coverage for a ready async result racing the final parser/defer checkpoint, ensuring no post-cancel candidate commit or Runtime execution.
 - Continue validating recoverable error dispatch versus fatal budget, cancellation, and Runtime infrastructure errors.
+
+
+# Stage 1011 — Async completion and navigation-cancellation boundary audit
+
+**Status: Runtime ownership audit recorded; deterministic ready-result cancellation regression pending.**
+
+## Audit findings
+
+- Async fetch workers only fetch resources and enqueue host completions; candidate resource commits and JavaScript execution remain on the navigation/Runtime-owner path.
+- The required parser/defer fetch is independently cancellable and joined before its caller returns.
+- Async worker shutdown is joined through the coordinator channel; unfinished async work is canceled by the execution-context cleanup.
+- Existing tests cover cancellation while required and async fetches are both active, Runtime-owner shutdown during required fetch, and repeated host-completion delivery racing owner shutdown.
+- The remaining uncovered boundary is a completed async fetch whose owner completion is queued or delivered at the same time navigation cancellation wins. The regression must prove no candidate resource commit or JavaScript execution occurs after cancellation.
+
+## Scope and acceptance criteria
+
+- [x] Review the async worker, host-completion delivery, required-fetch pumping, and deferred cleanup paths.
+- [x] Move async error-handler EventTarget creation in the Stage 1010 regression onto the Runtime owner, keeping all Runtime-backed bridge access on its owner thread.
+- [ ] Add deterministic test synchronization for a ready async result racing navigation cancellation.
+- [ ] Assert canceled navigation does not commit the async resource or execute its script.
+- [ ] Assert all required and async fetch workers are joined before return.
+- [ ] Run focused regressions, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Audit-only change: `7f551fe86515`.
+
+## Next increments
+
+- Implement the ready-result/cancel barrier test without timing-only sleeps.
+- Inspect completion channel closure and cleanup invariants under repeated cancellation.
+- Once cancellation boundaries are locked down, continue the resumable HTML parser/navigation integration work.
