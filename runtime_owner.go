@@ -329,7 +329,6 @@ func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeH
 	select {
 	case o.completions <- completion:
 		o.completionMu.Unlock()
-		o.notify()
 		return nil
 	default:
 		o.completionMu.Unlock()
