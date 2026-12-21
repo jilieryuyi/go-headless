@@ -11081,3 +11081,14 @@ Test commit: `1d6877d89665803daf16e0d2514767330b9f521a`.
 - [ ] Run focused harness tests, full tests, vet, and exact-head cross-platform CI.
 
 Test commit: `38c13a262cb873cdaa7bf837b16c4e41f2f110fd`.
+
+
+### Stage 937 follow-up — Declare the harness capability in discovery
+
+The end-to-end fixture now advertises `helper.js` in `test262ScheduleOptions.Capabilities.Includes`. Without that declaration, discovery correctly classifies the case as UNSUPPORTED before the executor can consume the loaded include. The correction preserves the intended PASS path while keeping the Temporal case as the unsupported control.
+
+- [x] Correct scheduler capability declaration in the fixture.
+- [x] Record correction separately without creating a test file.
+- [ ] Verify on exact-head CI.
+
+Correction commit: `cb10d312cb01732c17a6190c2f509a5292a4a82e`.
