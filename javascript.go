@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/dop251/goja"
@@ -508,6 +509,77 @@ type fetchedScriptResource struct {
 	finalURL *url.URL
 	request *http.Request
 	response *http.Response
+}
+
+const maxConcurrentScriptFetches = 4
+
+type completedScriptFetch struct {
+	script pageScript
+	fetched *fetchedScriptResource
+	err error
+}
+
+// fetchAsyncScriptResources downloads async external scripts with a bounded
+// worker pool. It returns results in actual fetch-completion order. Workers
+// only touch the concurrency-safe fetcher and ResourceBudget; navigation
+// callbacks, candidate mutation, and JavaScript execution remain on the caller.
+func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScript, baseURL *url.URL, budget *ResourceBudget, remainingBytes int64) ([]completedScriptFetch, error) {
+	if ctx == nil { return nil, fmt.Errorf("goheadless: async script fetch context must not be nil") }
+	if err := ctx.Err(); err != nil { return nil, err }
+	if len(scripts) == 0 { return nil, nil }
+	fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher)
+	if !ok || !fetcher.SupportsConcurrentFetch() {
+		return nil, fmt.Errorf("goheadless: resource fetcher does not opt in to concurrent fetches")
+	}
+	if baseURL == nil { return nil, fmt.Errorf("goheadless: resolve async script: page URL is unavailable") }
+	type fetchJob struct { script pageScript; target *url.URL }
+	jobs := make(chan fetchJob, len(scripts))
+	for _, script := range scripts {
+		if script.src == "" { continue }
+		reference, err := url.Parse(script.src)
+		if err != nil { return nil, fmt.Errorf("goheadless: invalid async script URL %q: %w", script.src, err) }
+		jobs <- fetchJob{script: script, target: baseURL.ResolveReference(reference)}
+	}
+	close(jobs)
+	if len(jobs) == 0 { return nil, nil }
+	workerCount := len(jobs)
+	if workerCount > maxConcurrentScriptFetches { workerCount = maxConcurrentScriptFetches }
+	fetchCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	results := make(chan completedScriptFetch, len(jobs))
+	var workers sync.WaitGroup
+	for worker := 0; worker < workerCount; worker++ {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			for {
+				select {
+				case <-fetchCtx.Done():
+					return
+				case job, open := <-jobs:
+					if !open { return }
+					fetched, err := p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes)
+					results <- completedScriptFetch{script: job.script, fetched: fetched, err: err}
+					if err != nil { cancel(); return }
+				}
+			}
+		}()
+	}
+	go func() { workers.Wait(); close(results) }()
+	completed := make([]completedScriptFetch, 0, len(jobs))
+	var firstErr error
+	for result := range results {
+		completed = append(completed, result)
+		if result.err != nil && firstErr == nil && result.err != context.Canceled {
+			firstErr = result.err
+		}
+	}
+	if firstErr != nil { return completed, firstErr }
+	if err := ctx.Err(); err != nil { return completed, err }
+	for _, result := range completed {
+		if result.err != nil { return completed, result.err }
+	}
+	return completed, nil
 }
 
 // fetchScriptResource performs network I/O and builds immutable notification
