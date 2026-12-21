@@ -5692,3 +5692,20 @@ func TestCloneCertificateSnapshotSyntheticExtensions(t *testing.T) {
 		}
 	}
 }
+
+// Stage 1073: synthetic certificate key usages must be independent.
+func TestCloneCertificateSnapshotSyntheticKeyUsages(t *testing.T) {
+	source := &x509.Certificate{
+		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		UnknownExtKeyUsage: []asn1.ObjectIdentifier{{1, 2, 3}},
+	}
+	first := cloneCertificateSnapshot(source)
+	second := cloneCertificateSnapshot(source)
+	first.ExtKeyUsage[0] = x509.ExtKeyUsageClientAuth
+	first.UnknownExtKeyUsage[0][0] = 9
+	for _, cert := range []*x509.Certificate{source, second} {
+		if cert.ExtKeyUsage[0] != x509.ExtKeyUsageServerAuth || cert.UnknownExtKeyUsage[0][0] != 1 {
+			t.Fatal("synthetic certificate key usages alias another snapshot")
+		}
+	}
+}
