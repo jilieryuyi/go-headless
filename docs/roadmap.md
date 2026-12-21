@@ -10739,3 +10739,14 @@ Implementation: 9510437ef45611f82e47125fa72c98b3ff357e7f; regression: 839d38c036
 - [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
 
 Implementation: 836fa465e5c633511d28a6279da027734fa65a29; tests: 0dc285cee947ff8a5c682250c5926cc5a2735435.
+
+## Stage 907 — Validate Test262 case path identifiers
+
+**Status: implementation and colocated regression tests committed; CI pending.**
+
+- [x] Require scheduler IDs to be valid relative slash paths; reject traversal, absolute paths, duplicate separators and dot segments.
+- [x] Preserve the existing whitespace and empty-ID checks.
+- [x] Add path-boundary cases to js/test262_scheduler_test.go.
+- [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
+
+Implementation: 6455b29a8090d0d48fa3027fc0478fa4f34010b7; tests: 94a4787ccc6c22fd257337efb4586580dc30e98c.
