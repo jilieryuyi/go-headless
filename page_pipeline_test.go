@@ -4379,3 +4379,67 @@ func TestDOMEventListenerMutationUsesDispatchSnapshot(t *testing.T) {
 		t.Fatalf("listener mutation order = %#v, want [first first added]", runtime.Get("listenerMutationOrder").Export())
 	}
 }
+
+func TestDOMEventPropagationStopsAtCorrectPhaseBoundaries(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const parent = document.documentElement;
+		const child = document.createElement("button");
+		parent.appendChild(child);
+		globalThis.captureStoppedOrder = [];
+		window.addEventListener("capture-stop", event => { captureStoppedOrder.push("window"); event.stopPropagation(); }, true);
+		parent.addEventListener("capture-stop", () => captureStoppedOrder.push("parent"), true);
+		child.addEventListener("capture-stop", () => captureStoppedOrder.push("target"));
+		child.dispatchEvent(new Event("capture-stop", { bubbles: true }));
+		globalThis.targetStoppedOrder = [];
+		child.addEventListener("target-stop", event => { targetStoppedOrder.push("target-capture"); event.stopPropagation(); }, true);
+		child.addEventListener("target-stop", () => targetStoppedOrder.push("target-bubble"));
+		parent.addEventListener("target-stop", () => targetStoppedOrder.push("parent-bubble"));
+		child.dispatchEvent(new Event("target-stop", { bubbles: true }));
+		globalThis.immediateStoppedOrder = [];
+		child.addEventListener("immediate-stop", event => { immediateStoppedOrder.push("first"); event.stopImmediatePropagation(); });
+		child.addEventListener("immediate-stop", () => immediateStoppedOrder.push("second"));
+		child.onimmediate-stop = () => immediateStoppedOrder.push("handler");
+		child.dispatchEvent(new Event("immediate-stop"));
+	`); err != nil {
+		t.Fatalf("dispatch stopped events: %v", err)
+	}
+	assertOrder := func(name string, want []interface{}) {
+		t.Helper()
+		got, ok := runtime.Get(name).Export().([]interface{})
+		if !ok || !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s = %#v, want %#v", name, runtime.Get(name).Export(), want)
+		}
+	}
+	assertOrder("captureStoppedOrder", []interface{}{"window"})
+	assertOrder("targetStoppedOrder", []interface{}{"target-capture", "target-bubble"})
+	assertOrder("immediateStoppedOrder", []interface{}{"first"})
+}
+
+func TestDOMEventListenerExceptionDoesNotAbortDispatch(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		globalThis.listenerExceptionOrder = [];
+		target.addEventListener("listener-error", () => { listenerExceptionOrder.push("throwing"); throw new Error("listener failure"); });
+		target.addEventListener("listener-error", () => listenerExceptionOrder.push("following"));
+		globalThis.listenerExceptionDispatchResult = target.dispatchEvent(new Event("listener-error"));
+	`); err != nil {
+		t.Fatalf("dispatch with throwing listener: %v", err)
+	}
+	got, ok := runtime.Get("listenerExceptionOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(got, []interface{}{"throwing", "following"}) {
+		t.Fatalf("listenerExceptionOrder = %#v, want [throwing following]", runtime.Get("listenerExceptionOrder").Export())
+	}
+	if !runtime.Get("listenerExceptionDispatchResult").ToBoolean() {
+		t.Fatal("listener exception unexpectedly canceled event dispatch")
+	}
+}
