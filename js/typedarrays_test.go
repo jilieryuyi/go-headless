@@ -930,6 +930,9 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 		dataViewBoundsError = false;
 		try { dataView.setFloat64(0, 1); } catch (e) { dataViewBoundsError = e instanceof RangeError; }
 		if (!dataViewBoundsError) throw new Error("DataView width bounds must throw RangeError");
+		// DataView writes above intentionally mutate the same shared backing store.
+		// Restore the TypedArray fixture before checking the bulk algorithms below.
+		target.set([1, 7, 8, 9]);
 		if (!target.every((v) => v > 0)) throw new Error("every failed");
 		if (target.at(-1) !== 9) throw new Error("at failed");
 		if (target.map((v) => v + 1).join(",") !== "2,8,9,10") throw new Error("map failed");
