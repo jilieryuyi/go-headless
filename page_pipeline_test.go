@@ -14,8 +14,7 @@ import (
 	"sync"
 	"testing"
 
-	xhtml "golang.org/x/net/html"
-	html5 "github.com/jilieryuyi/go-headless/internal/html5"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestNavigationProgressTransitions(t *testing.T) {
@@ -1682,16 +1681,16 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 }
 func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 	source := `<!doctype html><html><body><p id="before">before</p><table id="grid">before<tr><td>cell</td></tr>after</table><p id="formatting"><b>one<i>two</b>three</i>four</p><svg><title>vector</title></svg><script id="blocking">window.flag = 1;</script><p id="after-first">after first</p><script id="second">window.second = 2;</script><table id="later">x<tr><td>y</td></tr></table><p id="after">after</p></body></html>`
-	session := html5.NewParserSession(strings.NewReader(source))
+	session := xhtml.NewParserSession(strings.NewReader(source))
 	script, err := session.NextScript()
 	if err != nil { t.Fatalf("NextScript: %v", err) }
 	if script == nil || script.Data != "script" { t.Fatalf("script = %#v, want completed script node", script) }
-	if script.FirstChild == nil || script.FirstChild.Type != html5.TextNode || script.FirstChild.Data != "window.flag = 1;" {
+	if script.FirstChild == nil || script.FirstChild.Type != xhtml.TextNode || script.FirstChild.Data != "window.flag = 1;" {
 		t.Fatalf("script text node = %#v, want complete script source", script.FirstChild)
 	}
-	hasID := func(root *html5.Node, id string) bool {
-		var visit func(*html5.Node) bool
-		visit = func(node *html5.Node) bool {
+	hasID := func(root *xhtml.Node, id string) bool {
+		var visit func(*xhtml.Node) bool
+		visit = func(node *xhtml.Node) bool {
 			if node == nil { return false }
 			for _, attr := range node.Attr {
 				if attr.Key == "id" && attr.Val == id { return true }
@@ -1727,11 +1726,11 @@ func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 	if next, err = session.NextScript(); err != nil || next != nil {
 		t.Fatalf("NextScript after EOF = (%#v, %v), want (nil, nil)", next, err)
 	}
-	want, err := html5.Parse(strings.NewReader(source))
+	want, err := xhtml.Parse(strings.NewReader(source))
 	if err != nil { t.Fatalf("one-shot HTML5 parse: %v", err) }
 	var gotMarkup, wantMarkup bytes.Buffer
-	if err := html5.Render(&gotMarkup, session.Document()); err != nil { t.Fatalf("render resumed tree: %v", err) }
-	if err := html5.Render(&wantMarkup, want); err != nil { t.Fatalf("render one-shot tree: %v", err) }
+	if err := xhtml.Render(&gotMarkup, session.Document()); err != nil { t.Fatalf("render resumed tree: %v", err) }
+	if err := xhtml.Render(&wantMarkup, want); err != nil { t.Fatalf("render one-shot tree: %v", err) }
 	if !bytes.Equal(gotMarkup.Bytes(), wantMarkup.Bytes()) {
 		t.Fatalf("resumed HTML5 tree differs from one-shot tree\nresumed: %s\none-shot: %s", gotMarkup.String(), wantMarkup.String())
 	}
