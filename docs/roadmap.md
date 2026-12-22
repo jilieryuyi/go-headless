@@ -14901,3 +14901,12 @@ Status: regression committed; local validation pending.
 | Fix hidden promoted inline flow-root regression expectations after reported geometry assertion failures | Test expectation fix committed; local validation pending | 100% implementation | Explicitly set atomic content height to 10px for each non-empty 10px child case; retain 0px for empty child and 11px for the empty child with 7px/11px margins. Child and container heights are asserted separately. No production code change or new test file. CI ignored. |
 
 - [Stage 1463 record](development/1463-stage-hidden-promoted-inline-flow-root-height-expectations.md)
+
+
+### Stage 1464 — fix hidden promoted inline flow-root test fixture arguments
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix reported geometry failures caused by misordered CSS template arguments | Fixture correction committed; local validation pending | 100% implementation | Corrected fmt.Sprintf order so `.atomic-child` receives childHeight and child margins, and `.last` receives lastTop. The old order passed lastTop into child height and shifted all following values. All scenario and geometry assertions remain. No production change or new test file. CI ignored. |
+
+- [Stage 1464 record](development/1464-stage-hidden-promoted-inline-flow-root-fixture-arguments.md)

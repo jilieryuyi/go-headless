@@ -12069,7 +12069,7 @@ func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t
 					<div class="contents"><div class="contents"><div class="atomic"><div class="atomic-child"></div></div></div></div>
 					<div class="last"></div>
 				</div></body></html>`,
-					margins.firstBottom, display, margins.atomicTop, margins.atomicBottom, margins.lastTop, margins.childHeight, margins.childMarginTop, margins.childMarginBottom)
+					margins.firstBottom, display, margins.atomicTop, margins.atomicBottom, margins.childHeight, margins.childMarginTop, margins.childMarginBottom, margins.lastTop)
 				doc, err := parseDocument(strings.NewReader(source))
 				if err != nil { t.Fatal(err) }
 				boxes, err := doc.Layout(800, 600)

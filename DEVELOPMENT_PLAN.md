@@ -2204,3 +2204,15 @@ Record: docs/development/1462-stage-empty-child-margins-hidden-promoted-inline-f
 - [x] Ignore CI results as a development gate.
 
 Record: docs/development/1463-stage-hidden-promoted-inline-flow-root-height-expectations.md.
+
+
+### Stage 1464 — fix hidden promoted inline flow-root test fixture arguments
+
+- [x] Correct fmt.Sprintf argument order to match the CSS placeholder order.
+- [x] Ensure childHeight, childMarginTop, childMarginBottom, and lastTop reach their intended declarations.
+- [x] Preserve all existing margin scenarios and geometry assertions.
+- [x] Keep the correction in layout_test.go; no production change or new test file.
+- [ ] Re-run focused regression and full local Go test suite; validation pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1464-stage-hidden-promoted-inline-flow-root-fixture-arguments.md.
