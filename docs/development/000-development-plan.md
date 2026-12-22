@@ -11338,3 +11338,15 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Continue with nested empty/non-empty BFC combinations without waiting on CI.
 
 **Scope:** regression coverage only; no production layout change.
+
+### Stage 1148 — Empty nested BFC margins inside visibility-hidden BFC
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add an empty nested BFC between adjacent BFC siblings inside a visibility-hidden outer BFC.
+- [x] Assert its own mixed-sign margins produce independent 30px and 15px sibling gaps.
+- [x] Assert the nested BFC remains zero-height and the outer content height is 65px.
+- [ ] Run focused and broader layout tests with 10-second timeouts; record actual results.
+- [ ] Continue nested BFC boundary coverage; CI is not a development gate.
+
+**Scope:** regression coverage only; no production layout change.
