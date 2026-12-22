@@ -2069,3 +2069,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression coverage only.
 - **Commit:** `7f7e9d8880f28813453968f40d5355fc9655c22c`.
 - **Validation:** Focused and full local tests pending. CI ignored.
+
+
+## Stage 1273 — nested BFC border-box percentage max-height
+
+- **Coverage gap:** Stage 1271 covered percentage max-height on an auto-height nested BFC, while Stage 1272 covered border-box percentage min/max conflict. The direct border-box percentage max-height conversion and descendant definiteness interaction needed isolated coverage.
+- **Regression:** Added `TestLayoutNestedBFCBorderBoxPercentageMaxHeightDoesNotResolveDescendantPercentageHeight` to `layout_test.go`.
+- **Expected geometry:** Outer content height 400px; middle 25% max-height is 100px border-box. With 30px vertical padding/borders, its content height is 70px. The descendant's 50% height remains auto and follows its 140px child.
+- **Production code:** No change; regression coverage only.
+- **Commit:** `b49c5ee5652b49daa491a847b539c0ff9d04face`.
+- **Validation:** Focused and full local tests pending. CI ignored.
