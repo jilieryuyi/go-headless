@@ -3171,3 +3171,23 @@ Extended the existing first/last in-flow block-child discovery table with whites
 ## Stage 1485 — fix whitespace test fixture escaping
 
 The two Stage 1484 failures were caused by fixture construction, not layout behavior. The HTML used Go raw-string literals containing the characters \n, which are not interpreted as line breaks and therefore form non-whitespace inline text. Replaced those sequences with actual newlines. Production code unchanged; focused and full local tests pending.
+
+
+## Stage 1487 — hidden inline nodes must not affect flattened edge discovery
+
+Extended the existing `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` matrix in `layout_test.go`:
+
+- A leading `display:none` inline node must not block first-child discovery.
+- A trailing `display:none` inline node must not block last-child discovery.
+- A hidden inline node nested through multiple `display:contents` wrappers must not create a false edge boundary.
+- Hidden nodes carry deliberately large margins to ensure they do not leak into layout adjacency.
+
+This is regression-only coverage; the current `flattenedLayoutChildren` implementation already excludes `display:none` descendants while flattening `display:contents`. No production change and no new test file.
+
+- [x] Add leading hidden-inline edge case.
+- [x] Add trailing hidden-inline edge case.
+- [x] Add nested-contents hidden-inline edge case.
+- [ ] Run focused `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges`.
+- [ ] Run the full local Go test suite.
+
+**Validation:** pending local test output. CI ignored.
