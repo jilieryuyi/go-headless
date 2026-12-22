@@ -4971,3 +4971,13 @@ The same compiler location was reported again after the original fix had already
 Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 
 **Important:** If the local command still reports the previous line, synchronize the local checkout (`git pull --ff-only origin main`) and verify `git rev-parse HEAD` / `git show HEAD:page_test.go` before rerunning. No Go command was run in this session.
+
+
+### BF-179 — Browser.Close racing an in-progress Page.Close
+
+- **Risk reviewed:** Browser.Close snapshots and detaches the page registry under `browser.mu`, then releases that mutex before calling Page.Close. Page.Close publishes its idempotent close state under `navMu`, releases it before waiting on the Runtime owner and `jsMu`, and removes itself from the browser registry only after page-state cleanup. The lock boundaries do not establish a lock-order cycle.
+- **Regression coverage:** Added `TestBrowserCloseWaitsForConcurrentPageClose` to the existing `page_test.go`. It holds `jsMu` to pause Page.Close cleanup, starts Browser.Close, verifies Browser.Close waits for the in-progress Page.Close, then verifies both finish and the closed Browser rejects NewPage.
+- **Production change:** None; no concrete production defect was established.
+- **Validation:** User reported the full suite passed before this test was added. New regression test is pending local execution.
+- **CI:** Ignored completely.
+- **Commit:** `4e85602a13ee16316309ad7038f1e9e36c3db512`.
