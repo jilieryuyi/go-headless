@@ -2742,3 +2742,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected behavior:** `display:none` removes the hidden subtree from layout. Neither hidden inline content nor hidden text may create an inline formatting boundary; both cases retain the combined-strut 10px gap.
 - **Production code:** Unchanged. Existing flattening and layout traversal both skip `display:none`; the new cases lock in that invariant.
 - **Validation:** Focused local Go test not run here; awaiting user-local result. CI ignored.
+
+
+## Stage 1359 — hidden siblings preserve preceding inline boundaries
+
+- **Regression coverage:** Added a non-whitespace text separator followed by a hidden inline element, plus a visible inline-element separator followed by a hidden inline element.
+- **Expected behavior:** The visible inline content establishes the boundary (23px expected gap); a later `display:none` sibling is skipped and must not reset that boundary before the next promoted block.
+- **Production code:** Unchanged. `layoutBlock` currently skips `display:none` before modifying the boundary state; these tests lock in that ordering.
+- **Validation:** Focused local Go test not run here; awaiting user-local result. CI ignored.
