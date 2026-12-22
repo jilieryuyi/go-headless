@@ -11531,3 +11531,10 @@ Status: regression committed; local validation pending.
 - [x] Correct the sibling-flow assertion: each `Content.Y` already includes that box's own top border and padding, so the next content origin advances by the preceding border-box height only. Do not add another 8px.
 - [x] Confirm the reported offsets (208 vs 216; 448 vs 464) are consistent with the extra 8px being added once per sibling in the test expectation, not evidence of a production layout defect.
 - [ ] Re-run `TestLayoutPercentageBorderBoxHeightIncludesVerticalEdges` locally to confirm.
+
+
+**Stage 1190/1191 follow-up — local regression report**
+
+- [x] Reconfirm Stage 1190's wantY increment correction is present on main. The newly reported 216/464 expectations match the pre-correction test; the reported local checkout has not incorporated commit 89cfa930 (or an equivalent change).
+- [x] Correct Stage 1191's second-sibling Y assertion. Its previous expectation only added the second box's top edge to its margin and ignored the preceding sibling's border-box contribution. The assertion now derives the expected content origin from the first sibling's content height, bottom padding/border/margin, and the second sibling's top margin/border/padding.
+- [ ] User reruns the focused tests against the latest main revision; local Go execution is not available through the repository API.
