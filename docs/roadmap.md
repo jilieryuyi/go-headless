@@ -14575,3 +14575,16 @@ Status: regression committed; local validation pending.
 - CI results ignored by project instruction.
 
 - [Stage 1284 — resolved percentage max-height and descendant definiteness](development/1284-stage-resolved-percentage-max-height-definiteness.md)
+
+
+### Stage 1285 — resolved percentage min-height definiteness boundary
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Verify a percentage min-height resolves and clamps an auto-height BFC when its containing block is definite.
+- [x] Verify the resulting used-size clamp does not propagate definite-height state to nested percentage min-height or descendant percentage height.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1285 — resolved percentage min-height and descendant definiteness](development/1285-stage-resolved-percentage-min-height-definiteness.md)
