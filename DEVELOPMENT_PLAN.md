@@ -146,3 +146,13 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Prevent required parser/defer fetches from consuming the async script source budget | Implemented; validation pending | 100% implementation | Concurrent async workers retain their dedicated child source budget. A required parser/defer fetch now reserves against the navigation candidate budget, then is revalidated against the navigation-owned `totalBytes` after async completions are drained and immediately before commit. This prevents a fast defer response from stealing the bytes reserved for four async scripts. |
 | Preserve aggregate script-source enforcement | Implemented; validation pending | 100% implementation | The existing `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` continues to assert that all four async resources are committed while the over-budget defer resource is not committed. No new test file. |
 | Resolve reported stale layout test output | Awaiting local synchronization | 0% | Current remote `main` has three-child expectation at layout_test.go:231 and explicit RTL hierarchy checks at line 5452; those exact reported messages correspond to an older local checkout. |
+
+
+### Async source-budget isolation and Runtime-owner cancellation handoff
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep async script fetch allowance independent from concurrently fetched defer resources | Implemented; local validation pending | 100% implementation | Async workers now use a dedicated source budget. Their responses are charged to the navigation-wide resource budget on the navigation goroutine at commit time; the existing aggregate `totalBytes` check rejects defer/parser resources that exceed the script-source ceiling. |
+| Ensure queued Runtime-owner requests observe parent cancellation before handoff | Implemented; local validation pending | 100% implementation | The owner retains its parent context, and `doForGeneration` checks it before request handoff and while waiting to enqueue. Active requests still wait for the owner to finish before returning, preserving Runtime ownership safety. |
+| Update grouped regressions | Implemented; local validation pending | 100% implementation | Updated the existing concurrent async/defer budget test to assert the aggregate budget error; retained all coverage in existing test files. |
+| Run focused and full Go tests | Pending user execution | 0% validation | GitHub operations cannot execute the repository's local Go test suite; CI is intentionally ignored. |
