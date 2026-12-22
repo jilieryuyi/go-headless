@@ -138,6 +138,49 @@ func TestLayoutPercentageHeightsRequireDefiniteContainingBlock(t *testing.T) {
 	}
 }
 
+// Percentage min/max heights are ignored when the containing block height is indefinite.
+func TestLayoutPercentageMinMaxHeightRequireDefiniteContainingBlock(t *testing.T) {
+	tests := []struct {
+		name  string
+		style string
+	}{
+		{name: "percentage min-height", style: "min-height: 50%;"},
+		{name: "percentage max-height", style: "max-height: 5%;"},
+		{name: "min-height and max-height", style: "min-height: 50%; max-height: 5%;"},
+		{name: "negative percentage min-height is invalid", style: "min-height: -50%;"},
+		{name: "negative percentage max-height is invalid", style: "max-height: -5%;"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.box { ` + tc.style + ` }
+				.child { height: 20px; }
+			</style></head><body><div class="box"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+				len(boxes[0].Children[0].Children) != 1 ||
+				len(boxes[0].Children[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected layout structure: %+v", boxes)
+			}
+			box := boxes[0].Children[0].Children[0]
+			if got := box.Content.Height; got != 20 {
+				t.Errorf("auto-height box content = %v, want 20; percentage constraints on an indefinite containing block must be ignored", got)
+			}
+			if got := box.Children[0].Content.Height; got != 20 {
+				t.Errorf("child content height = %v, want 20", got)
+			}
+		})
+	}
+}
+
 func TestLayoutMinMaxHeightAndBorderBox(t *testing.T) {
 	source := `<html><head><style>
 		.parent { height: 400px; }
