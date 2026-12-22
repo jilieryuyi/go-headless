@@ -551,3 +551,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve list-item flow-root pair handling | Implemented; focused validation pending | 100% implementation | Both `list-item flow-root` and `flow-root list-item` remain recognized. |
 | Add grouped geometry regressions for reversed forms | Implemented; focused validation pending | 100% implementation | Added `flow-root block`, `flex block`, `grid inline`, and `table inline` cases to the existing BFC test table in `layout_test.go`; no new test file. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1072 are newer than the last reported full-suite run. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+
+### Stage 1073 — CSS Display BFC negative classification boundaries (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify ordinary block-flow display does not establish a BFC | Regression added; focused validation pending | 100% implementation | Added a geometry negative control for the valid `display: block flow` alias. Ordinary block flow must continue to allow parent/child margin collapse. |
+| Verify malformed multi-keyword display with conflicting inner types is not classified as a BFC | Regression added; focused validation pending | 100% implementation | Added `display: block flex table` as an invalid-value negative control. The classifier must not infer a formatting context from a partial keyword match. |
+| Keep all BFC classification cases in the existing grouped layout test | Complete | 100% implementation | Added both cases to `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` in `layout_test.go`; no new test file and no production behavior change. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1073 remain unvalidated by a post-change local run. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
