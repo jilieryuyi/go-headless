@@ -1688,3 +1688,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1339 — validate three-level empty-block signed margin extrema](docs/development/1339-stage-three-level-empty-block-margin-strut.md)
+
+
+### Stage 1340 — preserve nested empty-block struts across BFC establishment modes
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Reuse the three-level mixed-sign empty-block chain with a parent BFC established by `overflow: hidden`.
+- [x] Add equivalent coverage for `contain: layout`, checking that its formatting-context boundary contains the descendant margin strut.
+- [x] Assert parent content height, parent bottom margin, and following sibling position for both BFC triggers.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1338–1340 focused tests, adjacent BFC/empty-block margin regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1340 — preserve nested empty-block struts across BFC establishment modes](docs/development/1340-stage-nested-empty-struts-bfc-modes.md)
