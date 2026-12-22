@@ -10186,3 +10186,32 @@ func TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests(t *testing.T) {
 		t.Fatalf("request result after wake-handler panic = %#v, want %q", got, want)
 	}
 }
+
+
+// TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive verifies a
+// panicking request callback is converted into an error and does not terminate
+// the Runtime owner or prevent later requests.
+func TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 69, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	_, err = owner.doForGeneration(context.Background(), 69, func(*headlessjs.Runtime) (any, error) {
+		panic("request callback sentinel")
+	})
+	if err == nil || !strings.Contains(err.Error(), "request callback sentinel") {
+		t.Fatalf("panicking request error = %v, want recovered panic", err)
+	}
+
+	result, err := owner.doForGeneration(context.Background(), 69, func(*headlessjs.Runtime) (any, error) {
+		return "request-after-request-panic", nil
+	})
+	if err != nil {
+		t.Fatalf("request after callback panic: %v", err)
+	}
+	if got, want := result, "request-after-request-panic"; got != want {
+		t.Fatalf("request result after callback panic = %#v, want %q", got, want)
+	}
+}
