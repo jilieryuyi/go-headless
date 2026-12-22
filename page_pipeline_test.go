@@ -8147,15 +8147,45 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		return headlessjs.Undefined()
 	})
 
-	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1013, candidate, session)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	type executionResult struct {
+		owner *pageRuntimeOwner
+		err error
+	}
+	executionDone := make(chan executionResult, 1)
+	go func() {
+		owner, executeErr := page.executeDocumentScripts(context.Background(), doc, baseURL, 1013, candidate, session)
+		executionDone <- executionResult{owner: owner, err: executeErr}
+	}()
+	var owner *pageRuntimeOwner
+	select {
+	case result := <-executionDone:
+		owner = result.owner
+		if result.err != nil { t.Fatalf("execute document scripts: %v", result.err) }
+	case <-time.After(3 * time.Second):
+		t.Fatalf("executeDocumentScripts stalled while pumping async HTTP failure during deferred fetch\\n%s", pageTestGoroutineDump())
+	}
 	if badErrorEvents != 1 { t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents) }
-	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
-		result, runErr := runtime.RunString(`lifecycle.join("|")`)
-		if runErr != nil { return nil, runErr }
-		return result.String(), nil
-	})
-	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
+	type lifecycleResult struct {
+		value any
+		err error
+	}
+	lifecycleDone := make(chan lifecycleResult, 1)
+	go func() {
+		value, readErr := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+			result, runErr := runtime.RunString(`lifecycle.join("|")`)
+			if runErr != nil { return nil, runErr }
+			return result.String(), nil
+		})
+		lifecycleDone <- lifecycleResult{value: value, err: readErr}
+	}()
+	var value any
+	select {
+	case result := <-lifecycleDone:
+		value = result.value
+		if result.err != nil { t.Fatalf("read lifecycle order: %v", result.err) }
+	case <-time.After(3 * time.Second):
+		t.Fatalf("Runtime owner stalled while reading lifecycle order after deferred fetch\\n%s", pageTestGoroutineDump())
+	}
 	if got, want := value.(string), "DOMContentLoaded"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
