@@ -10800,55 +10800,71 @@ func TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing.T) {
 
 // Stage 1372: explicitly sized empty inline flow-root boxes retain atomic geometry.
 func TestLayoutExplicitlySizedEmptyInlineFlowRootRetainsGeometry(t *testing.T) {
-	for _, display := range []string{"inline flow-root", "flow-root inline"} {
-		for _, promoted := range []bool{false, true} {
-			name := "direct"
-			atomicMarkup := `<div class="atomic"></div>`
-			if promoted {
-				name = "nested display contents"
-				atomicMarkup = `<div class="contents"><div class="contents">` + atomicMarkup + `</div></div>`
+	for _, boxSizing := range []struct {
+		name          string
+		contentWidth  float64
+		contentHeight float64
+	}{
+		{name: "content-box", contentWidth: 24, contentHeight: 16},
+		{name: "border-box", contentWidth: 14, contentHeight: 6},
+	} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			for _, promoted := range []bool{false, true} {
+				name := "direct"
+				atomicMarkup := `<div class="atomic"></div>`
+				if promoted {
+					name = "nested display contents"
+					atomicMarkup = `<div class="contents"><div class="contents">` + atomicMarkup + `</div></div>`
+				}
+				t.Run(boxSizing.name+"/"+name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+					source := fmt.Sprintf(`<html><head><style>
+						html, body { margin: 0; }
+						.parent { display: flow-root; }
+						.first { height: 10px; margin-bottom: 12px; }
+						.contents { display: contents; }
+						.atomic { display: %s; box-sizing: %s; width: 24px; height: 16px;
+							padding: 3px; border: 2px solid; margin-top: 18px; margin-bottom: 15px; }
+						.last { height: 10px; margin-top: 25px; }
+					</style></head><body>
+						<div class="parent">
+							<div class="first"></div>
+							%s
+							<div class="last"></div>
+						</div>
+					</body></html>`, display, boxSizing.name, atomicMarkup)
+					doc, err := parseDocument(strings.NewReader(source))
+					if err != nil {
+						t.Fatal(err)
+					}
+					boxes, err := doc.Layout(800, 600)
+					if err != nil {
+						t.Fatal(err)
+					}
+					parent := boxes[0].Children[0].Children[0]
+					if len(parent.Children) != 3 {
+						t.Fatalf("parent child boxes = %d, want first block, empty atomic inline flow-root, and last block", len(parent.Children))
+					}
+					first, atomic, last := parent.Children[0], parent.Children[1], parent.Children[2]
+					if len(atomic.Children) != 0 {
+						t.Fatalf("empty atomic inline flow-root unexpectedly has children: %+v", atomic.Children)
+					}
+					if atomic.Content.Width != boxSizing.contentWidth || atomic.Content.Height != boxSizing.contentHeight {
+						t.Errorf("empty atomic content size = %vx%v, want %vx%v", atomic.Content.Width, atomic.Content.Height, boxSizing.contentWidth, boxSizing.contentHeight)
+					}
+					if atomic.PaddingTop != 3 || atomic.PaddingRight != 3 || atomic.PaddingBottom != 3 || atomic.PaddingLeft != 3 ||
+						atomic.BorderTop != 2 || atomic.BorderRight != 2 || atomic.BorderBottom != 2 || atomic.BorderLeft != 2 {
+						t.Errorf("empty atomic edge sizes = padding %+v borders %+v, want 3px padding and 2px borders", []float64{atomic.PaddingTop, atomic.PaddingRight, atomic.PaddingBottom, atomic.PaddingLeft}, []float64{atomic.BorderTop, atomic.BorderRight, atomic.BorderBottom, atomic.BorderLeft})
+					}
+					atomicOuterTop := atomic.Content.Y - atomic.PaddingTop - atomic.BorderTop
+					atomicOuterBottom := atomic.Content.Y + atomic.Content.Height + atomic.PaddingBottom + atomic.BorderBottom
+					if got := atomicOuterTop - (first.Content.Y + first.Content.Height); got != 30 {
+						t.Errorf("leading border-edge gap = %v, want 30", got)
+					}
+					if got := last.Content.Y - atomicOuterBottom; got != 40 {
+						t.Errorf("trailing border-edge gap = %v, want 40", got)
+					}
+				})
 			}
-			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
-				source := fmt.Sprintf(`<html><head><style>
-					html, body { margin: 0; }
-					.parent { display: flow-root; }
-					.first { height: 10px; margin-bottom: 12px; }
-					.contents { display: contents; }
-					.atomic { display: %s; width: 24px; height: 16px; margin-top: 18px; margin-bottom: 15px; }
-					.last { height: 10px; margin-top: 25px; }
-				</style></head><body>
-					<div class="parent">
-						<div class="first"></div>
-						%s
-						<div class="last"></div>
-					</div>
-				</body></html>`, display, atomicMarkup)
-				doc, err := parseDocument(strings.NewReader(source))
-				if err != nil {
-					t.Fatal(err)
-				}
-				boxes, err := doc.Layout(800, 600)
-				if err != nil {
-					t.Fatal(err)
-				}
-				parent := boxes[0].Children[0].Children[0]
-				if len(parent.Children) != 3 {
-					t.Fatalf("parent child boxes = %d, want first block, empty atomic inline flow-root, and last block", len(parent.Children))
-				}
-				first, atomic, last := parent.Children[0], parent.Children[1], parent.Children[2]
-				if len(atomic.Children) != 0 {
-					t.Fatalf("empty atomic inline flow-root unexpectedly has children: %+v", atomic.Children)
-				}
-				if atomic.Content.Width != 24 || atomic.Content.Height != 16 {
-					t.Errorf("empty atomic content size = %vx%v, want 24x16", atomic.Content.Width, atomic.Content.Height)
-				}
-				if got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 30 {
-					t.Errorf("leading content gap = %v, want 30", got)
-				}
-				if got := last.Content.Y - (atomic.Content.Y + atomic.Content.Height); got != 40 {
-					t.Errorf("trailing content gap = %v, want 40", got)
-				}
-			})
 		}
 	}
 }
