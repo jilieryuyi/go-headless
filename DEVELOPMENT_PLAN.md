@@ -265,3 +265,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct size/style-only containment negative-control assertions | Implemented; local validation pending | 90% | The reported geometry (parent and child Y=30) is the expected top-margin collapse when no BFC is established. Replaced the incorrect Y=40 expectation with explicit top- and bottom-margin collapse assertions. Commit: `f61afae`. |
+
+
+### Content visibility layout-containment BFC boundary
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize `content-visibility:auto` and `hidden` as layout-containment BFC roots; retain `visible` as non-BFC | Implemented; local validation pending | 85% | Extended `establishesBlockFormattingContext` and the existing grouped margin-collapse regression with positive cases for `auto`/`hidden` and a negative control for `visible`. This covers the formatting-context boundary only, not skipped-content rendering or intrinsic-size behavior. Commits: `c14de45`, `6a2f87c`. |
