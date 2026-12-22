@@ -1187,3 +1187,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Diagnostic interpretation:** Goroutine stack snapshots appear in the verbose log even though the corresponding test subsequently passes. These are test diagnostics; the visible output contains no `FAIL`, panic, or timeout marker. Do not interpret a stack dump alone as a deadlock.
 - **Assessment:** BF-117's deterministic partial-handoff case and the adjacent focused regression set have passed in the user's local run. This is focused validation only; the full repository suite and `go vet ./...` remain unreported.
 - **Next:** Continue with broader local validation after the focused async regression set. CI remains intentionally ignored; tests remain grouped in `page_pipeline_test.go`.
+
+
+## BF-117 — successful-path diagnostic noise cleanup (2026-12-22)
+
+- Removed the two unconditional goroutine-dump log calls from `TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure`.
+- Retained the diagnostic helper and every timeout/failure call site, so a real hang still captures owner queue state, fetcher activity, channels, and all goroutine stacks.
+- This is test-output cleanup only; no production scheduling or completion-queue behavior changed.
+- Commit: `9bdb3577a0ac1f7578ccf5dd409170036618223d`.
+- **Validation pending:** rerun the focused BF-117 test and adjacent async regression set locally. CI ignored.
