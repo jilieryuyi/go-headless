@@ -5829,8 +5829,8 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Audit early parent-cancellation exit | Complete | 100% | Found an early return before Runtime creation and cleanup registration. A pre-canceled parent context therefore skipped the configured cleanup handler, contrary to the owner lifecycle cleanup contract. |
 | Fix startup cancellation cleanup ordering | Implemented | 100% | Runtime creation and cleanup registration now precede the parent-context check. The canceled-startup path invokes cleanup before publishing the constructor error; the deferred cleanup remains idempotent because the handler is cleared before invocation. |
-| Add grouped pre-canceled-startup regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled` to existing `page_test.go`. It checks constructor cancellation, non-nil Runtime delivered to cleanup, and exactly one cleanup call. No new test file. |
-| Validate startup cleanup and adjacent cancellation cases | Awaiting user local run | 0% | Run the focused regression and the full suite. |
+| Add grouped pre-canceled-startup regression | Implemented; validated by user | 100% | Added `TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled` to existing `page_test.go`. It checks constructor cancellation, non-nil Runtime delivered to cleanup, and exactly one cleanup call. User reports the full suite passed after Stage 1637 was added. |
+| Validate startup cleanup and adjacent cancellation cases | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1637 was added; no duplicate run. |
 | Preserve test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; CI is ignored completely. |
 
 PowerShell verification:
@@ -5838,5 +5838,22 @@ PowerShell verification:
 ```powershell
 go test . -run '^TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled$' -count=1 -v -timeout 15s
 go test . -run '^(TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled|TestPageRuntimeOwnerInitializationCancellationTakesPrecedence|TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1638 — Preserve request-context cancellation precedence over owner cancellation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit simultaneous request and owner cancellation after dispatch | Complete | 100% | The in-flight request path deliberately checks `request.ctx.Err()` before the parent owner context, so the more specific caller cancellation should win. This precedence needs a regression that observes both cancellations before the callback returns. |
+| Add deterministic in-flight cancellation-precedence regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent` to existing `page_test.go`. It blocks the dispatched callback on a channel, cancels both contexts, releases the callback, and asserts the request returns `context.Canceled`. No production change or new test file. |
+| Validate cancellation precedence and Runtime Owner lifecycle group | Awaiting user local run | 0% | Run the focused regression and full suite. |
+| Preserve test grouping and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerInitializationCancellationTakesPrecedence|TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
