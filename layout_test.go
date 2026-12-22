@@ -9996,3 +9996,58 @@ func TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs(t *tes
 		})
 	}
 }
+
+
+
+// Stage 1330: when the parent's top edge is separated from its first child,
+// an unresolved percentage min-height must preserve the complete bottom
+// margin strut across the parent boundary.
+func TestLayoutIndefinitePercentageMinHeightPreservesBottomStrutWhenTopCollapseBlocked(t *testing.T) {
+	tests := []struct {
+		name string
+		topEdge string
+	}{
+		{name: "border separates top edge", topEdge: "border-top: 1px solid;"},
+		{name: "padding separates top edge", topEdge: "padding-top: 1px;"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { min-height: 50%; margin-bottom: 7px; ` + tc.topEdge + ` }
+				.child { height: 10px; margin-bottom: -15px; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 {
+				t.Fatalf("parent children = %d, want 1", len(parent.Children))
+			}
+			if got := parent.Content.Height; got != 10 {
+				t.Errorf("parent content height = %v, want 10", got)
+			}
+			if got := parent.MarginBottom; got != -8 {
+				t.Errorf("parent bottom margin = %v, want pairwise collapsed -8", got)
+			}
+			// The full adjoining chain is +7, -15, +5, so its strut
+			// remains -8px. Reducing it to the parent's scalar -8px before
+			// adjoining +5px would incorrectly produce -3px instead.
+			wantNextY := parent.Content.Y + parent.Content.Height - 8
+			if got := next.Content.Y; got != wantNextY {
+				t.Errorf("following sibling Y = %v, want %v after preserving full bottom strut", got, wantNextY)
+			}
+		})
+	}
+}
+
