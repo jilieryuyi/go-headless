@@ -3166,3 +3166,8 @@ Extended the existing inline-edge discovery matrix with non-whitespace text nest
 ## Stage 1484 — whitespace-only text and empty display:contents wrappers
 
 Extended the existing first/last in-flow block-child discovery table with whitespace-only text promoted from `display:contents` wrappers at the leading and trailing edges, plus empty contents wrappers surrounding first/last blocks. Whitespace-only text and wrappers that contribute no flattened children must not create false inline boundaries. No production code change; no new test file. Local focused/full validation pending; CI ignored.
+
+
+## Stage 1485 — fix whitespace test fixture escaping
+
+The two Stage 1484 failures were caused by fixture construction, not layout behavior. The HTML used Go raw-string literals containing the characters \n, which are not interpreted as line breaks and therefore form non-whitespace inline text. Replaced those sequences with actual newlines. Production code unchanged; focused and full local tests pending.
