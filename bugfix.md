@@ -647,3 +647,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | The user-provided full-suite output exposed the failure. The correction is committed but not yet locally re-run. CI is ignored. |
 
 - **Code commit:** f56e9ae23912f5a8c1b305f299b0322f7bc7a9ed.
+
+## BF-081 — Separated margin state declared in the wrong function scope
+
+| Field | Details |
+|---|---|
+| Symptom | Build failed: `separatedBlockMargins` was declared but unused in `Layout`, while references inside `layoutBlock` were undefined. |
+| Root cause | The state variable was inserted beside the root document's sibling-flow state rather than the nested block's child-flow state. |
+| Fix | Remove the declaration from `Layout` and declare it beside `hasPreviousBlock` inside `layoutBlock`, where all reads and writes occur. |
+| Regression | Compile the package and run the inline-content margin regression together with the full test suite. |
+| Validation | Source-level scope correction committed. Local Go execution has not yet been reported. CI is ignored. |
+
+- **Code commit:** cf29a631616dfe07f1d3e49828391101f342dffd.
