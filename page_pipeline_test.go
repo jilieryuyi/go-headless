@@ -2653,9 +2653,11 @@ func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *tes
 
 func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-		"/slow.js": 60 * time.Millisecond,
-		"/fast.js": 10 * time.Millisecond,
-		"/middle.js": 30 * time.Millisecond,
+		// Keep the intervals wide enough to remain distinguishable on
+		// platforms with coarse timer resolution and scheduler jitter.
+		"/slow.js": 500 * time.Millisecond,
+		"/fast.js": 50 * time.Millisecond,
+		"/middle.js": 250 * time.Millisecond,
 	}}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	candidate, err := newNavigationCandidate(context.Background(), 31)
