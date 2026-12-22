@@ -5014,3 +5014,14 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve supported-scope boundaries | Complete | 100% | Tests classifiers only; no claim of full inline formatting or inline layout support. |
 | Validate focused matrix and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutInlineDisplayClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat prior passing commands. Ignore CI completely. |
 | Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
+
+
+### Stage 1688 — Verify display BFC integration through the unified classifier (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve Stage 1687 validation state | Pending user feedback | 0% validation | No test result was supplied for Stage 1687 in the latest continuation; retain its pending status rather than assuming it passed. |
+| Exercise display values through the top-level BFC predicate | Implemented; validation pending | 100% implementation | Extended `TestLayoutIndependentFormattingContextClassification` with legacy display aliases, modern multi-keyword display forms, list-item flow-root variants, and non-BFC block/inline/contents/none controls. This verifies display classification is actually wired into `establishesBlockFormattingContext`. |
+| Keep tests consolidated | Complete | 100% | Extended the existing classifier test in `layout_test.go`; no new test file and no production code change. |
+| Validate classifier integration and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutIndependentFormattingContextClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore CI completely. |
+| Keep changes on main | Complete | 100% | Direct main commit. |
