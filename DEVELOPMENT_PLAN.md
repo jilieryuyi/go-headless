@@ -1067,3 +1067,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - **Reported failure:** `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth` compared percentage-derived margins and auto width with exact floating-point equality. The observed values (`13.900000000000016`, `236.29999999999998`) differ from their decimal expectations only by floating-point rounding.
 - **Fix:** Added `math` and changed the geometry assertions in that test to use an absolute tolerance of `1e-9`; the expected layout values and production implementation are unchanged.
 - **Validation:** Fix committed; focused/full local test rerun pending user. CI ignored.
+
+
+### Stage 1294 — content-box transitive percentage max-height isolation
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a resolved percentage max-height ancestor, an intermediate auto-height BFC, and a grandchild content-box percentage max-height.
+- [x] Verify the wrapper's used auto height does not resolve the descendant percentage constraint.
+- [x] Verify inner content remains 100px with 30px vertical edges; incorrect resolution would clamp content to 65px.
+- [x] Reuse `layout_test.go`; no new test file or production layout change.
+- [ ] Run the focused regression and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1294 — content-box transitive percentage max-height isolation](docs/development/1294-stage-content-box-transitive-percentage-max-height.md)
