@@ -10299,3 +10299,61 @@ func TestLayoutParentBFCContainsEmptyChildSignedMarginStrut(t *testing.T) {
 		})
 	}
 }
+
+// Stage 1336: nested empty blocks collapse their signed margins into one
+// strut, which must be contained by the ancestor BFC rather than escaping
+// through its outer bottom edge.
+func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) {
+	tests := []struct {
+		name string
+		outerTop string
+		outerBottom string
+		innerTop string
+		innerBottom string
+		wantHeight float64
+	}{
+		{name: "mixed signs", outerTop: "20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "15px", wantHeight: 10},
+		{name: "all positive", outerTop: "10px", outerBottom: "20px", innerTop: "5px", innerBottom: "30px", wantHeight: 30},
+		{name: "all negative clamps", outerTop: "-20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "-15px", wantHeight: 0},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { min-height: 50%; margin-bottom: 7px; display: flow-root; }
+				.outer { margin-top: ` + tc.outerTop + `; margin-bottom: ` + tc.outerBottom + `; }
+				.inner { margin-top: ` + tc.innerTop + `; margin-bottom: ` + tc.innerBottom + `; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body>
+				<div class="parent"><div class="outer"><div class="inner"></div></div></div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+				t.Fatalf("unexpected nested empty block structure: parent=%+v", parent)
+			}
+			if got := parent.Content.Height; got != tc.wantHeight {
+				t.Errorf("parent content height = %v, want %v from nested collapsed margin strut", got, tc.wantHeight)
+			}
+			if got := parent.MarginBottom; got != 7 {
+				t.Errorf("parent bottom margin = %v, want 7", got)
+			}
+			wantNextY := parent.Content.Y + parent.Content.Height + 7
+			if got := next.Content.Y; got != wantNextY {
+				t.Errorf("following sibling Y = %v, want %v; nested child strut must remain inside parent BFC", got, wantNextY)
+			}
+		})
+	}
+}
