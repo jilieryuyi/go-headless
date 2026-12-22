@@ -8815,3 +8815,85 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildConte
 			target.Content.Height, content.Content.Height)
 	}
 }
+
+
+// Stage 1296: unresolved content-box percentage min/max constraints must
+// remain unresolved together; min-height must not be resolved from an
+// intermediate auto-height BFC wrapper when max-height is also present.
+func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; height: 400px; }
+		.middle { display: flow-root; max-height: 50%; }
+		.wrapper { display: flow-root; }
+		.inner { display: flow-root; box-sizing: content-box; min-height: 60%; max-height: 40%; padding: 10px 0; border: 5px solid; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 40px; }
+		.wrapper-filler { height: 60px; }
+		.filler { height: 260px; }
+	</style></head><body><main class="outer"><section class="middle"><article class="wrapper"><aside class="inner"><nav class="target"><p class="content"></p></nav></aside><div class="wrapper-filler"></div></article><footer class="filler"></footer></section></main></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var findBox func([]*LayoutBox, string) *LayoutBox
+	findBox = func(nodes []*LayoutBox, tag string) *LayoutBox {
+		for _, node := range nodes {
+			if node.TagName == tag {
+				return node
+			}
+			if found := findBox(node.Children, tag); found != nil {
+				return found
+			}
+		}
+		return nil
+	}
+	outer := findBox(boxes, "main")
+	middle := findBox(boxes, "section")
+	wrapper := findBox(boxes, "article")
+	inner := findBox(boxes, "aside")
+	target := findBox(boxes, "nav")
+	content := findBox(boxes, "p")
+	if outer == nil || middle == nil || wrapper == nil || inner == nil || target == nil || content == nil {
+		t.Fatalf("missing fixture layout boxes: outer=%v middle=%v wrapper=%v inner=%v target=%v content=%v",
+			outer, middle, wrapper, inner, target, content)
+	}
+	findDirectChild := func(parent, child *LayoutBox) bool {
+		for _, candidate := range parent.Children {
+			if candidate == child {
+				return true
+			}
+		}
+		return false
+	}
+	if !findDirectChild(outer, middle) || !findDirectChild(middle, wrapper) ||
+		!findDirectChild(wrapper, inner) || !findDirectChild(inner, target) ||
+		!findDirectChild(target, content) {
+		t.Fatalf("fixture layout boxes are not in the expected BFC ancestry")
+	}
+
+	// The wrapper is 130px tall, but remains auto-sized. Neither percentage
+	// constraint on the inner content box may resolve against that used
+	// height. If both resolved, min-height (78px) wins over max-height
+	// (52px), so the expected natural 40px content would become 78px.
+	const epsilon = 1e-9
+	verticalEdges := inner.PaddingTop + inner.PaddingBottom + inner.BorderTop + inner.BorderBottom
+	if math.Abs(outer.Content.Height-400) > epsilon ||
+		math.Abs(middle.Content.Height-200) > epsilon ||
+		math.Abs(wrapper.Content.Height-130) > epsilon ||
+		math.Abs(inner.Content.Height-40) > epsilon ||
+		math.Abs(verticalEdges-30) > epsilon {
+		t.Errorf("outer/middle/wrapper/inner content and inner edges = %v/%v/%v/%v/%v, want 400/200/130/40/30",
+			outer.Content.Height, middle.Content.Height, wrapper.Content.Height, inner.Content.Height, verticalEdges)
+	}
+	if math.Abs(target.Content.Height-40) > epsilon ||
+		math.Abs(content.Content.Height-40) > epsilon {
+		t.Errorf("grandchild percentage height unexpectedly resolved: target/content = %v/%v, want 40/40",
+			target.Content.Height, content.Content.Height)
+	}
+}
