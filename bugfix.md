@@ -1133,3 +1133,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - The test then verifies exactly one aggregate-budget failure, four canceled terminal results, coordinator completion, and zero active fetch workers.
 - This changes regression scheduling only; no production fetch/coordinator behavior changed. Commits: `f666e21`, `c39347a`, `2bc3fa1` (test context cancellation on failure).
 - **Status:** implementation complete; focused repeated local execution remains pending. CI ignored.
+
+
+### BF-117 source audit — Stage 150
+
+- Re-read `javascript.go` worker startup, cancellation, queue publication, accepted-completion accounting, and coordinator shutdown.
+- Re-read `runtime_owner.go` bounded non-blocking completion enqueue and queue-full error path.
+- Re-read `TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure`: it fills the owner queue to one remaining slot, releases the accepted fetch first, then releases the rejected fetch, and expects the coordinator to finish before the owner is released.
+- The reviewed control flow appears to skip accepted-completion acknowledgements after `handoffFailed`, but this source inspection does not establish why the reported 10-second timeout occurred. No production fix is claimed.
+- Added development record `docs/development/150-stage-3-async-runtime-owner-partial-handoff.md` and linked Stage 150 from the master plan.
+- **Status:** source audit recorded; focused repeated local reproduction and complete goroutine dump remain required. CI ignored.
