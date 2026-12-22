@@ -2507,6 +2507,22 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 }
 
 func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
+	var phase atomic.Value
+	phase.Store("test setup")
+	watchdogDone := make(chan struct{})
+	defer close(watchdogDone)
+	go func() {
+		timer := time.NewTimer(6 * time.Second)
+		defer timer.Stop()
+		select {
+		case <-watchdogDone:
+			return
+		case <-timer.C:
+			t.Errorf("concurrent Page.Close cleanup stalled during %v\n goroutines:\n%s", phase.Load(), pageTestGoroutineDump())
+		}
+	}()
+
+	phase.Store("browser creation")
 	browser, err := New()
 	if err != nil {
 		t.Fatal(err)
@@ -2523,6 +2539,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 			t.Errorf("Browser.Close cleanup did not finish within 1s; goroutines:\n%s", pageTestGoroutineDump())
 		}
 	}()
+	phase.Store("page creation")
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
@@ -2530,6 +2547,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 
 	// Install an idle owner so this test covers both Runtime shutdown and
 	// the subsequent page-state cleanup blocked by jsMu.
+	phase.Store("Runtime owner initialization")
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -2541,6 +2559,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 
 	// Hold the page state lock so the first Close has marked the page closed
 	// and stopped its Runtime owner, but cannot yet finish page-state cleanup.
+	phase.Store("acquiring page state lock")
 	lockDeadline := time.Now().Add(time.Second)
 	for !page.jsMu.TryLock() {
 		if time.Now().After(lockDeadline) {
@@ -2552,6 +2571,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	unlockState := func() { unlockStateOnce.Do(page.jsMu.Unlock) }
 	// Ensure deferred Browser.Close cannot wait forever if this test exits early.
 	defer unlockState()
+	phase.Store("first Close begins; waiting for close state")
 	firstClose := make(chan error, 1)
 	go func() { firstClose <- page.Close() }()
 
@@ -2577,6 +2597,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 
+	phase.Store("second Close waits for first cleanup")
 	secondClose := make(chan error, 1)
 	go func() { secondClose <- page.Close() }()
 	select {
@@ -2587,6 +2608,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	}
 	// Runtime shutdown must finish independently of jsMu; Close cannot wait
 	// for page-state cleanup before it interrupts/releases the owner.
+	phase.Store("waiting for Runtime owner shutdown while jsMu is held")
 	select {
 	case <-owner.done:
 	case <-time.After(time.Second):
@@ -2594,6 +2616,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		t.Fatalf("Runtime owner did not stop within 1s while the page state lock was held; goroutines:\n%s", pageTestGoroutineDump())
 	}
 
+	phase.Store("released jsMu; waiting for both Close calls")
 	unlockState()
 	for name, result := range map[string]<-chan error{
 		"first Close": firstClose,
@@ -2608,6 +2631,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 			t.Errorf("%s did not finish within 1s after the state lock was released; goroutines:\n%s", name, pageTestGoroutineDump())
 		}
 	}
+	phase.Store("final owner shutdown assertion")
 	select {
 	case <-owner.done:
 	default:
