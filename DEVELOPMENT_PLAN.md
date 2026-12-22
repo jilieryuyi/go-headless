@@ -1480,13 +1480,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 ### Stage 1324 — list-item padding contains descendant margin struts
 
-**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+**Status: REGRESSION COMMITTED; GEOMETRY EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING.**
 
 - [x] Add a real-layout regression proving top/bottom padding contains large first/last child margins inside a list-item.
 - [x] Cover all six block/flow/list-item display keyword permutations.
-- [x] Assert the padded list-item height, child content height, and sibling gap between adjacent flow-root BFCs.
+- [x] Assert 100px list-item content height (40px + 10px + 50px), 10px child content height, and 132px sibling gap between adjacent flow-root BFCs.
 - [x] Reuse `layout_test.go`; no new test file.
-- [ ] Run focused Stage 1322–1324 list-item/BFC tests, full local tests, and vet; record actual results.
+- [ ] Run focused Stage 1322–1324 list-item/BFC tests, full local tests, and vet; record actual results. Synchronize local `main` first: the reported `want 12` failure text is absent from the current committed test, which expects 100px.
 - CI results ignored by project instruction.
 
 - [Stage 1324 — list-item padding contains descendant margin struts](docs/development/1324-stage-list-item-padding-contains-descendant-margin-struts.md)
