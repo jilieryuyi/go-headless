@@ -8,9 +8,9 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Restore parsing/buildability of the block layout implementation | Awaiting validation | 90% | Prior syntax fix is committed; local `go test ./... -count=1 -v -timeout 10s` still needs to be run. |
-| Verify vertical margin-collapse barriers and percentage-height definiteness | In progress | 85% | Corrected the rule: any specified absolute `max-height` is a margin-collapse barrier, even if it does not clamp; unresolved percentage values act as `none`. |
+| Verify vertical margin-collapse barriers and percentage-height definiteness | In progress | 90% | Applied the `max-height` barrier consistently to both first-child top and last-child bottom margin collapse; added grouped top-edge regressions. |
 | Continue block sizing and min/max-height edge-case coverage | In progress | 25% | `max-height` margin-collapse handling now follows the specified-value barrier rule; broader box-sizing and percentage cases remain. |
-| Consolidate layout regression coverage | In progress | 60% | Keep related layout tests together in `layout_test.go`; avoid one-file-per-case growth. |
+| Consolidate layout regression coverage | In progress | 65% | Added first-child `max-height` barrier cases to the existing `layout_test.go`; no new test file. |
 
 ## Validation policy
 
