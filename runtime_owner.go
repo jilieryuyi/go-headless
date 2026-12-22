@@ -34,6 +34,7 @@ type pageRuntimeHostCompletion struct {
 	data       any
 	err        error
 	apply      func(*headlessjs.Runtime, any, error)
+	discard    func(error)
 }
 
 type pageRuntimeOwnerRequest struct {
@@ -145,17 +146,11 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 	for {
 		select {
 		case completion := <-o.completions:
-			// Recheck both realm identity and shutdown immediately before
-			// touching the Runtime. A queued result must never outlive its owner.
-			if completion.generation != o.generation || isClosed(o.stop) || isClosed(ctx.Done()) {
-				continue
-			}
-			if highestCompletionID > completion.id && highestCompletionID-completion.id >= pageRuntimeOwnerCompletionDedupWindow {
-				continue
-			}
-			if _, duplicate := appliedCompletions[completion.id]; duplicate {
-				continue
-			}
+			discard := func(err error) { if completion.discard != nil { completion.discard(err) } }
+			if completion.generation != o.generation { discard(errPageRuntimeOwnerStaleGeneration); continue }
+			if isClosed(o.stop) || isClosed(ctx.Done()) { discard(errPageRuntimeOwnerClosed); continue }
+			if highestCompletionID > completion.id && highestCompletionID-completion.id >= pageRuntimeOwnerCompletionDedupWindow { discard(errPageRuntimeOwnerInvalidCompletion); continue }
+			if _, duplicate := appliedCompletions[completion.id]; duplicate { discard(errPageRuntimeOwnerInvalidCompletion); continue }
 			appliedCompletions[completion.id] = struct{}{}
 			if completion.id > highestCompletionID {
 				highestCompletionID = completion.id
@@ -347,8 +342,8 @@ func (o *pageRuntimeOwner) closePendingHostCompletions() {
 	o.completionsClosed = true
 	for {
 		select {
-		case <-o.completions:
-			// Drain queued completions without retaining their data or closures.
+		case completion := <-o.completions:
+			if completion.discard != nil { completion.discard(errPageRuntimeOwnerClosed) }
 		default:
 			return
 		}
