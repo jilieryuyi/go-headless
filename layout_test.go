@@ -11011,6 +11011,53 @@ func TestLayoutEmptyInlineFlowRootPercentageWidthIsLaidOut(t *testing.T) {
 	}
 }
 
+
+ // Percentage width constraints on empty atomic inline flow-root boxes retain
+ // the content-box/border-box distinction after min/max clamping.
+func TestLayoutEmptyInlineFlowRootPercentageWidthBoxSizingAndConstraints(t *testing.T) {
+	for _, tc := range []struct {
+		name, boxSizing, constraint string
+		wantContentWidth, wantOuterWidth float64
+	}{
+		{name: "content-box", boxSizing: "content-box", wantContentWidth: 120, wantOuterWidth: 144},
+		{name: "border-box", boxSizing: "border-box", wantContentWidth: 96, wantOuterWidth: 120},
+		{name: "content-box max-width", boxSizing: "content-box", constraint: "max-width: 100px;", wantContentWidth: 100, wantOuterWidth: 124},
+		{name: "border-box max-width", boxSizing: "border-box", constraint: "max-width: 100px;", wantContentWidth: 76, wantOuterWidth: 100},
+		{name: "content-box min-width", boxSizing: "content-box", constraint: "min-width: 130px;", wantContentWidth: 130, wantOuterWidth: 154},
+		{name: "border-box min-width", boxSizing: "border-box", constraint: "min-width: 130px;", wantContentWidth: 106, wantOuterWidth: 130},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; }
+				.atomic { display: inline flow-root; width: 50%%; box-sizing: %s;
+					padding-left: 10px; padding-right: 10px;
+					border-left: 2px solid; border-right: 2px solid;
+					margin-left: auto; margin-right: auto; %s }
+			</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`, tc.boxSizing, tc.constraint)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 {
+				t.Fatalf("parent child boxes = %d, want one percentage-width atomic inline flow-root", len(parent.Children))
+			}
+			atomic := parent.Children[0]
+			if got := atomic.Content.Width; got != tc.wantContentWidth {
+				t.Errorf("content width = %v, want %v", got, tc.wantContentWidth)
+			}
+			outerWidth := atomic.Content.Width + atomic.PaddingLeft + atomic.PaddingRight + atomic.BorderLeft + atomic.BorderRight
+			if outerWidth != tc.wantOuterWidth {
+				t.Errorf("outer width = %v, want %v", outerWidth, tc.wantOuterWidth)
+			}
+			if atomic.MarginLeft != 0 || atomic.MarginRight != 0 {
+				t.Errorf("inline auto margins = %v/%v, want 0/0", atomic.MarginLeft, atomic.MarginRight)
+			}
+		})
+	}
+}
+
 // Percentage height is an explicit atomic size only when the containing
 // block's height is definite; unresolved percentages remain unlaid out.
 func TestLayoutEmptyInlineFlowRootPercentageHeightRequiresDefiniteContainingHeight(t *testing.T) {
