@@ -1313,3 +1313,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1311 — modern inline flow-root margin boundaries](docs/development/1311-stage-modern-inline-flow-root-margin-boundaries.md)
+
+
+### Stage 1312 — modern inline flow-root atomic BFC layout parity
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Parameterize the existing nested inline-block BFC percentage-height regression over `inline-block`, `inline flow-root`, and `flow-root inline`.
+- [x] Assert the same nested box ancestry, auto-height isolation, and descendant percentage-height behavior for all accepted forms.
+- [x] Reuse the existing test in `layout_test.go`; no duplicate fixture, new test file, or production change.
+- [ ] Run the focused nested BFC variants, inline margin-boundary tests, CSS Display/BFC tests, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1312 — modern inline flow-root atomic BFC layout parity](docs/development/1312-stage-inline-flow-root-atomic-bfc-layout-parity.md)
