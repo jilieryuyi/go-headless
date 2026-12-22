@@ -4717,3 +4717,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production assessment:** Existing deduplication logic appears to implement these rules. No production defect demonstrated; production code unchanged.
 - **Validation:** Test and plan committed; local focused and full-suite runs pending.
 - **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
+
+
+### BF-156 — Concurrent completion ID allocation and uint64 sequence exhaustion
+
+- **Target:** `pageRuntimeOwner.enqueueNextHostCompletion` and `completionSequence`.
+- **Risk:** Concurrent producers must receive unique, serialized IDs corresponding to successful queue publications; the monotonic sequence must reject exhaustion instead of wrapping and reusing zero/old IDs.
+- **Regression:** Added `TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion` in existing `page_test.go`. It blocks the owner, concurrently submits 64 completions into the 64-slot queue, checks all 64 succeed and sequence reaches exactly 64, then sets the sequence to max uint64 and checks the next auto-ID enqueue returns `errPageRuntimeOwnerCompletionSequenceExhausted` without changing the sequence.
+- **Production assessment:** Existing mutex-serialized allocation/publication and max-value guard appear correct. No production defect demonstrated; production code unchanged.
+- **Validation:** Implementation committed; local focused and full-suite runs pending.
+- **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
