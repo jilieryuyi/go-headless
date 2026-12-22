@@ -2387,6 +2387,9 @@ func TestPageCloseInterruptsInFlightEval(t *testing.T) {
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
+	var releaseCleanupOnce sync.Once
+	releaseCleanupHandler := func() { releaseCleanupOnce.Do(func() { close(releaseCleanup) }) }
+	defer releaseCleanupHandler()
 	owner, err := newPageRuntimeOwnerForGeneration(
 		context.Background(),
 		1,
