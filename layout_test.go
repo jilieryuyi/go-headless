@@ -12043,14 +12043,15 @@ func TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins(t *testing.T) {
 func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t *testing.T) {
 	marginCases := []struct {
 		name string
-		firstBottom, atomicTop, atomicBottom, lastTop, childHeight float64
+		firstBottom, atomicTop, atomicBottom, lastTop, childHeight, childMarginTop, childMarginBottom, wantAtomicHeight float64
 		wantLeading, wantTrailing float64
 	}{
 		{name: "positive margins", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 10, wantLeading: 30, wantTrailing: 40},
 		{name: "negative margins", firstBottom: -12, atomicTop: -18, atomicBottom: -15, lastTop: -25, childHeight: 10, wantLeading: -30, wantTrailing: -40},
 		{name: "mixed margins with negative leading gap", firstBottom: 12, atomicTop: -18, atomicBottom: -15, lastTop: 25, childHeight: 10, wantLeading: -6, wantTrailing: 10},
 		{name: "mixed margins with positive leading gap", firstBottom: -12, atomicTop: 18, atomicBottom: 15, lastTop: -25, childHeight: 10, wantLeading: 6, wantTrailing: -10},
-		{name: "empty atomic child", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, wantLeading: 30, wantTrailing: 40},
+		{name: "empty atomic child", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, wantAtomicHeight: 0, wantLeading: 30, wantTrailing: 40},
+		{name: "empty child positive margins collapse internally", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, childMarginTop: 7, childMarginBottom: 11, wantAtomicHeight: 11, wantLeading: 30, wantTrailing: 40},
 	}
 	for _, display := range []string{"inline flow-root", "flow-root inline"} {
 		for _, margins := range marginCases {
@@ -12061,14 +12062,14 @@ func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t
 					.first { height: 10px; margin-bottom: %gpx; }
 					.contents { display: contents; }
 					.atomic { display: %s; visibility: hidden; margin-top: %gpx; margin-bottom: %gpx; }
-					.atomic-child { height: %gpx; }
+					.atomic-child { height: %gpx; margin-top: %gpx; margin-bottom: %gpx; }
 					.last { height: 10px; margin-top: %gpx; }
 				</style></head><body><div class="parent">
 					<div class="first"></div>
 					<div class="contents"><div class="contents"><div class="atomic"><div class="atomic-child"></div></div></div></div>
 					<div class="last"></div>
 				</div></body></html>`,
-					margins.firstBottom, display, margins.atomicTop, margins.atomicBottom, margins.lastTop, margins.childHeight)
+					margins.firstBottom, display, margins.atomicTop, margins.atomicBottom, margins.lastTop, margins.childHeight, margins.childMarginTop, margins.childMarginBottom)
 				doc, err := parseDocument(strings.NewReader(source))
 				if err != nil { t.Fatal(err) }
 				boxes, err := doc.Layout(800, 600)
@@ -12078,8 +12079,8 @@ func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t
 					t.Fatalf("parent child boxes = %d, want first, promoted hidden atomic, and last", len(parent.Children))
 				}
 				first, atomic, last := parent.Children[0], parent.Children[1], parent.Children[2]
-				if len(atomic.Children) != 1 || atomic.Content.Height != margins.childHeight {
-					t.Fatalf("hidden atomic inline flow-root must retain child geometry: %+v", atomic)
+				if len(atomic.Children) != 1 || atomic.Content.Height != margins.wantAtomicHeight || atomic.Children[0].Content.Height != margins.childHeight {
+					t.Fatalf("hidden atomic inline flow-root must contain child margin geometry: %+v", atomic)
 				}
 				if got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != margins.wantLeading {
 					t.Errorf("leading gap around hidden atomic inline flow-root = %v, want %v", got, margins.wantLeading)

@@ -2180,3 +2180,15 @@ Record: docs/development/1460-stage-mixed-sign-hidden-promoted-inline-flow-root-
 - [x] Ignore CI results as a development gate.
 
 Record: docs/development/1461-stage-empty-hidden-promoted-inline-flow-root.md.
+
+
+### Stage 1462 — empty child margins inside hidden promoted inline flow-root
+
+- [x] Add an empty child with 7px top and 11px bottom margins to the hidden promoted inline flow-root regression.
+- [x] Assert internal margin collapse contributes 11px to the atomic formatting context while the child content height stays zero.
+- [x] Preserve both display keyword orders, nested display:contents promotion, visibility:hidden, and external sibling gap assertions.
+- [x] Keep tests in layout_test.go; no new test file or production change.
+- [ ] Run focused local regression and full local Go test suite; validation pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1462-stage-empty-child-margins-hidden-promoted-inline-flow-root.md.
