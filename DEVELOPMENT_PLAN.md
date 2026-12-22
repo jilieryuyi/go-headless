@@ -2860,3 +2860,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 - BF-118 diagnostic refinement: added test-only entry/return markers around the existing Runtime-owner wake handler. Together with executor markers, this identifies whether the timeout is inside owner job pumping or after control returns to navigation. Commit: `d7e651b4fc38c9c894b07d8f908b7766a738b75b`. Local test result pending.
 
 - BF-118 diagnostic refinement: the regression test now marks entry into the async error listener and its queued microtask, narrowing the event-dispatch/checkpoint boundary. Test-only instrumentation; no production fix claimed. Commit: `b4dea71e28e5e93fe65ae227a692f574572abfff`. Local validation pending.
+
+
+### Test-only Runtime wake diagnostic cleanup (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove stale diagnostic instrumentation that referenced an undeclared `diagnosticPhase` in the parser-blocking script failure regression | Fixed; local validation pending | 100% implementation | Removed the test-only wake-handler wrapper from the existing `page_pipeline_test.go` test. It did not affect the behavior under test; the real Runtime owner wake handler remains installed unchanged. No new test file was added. The user-reported compile failure at `page_pipeline_test.go:2959,2961` is addressed at source level. User requested that CI results be ignored. |
