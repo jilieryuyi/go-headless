@@ -3288,3 +3288,13 @@ This strengthens regression coverage from “accessors do not hang/panic” to �
 A barrier timeout previously could leave the test server handler waiting for release while the navigation goroutine remained alive until its 10-second context expired—the same timeout used by the full test command. The accessor goroutine now defers the idempotent release function so every exit path unblocks the handler. The request-start wait is 3 seconds and the navigation sequence context is 6 seconds, leaving headroom for the test process to report a failure rather than being pre-empted by the suite timeout.
 
 No production code changed. The test remains in `page_test.go`; no additional test file. **Focused repeated/full local validation pending.** CI ignored.
+
+## Stage 1496 — Page.Close while navigation is streaming
+
+Code inspection shows `Page.Close()` marks the page closed and increments `navSeq` under `navMu`, then cancels the active navigation outside the mutex. The navigation commit path later reacquires `navMu` and checks the candidate sequence before taking `jsMu` and swapping the committed document. Added a focused regression test to make this lifecycle contract explicit.
+
+`TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot` first commits `/stable`, then starts `/candidate` and waits until its response body is streaming. It calls `Page.Close()` and asserts that the navigation returns an error, the server handler observes request cancellation, all public committed-state accessors still expose `/stable`, and a new `Navigate` call is rejected.
+
+No production code changed: current locking/sequence checks already implement the expected cancellation boundary. The regression remains in `page_test.go`; no new test file.
+
+**Status:** test implementation committed; focused and full local validation pending. CI ignored.
