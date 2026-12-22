@@ -36,3 +36,10 @@ Added `TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal` to t
 - [x] CI ignored by instruction.
 
 **Validation is pending.** No local test or vet success is claimed.
+
+
+## Compile-error follow-up
+
+The reported duplicate declaration was resolved by removing the redundant second test body and retaining the earlier nested-`display:contents` regression, which already exercises the three-child margin-strut and DOM mapping cases. The redundant body also contained the undefined `xhtml` reference; the retained test requires no such import. Fix commit: `09e5b98df4cc873234494eef133d34696a2b2f34`.
+
+Local execution of the reported Go test command is still pending; no passing result is claimed.
