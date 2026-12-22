@@ -14748,6 +14748,9 @@ func TestLayoutChildlessOverflowClipMarginsUseComputedAxes(t *testing.T) {
 		{name: "clip y computes to hidden beside scroll x", declarations: "overflow-x: scroll; overflow-y: clip;", wantX: "scroll", wantY: "hidden", wantThrough: false},
 		{name: "clip x computes to hidden beside auto y", declarations: "overflow-x: clip; overflow-y: auto;", wantX: "hidden", wantY: "auto", wantThrough: false},
 		{name: "clip y computes to hidden beside auto x", declarations: "overflow-x: auto; overflow-y: clip;", wantX: "auto", wantY: "hidden", wantThrough: false},
+		{name: "overlay shorthand", declarations: "overflow: overlay;", wantX: "overlay", wantY: "overlay", wantThrough: false},
+		{name: "visible x computes to auto beside overlay y shorthand", declarations: "overflow: visible overlay;", wantX: "auto", wantY: "overlay", wantThrough: false},
+		{name: "clip x computes to hidden beside overlay y shorthand", declarations: "overflow: clip overlay;", wantX: "hidden", wantY: "overlay", wantThrough: false},
 		{name: "visible x computes to auto beside overlay y", declarations: "overflow-x: visible; overflow-y: overlay;", wantX: "auto", wantY: "overlay", wantThrough: false},
 		{name: "clip x computes to hidden beside overlay y", declarations: "overflow-x: clip; overflow-y: overlay;", wantX: "hidden", wantY: "overlay", wantThrough: false},
 	}
