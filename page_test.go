@@ -2325,6 +2325,10 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	// Hold the page state lock so the first Close has marked the page closed
 	// but cannot yet finish detaching its Runtime owner.
 	page.jsMu.Lock()
+	var unlockStateOnce sync.Once
+	unlockState := func() { unlockStateOnce.Do(page.jsMu.Unlock) }
+	// Ensure deferred Browser.Close cannot wait forever if this test exits early.
+	defer unlockState()
 	firstClose := make(chan error, 1)
 	go func() { firstClose <- page.Close() }()
 
@@ -2337,7 +2341,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 			break
 		}
 		if time.Now().After(deadline) {
-			page.jsMu.Unlock()
+			unlockState()
 			t.Fatal("first Close did not mark the page closed")
 		}
 		time.Sleep(time.Millisecond)
@@ -2347,12 +2351,12 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	go func() { secondClose <- page.Close() }()
 	select {
 	case err := <-secondClose:
-		page.jsMu.Unlock()
+		unlockState()
 		t.Fatalf("concurrent Close returned before cleanup could proceed: %v", err)
 	case <-time.After(50 * time.Millisecond):
 	}
 
-	page.jsMu.Unlock()
+	unlockState()
 	for name, result := range map[string]<-chan error{
 		"first Close": firstClose,
 		"second Close": secondClose,
