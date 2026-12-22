@@ -54,3 +54,18 @@ This audit does not establish that the complete lifecycle is correct under every
 - [ ] Isolate exact blocking point from fresh test output.
 - [ ] Implement targeted fix and regression coverage in existing test files.
 - Local test execution pending; CI ignored.
+
+
+## Stage 1544 — pending Promise jobs survive interruption
+
+A further failure in `TestInterruptInWrappedFunction2` occurred after the interrupt propagation itself was fixed. The test queues a Promise reaction before entering the interrupted loop, then executes another script and expects the queued reaction to run. The remaining error was caused by `Runtime.leaveAbrupt()` assigning `nil` to the whole job queue during top-level interruption recovery.
+
+Changed `leaveAbrupt()` to clear only the interrupt flag. Already-queued jobs survive and can be processed on a subsequent Runtime turn; the interrupted JavaScript execution remains aborted. This avoids conflating execution cancellation with destruction of the Runtime's pending job queue.
+
+Implementation commit: `0aaaf56fe33baf20e70a53c686a4691e67de404d`.
+
+- [x] Preserve uncatchable interruption semantics.
+- [x] Clear stale interrupt state.
+- [x] Preserve previously queued Promise jobs.
+- [ ] Focused JS tests and full local suite.
+- CI ignored.
