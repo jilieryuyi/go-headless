@@ -3850,3 +3850,46 @@ func TestLayoutBorderBoxWidthClampsBelowHorizontalEdges(t *testing.T) {
   })
  }
 }
+
+
+// Stage 1188: border-box height constraints clamp negative content height after vertical edges.
+func TestLayoutBorderBoxHeightClampsBelowVerticalEdges(t *testing.T) {
+	for _, tc := range []struct {
+		name, constraints string
+	}{
+		{"fixed height", "height: 10px;"},
+		{"max height", "height: 20px; max-height: 10px;"},
+		{"min height", "height: 10px; min-height: 12px;"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				body { margin: 0; }
+				.box { box-sizing: border-box; border-style: solid; overflow: hidden;
+					border-top-width: 2px; border-bottom-width: 3px;
+					padding-top: 6px; padding-bottom: 4px; %s }
+			</style></head><body><div class="box"></div></body></html>`, tc.constraints)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected layout structure: %+v", boxes)
+			}
+			box := boxes[0].Children[0].Children[0]
+			if box.Content.Height != 0 {
+				t.Errorf("border-box content height = %v, want 0 when vertical edges exceed constraint", box.Content.Height)
+			}
+			if box.Content.Y != 8 {
+				t.Errorf("content y = %v, want 8 (top border + padding)", box.Content.Y)
+			}
+			if box.BorderTop != 2 || box.BorderBottom != 3 || box.PaddingTop != 6 || box.PaddingBottom != 4 {
+				t.Errorf("vertical edges changed while clamping content: border=(%v,%v) padding=(%v,%v)",
+					box.BorderTop, box.BorderBottom, box.PaddingTop, box.PaddingBottom)
+			}
+		})
+	}
+}
