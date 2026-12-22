@@ -3389,3 +3389,13 @@ Changes stay in existing page_test.go; no new test file and no increase to the n
 | Confirm production close-path behavior with repeated focused and full local tests | Awaiting user run | 0% | The provided full-suite stack is truncated before the blocked goroutine details. This change addresses the test's cumulative diagnostic budget; it does not claim a production deadlock is fixed. No production code or normal test timeout changed. CI ignored. |
 
 All changes remain in existing page_test.go; no new test file.
+
+### Stage 1585 — Bound concurrent Browser.Close regression under package timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reduce cumulative waits in TestBrowserConcurrentCloseWaitsForCleanup | Implemented | 100% implementation | Reduced lock acquisition, Browser.closed observation, post-release Close completion, and deferred cleanup waits from 2s to 1s so the test's own failure path runs before the package-wide 10s alarm. |
+| Correct deferred cleanup ordering | Implemented | 100% implementation | Register bounded Browser cleanup before the page-lock release defer; Go's LIFO defer order now releases the intentionally held jsMu before cleanup calls Browser.Close. |
+| Validate the focused regression and full package suite; identify any remaining production deadlock | Awaiting user run | 0% | The supplied stack is truncated before the blocked goroutines. This change improves bounded diagnostics and cleanup ordering; it does not assert that Browser.Close production code is faulty or fixed. No production code, test files, or global timeout changes. CI ignored. |
+
+Changes remain in existing page_test.go.
