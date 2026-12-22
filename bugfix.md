@@ -3085,3 +3085,16 @@ Added `TestLayoutNestedEmptyTopMarginStrutStopsAtDescendantBFC` to the existing 
 - [ ] Run the full test suite.
 
 **Validation:** pending user test output. CI ignored.
+
+### Stage 1475 — do not scan past the first-child BFC for top-edge collapse
+
+Stage 1474 stopped recursion into a descendant BFC but continued scanning later siblings. For top-edge propagation, the first in-flow child is the only candidate for parent/child top-margin adjacency; once it establishes a BFC boundary, later siblings cannot become adjacent through it. Updated `emptyBlockTopMarginStrut` to return the accumulated strut immediately at that boundary.
+
+Added `TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC` in the existing `layout_test.go`. The outer margin is +12px, the first child BFC has +90px, and a later empty sibling has +70px; the outer top-edge strut must remain `(+12, 0)`.
+
+- [x] Stop scanning at the first descendant BFC.
+- [x] Add regression in the existing layout test file.
+- [ ] Run focused top-edge BFC tests and signed-extrema regression.
+- [ ] Run full test suite.
+
+**Validation:** pending user test output. CI ignored.
