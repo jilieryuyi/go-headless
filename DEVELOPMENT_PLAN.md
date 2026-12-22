@@ -2240,3 +2240,15 @@ Record: docs/development/1465-stage-hidden-inline-flow-root-empty-child-signed-m
 - [x] Ignore CI results as a development gate.
 
 Record: docs/development/1466-stage-hidden-inline-flow-root-internal-external-margin-interaction.md.
+
+
+### Stage 1467 — nested empty descendants margin propagation
+
+- [x] Add a nested empty descendant chain to the existing hidden promoted inline flow-root fixture.
+- [x] Cover deep +7px/+11px margins (11px collapsed contribution) and +11px/-7px mixed margins (4px contribution).
+- [x] Preserve existing child-level and external sibling margin regression cases.
+- [x] Keep tests grouped in layout_test.go; no production code change or new test file.
+- [ ] Run focused regression and full local Go test suite; validation pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1467-stage-hidden-inline-flow-root-nested-empty-margin-propagation.md.

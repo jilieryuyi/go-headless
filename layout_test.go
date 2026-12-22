@@ -12043,7 +12043,7 @@ func TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins(t *testing.T) {
 func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t *testing.T) {
 	marginCases := []struct {
 		name string
-		firstBottom, atomicTop, atomicBottom, lastTop, childHeight, childMarginTop, childMarginBottom, wantAtomicHeight float64
+		firstBottom, atomicTop, atomicBottom, lastTop, childHeight, childMarginTop, childMarginBottom, nestedMarginTop, nestedMarginBottom, wantAtomicHeight float64
 		wantLeading, wantTrailing float64
 	}{
 		{name: "positive margins", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 10, wantAtomicHeight: 10, wantLeading: 30, wantTrailing: 40},
@@ -12056,6 +12056,8 @@ func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t
 		{name: "empty child mixed margins collapse internally", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, childMarginTop: 11, childMarginBottom: -7, wantAtomicHeight: 4, wantLeading: 30, wantTrailing: 40},
 		{name: "empty child mixed internal and external margins", firstBottom: 12, atomicTop: -18, atomicBottom: -15, lastTop: 25, childHeight: 0, childMarginTop: 11, childMarginBottom: -7, wantAtomicHeight: 4, wantLeading: -6, wantTrailing: 10},
 		{name: "empty child negative internal margins with positive external gap", firstBottom: -12, atomicTop: 18, atomicBottom: 15, lastTop: -25, childHeight: 0, childMarginTop: -7, childMarginBottom: -11, wantAtomicHeight: 0, wantLeading: 6, wantTrailing: -10},
+		{name: "nested empty descendants positive margins propagate", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, nestedMarginTop: 7, nestedMarginBottom: 11, wantAtomicHeight: 11, wantLeading: 30, wantTrailing: 40},
+		{name: "nested empty descendants mixed margins propagate", firstBottom: -12, atomicTop: 18, atomicBottom: 15, lastTop: -25, nestedMarginTop: 11, nestedMarginBottom: -7, wantAtomicHeight: 4, wantLeading: 6, wantTrailing: -10},
 	}
 	for _, display := range []string{"inline flow-root", "flow-root inline"} {
 		for _, margins := range marginCases {
@@ -12067,13 +12069,14 @@ func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t
 					.contents { display: contents; }
 					.atomic { display: %s; visibility: hidden; margin-top: %gpx; margin-bottom: %gpx; }
 					.atomic-child { height: %gpx; margin-top: %gpx; margin-bottom: %gpx; }
+					.nested-empty { margin-top: %gpx; margin-bottom: %gpx; }
 					.last { height: 10px; margin-top: %gpx; }
 				</style></head><body><div class="parent">
 					<div class="first"></div>
-					<div class="contents"><div class="contents"><div class="atomic"><div class="atomic-child"></div></div></div></div>
+					<div class="contents"><div class="contents"><div class="atomic"><div class="atomic-child"><div class="nested-empty"><div class="deep-empty"></div></div></div></div></div></div>
 					<div class="last"></div>
 				</div></body></html>`,
-					margins.firstBottom, display, margins.atomicTop, margins.atomicBottom, margins.childHeight, margins.childMarginTop, margins.childMarginBottom, margins.lastTop)
+					margins.firstBottom, display, margins.atomicTop, margins.atomicBottom, margins.childHeight, margins.childMarginTop, margins.childMarginBottom, margins.nestedMarginTop, margins.nestedMarginBottom, margins.lastTop)
 				doc, err := parseDocument(strings.NewReader(source))
 				if err != nil { t.Fatal(err) }
 				boxes, err := doc.Layout(800, 600)

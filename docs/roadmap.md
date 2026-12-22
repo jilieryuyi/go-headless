@@ -14928,3 +14928,12 @@ Status: regression committed; local validation pending.
 | Verify atomic BFC internal empty-child sizing independently from external sibling margin collapse | Regression cases added; local validation pending | 100% implementation | Added +11/-7 internal child margins with external 12/-18/-15/25 margins (height 4, gaps -6/+10), and -7/-11 internal margins with external -12/+18/+15/-25 margins (height 0, gaps +6/-10). Both display orders and nested contents promotion remain covered. No production change or new test file. CI ignored. |
 
 - [Stage 1466 record](development/1466-stage-hidden-inline-flow-root-internal-external-margin-interaction.md)
+
+
+### Stage 1467 — nested empty descendants margin propagation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover empty descendant margin propagation through multiple nested block levels | Regression cases added; local validation pending | 100% implementation | Added nested empty wrapper chain and +7/+11 positive plus +11/-7 mixed-sign deep margin cases. Existing child-level and external sibling margin cases remain. No production code change or new test file. CI ignored. |
+
+- [Stage 1467 record](development/1467-stage-hidden-inline-flow-root-nested-empty-margin-propagation.md)
