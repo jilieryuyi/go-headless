@@ -11948,3 +11948,21 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 6c9e032fffd9515f0a60b4c1b6da82b952271b94.
 **Validation note:** committed directly to `main`. Local Go execution is unavailable through the GitHub connector; expected cascade and layout results have not been execution-verified.
+
+### Stage 1226 — Inline-content barriers between block sibling margins
+
+**STATUS: PRODUCTION FIX AND GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Fix the block-flow sibling loop so non-whitespace text interrupts block-margin adjacency.
+- [x] Treat inline and inline-block children as line-box barriers even though inline geometry is not yet implemented.
+- [x] Preserve adjacency across whitespace-only text, comments, and `display:none` children.
+- [x] Add grouped layout regressions for text, inline, inline-block, and whitespace-only separators in the existing `layout_test.go`.
+- [x] Record the defect and correction as BF-077 in `bugfix.md`.
+- [ ] Run the focused inline-content regression and existing adjacent-sibling / empty-block margin-collapse tests.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`; record actual local output.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Production commit:** c0f65c7d9726a576bcc2b4da83415d76786df1cb.
+**Regression commit:** f4f25d6fe9848d844fd82f78e93cb7f0ecdf4704.
+**Bugfix ledger commit:** pending.
+**Validation note:** committed directly to `main`. The GitHub repository connector does not provide a local Go runtime; the new regression and surrounding layout tests have not been execution-verified.
