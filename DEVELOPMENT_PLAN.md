@@ -2145,3 +2145,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify a `visibility:hidden` flow-root promoted through nested `display:contents` retains its BFC boundary | Regression committed; local validation pending | 100% test implementation | Extended existing `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in `layout_test.go`. The hidden promoted flow-root contains descendant margins while preserving external margins; expected parent Y=10px, grandchild Y=60px, parent height=95px, and next sibling Y=120px. No production change/new test file. CI ignored. |
+
+### Stage 1458 — hidden promoted modern inline flow-root margin boundary
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify hidden modern inline flow-root promoted through nested `display:contents` retains atomic inline margin separation | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins` to existing `layout_test.go`. Covers both keyword orders; hidden atomic box retains its child geometry and separates adjacent block margins (30px leading, 40px trailing). No production change/new test file. CI ignored. |
