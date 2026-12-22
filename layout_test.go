@@ -10832,8 +10832,8 @@ func TestLayoutNestedContentsPromotesModernInlineFlowRootBoundary(t *testing.T) 
 			if len(atomic.Children) != 1 || atomic.Content.Height != 10 {
 				t.Fatalf("promoted atomic inline flow-root should retain its child: %+v", atomic)
 			}
-			if got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 18 {
-				t.Errorf("first-to-atomic content gap = %v, want 18", got)
+			// The empty first block contributes its 12px bottom margin; the atomic\n\t\t\t// inline box contributes 18px top margin. The inline boundary keeps\n\t\t\t// them separate, so the visible gap is their 30px sum.\n\t\t\tif got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 30 {
+				t.Errorf("first-to-atomic content gap = %v, want 30", got)
 			}
 			if got := last.Content.Y - (atomic.Content.Y + atomic.Content.Height); got != 40 {
 				t.Errorf("atomic-to-last content gap = %v, want 40", got)
@@ -10922,8 +10922,8 @@ func TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins(t *testing.T) {
 			if len(atomic.Children) != 1 || atomic.Content.Height != 10 {
 				t.Fatalf("atomic inline flow-root should retain its child layout: %+v", atomic)
 			}
-			if got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 18 {
-				t.Errorf("leading content gap = %v, want 18", got)
+			// The empty first block contributes its 12px bottom margin; the atomic\n\t\t\t// inline box contributes 18px top margin. The inline boundary keeps\n\t\t\t// them separate, so the visible gap is their 30px sum.\n\t\t\tif got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 30 {
+				t.Errorf("leading content gap = %v, want 30", got)
 			}
 			if got := last.Content.Y - (atomic.Content.Y + atomic.Content.Height); got != 40 {
 				t.Errorf("trailing content gap = %v, want 40", got)
