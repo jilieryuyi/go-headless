@@ -4085,3 +4085,21 @@ go test ./... -count=1 -v -timeout 60s
 | Reassess Eval cancellation source before production changes | Complete | 100% source audit | `Page.Eval` passes the bounded context to `pageRuntimeOwner.doForGeneration`; the owner interrupts the Runtime, joins the watcher, clears interruption, and returns the context error before the caller can issue its next serialized Eval. The JS Runtime has an independent interrupt-and-reuse regression. No confirmed production defect is established by the truncated 10s package alarm. |
 | Obtain local focused and full-suite results | Awaiting user local run | 0% | Run the focused Eval cancellation test at 15s, then the full suite at 60s. If the focused test fails, retain the complete output and goroutine dump. CI is ignored completely. |
 | Keep test organization unchanged | Complete | 100% | No new test file; existing coverage remains in `page_test.go` and `js/runtime_interrupt_test.go`. No speculative production change. |
+
+
+### Stage 1624 — Cover Runtime-owner request rejection before dispatch (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit the request validation and handoff path | Complete | 100% | `doForGeneration` rejects stale generations, canceled request contexts, and nil callbacks before or during the unbuffered owner handoff. These are important boundaries because rejected work must not execute on the Runtime owner or poison subsequent valid requests. |
+| Add grouped regression coverage | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch` to existing `page_test.go`. It checks pre-canceled context, stale generation, nil callback, zero callback invocations for rejected requests, and a successful valid request afterward. No new test file and no production behavior change. |
+| Validate focused owner and Eval tests | Awaiting user local run | 0% | Run the new test and the existing Eval cancellation/recovery test independently with 15s deadlines. Then run the full suite with 60s. |
+| Preserve organization and CI policy | Complete | 100% | Coverage stays in `page_test.go`; CI ignored completely. |
+ 
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageEvalContextCancellationAndRuntimeRecovery|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
