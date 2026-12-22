@@ -187,7 +187,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	if contentHeight < 0 { contentHeight = 0 }
-	if emptyBlockSubtree(node, box, rules, hasDefiniteHeight) {
+	if emptyBlockSubtree(node, box, hasDefiniteHeight, rules) {
 		contentHeight = 0
 	}
 	box.Content.Height = contentHeight
