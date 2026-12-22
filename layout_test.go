@@ -10840,6 +10840,53 @@ func TestLayoutPromotedAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing
 }
 
 
+
+// Stage 1366: modern multi-keyword inline flow-root displays share the
+// atomic inline-block margin-boundary behavior of the legacy inline-block alias.
+func TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		t.Run(display, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; }
+				.first { margin-bottom: 12px; }
+				.atomic { display: %s; margin-top: 18px; margin-bottom: 15px; }
+				.atomic-child { height: 10px; }
+				.last { margin-top: 25px; }
+			</style></head><body>
+				<div class="parent">
+					<div class="first"></div>
+					<div class="atomic"><div class="atomic-child"></div></div>
+					<div class="last"></div>
+				</div>
+			</body></html>`, display)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 3 {
+				t.Fatalf("parent child boxes = %d, want first block, atomic inline flow-root, and last block", len(parent.Children))
+				}
+			first, atomic, last := parent.Children[0], parent.Children[1], parent.Children[2]
+			if len(atomic.Children) != 1 || atomic.Content.Height != 10 {
+				t.Fatalf("atomic inline flow-root should retain its child layout: %+v", atomic)
+			}
+			if got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 18 {
+				t.Errorf("leading content gap = %v, want 18", got)
+			}
+			if got := last.Content.Y - (atomic.Content.Y + atomic.Content.Height); got != 40 {
+				t.Errorf("trailing content gap = %v, want 40", got)
+			}
+		})
+	}
+}
+
+
 // Stage 1344: a promoted non-empty block must remain a margin-collapse
 // boundary between empty siblings, even when all three are nested under
 // recursively flattened display: contents wrappers.
