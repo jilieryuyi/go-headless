@@ -5720,7 +5720,7 @@ go test ./... -count=1 -v -timeout 60s
 |---|---|---:|---|
 | Audit completion callback panic boundary | Complete | 100% | Completion application already runs through `invokePageRuntimeOwnerCallback`; a panic is converted to an error, passed to the completion's discard callback, and the owner loop continues after interrupt/watcher cleanup. |
 | Add grouped panic-recovery regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsCompletionApplyPanic` to existing `page_test.go`. It queues a panicking completion followed by a valid completion while the owner is occupied, then verifies the panic is reported through discard and the later completion still applies. No production change or new test file. |
-| Validate panic recovery and completion lifecycle regressions | Awaiting user local run | 0% | Run the focused test, the related completion/shutdown tests, then the full suite. |
+| Validate panic recovery and completion lifecycle regressions | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1631 was added; no duplicate run. |
 | Preserve test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; CI is ignored completely. |
 
 PowerShell verification:
@@ -5730,3 +5730,22 @@ go test . -run '^TestPageRuntimeOwnerContainsCompletionApplyPanic$' -count=1 -v 
 go test . -run '^(TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1632 — Contain Runtime-owner wake and cleanup handler panics (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit wake and cleanup panic boundaries | Complete | 100% | Both handlers already execute through `invokePageRuntimeOwnerCallback`; recovered errors are intentionally contained so the owner loop and deferred shutdown path continue. |
+| Add grouped wake/cleanup panic regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsWakeAndCleanupPanics` to existing `page_test.go`. It forces the wake handler to panic, verifies a subsequent owner request still succeeds, then forces cleanup to panic and verifies close still completes. No production change or new test file. |
+| Validate wake/cleanup recovery and lifecycle regressions | Awaiting user local run | 0% | Run the focused regression, then the related completion/wake/shutdown tests and full suite. |
+| Preserve test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerContainsWakeAndCleanupPanics$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerContainsWakeAndCleanupPanics|TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 300s
+```
+
