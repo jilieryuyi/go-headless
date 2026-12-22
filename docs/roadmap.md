@@ -14269,3 +14269,10 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1262 — nested BFC and display:contents percentage width references](development/1262-stage-nested-bfc-display-contents-percentage-width.md)
+
+
+### Stage 1261 follow-up — fixture structure assertion
+
+- [x] Fix incorrect expected body child count: fixture has two sibling containers.
+- [x] Keep the correction within `layout_test.go`; production code unchanged.
+- [ ] Re-run focused and full local Go tests. CI ignored.
