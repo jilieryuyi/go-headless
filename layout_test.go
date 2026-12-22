@@ -14494,7 +14494,7 @@ func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			source := `<html><head><style>
 				html, body { margin: 0; }
-				.wrapper { overflow: ` + tt.overflow + `; margin-top: 7px; margin-bottom: 9px; }
+				.wrapper { ` + tt.overflowCSS + ` margin-top: 7px; margin-bottom: 9px; }
 				.contents-one, .contents-two { display: contents; }
 				.first { margin-top: 30px; margin-bottom: -12px; }
 				.second { margin-top: 18px; margin-bottom: -20px; }
