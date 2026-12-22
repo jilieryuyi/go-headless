@@ -1523,3 +1523,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Inline list-item permutation regression coverage (2026-12-22)
+
+- **Review:** After making inline outer-display parsing order-independent, the existing table did not exercise every meaningful placement of `inline`, the optional `flow`/`flow-root` inner type, and `list-item`.
+- **Regression additions:** Added valid permutations `inline flow list-item`, `flow inline list-item`, `list-item flow inline`, `flow-root list-item inline`, and `list-item flow-root inline`; added uppercase normalization and invalid `ruby` + `list-item` controls.
+- **Scope:** Existing `TestIsInlineLevelDisplay` in `layout_test.go`; test-only change, no new file and no production behavior change.
+- **Commit:** `4107e57c0b736d02559d938971ec325b55f92f57`.
+- **Validation:** Tests committed but not executed in this session; local verification remains pending. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestIsInlineLevelDisplay|TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
