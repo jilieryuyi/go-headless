@@ -55,7 +55,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		}
 		childY := cursor
 		if hasPreviousBlock {
-			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
+			nextTopMargin := layoutMarginLength(childStyle["margin-top"], float64(viewportWidth))
 			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
 		}
 		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules)
@@ -75,10 +75,10 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		return nil
 	}
 	box := &LayoutBox{TagName: node.Data}
-	box.MarginTop = layoutMarginLength(style["margin-top"])
-	box.MarginRight = layoutMarginLength(style["margin-right"])
-	box.MarginBottom = layoutMarginLength(style["margin-bottom"])
-	box.MarginLeft = layoutMarginLength(style["margin-left"])
+	box.MarginTop = layoutMarginLength(style["margin-top"], availableWidth)
+	box.MarginRight = layoutMarginLength(style["margin-right"], availableWidth)
+	box.MarginBottom = layoutMarginLength(style["margin-bottom"], availableWidth)
+	box.MarginLeft = layoutMarginLength(style["margin-left"], availableWidth)
 	box.PaddingTop = layoutLength(style["padding-top"])
 	box.PaddingRight = layoutLength(style["padding-right"])
 	box.PaddingBottom = layoutLength(style["padding-bottom"])
@@ -104,7 +104,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		layoutMaxHeightAllowsMarginCollapse(style["max-height"], hasDefiniteHeight) &&
 		minHeightAllowsMarginCollapse
 	if collapseFirstChildTop {
-		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"])
+		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"], availableWidth)
 		box.Content.Y = y + collapseVerticalMargins(box.MarginTop, firstMargin)
 	} else {
 		box.Content.Y = y + box.MarginTop
@@ -154,7 +154,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 		childY := cursor
 		if hasPreviousBlock {
-			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
+			nextTopMargin := layoutMarginLength(childStyle["margin-top"], availableWidth)
 			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
 		} else if collapseFirstChildTop && child == firstBlockChild {
 			childY -= layoutMarginLength(childStyle["margin-top"])
@@ -422,10 +422,24 @@ func resolveBlockWidth(style map[string]string, available float64, box *LayoutBo
 	return width, marginLeft, marginRight
 }
 
-func layoutMarginLength(value string) float64 {
-	length, ok := layoutSignedLengthValue(value)
-	if !ok { return 0 }
-	return length
+func layoutMarginLength(value string, referenceWidth float64) float64 {
+	if length, ok := layoutSignedLengthValue(value); ok {
+		return length
+	}
+	// CSS percentage margins (including vertical margins) resolve against
+	// the containing block's inline size, not its height.
+	if percent, ok := layoutSignedPercentValue(value); ok {
+		return referenceWidth * percent / 100
+	}
+	return 0
+}
+
+func layoutSignedPercentValue(value string) (float64, bool) {
+	value = strings.TrimSpace(value)
+	if !strings.HasSuffix(value, "%") { return 0, false }
+	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "%")), 64)
+	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
+	return number, true
 }
 
 func layoutSignedLengthValue(value string) (float64, bool) {
