@@ -809,3 +809,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Read the parent element's computed direction and pass it to resolveBlockWidth; default to ltr when the parent is not an element. |
 | Regression | Extended TestLayoutRTLHorizontalAutoMarginsAndOverconstraint in the existing layout_test.go with RTL child in LTR containing block and LTR child in RTL containing block cases. |
 | Validation | Production and grouped regression changes committed directly to main. Local focused/full Go execution pending; CI is ignored. |
+
+
+## BF-094 — RTL over-constraint regression expected margin was incorrect
+
+| Field | Details |
+|---|---|
+| Symptom | TestLayoutRTLHorizontalAutoMarginsAndOverconstraint expected the RTL left margin to be -70px, while layout correctly produced -80px. |
+| Root cause | The expected value omitted the specified 20px left margin when applying the -100px over-constraint remainder. The equation is 20 + 450 + 30 = 500 against a 400px containing block, so the RTL-adjusted left margin is 20 - 100 = -80px. |
+| Fix | Correct both cases whose containing block is RTL to expect margin-left:-80px. No production code change was required. |
+| Regression | Updated the existing grouped RTL layout test in layout_test.go; no new test file. |
+| Validation | User-provided failing output identified the mismatch; corrected test is committed directly to main. Focused and full local Go execution remain pending. CI is ignored. |
