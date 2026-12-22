@@ -98,6 +98,25 @@ func isLayoutWhitespaceText(value string) bool {
 	return true
 }
 
+// trimCSSWhitespace removes only the whitespace characters recognized by CSS.
+// Unicode spaces such as NBSP are preserved as part of the token.
+func trimCSSWhitespace(value string) string {
+	return strings.Trim(value, " \\t\\n\\f\\r")
+}
+
+// splitCSSWhitespace separates CSS component-value tokens on CSS whitespace
+// only; strings.Fields would also split on Unicode whitespace.
+func splitCSSWhitespace(value string) []string {
+	return strings.FieldsFunc(value, func(r rune) bool {
+		switch r {
+		case ' ', '\\t', '\\n', '\\f', '\\r':
+			return true
+		default:
+			return false
+		}
+	})
+}
+
 func flattenedLayoutChildren(parent *xhtml.Node, rules []cssRule) []*xhtml.Node {
 	if parent == nil {
 		return nil
@@ -880,14 +899,14 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 // width/auto height can still be laid out without treating its descendants as
 // siblings of the surrounding block.
 func isAtomicInlineBlockDisplay(value string) bool {
-	value = strings.ToLower(strings.TrimSpace(value))
+	value = strings.ToLower(trimCSSWhitespace(value))
 	if value == "inline-block" {
 		return true
 	}
 	// The legacy inline-block keyword computes to inline flow-root. The
 	// inline-level list-item form can add list-item to the same outer/inner
 	// pair; both keyword orders are accepted by the display classifier.
-	fields := strings.Fields(value)
+	fields := splitCSSWhitespace(value)
 	if len(fields) < 2 || len(fields) > 3 {
 		return false
 	}
@@ -1075,7 +1094,7 @@ func displayEstablishesBlockFormattingContext(value string) bool {
 }
 
 func containmentEstablishesBlockFormattingContext(value string) bool {
-	fields := strings.Fields(strings.ToLower(strings.TrimSpace(value)))
+	fields := splitCSSWhitespace(strings.ToLower(trimCSSWhitespace(value)))
 	if len(fields) == 0 {
 		return false
 	}
