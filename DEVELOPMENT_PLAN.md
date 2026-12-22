@@ -3040,3 +3040,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify childless empty-block margin propagation follows computed overflow axes, including single-axis clip and cross-axis conversion to a BFC | Implemented; local validation pending | 100% implementation | Added table-driven `TestLayoutChildlessOverflowClipMarginsUseComputedAxes` to existing `layout_test.go`. Covers shorthand clip, x-only clip, y-only clip, clip overridden by hidden, and clip overridden by auto. Confirms mixed-sign (+14px/-9px) through-strut only for non-BFC clip cases and verifies the other computed axis combinations stop empty-subtree propagation. Test commits: `a70a9a413599443b5aba56a084ac83c4e7ff0d73` and `be5dfb83f60bf3bf0f66a62b7d33b07d378611d0`. No production changes or new test files. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1551 — display:none transparency in nested overflow:clip margin chains (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify nested `display:contents` flattening ignores `display:none` descendants and their extreme signed margins when collecting overflow:clip empty-block edge/through struts | Implemented; local validation pending | 100% implementation | Added table-driven `TestLayoutOverflowClipNestedContentsIgnoreDisplayNoneMarginExtrema` to existing `layout_test.go`. Covers hidden nodes before/after the empty descendant and hidden nodes interleaved inside nested contents wrappers; asserts (+40px,0), (0,-30px), and through-strut (+40px,-30px), with zero clip content height. Test commit: `49b9e0f159e389493adf39728217dedf7f4021b5`. No production changes or new test files. Focused/full local validation pending; CI ignored. |
