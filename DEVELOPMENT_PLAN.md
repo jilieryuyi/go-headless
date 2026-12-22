@@ -4710,5 +4710,16 @@ go test ./... -count=1 -v -timeout 300s
 | Audit parser-blocking external script observer boundary | Completed | 100% review | fetchScriptResource separates network I/O from commit-side callbacks. commitFetchedScriptResource notified observers, then immediately accepted HTTP status and returned source without checking whether an observer had synchronously canceled the navigation. The checkpoint could therefore proceed to execute a script after Browser/Page close. |
 | Check cancellation between script observers and commit effects | Implemented; validation pending | 100% implementation | Passed the navigation context into commitFetchedScriptResource and added a post-notify cancellation check before status handling, candidate resource registration, and returning source to the parser checkpoint. |
 | Add regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution in existing page_pipeline_test.go. It asserts later observers are skipped, the script executor is never called, and the previous committed Document remains. Updated the direct commit-boundary unit test for the context-aware signature. |
+| Validate focused regression and full local suite | Completed (user-reported) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1660 changes; no repeat run needed. CI remains ignored. |
+| Keep work on main and group tests by module | Complete | 100% | Existing test file reused; CI ignored. |
+
+
+### Stage 1661 — Guard asynchronous script commit against observer cancellation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit asynchronous fetch, completion handoff, and commit boundaries | Completed | 100% review | Workers perform network fetch only; navigation callbacks and candidate writes happen when the navigation goroutine processes owner completions. The completion path already rejects a canceled execution context before processing a buffered result. The shared commit helper now also checks the context immediately after observers run, covering cancellation initiated synchronously by an async script's own OnRequest observer. |
+| Repair all context-aware commit call sites | Completed | 100% implementation | Updated parser-blocking, async completion, and deferred-script commit paths to pass the active execution context to commitFetchedScriptResource. This also aligns every call site with the context-aware commit signature introduced in Stage 1660. |
+| Add asynchronous observer-cancellation regression | Implemented; validation pending | 100% implementation | Added TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels to existing page_pipeline_test.go. It deterministically waits until the async result is queued, cancels from its OnRequest observer, then verifies navigation cancellation, no async execution, no candidate resource commit, and joined workers. |
 | Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused regression repeatedly and the full local suite. CI remains ignored. |
 | Keep work on main and group tests by module | Complete | 100% | Existing test file reused; CI ignored. |
