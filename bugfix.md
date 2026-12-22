@@ -2357,7 +2357,7 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 
 - **Coverage gap:** Stage 1294 covered a grandchild content-box percentage max-height behind a resolved percentage max-height ancestor and an auto-height BFC wrapper. The corresponding content-box percentage min-height path was missing.
 - **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildContentBoxPercentageMinHeight` to the existing `layout_test.go`.
-- **Expected geometry:** Outer/middle/wrapper/inner content heights are 400/200/130/40px, with 30px inner vertical padding/borders. The inner content-box percentage min-height remains unresolved, preserving 40px natural content; incorrect resolution against the 130px wrapper would raise it to 65px. The deeper percentage height remains 40px.
+- **Expected geometry:** Outer/middle/wrapper/inner content heights are 400/200/130/40px, with 30px inner vertical padding/borders. A 60px in-wrapper sibling combines with the inner's 70px outer height to make the wrapper 130px; a separate 260px middle child triggers the 200px max-height clamp. The inner content-box percentage min-height remains unresolved, preserving 40px natural content; incorrect resolution against the 130px wrapper would raise it to 65px. The deeper percentage height remains 40px.
 - **Production code:** Unchanged; regression coverage only.
 - **Validation:** Focused/full local Go tests and vet pending. CI ignored.
 - **Plan:** [Stage 1295](docs/development/1295-stage-content-box-transitive-percentage-min-height.md).
