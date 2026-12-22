@@ -45,7 +45,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 	cursor := 0.0
 	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
-	for child := d.root.FirstChild; child != nil; child = child.NextSibling {
+	for _, child := range flattenedLayoutChildren(d.root, rules) {
 		if child.Type != xhtml.ElementNode {
 			continue
 		}
@@ -66,6 +66,41 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		}
 	}
 	return boxes, nil
+}
+
+// flattenedLayoutChildren returns the children that generate boxes in the
+// supported block-flow tree. display: contents elements contribute their
+// descendants directly; display: none subtrees contribute nothing. Text nodes
+// are retained because non-whitespace inline content is a margin-collapse
+// boundary even though inline geometry is not implemented yet.
+func flattenedLayoutChildren(parent *xhtml.Node, rules []cssRule) []*xhtml.Node {
+	if parent == nil {
+		return nil
+	}
+	var children []*xhtml.Node
+	var appendChildren func(*xhtml.Node)
+	appendChildren = func(container *xhtml.Node) {
+		for child := container.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.TextNode {
+				children = append(children, child)
+				continue
+			}
+			if child.Type != xhtml.ElementNode {
+				continue
+			}
+			display := computeNodeStyle(child, rules)["display"]
+			switch display {
+			case "none":
+				continue
+			case "contents":
+				appendChildren(child)
+			default:
+				children = append(children, child)
+			}
+		}
+	}
+	appendChildren(parent)
+	return children
 }
 
 func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64, hasDefiniteHeight bool, rules []cssRule) *LayoutBox {
@@ -132,7 +167,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	cursor := box.Content.Y
 	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
-	for child := node.FirstChild; child != nil; child = child.NextSibling {
+	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type == xhtml.TextNode {
 			// Non-whitespace text creates inline content between block siblings.
 			// Inline formatting is not laid out yet, but it still prevents the
@@ -235,7 +270,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 // subset. Non-rendered and inline children are skipped consistently with layoutBlock.
 func firstInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 	if node == nil { return nil }
-	for child := node.FirstChild; child != nil; child = child.NextSibling {
+	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type == xhtml.TextNode {
 			if strings.TrimSpace(child.Data) != "" { return nil }
 			continue
@@ -258,7 +293,7 @@ func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 	if node == nil { return nil }
 	var last *xhtml.Node
 	inlineAfterLastBlock := false
-	for child := node.FirstChild; child != nil; child = child.NextSibling {
+	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type == xhtml.TextNode {
 			// Inline content before the final block is above it in normal flow
 			// and does not affect bottom-edge adjacency. Only content after the
@@ -839,7 +874,7 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 	}
 
 	boxIndex := 0
-	for child := node.FirstChild; child != nil; child = child.NextSibling {
+	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type == xhtml.TextNode {
 			if strings.TrimSpace(child.Data) != "" { return false }
 			continue
@@ -884,7 +919,7 @@ func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) ve
 		return strut
 	}
 	boxIndex := 0
-	for child := node.FirstChild; child != nil; child = child.NextSibling {
+	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type != xhtml.ElementNode || computeNodeStyle(child, rules)["display"] == "none" { continue }
 		if boxIndex >= len(box.Children) { break }
 		strut = strut.addStrut(emptyBlockMarginStrut(child, box.Children[boxIndex], rules))
