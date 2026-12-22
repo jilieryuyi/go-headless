@@ -5179,5 +5179,16 @@ go test ./... -count=1 -v -timeout 300s
 | Validate Stage 1701 permutation and promotion matrix | Passed (user-reported) | 100% | User reports the complete local suite passed after Stage 1701. Do not rerun the already-passed suite. |
 | Cover padding and border contributions at atomic boundaries | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsKeepMarginsWithPaddingAndBorders` to the existing `layout_test.go`. Covers both modern keyword orders, direct and nested-`display:contents` promotion, and two adjacent atomic boxes with 3px padding and 2px borders. |
 | Verify content-edge geometry and separate margins | Implemented; validation pending | 100% implementation | Asserts content dimensions, vertical padding/borders, and expected content-edge gaps of +9px, +1px, and -8px. The 5px padding-plus-border contribution is distinguished from the independent adjoining margins. |
-| Validate focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsKeepMarginsWithPaddingAndBorders$' -count=1 -v`. |
+| Validate focused regression | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1702. Do not rerun the already-passed suite. |
 | Preserve scope and test organization | Complete | 100% | Test-only addition in existing `layout_test.go`; no production changes, no new test file, direct commits to `main`. CI ignored. |
+
+### Stage 1703 — Verify modern atomic inline margins across box-sizing modes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate padding/border edge regression | Passed (user-reported) | 100% | User reports the complete local suite passed after Stage 1702. |
+| Cover content-box and border-box equivalence | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsKeepMarginsAcrossBoxSizing` to `layout_test.go`. It uses equivalent 40x10 content areas with 3px padding and 2px borders under both box-sizing modes. |
+| Verify display and promotion combinations | Implemented; validation pending | 100% implementation | Covers both modern inline flow-root keyword orders, direct layout and nested `display:contents` promotion, and non-empty atomic boxes. |
+| Verify stable content-edge margin geometry | Implemented; validation pending | 100% implementation | Asserts the three content-edge gaps remain +9px, +1px, and -8px regardless of box-sizing mode. |
+| Validate focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsKeepMarginsAcrossBoxSizing$' -count=1 -v`. |
+| Preserve scope and test organization | Complete | 100% | Test-only addition to existing `layout_test.go`; no production code or new test files. Direct work on `main`; CI ignored. |
