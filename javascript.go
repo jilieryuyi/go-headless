@@ -1279,11 +1279,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				if result.fetched == nil || result.fetched.resource == nil {
 					return "", "", nil, fmt.Errorf("%w: required script fetch returned an incomplete resource", errScriptCommitInfrastructure)
 				}
-				pendingAsyncSourceBytes := int(asyncScriptBudget.Used()) - asyncCommittedSourceBytes
-				if pendingAsyncSourceBytes < 0 {
-					pendingAsyncSourceBytes = 0
-				}
-				remainingAggregateBytes := maxTotalScriptBytes - aggregateSourceBytes() - pendingAsyncSourceBytes
+				// aggregateSourceBytes already includes all async reservations
+				// not yet represented by committed async resources. Do not subtract
+				// those reservations a second time when validating this required fetch.
+				remainingAggregateBytes := maxTotalScriptBytes - aggregateSourceBytes()
 				if len(result.fetched.resource.Body) > remainingAggregateBytes {
 					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded (including %d bytes reserved by completed or queued async fetches)", errResourceBudgetExceeded, pendingAsyncSourceBytes)
 				}
