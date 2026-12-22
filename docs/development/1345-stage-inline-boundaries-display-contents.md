@@ -17,8 +17,8 @@ Each case verifies that only the two block elements produce promoted block layou
 ## Implementation
 
 - Added `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` to `layout_test.go`.
-- Updated `layoutBlock` to preserve complete empty-subtree margin struts in BFC flow. Adjacent empty blocks combine extrema; inline boundaries keep their strut values separate; whitespace-only text remains transparent.
-- Added `shiftLayoutBoxY` so repositioning a promoted empty block also keeps any descendant layout coordinates aligned.
+- The first broad BFC cursor/repositioning implementation was reverted after the user-local full suite reported 22 regressions in Stages 1342–1344.
+- The pre-Stage-1345 block-flow loop is restored. The three Stage 1345 failures still require a narrower correction.
 - No new test file; the existing grouped regression remains in `layout_test.go`.
 - Updated `DEVELOPMENT_PLAN.md` with Stage 1345.
 
@@ -26,5 +26,5 @@ Each case verifies that only the two block elements produce promoted block layou
 
 - [ ] Run `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` and adjacent inline/display-contents/empty-block margin regressions.
 - [ ] Run `go test ./... -count=1 -v -timeout 10s` and `go vet ./...`; record actual local results.
-- **Current status:** Production implementation committed; validation is pending user-local execution. The GitHub connector cannot run Go commands, so this stage is not marked complete.
+- **Current status:** Stage 1345 remains unresolved. The broad implementation was reverted in commit `6e2fa84db517dfbd935fb8bb7e89a09c1c772013`; the earlier three failures are still pending. The GitHub connector cannot run Go commands, so this stage is not marked complete.
 - CI results are intentionally ignored per project instruction.
