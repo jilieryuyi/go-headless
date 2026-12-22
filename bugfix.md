@@ -2936,3 +2936,16 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; this stage adds multi-level regression coverage.
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+
+## Latest failure inventory — hidden promoted inline flow-root nested empty margins
+
+| ID | Failing test / symptom | Root cause / corrective change | Status |
+|---|---|---|---|
+| BF-062 | `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins`: nested empty descendants with positive and mixed signed margins produced incorrect atomic inline flow-root content heights. | `layoutHeightAllowsMarginCollapse` treated every explicit length height as a barrier, including `height: 0px`. Zero-height empty blocks are eligible for adjoining top/bottom margin collapse. Updated the classifier to allow zero lengths and zero percentages, preserve unresolved percentage-as-auto behavior, and keep positive definite heights as barriers. The atomic inline flow-root remains the external formatting-context boundary. | Production fix committed; focused and full local validation pending |
+
+**Change committed directly to main:** zero-height margin-collapse classification fix (see current commit on `layout.go`).
+
+**Regression coverage:** reused the existing nested positive/mixed signed-margin matrix in `layout_test.go`; no additional test file was created. CI results are intentionally ignored per the current development instructions.
+
+**Next validation:** run `go test ./... -count=1 -v -timeout 10s` locally and provide the output. If failures remain, continue from the first remaining layout assertion without weakening the regression expectations.
