@@ -17708,3 +17708,69 @@ func TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayC
 		})
 	}
 }
+
+// Stage 1703: box-sizing changes the declared border-box dimensions, but
+// equivalent content dimensions and edge sizes preserve atomic margin gaps.
+func TestLayoutAdjacentModernInlineFlowRootsKeepMarginsAcrossBoxSizing(t *testing.T) {
+	for _, sizing := range []struct {
+		name, dimensions string
+	}{
+		{name: "content-box", dimensions: "width: 40px; height: 10px;"},
+		{name: "border-box", dimensions: "width: 50px; height: 20px;"},
+	} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			for _, promoted := range []bool{false, true} {
+				name := "direct"
+				atomicMarkup := `<div class="atomic"><div class="child"></div></div><div class="atomic second"><div class="child"></div></div>`
+				if promoted {
+					name = "nested display contents"
+					atomicMarkup = `<div class="contents"><div class="contents"><div class="atomic"><div class="child"></div></div></div></div><div class="contents"><div class="atomic second"><div class="child"></div></div></div>`
+				}
+				t.Run(sizing.name+"/"+name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+					source := fmt.Sprintf(`<html><head><style>
+						html, body { margin: 0; }
+						.parent { display: flow-root; }
+						.contents { display: contents; }
+						.first { height: 10px; margin-bottom: 12px; }
+						.atomic { display: %s; box-sizing: %s; %s
+							padding: 3px; border: 2px solid; margin-top: -8px; margin-bottom: -15px; }
+						.atomic.second { margin-top: 6px; margin-bottom: 7px; }
+						.child { height: 10px; }
+						.last { height: 10px; margin-top: -20px; }
+					</style></head><body><div class="parent">
+						<div class="first"></div>
+						%s
+						<div class="last"></div>
+					</div></body></html>`, display, sizing.name, sizing.dimensions, atomicMarkup)
+					doc, err := parseDocument(strings.NewReader(source))
+					if err != nil { t.Fatal(err) }
+					boxes, err := doc.Layout(800, 600)
+					if err != nil { t.Fatal(err) }
+					parent := boxes[0].Children[0].Children[0]
+					if len(parent.Children) != 4 {
+						t.Fatalf("parent child boxes = %d, want first block, two atomic inline flow-roots, and last block", len(parent.Children))
+					}
+					first, atomicA, atomicB, last := parent.Children[0], parent.Children[1], parent.Children[2], parent.Children[3]
+					for i, atomic := range []*LayoutBox{atomicA, atomicB} {
+						if atomic.Content.Width != 40 || atomic.Content.Height != 10 || len(atomic.Children) != 1 {
+							t.Errorf("atomic box %d content = %vx%v with %d children, want 40x10 with one child (%s)", i, atomic.Content.Width, atomic.Content.Height, len(atomic.Children), sizing.name)
+						}
+						if atomic.PaddingTop != 3 || atomic.PaddingBottom != 3 || atomic.BorderTop != 2 || atomic.BorderBottom != 2 {
+							t.Errorf("atomic box %d edges = padding %v/%v border %v/%v, want 3/3 and 2/2", i, atomic.PaddingTop, atomic.PaddingBottom, atomic.BorderTop, atomic.BorderBottom)
+						}
+					}
+					gaps := []struct { name string; got, want float64 }{
+						{name: "block to atomic", got: atomicA.Content.Y - (first.Content.Y + first.Content.Height), want: 9},
+						{name: "atomic to atomic", got: atomicB.Content.Y - (atomicA.Content.Y + atomicA.Content.Height), want: 1},
+						{name: "atomic to block", got: last.Content.Y - (atomicB.Content.Y + atomicB.Content.Height), want: -8},
+					}
+					for _, gap := range gaps {
+						if gap.got != gap.want {
+							t.Errorf("%s content gap = %v, want %v (%s, %s, %s)", gap.name, gap.got, gap.want, sizing.name, display, name)
+						}
+					}
+				})
+			}
+		}
+	}
+}
