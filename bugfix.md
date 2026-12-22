@@ -3728,3 +3728,17 @@ No production change is made in this audit because the inspected request/context
 - [ ] Obtain a fresh focused failure/stack for `TestPageJavaScriptExecutionHonorsContextCancellation` or `TestPageEvalMutationBeforeCancellationPersistsAndNotifies`.
 - [ ] Fix the demonstrated blocking point and add/adjust tests in the existing page/owner test files.
 - Local test execution pending; CI ignored.
+
+
+## Stage 1544 — preserve pending jobs after an abrupt interruption
+
+The focused inspection of `TestInterruptInWrappedFunction2` identified why its second `RunString` failed after the interruption itself was propagated correctly: top-level `RunProgram` recovery calls `leaveAbrupt()`, and that method cleared the entire Promise job queue (`r.jobQueue = nil`). The test intentionally queues `Promise.resolve().then(() => k())` before entering the interrupted loop and expects that queued job to execute on the next Runtime turn.
+
+Fix: `leaveAbrupt()` now clears only the interrupt flag and retains already-queued jobs. The current interrupted execution still aborts immediately; pending jobs remain available for a later explicit Runtime turn. This aligns interruption cleanup with the regression's expected continuation semantics.
+
+- [x] Keep uncatchable interruption propagation through wrapped Go callbacks.
+- [x] Clear the interrupt flag after top-level abrupt completion.
+- [x] Preserve pre-existing Promise jobs across the interrupted turn.
+- [ ] Focused JS interruption tests.
+- [ ] Full local Go test suite.
+- CI ignored.
