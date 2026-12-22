@@ -660,24 +660,56 @@ func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
-	defer browser.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		closed := make(chan struct{})
+		go func() {
+			_ = browser.Close()
+			close(closed)
+		}()
+		select {
+		case <-closed:
+		case <-time.After(2 * time.Second):
+			t.Error("browser cleanup did not finish after Eval cancellation recovery test")
+		}
+	}()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 	started := time.Now()
-	if _, err := page.Eval(ctx, "while (true) {}"); err == nil {
-		t.Fatal("Eval succeeded after its context was cancelled")
+	evalResult := make(chan error, 1)
+	go func() {
+		_, evalErr := page.Eval(ctx, "while (true) {}")
+		evalResult <- evalErr
+	}()
+	var evalErr error
+	select {
+	case evalErr = <-evalResult:
+	case <-time.After(2 * time.Second):
+		t.Fatalf("Eval did not return after context cancellation; goroutines:\\n%s", pageTestGoroutineDump())
+	}
+	if !errors.Is(evalErr, context.DeadlineExceeded) {
+		t.Fatalf("Eval error after context deadline = %v, want context.DeadlineExceeded", evalErr)
 	}
 	if elapsed := time.Since(started); elapsed > 2*time.Second {
 		t.Fatalf("Eval cancellation took %s, want under 2s", elapsed)
 	}
 	value, err := page.Eval(context.Background(), "40 + 2")
-	if err != nil { t.Fatalf("Eval after cancellation: %v", err) }
-	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after cancellation = %v, want 42", value) }
+	if err != nil {
+		t.Fatalf("Eval after cancellation: %v", err)
+	}
+	if got := fmt.Sprint(value); got != "42" {
+		t.Fatalf("Eval after cancellation = %v, want 42", value)
+	}
 }
 
 
