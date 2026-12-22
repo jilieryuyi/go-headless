@@ -1819,3 +1819,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 
 - Follow-up diagnostic: the grouped Stage 1345 regression now prints each empty leaf's resolved top/bottom margin strut extrema and value on failure. This distinguishes a skipped geometry correction from an incorrectly collected strut without adding a test file. Commit: `b9ced5392d844c38499a27b3b5fb57bfd3f564b1`. Focused local test still pending; CI ignored.
+
+
+### Stage 1346 — correct empty promoted-leaf content-edge positioning
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reconstruct the BFC flow origin before applying empty-leaf margin struts | Implemented; local validation pending | 100% implementation | The Stage 1345 leaf-only correction previously added complete strut values to the previous leaf's Content.Y. That coordinate already includes the previous leaf's top margin, so the calculation double-counted it; the separated case also added the current leaf's entire top+bottom strut before positioning its content edge. The correction now reconstructs the flow origin by subtracting the previous leaf's top margin. Across inline content it adds the previous leaf's collapsed-through value and the current leaf's top margin; without inline content it applies the combined strut once. Reuses the existing grouped Stage 1345 regression in layout_test.go; no new test file. GitHub file operations cannot run Go tests, so focused and full local validation remain pending. CI ignored. |
