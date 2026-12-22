@@ -15974,6 +15974,74 @@ func TestLayoutOverflowClipThreeChildSiblingMarginsRemainPairwise(t *testing.T) 
 	}
 }
 
+
+// Stage 1555: three empty clip children keep interior margin extrema internal.
+func TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.clip { overflow: clip; margin-top: 5px; margin-bottom: 6px; }
+		.contents-one, .contents-two { display: contents; }
+		.first { height: 0; margin-top: -11px; margin-bottom: 100px; }
+		.middle { height: 0; margin-top: 90px; margin-bottom: -130px; }
+		.last { height: 0; margin-top: 80px; margin-bottom: -23px; }
+		.hidden { display: none; margin-top: 700px; margin-bottom: -700px; }
+	</style></head><body>
+		<div class="parent"><div class="clip">
+			<div class="contents-one">
+				<div class="hidden before"></div>
+				<div class="first"></div>
+				<div class="contents-two">
+					<div class="hidden between-one"></div>
+					<div class="middle"></div>
+					<div class="hidden between-two"></div>
+					<div class="last"></div>
+				</div>
+				<div class="hidden after"></div>
+			</div>
+		</div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 3 {
+		t.Fatalf("clip children = %+v, want three visible empty blocks", parent.Children)
+	}
+	clipNode := doc.QuerySelector(".clip").node
+	if clipNode == nil || !layoutBoxMatchesNode(parent.Children[0], clipNode) {
+		t.Fatal("clip layout box does not match its source DOM node")
+	}
+	for i, selector := range []string{".first", ".middle", ".last"} {
+		node := doc.QuerySelector(selector)
+		if node == nil || node.node == nil || !layoutBoxMatchesNode(parent.Children[0].Children[i], node.node) {
+			t.Errorf("clip child %d does not match source node %s", i, selector)
+		}
+	}
+	rules := collectCSSRules(doc)
+	clipBox := parent.Children[0]
+	top := emptyBlockTopMarginStrut(clipNode, clipBox, rules)
+	bottom := emptyBlockBottomMarginStrut(clipNode, clipBox, rules)
+	through := emptyBlockMarginStrut(clipNode, clipBox, rules)
+	if top.positive != 5 || top.negative != -11 {
+		t.Errorf("three-empty clip top edge = (+%v,%v), want (+5,-11); interior margins must not escape", top.positive, top.negative)
+	}
+	if bottom.positive != 6 || bottom.negative != -23 {
+		t.Errorf("three-empty clip bottom edge = (+%v,%v), want (+6,-23); interior margins must not escape", bottom.positive, bottom.negative)
+	}
+	if through.positive != 6 || through.negative != -23 {
+		t.Errorf("three-empty clip combined outer-edge strut = (+%v,%v), want (+6,-23)", through.positive, through.negative)
+	}
+}
+
 // Stage 1553: hidden nodes inside nested display:contents wrappers do not
 // perturb the internal sibling geometry of a multi-child overflow:clip.
 func TestLayoutOverflowClipMultipleChildrenIgnoreHiddenContentsGeometry(t *testing.T) {
