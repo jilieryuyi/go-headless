@@ -12550,3 +12550,15 @@ Implementation commit: `b7f2cb43490fb9f0661da6f49ab14c2e865de1e5`.
 - [x] Ignore CI results as a development gate.
 
 Implementation commit: `f76ba97eb6ed2ccb34fca7177e76c20cdf6268f8`.
+
+
+### Stage 1409 — Percentage max-height uses containing block content height
+
+- [x] Add grouped regression coverage for an atomic inline `flow-root` with `max-height: 25%` and an 80px natural-height child.
+- [x] Give the definite containing block vertical padding and borders, and assert its content height remains the percentage basis (200px).
+- [x] Cover child `content-box` and `border-box` conversions with vertical padding/borders.
+- [x] Assert the max-height clamp does not rewrite the descendant's natural 80px content height.
+- [ ] Run focused and full local Go tests; record actual output before marking validation complete.
+- [x] Ignore CI results as a development gate.
+
+Implementation commit: `b7f4bbd1cf5b60f46e042c04134ae74e81de295f`.
