@@ -37,3 +37,7 @@ The intermediate layout-tree depth is not stable for this fixture: the previous 
 
 ## Second failure investigation
 The class-based lookup still returns a box with 800px width, zero vertical padding/borders, and descendants at zero height. This indicates the selected box's computed style or the fixture's stylesheet application differs from the intended .parent rule; it is not safe to change layout production logic based only on those downstream assertions. Added failure diagnostics for the selected node's tag, attributes, and computed style to identify the exact selector/cascade mismatch on the next focused run. Validation pending.
+
+
+## Containing-block width correction
+The subsequent geometry (236px content width and 80px vertical padding) proved that the `.parent` styles were applied; the test had incorrectly left the body's containing-block width at the 800px viewport width. Since percentage padding resolves against that containing-block width, each 10% side was 80px. The fixture now sets `body { width: 400px; }`, making each percentage padding side 40px. Because the parent uses `box-sizing: border-box` with a 400px specified width, its expected content width is 316px (400 - 80 padding - 4 borders), while its border-box width remains 400px. The expected content height remains 156px (240 - 80 padding - 4 borders). No production layout code changed. Focused validation is pending.
