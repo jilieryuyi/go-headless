@@ -14835,3 +14835,13 @@ Status: regression committed; local validation pending.
 - CI results ignored.
 
 - [Stage 1456 record](development/1456-stage-hidden-promoted-percentage-min-height.md)
+
+### Stage 1457 — hidden promoted flow-root BFC boundary
+
+- [x] Extend the grouped promoted-BFC test with `visibility:hidden` on a nested promoted `flow-root`.
+- [x] Assert the promoted BFC contains descendant margins while preserving its external margins and geometry.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests; validation remains pending.
+- CI results ignored.
+
+- [Stage 1457 record](development/1457-stage-hidden-promoted-flow-root-bfc.md)
