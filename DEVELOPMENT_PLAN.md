@@ -4629,7 +4629,7 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Review close-vs-navigation commit and callback reentrancy guarantees | Completed | 100% | Confirmed the commit boundary is preserved: once document/runtime publication occurs, Navigate returns success even if callbacks close or replace the page. Identified a real gap: callback batches checked document identity but not Page.closed, so later OnChange/OnLoad callbacks could still run after an earlier callback called Page.Close. |
 | Fix lifecycle dispatch and add grouped regressions | Implemented; validation pending | 100% implementation | Added Page.isClosed checks before and between OnChange/OnLoad callbacks. Added TestPageCloseStopsRemainingLifecycleCallbacks with OnLoad and OnChange subtests in existing page_test.go. No new test file; no change to committed-navigation success semantics. |
-| Validate focused regressions and full local suite | Pending user execution | 0% validation | Run the new regression and full local suite. CI remains ignored. |
+| Validate focused regressions and full local suite | Completed | 100% | User reported `go test ./... -count=1 -v -timeout 300s` passed after the Stage 1553 implementation; no repeat run needed. |
 
 
 ### Stage 1554 — Browser.Close reentrancy from Page lifecycle callbacks
