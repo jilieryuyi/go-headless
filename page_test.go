@@ -3194,6 +3194,14 @@ func TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics(t *test
 	}
 	closed := make(chan struct{})
 	go func() { owner.close(); close(closed) }()
+	// Wait until shutdown is observable before allowing the active request to
+	// finish. Otherwise the owner may legitimately dequeue and apply the
+	// completion before close() has signaled stop, making this test racy.
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("owner shutdown was not signaled")
+	}
 	close(release)
 	select {
 	case <-requestResult:
