@@ -4099,3 +4099,53 @@ func TestLayoutAutoHeightMinConstraintsOverrideMaxConstraints(t *testing.T) {
 		}
 	}
 }
+
+// Stage 1193: percentage min/max heights override one another for auto-height children.
+func TestLayoutAutoHeightPercentageMinConstraintsOverrideMaxConstraints(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { height: 400px; }
+		.box { border-style: solid;
+			border-top-width: 2px; border-bottom-width: 3px;
+			padding-top: 6px; padding-bottom: 4px; }
+		.border-box-conflict { box-sizing: border-box; min-height: 50%; max-height: 20%; }
+		.content-box-conflict { box-sizing: content-box; min-height: 50%; max-height: 20%; }
+		.content { height: 300px; overflow: hidden; }
+		.sibling { height: 10px; }
+	</style></head><body><div class="parent">
+		<div class="box border-box-conflict"><div class="content"></div></div>
+		<div class="box content-box-conflict"><div class="content"></div></div>
+		<div class="box sibling"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	if len(children) != 3 {
+		t.Fatalf("got %d percentage-constrained siblings, want 3", len(children))
+	}
+	// The containing block is 400px high: 50% min-height is 200px,
+	// while 20% max-height is 80px. Border-box sizing subtracts 15px.
+	for i, want := range []float64{185, 200} {
+		if got := children[i].Content.Height; got != want {
+			t.Errorf("case %d auto-height percentage content = %v, want %v after min-height overrides max-height", i, got, want)
+		}
+	}
+	for i := 1; i < len(children); i++ {
+		previous, current := children[i-1], children[i]
+		wantY := previous.Content.Y + previous.Content.Height +
+			previous.PaddingBottom + previous.BorderBottom + previous.MarginBottom +
+			current.MarginTop + current.BorderTop + current.PaddingTop
+		if current.Content.Y != wantY {
+			t.Errorf("sibling %d content y = %v, want %v after preceding percentage-constrained border box", i, current.Content.Y, wantY)
+		}
+	}
+}
