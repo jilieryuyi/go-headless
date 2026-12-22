@@ -2783,3 +2783,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Implementation scope:** Test-only. No production layout behavior was changed because visibility already remains independent of box generation in this layout subset. No new test file; the case stays with the existing layout regression group in `layout_test.go`.
 - **Commit:** `d1a304499010cebe4d066d80aab1c75a264fd063`.
 - **Validation:** Focused and full local Go tests are pending user execution. GitHub file operations cannot run Go tests. CI ignored.
+
+
+## Stage 1364 — atomic inline-level boxes separate block sibling margins
+
+- **Issue:** `layoutBlock` previously routed atomic inline-level boxes (for example, an `inline-block` with block content) through ordinary block sibling margin adjacency. Although non-atomic inline content already reset the pending block strut, atomic inline boxes retained `hasPreviousBlock` on entry and exit, allowing their margins to collapse with neighboring block margins.
+- **Fix:** Detect atomic inline boundaries separately. Reset block adjacency before laying out the atomic box, retain its layout box, and reset adjacency again for the following block. The box's own layout and measured content remain intact.
+- **Regression:** Added `TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins` to the existing `layout_test.go`. It verifies the leading 18px and trailing 40px gaps with positive margins on both sides, avoiding ambiguous mixed-sign collapse arithmetic.
+- **Commits:** `ebc421c` (layout fix), `c954205` (regression).
+- **Validation:** Local focused/full Go tests have not been run in this GitHub-only editing session. Run the focused test and then `go test ./... -count=1 -v -timeout 10s` locally. CI ignored.
