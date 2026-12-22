@@ -2730,3 +2730,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify margin-strut traversal keeps exact DOM-to-layout associations when same-tag empty siblings are promoted through nested `display:contents` and a same-tag `display:none` sibling is filtered out | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyMarginStrutsMatchRepeatedTagNodesAcrossDisplayContents` to the existing `layout_test.go`. The test checks exact source-node identity for both visible sibling boxes and verifies the first-edge, last-edge, and combined signed margin extrema. It also ensures the hidden sibling's extreme margins do not enter the chain. No production change or new test file. Focused and full local Go validation pending; CI ignored. |
+
+
+### Stage 1529 — caller cancellation while CheckRedirect is active
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure redirect-policy callbacks unblock on request-context cancellation and canceled redirect candidates preserve the committed page | Regression corrected; local validation pending | 100% test implementation | Reworked `TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState` so its blocking `CheckRedirect` callback waits on `req.Context().Done()` and returns the context error. The previous fixture waited on a separate release channel, which did not exercise cancellation propagation through the callback and could strand the navigation goroutine when the test aborted. Added deterministic browser/context cleanup. Existing assertions continue to verify committed document, URL, title, status, headers, callbacks, and Runtime. No production change or new test file. CI ignored. |
