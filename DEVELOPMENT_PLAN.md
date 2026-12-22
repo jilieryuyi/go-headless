@@ -3223,3 +3223,10 @@ Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent unrelated layout boxes from contributing margins to reconstructed top-edge struts | Fix and regression committed; local validation pending | 100% implementation | `layoutBoxTopMarginStrut` now checks `layoutBoxMatchesNode` before recursion, matching the safety guard in the authored-edge helper. Added `TestLayoutBoxTopMarginStrutRejectsMismatchedFirstChildBox` to existing `layout_test.go`, using an unrelated +900px child margin and expecting only +12px. No new test file. Production commit: `5a6d97f1fafd5204375d71170c221993f5d215e8`; test commit: `c9fc0455a9b8126526c34b5dd13287e63ad3df2f`; stage record: `docs/development/1568-stage-top-edge-strut-layout-mapping.md`. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1569 — rejected-navigation test cleanup cannot mask assertion failures (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure the blocked HTTP handler in `TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation` is always released before server shutdown | Test-harness fix committed; local validation pending | 100% implementation | Added an idempotent release closure and deferred cleanup to the existing `page_test.go`. This prevents `httptest.Server.Close` from hanging when an earlier assertion fails, so the real assertion is reported instead of a timeout panic. No production code change and no new test file. Commit: `13f279904cd5e7343d802d2dd710b85b61b461ad`. CI ignored. |
