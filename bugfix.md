@@ -4414,3 +4414,8 @@ Get-Content D:\\onrequest-metadata-snapshot.log
 ```
 
 Current status: diagnostic instrumentation committed; production cause remains unconfirmed because the supplied stack is truncated.
+
+
+### Stage 1603 follow-up — timeout attribution
+
+The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (0s)`. Go's `-timeout` is a package-wide test-binary deadline; `(0s)` indicates this test had just started when the 10-second deadline expired. It does not prove this test is deadlocked. Keep the phase watchdog already committed, run this test alone with 15s, then run the full suite with a larger timeout (60s). Do not modify production code based only on this package-wide timeout report.
