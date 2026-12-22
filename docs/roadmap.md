@@ -14768,3 +14768,11 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1322 record](development/1322-stage-non-empty-list-item-margins-adjacent-bfcs.md)
+
+
+### Stage 1416 — Percentage min-height precedence above max-height
+
+- [x] Cover percentage `min-height: 75%` overriding `max-height: 50%` when natural content exceeds both limits.
+- [x] Verify content-box and border-box used content/outer heights in one grouped regression in `layout_test.go`.
+- [ ] Run focused and full local Go tests; validation remains pending.
+- CI results are intentionally ignored.
