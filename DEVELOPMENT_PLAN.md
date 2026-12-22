@@ -2384,3 +2384,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify whitespace-only text and empty `display:contents` wrappers do not create false inline boundaries | Regression committed; local validation pending | 100% test implementation | Extended the existing first/last in-flow child table with leading/trailing whitespace promoted through contents (including nested contents) and empty contents wrappers around edge blocks. No production change or new test file. CI ignored. |
+
+
+### Stage 1485 — correct whitespace regression fixtures
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct the two Stage 1484 whitespace fixtures that used literal \n inside Go raw strings | Committed; local validation pending | 100% fixture correction | In Go raw strings, \n is literal backslash+n, not a newline. Replaced it with actual newline characters so the test exercises whitespace-only text. Production layout logic remains unchanged. |
