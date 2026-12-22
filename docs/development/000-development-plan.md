@@ -11436,3 +11436,19 @@ Status: regression committed; local validation pending.
 - [ ] Record actual local verification; ignore all CI results.
 
 **Detailed record:** [1186-stage-3-border-box-width-edge-clamping.md](1186-stage-3-border-box-width-edge-clamping.md).
+
+
+### Stage 1187 — Separate async task failures from coordinator context errors
+
+**STATUS: FIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Keep fatal per-script fetch errors on the individual result channel.
+- [x] Preserve worker-pool cancellation of siblings and queued jobs after fatal failures.
+- [x] Restrict the coordinator `done` channel to the parent context outcome.
+- [x] Reuse existing async resource-fetch regression tests; no additional test file.
+- [ ] Repeat the reported aggregate-budget test and BF-068 navigation-fatal regression.
+- [ ] Run adjacent cancellation/owner-shutdown tests, full Go suite, and `go vet ./...`; record actual results.
+- [ ] Ignore GitHub Actions results.
+
+**Code commit:** `93e13f2dd6da203f1a869dfc8a06fb9f73763883`.
+**Bug ledger:** BF-069.
