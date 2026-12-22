@@ -2300,3 +2300,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct nested mixed-sign empty margin height inside parent BFC | Reverted; root-cause diagnosis still open | 100% investigation correction | The proposed cursor compensation after `advanceBlockFlow` was ineffective: for a subtree classified as empty, `layoutBlock` subsequently resets its used content height to zero, so the adjusted local cursor does not survive into the containing parent's flow result. Reverted the production change in `layout.go` rather than retaining an unproven no-op. The existing failure-only outer/inner geometry and strut diagnostics remain in `layout_test.go`. Next step is to use fresh local test output to determine whether the 15px comes from empty-subtree classification, top-edge reconstruction, or the bottom strut. No new test file; CI ignored. |
+
+
+### Stage 1472 — expose empty-chain classification and edge-strut values
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Pinpoint the remaining mixed-sign nested empty-block height discrepancy | Diagnostic expansion committed; local validation pending | 100% instrumentation | Expanded the existing BF-064 failure message to report parent/outer/inner Y and content heights, resolved scalar margins, each box's empty-block classification, the reconstructed outer top-edge strut, full outer/inner through-struts, and stored bottom struts. The diagnostic computes these values from the actual parsed nodes and laid-out boxes using the same CSS rules. This distinguishes a classification failure from loss of a positive/negative extremum or incorrect top-edge reconstruction. Reuses the existing test in `layout_test.go`; no new test file or production behavior change. CI ignored. |
