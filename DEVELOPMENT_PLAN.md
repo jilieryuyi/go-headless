@@ -5738,7 +5738,7 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Audit wake and cleanup panic boundaries | Complete | 100% | Both handlers already execute through `invokePageRuntimeOwnerCallback`; recovered errors are intentionally contained so the owner loop and deferred shutdown path continue. |
 | Add grouped wake/cleanup panic regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsWakeAndCleanupPanics` to existing `page_test.go`. It forces the wake handler to panic, verifies a subsequent owner request still succeeds, then forces cleanup to panic and verifies close still completes. No production change or new test file. |
-| Validate wake/cleanup recovery and lifecycle regressions | Awaiting user local run | 0% | Run the focused regression, then the related completion/wake/shutdown tests and full suite. |
+| Validate wake/cleanup recovery and lifecycle regressions | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1632 was added; no duplicate run. |
 | Preserve test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; CI is ignored completely. |
 
 PowerShell verification:
@@ -5749,3 +5749,21 @@ go test . -run '^(TestPageRuntimeOwnerContainsWakeAndCleanupPanics|TestPageRunti
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1633 — Contain panics in serialized Runtime-owner requests (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit request callback panic boundary | Complete | 100% | The request path already wraps `request.run` with `invokePageRuntimeOwnerCallback`, converts panic to an error, clears interruption state, and returns the result to the caller without terminating the owner loop. |
+| Add grouped request-panic recovery regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsRequestCallbackPanic` to existing `page_test.go`. It verifies panic text is returned as an error with a nil value and a subsequent serialized request succeeds. No production change or new test file. |
+| Validate request panic recovery and adjacent lifecycle tests | Awaiting user local run | 0% | Run the focused regression, the grouped Runtime Owner panic tests, then the full suite. |
+| Preserve test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerContainsRequestCallbackPanic$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerContainsRequestCallbackPanic|TestPageRuntimeOwnerContainsWakeAndCleanupPanics|TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 300s
+```
