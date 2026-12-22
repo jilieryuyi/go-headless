@@ -4910,5 +4910,16 @@ go test ./... -count=1 -v -timeout 300s
 | Audit containment predicate coverage | Completed | 100% review | Stage 1676 covered single-token layout/paint/content/strict and size/style-only values. The helper also accepts valid combinations of size/inline-size with layout, paint, and style, but those branches lacked explicit table coverage. |
 | Extend the existing BFC predicate matrix | Implemented | 100% test implementation | Add valid multi-token combinations and invalid duplicate/conflicting/composite combinations to the existing `TestLayoutFloatAndClearFormattingContextBoundaries` table. |
 | Keep scope at predicate semantics | Complete | 100% | No claim that containment layout/paint effects are fully rendered; no production code change. |
-| Validate focused matrix and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutFloatAndClearFormattingContextBoundaries$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing runs; this stage adds new cases. Ignore CI completely. |
+| Validate focused matrix and full local suite | Completed (user-reported full suite) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed completely after adding the matrix. Do not rerun. Ignore CI completely. |
 | Keep tests grouped and changes on main | Complete | 100% | Reuse the existing `layout_test.go`; no new test file or branch. |
+
+
+### Stage 1679 — Cover computed overflow-axis coercion symmetrically (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit computed overflow-axis test coverage | Completed | 100% review | Existing childless overflow-clip coverage checked shorthand clip, individual clip/visible axes, and clip paired with hidden/auto. The implementation also coerces visible to auto and clip to hidden when the opposite axis is scroll/overlay; these symmetric combinations were not directly asserted. |
+| Extend existing computed-axis regression matrix | Implemented | 100% test implementation | Added eight cases to `TestLayoutChildlessOverflowClipMarginsUseComputedAxes`, covering both axis directions with scroll/auto and visible/clip plus overlay. Assertions verify computed axis values, BFC classification, and that empty-through margin collapse is blocked. |
+| Preserve implementation scope | Complete | 100% | Test-only change; no production code or unsupported overflow rendering behavior was introduced. |
+| Validate focused matrix and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutChildlessOverflowClipMarginsUseComputedAxes$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing runs. Ignore CI completely. |
+| Keep tests grouped and changes on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
