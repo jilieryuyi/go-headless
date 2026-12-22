@@ -2405,3 +2405,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify `display:none` inline nodes do not create false first/last margin-adjacency boundaries, including inside nested `display:contents` wrappers | Regression coverage added; local validation pending | 100% test implementation | Extended the existing table-driven `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` in `layout_test.go` with leading hidden-inline, trailing hidden-inline, and hidden-inline-inside-nested-contents cases. Hidden nodes and their large authored margins must be excluded from the flattened layout-child sequence. No production code or new test file. Run the focused edge-discovery test, then the full local suite when available. CI ignored. |
+
+
+### Stage 1488 — hidden subtrees promoted through display:contents
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify hidden inline and block descendants inside nested `display:contents` wrappers are excluded at both flattened block-flow edges | Regression coverage added; local validation pending | 100% test implementation | Extended the existing edge-discovery table with nested trailing hidden-inline content and leading/trailing hidden block subtrees. Hidden block descendants have deliberately large margins and must not become first/last in-flow children. No production change or new test file. Focused and full local test runs remain pending. CI ignored. |
