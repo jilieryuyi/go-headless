@@ -2335,3 +2335,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Align `emptyBlockMarginStrut` and bottom-edge comments with current reconstruction behavior | Completed | 100% | Clarifies that top/bottom edges are reconstructed independently and the root `bottomMarginStrut` is unioned afterward to preserve extrema already accumulated by `layoutBlock`; `addStrut` is idempotent for those extrema. No behavior change. BF-064 runtime validation remains pending. |
+
+
+### First/last in-flow child discovery follow-up
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify first/last in-flow block child discovery skips hidden siblings across nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added Stage 1479 to the existing `layout_test.go`; no extra test file and no production behavior change. Focused and full local tests remain pending. CI ignored. |
