@@ -4427,3 +4427,11 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 - The report says `TestPageEvalDocumentMethodsRequireArguments (0s)`, matching a package-wide test-binary timeout reached as this test starts. It does not prove this test itself hangs.
 - No code change is justified from this truncated stack. Run the test alone with `-timeout 15s`, then the complete suite with `-timeout 60s`. If the focused test hangs, provide its full output and goroutine stack before production changes.
 - CI ignored.
+
+
+### Stage 1605 — `TestPageEvalRuntimeRecoversAfterContextCancellation` timeout attribution
+
+- Inspected complete test body: it starts a deliberately infinite JavaScript loop after a DOM mutation, cancels the Eval context, waits at most 2 seconds for `context.Canceled`, then waits at most 2 seconds for a recovery Eval; Browser cleanup also has a 2-second bound.
+- The supplied output marks the active test `(0s)` when the 10-second package alarm fires. Go's `-timeout` applies to the test binary/package, not separately to each test. Thus the stack does not establish this test itself is hung.
+- Do not alter the Runtime cancellation implementation based only on this report. Verify the test alone with `-timeout 15s`; run the complete suite with `-timeout 60s`. If isolated execution fails, use its full bounded goroutine dump to identify the blocked operation.
+- CI ignored.
