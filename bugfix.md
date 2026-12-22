@@ -425,7 +425,8 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Change:** Keep exhaustive graph coverage, duplicate-edge inputs, and missing-target inputs. Replace repeated BFS oracle work with one fixed-size bitset transitive-closure calculation per graph (Floyd–Warshall over four vertices). The production SCC implementation is unchanged.
 - **Files:** `css_test.go`; this ledger.
 - **Status:** Optimization committed; focused and full test validation pending. Do not mark verified until the user reruns the commands.
-- **Commit:** pending ledger update.
+- **Code commit:** `0eb03fac989cf2c84080afa89143840026b132ca`.
+- **Ledger commit:** `28be9686df38e6cd012c3a82f26903370f939eee`.
 
 
 ## BF-064 — Border-box regression tests inspected the body node
@@ -435,3 +436,11 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Change:** Updated all three tests to select `boxes[0].Children[0].Children[0]` and assert the expected tree shape. Removed temporary computed-style logging. Production layout code is unchanged.
 - **Status:** Test correction committed; focused and full-suite validation pending.
 - **Commit:** pending ledger update.
+
+
+### BF-064 follow-up — submitted test output is from the pre-fix source
+
+- The latest supplied failure log still contains the temporary `ComputedStyle(".box")` logging and assertions at the old line locations. The current `main` version of `layout_test.go` no longer contains that diagnostic and selects `boxes[0].Children[0].Children[0]` (the `.box` node) in all three tests.
+- The current `main` head includes code commit `0eb03fac989cf2c84080afa89143840026b132ca` and ledger commit `28be9686df38e6cd012c3a82f26903370f939eee`.
+- **Conclusion:** This failure output does not test the committed fix; no further production change is justified from this stale-source run. Pull the latest `origin/main`, confirm the working tree includes the corrected node selection, and rerun the focused tests before interpreting another failure.
+- **Validation:** pending a test run against the current `main` head.
