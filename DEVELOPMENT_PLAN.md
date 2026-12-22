@@ -3802,3 +3802,24 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 The 60s full-suite limit is diagnostic, not a production fix. CI ignored completely.
+
+
+### Stage 1610 — Attribute Runtime owner cleanup-handler concurrent-close timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler` | Source audit complete | 100% | Existing test starts an owner with a deliberately blocking cleanup handler, starts two concurrent `owner.close()` calls, asserts neither returns while cleanup is held, releases cleanup, then requires both calls and `owner.done` to complete. |
+| Inspect owner shutdown implementation | Source audit complete | 100% | `pageRuntimeOwner.close` closes `stop` once and waits on `done`. The owner goroutine defers `closePendingHostCompletions` and then closes `done`; the configured cleanup handler is deferred before the main loop, so it completes before `done` closes. Both close callers therefore wait for cleanup by construction. |
+| Attribute supplied 10s panic | Aggregate package timeout is the leading explanation; isolated result pending | 75% | Panic reports the test as `(0s)`, consistent with the package-wide 10s alarm firing as this test begins. This test's own waits are bounded at 1s per stage / 25ms negative assertions; truncated output has no test-local failure message. |
+| Verify focused test and aggregate suite | Awaiting user local run | 0% | Run the focused test with 15s, then the full suite with 60s. If focused test fails, provide its complete output. |
+| Keep test grouping and avoid speculative synchronization changes | In progress | 100% | Keep test in existing `page_test.go`; no new test file. No production change without isolated reproduction. CI ignored completely. |
+
+Recommended PowerShell commands:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+The 60s full-suite timeout is diagnostic only. CI ignored completely.
