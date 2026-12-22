@@ -33,3 +33,7 @@ The first layout box is the root-level 800px container; the styled parent is its
 
 ## Follow-up fixture correction (class-based lookup)
 The intermediate layout-tree depth is not stable for this fixture: the previous positional lookup selected an unstyled 800px wrapper instead of the styled parent, causing the reported width/edge/descendant assertions to cascade. The regression now locates the `.parent`, `.child`, and `.grandchild` boxes through each box's source DOM class, independent of wrapper depth. No production layout code changed. Validation is pending.
+
+
+## Second failure investigation
+The class-based lookup still returns a box with 800px width, zero vertical padding/borders, and descendants at zero height. This indicates the selected box's computed style or the fixture's stylesheet application differs from the intended .parent rule; it is not safe to change layout production logic based only on those downstream assertions. Added failure diagnostics for the selected node's tag, attributes, and computed style to identify the exact selector/cascade mismatch on the next focused run. Validation pending.
