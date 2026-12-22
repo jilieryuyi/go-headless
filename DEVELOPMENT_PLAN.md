@@ -1051,3 +1051,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify horizontal and vertical percentage margins against nested BFC containing-block content width | Regression added; validation pending | 100% test implementation | Added `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth`; 278px containing block yields 27.8px/13.9px margins on both axes. |
 | Verify percentage margins on a promoted display:contents descendant use the real parent width | Regression added; validation pending | 100% test implementation | Added `TestLayoutDisplayContentsPromotedPercentageMarginsUseRealContainingBlock`; 800px parent yields 80px/40px margins and 680px auto content width. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1265 — negative percentage margins with min/max-width constraints
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify negative percentage margin with content-box min-width overriding max-width | Regression added; validation pending | 100% test implementation | Added `TestLayoutNegativePercentageMarginsWithMinOverMaxWidth`; 75% min-width wins over 60% max-width and the LTR end-side margin absorbs remaining free space. |
+| Verify border-box edge deductions and RTL auto-margin allocation under negative free space | Regression added; validation pending | 100% test implementation | The same test covers 24px border-box edges; `TestLayoutRTLNegativePercentageMarginWithMinWidthAndAutoMargin` checks direction-aware allocation. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
