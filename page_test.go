@@ -5059,6 +5059,15 @@ func TestPageEvalDrainsPromiseJobsBeforeReturning(t *testing.T) {
 
 
 func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
+	watchdogDone := make(chan struct{})
+	defer close(watchdogDone)
+	go func() {
+		select {
+		case <-watchdogDone:
+		case <-time.After(5 * time.Second):
+			t.Errorf("TestBrowserConcurrentCloseWaitsForCleanup exceeded 5s; goroutines:\\n%s", pageTestGoroutineDump())
+		}
+	}()
 	browser, err := New()
 	if err != nil {
 		t.Fatal(err)
