@@ -5035,3 +5035,13 @@ go test ./... -count=1 -v -timeout 300s
 | Correct regression expectation | Implemented; validation pending | 100% implementation | Changed `list-item block flow-root` from expected false to true in `TestLayoutDisplayBFCClassification`. No production behavior changed. |
 | Validate focused and full test suites | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutDisplayBFCClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
 | Keep changes grouped and on main | Complete | 100% | Reused `layout_test.go`; no new files or branches. Ignore CI completely. |
+
+
+### Stage 1690 — Reconcile stale local list-item BFC expectation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Compare the reported failure with current main | Completed | 100% | The reported assertion expects `list-item block flow-root` to be false. Current `main` already contains the Stage 1689 correction: the case expects true in `TestLayoutDisplayBFCClassification`. |
+| Confirm classifier semantics | Completed | 100% | `displayEstablishesBlockFormattingContext` recognizes the valid three-keyword list-item + block + flow-root form as a BFC-establishing display. The reported actual value (`true`) matches current main's intended result; changing production code to return false would regress the classifier. |
+| Resolve the reported failure | Completed on current main; local sync required | 100% repository fix | No additional source change is needed. The failing output is from a checkout whose test expectation predates Stage 1689. Sync the local checkout with `origin/main` before running the test again. |
+| Validation and workflow | Pending local sync | 0% new local validation | Do not rerun tests here; the user supplied the failure output and the current main source/test were inspected. CI remains intentionally ignored. Keep tests in `layout_test.go`; no new test file or branch. |
