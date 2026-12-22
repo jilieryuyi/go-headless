@@ -11888,3 +11888,17 @@ Status: regression committed; local validation pending.
 **Production commits:** 753051b172cb15f8e5122665656ca0e1267ea9ff; 8810950acfc8c919ac7030f76210c2cedd13a3d6; ae954bc24e7c891368c133d48d80f3017b937086.
 **Regression test commit:** a9b5f76c517bba2c6f70663d83aceab967b8ac6c.
 **Validation note:** committed directly to main. Local Go execution is not available through the current GitHub connector; the new regression is not execution-verified.
+
+### Stage 1222 — Overflow-axis computed values and BFC establishment
+
+**STATUS: REGRESSION MATRIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add table-driven coverage for the overflow-x/overflow-y computed-value interaction used by `establishesBlockFormattingContext`.
+- [x] Cover visible/visible, clip/visible, visible/clip, clip/clip, hidden/visible, visible/scroll, clip/auto, hidden/clip, overlay, normalization, and omitted-axis defaults.
+- [x] Keep the cases grouped in the existing `layout_test.go`; no new test file and no production-code change.
+- [ ] Run the focused overflow-axis regression and related BFC/margin-collapse tests.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** 186eb22d5c15f0c1ac772018f2d95549c8e96e6b.
+**Validation note:** committed directly to `main`. The GitHub repository connector does not provide a local Go runtime; the regression matrix has not been execution-verified.
