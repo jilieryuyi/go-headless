@@ -1784,6 +1784,12 @@ func TestInterruptInWrappedFunction2Recover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if got := len(rt.vm.tryStack); got != 0 {
+		t.Fatalf("VM try stack was not fully unwound: %d frames remain", got)
+	}
+	if got := len(rt.vm.callStack); got != 0 {
+		t.Fatalf("VM call stack was not fully unwound: %d frames remain", got)
+	}
 	if vCalled != 2 {
 		t.Fatalf("v was not called exactly twice but %d times", vCalled)
 	}
