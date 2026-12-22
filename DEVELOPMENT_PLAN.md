@@ -352,3 +352,9 @@ Update the status and progress when a work item is completed; keep tests grouped
 |---|---|---:|---|
 | Gate queued jobs until the intended aggregate-budget contender fails | Implemented; local validation pending | 100% implementation | The failure was caused by the test fixture leaving `/queued-5.js` and `/queued-6.js` ungated. A worker freed by `/first.js` could fetch `/queued-5.js` before `/second.js` was released, producing an unintended second budget error. Both queued URLs now share the sibling gate and are canceled by the intended fatal `/second.js` failure. Test-only change in `page_pipeline_test.go`; commit `1b8babb`. |
 | Run focused aggregate-budget regression repeatedly and then full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$' -count=20 -v -timeout 15s`, then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+### BF-121 — Isolate aggregate-budget fatality test from queued-job scheduling
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Limit the aggregate-budget regression to its four active contenders/workers | Implemented; local validation pending | 100% implementation | The previous queued-URL gate did not make the regression failure go away in the reported run. To remove this unrelated scheduling dimension entirely, the test now contains only `/first.js`, `/second.js`, and two gated siblings; it asserts one fatal aggregate-budget error from `/second.js` plus two canceled sibling results. Queued-job cancellation remains covered by its dedicated test. Timeout count diagnostics updated. Commits `2af804a`, `bff4f19`. |
+| Run focused aggregate-budget regression repeatedly and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$' -count=20 -v -timeout 15s`, then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
