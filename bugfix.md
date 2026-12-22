@@ -416,3 +416,13 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - [ ] Re-run all three focused tests and the full suite with the 10-second timeout.
 - Diagnostic commit: pending.
 - Validation: pending; BF-062 remains unresolved.
+
+
+## BF-063 — Exhaustive CSS cycle graph test timeout
+
+- **Failure:** `TestCSSFourNodeCycleGraphMatchesOracleWithDuplicateAndMissingEdges` exceeded the 10-second Go test timeout during the exhaustive four-node directed-graph matrix.
+- **Cause:** The test evaluated reachability independently for each node and repeatedly allocated BFS `visited` slices and queues for every outgoing edge, duplicating work across all 65,536 graphs.
+- **Change:** Keep exhaustive graph coverage, duplicate-edge inputs, and missing-target inputs. Replace repeated BFS oracle work with one fixed-size bitset transitive-closure calculation per graph (Floyd–Warshall over four vertices). The production SCC implementation is unchanged.
+- **Files:** `css_test.go`; this ledger.
+- **Status:** Optimization committed; focused and full test validation pending. Do not mark verified until the user reruns the commands.
+- **Commit:** pending ledger update.
