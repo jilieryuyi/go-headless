@@ -8494,7 +8494,7 @@ func TestNavigationCandidateClosePreservesCommittedRuntimeOwner(t *testing.T) {
 // Runtime owner is still draining an in-flight request.
 func TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, "<html><body><p>committed</p></body></html>")
+		_, _ = io.WriteString(w, "<html><body><p id="committed">committed</p></body></html>")
 	}))
 	defer server.Close()
 
@@ -8557,7 +8557,7 @@ func TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation(t *testing
 		close(releaseRequest)
 		t.Fatal("replacement navigation did not publish its Runtime owner")
 	}
-	if got := page.Document(); got == nil || got.GetElementByID("p") == nil {
+	if got := page.Document(); got == nil || got.GetElementByID("committed") == nil {
 		close(releaseRequest)
 		t.Fatal("replacement navigation did not publish its Document before old-owner shutdown")
 	}
