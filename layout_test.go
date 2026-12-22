@@ -13175,11 +13175,11 @@ func TestLayoutFirstAndLastInFlowBlockChildIgnoreDisplayNoneSiblings(t *testing.
 	rules := collectCSSRules(doc)
 	outer := doc.QuerySelector(".outer").node
 	first := firstInFlowBlockChild(outer, rules)
-	if first == nil || !hasClass(first, "visible-first") {
+	if first == nil || first != doc.QuerySelector(".visible-first").node {
 		t.Fatalf("first in-flow child = %v, want visible-first after hidden/contents siblings", first)
 	}
 	last := lastInFlowBlockChild(outer, rules)
-	if last == nil || !hasClass(last, "visible-last") {
+	if last == nil || last != doc.QuerySelector(".visible-last").node {
 		t.Fatalf("last in-flow child = %v, want visible-last before hidden sibling", last)
 	}
 }
