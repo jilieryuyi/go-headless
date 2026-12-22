@@ -12480,3 +12480,12 @@ Status: regression committed; local validation pending.
 - [x] Keep both cases in the existing grouped test in `layout_test.go`; no new test file and no production change.
 - [ ] Run the focused grouped regression locally and use exact failure geometry before changing production logic.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1360 — distinguish visibility:hidden from display:none in inline boundaries
+
+- [x] Add a `visibility:hidden` inline element between promoted empty blocks; it still participates in layout and must separate their struts (23px expected gap).
+- [x] Add a `visibility:hidden` text-containing inline wrapper; its hidden text still participates in inline formatting and must preserve the boundary (23px expected gap).
+- [x] Keep both cases in the existing grouped regression in `layout_test.go`; no new test file and no production change.
+- [ ] Run the focused grouped regression locally; inspect exact geometry before any production adjustment.
+- **Status:** regression committed; local validation pending. CI ignored.
