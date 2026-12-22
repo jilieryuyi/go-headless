@@ -3151,3 +3151,8 @@ Added top- and bottom-edge regression cases combining `display:none` siblings, `
 ## Follow-up — Stage 1480 inline-before-later-block expectation
 
 Fixed the table-driven regression case whose markup starts with a block, then has inline content, then another block. The first in-flow block child is correctly the initial `.first` block; inline content only prevents first-child adjacency when it occurs before that block. The case now asserts both `wantFirst: "first"` and `wantLast: "last"`. This was a test expectation error, not a production layout defect. Local test execution pending; CI ignored.
+
+
+## Stage 1482 — inline boundaries through flattened display:contents
+
+Extended the existing inline-edge child-discovery regression to cover inline content nested inside one or more `display:contents` wrappers. This verifies the flattened child sequence—not just direct DOM siblings—determines whether the first or last block child is margin-adjacent to its parent. Leading and trailing promoted inline content block the respective edge; middle promoted inline content leaves a later block discoverable as the last block child. No production algorithm change. Local focused/full validation pending; CI ignored.
