@@ -1777,3 +1777,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Empty BFC child margins at BFC parent content edges (2026-12-22)
+
+- **Coverage added:** `TestLayoutHiddenBFCContainsOnlyEmptyBFCChildMargins` in the existing `layout_test.go`.
+- **Cases:** An empty `display: flow-root` is the only child of an `overflow: hidden` parent. Positive top/bottom margins (20px/30px) must contribute 50px to the parent's content height; mixed-sign margins (20px/-10px) must contribute 10px. The empty BFC must not collapse its own top and bottom margins together or escape the parent BFC.
+- **Production code:** No change; this stage adds a focused regression guard around existing BFC margin containment behavior.
+- **Test commits:** `d6e6a69c0be5e22e5515a603068ec629e78f28c6`, followed by assertion cleanup `37005997de53dab7044fbc7606470a6bba995320`.
+- **Validation:** Not run locally in this session; CI ignored.
+- **PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutHiddenBFCContainsOnlyEmptyBFCChildMargins$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
