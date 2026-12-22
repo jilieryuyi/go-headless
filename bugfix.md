@@ -2927,3 +2927,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; this stage adds a combined regression test.
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+## Stage 1452 — chained descendant percentage heights after nested BFC constraints
+
+- **Coverage gap:** Prior nested-BFC tests checked one percentage-height descendant after the constrained ancestor, but did not verify that the resulting definite height continues to propagate through another nested BFC level.
+- **Regression coverage:** Added `TestLayoutNestedBFCPercentageHeightPropagatesThroughDescendantChain` to the existing `layout_test.go`.
+- **Expected geometry:** A 400px border-box outer container with 30px vertical edges has 370px content height. The middle BFC's 60% min-height overrides 20% max-height and yields 192px content height after its own 30px edges. Two successive 50% descendant BFCs resolve to 96px and 48px; the natural leaf remains 20px.
+- **Production code:** Unchanged; this stage adds multi-level regression coverage.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
