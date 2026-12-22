@@ -2109,3 +2109,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify a definite positive percentage min-height wins over zero max-height and prevents empty-through margin collapse | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyBlockPercentageMinHeightOverridesZeroMaxHeightMarginCollapse` to existing `layout_test.go`. A 200px definite parent resolves the 50% minimum to 100px despite `max-height:0`; expected adjacent sibling gap is 160px. No production change/new test file. CI ignored. |
+
+### Percentage min-height signed-margin barrier — Stage 1418
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a positive percentage min-height remains a margin-collapse boundary with negative and mixed-sign adjoining margins | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyBlockPercentageMinHeightOverridesZeroMaxHeightSignedMargins` to existing `layout_test.go`. The 200px parent resolves 50% min-height to 100px despite zero max-height; negative-leading, negative-trailing, and mixed-sign cases expect sibling gaps of 145px, 145px, and 90px. No production change/new test file. CI ignored. |
