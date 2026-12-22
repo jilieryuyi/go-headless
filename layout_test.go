@@ -4856,3 +4856,18 @@ func TestLayoutInvalidNegativeMinMaxHeightAllowsMarginCollapse(t *testing.T) {
 		}
 	})
 }
+
+
+// Stage 1221: CSS height parsers reject non-finite numeric tokens.
+func TestLayoutHeightParsersRejectNonFiniteValues(t *testing.T) {
+	for _, value := range []string{"NaNpx", "+Infpx", "-Infpx", "NaN%", "+Inf%", "-Inf%"} {
+		t.Run(value, func(t *testing.T) {
+			if _, ok := layoutLengthValue(value); ok {
+				t.Errorf("layoutLengthValue(%q) accepted a non-finite value", value)
+			}
+			if _, ok := layoutPercentValue(value); ok {
+				t.Errorf("layoutPercentValue(%q) accepted a non-finite value", value)
+			}
+		})
+	}
+}
