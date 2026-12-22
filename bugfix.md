@@ -1900,3 +1900,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression-only.
 - **Commit:** `d65b5846642c2742a54821dfeef45200b1f0a025`.
 - **Validation:** Local focused/full Go tests pending; CI ignored.
+
+
+### Stage 1258 — individual auto margins under min-width overflow
+
+- **Coverage gap:** Stage 1257 covered paired auto margins only. It did not independently exercise a single auto side with a fixed opposite margin or confirm the behavior under RTL.
+- **Regression:** Added a grouped test to the existing `layout_test.go` for left-auto/right-fixed, left-fixed/right-auto, and paired auto margins in RTL.
+- **Expected behavior:** The 120% min-width produces a 960px content width in an 800px containing block. Every auto margin remains zero; fixed 12px margins remain unchanged; content X follows the used left margin.
+- **Production code:** No change; Stage 1257's overflow guard is exercised across all auto-margin combinations.
+- **Validation:** Local focused/full Go tests pending. CI ignored.
