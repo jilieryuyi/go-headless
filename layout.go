@@ -177,6 +177,24 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	}
 	widthStyle := style
 	atomicInline := isAtomicInlineBlockDisplay(display)
+	if atomicInline && (strings.EqualFold(trimCSSWhitespace(style["margin-left"]), "auto") ||
+		strings.EqualFold(trimCSSWhitespace(style["margin-right"]), "auto")) {
+		// Do not pass inline-level auto margins into the block-width equation:
+		// in RTL that equation deliberately assigns positive free space to
+		// both auto margins, which is correct for blocks but not atomic inline
+		// boxes. Keep the authored values in style for the post-resolution
+		// restoration below.
+		widthStyle = make(map[string]string, len(style))
+		for key, value := range style {
+			widthStyle[key] = value
+		}
+		if strings.EqualFold(trimCSSWhitespace(style["margin-left"]), "auto") {
+			widthStyle["margin-left"] = "0px"
+		}
+		if strings.EqualFold(trimCSSWhitespace(style["margin-right"]), "auto") {
+			widthStyle["margin-right"] = "0px"
+		}
+	}
 	emptyAtomicInline := atomicInline && atomicInlineHasNoVisibleContent(node, rules)
 	if emptyAtomicInline {
 		// For an empty atomic inline box, shrink-to-fit has zero preferred
