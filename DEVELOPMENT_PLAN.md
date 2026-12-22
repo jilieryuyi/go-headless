@@ -4985,7 +4985,19 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Validate composite containment BFC cases | Completed (user-reported full suite) | 100% | User reports the full `go test ./... -count=1 -v -timeout 300s` suite passed; Stage 1684 is validated. |
-| Add positive and negative classifier cases | Implemented; validation pending | 100% implementation | Added a table-driven unit test for absolute/fixed positioning, floats, containment modes, content-visibility, query containers, and non-triggering controls such as relative positioning, size/style-only containment, visible/clip overflow, and normal container type. |
+| Add positive and negative classifier cases | Implemented and validated | 100% implementation | Added a table-driven unit test for absolute/fixed positioning, floats, containment modes, content-visibility, query containers, and non-triggering controls such as relative positioning, size/style-only containment, visible/clip overflow, and normal container type. |
 | Keep classifier scope explicit | Complete | 100% | Tests the existing BFC classification predicate directly; does not imply out-of-flow positioning, float layout, or full containment rendering is implemented. |
-| Validate focused matrix and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutIndependentFormattingContextClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not rerun prior passing commands. Ignore CI completely. |
+| Validate focused matrix and full suite | Completed (user-reported full suite) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed completely, validating the independent-formatting-context positive and negative classification cases. Do not rerun. Ignore CI completely. |
+| Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
+
+
+### Stage 1686 — Display keyword BFC classification matrix (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate general BFC classification boundaries | Completed (user-reported full suite) | 100% | User reports the full test suite passed; Stage 1685 is validated. |
+| Cover display BFC aliases and modern syntax | Implemented; validation pending | 100% implementation | Added direct table-driven coverage for legacy BFC display values, block/inline plus flow-root/table/flex/grid in both keyword orders, and supported list-item flow-root combinations. |
+| Cover non-BFC and malformed display forms | Implemented; validation pending | 100% implementation | Added negative cases for block/inline/flow/contents/none, non-BFC inner types, duplicate/contradictory tokens, unsupported combinations, and empty values. |
+| Keep implementation claims bounded | Complete | 100% | Directly tests the BFC display classifier; does not claim complete CSS Display parsing or full table/flex/grid layout support. |
+| Validate focused matrix and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutDisplayBFCClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing commands. Ignore CI completely. |
 | Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
