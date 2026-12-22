@@ -492,6 +492,56 @@ func TestHTTPResourceLoaderReservesOnlyAcceptedResponseChunks(t *testing.T) {
 	}
 }
 
+
+type resourceBodyReadError struct {
+	done bool
+}
+
+func (r *resourceBodyReadError) Read(buffer []byte) (int, error) {
+	if r.done {
+		return 0, io.EOF
+	}
+	r.done = true
+	return copy(buffer, []byte("partial")), errors.New("injected response-body read failure")
+}
+
+func (r *resourceBodyReadError) Close() error { return nil }
+
+// TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure verifies that
+// response bytes consumed before a transport body error remain charged to
+// both the resource-class budget and every navigation ancestor.
+func TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/partial")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loader := &HTTPResourceLoader{Client: &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header: make(http.Header),
+				Body: &resourceBodyReadError{},
+				Request: request,
+			}, nil
+		}),
+	}}
+	navigation := NewResourceBudget(32)
+	resourceClass := newChildResourceBudget(16, navigation)
+	_, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet,
+	}, 16, resourceClass)
+	if fetchErr == nil || !strings.Contains(fetchErr.Error(), "injected response-body read failure") {
+		t.Fatalf("fetch error = %v, want injected body read failure", fetchErr)
+	}
+	const consumed = int64(len("partial"))
+	if got := resourceClass.Used(); got != consumed {
+		t.Errorf("resource-class budget used = %d, want consumed bytes %d", got, consumed)
+	}
+	if got := navigation.Used(); got != consumed {
+		t.Errorf("navigation budget used = %d, want consumed bytes %d", got, consumed)
+	}
+}
+
 func TestHTTPResourceLoaderHonorsCancellation(t *testing.T) {
 	started := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
