@@ -2545,6 +2545,72 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	if active != 0 { t.Fatalf("fetch workers still active after fatal budget failure returned: %d", active) }
 }
 
+func TestStartAsyncScriptResourceFetchesReturnsQueuedJobsAfterParentCancellation(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{fetchRelease: make(chan struct{})}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1009, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	scripts := []pageScript{
+		{src: "/cancel-1.js", order: 0},
+		{src: "/cancel-2.js", order: 1},
+		{src: "/cancel-3.js", order: 2},
+		{src: "/cancel-4.js", order: 3},
+		{src: "/queued-5.js", order: 4},
+		{src: "/queued-6.js", order: 5},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	results, done, err := page.startAsyncScriptResourceFetches(ctx, owner, scripts, baseURL, NewResourceBudget(1024), 1024)
+	if err != nil {
+		cancel()
+		t.Fatalf("start async fetches: %v", err)
+	}
+	deadline := time.After(2 * time.Second)
+	for {
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		if active == maxConcurrentScriptFetches {
+			break
+		}
+		select {
+		case <-deadline:
+			cancel()
+			t.Fatalf("active fetch workers = %d, want %d before cancellation", active, maxConcurrentScriptFetches)
+		case <-time.After(time.Millisecond):
+		}
+	}
+	cancel()
+	canceledResults := 0
+	for i := 0; i < len(scripts); i++ {
+		select {
+		case result := <-results:
+			if !errors.Is(result.err, context.Canceled) {
+				t.Errorf("result %d error = %v, want context.Canceled", i+1, result.err)
+			} else {
+				canceledResults++
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatalf("timed out waiting for canceled async result %d/%d", i+1, len(scripts))
+		}
+	}
+	if canceledResults != len(scripts) {
+		t.Fatalf("canceled terminal results = %d, want %d", canceledResults, len(scripts))
+	}
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatalf("fetch coordinator error = %v, want context.Canceled", err)
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("fetch workers still active after cancellation: %d", active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/slow.js": 180 * time.Millisecond,
