@@ -230,18 +230,18 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			previousStrut := emptyBlockMarginStrut(previousFlowNode, previousFlowBox, rules)
 			currentStrut := emptyBlockMarginStrut(child, childBox, rules)
 			// The previous content edge is the reference point for the gap
-				// between these empty leaves. Its own through-strut determines
-				// the distance to the next edge; do not subtract its top-edge
-				// chain, which is already represented by Content.Y.
-				var targetY float64
-				if inlineBoundarySincePrevious {
-					// Inline content separates the two block struts, but each
-					// empty block still collapses its own top and bottom margins.
-					targetY = previousFlowBox.Content.Y + previousStrut.value() + currentStrut.value()
-				} else {
-					// Whitespace is transparent: all four margins join one strut.
-					targetY = previousFlowBox.Content.Y + previousStrut.addStrut(currentStrut).value()
-				}
+			// between these empty leaves. Its through-strut determines the
+			// distance to the next edge; do not subtract its top-edge chain,
+			// which is already represented by Content.Y.
+			var targetY float64
+			if inlineBoundarySincePrevious {
+				// Inline content separates the two block struts, but each
+				// empty block still collapses its own top and bottom margins.
+				targetY = previousFlowBox.Content.Y + previousStrut.value() + currentStrut.value()
+			} else {
+				// Whitespace is transparent: all four margins join one strut.
+				targetY = previousFlowBox.Content.Y + previousStrut.addStrut(currentStrut).value()
+			}
 			shiftLayoutBoxY(childBox, targetY-childBox.Content.Y)
 		}
 		previousFlowNode, previousFlowBox = child, childBox
