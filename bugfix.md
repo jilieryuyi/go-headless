@@ -4203,6 +4203,7 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - [x] Record latest local failure: `TestBrowserConcurrentCloseWaitsForCleanup` times out in `go test ./... -count=1 -v -timeout 10s`.
 - [x] Re-read current `Browser.Close` and the existing grouped test in `page_test.go`.
 - [ ] Capture the complete focused goroutine dump and identify the blocked operation.
+- [x] Bound shared test goroutine diagnostics to a 256 KiB `runtime.Stack` buffer so a very large goroutine population cannot make stack formatting consume the remaining test deadline.
 - [ ] Fix the proven root cause without weakening concurrent-close guarantees.
 - [ ] Pass the focused test repeatedly and then the full local suite.
 - Audit notes: Browser.Close snapshots and clears its page registry under `b.mu`, releases that mutex before calling Page.Close, closes idle transport connections, and only then closes `closeDone`. The existing test releases its deliberately held Page state lock before awaiting the two Close calls. The user's stack excerpt ends before the relevant goroutine frames, so no specific deadlock edge is confirmed yet.
