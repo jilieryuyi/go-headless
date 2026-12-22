@@ -171,16 +171,6 @@ func TestLayoutPercentageMinMaxHeightRequireDefiniteContainingBlock(t *testing.T
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			// Inline outer display boxes are intentionally absent from the
-			// block-only layout tree. Keep their BFC semantics covered without
-			// indexing them as ordinary block children in this geometry test.
-			if display := testDisplayValue(tc.bfc); display != "" && isInlineLevelDisplay(display) {
-				if !displayEstablishesBlockFormattingContext(display) ||
-					!establishesBlockFormattingContext(map[string]string{"display": display}) {
-					t.Fatalf("inline display %q must establish a BFC", display)
-				}
-				return
-			}
 			source := `<html><head><style>
 				html, body { margin: 0; }
 				.box { ` + tc.style + ` }
@@ -900,6 +890,7 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "unknown list-item display keyword is invalid", bfc: "display: block list-item contents;", nonBFC: true},
 		{name: "block flow alias is not a BFC", bfc: "display: block flow;", nonBFC: true},
 		{name: "list-item flow is not a BFC", bfc: "display: list-item flow;", nonBFC: true},
+		{name: "inline list-item flow is not a BFC", bfc: "display: inline list-item flow;", nonBFC: true},
 		{name: "block list-item flow is not a BFC", bfc: "display: block list-item flow;", nonBFC: true},
 		{name: "list-item with grid inner type is invalid", bfc: "display: block grid list-item;", nonBFC: true},
 		{name: "multi-keyword display with two inner types is invalid", bfc: "display: block flex table;", nonBFC: true},
@@ -941,12 +932,15 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			// Inline outer display boxes are omitted by the current block-only
-			// layout tree. Verify their BFC classification without treating
-			// them as ordinary block-flow geometry children.
+			// layout tree. Verify their expected BFC classification (including
+			// negative controls) without indexing them as block-flow children.
 			if display := testDisplayValue(tc.bfc); display != "" && isInlineLevelDisplay(display) {
-				if !displayEstablishesBlockFormattingContext(display) ||
-					!establishesBlockFormattingContext(map[string]string{"display": display}) {
-					t.Fatalf("inline display %q must establish a BFC", display)
+				wantBFC := !tc.nonBFC
+				if got := displayEstablishesBlockFormattingContext(display); got != wantBFC {
+					t.Fatalf("display-level BFC classification for %q = %v, want %v", display, got, wantBFC)
+				}
+				if got := establishesBlockFormattingContext(map[string]string{"display": display}); got != wantBFC {
+					t.Fatalf("style-map BFC classification for %q = %v, want %v", display, got, wantBFC)
 				}
 				return
 			}
