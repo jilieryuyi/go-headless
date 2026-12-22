@@ -3778,3 +3778,6 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 The 60s suite timeout is diagnostic only, not a production fix. CI ignored completely.
+
+
+**Repeat report (2026-12-23):** The same test again appears as `(0s)` under `go test ./... -timeout 10s`. The existing test still has a 100ms context and a 3s local Navigate watchdog. This repeat does not add evidence of a local cancellation defect. The requested focused command has not yet been supplied; do not keep rerunning the full suite with the same 10s package deadline and interpreting whichever test happens to be active at the alarm as the cause.
