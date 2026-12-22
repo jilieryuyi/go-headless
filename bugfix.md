@@ -5109,3 +5109,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** Awaiting focused test result; no pass claimed.
 - **CI:** Ignored completely.
 - **Test commit:** `14a1ffd100b018f0453ad0825e1461aca311d6df`.
+
+
+### BF-190 — Positional lookup still selected the wrong layout box in the conflicting-constraints regression
+
+- **Reported failures:** The four `TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstraintsAndWidthBasedPadding` variants still reported a parent width of 800px.
+- **Correction to previous diagnosis:** The earlier fixed child-index path was not reliable for the actual parsed/layout tree. Do not infer semantic element identity from child positions.
+- **Fix:** Recursively locate `.parent` and `.atomic` using each `LayoutBox.sourceNode` class attribute. The assertion now reports `.parent` explicitly and checks its 400px × 200px content box. Existing expected atomic geometry assertions remain unchanged.
+- **Scope:** Test-only change in `layout_width_constraints_test.go`; no production layout code changes and no new test files.
+- **Validation:** Awaiting user execution; no pass claimed.
+- **CI:** Ignored completely.
+- **Test commit:** `81f2ed56e16aa74abd43c4a9bcce9ca79ab65966`.
