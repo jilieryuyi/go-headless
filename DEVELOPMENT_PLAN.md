@@ -3674,3 +3674,18 @@ $env:GOTRACEBACK = "all"
 go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated$' -count=1 -v -timeout 10s *> D:\\onrequest-metadata-snapshot.log
 Get-Content D:\\onrequest-metadata-snapshot.log
 ```
+
+
+#### Stage 1603 follow-up — distinguish package timeout from test-local hang
+
+- [x] Re-evaluated the supplied timeout header: `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (0s)` means the currently running test had only just started when the package-wide 10-second alarm fired. This output alone does not establish that the OnRequest test itself blocked.
+- [x] Kept the committed phase watchdog as a discriminator; it reports only if this test itself remains active for 6 seconds.
+- [ ] Run the focused test independently, then run the full suite with a realistic package timeout (suggested 60s) to determine whether the suite simply exceeds the 10-second global budget.
+- [ ] Change production code only if the focused test or phase dump demonstrates a reproducible functional hang.
+
+Recommended commands:
+
+```powershell
+go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
