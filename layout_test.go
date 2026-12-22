@@ -4685,6 +4685,7 @@ func TestLayoutMinHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
 		minHeight string
 		childMarginTop string
 		wantParentHeight float64
+		wantNextY float64
 	}{
 		{name: "positive min-height with positive child margin", minHeight: "100px", childMarginTop: "20px", wantParentHeight: 100},
 		{name: "positive min-height with negative child margin", minHeight: "100px", childMarginTop: "-20px", wantParentHeight: 100},
@@ -5738,6 +5739,17 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 			wantChildY: 40,
 			wantParentHeight: 80,
 		},
+		{
+			name: "promoted flow-root keeps external margins while containing descendant margins",
+			wrapperStyle: "display: contents;",
+			innerContents: true,
+			childStyle: "display: flow-root;",
+			promotedMargins: "margin-top: 20px; margin-bottom: -5px;",
+			wantParentY: 10,
+			wantChildY: 60,
+			wantParentHeight: 100,
+			wantNextY: 125,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -5770,8 +5782,8 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 				t.Fatalf("unexpected promoted BFC geometry: parent=%+v promoted=%+v grandchild=%+v; want parent y=%v height=%v grandchild y=%v",
 					parent, promoted, grandchild, tc.wantParentY, tc.wantParentHeight, tc.wantChildY)
 			}
-			if tc.childStyle == "display: flow-root;" && next.Content.Y != 105 {
-				t.Fatalf("following sibling Y after promoted flow-root = %v, want 105", next.Content.Y)
+			if tc.wantNextY != 0 && next.Content.Y != tc.wantNextY {
+				t.Fatalf("following sibling Y after promoted flow-root = %v, want %v", next.Content.Y, tc.wantNextY)
 			}
 		})
 	}
