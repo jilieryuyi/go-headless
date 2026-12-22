@@ -4470,3 +4470,14 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 
 
 **Repeat report (2026-12-23):** The same test again appears as `(0s)` when the full package test binary hits `-timeout 10s`. Its own Navigate wait is bounded at 3s and the context deadline is 100ms. The user has not yet provided the focused-test output, so this remains an aggregate-timeout attribution rather than a confirmed Runtime interruption bug. Do not change production cancellation logic on this evidence.
+
+
+### BF-142 — TestPageConcurrentCloseWaitsForCleanup package-timeout attribution
+
+- Audited the existing test in `page_test.go`. It intentionally holds `page.jsMu`, starts the first `Page.Close`, waits until `page.closed` is set, starts a second Close and checks it remains blocked, then checks the Runtime owner stops before `jsMu` is released. Both Close calls must finish after release.
+- The test has a 6-second watchdog reporting the active phase and full goroutine dump. Its individual lock acquisition, Runtime owner shutdown, and Close completion checks are bounded at 1 second.
+- Audited `Page.Close` in `page.go`: it marks the page closed and detaches navigation cancellation under `navMu`, cancels navigation and closes the Runtime owner before acquiring `jsMu`, clears the owner under `ownerMu`, removes the page from the browser, and closes `closeDone`. A concurrent Close waits on `closeDone`.
+- The supplied panic reports `TestPageConcurrentCloseWaitsForCleanup (0s)`, which indicates the package-wide `-timeout 10s` alarm fired just as this test began. The truncated output does not include its own 6-second phase watchdog report; this is not proof of a Close deadlock.
+- Focused verification: `go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s`.
+- Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
+- If the focused test fails, use the watchdog's phase and goroutine dump to locate the exact blocked synchronization step before changing `Page.Close`. Keep tests in `page_test.go`; no new test file. CI ignored completely.
