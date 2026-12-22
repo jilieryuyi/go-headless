@@ -11078,6 +11078,36 @@ func TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC(t *testing.T) {
 
  
 
+// Stage 1527: same-tag DOM siblings are not interchangeable layout children.
+func TestLayoutEmptyBlockSubtreeRejectsSameTagWrongDOMNode(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 12px; }
+		.first { height: 0; margin-top: 90px; }
+		.other { height: 0; margin-top: 70px; }
+	</style></head><body>
+		<div class="outer"><div class="first"></div><div class="other"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer := doc.QuerySelector(".outer").node
+	first := doc.QuerySelector(".first").node
+	other := doc.QuerySelector(".other").node
+	box := &LayoutBox{
+		TagName: "div",
+		sourceNode: outer,
+		Children: []*LayoutBox{{TagName: "div", sourceNode: other}},
+	}
+	if emptyBlockSubtree(outer, box, collectCSSRules(doc), false, 600) {
+		t.Fatal("empty subtree accepted a same-tag layout box belonging to a different DOM sibling")
+	}
+	if layoutBoxMatchesNode(&LayoutBox{TagName: "div", sourceNode: first}, other) {
+		t.Fatal("layout box matched a different same-tag DOM node")
+	}
+}
+
 // Stage 1526: an empty-subtree walk must reject mismatched child boxes.
 func TestLayoutEmptyBlockSubtreeRejectsMismatchedChildBox(t *testing.T) {
 	source := `<html><head><style>
