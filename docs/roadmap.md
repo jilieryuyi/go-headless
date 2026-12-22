@@ -13362,7 +13362,7 @@ Status: regression committed; local validation pending.
 
 **Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
 
-- [x] Add table-driven cases in layout_test.go for smaller positive, larger positive and negative leading margins.
-- [x] Assert collapsed leading gaps, trailing gap, constrained content height and outer height.
+- [x] Add table-driven cases in layout_test.go for smaller positive, larger positive, negative, equal and zero leading margins.
+- [x] Assert collapsed leading gaps, trailing gap, constrained content height and outer height; correct expected values to include the 3px top border.
 - [ ] Run `go test . -run '^TestLayoutHiddenBFCMinHeightOverrideLeadingMarginStrut$' -count=1 -timeout 10s` and record results.
 - [ ] Continue mixed block/BFC boundary coverage without waiting for CI.
