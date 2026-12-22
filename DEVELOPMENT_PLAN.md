@@ -3717,3 +3717,23 @@ go test ./... -count=1 -v -timeout 60s
 go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1606 — Attribute parser-script context-cancellation timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `TestPageJavaScriptExecutionHonorsContextCancellation` and its navigation/Runtime-owner cancellation path | Source audit complete | 100% | The test serves a parser-blocking infinite JavaScript loop, gives Navigate a 100ms context, waits at most 3s for Navigate to return, and verifies the prior Document is preserved. The Runtime owner has a context watcher that calls Runtime.Interrupt during initialization; ordinary requests also join their interrupt watcher before clearing interruption. |
+| Attribute the reported package timeout | Package-wide timeout is the leading explanation; isolated result pending | 75% | The panic identifies this test as running for `(0s)` when the test binary's global `-timeout 10s` alarm fires. That means this test had just started; it does not establish that its own 3s wait or JS interruption hung. The command's 10s budget covers the entire package test binary. |
+| Verify the test independently and distinguish aggregate duration from a local hang | Awaiting user local run | 0% | Run the focused test with 15s, then the full repository suite with 60s. If the focused test stalls, provide the complete output including its bounded goroutine dump; only then change production synchronization. |
+| Preserve grouped tests and avoid speculative production changes | In progress | 100% | Keep coverage in existing `page_test.go`; no new test file. No production code changed because the supplied stack is truncated and does not prove a defect. CI ignored completely. |
+
+Recommended PowerShell commands:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+Do not treat increasing the full-suite timeout as a code fix; it is a diagnostic to test whether the repository suite simply exceeds 10 seconds. CI ignored completely.
