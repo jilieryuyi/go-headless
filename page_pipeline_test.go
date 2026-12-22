@@ -3038,6 +3038,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	}
 	var mu sync.Mutex
 	var executed []string
+	asyncFirstExecuted, asyncLaterExecuted := false, false
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
@@ -3054,10 +3055,18 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 				execution.Source = `if (order.join("|") !== "async-first|async-microtask|async-second") throw new Error("async microtasks must drain before defer execution"); order.push("defer")`
 			}
 			err := (headlessJSScriptExecutor{}).Execute(ctx, execution)
-			if err == nil && execution.Record.SourceURL.Path == "/async-later.js" {
-				// Release the deferred resource only after the second async
-				// script's execution task and its microtask checkpoint complete.
-				releaseDeferOnce.Do(func() { close(deferFetchRelease) })
+			if err == nil {
+				switch execution.Record.SourceURL.Path {
+				case "/async.js":
+					asyncFirstExecuted = true
+				case "/async-later.js":
+					asyncLaterExecuted = true
+				}
+				if asyncFirstExecuted && asyncLaterExecuted {
+					// Release defer only after both async execution tasks have
+					// returned from their microtask checkpoints.
+					releaseDeferOnce.Do(func() { close(deferFetchRelease) })
+				}
 			}
 			return err
 		}),
