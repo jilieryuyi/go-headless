@@ -14455,9 +14455,9 @@ Status: regression committed; local validation pending.
 
 ### Stage 1276 — nested BFC percentage min-height with an indefinite containing block
 
-**Status: PLANNED.**
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
 
-- [ ] Add one grouped regression to the existing `layout_test.go`.
+- [x] Add one grouped regression to the existing `layout_test.go`.
 - [ ] Cover an auto-height outer BFC with a nonzero min-height and a nested BFC with percentage min-height.
 - [ ] Verify the outer min-height does not make its auto height definite for the nested percentage min-height or descendant percentage height.
 - [ ] Run focused and full local Go tests plus vet.
