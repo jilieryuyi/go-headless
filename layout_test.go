@@ -14820,6 +14820,68 @@ func TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents(t *testing.T
 
 // Stage 1518: multiple empty siblings promoted through nested display:contents
 // share one signed margin strut in overflow:clip; overflow:hidden contains it.
+// Stage 1535: inline content between multiple empty block siblings must not
+// merge the siblings into one clip through-strut or contaminate outer edges.
+func TestLayoutOverflowClipInterleavedInlineKeepsSiblingAndOuterStrutsSeparate(t *testing.T) {
+	tests := []struct {
+		name string
+		separator string
+	}{
+		{
+			name: "inline content between empty siblings",
+			separator: `<div class="contents"><span class="inline">middle</span></div>`,
+		},
+		{
+			name: "whitespace between empty siblings remains transparent",
+			separator: "   \n\t   ",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.clip { overflow: clip; margin-top: 7px; margin-bottom: 9px; }
+				.contents { display: contents; }
+				.inline { display: inline; }
+				.first { height: 0; margin-top: 30px; margin-bottom: 60px; }
+				.second { height: 0; margin-top: 40px; margin-bottom: -20px; }
+			</style></head><body><div class="clip">
+				<div class="contents"><div class="first"></div></div>
+				` + tc.separator + `
+				<div class="contents"><div class="second"></div></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 2 {
+				t.Fatalf("clip should expose two block siblings, got body=%+v", body)
+			}
+			clip := body.Children[0]
+			node := doc.QuerySelector(".clip").node
+			rules := collectCSSRules(doc)
+			first := firstInFlowBlockChild(node, rules)
+			last := lastInFlowBlockChild(node, rules)
+			if first == nil || last == nil || first == last {
+				t.Fatalf("first/last block siblings = %p/%p, want distinct non-nil nodes", first, last)
+			}
+			top := emptyBlockTopMarginStrut(node, clip, rules)
+			bottom := emptyBlockBottomMarginStrut(node, clip, rules)
+			through := emptyBlockMarginStrut(node, clip, rules)
+			if top.positive != 30 || top.negative != 0 {
+				t.Errorf("clip top edge = (+%v,%v), want (+30,0)", top.positive, top.negative)
+			}
+			if bottom.positive != 9 || bottom.negative != -20 {
+				t.Errorf("clip bottom edge = (+%v,%v), want (+9,-20)", bottom.positive, bottom.negative)
+			}
+			if through.positive != 30 || through.negative != -20 {
+				t.Errorf("clip combined edge extrema = (+%v,%v), want (+30,-20)", through.positive, through.negative)
+			}
+		})
+	}
+}
+
 func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 	tests := []struct {
 		name string
