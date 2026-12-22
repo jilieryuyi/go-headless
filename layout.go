@@ -157,10 +157,12 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	box.MarginBottom = layoutMarginLength(style["margin-bottom"], availableWidth)
 	box.authoredBottomMargin = box.MarginBottom
 	box.MarginLeft = layoutMarginLength(style["margin-left"], availableWidth)
-	box.PaddingTop = layoutLength(style["padding-top"])
-	box.PaddingRight = layoutLength(style["padding-right"])
-	box.PaddingBottom = layoutLength(style["padding-bottom"])
-	box.PaddingLeft = layoutLength(style["padding-left"])
+	// CSS percentage padding (including the vertical sides) resolves
+	// against the containing block's inline size.
+	box.PaddingTop = layoutPaddingLength(style["padding-top"], availableWidth)
+	box.PaddingRight = layoutPaddingLength(style["padding-right"], availableWidth)
+	box.PaddingBottom = layoutPaddingLength(style["padding-bottom"], availableWidth)
+	box.PaddingLeft = layoutPaddingLength(style["padding-left"], availableWidth)
 	box.BorderTop = layoutLength(style["border-top-width"])
 	box.BorderRight = layoutLength(style["border-right-width"])
 	box.BorderBottom = layoutLength(style["border-bottom-width"])
@@ -707,6 +709,16 @@ func layoutSizeValue(value string, referenceWidth float64) (float64, bool) {
 		return referenceWidth * percent / 100, true
 	}
 	return 0, false
+}
+
+func layoutPaddingLength(value string, referenceWidth float64) float64 {
+	if length, ok := layoutLengthValue(value); ok {
+		return length
+	}
+	if percent, ok := layoutPercentValue(value); ok {
+		return referenceWidth * percent / 100
+	}
+	return 0
 }
 
 func layoutLength(value string) float64 {
