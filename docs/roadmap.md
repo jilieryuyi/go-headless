@@ -15384,3 +15384,8 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Concurrent Page.Close regression cleanup | Test-harness fix committed; local validation pending | 100% implementation | `TestPageConcurrentCloseWaitsForCleanup` now releases its deliberately held `page.jsMu` through an idempotent deferred closure, before deferred Browser cleanup. No production code changed; commit `9ab103c82499edd3af8b39ec761f480515435624`. CI ignored. |
 
 - [Stage 1570 record](development/1570-stage-page-concurrent-close-test-cleanup.md)
+
+
+| Redirect final-response cancellation regression cleanup | Test-harness fix committed; local validation pending | 100% implementation | Added an idempotent release for the blocked final-response handler and guaranteed cancellation/release before Browser/server teardown. The test will now expose a real navigation cancellation failure rather than hanging cleanup. Commits `905da7d1`, `10c6ce4d`; no production changes. CI ignored. |
+
+- [Stage 1571 record](development/1571-stage-redirect-final-response-cancellation-cleanup.md)
