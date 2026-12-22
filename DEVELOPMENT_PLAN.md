@@ -1761,3 +1761,18 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1344 — keep promoted non-empty blocks as empty-sibling margin-strut boundaries](docs/development/1344-stage-promoted-nonempty-margin-boundaries.md)
+
+
+### Stage 1345 — preserve inline formatting boundaries through nested display: contents
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover non-whitespace text and an inline element promoted through nested `display: contents` wrappers between two empty blocks inside a parent `flow-root`.
+- [x] Verify inline content separates the two empty-block struts: the first block's internal +30px/-12px collapse and the second block's +25px/-20px collapse remain independent, producing a 23px gap.
+- [x] Add a whitespace-only control proving whitespace remains transparent and the adjoining margins collapse together to a 10px gap.
+- [x] Verify exactly two promoted empty block layout boxes remain; inline content does not create a block child box.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1338–1345 focused tests, inline/display-contents/empty-block margin regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1345 — preserve inline formatting boundaries through nested display: contents](docs/development/1345-stage-inline-boundaries-display-contents.md)
