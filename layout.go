@@ -651,7 +651,7 @@ func displayEstablishesBlockFormattingContext(value string) bool {
 		switch fields[0] {
 		case "block", "inline":
 			switch fields[1] {
-			case "flow-root", "flex", "grid":
+			case "flow-root", "table", "flex", "grid":
 				return true
 			}
 		case "list-item":
