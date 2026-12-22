@@ -3614,3 +3614,21 @@ Get-Content D:\css-comment-fuzz-debug.log
 ```
 
 If the isolated target passes, rerun the full command with a 30-second timeout and preserve the complete output; the active goroutine stack is needed before attributing the package timeout to CSS comment removal. CI ignored completely.
+### Stage 1601 — Localize Eval/navigation overlap timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect the overlap regression and Page.Eval/Runtime-owner handoff | Source audit complete | 100% | The test holds `jsMu` during an intentionally non-terminating Eval, lets replacement navigation fetch its response, then cancels Eval so the candidate can commit. `Eval` waits for `doForGeneration` to return; the owner request watcher must interrupt the Runtime and join before publishing the result. The supplied package timeout stack is truncated before the test goroutine and does not reveal which handoff phase stalled. |
+| Add phase-aware whole-test diagnostics | Implemented | 100% | Existing `page_test.go` regression now has a 6-second watchdog that reports the last phase and bounded goroutine stacks, including stalls in deferred cleanup. Existing assertions and cancellation semantics are unchanged. |
+| Prove the blocked edge and fix production synchronization if needed | Awaiting local diagnostic | 0% | No production synchronization was changed without a complete phase-specific dump. Preserve the atomic Document/Runtime commit and Runtime-owner single-goroutine rule. |
+| Verify focused and full package tests | Awaiting user run | 0% | Keep the regression in existing `page_test.go`; no new test file. CI ignored completely. |
+
+Focused command:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout 10s *> D:\eval-navigation-overlap.log
+Get-Content D:\eval-navigation-overlap.log
+```
+
+Use the watchdog's reported phase and goroutine stacks to identify whether the stall is in Eval interrupt, navigation commit, subsequent Eval, or deferred cleanup. CI ignored completely.
