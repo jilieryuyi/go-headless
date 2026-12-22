@@ -4980,4 +4980,4 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production change:** None; no concrete production defect was established.
 - **Validation:** User reported the full suite passed before this test was added. New regression test is pending local execution.
 - **CI:** Ignored completely.
-- **Commit:** `4e85602a13ee16316309ad7038f1e9e36c3db512`.
+- **Commits:** `4e85602a13ee16316309ad7038f1e9e36c3db512` (regression test), `196e730064af9b0204a81bfe971603edcd0a9103` (deferred Browser cleanup safeguard).
