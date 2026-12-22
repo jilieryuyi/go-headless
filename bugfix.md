@@ -3360,3 +3360,16 @@ Added `TestLayoutBorderBoxMinHeightOverridesMaxHeight` to the existing `layout_t
 No production change was needed by source inspection: `constrainBlockContentHeight` applies max-height before min-height and converts both constraints to content-box values before clamping.
 
 **Status:** regression and plan entry committed on `main`; focused/full local Go validation pending. CI ignored.
+
+## Stage 1503 — descendant percentage height after border-box min-height clamp
+
+Added `TestLayoutBorderBoxMinHeightOverrideSetsDescendantPercentageHeight` to the existing `layout_test.go` as a follow-up to Stage 1502. The test verifies the full used-size propagation chain:
+
+- The parent's specified border-box height is 100px.
+- Its `min-height: 120px` overrides `max-height: 80px`.
+- Vertical padding and border total 14px, so the parent's used content height is 106px.
+- A child with `height: 50%` must resolve to 53px against that used content height.
+
+This protects the distinction between the specified pre-clamp height and the final used height passed to descendant percentage sizing. No production change or new test file.
+
+**Status:** regression and plan entry committed on `main`; focused and full local validation pending. CI ignored.
