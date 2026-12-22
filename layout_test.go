@@ -10838,6 +10838,11 @@ func TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts(
 			separatorStyle: `.inline { display: inline; }`,
 			wantGap: 23,
 		},
+		{
+			name: "whitespace-only contents siblings do not erase a nested text boundary",
+			separator: `<div class="contents">   </div><div class="contents"><div class="contents">inline text</div></div><div class="contents">   </div>`,
+			wantGap: 23,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
