@@ -13447,7 +13447,7 @@ func TestLayoutInvalidDimensionTokensDoNotCreateSizingOrMarginBarriers(t *testin
 			if _, ok := layoutPercentValue(value); ok {
 				t.Errorf("layoutPercentValue(%q) accepted invalid token", value)
 			}
-			if _, ok := layoutSignedLengthValue(value); ok && value != "1px\u00a0" {
+			if _, ok := layoutSignedLengthValue(value); ok {
 				t.Errorf("layoutSignedLengthValue(%q) accepted invalid token", value)
 			}
 			if _, ok := layoutSignedPercentValue(value); ok {
