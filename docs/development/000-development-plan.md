@@ -12000,3 +12000,20 @@ Status: regression committed; local validation pending.
 **Production commit:** 664f63fcced8bddfa54ed79e11c4b9775b465e90.
 **Bugfix ledger commit:** 38a3d1c33b904233a650507b8c3ae8506e90e247.
 **Validation note:** committed directly to `main`; no local Go runtime is available through the repository connector, so execution results remain unverified.
+
+### Stage 1229 — Correct top-margin origin after inline barriers
+
+**STATUS: PRODUCTION CORRECTION AND BUG LEDGER ENTRY COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Preserve an explicit pending barrier after non-whitespace text and inline/inline-block content interrupts adjacent block siblings.
+- [x] Offset the next block's input origin by its own top margin so its `layoutBlock` applies that margin once.
+- [x] Reuse the existing regression matrix covering inline-block and positive, negative, and mixed-sign margins.
+- [x] Record the observed 80px / -80px / -40px spacing defect as BF-080.
+- [ ] Re-run the focused inline-content regression.
+- [ ] Re-run adjacent-sibling and empty-block margin-collapse regressions.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s` and inspect all remaining failures.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Production commit:** f56e9ae23912f5a8c1b305f299b0322f7bc7a9ed.
+**Bugfix ledger commit:** pending.
+**Validation note:** based on the user's supplied full-suite failure output; local Go execution is unavailable through the repository connector.
