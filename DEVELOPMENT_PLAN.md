@@ -990,3 +990,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Cover one-auto/one-fixed margins when min-width forces auto-width overflow | Regression added; validation pending | 100% test implementation | Added a grouped case to the existing `layout_test.go`: left-auto/right-fixed, left-fixed/right-auto, and paired auto margins under RTL. Each case requires a 960px used width in an 800px containing block, zero auto margins, retained fixed margins, and the expected content X. No new test file or production change. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1259 — border-box min-width overflow and auto margins
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover border-box min-width overflow with paired auto margins | Regression added; validation pending | 100% test implementation | Added a grouped regression in `layout_test.go` requiring a 960px border-box minimum to resolve to 936px content width after 24px horizontal edges, with both auto margins remaining zero. |
+| Cover negative fixed margin plus one auto margin | Regression added; validation pending | 100% test implementation | The same grouped regression checks a -15px fixed left margin, zero auto right margin, and content X=-3px while preserving padding and borders. No new test file or production change. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
