@@ -4863,7 +4863,7 @@ func TestLayoutPercentageHeightParentChildMarginCollapseDefiniteness(t *testing.
 func TestLayoutInvalidNegativeMinMaxHeightAllowsMarginCollapse(t *testing.T) {
 	t.Run("first-child and last-child margins", func(t *testing.T) {
 		source := `<html><head><style>
-			html, body { margin: 0; }
+			html, body { margin: 0; height: 200px; }
 			.parent { min-height: -1px; max-height: -1px; }
 			.child { height: 10px; margin-top: 20px; margin-bottom: 30px; }
 			.next { height: 5px; margin-top: 5px; }
@@ -4993,7 +4993,7 @@ func TestLayoutInvalidHeightAllowsMarginCollapse(t *testing.T) {
 
 // max-height only caps content; it does not give an otherwise empty block
 // a non-zero used height or prevent its adjoining margins from collapsing.
-func TestLayoutEmptyBlockMaxHeightAllowsMarginCollapse(t *testing.T) {
+func TestLayoutEmptyBlockMaxHeightControlsMarginCollapse(t *testing.T) {
 	for _, maxHeight := range []string{"0px", "10px"} {
 		t.Run(maxHeight, func(t *testing.T) {
 			source := `<html><head><style>
