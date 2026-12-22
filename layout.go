@@ -114,7 +114,7 @@ func flattenedLayoutChildren(parent *xhtml.Node, rules []cssRule) []*xhtml.Node 
 func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64, hasDefiniteHeight bool, rules []cssRule) *LayoutBox {
 	style := computeNodeStyle(node, rules)
 	display := style["display"]
-	if display == "none" || (isInlineLevelDisplay(display) && !shouldLayoutAtomicInlineBlock(node, display, rules)) {
+	if display == "none" || (isInlineLevelDisplay(display) && !shouldLayoutAtomicInlineBlock(node, display, availableHeight, hasDefiniteHeight, rules)) {
 		return nil
 	}
 	box := &LayoutBox{TagName: node.Data}
@@ -217,7 +217,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		childStyle := computeNodeStyle(child, rules)
 		if childStyle["display"] == "none" { continue }
 		atomicInlineBoundary := isInlineLevelDisplay(childStyle["display"]) &&
-			shouldLayoutAtomicInlineBlock(child, childStyle["display"], rules)
+			shouldLayoutAtomicInlineBlock(child, childStyle["display"], contentHeightForChildren, childHasDefiniteHeight, rules)
 		if isInlineLevelDisplay(childStyle["display"]) && !atomicInlineBoundary {
 			// An inline-level box is a line-box boundary even though its own
 			// geometry is outside this block-only layout subset. Preserve the
@@ -912,7 +912,7 @@ func atomicInlineHasNoVisibleContent(node *xhtml.Node, rules []cssRule) bool {
 	return true
 }
 
-func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []cssRule) bool {
+func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, availableHeight float64, hasDefiniteHeight bool, rules []cssRule) bool {
 	if !isAtomicInlineBlockDisplay(display) || node == nil {
 		return false
 	}
@@ -938,6 +938,7 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []css
 	minWidth, hasPositiveMinWidth := layoutLengthValue(style["min-width"])
 	minWidthPercent, hasPositiveMinWidthPercent := layoutPercentValue(style["min-width"])
 	minHeight, hasPositiveMinHeight := layoutLengthValue(style["min-height"])
+	minHeightPercent, hasPositiveMinHeightPercent := layoutPercentValue(style["min-height"])
 	edges := layoutLength(style["padding-left"]) + layoutLength(style["padding-right"]) +
 		layoutLength(style["padding-top"]) + layoutLength(style["padding-bottom"]) +
 		layoutLength(style["border-left-width"]) + layoutLength(style["border-right-width"]) +
@@ -946,6 +947,7 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []css
 		(hasPositiveMinWidth && minWidth > 0) ||
 		(hasPositiveMinWidthPercent && minWidthPercent > 0) ||
 		(hasPositiveMinHeight && minHeight > 0) ||
+		(hasDefiniteHeight && hasPositiveMinHeightPercent && minHeightPercent > 0 && availableHeight > 0) ||
 		edges > 0
 }
 
