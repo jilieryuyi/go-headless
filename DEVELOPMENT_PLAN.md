@@ -5666,3 +5666,14 @@ go test ./... -count=1 -v -timeout 300s
 | Verify parent max-height geometry | Implemented in regression | 100% | The parent's max-height:60% resolves to a 360px border-box; subtracting 80px vertical padding and 4px borders yields 276px content height. |
 | Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four combinations are consolidated in layout_width_constraints_test.go; no new test file or production-code change. |
 | Validate Stage 1740 | Awaiting user execution | 0% | Run the focused Stage 1738–1740 tests, then the full suite if they pass. CI is ignored. |
+ 
+### Stage 1741 — Keep child percentage min/max-height auto under a min-height-only flow-root parent (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover modern inline flow-root child under a min-height-only auto-height parent | Regression test added; validation pending | 100% test implementation | Parent is block-level flow-root with height:auto and min-height:40%; child tests both modern inline flow-root display keyword orders. |
+| Verify percentage height, min-height, and max-height remain unresolved | Implemented in regression | 100% | The 30px intrinsic grandchild must determine the child's content height; the parent's used min-height must not make its specified auto height definite. |
+| Verify parent min-height geometry | Implemented in regression | 100% | A 240px min-height border-box less 80px vertical padding and 4px borders yields 156px content height. |
+| Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four combinations are consolidated in layout_width_constraints_test.go; no new test file or production-code change. |
+| Validate Stage 1741 | Awaiting user execution | 0% | Run the focused Stage 1738–1741 tests; if they pass, run the full suite. CI is ignored. |
+
