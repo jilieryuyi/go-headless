@@ -4359,3 +4359,24 @@ go test . -run '^(TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPa
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1642 — Prioritize Runtime Owner shutdown before queued completions (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reproduce the shutdown/discard ordering defect | Root cause identified | 100% analysis | The owner event loop used one Go `select` for shutdown and queued completions. When both were ready, Go could choose the completion branch. Although that branch checks shutdown, a completion already selected in the same scheduling window could be processed inconsistently with the intended shutdown drain path; the failing regression exposed a missing discard callback. |
+| Make shutdown a priority event | Implemented; local validation pending | 100% implementation | Added a non-blocking stop/context preflight at the top of each owner-loop iteration. Once shutdown is observable, the loop exits immediately and the deferred queue drain invokes discard callbacks outside `completionMu`. |
+| Preserve completion behavior during normal operation | Implemented | 100% | When neither stop nor parent context is canceled, the existing event selection and completion ordering remain unchanged. |
+| Keep panic containment and callback re-entry safety | Implemented | 100% | Queue drain continues to invoke callbacks through `invokePageRuntimeOwnerCallback` after unlocking. |
+| Validate regression and Runtime Owner lifecycle group | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Reused `page_test.go`; no new test file. CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics|TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain)$' -count=20 -v -timeout 120s
+go test ./... -count=1 -v -timeout 300s
+```
+
