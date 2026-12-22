@@ -1826,3 +1826,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reconstruct the BFC flow origin before applying empty-leaf margin struts | Implemented; local validation pending | 100% implementation | The Stage 1345 leaf-only correction previously added complete strut values to the previous leaf's Content.Y. That coordinate already includes the previous leaf's top margin, so the calculation double-counted it; the separated case also added the current leaf's entire top+bottom strut before positioning its content edge. The correction now reconstructs the flow origin by subtracting the previous leaf's top margin. Across inline content it adds the previous leaf's collapsed-through value and the current leaf's top margin; without inline content it applies the combined strut once. Reuses the existing grouped Stage 1345 regression in layout_test.go; no new test file. GitHub file operations cannot run Go tests, so focused and full local validation remain pending. CI ignored. |
+
+
+### Stage 1347 — preserve both empty-block struts across inline boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct separated empty-block strut positioning and nested top-edge origin | Implemented; local validation pending | 100% implementation | Re-evaluation of the Stage 1345 grouped regression showed that the inline-separated case must add both complete empty-block-through strut values: each empty block collapses its own top and bottom margins through itself, while the inline boundary prevents the two block struts from collapsing with each other. The expected 23px case is 18px + 5px; the whitespace-transparent case still combines the extrema into 10px. The previous box's complete resolved top-edge strut is now subtracted to reconstruct the shared flow origin, including eligible nested empty descendants. Existing layout_test.go coverage is reused; no new test file. Local Go test execution remains pending; CI ignored. |
