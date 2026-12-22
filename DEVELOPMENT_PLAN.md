@@ -1854,3 +1854,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Remove stale BFC-only wording from the empty-sibling correction comments and keep the recorded scope consistent with Stage 1349 | Implemented; local validation pending | 100% documentation/code-comment cleanup | Stage 1349 removed the parent-BFC gate, but the implementation comments still described the correction as BFC-only. Updated the comments to describe the actual scope: adjacent empty promoted block leaves with either inline separation or transparent whitespace. No runtime behavior changed. Stage 1349's focused regression remains pending user-local validation; CI ignored. |
+
+
+### Stage 1351 — improve empty-sibling regression failure diagnostics
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Include explicit content-edge coordinates, content heights, and child counts in the grouped empty-sibling regression failure | Implemented; local validation pending | 100% | The previous failure output printed full boxes and struts but made it unnecessarily difficult to distinguish an ineligible leaf from an unexpected geometry shift. The existing grouped test now reports the two content-edge coordinates, heights, and child counts explicitly alongside the complete boxes and resolved struts. No new test file and no runtime behavior change. CI ignored. |
