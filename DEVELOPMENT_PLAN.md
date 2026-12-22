@@ -2398,3 +2398,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Make local source/test evidence the only validation signal and exclude CI results from the workflow | Recorded | 100% process update | Per the project instruction, CI runs and results are ignored completely: they are not inspected, monitored, recorded, or used as a completion gate. Focused and full local Go tests remain the validation source when executable locally. Existing pending layout regressions, including Stages 1471–1485, remain pending until local test evidence is available. No production code or test files changed. |
+
+
+### Stage 1487 — hidden inline descendants at flattened block-flow edges
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify `display:none` inline nodes do not create false first/last margin-adjacency boundaries, including inside nested `display:contents` wrappers | Regression coverage added; local validation pending | 100% test implementation | Extended the existing table-driven `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` in `layout_test.go` with leading hidden-inline, trailing hidden-inline, and hidden-inline-inside-nested-contents cases. Hidden nodes and their large authored margins must be excluded from the flattened layout-child sequence. No production code or new test file. Run the focused edge-discovery test, then the full local suite when available. CI ignored. |
