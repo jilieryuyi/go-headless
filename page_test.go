@@ -5791,3 +5791,99 @@ func TestCloneCertificateSnapshotSyntheticConstraints(t *testing.T) {
 		}
 	}
 }
+
+
+// pageTestUncomparableReadCloser is intentionally non-comparable because it
+// contains a slice. Its pointer fields let value-receiver methods share state.
+type pageTestUncomparableReadCloser struct {
+	data []byte
+	offset *int
+	closed *bool
+}
+
+func (body pageTestUncomparableReadCloser) Read(buffer []byte) (int, error) {
+	if *body.offset >= len(body.data) {
+		return 0, io.EOF
+	}
+	n := copy(buffer, body.data[*body.offset:])
+	*body.offset += n
+	return n, nil
+}
+
+func (body pageTestUncomparableReadCloser) Close() error {
+	*body.closed = true
+	return nil
+}
+
+// Stage 1065: observer cleanup must track Body ownership without comparing
+// interface values, which can panic for non-comparable custom ReadClosers.
+func TestPageOnRequestSupportsNonComparableRequestBodyReaders(t *testing.T) {
+	for _, panicObserver := range []bool{false, true} {
+		name := "normal observer"
+		if panicObserver {
+			name = "observer panic and error dispatch"
+		}
+		t.Run(name, func(t *testing.T) {
+			browser, err := New()
+			if err != nil { t.Fatal(err) }
+			defer browser.Close()
+			page, err := browser.NewPage()
+			if err != nil { t.Fatal(err) }
+
+			originalClosed := false
+			originalOffset := 0
+			original := pageTestUncomparableReadCloser{
+				data: []byte("original request body"),
+				offset: &originalOffset,
+				closed: &originalClosed,
+			}
+			var clonedClosed []*bool
+			requestURL, err := url.Parse("https://example.test/non-comparable-body")
+			if err != nil { t.Fatal(err) }
+			request := &http.Request{
+				Method: http.MethodPost,
+				URL: requestURL,
+				Body: original,
+				GetBody: func() (io.ReadCloser, error) {
+					closed := false
+					offset := 0
+					clonedClosed = append(clonedClosed, &closed)
+					return pageTestUncomparableReadCloser{
+						data: []byte("original request body"),
+						offset: &offset,
+						closed: &closed,
+					}, nil
+				},
+			}
+			page.OnRequest(func(*http.Request, *http.Response) {
+				if panicObserver { panic("intentional observer panic") }
+			})
+			if panicObserver {
+				page.OnRequestError(func(*http.Request, error) {})
+			}
+			response := &http.Response{
+				StatusCode: http.StatusOK,
+				Header: make(http.Header),
+				Request: request,
+				Body: io.NopCloser(strings.NewReader("response body")),
+			}
+
+			page.notifyRequest(request, response, []byte("response body"), 0)
+
+			if originalClosed {
+				t.Fatal("observer cleanup closed the original non-replayable request body")
+			}
+			if len(clonedClosed) == 0 {
+				t.Fatal("GetBody was not used to create an observer-owned request body")
+			}
+			for i, closed := range clonedClosed {
+				if !*closed {
+					t.Errorf("observer-owned request body clone %d was not closed", i)
+				}
+			}
+			if panicObserver && len(clonedClosed) < 2 {
+				t.Fatalf("GetBody calls = %d, want callback and error-handler snapshots", len(clonedClosed))
+			}
+		})
+	}
+}
