@@ -13658,7 +13658,7 @@ Status: regression committed; local validation pending.
 
 ### Stage 1220 — Cover float-established BFC margin containment
 
-**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND VALIDATED IN USER-REPORTED FULL SUITE (2026-12-22).**
 
 - [x] Extend the existing parent/first-child BFC regression table with left, right, inline-start, and inline-end float values.
 - [x] Assert floated BFC child margins remain inside the parent and do not collapse through to the parent or following sibling.
@@ -13669,19 +13669,19 @@ Status: regression committed; local validation pending.
 
 ### Stage 1221 — Recognize absolute/fixed positioned BFC roots
 
-**Status: SOURCE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND VALIDATED IN USER-REPORTED FULL SUITE (2026-12-22).**
 
 - [x] Recognize `position:absolute` and `position:fixed` as independent formatting contexts for in-flow descendants.
 - [x] Extend the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table with both positioned values.
 - [x] Verify descendant top/bottom margins remain contained and do not collapse through the formatting-context root.
 - [x] Keep regression coverage in `layout_test.go`; no new test file. Do not imply that absolute/fixed out-of-flow positioning is implemented.
-- [ ] Run focused BFC regressions and full local Go validation; record actual results. Ignore CI results.
+- [x] The grouped BFC regression was included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, and 2 expected SKIP. CI ignored.
 - [ ] Continue checking other BFC-establishing CSS conditions and the separate Eval/navigation timeout investigation.
 
 
 ### Stage 1222 — CSS containment BFC margin boundaries
 
-**Status: SOURCE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND VALIDATED IN USER-REPORTED FULL SUITE (2026-12-22).**
 
 - [x] Treat `contain:layout` and `contain:paint` as BFC-establishing containment modes.
 - [x] Treat composite `contain:content` and `contain:strict` as BFC-establishing modes.
@@ -13693,17 +13693,17 @@ Status: regression committed; local validation pending.
 
 ### Stage 1223 — Correct non-BFC containment regression expectations
 
-**Status: TEST EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND VALIDATED IN USER-REPORTED FULL SUITE (2026-12-22).**
 
 - [x] Treat the reported parent/child Y=30 geometry as the expected top-margin collapse for size/style-only containment.
 - [x] Replace the incorrect negative-control Y=40 assertion with checks for margin collapse through the parent, including the bottom margin.
 - [x] Keep the correction in the existing grouped BFC test; no new test file.
-- [ ] Re-run the two reported subtests, then the focused grouped test and full local Go suite. Record actual results; ignore CI.
+- [x] The corrected negative-control assertions and grouped BFC regressions were included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, and 2 expected SKIP. CI ignored.
 
 
 ### Stage 1224 — Content visibility layout-containment BFC boundaries
 
-**Status: SOURCE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND VALIDATED IN USER-REPORTED FULL SUITE (2026-12-22).**
 
 - [x] Recognize `content-visibility:auto` and `content-visibility:hidden` as layout-containment formatting-context roots.
 - [x] Add positive margin-containment regression cases for `auto` and `hidden`.
@@ -13716,7 +13716,7 @@ Status: regression committed; local validation pending.
 
 ### Stage 1225 — CSS Display multi-keyword formatting contexts
 
-**Status: SOURCE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND VALIDATED IN USER-REPORTED FULL SUITE (2026-12-22).**
 
 - [x] Extract display-based BFC classification into a dedicated helper.
 - [x] Recognize `block flow-root` and `inline flow-root`.
