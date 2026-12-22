@@ -4534,3 +4534,21 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 - If the focused test fails, preserve the complete watchdog phase and goroutine dump and fix the demonstrated scheduler/Runtime-owner wait. Do not weaken the regression or add another test file. CI ignored completely.
+
+
+#### BF-144 — Caller cancellation while an inline page script runs forever (2026-12-23)
+
+- **Target test:** `TestPageCallerCancellationInterruptsScriptExecution` in `page_test.go`.
+- **Expected behavior:** A caller cancels navigation while the candidate document's inline JavaScript is in a non-terminating loop. Navigation must return a `context.Canceled` error promptly, retain the previously committed stable document, and emit no candidate `OnChange` or `OnLoad` callbacks.
+- **Source audit:** `Navigate` derives its navigation context from the caller. Script execution derives a bounded execution context and per-script context. `pageRuntimeOwner.doForGeneration` watches the request context and calls `Runtime.Interrupt`; after the callback exits, the owner clears the interrupt and publishes the result. The custom VM instruction loop checks its atomic interrupt flag.
+- **Current evidence:** The supplied failure is the package-wide `go test ./... -timeout 10s` alarm, and the target is shown at `(0s)`. The Go timeout applies to the entire package test binary. The target test itself has 2s bounds around request observation and cancellation completion. The truncated stack does not demonstrate that the cancellation path is deadlocked.
+- **State:** Focused verification pending; no confirmed production defect.
+- **Next commands (PowerShell):**
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageCallerCancellationInterruptsScriptExecution$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+- If the isolated test fails, use its full goroutine dump to identify whether the VM instruction loop, Runtime-owner watcher, request result handoff, or navigation cleanup is blocked. Fix the demonstrated cause without weakening cancellation assertions or creating another test file. CI ignored completely.
