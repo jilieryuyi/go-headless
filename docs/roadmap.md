@@ -15379,3 +15379,8 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Prevent the active-navigation test's blocked HTTP handler from hanging deferred server shutdown after an assertion failure | Test-harness fix committed; local validation pending | 100% implementation | Added idempotent handler release and deferred cleanup in existing `page_test.go`. No production behavior changed; the next focused run will expose any underlying assertion failure instead of masking it as a timeout. Commit: `13f279904cd5e7343d802d2dd710b85b61b461ad (initial), `e22e9d58076af45dc8ca541c48ac8bf1c82f31dd` (cleanup ordering)`. CI ignored. |
 
 - [Stage 1569 record](development/1569-stage-rejected-navigation-test-cleanup.md)
+
+
+| Concurrent Page.Close regression cleanup | Test-harness fix committed; local validation pending | 100% implementation | `TestPageConcurrentCloseWaitsForCleanup` now releases its deliberately held `page.jsMu` through an idempotent deferred closure, before deferred Browser cleanup. No production code changed; commit `9ab103c82499edd3af8b39ec761f480515435624`. CI ignored. |
+
+- [Stage 1570 record](development/1570-stage-page-concurrent-close-test-cleanup.md)
