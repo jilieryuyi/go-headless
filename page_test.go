@@ -2854,7 +2854,10 @@ func (body *pageTestReadErrorBody) Close() error { return nil }
 
 // Stage 803: response buffering failures must not replace the committed page.
 func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
-	const maxDocumentBytes = 16 << 20
+	// This regression covers transactional failure handling, not large-body
+	// throughput. Keep the over-limit fixture small so the failure path remains
+	// deterministic under the package's short test timeout.
+	const maxDocumentBytes = 256
 	tests := []struct {
 		name string
 		body func() io.ReadCloser
@@ -2902,6 +2905,7 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			page.pipeline.maxDocumentBytes = maxDocumentBytes
 
 			const baseURL = "http://page-body-failure.test"
 			if err := page.Navigate(context.Background(), baseURL+"/stable"); err != nil {
