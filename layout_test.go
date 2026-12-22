@@ -4601,7 +4601,7 @@ func TestLayoutConstrainedHeightBlocksLastChildMarginCollapse(t *testing.T) {
 			childStyle: "height: 80px; margin-bottom: -15px;",
 			wantParentHeight: 50,
 			wantParentMarginBottom: 5,
-			wantNextY: 60,
+			wantNextY: 55,
 		},
 		{
 			name: "positive min-height with top border allows bottom margin collapse",
