@@ -6222,3 +6222,26 @@ go test . -run '^TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeeps
 go test . -run '^(TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler|TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled|TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextError)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1654:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Thirty-two concurrent close callers successfully joined a parent-triggered shutdown while cleanup remained exactly once; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1655 — Close during an in-flight panicking Runtime-owner request (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit in-flight request shutdown and panic behavior | Complete | 100% | Existing tests cover close waiting for a normal in-flight request and panic recovery while the owner remains alive, but not their combined shutdown boundary. |
+| Add grouped close/panic regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp` to existing `page_test.go`. It starts a request callback, begins close, confirms close waits for the callback, then releases a panic and checks the caller receives the recovered panic while cleanup runs exactly once. No production change or new test file. |
+| Validate close/panic request interaction | Pending user local run | 0% validation | Run the focused regression repeatedly, adjacent request panic/close/cleanup tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive|TestPageRuntimeOwnerContainsRequestCallbackPanic|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
