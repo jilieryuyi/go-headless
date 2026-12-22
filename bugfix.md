@@ -4506,3 +4506,8 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 #### BF-141 follow-up — repeated 10s package alarm
 
 The repeated report is still the package-wide `-timeout 10s` panic and still identifies this test at `(0s)`; the stack is truncated before any test-body goroutine or assertion. The test's four explicit waits are each bounded at 2s, and the 50ms sleep is a fixed scheduling allowance. `Navigate` still uses the navigation sequence guard so an older deferred cleanup cannot clear a newer cancellation handle. This repetition does not constitute an isolated reproduction. Required next evidence remains the focused test output with a 15s timeout, followed by the full suite at 60s.
+
+
+#### BF-139 follow-up — repeated JavaScript cancellation timeout (2026-12-23)
+
+The test source confirms a 100ms context deadline, a 3s navigation-return watchdog, a 2s elapsed-time assertion, and a check that cancellation does not commit the candidate document. The new report is still only `panic: test timed out after 10s` with the test listed at `(0s)`; its goroutine output is truncated. Since `-timeout 10s` governs the whole package test binary, this alone does not prove the cancellation test itself is stuck. Obtain a focused run with `-timeout 15s` and complete `GOTRACEBACK=all` output before changing runtime interruption code. CI ignored.
