@@ -5577,4 +5577,16 @@ go test ./... -count=1 -v -timeout 300s
 | Verify the final parent content height and width-based padding | Implemented in regression | 100% | 400px border-box width with 10% padding gives 40px vertical padding per side; 2px borders leave 276px content height. |
 | Verify nested percentage descendants | Implemented in regression | 100% | Child height:50% resolves to 138px; grandchild height:50% resolves to 69px. |
 | Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four variants added to existing `layout_width_constraints_test.go`; no new test file and no production code change. |
-| Validate Stage 1732 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
+| Validate Stage 1732 | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1732 was added; no repeat run needed. |
+
+
+### Stage 1733 — Keep descendant percentages stable when height is within min/max bounds (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1732 full-suite validation | Passed (user-reported) | 100% | User reports the complete local suite passed after Stage 1732; no duplicate run. |
+| Cover the unconstrained interval between min-height and max-height | Regression test added; validation pending | 100% test implementation | Parent height:40% (240px), min-height:20% (120px), max-height:60% (360px) against a 600px definite containing block. Neither bound should alter the specified 240px border-box height. |
+| Verify final content height and width-based padding | Implemented in regression | 100% | 400px border-box width with 10% padding yields 40px vertical padding per side; 2px borders leave 156px content height. |
+| Verify nested percentage descendants | Implemented in regression | 100% | Child height:50% resolves to 78px; grandchild height:50% resolves to 39px. |
+| Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four variants added to existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
+| Validate Stage 1733 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
