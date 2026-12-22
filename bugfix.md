@@ -993,3 +993,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Symptom | `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` exceeded its 10-second test timeout while an infinite JavaScript loop was expected to be canceled before navigation commit. |
 | Investigation | Reviewed `Page.Eval`, `pageRuntimeOwner.doForGeneration`, the owner interrupt watcher, `runPageJavaScriptValue`, and navigation's `navMu`/`jsMu` commit order. The cancellation path uses Runtime.Interrupt and waits for the in-flight request result before releasing the Runtime. The supplied output truncates before the relevant goroutine stacks, so it does not yet identify which wait is stuck. |
 | Status | OPEN — do not change synchronization speculatively. Need the complete timeout stack or a focused reproduction to identify the blocked goroutine. |
+
+
+## BF-111 — Float-established BFC margin containment lacked regression coverage
+
+| Field | Details |
+|---|---|
+| Symptom | `establishesBlockFormattingContext` treats float values as BFC roots, but the parent/first-child margin-containment regression covered overflow and flow-root only. |
+| Root cause | The test matrix did not exercise the float-triggered BFC branch, leaving its child-margin boundary behavior unverified. |
+| Fix | Added left, right, inline-start, and inline-end float cases to the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table. The cases assert child margins remain inside the parent, parent content height includes them, and following-sibling flow remains consistent. |
+| Scope | BFC margin semantics only. Float positioning and float exclusion geometry remain unimplemented and are not asserted. No new test file. |
+| Validation | Regression committed directly to `main` in `5c34607`; focused/full local tests and vet pending. CI ignored. |
