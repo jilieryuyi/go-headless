@@ -12030,5 +12030,5 @@ Status: regression committed; local validation pending.
 - [ ] Ignore all CI results.
 
 **Production commit:** cf29a631616dfe07f1d3e49828391101f342dffd.
-**Bugfix ledger commit:** pending.
+**Bugfix ledger commit:** 4327039ea952fba51e6d25f51743669d0ecd87f8.
 **Validation note:** the correction addresses the exact compiler scope errors supplied by the user; local Go execution is unavailable through the repository connector.
