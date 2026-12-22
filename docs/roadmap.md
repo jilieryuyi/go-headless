@@ -14642,3 +14642,16 @@ Status: regression committed; local validation pending.
 - CI results ignored by project instruction.
 
 - [Stage 1289 — transitive definiteness isolation through nested auto-height BFCs](development/1289-stage-transitive-bfc-percentage-definiteness.md)
+
+
+### Stage 1290 — transitive definiteness isolation for descendant percentage max-height
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a resolved percentage max-height ancestor, an intermediate auto-height flow-root, and a grandchild percentage max-height.
+- [x] Verify the inner border-box is not incorrectly clamped to 70px.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1290 — transitive definiteness isolation for descendant percentage max-height](development/1290-stage-transitive-bfc-percentage-max-height.md)
