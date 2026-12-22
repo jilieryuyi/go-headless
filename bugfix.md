@@ -1116,3 +1116,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 | Regression | Extended the existing parent-cancellation async-fetch test to record started URLs and assert that only the already-active bounded worker set started; queued URLs are never passed to the fetcher after cancellation. No new test file. |
 | Scope | Prevents post-cancellation fetch starts. This does not yet establish or resolve the separate TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure timeout; its full goroutine stack is still needed to identify the exact blocked wait. |
 | Validation | Implementation committed directly to main; focused/full local Go tests and vet pending. CI ignored. |
+
+
+### BF-117 partial handoff regression diagnostics update
+
+- Replaced the previous delay-based completion ordering with per-URL release gates. The test waits until both fetch workers have entered the fetcher, releases the request intended to be accepted, waits for the owner completion queue's final slot to fill, and then releases the request expected to fail enqueue.
+- The test now captures owner queue occupancy, owner execution state, and a goroutine dump when worker startup, queue saturation, result delivery, coordinator termination, owner request completion, or accepted-result delivery times out.
+- Commits: deterministic scheduling `0c003d2`; timeout diagnostics `02807b0`; newline formatting `cd002ef`; worker-start timeout dump `3675946`.
+- **Status:** deterministic regression and diagnostics are implemented; local focused repetition is still required. The source review has not established a production root cause for the reported timeout. Do not mark this issue fixed until the focused test passes and, if it fails, the new dump identifies the blocked goroutine.
