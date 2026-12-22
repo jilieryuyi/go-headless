@@ -5943,6 +5943,8 @@ func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
 		{name: "modern inline flex element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline flex;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "modern inline grid element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline grid;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "modern inline table element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline table;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "modern inline flow-root element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline flow-root;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "modern reversed flow-root inline element", separator: `<span class="separator">x</span>`, separatorStyle: "display: flow-root inline;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "negative margins remain separate", separator: "inline text", firstBottom: "-20px", secondTop: "-30px", wantGap: -50},
 		{name: "negative margins remain separate through nested contents", separator: `<div style="display: contents"><section style="display: contents">inline text</section></div>`, firstBottom: "-20px", secondTop: "-30px", wantGap: -50},
 		{name: "mixed-sign margins remain separate", separator: "inline text", firstBottom: "20px", secondTop: "-30px", wantGap: -10},
@@ -6004,6 +6006,11 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
 		},
 		{
+			name: "leading modern inline flow-root blocks top but not bottom collapse",
+			before: `<span class="inline-flow-root">inline flow-root</span>`,
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
+		},
+		{
 			name: "leading inline-flex blocks top but not bottom collapse",
 			before: `<span class="inline-flex">inline-flex</span>`,
 			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
@@ -6021,6 +6028,11 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 		{
 			name: "trailing inline-block blocks last-child collapse",
 			after: `<span class="inline-block">inline-block</span>`,
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
+		},
+		{
+			name: "trailing modern inline flow-root blocks last-child collapse",
+			after: `<span class="inline-flow-root">inline flow-root</span>`,
 			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
 		},
 		{
@@ -6053,6 +6065,7 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 				.hidden { display: none; }
 				.inline { display: inline; }
 		.inline-block { display: inline-block; }
+		.inline-flow-root { display: inline flow-root; }
 		.inline-flex { display: inline-flex; }
 		.inline-grid { display: inline-grid; }
 			</style></head><body><div class="parent">` + tc.before +
