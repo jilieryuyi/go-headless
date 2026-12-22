@@ -13725,3 +13725,15 @@ Status: regression committed; local validation pending.
 - [ ] Run the focused grouped regression and full local Go validation; record actual results. Ignore CI.
 - [ ] Keep inline formatting/layout support explicitly separate from formatting-context classification.
 
+
+
+### Stage 1226 — Async aggregate-budget fatal-path timeout diagnosis
+
+**Status: DIAGNOSTIC TEST GUARD COMMITTED; PRODUCTION CAUSE NOT YET CONFIRMED.**
+
+- [x] Inspect the fatal-budget test and coordinator handoff/acknowledgement path.
+- [x] Replace the unbounded `<-done` in the focused regression with a bounded wait.
+- [x] Include active worker count, queued owner completions, owner shutdown state, and owner execution state in the timeout failure.
+- [ ] Run the focused test locally and use its diagnostic output to isolate the missing completion acknowledgement or blocked owner callback.
+- [ ] Apply a production fix only after the failing state is confirmed; then rerun related async cancellation/owner-shutdown tests and the full Go suite. Ignore CI.
+
