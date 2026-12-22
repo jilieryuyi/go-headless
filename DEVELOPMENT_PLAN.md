@@ -3757,3 +3757,24 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 The 60s run is diagnostic only; it does not replace fixing a real isolated hang. CI ignored completely.
+
+
+### Stage 1608 — Attribute superseding-navigation cancellation test package timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect the superseding-navigation regression test | Source audit complete | 100% | Existing `page_test.go` test starts a parser-blocking infinite script, starts a newer navigation whose handler waits for request cancellation, then checks the old navigation returns and its deferred cleanup does not clear the newer cancel handle. It also checks the committed document remains stable. |
+| Audit navigation cancel-handle ownership | Source audit complete | 100% | `Page.Navigate` installs the new cancel function while holding `navMu`, invokes the previous cancel only after unlocking, and deferred cleanup clears `p.navCancel` only when `p.navSeq == navigationSeq`. The newer request therefore owns the current handle by generation. |
+| Attribute the reported 10s panic | Aggregate package timeout is the leading explanation; isolated result pending | 75% | The panic reports this test as `(0s)`, so the package test binary's global 10s timeout fired just as this test began. The supplied truncated stack does not show its internal 2s watchdogs firing. |
+| Verify focused test and aggregate suite | Awaiting user local run | 0% | Run the focused test with 15s and full suite with 60s. If isolated execution fails, capture the complete output and bounded goroutine dump before changing synchronization. |
+| Avoid weakening concurrency coverage | In progress | 100% | Keep the regression test in existing `page_test.go`; no new test file and no production code change absent isolated failure evidence. CI ignored completely. |
+
+Recommended PowerShell commands:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+The 60s suite timeout is diagnostic only, not a production fix. CI ignored completely.
