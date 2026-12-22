@@ -2039,6 +2039,43 @@ func TestLayoutWhitespaceAndCommentsDoNotBlockEmptyMarginCollapseBetweenBFCs(t *
 	}
 }
 
+
+func TestLayoutVisibilityHiddenInlineContentStopsEmptyBlockMarginCollapseBetweenBFCs(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.first { overflow: hidden; margin-bottom: 30px; }
+		.first-child, .second-child { height: 10px; }
+		.empty { margin-top: -20px; margin-bottom: 15px; }
+		.hidden-inline { display: inline; visibility: hidden; }
+		.second { display: flow-root; margin-top: 25px; }
+	</style></head><body>
+		<div class="first"><div class="first-child"></div></div>
+		<div class="empty"><span class="hidden-inline">hidden inline text</span></div>
+		<div class="second"><div class="second-child"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 3 || len(body.Children[1].Children) != 0 {
+		t.Fatalf("unexpected layout structure for visibility:hidden inline content: %+v", body.Children)
+	}
+	first, separator, second := body.Children[0], body.Children[1], body.Children[2]
+	if separator.Content.Height != 0 {
+		t.Fatalf("inline-only separator should retain zero block content height: %+v", separator)
+	}
+	gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+	if gotGap != 10 {
+		t.Fatalf("visibility:hidden inline content must still stop empty-block margin collapse: gap=%v, want 10; first=%+v separator=%+v second=%+v",
+			gotGap, first, separator, second)
+	}
+}
+
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name        string
