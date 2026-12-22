@@ -9318,3 +9318,62 @@ func TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic(t *testing.T) {
 		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
 	}
 }
+
+
+// TestPageRuntimeOwnerInitializationCancellationTakesPrecedence verifies that
+// parent cancellation wins over an initialization callback error when both
+// become observable before constructor handoff.
+func TestPageRuntimeOwnerInitializationCancellationTakesPrecedence(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	initializationStarted := make(chan struct{})
+	releaseInitialization := make(chan struct{})
+	type constructionResult struct {
+		owner *pageRuntimeOwner
+		err   error
+	}
+	constructed := make(chan constructionResult, 1)
+	cleanupCalls := 0
+	go func() {
+		owner, err := newPageRuntimeOwnerForGeneration(
+			ctx,
+			55,
+			func(*headlessjs.Runtime) error {
+				close(initializationStarted)
+				<-releaseInitialization
+				return errors.New("initialization callback error")
+			},
+			nil,
+			func(*headlessjs.Runtime) {
+				cleanupCalls++
+			},
+		)
+		constructed <- constructionResult{owner: owner, err: err}
+	}()
+
+	select {
+	case <-initializationStarted:
+	case <-time.After(time.Second):
+		close(releaseInitialization)
+		t.Fatal("initialization callback did not start")
+	}
+	cancel()
+	close(releaseInitialization)
+
+	select {
+	case result := <-constructed:
+		if result.owner != nil {
+			result.owner.close()
+			t.Fatal("owner = non-nil, want nil after parent cancellation")
+		}
+		if !errors.Is(result.err, context.Canceled) {
+			t.Fatalf("constructor error = %v, want context.Canceled", result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("constructor did not return after initialization cancellation")
+	}
+	if cleanupCalls != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
+	}
+}
