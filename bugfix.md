@@ -5061,7 +5061,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** For every atomicInline box, restore authored fixed left/right margins from the initially parsed LayoutBox values and set only authored auto sides to zero. This avoids block-level balancing for atomic inline margins while preserving explicit margins. Ordinary block boxes continue through the existing resolveBlockWidth behavior.
 - **Files:** layout.go; plan/progress in DEVELOPMENT_PLAN.md. Regression remains grouped in existing layout_test.go; no new test file.
 - **Commit:** d3721c7184d5847b9ce2b0a97d98882f9a49e19d.
-- **Validation:** Implementation is committed. Focused and full local Go test results are pending user execution; do not claim this regression is validated yet.
+- **Validation:** Closed by user-reported full-suite pass: `go test ./... -count=1 -v -timeout 300s` passed after the follow-up RTL correction, including the LTR regression.
 - **CI:** Ignored completely.
 
 
@@ -5072,5 +5072,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Before resolveBlockWidth, layoutBlock now copies the computed style for atomic inline boxes when either horizontal margin is auto, replacing only those auto sides with 0px in the copy. The original computed style remains unchanged and is used by the atomic-inline post-resolution logic. This prevents the block equation from allocating positive free space to inline-level auto margins in either direction. Fixed authored margins and ordinary block behavior are preserved.
 - **Files:** layout.go; plan/progress in DEVELOPMENT_PLAN.md. Existing LTR/RTL tests remain in layout_test.go; no new test file.
 - **Commit:** 200af209addd529b850b440d3220becd74582bf9.
-- **Validation:** Implementation committed; focused RTL and full local test results await user execution. Do not mark validated yet.
+- **Validation:** Closed by user-reported full-suite pass: `go test ./... -count=1 -v -timeout 300s` passed after this correction, including all RTL atomic-inline auto-margin cases.
 - **CI:** Ignored completely.
