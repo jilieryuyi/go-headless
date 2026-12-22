@@ -8777,6 +8777,19 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 	}
 
 	cancel()
+	// Cancellation must release the coordinator even while the Runtime owner
+	// remains blocked. The queued completion itself is still preserved and is
+	// delivered when the owner resumes below.
+	select {
+	case coordinatorErr := <-done:
+		if !errors.Is(coordinatorErr, context.Canceled) {
+			t.Fatalf("coordinator error before owner release = %v, want context.Canceled", coordinatorErr)
+		}
+	case <-time.After(time.Second):
+		close(release)
+		t.Fatal("coordinator waited for queued Runtime handoff after cancellation")
+	}
+
 	close(release)
 	select {
 	case requestErr := <-requestDone:
@@ -8797,9 +8810,6 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 		}
 	case <-time.After(time.Second):
 		t.Fatal("accepted completion was lost after parent cancellation")
-	}
-	if err := <-done; !errors.Is(err, context.Canceled) {
-		t.Fatalf("coordinator error = %v, want context.Canceled", err)
 	}
 	select {
 	case duplicate := <-results:
