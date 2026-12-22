@@ -1709,3 +1709,21 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Empty flow-root margin isolation through nested `display: contents` (2026-12-22)
+
+- **Regression:** Extended existing `TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse` in `layout_test.go`; no new test file.
+- **Structure:** Three nested boxless `display: contents` wrappers promote an empty `display: flow-root` between ordinary block siblings.
+- **Expected behavior:** The flow-root remains a BFC boundary. Its top and bottom margins do not collapse through the empty box; the adjacent sibling margins collapse independently on each side.
+- **Cases:** Positive margins resolve to a 90px total gap; negative margins resolve to -90px; mixed-sign margins resolve to 0px.
+- **Production code:** No change; focused regression coverage only.
+- **Commit:** test `e774da2e3fbf2866993ea93a69f740d3b7c2d45e`.
+- **Validation:** Not executed in this session. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
