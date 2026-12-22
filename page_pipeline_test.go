@@ -8480,6 +8480,9 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 			if execution.Record.SourceURL != nil {
 				path = execution.Record.SourceURL.Path
 			}
+			if path == "" {
+				return errors.New("external script execution has no source URL")
+			}
 			if path == "/slow-blocking.js" {
 				diagnosticPhase.Store("parser-blocking executor entered")
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
