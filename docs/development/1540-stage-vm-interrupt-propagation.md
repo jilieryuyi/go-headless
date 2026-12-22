@@ -21,3 +21,23 @@ The attempted change to re-panic uncatchable errors directly from `runTryInner` 
 - CI intentionally ignored.
 
 Correction commits: `69ac77dc5558a0fb3282a5a765a347114cbc1771`, `f7f9da5173cf94b814b9b933cc2ed8ab954ad4f7`, `6f2581d2616be955122fe382dee4e2d924a59b9b`.
+
+
+## Stage 1542 — wrapped interruption propagation
+
+The previous investigation exposed a second path not covered by the original VM panic handling:
+
+1. A Go callback invokes a recursive `Callable`.
+2. The nested Runtime call returns an `InterruptedError`.
+3. The Go callback returns that error through the host bridge, which represents it as a GoError JavaScript object.
+4. `exceptionFromValue` turns that object into a regular `*Exception`.
+5. If `handleThrow` only examines the outer Go value, it may treat this as catchable and allow JS `catch` to consume it.
+6. The top-level Runtime then misses `leaveAbrupt()`, leaving the interrupt flag set for the next script.
+
+Fix: `handleThrow` now checks `isUncatchableException(ex)` before processing JS try frames. `Exception.Unwrap()` exposes the underlying GoError and its wrapped `InterruptedError`, so the uncatchable error propagates to the top-level Runtime recovery, which clears the interrupt state.
+
+The regression test now uses `time.AfterFunc` to interrupt a synchronous infinite loop, avoiding the previous host callback startup handshake.
+
+Commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a94305461a21b47ad004927a95a5197101e7`.
+
+Validation remains pending; run focused tests for `TestRuntimeInterruptEscapesJavaScriptTryCatch` and `TestInterruptInWrappedFunction2`, then the full suite. CI ignored.
