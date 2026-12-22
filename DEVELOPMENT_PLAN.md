@@ -388,3 +388,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Restrict full goroutine/owner diagnostic snapshots to timeout failures | Implemented; local rerun pending | 100% implementation | Removed the two unconditional `t.Logf` snapshots from the successful path. The diagnostic helper and all timeout-path dumps remain, preserving failure triage while preventing successful `-v` repetitions from emitting large goroutine stacks. Commit: `9bdb357`. Stage 150 now distinguishes the earlier focused/adjacent passes from the required post-cleanup rerun; documentation sync commit: `3473293`. Re-run the focused BF-117 case and adjacent async set locally to validate this test-only cleanup. |
+
+
+### Build validation blocker — Windows linker temporary disk exhaustion (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Classify full-suite failure from `link.exe` unable to extend test executables | Diagnosed as environment/storage failure | 100% diagnosis | Three package test binaries (`js/ftoa.test.exe`, `js.test.exe`, and root `go-headless.test.exe`) failed during linking with “There is not enough space on the disk”. No source compile error or test assertion was reported. No code change is warranted. |
+| Relocate Go temporary files/build cache to a drive with sufficient free space and rerun full suite | Pending user execution | 0% validation | Set `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` to D: and rerun `go test ./... -count=1 -v -timeout 10s`. Preserve output at `D:\\go-headless-full.log`. Details recorded in `bugfix.md`. CI ignored. |
