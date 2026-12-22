@@ -2544,3 +2544,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify an `overflow:auto` scroll container establishes a BFC without making its auto used height definite for descendant percentage min/max-height and percentage height | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCOverflowAutoHeightScrollContainerDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`. The scroll container's auto content height is 130px (70px inner border-box plus 60px filler), but the inner 60% min-height/40% max-height must remain unresolved; otherwise min-height would win at 78px. The inner stays at 40px natural content height and its 50% child remains auto at 40px. No production change or new test file. Focused Stages 1507–1509 and full local validation pending. CI ignored. |
+
+### Stage 1510 — overflow:scroll auto-height BFC definiteness parity
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify `overflow: scroll` and the `overflow-y: scroll` axis-longhand form establish a BFC without making its auto height definite for descendant percentage min/max-height or height | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCOverflowScrollAutoHeightDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`. Table-driven subtests cover the shorthand and `overflow-x: visible; overflow-y: scroll` computed-axis case. Both must retain a 130px natural scroll-container height, 40px inner content height, and 40px percentage-height descendant; resolving the inner percentages would incorrectly activate its 60% min-height over 40% max-height. No production change or new test file. Focused Stages 1509–1510 and full local validation pending. CI ignored. |
