@@ -4227,3 +4227,30 @@ func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 			child.Content.Y, wantY)
 	}
 }
+
+// Stage 1196: max-height alone does not prevent last-child bottom-margin collapse.
+func TestLayoutMaxHeightAllowsLastChildBottomMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { max-height: 50px; }
+		.child { height: 10px; margin-bottom: 20px; }
+	</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if got := parent.Content.Height; got != 10 {
+		t.Errorf("parent content height = %v, want 10 when last-child bottom margin collapses", got)
+	}
+	if got := parent.MarginBottom; got != 20 {
+		t.Errorf("parent bottom margin = %v, want collapsed 20px child margin", got)
+	}
+}
