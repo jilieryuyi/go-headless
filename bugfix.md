@@ -919,3 +919,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | In `isEmptyBlockForMarginCollapse`, preserve a resolved percentage basis when either the explicit definiteness flag is true or the supplied containing height is positive. A 200px basis now resolves 10% to a positive 20px barrier; an auto-height wrapper continues to pass a zero child-sizing height and leaves percentages unresolved. |
 | Regression | Retained the existing grouped `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` case for definite 10%; no new test file. |
 | Validation | Fix committed directly to `main`; focused and full local Go tests pending. CI ignored. |
+
+
+## BF-104 — Max-height incorrectly blocked bottom margin collapse; min-height gate was too broad
+
+| Field | Details |
+|---|---|
+| Symptom | A max-height that clamps an auto-height block could prevent the last child's bottom margin from collapsing with the parent. A positive min-height also blocked bottom collapse even when a top border/padding prevented parent/first-child top-margin collapse. |
+| Root cause | The bottom-collapse gate treated an actually constraining max-height as a barrier and applied the non-zero min-height exception unconditionally. CSS 2.1/2.2 margin-collapse rules do not make max-height a barrier; the min-height exception is conditional on the parent's top margin also collapsing with the first in-flow child. |
+| Fix | Removed max-height from the bottom-collapse predicate. Added a focused helper so non-zero min-height blocks bottom collapse only when the parent top edge is also adjoining with the first child's top margin. Fixed-height behavior remains controlled by the computed height gate. |
+| Regression | Extended the existing TestLayoutConstrainedHeightBlocksLastChildMarginCollapse cases in layout_test.go for positive/negative child margins under clamping max-height and positive min-height with a top border. No new test file. |
+| Validation | Source, grouped regression, roadmap, and bugfix tracking updated directly on main. Local focused/full Go tests and vet remain pending; CI ignored. |
