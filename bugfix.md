@@ -774,3 +774,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Test source committed; focused and full local test execution pending. CI is ignored. |
 
 - **Test commit:** 6c35f3c41f59644ee6c66e079da84ada2eaad643.
+
+
+## BF-091 — Percentage margins were treated as zero
+
+| Field | Details |
+|---|---|
+| Symptom | margin-top:5%, margin-bottom:10%, and horizontal percentage margins were parsed as zero by the block layout path. |
+| Root cause | layoutMarginLength accepted signed pixel lengths only, while CSS percentage margins on all four sides resolve against the containing block's width. |
+| Fix | Resolve percentage margins against the available containing-block width at each layout boundary. Preserve signed percentages so negative percentage margins remain valid. |
+| Regression | Added TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth to the existing layout_test.go, covering all four sides, auto-width sizing, and negative percentage margins. No new test file. |
+| Validation | Source and regression are committed directly to main; local Go execution is not available through the GitHub connector. Run the focused test and full Go suite in the user's checkout. CI is ignored. |
