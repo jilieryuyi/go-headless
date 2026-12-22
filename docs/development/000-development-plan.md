@@ -12263,3 +12263,13 @@ Status: regression committed; local validation pending.
 - [x] Verify the auto-height middle BFC does not resolve its descendant's 50% height.
 - [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1273 — nested BFC border-box percentage max-height
+
+- [x] Add `TestLayoutNestedBFCBorderBoxPercentageMaxHeightDoesNotResolveDescendantPercentageHeight` to `layout_test.go`.
+- [x] Verify 25% max-height resolves to 100px border-box against the 400px definite outer height.
+- [x] Verify 30px vertical padding/border leaves 70px content height.
+- [x] Verify the descendant's 50% height remains auto at 140px natural content height.
+- [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
+- **Status:** regression committed; local validation pending. CI ignored.
