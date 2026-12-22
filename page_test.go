@@ -9255,3 +9255,31 @@ func TestPageRuntimeOwnerContainsRequestCallbackPanic(t *testing.T) {
 		t.Fatalf("request after panic value = %v, want still-running", value)
 	}
 }
+
+
+// TestPageRuntimeOwnerContainsInitializationPanic verifies initialization
+// panics are returned to the constructor and cleanup still runs exactly once.
+func TestPageRuntimeOwnerContainsInitializationPanic(t *testing.T) {
+	cleanupCalls := 0
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		53,
+		func(*headlessjs.Runtime) error {
+			panic("initialization callback sentinel")
+		},
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls++
+		},
+	)
+	if owner != nil {
+		owner.close()
+		t.Fatal("owner = non-nil, want nil after initialization panic")
+	}
+	if err == nil || !strings.Contains(err.Error(), "initialization callback sentinel") {
+		t.Fatalf("constructor error = %v, want recovered initialization panic", err)
+	}
+	if cleanupCalls != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
+	}
+}
