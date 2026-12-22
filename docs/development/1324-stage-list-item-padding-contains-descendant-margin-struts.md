@@ -14,7 +14,7 @@ Verify that vertical padding on a non-empty list-item prevents its first/last ch
 
 ## Validation
 
-Pending user-local execution. CI is ignored per project instruction.
+Stage 1325 changed margin-strut propagation used by this test. Re-run focused and full tests to confirm no regressions. CI is ignored per project instruction.
 
 ```bash
 go test ./... -run 'TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs|TestLayoutNonEmptyListItemDescendantMarginsCollapseAcrossAdjacentBFCs|TestLayoutNonEmptyListItemMarginsAgainstAdjacentBFCs' -count=1 -v
