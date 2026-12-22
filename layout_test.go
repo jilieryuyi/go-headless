@@ -8276,19 +8276,33 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPerce
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
+
+	// Walk the fixture's actual DOM-backed layout tree explicitly. This
+	// avoids brittle, deeply chained child-count expressions.
 	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children[0].Children[0].Children) != 2 ||
-		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
-		t.Fatalf("unexpected nested BFC grandchild percentage min-height layout: %+v", boxes)
+		len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected document layout roots: %+v", boxes)
 	}
 	outer := boxes[0].Children[0].Children[0]
+	if len(outer.Children) != 1 {
+		t.Fatalf("outer should contain only middle: %+v", outer.Children)
+	}
 	middle := outer.Children[0]
+	if len(middle.Children) != 2 {
+		t.Fatalf("middle should contain wrapper and filler: %+v", middle.Children)
+	}
 	wrapper := middle.Children[0]
+	if len(wrapper.Children) != 1 {
+		t.Fatalf("wrapper should contain inner: %+v", wrapper.Children)
+	}
 	inner := wrapper.Children[0]
+	if len(inner.Children) != 1 {
+		t.Fatalf("inner should contain target: %+v", inner.Children)
+	}
 	target := inner.Children[0]
+	if len(target.Children) != 1 {
+		t.Fatalf("target should contain content: %+v", target.Children)
+	}
 	content := target.Children[0]
 
 	// The middle's used max-height is 200px, but neither it nor the
@@ -8329,19 +8343,33 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPerce
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
+
+	// Walk the fixture's actual DOM-backed layout tree explicitly. This
+	// avoids brittle, deeply chained child-count expressions.
 	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children[0].Children) != 2 ||
-		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
-		t.Fatalf("unexpected nested BFC grandchild percentage max-height layout: %+v", boxes)
+		len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected document layout roots: %+v", boxes)
 	}
 	outer := boxes[0].Children[0].Children[0]
+	if len(outer.Children) != 1 {
+		t.Fatalf("outer should contain only middle: %+v", outer.Children)
+	}
 	middle := outer.Children[0]
+	if len(middle.Children) != 2 {
+		t.Fatalf("middle should contain wrapper and filler: %+v", middle.Children)
+	}
 	wrapper := middle.Children[0]
+	if len(wrapper.Children) != 1 {
+		t.Fatalf("wrapper should contain inner: %+v", wrapper.Children)
+	}
 	inner := wrapper.Children[0]
+	if len(inner.Children) != 1 {
+		t.Fatalf("inner should contain target: %+v", inner.Children)
+	}
 	target := inner.Children[0]
+	if len(target.Children) != 1 {
+		t.Fatalf("target should contain content: %+v", target.Children)
+	}
 	content := target.Children[0]
 
 	// The middle's used max-height is 200px, but its auto-height wrapper
