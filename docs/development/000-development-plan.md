@@ -12085,3 +12085,5 @@ Status: regression committed; local validation pending.
 **Production commit:** 9262c94d45c0b628867e978634f1671cf61384c0.
 **Regression commit:** 9c04d7e1c3d69260fa6f80665423efaf37fcc4be.
 **Validation note:** the GitHub connector cannot execute the local Go test suite; both test commands remain pending in the user's checkout.
+
+**Follow-up regression maintenance:** corrected the grouped test's expected child count after adding the fourth RTL-containing-block case; commit `3eeda5a3eb0dcfd6d6faddcf43d222e374d8b5bb`.
