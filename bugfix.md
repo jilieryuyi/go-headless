@@ -3881,3 +3881,14 @@ Revised the catch/finally regression instrumentation again. Throwing a sentinel 
 - [ ] Run focused interruption tests locally.
 - [ ] Run the full local Go suite.
 - [x] CI ignored.
+
+
+### Stage 1553 — repair interruption test syntax
+
+The full Go test command failed during parsing at `js/runtime_test.go:1843`, before tests could execute. Simplified the two interruption regression tests by constructing each callback as a named `Value` variable and passing that variable to `Runtime.Set` in a separate statement. This removes the nested callback expression from the short `if` initializer and makes the registration blocks straightforward to parse and review.
+
+- [x] Split callback construction from Runtime.Set registration in both tests.
+- [x] Verify the updated source contains the separated callback variables.
+- [ ] Run focused interruption tests locally.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s` locally.
+- [x] CI ignored.
