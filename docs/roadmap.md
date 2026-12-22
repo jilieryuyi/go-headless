@@ -13643,3 +13643,14 @@ Status: regression committed; local validation pending.
 - [x] Keep coverage in the existing `layout_test.go` test; no new test file and no production behavior change.
 - [ ] Run the focused nested empty-block test, all margin-collapse tests, full Go tests, and vet; record actual local results.
 - [ ] Continue with nested strut/BFC boundary interactions; defer float clearance until float layout exists. Ignore CI results.
+
+
+### Stage 1219 — Correct zero-min-height regression expectations and investigate Eval/navigation timeout
+
+**Status: ASSERTION FIX COMMITTED; CONCURRENCY TIMEOUT INVESTIGATION OPEN.**
+
+- [x] Correct both zero-min-height cases to expect 10px parent content height because the in-flow child has `height: 10px`; a zero minimum does not erase natural content height.
+- [x] Correct the stale test comment so it states that min-height does not prevent first-child top-margin collapse.
+- [x] Keep the correction in the existing `layout_test.go` test table; no new test file.
+- [ ] Reproduce and isolate `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` timeout using the complete goroutine dump; inspect cancellation/interrupt handoff and navigation commit lock ordering before changing runtime code.
+- [ ] Run the focused layout regression and the page concurrency test independently, then full Go tests and vet; record actual local results. Ignore CI results.
