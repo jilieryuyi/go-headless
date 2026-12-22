@@ -4256,3 +4256,18 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
   go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=30 -v -timeout 30s
   ```
 - Validation: awaiting user-provided local output. CI ignored completely.
+
+
+### BF-131 — TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch timeout
+
+- Reported command: `go test ./... -count=1 -v -timeout 10s`; supplied output is truncated immediately after the testing alarm and does not contain the blocked test goroutine stack.
+- Audited the relevant scheduler path in `javascript.go`: async workers fetch and enqueue owner completions; the navigation goroutine commits the result and dispatches the script `error` event; `fetchRequiredAndPump` concurrently waits for the deferred resource and pumps async results.
+- HTTP status classification occurs in `commitFetchedScriptResource`, not in the worker's fetch stage. This makes the handoff/event-dispatch boundary important, but source inspection alone does not prove which operation is blocked.
+- No production change applied yet. Changing queue semantics, worker cancellation, or lifecycle ordering without the full stack risks breaking async/defer ordering and worker-join guarantees.
+- Run in isolation:
+  ```powershell
+  $env:GOTRACEBACK = "all"
+  go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 20s *> D:\\async-defer-http-debug.log
+  Get-Content D:\\async-defer-http-debug.log
+  ```
+- Validation: awaiting complete local output. CI ignored completely.
