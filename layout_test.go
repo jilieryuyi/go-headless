@@ -10989,6 +10989,66 @@ func TestLayoutEmptyInlineFlowRootPositiveMinimumSizeIsLaidOut(t *testing.T) {
 	}
 }
 
+
+// Percentage width is resolvable against the containing block even when the
+// empty atomic inline flow-root has no block-flow descendants.
+func TestLayoutEmptyInlineFlowRootPercentageWidthIsLaidOut(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; width: 240px; }
+		.atomic { display: inline flow-root; width: 25%; height: auto; }
+	</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 {
+		t.Fatalf("parent child boxes = %d, want one percentage-width atomic inline flow-root", len(parent.Children))
+	}
+	if got := parent.Children[0].Content.Width; got != 60 {
+		t.Errorf("content width = %v, want 60 (25%% of 240px)", got)
+	}
+}
+
+// Percentage height is an explicit atomic size only when the containing
+// block's height is definite; unresolved percentages remain unlaid out.
+func TestLayoutEmptyInlineFlowRootPercentageHeightRequiresDefiniteContainingHeight(t *testing.T) {
+	for _, tc := range []struct {
+		name, parentHeight string
+		wantChild bool
+		wantHeight float64
+	}{
+		{name: "definite containing height", parentHeight: "200px", wantChild: true, wantHeight: 50},
+		{name: "indefinite containing height", parentHeight: "auto", wantChild: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; height: %s; }
+				.atomic { display: inline flow-root; width: auto; height: 25%%; }
+			</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`, tc.parentHeight)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if !tc.wantChild {
+				if len(parent.Children) != 0 {
+					t.Errorf("parent child boxes = %d, want no box for unresolved percentage height", len(parent.Children))
+				}
+				return
+			}
+			if len(parent.Children) != 1 {
+				t.Fatalf("parent child boxes = %d, want one percentage-height atomic inline flow-root", len(parent.Children))
+			}
+			if got := parent.Children[0].Content.Height; got != tc.wantHeight {
+				t.Errorf("content height = %v, want %v", got, tc.wantHeight)
+			}
+		})
+	}
+}
+
 // Percentage min-width is resolved against the containing block's inline size.
 func TestLayoutEmptyInlineFlowRootPercentageMinimumWidthIsLaidOut(t *testing.T) {
 	source := `<html><head><style>
