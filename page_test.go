@@ -3014,7 +3014,7 @@ func TestPageRuntimeOwnerContainsCallbackPanics(t *testing.T) {
 	}
 	if _, err := owner.doForGeneration(context.Background(), 37, func(*headlessjs.Runtime) (any, error) {
 		panic("request callback failure")
-	}); err == nil || !strings.Contains(err.Error(), "request callback panic") {
+	}); err == nil || !strings.Contains(err.Error(), "request callback failure") {
 		t.Fatalf("request panic error = %v, want contained panic error", err)
 	}
 
@@ -3029,7 +3029,7 @@ func TestPageRuntimeOwnerContainsCallbackPanics(t *testing.T) {
 	}
 	select {
 	case err := <-discarded:
-		if err == nil || !strings.Contains(err.Error(), "completion callback panic") {
+		if err == nil || !strings.Contains(err.Error(), "completion callback failure") {
 			t.Fatalf("completion discard error = %v, want contained panic error", err)
 		}
 	case <-time.After(time.Second):
