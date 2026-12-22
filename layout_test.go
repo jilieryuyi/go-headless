@@ -16174,6 +16174,81 @@ func TestLayoutNestedEmptyAncestorsStopAtPromotedClipBFC(t *testing.T) {
 		t.Errorf("outer bottom edge = (+%v,%v), want (+6,-47); promoted BFC descendant margins must not escape", bottom.positive, bottom.negative)
 	}
 }
+
+
+// Stage 1558: descendant margins inside a promoted BFC do not move outer sibling geometry.
+func TestLayoutPromotedClipBFCDescendantMarginsDoNotMoveOuterSiblings(t *testing.T) {
+	layout := func(innerTop, innerBottom string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.parent { display: flow-root; }
+			.before { height: 10px; margin-bottom: 7px; }
+			.outer { height: 60px; margin-top: 13px; margin-bottom: -17px; }
+			.middle { height: 50px; margin-top: 20px; margin-bottom: -30px; }
+			.clip { overflow: clip; height: 40px; margin-top: 5px; margin-bottom: 6px; }
+			.contents { display: contents; }
+			.flow { display: flow-root; height: 10px; margin-top: 4px; margin-bottom: 3px; }
+			.inner { height: 1px; margin-top: INNER_TOP; margin-bottom: INNER_BOTTOM; }
+			.after { height: 10px; margin-top: 9px; }
+		</style></head><body>
+			<div class="parent">
+				<div class="before"></div>
+				<div class="outer"><div class="middle"><div class="clip"><div class="contents">
+					<div class="flow"><div class="inner"></div></div>
+				</div></div></div></div>
+				<div class="after"></div>
+			</div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "INNER_TOP", innerTop)
+		source = strings.ReplaceAll(source, "INNER_BOTTOM", innerBottom)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		boxes, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+			t.Fatalf("unexpected root/body/parent structure: %+v", boxes)
+		}
+		parent := boxes[0].Children[0].Children[0]
+		if len(parent.Children) != 3 || len(parent.Children[1].Children) != 1 ||
+			len(parent.Children[1].Children[0].Children) != 1 ||
+			len(parent.Children[1].Children[0].Children[0].Children) != 1 ||
+			len(parent.Children[1].Children[0].Children[0].Children[0].Children) != 1 {
+			t.Fatalf("unexpected nested promoted BFC tree: %+v", parent.Children)
+		}
+		return parent.Children[0], parent.Children[1], parent.Children[1].Children[0],
+			parent.Children[1].Children[0].Children[0], parent.Children[1].Children[0].Children[0].Children[0],
+			parent.Children[2]
+	}
+
+	beforeA, outerA, middleA, clipA, flowA, afterA := layout("20px", "-15px")
+	beforeB, outerB, middleB, clipB, flowB, afterB := layout("80px", "-70px")
+	for name, pair := range map[string][2]*LayoutBox{
+		"before": {beforeA, beforeB},
+		"outer": {outerA, outerB},
+		"middle": {middleA, middleB},
+		"clip": {clipA, clipB},
+		"flow-root": {flowA, flowB},
+		"after": {afterA, afterB},
+	} {
+		if pair[0].Content.Y != pair[1].Content.Y || pair[0].Content.Height != pair[1].Content.Height {
+			t.Errorf("%s geometry changed when only its BFC descendant margins changed: A=(y:%v,h:%v) B=(y:%v,h:%v)",
+				name, pair[0].Content.Y, pair[0].Content.Height, pair[1].Content.Y, pair[1].Content.Height)
+		}
+	}
+	if flowA.Content.Height != 10 || flowB.Content.Height != 10 {
+		t.Errorf("promoted flow-root heights = %v/%v, want 10px", flowA.Content.Height, flowB.Content.Height)
+	}
+	if clipA.Content.Height != 40 || clipB.Content.Height != 40 ||
+		outerA.Content.Height != 60 || outerB.Content.Height != 60 {
+		t.Errorf("fixed ancestor heights changed: clip=%v/%v outer=%v/%v, want 40/40 and 60/60",
+			clipA.Content.Height, clipB.Content.Height, outerA.Content.Height, outerB.Content.Height)
+	}
+}
 // Stage 1553: hidden nodes inside nested display:contents wrappers do not
 // perturb the internal sibling geometry of a multi-child overflow:clip.
 func TestLayoutOverflowClipMultipleChildrenIgnoreHiddenContentsGeometry(t *testing.T) {
