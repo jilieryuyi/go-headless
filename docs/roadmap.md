@@ -15042,3 +15042,10 @@ Status: regression committed; local validation pending.
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover leading/trailing inline content, whitespace, and inline content before a later block in first/last child discovery | Regression committed; local validation pending | 100% test implementation | Added table-driven coverage to existing `layout_test.go`. No production behavior change and no additional test file. CI ignored. |
+
+
+### Stage 1481 — hidden siblings beside flattened BFC boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover hidden leading/trailing siblings adjacent to BFC children promoted through `display:contents` | Regression committed; local validation pending | 100% test implementation | Tests assert top/bottom empty margin-strut collection stops at the flattened BFC boundary. Existing `layout_test.go` reused; CI ignored. |
