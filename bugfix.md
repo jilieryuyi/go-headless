@@ -2847,3 +2847,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected geometry:** Leading gap 12px + 18px = 30px; trailing gap 15px + 25px = 40px.
 - **Production changes:** None; this stage verifies existing display classification and layout behavior.
 - **Validation:** Focused/full Go tests pending user execution. CI ignored.
+
+
+## Stage 1371 — complete inline flow-root list-item keyword permutations
+
+- **Coverage refinement:** The Stage 1370 regression covered three arrangements of the three display keywords, but the parser/classifier is intended to accept order-independent combinations.
+- **Regression:** Expanded `TestLayoutModernInlineFlowRootListItemSeparatesAdjacentBlockMargins` to cover all six permutations of `inline`, `flow-root`, and `list-item`, each directly and through nested `display:contents` promotion.
+- **Expected geometry:** Every accepted arrangement retains the atomic inline boundary and produces 30px leading / 40px trailing gaps.
+- **Production changes:** None.
+- **Validation:** Focused/full Go tests pending user execution. CI ignored.
