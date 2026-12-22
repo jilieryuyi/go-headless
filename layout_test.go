@@ -5019,3 +5019,48 @@ func TestLayoutOverflowAxisComputedValuesEstablishBFC(t *testing.T) {
 		})
 	}
 }
+
+// Longhand declarations override the overflow shorthand before the axes are
+// evaluated together. Verify the resulting BFC decision through actual child
+// margin containment, not only through the classifier helper.
+func TestLayoutOverflowLonghandOverridesShorthandForBFC(t *testing.T) {
+	tests := []struct {
+		name string
+		style string
+		wantChildOffset float64
+	}{
+		{
+			name: "clip visible override does not establish BFC",
+			style: "overflow: hidden; overflow-x: clip; overflow-y: visible;",
+			wantChildOffset: 0,
+		},
+		{
+			name: "clip auto computed pair establishes BFC",
+			style: "overflow: clip; overflow-y: auto;",
+			wantChildOffset: 20,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.box { ` + tc.style + ` }
+				.child { height: 10px; margin-top: 20px; }
+			</style></head><body><div class="box"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+				len(boxes[0].Children[0].Children) != 1 ||
+				len(boxes[0].Children[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected layout structure: %+v", boxes)
+			}
+			box := boxes[0].Children[0].Children[0]
+			child := box.Children[0]
+			if got := child.Content.Y - box.Content.Y; got != tc.wantChildOffset {
+				t.Errorf("child top offset = %v, want %v; box=%+v child=%+v", got, tc.wantChildOffset, box, child)
+			}
+		})
+	}
+}
