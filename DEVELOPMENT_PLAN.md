@@ -5231,7 +5231,7 @@ go test ./... -count=1 -v -timeout 300s
 | Fix non-empty atomic inline horizontal auto margins | Implemented; validation pending | 100% implementation | The existing override only handled empty atomic inline boxes. Non-empty inline flow-root / flow-root inline boxes with block descendants still inherited block-level free-space balancing from resolveBlockWidth, incorrectly receiving 100px left/right margins in the reported 240px containing block. layoutBlock now restores authored fixed margins for every atomic inline box and resolves only authored auto sides to zero. |
 | Preserve ordinary block width equations and authored atomic margins | Implemented; validation pending | 100% implementation | The correction is gated by atomicInline; ordinary blocks continue using CSS block-level auto-margin balancing. Non-auto margins on atomic inline boxes are restored from the parsed box values. |
 | Keep regression coverage grouped | Complete | 100% | Reuses TestLayoutAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero and the existing RTL counterpart in layout_test.go; no new test file or branch. |
-| Validate focused and full local tests | Pending user execution | 0% validation | Run the focused horizontal-auto-margin test and then go test ./... -count=1 -v -timeout 300s. CI is ignored completely. |
+| Validate focused and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1708, validating this non-empty atomic-inline regression. Do not rerun the already-passed suite. CI is ignored completely. |
 | Commit directly to main | Complete | 100% | Production fix committed directly to main; no feature branch or PR. |
 
 
@@ -5242,5 +5242,16 @@ go test ./... -count=1 -v -timeout 300s
 | Prevent RTL block equation from assigning positive free space to atomic inline auto margins | Implemented; validation pending | 100% implementation | The previous post-resolution correction was too late to isolate the atomic inline equation from RTL free-space balancing. Before calling resolveBlockWidth, layoutBlock now clones the computed style for atomic inline boxes and substitutes 0px only for authored auto margin sides. The original style remains available for restoring the atomic inline used margins. This makes both LTR and RTL paths independent of block-level auto-margin distribution. |
 | Preserve fixed margins and ordinary block behavior | Implemented; validation pending | 100% implementation | Only auto sides on atomic inline boxes are substituted; authored fixed margins are unchanged. Non-atomic block boxes still use the original style and CSS block-width equation. |
 | Keep regression coverage grouped | Complete | 100% | Reuses TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero and existing LTR coverage in layout_test.go; no new test file. |
-| Validate focused RTL and full local tests | Pending user execution | 0% validation | Run go test ./... -run '^TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. CI ignored. |
+| Validate focused RTL and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1708; the full run includes the RTL atomic-inline auto-margin regression. Do not rerun the already-passed suite. CI ignored. |
 | Commit directly to main | Complete | 100% | Fix committed directly to main; no branch or PR. |
+
+
+### Stage 1709 — Preserve authored fixed margins on modern atomic inline flow-root boxes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate RTL auto-margin isolation | Passed (user-reported) | 100% | User reports the full local Go suite passed after Stage 1708. This validates both LTR and RTL automatic horizontal-margin normalization. |
+| Cover mixed fixed/auto and fully fixed horizontal margins | Regression tests added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins` to existing `layout_test.go`. Covers left-fixed/right-auto, left-auto/right-fixed, and both-fixed margins in LTR and RTL containing blocks, both accepted display keyword orders, and direct/nested `display:contents` promotion. |
+| Verify atomic content remains laid out | Implemented in regression | 100% | Each case asserts a 40x10 atomic inline flow-root with its child, in addition to exact used horizontal margins. |
+| Preserve test organization | Complete | 100% | Reuses `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not inspect CI. |
