@@ -113,6 +113,7 @@ func TestLayoutNegativeMarginsAndWidthConstraints(t *testing.T) {
 	if borderBox.Content.Width != 236 { t.Fatalf("border-box min/max content width = %v, want 236", borderBox.Content.Width) }
 }
 
+
 func TestLayoutPercentageHeightsRequireDefiniteContainingBlock(t *testing.T) {
 	source := `<html><head><style>
 		.fixed-parent { height: 400px; padding: 10px 0; }
@@ -167,6 +168,7 @@ func TestLayoutMinMaxHeightAndBorderBox(t *testing.T) {
 	}
 }
 
+
 func TestLayoutAdjacentSiblingMarginCollapsing(t *testing.T) {
 	source := `<html><head><style>
 		.pair { height: 0; }
@@ -196,6 +198,7 @@ func TestLayoutAdjacentSiblingMarginCollapsing(t *testing.T) {
 		t.Fatalf("mixed adjoining margins collapsed to %v, want 12", got)
 	}
 }
+
 
 func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 	tests := []struct {
@@ -250,6 +253,7 @@ func TestLayoutEmptyBlockMarginDoesNotCollapseThroughPaddingOrContent(t *testing
 	}
 }
 
+
 func TestLayoutConsecutiveEmptyBlocksPreserveMarginStrut(t *testing.T) {
 	tests := []struct {
 		name string
@@ -284,6 +288,7 @@ func TestLayoutConsecutiveEmptyBlocksPreserveMarginStrut(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutParentFirstChildTopMarginCollapsing(t *testing.T) {
 	tests := []struct {
@@ -350,6 +355,7 @@ func TestLayoutParentFirstChildTopMarginCollapseBlockedByPaddingOrBorder(t *test
 	}
 }
 
+
 func TestLayoutParentFirstChildTopMarginCollapseBlockedByInlineContent(t *testing.T) {
 	source := `<html><head><style>
 		body { margin: 0; }
@@ -369,6 +375,7 @@ func TestLayoutParentFirstChildTopMarginCollapseBlockedByInlineContent(t *testin
 		t.Fatalf("child top margin was not retained across inline-content barrier: %v, want 30", got)
 	}
 }
+
 
 func TestLayoutParentFirstChildTopCollapseKeepsFollowingSiblingPosition(t *testing.T) {
 	source := `<html><head><style>
@@ -391,6 +398,7 @@ func TestLayoutParentFirstChildTopCollapseKeepsFollowingSiblingPosition(t *testi
 		t.Fatalf("following sibling Y = %v, want 45", got)
 	}
 }
+
 
 func TestLayoutParentLastChildBottomMarginCollapsing(t *testing.T) {
 	tests := []struct {
@@ -494,6 +502,7 @@ func TestLayoutParentLastChildBottomMarginCollapseBlockedByInlineContent(t *test
 	}
 }
 
+
 func TestLayoutParentLastChildBottomMarginCollapseAllowsZeroMinHeight(t *testing.T) {
 	source := `<html><head><style>
 		body { margin: 0; }
@@ -511,6 +520,7 @@ func TestLayoutParentLastChildBottomMarginCollapseAllowsZeroMinHeight(t *testing
 		t.Fatalf("zero min-height should allow collapse: parent=%+v next=%+v", parent, next)
 	}
 }
+
 
 func TestLayoutNestedEmptyBlocksPreserveMarginStrut(t *testing.T) {
 	tests := []struct {
@@ -552,6 +562,7 @@ func TestLayoutNestedEmptyBlocksPreserveMarginStrut(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutNestedEmptyBlockParentEdgeMarginsJoinSiblingStrut(t *testing.T) {
 	tests := []struct {
@@ -597,6 +608,7 @@ func TestLayoutNestedEmptyBlockParentEdgeMarginsJoinSiblingStrut(t *testing.T) {
 	}
 }
 
+
 func TestLayoutNestedEmptyBlocksCollapseFirstChildTopMargins(t *testing.T) {
 	tests := []struct {
 		name string
@@ -639,6 +651,7 @@ func TestLayoutNestedEmptyBlocksCollapseFirstChildTopMargins(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins(t *testing.T) {
 	tests := []struct {
@@ -689,6 +702,7 @@ func TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins(t *testing.T
 		})
 	}
 }
+
 
 func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testing.T) {
 	tests := []struct {
@@ -755,6 +769,7 @@ func TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor(t
 	}
 }
 
+
 func TestLayoutOverflowAxisValuesControlBFCAndMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
@@ -796,6 +811,7 @@ func TestLayoutOverflowAxisValuesControlBFCAndMarginCollapse(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutOverflowShorthandAndLonghandCascadeControlsBFC(t *testing.T) {
 	tests := []struct {
@@ -841,6 +857,7 @@ func TestLayoutOverflowShorthandAndLonghandCascadeControlsBFC(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutOverflowKeywordsAndDisplayNoneBFCBoundaries(t *testing.T) {
 	tests := []struct {
@@ -888,6 +905,7 @@ func TestLayoutOverflowKeywordsAndDisplayNoneBFCBoundaries(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutOverflowUnsetAndCascadeSpecificity(t *testing.T) {
 	tests := []struct {
@@ -941,6 +959,7 @@ func TestLayoutOverflowUnsetAndCascadeSpecificity(t *testing.T) {
 	}
 }
 
+
 func TestLayoutOverflowInvalidDeclarationRecovery(t *testing.T) {
 	tests := []struct {
 		name string
@@ -982,6 +1001,7 @@ func TestLayoutOverflowInvalidDeclarationRecovery(t *testing.T) {
 	}
 }
 
+
 func TestLayoutOverflowImportantDeclarationBlockPrecedence(t *testing.T) {
 	tests := []struct {
 		name string
@@ -1022,6 +1042,7 @@ func TestLayoutOverflowImportantDeclarationBlockPrecedence(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutCSSMalformedDeclarationAndRuleRecovery(t *testing.T) {
 	tests := []struct {
@@ -1080,6 +1101,7 @@ func TestLayoutCSSMalformedDeclarationAndRuleRecovery(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutCSSCascadeAcrossStyleElementsAndInlineImportant(t *testing.T) {
 	tests := []struct {
@@ -1152,6 +1174,7 @@ func TestLayoutCSSCascadeAcrossStyleElementsAndInlineImportant(t *testing.T) {
 		})
 	}
 }
+
 
 func TestLayoutCSSSelectorListValidityAndSpecificity(t *testing.T) {
 	tests := []struct {
