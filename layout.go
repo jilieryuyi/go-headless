@@ -1283,6 +1283,28 @@ func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefinite
 		emptyBlockSubtree(node, box, rules, hasResolvedContainingHeight, availableHeight)
 }
 
+// overflowClipAllowsEmptyThrough reports the non-BFC overflow mode whose
+// empty descendant margins may continue through the clipping box.
+func overflowClipAllowsEmptyThrough(style map[string]string) bool {
+	return normalizedOverflowValue(style["overflow-x"]) == "clip" &&
+		normalizedOverflowValue(style["overflow-y"]) == "clip"
+}
+
+func inFlowBlockChildren(node *xhtml.Node, rules []cssRule) []*xhtml.Node {
+	var children []*xhtml.Node
+	for _, child := range flattenedLayoutChildren(node, rules) {
+		if child.Type != xhtml.ElementNode {
+			continue
+		}
+		style := computeNodeStyle(child, rules)
+		if style["display"] == "none" || isInlineLevelDisplay(style["display"]) {
+			continue
+		}
+		children = append(children, child)
+	}
+	return children
+}
+
 // emptyBlockMarginStrut collects the signed margin extrema that remain
 // internal to an empty block subtree. Top and bottom edges are reconstructed
 // independently from laid-out descendants because a zero-height specified
@@ -1334,9 +1356,16 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 	if establishesBlockFormattingContext(lastStyle) {
 		return strut
 	}
-	// The bottom edge carries only the final descendant's bottom-edge
-	// strut. Its top margin may collapse with preceding empty siblings, but
-	// that adjoining chain is internal and must not leak into this edge.
+	// overflow:clip does not establish a BFC. When its only in-flow
+	// descendant is itself empty, that descendant's top and bottom margins
+	// collapse together and the resulting through-strut reaches both clip
+	// edges. Do not apply this to multiple siblings: their interior margins
+	// remain internal to the sibling chain.
+	if overflowClipAllowsEmptyThrough(style) &&
+		len(inFlowBlockChildren(node, rules)) == 1 &&
+		emptyBlockSubtree(last, lastBox, rules, false, box.Content.Height) {
+		return strut.addStrut(emptyBlockMarginStrut(last, lastBox, rules))
+	}
 	return strut.addStrut(emptyBlockBottomMarginStrut(last, lastBox, rules))
 }
 
@@ -1368,6 +1397,14 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 		}
 		childBox := box.Children[boxIndex]
 		childStrut := emptyBlockTopMarginStrut(child, childBox, rules)
+		// A single empty descendant under overflow:clip has one adjoining
+		// through-strut: both of its own vertical margins reach the clip's
+		// top edge. overflow:clip is deliberately not a BFC boundary.
+		if overflowClipAllowsEmptyThrough(computeNodeStyle(node, rules)) &&
+			len(inFlowBlockChildren(node, rules)) == 1 &&
+			emptyBlockSubtree(child, childBox, rules, false, box.Content.Height) {
+			childStrut = childStrut.addStrut(emptyBlockBottomMarginStrut(child, childBox, rules))
+		}
 		strut = strut.addStrut(childStrut)
 		boxIndex++
 	}

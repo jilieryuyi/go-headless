@@ -3586,3 +3586,12 @@ After separating internal sibling margins from external edge struts, the remaini
 Added `authoredTopMargin` to `LayoutBox`, captured from the computed `margin-top` resolved against the containing-block width when the box is created. `emptyBlockTopMarginStrut` now starts from this authored value. This mirrors `authoredBottomMargin` and makes top-edge reconstruction independent of later layout normalization.
 
 No new test file or expectation changes. Local focused and full Go validation remain pending; CI is ignored.
+
+
+## Stage 1517 follow-up — overflow:clip single-empty-descendant through-strut
+
+The five reported failures share one missing case: a single empty descendant's own top and bottom margins collapse with each other, and that through-strut can propagate through an `overflow:clip` wrapper because clip does not establish a BFC. The independent edge walkers had retained only the descendant's top margin at the wrapper top and bottom margin at the wrapper bottom, losing the opposite-edge extreme (for example, -15px at the top or +20px at the bottom).
+
+Added a narrowly guarded path for `overflow:clip` wrappers with exactly one in-flow block descendant whose subtree is empty. Both wrapper edges now include that descendant's through-strut. The guard deliberately excludes multiple sibling descendants, where interior sibling margins must remain internal, and excludes BFC descendants via `emptyBlockSubtree`.
+
+Added shared helpers to identify the exact overflow mode and count flattened in-flow block children. No new test file and no changed expected values. Focused and full local Go validation remain pending; CI ignored.
