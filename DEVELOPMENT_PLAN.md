@@ -2349,3 +2349,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify inline content at the leading/trailing edge blocks margin adjacency, while whitespace and inline content before a later block are handled correctly | Regression committed; local validation pending | 100% test implementation | Stage 1480 adds table-driven cases to `layout_test.go`; production code unchanged. Local test execution pending. CI ignored. |
+
+
+### Hidden siblings adjacent to flattened BFC boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure `display:none` siblings do not cause top/bottom empty margin-strut collection to skip a BFC promoted through `display:contents` | Regression committed; local validation pending | 100% test implementation | Stage 1481 adds both edge cases to `layout_test.go`; production layout code unchanged. |
