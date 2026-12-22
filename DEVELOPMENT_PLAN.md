@@ -5012,7 +5012,7 @@ go test ./... -count=1 -v -timeout 300s
 | Cover atomic inline-block classification | Implemented; validation pending | 100% implementation | The same test verifies inline-block and inline flow-root forms (including list-item combinations) are selected as atomic BFC boxes, while inline flow/table/flex/grid/ruby forms are not misclassified as this supported atomic subset. |
 | Cover malformed and block-level negatives | Implemented; validation pending | 100% implementation | Added duplicate, contradictory, unsupported, empty, and block-outer forms as negative cases. |
 | Preserve supported-scope boundaries | Complete | 100% | Tests classifiers only; no claim of full inline formatting or inline layout support. |
-| Validate focused matrix and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutInlineDisplayClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat prior passing commands. Ignore CI completely. |
+| Validate focused matrix and full suite | Completed (user-reported full suite) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed completely. This closes the inline display classification matrix. Do not rerun. Ignore CI completely. |
 | Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
 
 
@@ -5020,10 +5020,10 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Preserve Stage 1687 validation state | Pending user feedback | 0% validation | No test result was supplied for Stage 1687 in the latest continuation; retain its pending status rather than assuming it passed. |
+| Preserve Stage 1687 validation state | Completed (user-reported full suite) | 100% validation | User reports the complete local suite passed; Stage 1687 inline/atomic display classification is validated. |
 | Exercise display values through the top-level BFC predicate | Implemented; validation pending | 100% implementation | Extended `TestLayoutIndependentFormattingContextClassification` with legacy display aliases, modern multi-keyword display forms, list-item flow-root variants, and non-BFC block/inline/contents/none controls. This verifies display classification is actually wired into `establishesBlockFormattingContext`. |
 | Keep tests consolidated | Complete | 100% | Extended the existing classifier test in `layout_test.go`; no new test file and no production code change. |
-| Validate classifier integration and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutIndependentFormattingContextClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore CI completely. |
+| Validate classifier integration and full suite | Completed (user-reported full suite) | 100% validation | User reports the complete local suite passed, validating display integration through the unified BFC classifier. Do not rerun. Ignore CI completely. |
 | Keep changes on main | Complete | 100% | Direct main commit. |
 
 
@@ -5033,7 +5033,7 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Diagnose failing list-item permutation | Complete | 100% | The classifier intentionally treats the supported three-keyword list-item form as order-independent; existing inline classification and layout integration cases already exercise keyword permutations. The failing negative expectation contradicted that behavior. |
 | Correct regression expectation | Implemented; validation pending | 100% implementation | Changed `list-item block flow-root` from expected false to true in `TestLayoutDisplayBFCClassification`. No production behavior changed. |
-| Validate focused and full test suites | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutDisplayBFCClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
+| Validate focused and full test suites | Completed (user-reported full suite) | 100% validation | User reports the complete local suite passed after syncing main; the corrected list-item expectation is validated. |
 | Keep changes grouped and on main | Complete | 100% | Reused `layout_test.go`; no new files or branches. Ignore CI completely. |
 
 
@@ -5044,4 +5044,14 @@ go test ./... -count=1 -v -timeout 300s
 | Compare the reported failure with current main | Completed | 100% | The reported assertion expects `list-item block flow-root` to be false. Current `main` already contains the Stage 1689 correction: the case expects true in `TestLayoutDisplayBFCClassification`. |
 | Confirm classifier semantics | Completed | 100% | `displayEstablishesBlockFormattingContext` recognizes the valid three-keyword list-item + block + flow-root form as a BFC-establishing display. The reported actual value (`true`) matches current main's intended result; changing production code to return false would regress the classifier. |
 | Resolve the reported failure | Completed on current main; local sync required | 100% repository fix | No additional source change is needed. The failing output is from a checkout whose test expectation predates Stage 1689. Sync the local checkout with `origin/main` before running the test again. |
-| Validation and workflow | Pending local sync | 0% new local validation | Do not rerun tests here; the user supplied the failure output and the current main source/test were inspected. CI remains intentionally ignored. Keep tests in `layout_test.go`; no new test file or branch. |
+| Validation and workflow | Completed (user-reported full suite) | 100% validation | User reports the complete local suite passed, confirming the checkout is synchronized with the corrected main test expectation. CI remains intentionally ignored. Keep tests in `layout_test.go`; no new test file or branch. |
+
+### Stage 1691 — Verify atomic inline BFC margin isolation and following block flow (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Close prior inline/display classification stages | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Stages 1687–1690 are now recorded as validated. |
+| Add atomic inline BFC integration regression | Implemented; validation pending | 100% implementation | Added `TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow` to the existing `layout_test.go`. It exercises legacy `inline-block`, modern `inline flow-root`, and `inline flow-root list-item`; verifies child top/bottom margins remain inside the atomic box and the following block starts after the atomic box's own margins. |
+| Preserve supported-scope boundaries | Complete | 100% | The test covers only atomic inline boxes that the current block-flow subset deliberately lays out because they contain block descendants. It does not claim general inline formatting, line-box layout, or inline placement support. No production code changed. |
+| Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat the already-reported passing suite from before this new test. Ignore CI completely. |
+| Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
