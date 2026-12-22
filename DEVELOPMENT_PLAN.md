@@ -5331,3 +5331,12 @@ go test ./... -count=1 -v -timeout 300s
 | Verify content width, edge resolution, margins, and placement | Implemented in regression | 100% | Both directions and both modern display keyword orders assert 136.4px/162.4px content widths, 7.8px padding, fixed 13px/17px margins, and content X including left border and percentage padding. |
 | Keep test organization | Complete | 100% | Extends `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
 | Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
+
+### Stage 1717 — Resolve vertical percentage padding against containing-block width (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Implement percentage padding resolution for all four sides | Implemented; focused validation pending | 100% implementation | Added `layoutPaddingLength`; pixel values retain existing handling and percentages resolve against the containing block's available width, including top/bottom padding as required by CSS. |
+| Cover vertical percentage padding on atomic inline flow-roots | Regression added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstContainingWidth` to existing `layout_test.go`; covers both modern display keyword orders and checks percentage edges plus border-box content height. |
+| Keep module tests grouped | Complete | 100% | Existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate focused and full local tests | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstContainingWidth$' -count=1 -v`; if it passes, run `go test ./... -count=1 -v -timeout 300s`. Do not use CI results. |
