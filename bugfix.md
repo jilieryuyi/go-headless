@@ -565,9 +565,10 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Change:** Retained production timestamp ordering; widened the existing test fixture delays to 50ms/250ms/500ms. No new test file.
 - **Status:** Test adjustment committed; focused and full local validation pending. CI is ignored.
 
-## BF-073 — Async HTTP failure while parser-blocking fetch is pending can stall
+## BF-073 — Parser-blocking async HTTP-error test accessed Runtime off-owner
 
 - **Failure:** `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch` exceeded the 10-second test timeout.
-- **Current diagnosis:** The async fetch result is handed to the Runtime owner before navigation processes the script error event. The supplied report truncates the timeout's goroutine dump, so the blocked goroutine and exact wait cycle are not yet established. Do not classify this as fixed or change owner synchronization speculatively.
-- **Next diagnostic:** Capture the complete timeout stack, especially all goroutines involving `fetchRequiredAndPump`, `processAsyncCompletion`, `dispatchScriptError`, `pageRuntimeOwner.run`, and the async completion coordinator.
-- **Status:** Open; requires complete goroutine stack to identify the deadlock.
+- **Root cause:** The test obtained the script's JavaScript EventTarget and installed its `onerror` handler directly from the test goroutine. The page Runtime is owned by `pageRuntimeOwner`; all Runtime and DOM-bridge object access must run through that owner. This test violated the ownership contract while the async HTTP failure was being dispatched.
+- **Fix:** Move both EventTarget lookup and `onerror` installation into `session.owner.do`. Keep the production async-fetch and parser-blocking scheduling logic unchanged.
+- **Files:** Existing `page_pipeline_test.go`; no new test file.
+- **Status:** Test correction committed; focused and full local validation pending. The supplied stack was truncated, so the ownership violation was identified by comparing this fixture with the neighboring test that correctly performs setup on the Runtime owner.
