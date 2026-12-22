@@ -326,13 +326,15 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 		parentStyle string
 		emptyStyle string
 		want float64
+		wantEmptyContentHeight float64
 	}{
 		{name: "positive", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", want: 40},
 		{name: "negative", before: "-10px", emptyTop: "-20px", emptyBottom: "-30px", after: "-40px", want: -40},
 		{name: "mixed", before: "20px", emptyTop: "-10px", emptyBottom: "-5px", after: "5px", want: 10},
 		{name: "zero percent min-height", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", emptyStyle: "min-height: 0%;", want: 40},
 		{name: "indefinite nonzero percent min-height", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: auto;", emptyStyle: "min-height: 50%;", want: 40},
-		{name: "definite nonzero percent min-height prevents empty-through collapse", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: 200px;", emptyStyle: "min-height: 50%;", want: 160},
+		{name: "definite nonzero percent min-height prevents empty-through collapse", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: 200px;", emptyStyle: "min-height: 50%;", want: 160, wantEmptyContentHeight: 100},
+		{name: "definite percentage min-height border-box subtracts vertical edges", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: 200px;", emptyStyle: "box-sizing: border-box; min-height: 50%; padding-top: 5px; padding-bottom: 5px; border-top-width: 2px; border-bottom-width: 2px;", want: 160, wantEmptyContentHeight: 86},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -350,6 +352,9 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 			if len(children) != 3 { t.Fatalf("got %d child boxes, want 3", len(children)) }
 			got := children[2].Content.Y - (children[0].Content.Y + children[0].Content.Height)
 			if got != tc.want { t.Fatalf("collapsed gap = %v, want %v; empty box=%+v", got, tc.want, children[1]) }
+			if got := children[1].Content.Height; got != tc.wantEmptyContentHeight {
+				t.Errorf("empty block content height = %v, want %v", got, tc.wantEmptyContentHeight)
+			}
 		})
 	}
 }
