@@ -14066,3 +14066,18 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual output.
 - **Commit:** `d65b5846642c2742a54821dfeef45200b1f0a025`.
 - CI ignored.
+
+
+# Stage 1248 — Percentage margins on promoted BFCs
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Add coverage for a `display: flow-root` descendant promoted through multiple `display: contents` wrappers.
+- [x] Verify percentage top/bottom margins resolve against the formatting parent's content width.
+- [x] Verify descendant margins remain contained by the promoted BFC.
+- [x] Verify promoted external margins contribute to the ancestor's auto height and following-sibling position.
+- [x] Keep the regression in the existing `layout_test.go` module test file.
+- [ ] Run the focused regression and full local Go tests; record actual output. CI results are intentionally ignored.
+
+
+- [Stage 1248 — Percentage margins on promoted BFCs](development/1248-stage-3-promoted-bfc-percentage-margins.md)
