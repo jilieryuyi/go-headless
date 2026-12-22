@@ -14465,3 +14465,16 @@ Status: regression committed; local validation pending.
 
 - [Stage 1276 — nested BFC percentage min-height with an indefinite containing block](development/1276-stage-nested-bfc-minmax-height-definiteness.md)
 
+
+
+### Stage 1277 — nested BFC percentage max-height with an indefinite containing block
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Add one grouped regression to the existing `layout_test.go`.
+- [x] Verify an ancestor min-height does not establish definite height for nested percentage max-height.
+- [x] Verify the nested BFC's descendant percentage height remains unresolved and natural content remains 140px.
+- [ ] Run focused and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1277 — nested BFC percentage max-height with an indefinite containing block](development/1277-stage-nested-bfc-indefinite-percentage-max-height.md)
