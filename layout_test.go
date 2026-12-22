@@ -15651,3 +15651,66 @@ func TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal(t *t
 		t.Errorf("parent BFC bottom-edge strut = (+%v,%v), want (0,0); clip descendants must not cross BFC boundary", parentBottom.positive, parentBottom.negative)
 	}
 }
+
+// Stage 1547: multiple empty clip-edge descendants promoted through nested display:contents wrappers.
+func TestLayoutOverflowClipMultipleEmptyChildrenAcrossNestedDisplayContents(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.clip { overflow: clip; margin-top: 5px; margin-bottom: 6px; }
+		.contents-one, .contents-two, .contents-three { display: contents; }
+		.first { height: 0; margin-top: -11px; margin-bottom: 100px; }
+		.hidden { display: none; margin-top: 700px; margin-bottom: -700px; }
+		.second { height: 0; margin-top: 90px; margin-bottom: -23px; }
+	</style></head><body>
+		<div class="parent"><div class="clip">
+			<div class="contents-one"><div class="first"></div>
+				<div class="hidden"></div>
+				<div class="contents-two"><div class="contents-three"><div class="second"></div></div></div>
+			</div>
+		</div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent layout structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 2 {
+		t.Fatalf("clip promoted children = %+v, want first and last empty blocks only", parent.Children)
+	}
+	parentNode := doc.QuerySelector(".parent").node
+	clipNode := doc.QuerySelector(".clip").node
+	firstNode := doc.QuerySelector(".first").node
+	secondNode := doc.QuerySelector(".second").node
+	if parentNode == nil || clipNode == nil || firstNode == nil || secondNode == nil {
+		t.Fatal("expected parent, clip, first, and second source nodes")
+	}
+	clipBox := parent.Children[0]
+	if !layoutBoxMatchesNode(clipBox.Children[0], firstNode) || !layoutBoxMatchesNode(clipBox.Children[1], secondNode) {
+		t.Fatal("flattened layout children do not match the first and last visible source nodes")
+	}
+	rules := collectCSSRules(doc)
+	top := emptyBlockTopMarginStrut(clipNode, clipBox, rules)
+	bottom := emptyBlockBottomMarginStrut(clipNode, clipBox, rules)
+	through := emptyBlockMarginStrut(clipNode, clipBox, rules)
+	if top.positive != 5 || top.negative != -11 {
+		t.Errorf("nested-contents clip top edge = (+%v,%v), want (+5,-11); interior sibling margins must not escape", top.positive, top.negative)
+	}
+	if bottom.positive != 6 || bottom.negative != -23 {
+		t.Errorf("nested-contents clip bottom edge = (+%v,%v), want (+6,-23); interior sibling margins must not escape", bottom.positive, bottom.negative)
+	}
+	if through.positive != 6 || through.negative != -23 {
+		t.Errorf("nested-contents clip through extrema = (+%v,%v), want (+6,-23)", through.positive, through.negative)
+	}
+	parentTop := emptyBlockTopMarginStrut(parentNode, parent, rules)
+	parentBottom := emptyBlockBottomMarginStrut(parentNode, parent, rules)
+	if parentTop.positive != 0 || parentTop.negative != 0 {
+		t.Errorf("ancestor BFC top edge = (+%v,%v), want (0,0)", parentTop.positive, parentTop.negative)
+	}
+	if parentBottom.positive != 0 || parentBottom.negative != 0 {
+		t.Errorf("ancestor BFC bottom edge = (+%v,%v), want (0,0)", parentBottom.positive, parentBottom.negative)
+	}
+}
