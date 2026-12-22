@@ -4821,8 +4821,8 @@ func TestLayoutInvalidNegativeMinMaxHeightAllowsMarginCollapse(t *testing.T) {
 		if got := parent.MarginBottom; got != 30 {
 			t.Errorf("parent bottom margin = %v, want collapsed child margin 30", got)
 		}
-		if got := next.Content.Y; got != 40 {
-			t.Errorf("next sibling Y = %v, want 40 after bottom-margin collapse", got)
+		if got := next.Content.Y; got != 60 {
+			t.Errorf("next sibling Y = %v, want 60 (20px collapsed top margin + 10px content + 30px collapsed bottom margin)", got)
 		}
 	})
 
