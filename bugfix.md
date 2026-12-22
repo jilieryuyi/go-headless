@@ -4343,3 +4343,20 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - Preserved the explicit page-lock release and existing cleanup ordering. No new test file and no production lock changes.
 - Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`
 - Local validation pending. CI ignored completely.
+
+## 2026-12-23 — CSS comment-removal fuzz timeout (Stage 1600)
+
+- [ ] Reproduce `FuzzCSSCommentRemovalDeterminism/seed#8` in isolation with a 30-second timeout.
+- [ ] If isolated execution passes, capture the complete package-wide goroutine dump; the currently supplied excerpt ends before the active test goroutine and does not establish that the CSS scanner is blocked.
+- [ ] Only change scanner behavior after identifying a concrete non-progressing or pathological input. Preserve deterministic output, escaped slash handling, quoted-string handling, and the existing 4096-byte fuzz input bound.
+- [ ] Keep any regression in the existing `css_test.go`; do not create a separate CSS fuzz test file.
+
+Diagnostic command:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^FuzzCSSCommentRemovalDeterminism$' -count=1 -v -timeout 30s *> D:\css-comment-fuzz-debug.log
+Get-Content D:\css-comment-fuzz-debug.log
+```
+
+Current status: source inspected; no production code changed because the truncated package timeout does not prove a CSS scanner defect. CI ignored completely.
