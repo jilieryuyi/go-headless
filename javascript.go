@@ -1385,6 +1385,13 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	fetchCtx, cancel := context.WithCancel(ctx)
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
+	var acceptedMu sync.Mutex
+	acceptedCompletions := 0
+	// Acknowledgements are emitted only after an accepted Runtime-owner
+	// completion has published its apply/discard result to the result stream.
+	// The coordinator uses them to distinguish finished fetches from finished
+	// handoffs without making the fetch workers wait on the Runtime owner.
+	delivered := make(chan struct{}, jobCount)
 	var workers sync.WaitGroup
 	// Completion delivery belongs to the Runtime owner queue: apply publishes
 	// successful results, while discard publishes a terminal shutdown result.
@@ -1417,11 +1424,13 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 							result := completed
 							if completionErr != nil { result.err = completionErr }
 							publish(result)
+							delivered <- struct{}{}
 						},
 						discard: func(discardErr error) {
 							result := completed
 							result.err = discardErr
 							publish(result)
+							delivered <- struct{}{}
 						},
 					}
 					if enqueueErr := owner.enqueueNextHostCompletion(completion); enqueueErr != nil {
@@ -1430,6 +1439,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 						cancel()
 						return
 					}
+					acceptedMu.Lock()
+					acceptedCompletions++
+					acceptedMu.Unlock()
 					if err != nil && !isRecoverableClassicScriptFailure(err) { cancel(); return }
 				}
 			}
@@ -1456,7 +1468,30 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 		// signal actually fired. Internal worker-pool cancellation is private
 		// to fetchCtx and fatal task errors travel through results.
 		var coordinatorErr error
-		if parentDone != nil {
+		acceptedMu.Lock()
+		accepted := acceptedCompletions
+		acceptedMu.Unlock()
+		// Fetch completion is not Runtime handoff completion. Keep the
+		// coordinator alive until every accepted completion has published its
+		// terminal result, unless the caller cancels first. This lets parent
+		// cancellation promptly release navigation while preserving queued
+		// results for the owner to apply or discard later.
+		for deliveredCount := 0; deliveredCount < accepted; deliveredCount++ {
+			if parentDone == nil {
+				<-delivered
+				continue
+			}
+			select {
+			case <-delivered:
+			case <-parentDone:
+				coordinatorErr = ctx.Err()
+				deliveredCount = accepted
+			}
+			if coordinatorErr != nil {
+				break
+			}
+		}
+		if coordinatorErr == nil && parentDone != nil {
 			select {
 			case <-parentDone:
 				coordinatorErr = ctx.Err()
