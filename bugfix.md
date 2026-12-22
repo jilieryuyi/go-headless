@@ -721,3 +721,17 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Test source committed; local focused and full test execution remain pending. CI is ignored. |
 
 - **Test commit:** 98e8e7342649b70509ee914a9109903436ed90b9.
+
+
+## BF-087 — Resolve paired auto margins correctly when horizontal free space is negative
+
+| Field | Details |
+|---|---|
+| Scope | CSS 2.1 LTR block-width equation for a specified or min-width-clamped block whose used width exceeds the containing block. |
+| Defect | When both horizontal margins were `auto` and the remaining horizontal space was negative, the resolver divided the negative remainder equally. CSS 2.1 requires the left auto margin to become zero in LTR, with the right margin absorbing the negative remainder. |
+| Fix | Updated `resolveBlockWidth` to split non-negative free space equally, but resolve negative free space as left margin `0` and right margin `remaining`. |
+| Regression coverage | Extended the existing grouped horizontal auto-margin test with explicit-width overflow and min-width-induced overflow cases. |
+| Validation | Source and tests committed; local focused/full test execution pending. CI is ignored. |
+
+- **Production commit:** 3bf0ece9d564026714b5cdb840232e56c9534044.
+- **Test commit:** 3dd9430c7182e08b57952310c936a26a28f8db85.
