@@ -54,3 +54,11 @@ Stages 798–802 pin failures before response buffering and commit, including re
 - Partial-read regression commit: [afc5aae](https://github.com/jilieryuyi/go-headless/commit/afc5aae2366a0f0c843625773fd7461e0be7cd82); exact-head Actions lookup pending.
 - No workflow run was returned for roadmap commit [edde586](https://github.com/jilieryuyi/go-headless/commit/edde586873df4c28f9af172009042f1a43aaf3a4); this is not a passing result.
 - CI queue/failure does not block Stage 804.
+
+## Follow-up investigation — over-limit timeout after fixture reduction (2026-12-22)
+
+- The test fixture now uses a 256-byte navigation limit and a 257-byte strings.Reader candidate body (commit eff27f7).
+- Reinspection of the current HTTPResourceLoader.Fetch shows a 32 KiB read buffer and an immediate len(body)+n > maxBytes return before body append or budget reservation. The 257-byte body should fail on the first read.
+- The fetch error returns from Page.Navigate before observer callbacks, parsing, script execution, or commit. navigationCandidate.close only cancels the candidate here; no candidate Runtime owner has been created.
+- Conclusion: current source inspection does not explain a 10-second hang. No production code was changed without a demonstrated invariant violation. Exact root cause remains open.
+- Required evidence: run only body_exceeds_navigation_limit with -timeout 30s, retain the entire output, and inspect the goroutine executing that subtest. The timeout alarm goroutine alone is insufficient.
