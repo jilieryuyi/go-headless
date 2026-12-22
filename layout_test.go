@@ -4334,6 +4334,32 @@ func TestLayoutMaxHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 	}
 }
 
+// A specified height does not prevent the first in-flow child's top margin
+// from collapsing with its parent when no border or padding separates them.
+func TestLayoutSpecifiedHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { height: 100px; }
+		.child { height: 10px; margin-top: 20px; }
+	</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+	child := parent.Children[0]
+	if got := child.Content.Y - parent.Content.Y; got != 0 {
+		t.Errorf("child top offset = %v, want 0; specified height does not block top-margin collapse", got)
+	}
+	if parent.Content.Height != 100 {
+		t.Errorf("parent content height = %v, want 100", parent.Content.Height)
+	}
+}
+
 // A definite percentage min-height affects bottom-edge collapse, but does not
 // prevent the first in-flow child's top margin from collapsing with the parent.
 func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
