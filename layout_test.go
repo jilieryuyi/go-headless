@@ -890,6 +890,7 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "flex block reversed multi-keyword", bfc: "display: flex block;"},
 		{name: "list-item flow-root", bfc: "display: list-item flow-root;"},
 		{name: "flow-root list-item", bfc: "display: flow-root list-item;"},
+		{name: "inline list-item flow-root", bfc: "display: inline list-item flow-root;"},
 		{name: "block list-item flow-root", bfc: "display: block list-item flow-root;"},
 		{name: "list-item flow-root block keyword order", bfc: "display: list-item flow-root block;"},
 		{name: "block flow-root list-item keyword order", bfc: "display: block flow-root list-item;"},
