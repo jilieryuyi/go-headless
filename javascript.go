@@ -1059,6 +1059,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 						completionErr = fmt.Errorf("goheadless: async script workers did not settle: %w", execCtx.Err())
 					}
 				case <-parserSession.owner.done:
+					cancel()
 					if completionErr == nil {
 						completionErr = errPageRuntimeOwnerClosed
 					}
