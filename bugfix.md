@@ -4435,3 +4435,14 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 - The supplied output marks the active test `(0s)` when the 10-second package alarm fires. Go's `-timeout` applies to the test binary/package, not separately to each test. Thus the stack does not establish this test itself is hung.
 - Do not alter the Runtime cancellation implementation based only on this report. Verify the test alone with `-timeout 15s`; run the complete suite with `-timeout 60s`. If isolated execution fails, use its full bounded goroutine dump to identify the blocked operation.
 - CI ignored.
+
+
+### BF-139 — TestPageJavaScriptExecutionHonorsContextCancellation package-timeout attribution
+
+- Inspected the existing test in `page_test.go`: it navigates to a parser-blocking infinite JavaScript loop under a 100ms context deadline, bounds the Navigate wait to 3 seconds, and asserts that the canceled candidate does not replace the initial Document.
+- Audited Runtime-owner initialization: a watcher observes the owner context and calls `Runtime.Interrupt`; ordinary owner requests similarly interrupt on request/owner cancellation and join the watcher before clearing the interrupt.
+- The supplied panic reports `TestPageJavaScriptExecutionHonorsContextCancellation (0s)`. Go's `-timeout 10s` is a package-test-binary deadline, not a per-test timeout. The test age of 0s indicates this test had just started when the aggregate deadline expired; it does not prove the test itself is blocked.
+- No production synchronization change is justified from the truncated stack. Avoid speculative changes to Runtime interruption or owner lifecycle.
+- Focused verification: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 15s`.
+- Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
+- If the focused test fails, retain the complete goroutine dump and identify the blocked phase before changing code. CI ignored completely.
