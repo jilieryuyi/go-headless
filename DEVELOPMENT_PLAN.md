@@ -835,3 +835,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve promoted descendant BFC behavior | Retained | 100% test implementation | Existing `display: flow-root` case continues to assert descendant margin containment and following-sibling position. |
 | Keep regression tests consolidated | Complete | 100% | All cases remain in the existing `layout_test.go`; no new test file and no production behavior change. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1101 — Verify signed margin barriers through nested contents (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover negative sibling margins separated by promoted inline text | Regression coverage added | 100% test implementation | Added nested `display: contents` wrappers around inline text with -20px/-30px adjoining margins; the expected non-collapsed gap is -50px. |
+| Cover mixed-sign sibling margins separated by promoted inline text | Regression coverage added | 100% test implementation | Added nested contents wrappers with +20px/-30px margins; expected gap is -10px, not a collapsed strut result. |
+| Keep related tests consolidated | Complete | 100% | Extended existing `TestLayoutInlineContentSeparatesBlockSiblingMargins` in `layout_test.go`; no new test file. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
