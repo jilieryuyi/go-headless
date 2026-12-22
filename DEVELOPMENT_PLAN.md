@@ -107,3 +107,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Resolve percentage margins against containing-block width on all four sides | Implemented; validation pending | 100% implementation | layoutMarginLength now resolves positive and negative percentage margins against the containing block's available width. Added one grouped regression to the existing layout_test.go covering all four sides, auto-width interaction, and a negative percentage left margin. No new test file. Local focused/full Go execution remains pending; CI is ignored. |
+
+
+### RTL horizontal block-width equations
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Resolve horizontal over-constraint and negative auto-margin free space according to computed direction | Implemented; validation pending | 100% implementation | resolveBlockWidth now adjusts the left margin in RTL and the right margin in LTR. Added inherited direction to the modeled computed-style properties and grouped RTL regressions in the existing layout_test.go for fixed-margin over-constraint, paired auto margins with negative free space, and one auto margin. Local focused/full Go execution remains pending; CI is ignored. |
