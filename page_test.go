@@ -2720,6 +2720,86 @@ func TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain(t *testing.T) {
 
 // TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner verifies shutdown
 // invokes host discard callbacks outside completionMu, allowing safe re-entry.
+func TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 44, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 44, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	reentered := make(chan error, 1)
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 44,
+		kind:       "reentrant-shutdown-discard",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard: func(error) {
+			// Re-enter the publication API while shutdown is draining. It must
+			// promptly report closed instead of deadlocking on completionMu.
+			reentered <- owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: 44,
+				kind:       "nested-after-close",
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			})
+		},
+	}); err != nil {
+		t.Fatalf("enqueue pending completion: %v", err)
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not signal shutdown")
+	}
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish during shutdown")
+	}
+
+	select {
+	case err := <-reentered:
+		if !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("reentrant enqueue error = %v, want %v", err, errPageRuntimeOwnerClosed)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("shutdown discard callback did not complete its reentrant enqueue")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not finish after reentrant discard callback")
+	}
+}
 
 // TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion
 // races multiple producers against shutdown and verifies that every accepted
