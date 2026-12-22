@@ -163,6 +163,14 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		specifiedHeight -= verticalInnerEdges
 	}
 	contentHeightForChildren, childHasDefiniteHeight := specifiedHeight, heightSpecified
+	if heightSpecified {
+		// Descendant percentage heights resolve against the containing block's
+		// used content height after this block's min/max constraints, not its
+		// pre-clamp specified height.
+		contentHeightForChildren = constrainBlockContentHeight(
+			specifiedHeight, availableHeight, style, hasDefiniteHeight, borderBox, verticalInnerEdges,
+		)
+	}
 
 	cursor := box.Content.Y
 	var previousMargins verticalMarginStrut
@@ -232,30 +240,12 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		box.MarginBottom = collapseVerticalMargins(box.MarginBottom, lastChildBox.MarginBottom)
 	}
 	if heightSpecified {
-		contentHeight = specifiedHeight
+		contentHeight = contentHeightForChildren
+	} else {
+		contentHeight = constrainBlockContentHeight(
+			contentHeight, availableHeight, style, hasDefiniteHeight, borderBox, verticalInnerEdges,
+		)
 	}
-	// Percentage min/max heights require a definite containing-block height.
-	if maxHeight, ok := layoutLengthValue(style["max-height"]); ok && maxHeight >= 0 {
-		if borderBox { maxHeight -= verticalInnerEdges }
-		if contentHeight > maxHeight { contentHeight = maxHeight }
-	} else if hasDefiniteHeight {
-		if percent, ok := layoutPercentValue(style["max-height"]); ok && percent >= 0 {
-			maxHeight = availableHeight*percent/100
-			if borderBox { maxHeight -= verticalInnerEdges }
-			if contentHeight > maxHeight { contentHeight = maxHeight }
-		}
-	}
-	if minHeight, ok := layoutLengthValue(style["min-height"]); ok {
-		if borderBox { minHeight -= verticalInnerEdges }
-		if contentHeight < minHeight { contentHeight = minHeight }
-	} else if hasDefiniteHeight {
-		if percent, ok := layoutPercentValue(style["min-height"]); ok {
-			minHeight = availableHeight*percent/100
-			if borderBox { minHeight -= verticalInnerEdges }
-			if contentHeight < minHeight { contentHeight = minHeight }
-		}
-	}
-	if contentHeight < 0 { contentHeight = 0 }
 	// Expose the natural content height while checking descendant percentage
 	// max-height values: it is the containing block height for empty children.
 	box.Content.Height = contentHeight
@@ -357,6 +347,36 @@ func layoutMaxHeightAllowsEmptyBlockCollapse(value string, hasDefiniteHeight boo
 	}
 	// Invalid or unsupported declarations are ignored by layoutBlock.
 	return true
+}
+
+
+
+ // constrainBlockContentHeight applies max-height before min-height, including
+ // border-box edge conversion. Percentage constraints are ignored unless the
+ // containing block has a definite height.
+func constrainBlockContentHeight(height, availableHeight float64, style map[string]string, hasDefiniteHeight, borderBox bool, verticalInnerEdges float64) float64 {
+	if maxHeight, ok := layoutLengthValue(style["max-height"]); ok && maxHeight >= 0 {
+		if borderBox { maxHeight -= verticalInnerEdges }
+		if height > maxHeight { height = maxHeight }
+	} else if hasDefiniteHeight {
+		if percent, ok := layoutPercentValue(style["max-height"]); ok && percent >= 0 {
+			maxHeight := availableHeight * percent / 100
+			if borderBox { maxHeight -= verticalInnerEdges }
+			if height > maxHeight { height = maxHeight }
+		}
+	}
+	if minHeight, ok := layoutLengthValue(style["min-height"]); ok {
+		if borderBox { minHeight -= verticalInnerEdges }
+		if height < minHeight { height = minHeight }
+	} else if hasDefiniteHeight {
+		if percent, ok := layoutPercentValue(style["min-height"]); ok {
+			minHeight := availableHeight * percent / 100
+			if borderBox { minHeight -= verticalInnerEdges }
+			if height < minHeight { height = minHeight }
+		}
+	}
+	if height < 0 { return 0 }
+	return height
 }
 
 
