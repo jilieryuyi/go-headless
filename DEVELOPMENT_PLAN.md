@@ -5190,5 +5190,15 @@ go test ./... -count=1 -v -timeout 300s
 | Cover content-box and border-box equivalence | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsKeepMarginsAcrossBoxSizing` to `layout_test.go`. It uses equivalent 40x10 content areas with 3px padding and 2px borders under both box-sizing modes. |
 | Verify display and promotion combinations | Implemented; validation pending | 100% implementation | Covers both modern inline flow-root keyword orders, direct layout and nested `display:contents` promotion, and non-empty atomic boxes. |
 | Verify stable content-edge margin geometry | Implemented; validation pending | 100% implementation | Asserts the three content-edge gaps remain +9px, +1px, and -8px regardless of box-sizing mode. |
-| Validate focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsKeepMarginsAcrossBoxSizing$' -count=1 -v`. |
+| Validate focused regression | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1703. Do not rerun the already-passed suite. |
 | Preserve scope and test organization | Complete | 100% | Test-only addition to existing `layout_test.go`; no production code or new test files. Direct work on `main`; CI ignored. |
+
+### Stage 1704 — Verify vertical auto margins on modern atomic inline flow-root boxes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate box-sizing margin geometry | Passed (user-reported) | 100% | User reports the full local test suite passed after Stage 1703. |
+| Cover vertical auto margins | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsTreatVerticalAutoMarginsAsZero` to `layout_test.go`. Covers both modern display keyword orders, direct layout and nested `display:contents` promotion. |
+| Verify zero resolution and neighboring gaps | Implemented; validation pending | 100% implementation | Uses non-empty atomic boxes with `margin-top:auto` and `margin-bottom:auto`; asserts both computed margins are zero and neighboring content gaps remain 12px and 25px. |
+| Validate focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsTreatVerticalAutoMarginsAsZero$' -count=1 -v`. |
+| Preserve scope and test organization | Complete | 100% | Test-only addition in existing `layout_test.go`; no production changes, no new test files, direct work on `main`. CI ignored. |
