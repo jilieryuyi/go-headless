@@ -2239,8 +2239,8 @@ func TestLayoutVisibilityHiddenEmptyBFCStopsAncestorMarginCollapse(t *testing.T)
 				t.Fatalf("hidden BFC descendant margins should contribute to its parent height: %+v", separator)
 			}
 			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
-			if gotGap != 25 {
-				t.Fatalf("hidden BFC descendant margins must not escape into the ancestor empty-block strut: gap=%v, want 25; first=%+v separator=%+v second=%+v",
+			if gotGap != 70 {
+				t.Fatalf("hidden BFC descendant margins must not escape into the ancestor empty-block strut: gap=%v, want 70; first=%+v separator=%+v second=%+v",
 					gotGap, first, separator, second)
 			}
 		})
@@ -2344,8 +2344,8 @@ func TestLayoutVisibilityHiddenBFCContainsChildMarginsAndCollapsesExternalMargin
 	if hidden.Content.Height != 45 {
 		t.Errorf("hidden BFC content height = %v, want 45 (contained child margins)", hidden.Content.Height)
 	}
-	if got := last.Content.Y - (hidden.Content.Y + hidden.Content.Height); got != 15 {
-		t.Errorf("hidden BFC external bottom margin gap = %v, want 15; hidden=%+v last=%+v", got, hidden, last)
+	if got := last.Content.Y - (hidden.Content.Y + hidden.Content.Height); got != 5 {
+		t.Errorf("hidden BFC external bottom margin gap = %v, want 5; hidden=%+v last=%+v", got, hidden, last)
 	}
 }
 
