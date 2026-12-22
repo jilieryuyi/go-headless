@@ -5969,3 +5969,26 @@ go test . -run '^TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs$' -count
 go test . -run '^(TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs|TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence|TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1643:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Invalid completion payloads were rejected without consuming IDs or queue slots; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1644 — Preserve shutdown precedence for host-completion publication (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit closed-owner publication error precedence | Complete | 100% | `enqueueHostCompletionInternal` intentionally checks shutdown state under `completionMu` before validating payload shape or generation. This ensures every publication after shutdown reports the stable closed-owner error. |
+| Add grouped closed-publication precedence regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation` to existing `page_test.go`. It checks zero-value, malformed, stale-generation, and generated-ID publications after close all return `errPageRuntimeOwnerClosed`, without changing the sequence or queue. |
+| Validate shutdown publication precedence and completion lifecycle group | Pending user local run | 0% validation | Run the focused regression repeatedly, the completion-related group, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; no production change or new test file; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation|TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
