@@ -17958,3 +17958,48 @@ func TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins(t *testing.T)
 		}
 	}
 }
+
+
+// Stage 1711: min/max width clamping must not reintroduce block-level
+// margin balancing for atomic inline flow-root boxes.
+func TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossWidthClamping(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			for _, sizing := range []struct {
+				name, width, minWidth, maxWidth string
+				wantWidth float64
+			}{
+				{name: "min-width-clamps", width: "60px", minWidth: "80px", maxWidth: "100px", wantWidth: 80},
+				{name: "max-width-clamps", width: "120px", minWidth: "80px", maxWidth: "90px", wantWidth: 90},
+			} {
+				t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_")+"/"+sizing.name, func(t *testing.T) {
+					source := fmt.Sprintf(`<html><head><style>
+						html, body { margin: 0; }
+						.parent { display: flow-root; width: 240px; direction: %s; }
+						.atomic { display: %s; width: %s; min-width: %s; max-width: %s; margin-left: 13px; margin-right: 17px; }
+						.child { height: 10px; }
+					</style></head><body><div class="parent"><div class="atomic"><div class="child"></div></div></div></body></html>`,
+						direction, display, sizing.width, sizing.minWidth, sizing.maxWidth)
+					doc, err := parseDocument(strings.NewReader(source))
+					if err != nil { t.Fatal(err) }
+					boxes, err := doc.Layout(800, 600)
+					if err != nil { t.Fatal(err) }
+					parent := boxes[0].Children[0].Children[0]
+					if len(parent.Children) != 1 {
+						t.Fatalf("parent child boxes = %d, want one atomic inline flow-root", len(parent.Children))
+					}
+					atomic := parent.Children[0]
+					if atomic.Content.Width != sizing.wantWidth || atomic.Content.Height != 10 || len(atomic.Children) != 1 {
+						t.Errorf("atomic content = %vx%v with %d children, want %vx10 with one child", atomic.Content.Width, atomic.Content.Height, len(atomic.Children), sizing.wantWidth)
+					}
+					if atomic.MarginLeft != 13 || atomic.MarginRight != 17 {
+						t.Errorf("fixed margins = %v/%v, want 13/17 after width clamping", atomic.MarginLeft, atomic.MarginRight)
+					}
+					if wantX := parent.Content.X + 13; atomic.Content.X != wantX {
+						t.Errorf("atomic content X = %v, want %v after width clamping", atomic.Content.X, wantX)
+					}
+				})
+			}
+		}
+	}
+}
