@@ -12612,3 +12612,15 @@ Implementation commit: `7f23cf45299434a3f4f8eb821b71dc788ee1b098`.
 - [x] Ignore CI results as a development gate.
 
 Implementation commit: `c86d236ec1445b1cf73b0a592be782046dd6d68c`.
+
+
+### Stage 1414 — Percentage min/max conflict preserves content above both limits
+
+- [x] Add grouped regression coverage for non-empty atomic inline `flow-root` content taller than both percentage min-height and max-height constraints.
+- [x] Verify the definite 200px containing block resolves `min-height: 75%` to 150px and `max-height: 50%` to 100px.
+- [x] Verify min-height precedence prevents max-height from incorrectly clamping the natural 180px content.
+- [x] Cover both `content-box` and `border-box`; assert the 194px outer height including padding and borders.
+- [ ] Run focused and full local Go tests; record actual output before marking validation complete.
+- [x] Ignore CI results as a development gate.
+
+Implementation commit: `e1c2dc1044d22bca3a1b0697f3f991aa9a394f1e`.
