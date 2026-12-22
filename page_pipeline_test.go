@@ -7619,9 +7619,18 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 	}()
 	select { case <-started: case <-time.After(time.Second): t.Fatal("Runtime owner operation did not start") }
 	var applied atomic.Bool
+	discarded := make(chan error, 1)
+	reentrantEnqueue := make(chan error, 1)
 	completion := pageRuntimeHostCompletion{
 		generation: owner.generation, id: 1, kind: "test-close-drain",
 		apply: func(*headlessjs.Runtime, any, error) { applied.Store(true) },
+		discard: func(discardErr error) {
+			discarded <- discardErr
+			reentrantEnqueue <- owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: owner.generation, kind: "discard-callback-reentry",
+				apply: func(*headlessjs.Runtime, any, error) {},
+			})
+		},
 	}
 	if err := owner.enqueueHostCompletion(completion); err != nil { t.Fatalf("enqueue completion: %v", err) }
 	closed := make(chan struct{})
@@ -7630,12 +7639,23 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 	for !isClosed(owner.stop) { select { case <-deadline: t.Fatal("owner close did not signal stop"); default: time.Sleep(time.Millisecond) } }
 	close(release)
 	select { case err := <-operationDone: if err != nil { t.Fatalf("owner operation: %v", err) }; case <-time.After(time.Second): t.Fatal("owner operation did not finish") }
-	select { case <-closed: case <-time.After(time.Second): t.Fatal("owner close did not finish") }
+	select { case <-closed: case <-time.After(time.Second): t.Fatal("owner close deadlocked while invoking a reentrant discard callback") }
+	select {
+	case discardErr := <-discarded:
+		if !errors.Is(discardErr, errPageRuntimeOwnerClosed) { t.Fatalf("discard error = %v, want owner closed", discardErr) }
+	case <-time.After(time.Second):
+		t.Fatal("queued completion discard callback was not invoked")
+	}
+	select {
+	case enqueueErr := <-reentrantEnqueue:
+		if !errors.Is(enqueueErr, errPageRuntimeOwnerClosed) { t.Fatalf("reentrant enqueue error = %v, want owner closed", enqueueErr) }
+	case <-time.After(time.Second):
+		t.Fatal("discard callback did not finish its reentrant enqueue")
+	}
 	if applied.Load() { t.Fatal("queued completion was applied after shutdown began") }
 	if got := len(owner.completions); got != 0 { t.Fatalf("pending completion queue length = %d, want 0", got) }
 	if err := owner.enqueueHostCompletion(completion); !errors.Is(err, errPageRuntimeOwnerClosed) { t.Fatalf("enqueue after close error = %v, want owner closed", err) }
 }
-
 func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast-a.js": 10 * time.Millisecond, "/fast-b.js": 15 * time.Millisecond, "/fast-c.js": 20 * time.Millisecond}}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
