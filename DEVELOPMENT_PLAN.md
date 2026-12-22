@@ -3230,3 +3230,10 @@ Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure the blocked HTTP handler in `TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation` is always released before server shutdown | Test-harness fix committed; local validation pending | 100% implementation | Added an idempotent release closure and deferred cleanup to the existing `page_test.go`. This prevents `httptest.Server.Close` from hanging when an earlier assertion fails, so the real assertion is reported instead of a timeout panic. No production code change and no new test file. Commit: `13f279904cd5e7343d802d2dd710b85b61b461ad (initial), `e22e9d58076af45dc8ca541c48ac8bf1c82f31dd` (cleanup ordering)`. CI ignored. |
+
+
+### Stage 1570 — concurrent Page.Close regression cleanup safety (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Guarantee the held Page state lock is released on every test exit path in `TestPageConcurrentCloseWaitsForCleanup` | Test-harness fix committed; local validation pending | 100% implementation | Added a `sync.Once`-guarded unlock closure and deferred it immediately after locking `page.jsMu`. The normal path and explicit early-failure paths use the same closure. This ensures the earlier deferred `Browser.Close` cannot block forever if the test exits unexpectedly while holding the Page lock. No production close logic changed and no new test file was created. Commit: `9ab103c82499edd3af8b39ec761f480515435624`. CI ignored. |
