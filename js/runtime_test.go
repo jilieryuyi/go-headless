@@ -1836,6 +1836,8 @@ func TestInterruptInWrappedFunctionExpectInteruptError(t *testing.T) {
 
 func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 	rt := New()
+	rt.Set("interruptCatchRan", false)
+	rt.Set("interruptFinallyRan", false)
 	rt.Set("interrupt", rt.ToValue(func() {
 		rt.Interrupt("uncatchable control-flow test")
 	}))
@@ -1872,6 +1874,9 @@ func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 
 func TestUncatchableInterruptUnwindsActiveFinally(t *testing.T) {
 	rt := New()
+	rt.Set("innerFinallyStarted", false)
+	rt.Set("outerCatchRan", false)
+	rt.Set("outerFinallyRan", false)
 	rt.Set("interrupt", rt.ToValue(func() {
 		rt.Interrupt("interrupt while finally is active")
 	}))
