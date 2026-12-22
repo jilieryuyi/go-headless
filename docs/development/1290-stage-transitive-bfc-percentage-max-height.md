@@ -40,3 +40,10 @@ Complement Stage 1289 by checking the descendant percentage max-height path thro
 - Production layout code and all expected geometry remain unchanged.
 - **Validation:** Focused and full local tests plus vet pending; CI ignored.
 - **Status:** Test-guard robustness update committed; behavioral validation pending.
+
+
+## Reported failure reconciliation
+
+- User-reported failure refers to an `unexpected nested BFC grandchild percentage max-height layout` guard at line 8338.
+- Current `main` source uses recursive tag lookup plus direct-child ancestry assertions and does not contain that exact error string. Avoid speculative changes; re-run latest main and capture the active assertion if it persists.
+- Local focused/full test validation pending; CI ignored.
