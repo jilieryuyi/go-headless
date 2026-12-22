@@ -3595,3 +3595,22 @@ Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFa
 | Fix production deadlock | Awaiting phase-specific goroutine dump | 0% | Current supplied stack is truncated before the blocked test goroutine. Static lock-order audit still does not demonstrate a production lock cycle. No production behavior changed. |
 
 Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
+
+### Stage 1600 — Isolate CSS comment-removal fuzz timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect the reported fuzz target and comment-removal implementation | Source audit complete | 100% | `FuzzCSSCommentRemovalDeterminism` invokes `stripCSSComments` twice on the same bounded input (maximum 4096 bytes). The implementation is a single-pass scanner; escaped bytes are advanced through `consumeCSSEscape`, and comment scanning uses `strings.Index`. The reported seed label alone does not identify a production deadlock or a pathological input. |
+| Reproduce the fuzz target independently and capture a complete timeout stack | Awaiting user diagnostic | 0% | The supplied stack is truncated before the active test goroutine and shows only the package alarm plus the fuzz runner. A package-wide 10-second timeout can expire while this seed is the currently reported subtest; it does not prove the seed itself consumed the full interval. |
+| Apply a production fix | Not started; evidence required | 0% | Do not change scanner semantics or weaken the fuzz assertions without a reproducible failing input. First run the isolated fuzz target with a longer timeout; if it passes, the cause is elsewhere in the package-wide suite. |
+| Verify and update status | Awaiting isolated and full-suite output | 0% | Keep CSS regressions grouped in the existing `css_test.go`; no new test file. CI ignored completely. |
+
+Focused PowerShell diagnostics:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^FuzzCSSCommentRemovalDeterminism$' -count=1 -v -timeout 30s *> D:\css-comment-fuzz-debug.log
+Get-Content D:\css-comment-fuzz-debug.log
+```
+
+If the isolated target passes, rerun the full command with a 30-second timeout and preserve the complete output; the active goroutine stack is needed before attributing the package timeout to CSS comment removal. CI ignored completely.
