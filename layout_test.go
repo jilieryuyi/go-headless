@@ -16746,7 +16746,9 @@ func TestLayoutNestedWrapperInteriorClipMarginsDoNotMoveOuterFlow(t *testing.T) 
 		first, second, third := box.clip.Children[0], box.clip.Children[1], box.clip.Children[2]
 		firstGap := second.Content.Y - (first.Content.Y + first.Content.Height)
 		secondGap := third.Content.Y - (second.Content.Y + second.Content.Height)
-		wantFirst, wantSecond := [3]float64{12, 700, 8}[variant], [3]float64{9, 600, 9}[variant]
+		// CSS vertical margin collapse: opposite signs add, same positive signs take max,
+		// and same negative signs add. These expected gaps intentionally cover all three.
+		wantFirst, wantSecond := [3]float64{12, 700, -792}[variant], [3]float64{4, 600, -891}[variant]
 		if firstGap != wantFirst || secondGap != wantSecond {
 			t.Errorf("variant %d interior sibling gaps = (%v,%v), want (%v,%v); fixture must exercise distinct internal margin extrema",
 				variant, firstGap, secondGap, wantFirst, wantSecond)
