@@ -16108,6 +16108,72 @@ func TestLayoutNestedEmptyWrapperPreservesThreeChildClipOuterEdges(t *testing.T)
 		t.Errorf("nested wrapper through-strut = (+%v,%v), want (+13,-23)", through.positive, through.negative)
 	}
 }
+
+
+// Stage 1557: nested empty ancestors stop edge propagation at a promoted BFC.
+func TestLayoutNestedEmptyAncestorsStopAtPromotedClipBFC(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.outer { margin-top: 13px; margin-bottom: -17px; }
+		.middle { margin-top: 20px; margin-bottom: -30px; }
+		.clip { overflow: clip; margin-top: 5px; margin-bottom: 6px; }
+		.contents-one, .contents-two { display: contents; }
+		.flow { display: flow-root; height: 10px; margin-top: 400px; margin-bottom: -500px; }
+		.inner { height: 1px; margin-top: 900px; margin-bottom: -800px; }
+		.hidden { display: none; margin-top: 700px; margin-bottom: -700px; }
+	</style></head><body>
+		<div class="parent"><div class="outer"><div class="middle"><div class="clip">
+			<div class="contents-one">
+				<div class="hidden before"></div>
+				<div class="contents-two">
+					<div class="flow"><div class="inner"></div></div>
+				</div>
+				<div class="hidden after"></div>
+			</div>
+		</div></div></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 ||
+		len(parent.Children[0].Children[0].Children) != 1 ||
+		len(parent.Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("expected outer > middle > clip > promoted flow-root: %+v", parent.Children)
+	}
+	outerNode := doc.QuerySelector(".outer").node
+	middleNode := doc.QuerySelector(".middle").node
+	clipNode := doc.QuerySelector(".clip").node
+	flowNode := doc.QuerySelector(".flow").node
+	outerBox := parent.Children[0]
+	middleBox := outerBox.Children[0]
+	clipBox := middleBox.Children[0]
+	if outerNode == nil || middleNode == nil || clipNode == nil || flowNode == nil ||
+		!layoutBoxMatchesNode(outerBox, outerNode) ||
+		!layoutBoxMatchesNode(middleBox, middleNode) ||
+		!layoutBoxMatchesNode(clipBox, clipNode) ||
+		!layoutBoxMatchesNode(clipBox.Children[0], flowNode) {
+		t.Fatal("nested ancestor/BFC layout boxes do not match their source DOM nodes")
+	}
+	rules := collectCSSRules(doc)
+	top := emptyBlockTopMarginStrut(outerNode, outerBox, rules)
+	bottom := emptyBlockBottomMarginStrut(outerNode, outerBox, rules)
+	if top.positive != 38 || top.negative != 0 {
+		t.Errorf("outer top edge = (+%v,%v), want (+38,0); promoted BFC descendant margins must not escape", top.positive, top.negative)
+	}
+	if bottom.positive != 6 || bottom.negative != -47 {
+		t.Errorf("outer bottom edge = (+%v,%v), want (+6,-47); promoted BFC descendant margins must not escape", bottom.positive, bottom.negative)
+	}
+}
 // Stage 1553: hidden nodes inside nested display:contents wrappers do not
 // perturb the internal sibling geometry of a multi-child overflow:clip.
 func TestLayoutOverflowClipMultipleChildrenIgnoreHiddenContentsGeometry(t *testing.T) {
