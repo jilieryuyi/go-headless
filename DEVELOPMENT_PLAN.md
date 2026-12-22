@@ -3344,3 +3344,11 @@ go test . -run '^FuzzParseCSSNoPanic/seed#2$' -count=1 -v -timeout 10s
 ```
 
 If this still times out, provide the complete output from the first `panic: test timed out` line through the final goroutine stack, without truncation. Keep all CSS fuzz regressions in the existing `css_test.go`; no new test file.
+
+#### Stage 1581 diagnostic update (2026-12-23)
+
+The third explicit seed (`seed#2`) is confirmed as:
+```css
+@media screen { p { color: red; } } span { color: blue; }
+```
+The fuzz callback exercises four separate paths in sequence: `parseCSS` twice, `ParseInlineStyle` twice, and `parseSelectorList` once (with deterministic comparisons around the first two). The top-level `parseCSS` scanner path for the nested `@media` block and following `span` rule is finite by source inspection. The inline-style parser is also being invoked on a complete stylesheet, not merely a declaration list, so it remains a separate suspect alongside selector tokenization. The previously supplied timeout stack was truncated before the active parser goroutine; the exact hot loop is still unproven. No speculative parser change has been made.
