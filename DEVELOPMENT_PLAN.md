@@ -5625,4 +5625,15 @@ go test ./... -count=1 -v -timeout 300s
 | Verify child percentage height falls back to intrinsic content | Implemented in regression | 100% | Child contains a 30px grandchild; its percentage height should behave as auto and resolve to 30px rather than 50% of the parent's 156px content box. |
 | Verify parent border-box and content geometry | Implemented in regression | 100% | With 400px border-box width, 10% padding (40px vertical) and 2px borders, the min-height yields 156px content height. |
 | Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four variants added to existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
-| Validate Stage 1736 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
+| Validate Stage 1736 | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1736; no repeat run needed. |
+
+
+### Stage 1737 — Keep child percentage heights auto under an auto-height parent with max-height (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover percentage-height child under max-height-only auto parent | Regression test added; validation pending | 100% test implementation | A definite 600px containing block resolves max-height:40% to a 240px border-box (156px content after percentage padding and borders), but does not make the parent's specified auto height definite for its 50% child. |
+| Cover combined min-height and max-height on an auto-height parent | Regression test added; validation pending | 100% test implementation | Adds the combined 20%/40% constraint case to ensure neither used bound changes the percentage-height definiteness rule. |
+| Verify intrinsic overflow and descendant geometry | Implemented in regression | 100% | The percentage-height child remains auto and retains its 300px intrinsic content from the grandchild even though the parent is max-height constrained. |
+| Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four direction/display combinations per constraint scenario, grouped in the existing `layout_width_constraints_test.go`; no new test file and no production layout change. |
+| Validate Stage 1737 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsAutoHeightMaxHeightKeepsChildPercentageAuto$' -count=1 -v`; if it passes, include it in the next full-suite run. CI is ignored. |
