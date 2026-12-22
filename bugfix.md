@@ -3026,3 +3026,19 @@ Updated comments in `layout.go` that had become contradictory: the implementatio
 **Code commit:** `30a2be0739de982b7abf24462d8f36fc700eae9f`  
 **Roadmap commit:** `4a50c66f20f4615c4571fcc9fbc4c7b4e65ad979`  
 **Validation:** not run in this environment. CI results intentionally ignored per current project instruction.
+
+### Follow-up — BF-NEW remains unresolved after Stage 1469
+
+The user's rerun reproduced all three original failures unchanged. Stage 1469's assumption that `bottomMarginStrut` alone always retained the current box's own authored margin was incorrect.
+
+**Refined root cause:** an ancestor edge-collapse normalization can leave the current box's own bottom margin absent from the accumulated strut. Re-reading the mutable used `MarginBottom` is also unsafe because it may contain a collapsed value.
+
+**Stage 1470 change**
+- [x] Union the computed-style authored `margin-bottom` into the accumulated bottom strut.
+- [x] Resolve percentage margin using the laid-out box content width as the available-width approximation.
+- [x] Keep the recursive last-child walk and BFC boundary.
+- [ ] Rerun the three named regression subtests.
+- [ ] Run the full Go test suite.
+
+**Commit:** `d74e9f5d309b8a1d454be675bf64adb9e9deda65`  
+**Validation:** pending local test output. CI ignored.
