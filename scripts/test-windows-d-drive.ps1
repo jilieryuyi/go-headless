@@ -1,13 +1,18 @@
 param(
+    [ValidateSet("Full", "BF117", "BF121", "Adjacent")]
+    [string]$TestMode = "Full",
     [string]$WorkRoot = "D:\go-headless-tmp",
     [string]$CacheRoot = "D:\go-headless-cache",
-    [string]$LogPath = "D:\go-headless-full.log"
+    [string]$LogPath = ""
 )
 
 $ErrorActionPreference = "Stop"
 
 $workFull = [System.IO.Path]::GetFullPath($WorkRoot)
 $cacheFull = [System.IO.Path]::GetFullPath($CacheRoot)
+if ([string]::IsNullOrWhiteSpace($LogPath)) {
+    $LogPath = "D:\go-headless-$($TestMode.ToLowerInvariant()).log"
+}
 $logFull = [System.IO.Path]::GetFullPath($LogPath)
 $workDriveRoot = [System.IO.Path]::GetPathRoot($workFull)
 if (-not (Test-Path $workDriveRoot)) {
@@ -20,12 +25,27 @@ if ($logDir) {
     New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 }
 
-# Go creates its per-invocation $WORK tree under GOTMPDIR. Keep the compiler
-# cache and Windows temp paths on the same drive to avoid filling the system disk.
+# Pin all Go build scratch files and cache to the selected writable volume.
 $env:TEMP = $workFull
 $env:TMP = $workFull
 $env:GOTMPDIR = $workFull
 $env:GOCACHE = $cacheFull
+
+switch ($TestMode) {
+    "Full" {
+        $testArgs = @("test", "-p", "1", "./...", "-count=1", "-v", "-timeout", "10s")
+    }
+    "BF117" {
+        $testArgs = @("test", "-p", "1", "./...", "-run", "^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$", "-count=20", "-v", "-timeout", "60s")
+    }
+    "BF121" {
+        $testArgs = @("test", "-p", "1", "./...", "-run", "^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$", "-count=20", "-v", "-timeout", "15s")
+    }
+    "Adjacent" {
+        $pattern = "^(TestStartAsyncScriptResourceFetches|TestExecuteDocumentScripts|TestFetchAsyncScriptResources|TestPageRuntimeOwner.*(HostCompletion|PendingHostCompletions|QueuedHostCompletions))"
+        $testArgs = @("test", "-p", "1", "./...", "-run", $pattern, "-count=3", "-v", "-timeout", "90s")
+    }
+}
 
 Write-Host "=== Disk free space (GB) ==="
 Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue |
@@ -38,16 +58,17 @@ Write-Host "GOTMPDIR=$env:GOTMPDIR"
 Write-Host "GOCACHE=$env:GOCACHE"
 go env GOENV GOTMPDIR GOCACHE
 
-Write-Host "=== Running serialized full test suite ==="
+Write-Host "=== Running $TestMode test mode ==="
+Write-Host ("Command: go " + ($testArgs -join " "))
 Write-Host "Log: $logFull"
-& go test -p 1 ./... -count=1 -v -timeout 10s *> $logFull
+& go @testArgs *> $logFull
 $testExitCode = $LASTEXITCODE
 
 Write-Host "go test exit code: $testExitCode"
 Write-Host "Log saved to: $logFull"
 if ($testExitCode -ne 0) {
     Write-Host "=== Relevant failure lines ==="
-    Select-String -Path $logFull -Pattern 'not enough space|FAIL|panic:|fatal error|error:' |
+    Select-String -Path $logFull -Pattern 'not enough space|FAIL|panic:|fatal error|error:|timeout' |
         Select-Object -First 100
 }
 exit $testExitCode
