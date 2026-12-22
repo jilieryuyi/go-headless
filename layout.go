@@ -706,7 +706,18 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 // width/auto height can still be laid out without treating its descendants as
 // siblings of the surrounding block.
 func isAtomicInlineBlockDisplay(value string) bool {
-	return strings.EqualFold(strings.TrimSpace(value), "inline-block")
+	value = strings.ToLower(strings.TrimSpace(value))
+	if value == "inline-block" {
+		return true
+	}
+	// The legacy inline-block keyword computes to the modern two-keyword
+	// display form "inline flow-root". Accept both keyword orders because
+	// this engine also recognizes order-independent multi-keyword display
+	// values elsewhere in its BFC classification.
+	fields := strings.Fields(value)
+	return len(fields) == 2 &&
+		((fields[0] == "inline" && fields[1] == "flow-root") ||
+			(fields[0] == "flow-root" && fields[1] == "inline"))
 }
 
 // isInlineLevelDisplay reports whether a computed display value has an
