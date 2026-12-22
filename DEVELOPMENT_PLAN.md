@@ -331,7 +331,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Replace elapsed-time ordering with per-URL gates in `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` | Implemented; local validation pending | 100% implementation | The test now holds both budget contenders and sibling workers, waits for all bounded workers to start, releases the first 8-byte response and verifies its successful result before releasing the second 8-byte response against the 10-byte aggregate source limit. The second result must be the sole fatal budget error; sibling and queued jobs must each produce cancellation results. This removes the previous 100ms/150ms timing assumption. No production behavior was changed. Commit: `f666e21`, with sibling-gate stabilization `c39347a`. |
+| Replace elapsed-time ordering with per-URL gates in `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` | Implemented; local validation pending | 100% implementation | The test now holds both budget contenders and sibling workers, waits for all bounded workers to start, releases the first 8-byte response and verifies its successful result before releasing the second 8-byte response against the 10-byte aggregate source limit. The second result must be the sole fatal budget error; sibling and queued jobs must each produce cancellation results. This removes the previous 100ms/150ms timing assumption. No production behavior was changed. Commits: `f666e21`, sibling-gate stabilization `c39347a`, and test-context cleanup `2bc3fa1`. |
 
 
 ### Partial async handoff failure regression — deterministic scheduling
