@@ -10795,3 +10795,80 @@ func TestLayoutParentBFCNonEmptyPromotedBlockSeparatesEmptySiblingStruts(t *test
 		t.Errorf("middle-to-last gap = %v, want 5; margin struts must not cross non-empty content", got)
 	}
 }
+
+
+// Stage 1345: inline content promoted through nested display: contents
+// wrappers interrupts the adjoining empty-block margin chain. Each empty
+// block keeps its own internal top/bottom collapse, but the two struts must
+// not merge across the inline formatting boundary.
+func TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts(t *testing.T) {
+	tests := []struct {
+		name string
+		separator string
+		separatorStyle string
+		wantGap float64
+	}{
+		{
+			name: "text node through nested contents",
+			separator: `inline text`,
+			wantGap: 23,
+		},
+		{
+			name: "inline element through nested contents",
+			separator: `<span class="inline">x</span>`,
+			separatorStyle: `.inline { display: inline; }`,
+			wantGap: 23,
+		},
+		{
+			name: "whitespace through nested contents remains transparent",
+			separator: `   `,
+			wantGap: 10,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; }
+				.contents { display: contents; }
+				.first { margin-top: 30px; margin-bottom: -12px; }
+				.second { margin-top: 25px; margin-bottom: -20px; }
+				.next { height: 5px; margin-top: 5px; }
+				` + tc.separatorStyle + `
+			</style></head><body>
+				<div class="parent">
+					<div class="contents">
+						<div class="first"></div>
+						<div class="contents">` + tc.separator + `</div>
+						<div class="second"></div>
+					</div>
+				</div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and next sibling", len(body.Children))
+			}
+			parent := body.Children[0]
+			if len(parent.Children) != 2 {
+				t.Fatalf("promoted block boxes = %d, want two empty blocks", len(parent.Children))
+			}
+			first, second := parent.Children[0], parent.Children[1]
+			if first.Content.Height != 0 || second.Content.Height != 0 {
+				t.Fatalf("promoted blocks should remain empty: first=%v second=%v", first.Content.Height, second.Content.Height)
+			}
+			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+			if gotGap != tc.wantGap {
+				t.Errorf("empty-block gap across separator = %v, want %v; first=%+v second=%+v", gotGap, tc.wantGap, first, second)
+			}
+		})
+	}
+}
