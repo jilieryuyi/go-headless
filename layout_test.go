@@ -16755,3 +16755,98 @@ func TestLayoutNestedWrapperInteriorClipMarginsDoNotMoveOuterFlow(t *testing.T) 
 		}
 	}
 }
+
+
+// Stage 1566: nested empty wrappers preserve only the outer edge extrema
+// of a multi-child overflow:clip when interior sibling margins vary.
+func TestLayoutNestedEmptyWrappersKeepClipInteriorMarginsOutOfOuterStruts(t *testing.T) {
+	layout := func(secondTop, secondBottom string) (*Document, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.parent { display: flow-root; }
+			.outer { margin-top: 13px; margin-bottom: -17px; }
+			.middle { margin-top: 20px; margin-bottom: -30px; }
+			.clip { overflow: clip; margin-top: 5px; margin-bottom: 6px; }
+			.contents { display: contents; }
+			.first { height: 0; margin-top: -11px; margin-bottom: 100px; }
+			.second { height: 0; margin-top: SECOND_TOP; margin-bottom: SECOND_BOTTOM; }
+			.last { height: 0; margin-top: 80px; margin-bottom: -23px; }
+			.hidden { display: none; margin-top: 900px; margin-bottom: -800px; }
+		</style></head><body>
+			<div class="parent"><div class="outer"><div class="middle"><div class="clip">
+				<div class="contents"><div class="hidden"></div><div class="first"></div></div>
+				<div class="contents"><div class="second"></div></div>
+				<div class="contents"><div class="last"></div><div class="hidden"></div></div>
+			</div></div></div></div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "SECOND_TOP", secondTop)
+		source = strings.ReplaceAll(source, "SECOND_BOTTOM", secondBottom)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		boxes, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+			t.Fatalf("unexpected root/body/parent structure: %+v", boxes)
+		}
+		parent := boxes[0].Children[0].Children[0]
+		if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 ||
+			len(parent.Children[0].Children[0].Children) != 1 ||
+			len(parent.Children[0].Children[0].Children[0].Children) != 3 {
+			t.Fatalf("expected parent > outer > middle > clip > three visible children: %+v", parent.Children)
+		}
+		outer, middle := parent.Children[0], parent.Children[0].Children[0]
+		clip := middle.Children[0]
+		for box, selector := range map[*LayoutBox]string{
+			outer: ".outer", middle: ".middle", clip: ".clip",
+		} {
+			node := doc.QuerySelector(selector)
+			if node == nil || node.node == nil || !layoutBoxMatchesNode(box, node.node) {
+				t.Fatalf("%s layout box does not match its source node", selector)
+			}
+		}
+		return doc, outer, middle, clip
+	}
+
+	variants := []struct {
+		name, top, bottom string
+	}{
+		{name: "baseline", top: "90px", bottom: "-130px"},
+		{name: "large interior extrema", top: "900px", bottom: "-800px"},
+	}
+	for _, variant := range variants {
+		t.Run(variant.name, func(t *testing.T) {
+			doc, outer, middle, clip := layout(variant.top, variant.bottom)
+			rules := collectCSSRules(doc)
+			for name, item := range []struct {
+				selector string
+				box      *LayoutBox
+				wantTop  verticalMarginStrut
+				wantBottom verticalMarginStrut
+			}{
+				{selector: ".outer", box: outer, wantTop: newVerticalMarginStrut(20).add(-11), wantBottom: newVerticalMarginStrut(6).add(-30)},
+				{selector: ".middle", box: middle, wantTop: newVerticalMarginStrut(20).add(-11), wantBottom: newVerticalMarginStrut(6).add(-30)},
+				{selector: ".clip", box: clip, wantTop: newVerticalMarginStrut(5).add(-11), wantBottom: newVerticalMarginStrut(6).add(-23)},
+			} {
+				node := doc.QuerySelector(item.selector)
+				if node == nil || node.node == nil {
+					t.Fatalf("missing source node %s", item.selector)
+				}
+				top := emptyBlockTopMarginStrut(node.node, item.box, rules)
+				bottom := emptyBlockBottomMarginStrut(node.node, item.box, rules)
+				if top.positive != item.wantTop.positive || top.negative != item.wantTop.negative {
+					t.Errorf("%s top-edge extrema = (+%v,%v), want (+%v,%v)",
+						item.selector, top.positive, top.negative, item.wantTop.positive, item.wantTop.negative)
+				}
+				if bottom.positive != item.wantBottom.positive || bottom.negative != item.wantBottom.negative {
+					t.Errorf("%s bottom-edge extrema = (+%v,%v), want (+%v,%v)",
+						item.selector, bottom.positive, bottom.negative, item.wantBottom.positive, item.wantBottom.negative)
+				}
+			}
+		})
+	}
+}
