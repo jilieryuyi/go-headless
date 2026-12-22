@@ -772,6 +772,10 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "float right", bfc: "float: right;"},
 		{name: "float inline-start", bfc: "float: inline-start;"},
 		{name: "float inline-end", bfc: "float: inline-end;"},
+		// Positioned boxes establish BFCs for their in-flow descendants.
+		// Out-of-flow positioning itself is not modeled by this test.
+		{name: "position absolute", bfc: "position: absolute;"},
+		{name: "position fixed", bfc: "position: fixed;"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
