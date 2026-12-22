@@ -12104,3 +12104,5 @@ Status: regression committed; local validation pending.
 
 **Regression commit:** ff712e31c712e916ed3115c43c7712d3e5156681.
 **Validation note:** local Go execution is not available through the GitHub connector. The reported arithmetic mismatch is addressed in the expected values; both test commands remain pending.
+
+**Follow-up:** corrected the second RTL-containing-block expectation (LTR child override) to -80px as well; commit `a4ddda5ebbfe9f7bf75efab7628dd8539c5bd020`. The LTR-containing-block/RTL-child assertion remains -70px, as required by its separate 400px LTR equation.
