@@ -8545,6 +8545,13 @@ func TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch(t *testing.T) {
 		t.Fatalf("nil-callback request invoked callback %d times", callbackCalls)
 	}
 
+	if _, err := owner.doForGeneration(nil, 7, callback); err == nil || !strings.Contains(err.Error(), "request context must not be nil") {
+		t.Fatalf("nil-context request error = %v, want nil-context validation error", err)
+	}
+	if callbackCalls != 0 {
+		t.Fatalf("nil-context request invoked callback %d times", callbackCalls)
+	}
+
 	value, err := owner.doForGeneration(context.Background(), 7, callback)
 	if err != nil {
 		t.Fatalf("valid request after rejected requests: %v", err)
