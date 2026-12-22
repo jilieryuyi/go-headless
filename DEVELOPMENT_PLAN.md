@@ -2709,3 +2709,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Refuse to descend into the first layout child unless it represents the first flattened in-flow DOM child | Production fix and regression committed; local validation pending | 100% implementation | `emptyBlockTopMarginStrut` selected `box.Children[0]` without verifying that it represented the DOM child found after flattening `display:contents` and skipping `display:none`. Added a nil/`TagName` correspondence guard, matching the bottom-edge helper, and a focused regression using a deliberately mismatched layout child. No new test file. Run focused and full local Go tests; CI ignored. |
+
+
+### Stage 1526 — validate child mapping in empty-subtree traversal
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reject mismatched or nil layout boxes while walking flattened DOM descendants to determine whether a block subtree is empty | Production fix and regression committed; local validation pending | 100% implementation | `emptyBlockSubtree` previously checked only the child index before recursively pairing a flattened in-flow DOM element with a layout box. It now verifies the box is non-nil and its `TagName` matches the DOM element, preventing unrelated boxes from being treated as empty descendants and corrupting margin-through struts. Added a focused regression in the existing `layout_test.go`. No new test file. Run focused and full local Go tests; CI ignored. |
