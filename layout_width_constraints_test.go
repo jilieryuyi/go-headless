@@ -223,7 +223,7 @@ func TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAnces
 					t.Fatalf("layout tree = %#v, missing .grandchild box", boxes)
 				}
 				if parent.Content.Width != 400 || parent.Content.Height != 156 {
-					t.Errorf("parent content size = %v x %v, want 400 x 156 after max-height:40%% clamps 360px specified border-box height to 240px, then 84px vertical edges are removed", parent.Content.Width, parent.Content.Height)
+					t.Errorf("parent content size = %v x %v, want 400 x 156 after max-height:40%% clamps 360px specified border-box height to 240px, then 84px vertical edges are removed; source tag=%q attrs=%#v computed style=%#v", parent.Content.Width, parent.Content.Height, parent.sourceNode.Data, parent.sourceNode.Attr, computeNodeStyle(parent.sourceNode, collectCSSRules(doc)))
 				}
 				if parent.PaddingTop != 40 || parent.PaddingBottom != 40 || parent.BorderTop != 2 || parent.BorderBottom != 2 {
 					t.Errorf("parent vertical edges padding=%v/%v border=%v/%v, want 40px padding and 2px borders", parent.PaddingTop, parent.PaddingBottom, parent.BorderTop, parent.BorderBottom)
