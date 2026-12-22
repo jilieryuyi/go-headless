@@ -13610,3 +13610,14 @@ Status: regression committed; local validation pending.
 - [x] Remove an obsolete local declaration left after the Stage 1214 predicate refactor; keep the existing positive/zero/percentage min-height regression cases grouped in layout_test.go.
 - [ ] Run focused top/bottom min-height and max-height collapse regressions, full layout tests, full Go tests, and vet; record local output.
 - [ ] Continue with nested margin-strut and clearance coverage; ignore CI results.
+
+
+### Stage 1216 — Remove obsolete max-height sizing predicate
+
+**Status: CLEANUP COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Audit references after Stage 1212/1214 removed max-height from parent/last-child margin-collapse eligibility.
+- [x] Remove the now-unreferenced `layoutMaxHeightConstrainsContent` helper; retain `layoutMaxHeightAllowsEmptyBlockCollapse`, which still implements the distinct empty-block rule.
+- [x] Keep the existing nested signed-margin-strut regression matrix grouped in `layout_test.go`; no duplicate test file added.
+- [ ] Run focused margin-collapse tests, the full layout suite, full Go tests, and vet; record local results.
+- [ ] Defer `clear`/clearance behavior until float layout is implemented; do not approximate float-dependent positioning. Ignore CI results.
