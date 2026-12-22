@@ -6165,6 +6165,45 @@ func TestLayoutDisplayContentsPromotedPercentageMinHeightInsideParentBFC(t *test
 	}
 }
 
+// Stage 1456: visibility:hidden does not remove a promoted
+// percentage-min-height block from layout or its margin-collapse barrier.
+func TestLayoutDisplayContentsPromotedHiddenPercentageMinHeightMarginBarrier(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { height: 200px; }
+		.contents-one, .contents-two { display: contents; }
+		.before { height: 10px; margin-bottom: 10px; }
+		.empty { visibility: hidden; min-height: 50%; max-height: 0; margin-top: 20px; margin-bottom: 30px; }
+		.after { height: 10px; margin-top: 40px; }
+	</style></head><body><div class="parent">
+		<div class="before"></div>
+		<div class="contents-one"><div class="contents-two"><div class="empty"></div></div></div>
+		<div class="after"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 3 {
+		t.Fatalf("parent promoted children = %d, want 3", len(parent.Children))
+	}
+	before, hidden, after := parent.Children[0], parent.Children[1], parent.Children[2]
+	if got := hidden.Content.Height; got != 100 {
+		t.Errorf("visibility:hidden promoted content height = %v, want 100; hidden boxes must retain layout geometry", got)
+	}
+	if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 160 {
+		t.Errorf("gap across hidden promoted percentage-min-height block = %v, want 160; visibility must not restore margin collapse", got)
+	}
+	if got := parent.Content.Height; got != 200 {
+		t.Errorf("parent content height = %v, want 200", got)
+	}
+}
+
 func TestLayoutEmptyBlockMaxHeightControlsMarginCollapse(t *testing.T) {
 	for _, maxHeight := range []string{"0px", "10px"} {
 		t.Run(maxHeight, func(t *testing.T) {
