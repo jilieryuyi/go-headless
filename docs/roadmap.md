@@ -14161,3 +14161,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1254 — percentage max-width and promoted BFC margins](development/1254-stage-percentage-max-width-promoted-bfc.md)
+
+
+### Stage 1255 — percentage min-width overrides percentage max-width
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover `min-width: 60%` above `max-width: 50%` in an 800px containing block.
+- [x] Assert min-width wins, producing a 440px content width after horizontal padding.
+- [x] Assert promoted BFC percentage margins are 44px/22px from the final content width.
+- [x] Assert descendant containment, parent auto height, and following-sibling geometry.
+- [x] Keep the regression in `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1255 — percentage min-width overrides percentage max-width](development/1255-stage-percentage-min-width-overrides-max-width.md)
