@@ -646,14 +646,23 @@ func isInlineLevelDisplay(value string) bool {
 		return true
 	}
 
+	// CSS Display's multi-keyword forms allow the outer and inner display
+	// keywords in either order. Parse the complete token set so a valid
+	// inline outer type is not mistaken for a block box merely because the
+	// inner keyword appears first.
 	fields := strings.Fields(value)
-	if len(fields) < 2 || len(fields) > 3 || fields[0] != "inline" {
+	if len(fields) < 2 || len(fields) > 3 {
 		return false
 	}
+	var hasInline, hasListItem bool
 	var inner string
-	var hasListItem bool
-	for _, field := range fields[1:] {
+	for _, field := range fields {
 		switch field {
+		case "inline":
+			if hasInline {
+				return false
+			}
+			hasInline = true
 		case "flow", "flow-root", "table", "flex", "grid", "ruby":
 			if inner != "" {
 				return false
@@ -668,9 +677,11 @@ func isInlineLevelDisplay(value string) bool {
 			return false
 		}
 	}
+	if !hasInline {
+		return false
+	}
 	// The display-listitem grammar only permits flow or flow-root as its
-	// optional inner display type; table/flex/grid/ruby cannot be combined
-	// with list-item.
+	// optional inner display type.
 	if hasListItem && inner != "" && inner != "flow" && inner != "flow-root" {
 		return false
 	}
