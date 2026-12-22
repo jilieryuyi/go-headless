@@ -2384,6 +2384,69 @@ func TestPageCloseInterruptsInFlightEval(t *testing.T) {
 	}
 }
 
+func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
+	cleanupStarted := make(chan struct{})
+	releaseCleanup := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		1,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			close(cleanupStarted)
+			<-releaseCleanup
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	firstClose := make(chan struct{})
+	go func() {
+		owner.close()
+		close(firstClose)
+	}()
+	select {
+	case <-cleanupStarted:
+	case <-time.After(time.Second):
+		close(releaseCleanup)
+		t.Fatal("Runtime owner did not enter its cleanup handler")
+	}
+
+	secondClose := make(chan struct{})
+	go func() {
+		owner.close()
+		close(secondClose)
+	}()
+	for name, done := range map[string]<-chan struct{}{
+		"first close": firstClose,
+		"second close": secondClose,
+	} {
+		select {
+		case <-done:
+			t.Fatalf("%s returned before the cleanup handler completed", name)
+		case <-time.After(25 * time.Millisecond):
+		}
+	}
+
+	close(releaseCleanup)
+	for name, done := range map[string]<-chan struct{}{
+		"first close": firstClose,
+		"second close": secondClose,
+	} {
+		select {
+		case <-done:
+		case <-time.After(time.Second):
+			t.Fatalf("%s did not return after the cleanup handler completed", name)
+		}
+	}
+	select {
+	case <-owner.done:
+	default:
+		t.Fatal("Runtime owner done channel was not closed before Close returned")
+	}
+}
+
 func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	browser, err := New()
 	if err != nil {
