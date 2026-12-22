@@ -16634,3 +16634,110 @@ func TestLayoutNestedEmptyWrapperPreservesThreeChildClipSiblingGaps(t *testing.T
 		t.Errorf("empty wrapper content height = %v, want nested clip height 78px", wrapper.Content.Height)
 	}
 }
+
+
+// Stage 1565: changing only interior margins under a nested empty wrapper must not move outer flow.
+func TestLayoutNestedWrapperInteriorClipMarginsDoNotMoveOuterFlow(t *testing.T) {
+	type fixture struct {
+		parent, before, wrapper, clip, after *LayoutBox
+	}
+
+	layout := func(secondTop, secondBottom string) fixture {
+		t.Helper()
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.parent { display: flow-root; height: 300px; }
+			.before { height: 10px; margin-bottom: 7px; }
+			.wrapper { height: 100px; margin-top: 13px; margin-bottom: -17px; }
+			.clip { overflow: clip; height: 80px; margin-top: 5px; margin-bottom: 6px; }
+			.contents { display: contents; }
+			.first { height: 10px; margin-top: 4px; margin-bottom: 8px; }
+			.second { height: 10px; margin-top: SECOND_TOP; margin-bottom: SECOND_BOTTOM; }
+			.third { height: 10px; margin-top: 9px; margin-bottom: 3px; }
+			.after { height: 10px; margin-top: 9px; }
+			.hidden { display: none; margin-top: 900px; margin-bottom: -800px; }
+		</style></head><body>
+			<div class="parent">
+				<div class="before"></div>
+				<div class="wrapper"><div class="clip">
+					<div class="contents"><div class="hidden"></div><div class="first"></div></div>
+					<div class="contents"><div class="hidden"></div><div class="second"></div></div>
+					<div class="contents"><div class="third"></div><div class="hidden"></div></div>
+				</div></div>
+				<div class="after"></div>
+			</div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "SECOND_TOP", secondTop)
+		source = strings.ReplaceAll(source, "SECOND_BOTTOM", secondBottom)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		roots, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(roots) != 1 || len(roots[0].Children) != 1 || len(roots[0].Children[0].Children) != 1 {
+			t.Fatalf("unexpected root/body/parent structure: %+v", roots)
+		}
+		parent := roots[0].Children[0].Children[0]
+		if len(parent.Children) != 3 || len(parent.Children[1].Children) != 1 ||
+			len(parent.Children[1].Children[0].Children) != 3 {
+			t.Fatalf("expected before/wrapper/after and wrapper/clip/three flattened children: %+v", parent.Children)
+		}
+		return fixture{
+			parent: parent,
+			before: parent.Children[0],
+			wrapper: parent.Children[1],
+			clip: parent.Children[1].Children[0],
+			after: parent.Children[2],
+		}
+	}
+
+	base := layout("12px", "-5px")
+	positive := layout("700px", "600px")
+	negative := layout("-800px", "-900px")
+
+	for name, boxes := range map[string][3]*LayoutBox{
+		"parent BFC": {base.parent, positive.parent, negative.parent},
+		"preceding sibling": {base.before, positive.before, negative.before},
+		"empty wrapper": {base.wrapper, positive.wrapper, negative.wrapper},
+		"overflow clip": {base.clip, positive.clip, negative.clip},
+		"following sibling": {base.after, positive.after, negative.after},
+	} {
+		for variant := 1; variant < len(boxes); variant++ {
+			if boxes[0].Content.Y != boxes[variant].Content.Y ||
+				boxes[0].Content.Height != boxes[variant].Content.Height {
+				t.Errorf("%s geometry changed when only interior sibling margins changed (variant %d): base=(y:%v,h:%v), variant=(y:%v,h:%v)",
+					name, variant, boxes[0].Content.Y, boxes[0].Content.Height,
+					boxes[variant].Content.Y, boxes[variant].Content.Height)
+			}
+		}
+	}
+
+	for name, boxes := range map[string][3]*LayoutBox{
+		"parent BFC": {base.parent, positive.parent, negative.parent},
+		"empty wrapper": {base.wrapper, positive.wrapper, negative.wrapper},
+		"overflow clip": {base.clip, positive.clip, negative.clip},
+	} {
+		for variant, box := range boxes {
+			if box.Content.Height == 0 {
+				t.Errorf("%s content height in variant %d unexpectedly collapsed to zero", name, variant)
+			}
+		}
+	}
+	for variant, box := range []fixture{base, positive, negative} {
+		if len(box.clip.Children) != 3 {
+			t.Errorf("variant %d flattened clip child count = %d, want 3", variant, len(box.clip.Children))
+			continue
+		}
+		first, second, third := box.clip.Children[0], box.clip.Children[1], box.clip.Children[2]
+		firstGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+		secondGap := third.Content.Y - (second.Content.Y + second.Content.Height)
+		wantFirst, wantSecond := [3]float64{12, 700, 8}[variant], [3]float64{9, 600, 9}[variant]
+		if firstGap != wantFirst || secondGap != wantSecond {
+			t.Errorf("variant %d interior sibling gaps = (%v,%v), want (%v,%v); fixture must exercise distinct internal margin extrema",
+				variant, firstGap, secondGap, wantFirst, wantSecond)
+		}
+	}
+}
