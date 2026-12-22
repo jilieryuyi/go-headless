@@ -18318,3 +18318,40 @@ func TestLayoutModernInlineFlowRootsKeepVerticalPercentagePaddingAcrossBorderBox
 		}
 	}
 }
+
+
+// Stage 1720: percentages on all padding sides use the nearest containing
+// block's content width, not a wider ancestor's width.
+func TestLayoutModernInlineFlowRootsResolvePercentagePaddingAgainstNestedContainingBlockWidth(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.outer { display: flow-root; width: 400px; }
+					.parent { display: flow-root; width: 200px; direction: %s; }
+					.atomic { display: %s; box-sizing: border-box; width: 100px; height: 100px; padding: 10%%; border: 2px solid; }
+					.child { height: 10px; }
+				</style></head><body><div class="outer"><div class="parent"><div class="atomic"><div class="child"></div></div></div></div></body></html>`, direction, display)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				outer := boxes[0].Children[0].Children[0]
+				if len(outer.Children) != 1 { t.Fatalf("outer child boxes = %d, want one parent", len(outer.Children)) }
+				parent := outer.Children[0]
+				if len(parent.Children) != 1 { t.Fatalf("parent child boxes = %d, want one atomic inline flow-root", len(parent.Children)) }
+				atomic := parent.Children[0]
+				if atomic.PaddingTop != 20 || atomic.PaddingRight != 20 || atomic.PaddingBottom != 20 || atomic.PaddingLeft != 20 {
+					t.Errorf("padding top/right/bottom/left = %v/%v/%v/%v, want 20px each (10%% of 200px containing block)", atomic.PaddingTop, atomic.PaddingRight, atomic.PaddingBottom, atomic.PaddingLeft)
+				}
+				if atomic.Content.Width != 56 || atomic.Content.Height != 56 {
+					t.Errorf("content size = %v x %v, want 56 x 56 after subtracting 20px padding and 2px borders on each axis", atomic.Content.Width, atomic.Content.Height)
+				}
+				if atomic.BorderTop != 2 || atomic.BorderRight != 2 || atomic.BorderBottom != 2 || atomic.BorderLeft != 2 || len(atomic.Children) != 1 {
+					t.Errorf("borders = %v/%v/%v/%v children=%d, want 2px on each edge and one child", atomic.BorderTop, atomic.BorderRight, atomic.BorderBottom, atomic.BorderLeft, len(atomic.Children))
+				}
+			})
+		}
+	}
+}
