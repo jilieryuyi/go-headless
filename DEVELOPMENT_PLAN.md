@@ -2667,3 +2667,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure a `display:none` element between promoted empty siblings contributes no box or margin and does not split the adjoining signed margin strut | Regression committed; local validation pending | 100% test implementation | Extended the existing `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` fixture with an intervening `.ignored { display:none }` element carrying deliberately extreme positive/negative margins. The expected extrema remain unchanged, and the existing box-count assertion verifies only the two in-flow siblings produce boxes. Applies across the clip, cross-axis clip, and BFC control cases. No new test file or production change. Local focused/full tests pending; CI ignored. |
+
+
+### Stage 1520 follow-up — correct promoted-child layout assertion
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix the integration-test structure guard so it checks the wrapper box independently of the wrapper’s child count | Assertion corrected; local validation pending | 100% test correction | The initial guard incorrectly required `body.Children[0].Children` to contain exactly two boxes before binding the wrapper. This is not a stable invariant across BFC-establishing overflow cases. The test now checks that the body has exactly one wrapper box, then checks the wrapper’s promoted child boxes in the dedicated assertion below. No production code change. Re-run the focused test and full local suite; CI ignored. |
