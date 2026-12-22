@@ -4516,3 +4516,21 @@ The test source confirms a 100ms context deadline, a 3s navigation-return watchd
 #### BF-142 follow-up — repeated Page.Close timeout (2026-12-23)
 
 The focused source audit confirms the test itself should report a phase and goroutine dump after 6s if cleanup stalls. Its individual synchronization checks are bounded at 1s (with a 50ms negative assertion). Current `Page.Close` stops the Runtime owner before blocking on `jsMu`, and later concurrent Close callers wait for `closeDone`. The new report is only the package-wide `-timeout 10s` alarm with `(0s)` and a truncated stack; no phase-specific failure is available. Do not treat it as proof of a Close deadlock. Run the isolated test at 15s and the full suite at 60s with `GOTRACEBACK=all`; retain no speculative production changes. CI ignored.
+
+
+#### BF-143 — Async execution failure and microtask checkpoint during parser-blocking fetch (2026-12-23)
+
+- **Target test:** `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch` in the existing `page_pipeline_test.go`.
+- **Source audit:** The test starts an async external script that throws after a short fetch, observes its script-element error event, queues a microtask from that handler, and waits for a slower parser-blocking external script. It asserts that the async error and microtask checkpoint occur before the blocking script, then validates `DOMContentLoaded` ordering.
+- **Diagnostic already present:** A test-local 7s watchdog records the current execution phase, Runtime-owner completion/queue state, active fetches, and all goroutine stacks.
+- **Current evidence:** The supplied `go test ./... -timeout 10s` panic is truncated and reports this test at `(0s)`. The Go timeout is package-binary-wide; a test shown at zero seconds may simply be the test that was active when the accumulated 10s deadline expired. This output does not prove the target test itself deadlocks. No production code change is justified yet.
+- **State:** Focused verification pending; root cause not confirmed.
+- **Next commands (PowerShell):**
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+- If the focused test fails, preserve the complete watchdog phase and goroutine dump and fix the demonstrated scheduler/Runtime-owner wait. Do not weaken the regression or add another test file. CI ignored completely.
