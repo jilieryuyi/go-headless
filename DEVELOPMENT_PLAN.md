@@ -1984,3 +1984,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify positive and negative sibling-margin separation for all inline/flow-root/list-item keyword permutations, directly and through nested display:contents | Regression coverage expanded; local validation pending | 100% test implementation | Extended the existing grouped test in `layout_test.go` from positive-only to positive and negative margins across all six keyword orders and both placement modes. Expected leading/trailing gaps are +30/+40px and -30/-40px. No production change or new test file. Focused and full local Go tests remain pending; CI ignored. |
+
+### Stage 1410 — percentage dimensions on empty atomic inline flow-root boxes
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Promote empty atomic inline flow-root boxes with resolvable percentage width/height | Implementation and regression committed; local validation pending | 100% implementation | Percentage width is recognized independently of containing height; percentage height is recognized only with a definite containing height. Added 25% width (60px of 240px), definite 25% height (50px of 200px), and indefinite-height non-promotion cases in existing `layout_test.go`. No new test file. CI ignored. |
