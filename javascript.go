@@ -990,18 +990,24 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	// async resources so required scripts can include queued-but-uncommitted
 	// async responses in their aggregate budget check without double-counting.
 	asyncCommittedSourceBytes := 0
+	pendingAsyncSourceBytes := func() int {
+		// Only bytes reserved by async workers but not yet represented by
+		// committed async resources remain pending. Clamp defensively because
+		// committed accounting is updated on the navigation goroutine.
+		pending := int(asyncScriptBudget.Used()) - asyncCommittedSourceBytes
+		if pending < 0 {
+			return 0
+		}
+		return pending
+	}
 	aggregateSourceBytes := func() int {
 		pending := committedExternalBytes() - executedExternalBytes
 		if pending < 0 { pending = 0 }
 		pendingInline := totalInlineBytes - executedInlineBytes
 		if pendingInline < 0 { pendingInline = 0 }
-		// Fetch workers reserve async source bytes before publishing their
-		// completion. Include reservations not yet represented by committed
-		// async resources so a concurrently fetched defer/parser script cannot
-		// slip through the aggregate source limit at a scheduler boundary.
-		pendingAsync := int(asyncScriptBudget.Used()) - asyncCommittedSourceBytes
-		if pendingAsync < 0 { pendingAsync = 0 }
-		return totalBytes + pending + pendingInline + pendingAsync
+		// Required parser/defer work must account for every outstanding async
+		// reservation. Async execution uses the committed-only checkpoint below.
+		return totalBytes + pending + pendingInline + pendingAsyncSourceBytes()
 	}
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = headlessJSScriptExecutor{} }
@@ -1010,7 +1016,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	if ownerGeneration == 0 {
 		ownerGeneration = navigationSeq
 	}
-	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int) error {
+	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int, includePendingAsyncReservations bool) error {
 		// Bound each script independently. The owner request watcher observes
 		// this context, so cancellation and Runtime interruption stay serialized.
 		scriptCtx, cancelScript := context.WithTimeout(execCtx, scriptExecutionLimit)
@@ -1023,7 +1029,15 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		// The source is already represented either by a committed external
 		// resource or by the reserved inline-source total. Validate the full
 		// aggregate before marking it as executed to avoid double-counting it.
-		if aggregateSourceBytes() > maxTotalScriptBytes {
+		executionAggregateBytes := aggregateSourceBytes()
+		if !includePendingAsyncReservations {
+			// This async resource has already passed the committed-only budget
+			// check and is now represented by candidate.loadedResources. Do not
+			// reject its execution because slower sibling fetches hold reservations
+			// that will be checked independently when each sibling is committed.
+			executionAggregateBytes -= pendingAsyncSourceBytes()
+		}
+		if executionAggregateBytes > maxTotalScriptBytes {
 			return fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 		}
 		totalBytes += len(source)
@@ -1187,7 +1201,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			return nil
 		}
 		asyncCommittedSourceBytes += bodyBytes
-		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order); err != nil {
+		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order, false); err != nil {
 			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
 				return reportErr
 			}
@@ -1326,7 +1340,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			}
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if scriptReady {
-			if err := execute(script, source, sourceURL, resolved, index); err != nil {
+			if err := execute(script, source, sourceURL, resolved, index, true); err != nil {
 				return nil, err
 			}
 		}
@@ -1341,7 +1355,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		sourceURL := ""
 		if baseURL != nil { sourceURL = baseURL.String() }
-		if err := execute(script, script.code, sourceURL, nil, index); err != nil {
+		if err := execute(script, script.code, sourceURL, nil, index, true); err != nil {
 			return nil, err
 		}
 	}
@@ -1367,7 +1381,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			}
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if scriptReady {
-			if err := execute(script, source, sourceURL, resolved, index); err != nil {
+			if err := execute(script, source, sourceURL, resolved, index, true); err != nil {
 				return nil, err
 			}
 		}
@@ -1406,7 +1420,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				}
 				continue
 			}
-			if err := execute(script, source, sourceURL, resolved, index); err != nil {
+			if err := execute(script, source, sourceURL, resolved, index, true); err != nil {
 				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
 					return nil, reportErr
 				}
