@@ -5992,3 +5992,26 @@ go test . -run '^TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayload
 go test . -run '^(TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation|TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1644:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Closed-owner error precedence was verified; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1645 — Do not consume explicit completion IDs when the queue is full (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit explicit-ID publication failure side effects | Complete | 100% | Explicit IDs advance the shared high-water sequence only after successful channel publication. Existing queue-full coverage checked generated IDs but did not directly protect the explicit-ID path. |
+| Add grouped explicit-ID queue-full regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID` to existing `page_test.go`. It fills the queue, rejects an explicit maximum ID, frees one slot, and verifies the next generated ID is still accepted and advances only by one. |
+| Validate explicit-ID queue-full behavior and completion lifecycle group | Pending user local run | 0% validation | Run the focused regression repeatedly, related ID-allocation tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; no production change or new test file; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID|TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID|TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
