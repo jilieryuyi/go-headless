@@ -2734,3 +2734,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Source audit:** `layoutBlock` retains the inline-boundary flag for non-whitespace text and inline-level elements. The visual correction uses separate empty-through strut values across inline boundaries and a combined strut for transparent whitespace. `shiftLayoutBoxY` changes visual subtree coordinates without changing parent cursor/content-height accounting.
 - **Assessment:** No additional deterministic production defect is established by source inspection alone. The next production change must be driven by focused local test output rather than speculative edits to margin-collapse logic.
 - **Validation:** Not run here. Awaiting focused local test output; CI ignored.
+
+
+## Stage 1358 — display:none transparency in empty-block adjacency
+
+- **Regression coverage:** Added two cases to the existing grouped `display:contents` empty-strut test: a hidden inline element between the promoted empty blocks, and a hidden descendant inside a transparent `display:contents` wrapper.
+- **Expected behavior:** `display:none` removes the hidden subtree from layout. Neither hidden inline content nor hidden text may create an inline formatting boundary; both cases retain the combined-strut 10px gap.
+- **Production code:** Unchanged. Existing flattening and layout traversal both skip `display:none`; the new cases lock in that invariant.
+- **Validation:** Focused local Go test not run here; awaiting user-local result. CI ignored.
