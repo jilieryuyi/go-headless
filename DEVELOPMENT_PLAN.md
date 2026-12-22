@@ -2854,3 +2854,5 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 - Watchdog lifecycle follow-up: the regression now waits for the diagnostic goroutine to exit during test cleanup, avoiding logging from a goroutine after the test has returned. Commit: `e1145cf2e3c06d313ae4ea6731796c260daddf1c`. Local validation pending.
 
 - Diagnostic readability follow-up: watchdog now emits actual line breaks between scheduler state and goroutine stacks. Commit: `55cc9ec7d1485675601cb912ff2f5eacdffa1c3e`. Root-cause diagnosis and local validation remain pending.
+
+- BF-118 diagnostic refinement: watchdog now records the last reached execution phase (async executor entered/returned and parser-blocking executor entered/returned) alongside owner state and goroutine stacks. This narrows the blocked stage without assuming a root cause. Commit: `fdf90f52040c9429acafce910f55f3255b154378`. Local validation pending.
