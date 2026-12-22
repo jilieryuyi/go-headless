@@ -583,6 +583,12 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 // an empty, margin-collapsible chain. Non-whitespace text, inline content,
 // padding, borders, and non-zero height constraints stop the chain.
 func establishesBlockFormattingContext(style map[string]string) bool {
+	// content-visibility:auto/hidden apply layout containment (and therefore
+	// establish an independent formatting context). "visible" does not.
+	switch value := strings.ToLower(strings.TrimSpace(style["content-visibility"])); value {
+	case "auto", "hidden":
+		return true
+	}
 	// Layout and paint containment establish an independent formatting
 	// context. The composite content/strict keywords include those modes;
 	// size and style containment alone do not establish a BFC.
