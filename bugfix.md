@@ -4907,3 +4907,12 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production assessment:** Existing drain invokes each callback through `invokePageRuntimeOwnerCallback` outside `completionMu`, so a single callback panic is contained without aborting the loop. No production code change made.
 - **Validation:** Focused repeated test and full local suite pending. CI ignored.
 - **Organization:** Existing `page_test.go`; no new test file.
+
+
+### BF-174 — Record successful full-suite validation and audit candidate Runtime-owner transfer
+
+- **Validation result:** User reported `go test ./... -count=1 -v -timeout 300s` completed successfully. This result is recorded as user-provided local validation; the command was not repeated.
+- **Lifecycle audit:** A navigation candidate owns its parser/script Runtime owner until commit. The deferred candidate cleanup closes that owner on failed or superseded navigation. On commit, the new owner is published as the Page's active owner; deferred candidate cleanup preserves it because the candidate reached `NavigationPhaseCommitted`. The previous active owner is closed after publication.
+- **Coverage assessment:** Existing Page tests cover failed navigation, supersession, and Page.Close behavior. They do not directly assert both sides of candidate Runtime-owner transfer.
+- **Next action:** Add focused coverage in existing `page_test.go` for failed-candidate owner shutdown and committed-candidate owner retention, if this can be tested without adding production-only hooks.
+- **CI:** Ignored completely.
