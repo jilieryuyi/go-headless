@@ -1588,3 +1588,6 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+- **Additional regression coverage:** Extended the same test to verify inherited `direction: rtl` is resolved through the original DOM parent and that margins of promoted siblings collapse across nested `display: contents` wrappers.
+- **Additional test commit:** `8d174199c5632d37d07bd74c8622e9c4e777dc13`.
