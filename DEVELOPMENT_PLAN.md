@@ -2139,3 +2139,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify `visibility:hidden` does not remove a promoted percentage-min-height block from layout or restore margin collapse | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutDisplayContentsPromotedHiddenPercentageMinHeightMarginBarrier` to existing `layout_test.go`. Nested `display:contents` promotes the hidden child; its 50% minimum resolves to 100px, the sibling gap remains 160px, and the definite parent remains 200px. No production change/new test file. CI ignored. |
+
+### Stage 1457 — hidden promoted flow-root BFC boundary
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a `visibility:hidden` flow-root promoted through nested `display:contents` retains its BFC boundary | Regression committed; local validation pending | 100% test implementation | Extended existing `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in `layout_test.go`. The hidden promoted flow-root contains descendant margins while preserving external margins; expected parent Y=10px, grandchild Y=60px, parent height=95px, and next sibling Y=120px. No production change/new test file. CI ignored. |
