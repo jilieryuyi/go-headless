@@ -735,3 +735,16 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 
 - **Production commit:** 3bf0ece9d564026714b5cdb840232e56c9534044.
 - **Test commit:** 3dd9430c7182e08b57952310c936a26a28f8db85.
+
+
+## BF-088 — Cover min/max width precedence and invalid negative constraints
+
+| Field | Details |
+|---|---|
+| Scope | CSS horizontal width constraints combined with paired auto margins. |
+| Review | `resolveBlockWidth` applies max-width before min-width, so a valid min-width larger than max-width wins as required. `layoutLengthValue` rejects negative lengths, so negative min/max declarations are ignored by the current sizing path. |
+| Regression coverage | Extended the existing `TestLayoutHorizontalAutoMarginsAndOverconstraint` with min-width-over-max-width, border-box min/max precedence, negative min-width ignored, and negative max-width ignored cases. |
+| Production change | None; source inspection showed the current ordering and value validation already implement these rules. |
+| Validation | Test source committed; focused and full local test execution pending. CI is ignored. |
+
+- **Test commit:** e1b54b6c6b4067b184dbc4628411c665652e3397.
