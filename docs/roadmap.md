@@ -15251,3 +15251,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Verify an `overflow:clip` descendant's internally merged empty-block through-strut cannot escape an ancestor BFC | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutParentBFCContainsNestedOverflowClipThroughStrut` to `layout_test.go`; checks internal (+30px,-20px) clip strut, parent-authored (+11px,0)/(+13px,0) outer edges, and following-sibling position. No production change or new test file. CI ignored. |
 
 - [Stage 1539 record](development/1539-stage-parent-bfc-contains-overflow-clip-strut.md)
+
+
+### Stage 1540 — propagate uncatchable VM interruption
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix interrupted VM execution re-entering `runTry` indefinitely | Code and regression committed; local validation pending | 100% implementation | `runTryInner` now re-panics uncatchable engine exceptions so `Runtime.RunProgram` returns the interruption. Added `TestRuntimeInterruptEscapesJavaScriptTryCatch` to existing `js/runtime_interrupt_test.go`; covers catch bypass, prompt return, and Runtime reuse. CI ignored. |
+
+- [Stage 1540 record](development/1540-stage-vm-interrupt-propagation.md)
