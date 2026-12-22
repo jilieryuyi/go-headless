@@ -3862,3 +3862,14 @@ $env:GOTRACEBACK = "all"
 go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+#### Stage 1609 follow-up — repeated Page.Close package alarm (2026-12-23)
+
+Re-audited `TestPageConcurrentCloseWaitsForCleanup` and the current `Page.Close` implementation. The test has a 6s watchdog with a phase label and goroutine dump, 1s bounds around lock acquisition/owner shutdown/final Close completion, and a 50ms check that a second Close remains blocked while the first cleanup is held at `jsMu`. `Page.Close` marks the page closed and detaches/cancels navigation under `navMu`, closes the Runtime owner before attempting `jsMu`, then performs page/browser cleanup and closes `closeDone`; concurrent callers wait on that channel. The supplied report contains only the package-wide 10s alarm and a truncated stack, with the test shown at `(0s)`; it does not show the test's 6s watchdog phase. No new evidence justifies changing Close synchronization. Keep isolated verification pending.
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
