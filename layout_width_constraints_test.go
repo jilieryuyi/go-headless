@@ -172,6 +172,7 @@ func TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAnces
 			t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
 				source := fmt.Sprintf(`<html><head><style>
 					html, body { margin: 0; }
+					body { width: 400px; }
 					.parent { display: flow-root; box-sizing: border-box; width: 400px; height: 60%%; min-height: 20%%; max-height: 40%%; padding: 10%%; border: 2px solid; direction: %s; }
 					.child { display: %s; height: 50%%; }
 					.grandchild { height: 50%%; }
@@ -222,8 +223,11 @@ func TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAnces
 				if grandchild == nil {
 					t.Fatalf("layout tree = %#v, missing .grandchild box", boxes)
 				}
-				if parent.Content.Width != 400 || parent.Content.Height != 156 {
-					t.Errorf("parent content size = %v x %v, want 400 x 156 after max-height:40%% clamps 360px specified border-box height to 240px, then 84px vertical edges are removed; source tag=%q attrs=%#v computed style=%#v", parent.Content.Width, parent.Content.Height, parent.sourceNode.Data, parent.sourceNode.Attr, computeNodeStyle(parent.sourceNode, collectCSSRules(doc)))
+				if parent.Content.Width != 316 || parent.Content.Height != 156 {
+					t.Errorf("parent content size = %v x %v, want 316 x 156: 400px border-box width minus 84px horizontal edges, and 240px border-box height minus 84px vertical edges", parent.Content.Width, parent.Content.Height)
+				}
+				if parent.Content.Width+parent.PaddingLeft+parent.PaddingRight+parent.BorderLeft+parent.BorderRight != 400 {
+					t.Errorf("parent border-box width = %v, want 400", parent.Content.Width+parent.PaddingLeft+parent.PaddingRight+parent.BorderLeft+parent.BorderRight)
 				}
 				if parent.PaddingTop != 40 || parent.PaddingBottom != 40 || parent.BorderTop != 2 || parent.BorderBottom != 2 {
 					t.Errorf("parent vertical edges padding=%v/%v border=%v/%v, want 40px padding and 2px borders", parent.PaddingTop, parent.PaddingBottom, parent.BorderTop, parent.BorderBottom)
