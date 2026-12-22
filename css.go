@@ -68,7 +68,7 @@ var initialCSSValues = map[string]string{
 	"margin-top": "0", "margin-right": "0", "margin-bottom": "0", "margin-left": "0",
 	"padding-top": "0", "padding-right": "0", "padding-bottom": "0", "padding-left": "0",
 	"opacity": "1", "position": "static", "overflow": "visible",
-	"overflow-x": "visible", "overflow-y": "visible",
+	"overflow-x": "visible", "overflow-y": "visible", "container-type": "normal",
 }
 
 var inheritedCSSProperties = map[string]bool{
@@ -1002,6 +1002,15 @@ func validCSSPropertyValue(property, value string) bool {
 			}
 		}
 		return true
+	}
+	if property == "container-type" {
+		if len(parts) != 1 { return false }
+		switch asciiLower(parts[0]) {
+		case "normal", "size", "inline-size", "scroll-state":
+			return true
+		default:
+			return false
+		}
 	}
 	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
 		return true
