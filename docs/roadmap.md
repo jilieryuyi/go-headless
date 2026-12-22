@@ -15179,3 +15179,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Verify leading/trailing inline content independently blocks the matching parent margin edge after nested `display:contents` flattening, without hidden siblings affecting the result | Regression committed; local validation pending | 100% test implementation | Added a combined integration regression in the existing `layout_test.go`; checks +11px top and +13px bottom authored parent edges despite large descendant/hidden margins. No production change or new test file. CI ignored. |
 
 - [Stage 1531 record](development/1531-stage-promoted-inline-edge-margin-boundaries.md)
+
+
+### Stage 1532 — inline and BFC boundaries in one empty-margin chain
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify inline-content boundaries and nested BFC containment together on both external empty-block margin edges | Regression committed; local validation pending | 100% test implementation | Added a combined integration test in the existing `layout_test.go`, with a nested `flow-root` and large descendant margins between promoted leading/trailing inline content. Expected external edge extrema remain +11px and +13px. No production change or new test file. CI ignored. |
+
+- [Stage 1532 record](development/1532-stage-inline-bfc-margin-boundaries.md)
