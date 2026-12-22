@@ -1903,3 +1903,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify both valid keyword orders for modern inline flow-root display retain atomic inline layout and margin boundaries | Regression added; local validation pending | 100% test authoring | Added a table-driven regression to the existing `layout_test.go` for `display:inline flow-root` and `display:flow-root inline`. Each case verifies the atomic box and its block child remain in the layout tree and that leading/trailing gaps stay 18px/40px. This checks parity with legacy `inline-block`; no production change or new test file. CI ignored. |
+
+
+### Stage 1367 — nested contents + modern atomic inline boundary
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify both modern inline flow-root keyword orders after multiple `display:contents` promotion levels | Regression added; local validation pending | 100% test authoring | Added table-driven subtests to existing `layout_test.go`. Confirms the promoted atomic box and child remain present and adjacent block margins remain separate (18px/40px). No production change; CI ignored. |
