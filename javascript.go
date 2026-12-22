@@ -1419,6 +1419,15 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					go func() {
 						defer deliveries.Done()
 						select {
+						case <-ctx.Done():
+							// Navigation cancellation is itself a terminal outcome for
+							// a completion that the Runtime owner has not applied yet.
+							// Do not wait for owner shutdown: the caller joins these
+							// handoffs before it can close the candidate owner.
+							result := completed
+							result.err = ctx.Err()
+							deliver(result)
+							cancel()
 						case <-owner.done:
 							result := completed
 							result.err = errPageRuntimeOwnerClosed
