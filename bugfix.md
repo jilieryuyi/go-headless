@@ -2163,3 +2163,14 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Test commit:** `223da98d5e49860581059077cf8bfd3612da0148`.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1281](docs/development/1281-stage-conflicting-ancestor-minmax-height-percentage-definiteness.md).
+
+
+## Stage 1282 — multilevel BFC percentage-height definiteness isolation
+
+- **Coverage gap:** Stages 1276–1281 tested direct ancestor min/max-height constraints. They did not verify that an intermediate auto-height BFC with its own min-height preserves indefiniteness when another constrained auto-height BFC is above it.
+- **Regression:** Added `TestLayoutNestedBFCPercentageMinHeightDoesNotInheritThroughIntermediateMinHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/inner content heights are 400px/300px/40px; inner has 30px vertical padding/borders; deep descendant percentage height remains unresolved at 40px.
+- **Production code:** No change; regression coverage only.
+- **Test commit:** `0c290fc86ea1535538ec02d99780b327641c71f7`.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1282](docs/development/1282-stage-multilevel-bfc-percentage-height-definiteness.md).
