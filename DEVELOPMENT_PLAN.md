@@ -2168,3 +2168,15 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - [x] Ignore CI results as a development gate.
 
 Record: docs/development/1460-stage-mixed-sign-hidden-promoted-inline-flow-root-margins.md.
+
+
+### Stage 1461 — empty hidden promoted inline flow-root margin boundary
+
+- [x] Add a zero-height child case to the existing hidden promoted inline flow-root margin regression.
+- [x] Assert that the child layout node remains present and the atomic content height remains zero.
+- [x] Preserve both display keyword orders, nested display:contents promotion, visibility:hidden, and external margin checks.
+- [x] Keep the regression in layout_test.go; no new test file or production change.
+- [ ] Run focused local regression and full local Go test suite; validation pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1461-stage-empty-hidden-promoted-inline-flow-root.md.
