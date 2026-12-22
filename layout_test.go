@@ -4953,3 +4953,34 @@ func TestLayoutEmptyBlockMaxHeightAllowsMarginCollapse(t *testing.T) {
 		})
 	}
 }
+
+// Signed margin lengths accept negative finite values, but reject non-finite
+// numeric tokens so invalid CSS cannot poison layout coordinates.
+func TestLayoutSignedMarginParserRejectsNonFiniteValues(t *testing.T) {
+	for _, value := range []string{"NaNpx", "+Infpx", "-Infpx"} {
+		t.Run(value, func(t *testing.T) {
+			if got, ok := layoutSignedLengthValue(value); ok {
+				t.Errorf("layoutSignedLengthValue(%q) = %v, want invalid", value, got)
+			}
+		})
+	}
+
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.first { height: 10px; margin-top: NaNpx; margin-bottom: +Infpx; }
+		.next { height: 5px; }
+	</style></head><body><div class="first"></div><div class="next"></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 { t.Fatalf("body children = %d, want 2", len(body.Children)) }
+	first, next := body.Children[0], body.Children[1]
+	if first.MarginTop != 0 || first.MarginBottom != 0 {
+		t.Errorf("invalid margins = (%v, %v), want (0, 0)", first.MarginTop, first.MarginBottom)
+	}
+	if first.Content.Y != 0 || next.Content.Y != 10 {
+		t.Errorf("layout positions = (%v, %v), want (0, 10)", first.Content.Y, next.Content.Y)
+	}
+}
