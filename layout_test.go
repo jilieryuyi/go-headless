@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 )
@@ -7086,12 +7087,14 @@ func TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth(t *testi
 	target := middle.Children[0]
 	// Outer content is 556px; middle width is 278px. All four target
 	// percentage margins use that 278px containing-block inline size.
-	if middle.Content.Width != 278 { t.Errorf("middle content width = %v, want 278", middle.Content.Width) }
-	if target.MarginLeft != 27.8 || target.MarginRight != 13.9 || target.MarginTop != 27.8 || target.MarginBottom != 13.9 {
+	const epsilon = 1e-9
+	if math.Abs(middle.Content.Width-278) > epsilon { t.Errorf("middle content width = %v, want 278", middle.Content.Width) }
+	if math.Abs(target.MarginLeft-27.8) > epsilon || math.Abs(target.MarginRight-13.9) > epsilon ||
+		math.Abs(target.MarginTop-27.8) > epsilon || math.Abs(target.MarginBottom-13.9) > epsilon {
 		t.Errorf("target percentage margins = (%v,%v,%v,%v), want (27.8,13.9,27.8,13.9)", target.MarginLeft, target.MarginRight, target.MarginTop, target.MarginBottom)
 	}
-	if target.Content.Width != 236.3 { t.Errorf("target auto content width = %v, want 236.3", target.Content.Width) }
-	if target.Content.X != middle.Content.X+27.8 { t.Errorf("target content X = %v, want %v", target.Content.X, middle.Content.X+27.8) }
+	if math.Abs(target.Content.Width-236.3) > epsilon { t.Errorf("target auto content width = %v, want 236.3", target.Content.Width) }
+	if math.Abs(target.Content.X-(middle.Content.X+27.8)) > epsilon { t.Errorf("target content X = %v, want %v", target.Content.X, middle.Content.X+27.8) }
 }
 
 // Stage 1264: display:contents promotion must preserve the real containing
