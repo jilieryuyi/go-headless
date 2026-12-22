@@ -820,6 +820,10 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "content-visibility visible is not BFC", bfc: "content-visibility: visible;", nonBFC: true},
 		{name: "contain size alone is not BFC", bfc: "contain: size;", nonBFC: true},
 		{name: "contain style alone is not BFC", bfc: "contain: style;", nonBFC: true},
+		{name: "contain layout with unknown token is invalid", bfc: "contain: layout nonsense;", nonBFC: true},
+		{name: "contain none cannot combine with layout", bfc: "contain: none layout;", nonBFC: true},
+		{name: "contain size and inline-size cannot combine", bfc: "contain: size inline-size;", nonBFC: true},
+		{name: "contain unordered layout paint is BFC", bfc: "contain: paint layout;"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
