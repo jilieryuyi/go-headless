@@ -2307,3 +2307,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Pinpoint the remaining mixed-sign nested empty-block height discrepancy | Diagnostic expansion committed; local validation pending | 100% instrumentation | Expanded the existing BF-064 failure message to report parent/outer/inner Y and content heights, resolved scalar margins, each box's empty-block classification, the reconstructed outer top-edge strut, full outer/inner through-struts, and stored bottom struts. The diagnostic computes these values from the actual parsed nodes and laid-out boxes using the same CSS rules. This distinguishes a classification failure from loss of a positive/negative extremum or incorrect top-edge reconstruction. Reuses the existing test in `layout_test.go`; no new test file or production behavior change. CI ignored. |
+
+
+### Stage 1473 — mixed-sign nested empty margin permutation coverage
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Broaden BF-064 regression coverage across signed-margin edge permutations | Added to existing regression matrix; local validation pending | 100% test implementation | Added a reversed mixed-sign arrangement (negative outer top / positive outer bottom / positive inner top / negative inner bottom) and a case where the nested bottom-edge negative extreme dominates the positive maximum. The latter expects the containing content height to clamp at zero, matching the layout engine's non-negative used content-height constraint. This complements the original 20/-10/-5/15 case and positive/all-negative controls. All cases remain in `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut` in `layout_test.go`; no new test file and no production algorithm change. CI ignored. |
