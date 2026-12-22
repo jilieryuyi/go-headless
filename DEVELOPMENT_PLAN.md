@@ -1016,3 +1016,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify percentage border-box min-width wins over smaller max-width | Regression added; validation pending | 100% test implementation | Added `TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins` to `layout_test.go`; 50% min-width wins over 25% max-width in an 800px parent, yielding 376px content width and 200px auto margins after 24px edges. |
 | Verify RTL negative-free-space allocation for paired and single auto margins | Regression added; validation pending | 100% test implementation | The same test checks a 120% width in an RTL parent: paired auto margins resolve to (-160px, 0), while left-auto/right-fixed-10px resolves to (-170px, 10px). |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1262 — nested BFC and display:contents percentage width references
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify nested BFC percentage min/max-width containing-block references | Regression added; validation pending | 100% test implementation | Added `TestLayoutNestedBFCAndDisplayContentsPercentageWidthReference` to `layout_test.go`; an 800→400→200px flow-root chain checks 75% min-width (150px) overriding 60% max-width (120px) against the innermost containing block. |
+| Verify display:contents wrappers do not become containing blocks or contribute box edges | Regression added; validation pending | 100% test implementation | Nested contents wrappers carry large padding/margins but generate no boxes; the promoted child's 75% min-width resolves against the actual 800px parent (600px). |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
