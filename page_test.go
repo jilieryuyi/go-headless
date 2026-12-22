@@ -4961,10 +4961,10 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Keep cleanup bounded and release the deliberately held page lock first.
+	// Keep cleanup bounded. Register cleanup before the lock-release defer so
+	// LIFO defer order releases the deliberately held page lock first.
 	var unlockPageOnce sync.Once
 	unlockPage := func() { unlockPageOnce.Do(page.jsMu.Unlock) }
-	defer unlockPage()
 	defer func() {
 		closed := make(chan struct{})
 		go func() {
@@ -4973,29 +4973,30 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}()
 		select {
 		case <-closed:
-		case <-time.After(2 * time.Second):
-			t.Errorf("deferred Browser.Close cleanup did not finish; goroutines:\\n%s", pageTestGoroutineDump())
+		case <-time.After(time.Second):
+			t.Errorf("deferred Browser.Close cleanup did not finish within 1s; goroutines:\\n%s", pageTestGoroutineDump())
 		}
 	}()
+	defer unlockPage()
 
 	// Hold the page lock so Browser.Close can publish its closed state but
 	// cannot finish closing its managed Page.
-	lockDeadline := time.Now().Add(2 * time.Second)
+	lockDeadline := time.Now().Add(time.Second)
 	for !page.jsMu.TryLock() {
 		if time.Now().After(lockDeadline) {
-			t.Fatalf("could not acquire page state lock before Browser.Close; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Fatalf("could not acquire page state lock within 1s before Browser.Close; goroutines:\\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
 	firstClose := make(chan error, 1)
 	go func() { firstClose <- browser.Close() }()
 
-	deadline := time.Now().Add(2 * time.Second)
+	deadline := time.Now().Add(time.Second)
 	for {
 		if !browser.mu.TryLock() {
 			if time.Now().After(deadline) {
 				unlockPage()
-				t.Fatalf("could not inspect Browser close state; browser mutex remained locked; goroutines:\\n%s", pageTestGoroutineDump())
+				t.Fatalf("could not inspect Browser close state within 1s; browser mutex remained locked; goroutines:\\n%s", pageTestGoroutineDump())
 			}
 			time.Sleep(time.Millisecond)
 			continue
@@ -5007,7 +5008,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}
 		if time.Now().After(deadline) {
 			unlockPage()
-			t.Fatalf("first Browser.Close did not mark the Browser closed; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Fatalf("first Browser.Close did not mark the Browser closed within 1s; goroutines:\\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -5031,8 +5032,8 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 			if err != nil {
 				t.Errorf("%s: %v", name, err)
 			}
-		case <-time.After(2 * time.Second):
-			t.Errorf("%s did not finish after the page lock was released; goroutines:\\n%s", name, pageTestGoroutineDump())
+		case <-time.After(time.Second):
+			t.Errorf("%s did not finish within 1s after the page lock was released; goroutines:\\n%s", name, pageTestGoroutineDump())
 		}
 	}
 
