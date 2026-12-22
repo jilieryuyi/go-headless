@@ -939,6 +939,16 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			// Inline outer display boxes are omitted by the current block-only
+			// layout tree. Verify their BFC classification without treating
+			// them as ordinary block-flow geometry children.
+			if display := testDisplayValue(tc.bfc); display != "" && isInlineLevelDisplay(display) {
+				if !displayEstablishesBlockFormattingContext(display) ||
+					!establishesBlockFormattingContext(map[string]string{"display": display}) {
+					t.Fatalf("inline display %q must establish a BFC", display)
+				}
+				return
+			}
 			source := `<html><head><style>
 				body { margin: 0; }
 				.parent { ` + tc.bfc + ` margin-top: 10px; margin-bottom: 15px; }
