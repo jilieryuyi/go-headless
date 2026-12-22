@@ -2867,3 +2867,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Remove stale diagnostic instrumentation that referenced an undeclared `diagnosticPhase` in the parser-blocking script failure regression | Fixed; local validation pending | 100% implementation | Removed the test-only wake-handler wrapper from the existing `page_pipeline_test.go` test. It did not affect the behavior under test; the real Runtime owner wake handler remains installed unchanged. No new test file was added. The user-reported compile failure at `page_pipeline_test.go:2959,2961` is addressed at source level. User requested that CI results be ignored. |
+
+
+### Async HTTP-failure regression: remove out-of-scope diagnostic callbacks (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove references to the neighboring test's local `diagnosticPhase` from the async HTTP-failure regression | Fixed; local validation pending | 100% implementation | The callbacks were installed in `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`, while `diagnosticPhase` was declared only inside the following execution-failure/microtask regression. Removed the two unused diagnostic callback registrations; retained the actual `onerror` handler and its event-count assertion. Existing `page_pipeline_test.go` only; no new test file. Remaining `diagnosticPhase` references are confined to the test that declares it. CI ignored. |
