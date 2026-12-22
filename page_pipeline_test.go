@@ -9366,7 +9366,6 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	}
 	close(acceptedRelease)
-	t.Logf("%s", diagnosticDump("first completion accepted; second fetch still gated", results, done))
 
 	deadline := time.After(2 * time.Second)
 	for len(owner.completions) != cap(owner.completions) {
@@ -9378,6 +9377,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		case <-time.After(time.Millisecond):
 		}
 	}
+	t.Logf("%s", diagnosticDump("first completion accepted; second fetch still gated", results, done))
 	close(rejectedRelease)
 	t.Logf("%s", diagnosticDump("second completion released for queue-full rejection", results, done))
 
