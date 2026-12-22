@@ -3742,3 +3742,16 @@ Fix: `leaveAbrupt()` now clears only the interrupt flag and retains already-queu
 - [ ] Focused JS interruption tests.
 - [ ] Full local Go test suite.
 - CI ignored.
+
+
+## Stage 1545 — restore interrupted-turn Promise job isolation
+
+Stage 1544's decision to retain the pending Promise job queue was incorrect. The user-reported `TestInterruptInWrappedFunction2Recover` run exposed a goroutine panic from the deliberately forbidden callback in `TestInterruptInWrappedFunction2`: the queued `Promise.resolve().then(() => k())` was executed on the next Runtime turn. That test explicitly labels the Promise callback as work that must never resolve after the interruption.
+
+Corrected behavior: `leaveAbrupt()` again discards jobs belonging to the interrupted top-level turn and clears the interrupt flag. The prior wrapped-GoError uncatchable propagation fix remains. The earlier Stage 1544 claim that pending jobs should survive interruption is superseded.
+
+- [x] Restore interrupted-turn Promise job isolation.
+- [x] Keep interrupt flag cleanup.
+- [x] Preserve wrapped interruption propagation.
+- [ ] Run focused interruption tests and the full suite.
+- [x] CI ignored.
