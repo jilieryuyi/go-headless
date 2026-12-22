@@ -1571,7 +1571,7 @@ func TestLayoutNestedEmptyAncestorContainsMixedSignedBFCMargins(t *testing.T) {
 			.outer { margin-top: 20px; margin-bottom: -15px; }
 			.empty { margin-top: -10px; margin-bottom: 12px; }
 			.isolated { overflow: hidden; margin-top: 7px; margin-bottom: -11px; }
-			.child { height: 10px; margin-top: CHILD_TOP; margin-bottom: -35px; }
+			.child { height: 10px; margin-top: CHILD_TOP; margin-bottom: -5px; }
 			.next { height: 10px; margin-top: -5px; }
 		</style></head><body>
 			<div class="previous"></div>
