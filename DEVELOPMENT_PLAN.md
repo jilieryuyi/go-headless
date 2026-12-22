@@ -2808,3 +2808,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Add direct regression coverage proving uncatchable interruptions unwind VM state without executing JavaScript catch/finally handlers | Regression committed; local validation pending | 100% test implementation | Added `TestUncatchableInterruptSkipsCatchAndFinally` to the existing `js/runtime_test.go`. It triggers a Runtime interruption inside a JavaScript try/catch/finally, verifies the original `InterruptedError` reaches Go, confirms neither JS handler ran, and checks both VM try/call stacks are empty. No new test file or production change in this stage. CI ignored. |
+
+
+### Stage 1549 — unwind frames when interruption occurs inside an active finally block
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure uncatchable interruption restores VM state even when the current try frame has already disabled both catch/finally handler positions | Production fix and regression committed; local validation pending | 90% | The fast-pop condition in handleThrow previously discarded frames with catchPos == -1 and finallyPos == -1 before restoring saved context. That state also occurs while a finally block is actively executing. The fast path now applies only to catchable exceptions. Added TestUncatchableInterruptUnwindsActiveFinally in the existing js/runtime_test.go, asserting the active inner finally began, outer catch/finally did not run, and VM stacks were cleared. CI ignored. |
