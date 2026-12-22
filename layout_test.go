@@ -14942,11 +14942,11 @@ func TestLayoutOverflowClipNestedContentsIgnoreDisplayNoneMarginExtrema(t *testi
 			top := emptyBlockTopMarginStrut(node, clip, rules)
 			bottom := emptyBlockBottomMarginStrut(node, clip, rules)
 			through := emptyBlockMarginStrut(node, clip, rules)
-			if top.positive != 40 || top.negative != 0 {
-				t.Errorf("top extrema = (+%v,%v), want (+40,0); display:none margins must be ignored", top.positive, top.negative)
+			if top.positive != 40 || top.negative != -30 {
+				t.Errorf("top extrema = (+%v,%v), want (+40,-30); the sole empty descendant's through-strut reaches both clip edges, while display:none margins are ignored", top.positive, top.negative)
 			}
-			if bottom.positive != 0 || bottom.negative != -30 {
-				t.Errorf("bottom extrema = (+%v,%v), want (0,-30); display:none margins must be ignored", bottom.positive, bottom.negative)
+			if bottom.positive != 40 || bottom.negative != -30 {
+				t.Errorf("bottom extrema = (+%v,%v), want (+40,-30); the sole empty descendant's through-strut reaches both clip edges, while display:none margins are ignored", bottom.positive, bottom.negative)
 			}
 			if through.positive != 40 || through.negative != -30 {
 				t.Errorf("through extrema = (+%v,%v), want (+40,-30)", through.positive, through.negative)
