@@ -2521,10 +2521,13 @@ func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *te
 func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.T) {
 	firstRelease := make(chan struct{})
 	secondRelease := make(chan struct{})
+	siblingRelease := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
 		fetchReleaseByPath: map[string]<-chan struct{}{
 			"/first.js": firstRelease,
 			"/second.js": secondRelease,
+			"/cancelled-sibling.js": siblingRelease,
+			"/cancelled-sibling-2.js": siblingRelease,
 		},
 		bodies: map[string][]byte{
 			"/first.js": []byte("12345678"),
