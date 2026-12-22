@@ -12273,3 +12273,13 @@ Status: regression committed; local validation pending.
 - [x] Verify the descendant's 50% height remains auto at 140px natural content height.
 - [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1274 — descendant percentages under clamped specified height
+
+- [x] Add `TestLayoutNestedBFCClampedBorderBoxHeightResolvesDescendantPercentageAgainstUsedHeight`.
+- [x] Apply min/max-height constraints before laying out descendants when the block has an explicitly specified definite height.
+- [x] Resolve descendant percentages against constrained content height.
+- [x] Preserve auto-height behavior and existing min/max ordering.
+- [ ] Run focused regression and `go test ./... -count=1 -v -timeout 10s`.
+- **Status:** implementation committed; local validation pending. CI ignored.
