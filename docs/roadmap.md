@@ -14492,3 +14492,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1278 — border-box nested BFC with indefinite percentage max-height](development/1278-stage-border-box-nested-bfc-indefinite-percentage-max-height.md)
+
+
+### Stage 1279 — border-box nested BFC with indefinite percentage min-height
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover unresolved percentage min-height on a nested border-box BFC with nonzero padding and borders.
+- [x] Verify the outer min-height does not establish definite height for the nested percentage min-height.
+- [x] Verify natural 40px content height and 30px vertical edges are preserved.
+- [x] Verify descendant percentage height remains unresolved.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1279 — border-box nested BFC with indefinite percentage min-height](development/1279-stage-border-box-nested-bfc-indefinite-percentage-min-height.md)
