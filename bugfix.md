@@ -748,3 +748,16 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Test source committed; focused and full local test execution pending. CI is ignored. |
 
 - **Test commit:** e1b54b6c6b4067b184dbc4628411c665652e3397.
+
+
+## BF-089 — Cover percentage min/max width constraints with auto margins
+
+| Field | Details |
+|---|---|
+| Scope | Percentage min-width/max-width resolution in the horizontal block-width constraint equation. |
+| Review | `layoutSizeValue` resolves percentage constraints against the containing block's available width; `resolveBlockWidth` then converts border-box constraints to content-box values by subtracting horizontal inner edges. |
+| Regression coverage | Extended the existing grouped horizontal auto-margin test with percentage min-width, percentage max-width, and both constraints under border-box sizing. |
+| Production change | None; source inspection showed the existing resolution path already follows the expected containing-block reference and edge conversion. |
+| Validation | Test source committed; focused and full local test execution pending. CI is ignored. |
+
+- **Test commit:** 7b5b6587b20d48d3181045b4a1e5b3653b2a63b8.
