@@ -4254,6 +4254,42 @@ func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 	}
 }
 
+// Stage 1212: a specified max-height is a barrier to first-child
+// parent/child margin collapse, even when the maximum does not clamp content.
+func TestLayoutMaxHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
+	tests := []struct {
+		name string
+		maxHeight string
+		wantOffset float64
+	}{
+		{name: "max-height clamps content", maxHeight: "5px", wantOffset: 20},
+		{name: "max-height does not clamp content", maxHeight: "100px", wantOffset: 20},
+		{name: "none permits collapse", maxHeight: "none", wantOffset: 0},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { max-height: ` + tc.maxHeight + `; }
+				.child { height: 10px; margin-top: 20px; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected layout structure: %+v", boxes)
+			}
+			parent := boxes[0].Children[0].Children[0]
+			child := parent.Children[0]
+			if got := child.Content.Y - parent.Content.Y; got != tc.wantOffset {
+				t.Errorf("child-to-parent content offset = %v, want %v for max-height %q",
+					got, tc.wantOffset, tc.maxHeight)
+			}
+		})
+	}
+}
+
 // Stage 1197: unresolved percentage min-height does not block top-margin collapse.
 // A percentage min-height resolves against a definite containing block and
 // therefore prevents parent/child margin collapse at either vertical edge.
