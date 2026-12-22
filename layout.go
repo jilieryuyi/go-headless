@@ -50,7 +50,10 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 			continue
 		}
 		childStyle := computeNodeStyle(child, rules)
-		if childStyle["display"] == "none" || (isInlineLevelDisplay(childStyle["display"]) && !shouldLayoutAtomicInlineBlock(child, childStyle["display"], rules)) {
+		// Document roots are block-only entry points: even an inline-block root
+		// is not promoted to a root LayoutBox. Atomic inline-block geometry is
+		// supported only when encountered inside an already-laid-out block.
+		if childStyle["display"] == "none" || isInlineLevelDisplay(childStyle["display"]) {
 			continue
 		}
 		childY := cursor
