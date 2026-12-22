@@ -13366,3 +13366,13 @@ Status: regression committed; local validation pending.
 - [x] Assert collapsed leading gaps, trailing gap, constrained content height and outer height; correct expected values to include the 3px top border.
 - [ ] Run `go test . -run '^TestLayoutHiddenBFCMinHeightOverrideLeadingMarginStrut$' -count=1 -timeout 10s` and record results.
 - [ ] Continue mixed block/BFC boundary coverage without waiting for CI.
+
+
+### Stage 1174 — Trailing margin strut with constrained separator
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add table-driven coverage in layout_test.go for negative, zero, smaller/larger positive and mixed-sign trailing margins between BFC siblings.
+- [x] Assert constrained height, leading and trailing content gaps, and enclosing BFC height.
+- [ ] Run `go test . -run '^TestLayoutHiddenBFCMinHeightOverrideTrailingMarginStrut$' -count=1 -timeout 10s` and record actual results.
+- [ ] Continue mixed block/BFC boundary coverage without waiting for CI.
