@@ -2323,3 +2323,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; this stage adds missing regression coverage only.
 - **Validation:** Focused/full local tests and vet pending. CI ignored.
 - **Plan:** [Stage 1291](docs/development/1291-stage-transitive-bfc-percentage-min-height.md).
+
+## Stage 1292 — resolved percentage min-height must not resolve grandchild percentage max-height
+
+- **Coverage gap:** Stage 1291 covers a resolved intermediate percentage min-height followed by a grandchild percentage min-height. The paired percentage max-height case was not covered.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotResolveGrandchildPercentageMaxHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/wrapper/inner content heights are 400/200/130/100px, with 30px inner vertical padding/borders. The wrapper remains auto-height; inner's percentage max-height stays unresolved and its natural 100px content is preserved. The deeper percentage height also remains 100px.
+- **Production code:** Unchanged; this stage adds paired regression coverage only.
+- **Validation:** Focused/full local tests and vet pending. CI ignored.
+- **Plan:** [Stage 1292](docs/development/1292-stage-transitive-bfc-percentage-min-height-max-height.md).
