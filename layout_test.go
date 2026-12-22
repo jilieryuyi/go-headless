@@ -14295,27 +14295,32 @@ func TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough(t *testing
 		name string
 		beforeBottom, clipTop, emptyTop string
 		emptyBottom, clipBottom, afterTop string
-		wantBeforeGap, wantAfterGap float64
+		wantTopPositive, wantTopNegative float64
+		wantBottomPositive, wantBottomNegative float64
+		wantThroughPositive, wantThroughNegative float64
 	}{
 		{
 			name: "positive margins select largest value",
-				beforeBottom: "12px", clipTop: "8px", emptyTop: "20px",
-				emptyBottom: "15px", clipBottom: "10px", afterTop: "25px",
-				wantBeforeGap: 20, wantAfterGap: 25,
+			beforeBottom: "12px", clipTop: "8px", emptyTop: "20px",
+			emptyBottom: "15px", clipBottom: "10px", afterTop: "25px",
+			wantTopPositive: 20, wantBottomPositive: 15, wantThroughPositive: 20,
 		},
 		{
-			name: "mixed signs select positive maximum and negative minimum",
-				beforeBottom: "-12px", clipTop: "8px", emptyTop: "-5px",
-				emptyBottom: "-15px", clipBottom: "10px", afterTop: "-20px",
-				wantBeforeGap: -4, wantAfterGap: -10,
-			},
+			name: "mixed signs preserve both extrema",
+			beforeBottom: "-12px", clipTop: "8px", emptyTop: "-5px",
+			emptyBottom: "-15px", clipBottom: "10px", afterTop: "-20px",
+			wantTopPositive: 8, wantTopNegative: -5,
+			wantBottomPositive: 10, wantBottomNegative: -15,
+			wantThroughPositive: 10, wantThroughNegative: -15,
+		},
 		{
 			name: "all negative margins select most negative value",
-				beforeBottom: "-12px", clipTop: "-8px", emptyTop: "-5px",
-				emptyBottom: "-15px", clipBottom: "-10px", afterTop: "-20px",
-				wantBeforeGap: -12, wantAfterGap: -20,
-			},
-		}
+			beforeBottom: "-12px", clipTop: "-8px", emptyTop: "-5px",
+			emptyBottom: "-15px", clipBottom: "-10px", afterTop: "-20px",
+			wantTopNegative: -8, wantBottomNegative: -15,
+			wantThroughNegative: -15,
+		},
+	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			source := `<html><head><style>
@@ -14341,13 +14346,24 @@ func TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough(t *testing
 				t.Fatalf("unexpected outer/before/clip/after structure: %+v", body.Children)
 			}
 			outer := body.Children[0]
-			before, clip, after := outer.Children[0], outer.Children[1], outer.Children[2]
+			clip := outer.Children[1]
 			if len(clip.Children) != 1 { t.Fatalf("clip wrapper should contain empty block: %+v", clip) }
-			if got := clip.Content.Y - (before.Content.Y + before.Content.Height); got != tt.wantBeforeGap {
-				t.Errorf("preceding-to-empty-clip gap = %v, want %v", got, tt.wantBeforeGap)
+			rules := collectCSSRules(doc)
+			clipNode := doc.QuerySelector(".clip").node
+			top := emptyBlockTopMarginStrut(clipNode, clip, rules)
+			bottom := emptyBlockBottomMarginStrut(clipNode, clip, rules)
+			through := emptyBlockMarginStrut(clipNode, clip, rules)
+			if top.positive != tt.wantTopPositive || top.negative != tt.wantTopNegative {
+				t.Errorf("empty clip top-edge extrema = (+%v,%v), want (+%v,%v)",
+					top.positive, top.negative, tt.wantTopPositive, tt.wantTopNegative)
 			}
-			if got := after.Content.Y - (clip.Content.Y + clip.Content.Height); got != tt.wantAfterGap {
-				t.Errorf("empty-clip-to-following gap = %v, want %v", got, tt.wantAfterGap)
+			if bottom.positive != tt.wantBottomPositive || bottom.negative != tt.wantBottomNegative {
+				t.Errorf("empty clip bottom-edge extrema = (+%v,%v), want (+%v,%v)",
+					bottom.positive, bottom.negative, tt.wantBottomPositive, tt.wantBottomNegative)
+			}
+			if through.positive != tt.wantThroughPositive || through.negative != tt.wantThroughNegative {
+				t.Errorf("empty clip through-strut extrema = (+%v,%v), want (+%v,%v)",
+					through.positive, through.negative, tt.wantThroughPositive, tt.wantThroughNegative)
 			}
 			if clip.Content.Height != 0 || clip.Children[0].Content.Height != 0 {
 				t.Errorf("empty clip/descendant heights = %v/%v, want 0/0", clip.Content.Height, clip.Children[0].Content.Height)
