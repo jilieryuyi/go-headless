@@ -645,8 +645,29 @@ func isInlineLevelDisplay(value string) bool {
 	case "inline", "inline-block", "inline-table", "inline-flex", "inline-grid":
 		return true
 	}
+
 	fields := strings.Fields(value)
-	return len(fields) >= 2 && fields[0] == "inline"
+	if len(fields) < 2 || len(fields) > 3 || fields[0] != "inline" {
+		return false
+	}
+	var hasInner, hasListItem bool
+	for _, field := range fields[1:] {
+		switch field {
+		case "flow", "flow-root", "table", "flex", "grid", "ruby":
+			if hasInner {
+				return false
+			}
+			hasInner = true
+		case "list-item":
+			if hasListItem {
+				return false
+			}
+			hasListItem = true
+		default:
+			return false
+		}
+	}
+	return hasInner || hasListItem
 }
 
 func displayEstablishesBlockFormattingContext(value string) bool {
