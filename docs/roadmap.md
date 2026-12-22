@@ -13654,3 +13654,14 @@ Status: regression committed; local validation pending.
 - [x] Keep the correction in the existing `layout_test.go` test table; no new test file.
 - [ ] Reproduce and isolate `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` timeout using the complete goroutine dump; inspect cancellation/interrupt handoff and navigation commit lock ordering before changing runtime code. The focused test now prints all goroutine stacks on each bounded timeout (diagnostic commit `4b5bc35`).
 - [ ] Run the focused layout regression and the page concurrency test independently, then full Go tests and vet; record actual local results. Ignore CI results.
+
+
+### Stage 1220 — Cover float-established BFC margin containment
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the existing parent/first-child BFC regression table with left, right, inline-start, and inline-end float values.
+- [x] Assert floated BFC child margins remain inside the parent and do not collapse through to the parent or following sibling.
+- [x] Keep tests grouped in `layout_test.go`; no new test file.
+- [ ] Run the focused BFC test and broader layout/full Go validation; record actual local results. Float positioning remains deferred; this stage covers only the formatting-context margin boundary. Ignore CI results.
+- [ ] Continue the outstanding Eval/navigation concurrency investigation separately; do not mark it complete without local reproduction and goroutine evidence.
