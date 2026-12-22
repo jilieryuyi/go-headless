@@ -2677,3 +2677,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Finding:** Stage 1349 removed the parent BFC classification gate, but two comments still described the correction as applying only inside a BFC. That wording no longer matched the guard or intended scope.
 - **Change:** Updated the `layoutBlock` correction comment and `shiftLayoutBoxY` helper comment to describe adjacent empty promoted block leaves, including inline content promoted through `display:contents` and transparent whitespace. No runtime behavior changed.
 - **Validation:** Documentation/comment-only change. The Stage 1349 focused regression and full Go suite remain pending user-local execution; CI ignored.
+
+
+## Stage 1351 — improve empty-sibling regression diagnostics
+
+- **Change:** Extended the existing grouped regression failure message with explicit first/second content Y coordinates, content heights, and child counts. Retained the complete LayoutBox and margin-strut extrema/value output.
+- **Purpose:** Make the next local failure identify whether the issue is box eligibility/structure or the computed visual gap, rather than relying on a long struct dump.
+- **Runtime impact:** None; test diagnostics only. No new test file.
+- **Validation:** Focused local test pending; CI ignored.
