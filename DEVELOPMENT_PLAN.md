@@ -3290,3 +3290,12 @@ No source change in this stage: current evidence is insufficient to safely chang
 | Replace timing-only cancellation with an explicit post-mutation signal | Implemented; local validation pending | 100% implementation | TestPageEvalMutationBeforeCancellationPersistsAndNotifies now installs a Runtime-owned host signal and cancels only after JavaScript confirms the DOM mutation has completed and entered the subsequent infinite loop. This removes the 50 ms scheduling assumption. |
 | Preserve diagnostics and bound failure cleanup | Implemented; local validation pending | 100% implementation | Both mutation-wait and interruption-wait failures include a complete goroutine dump. Browser cleanup is bounded so a stuck Runtime cannot mask the original test failure by hanging deferred Browser.Close. Existing page_test.go only; no new test file or production synchronization change. |
 | Verify focused and full test suite locally | Awaiting user output | 0% | Run the focused regression repeatedly, then go test ./... -count=1 -v -timeout 10s. CI ignored. |
+
+
+### Stage 1577 — place cancellation signal inside the active Eval loop (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove the remaining signal-before-loop race | Implemented; local validation pending | 100% implementation | The host signal now fires from inside the non-terminating JavaScript loop, after the DOM mutation. A sync.Once guard keeps repeated loop callbacks safe. Cancellation therefore cannot be triggered merely between the pre-loop signal and loop entry. |
+| Re-review Runtime interruption and notification order | Reviewed; local validation pending | 100% review | The owner request watcher interrupts the Runtime on request-context cancellation, waits for the active callback to finish, clears the interrupt, and publishes the request result. Page.Eval releases jsMu before dispatching pending OnChange notifications. No production change is justified without a complete failing goroutine dump. |
+| Verify focused and full test suite locally | Awaiting user output | 0% | Run the focused test repeatedly, then the full test suite. CI ignored. |
