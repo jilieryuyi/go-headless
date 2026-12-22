@@ -15416,10 +15416,10 @@ func TestLayoutParentBFCKeepsPromotedOverflowClipSiblingStrutsSeparate(t *testin
 	if parentNode == nil || firstNode == nil || clipNode == nil || lastNode == nil {
 		t.Fatal("expected all source nodes to exist")
 	}
-	for i, node := range []*xhtml.Node{firstNode, clipNode, lastNode} {
-		if !layoutBoxMatchesNode(parent.Children[i], node) {
-			t.Errorf("promoted child box %d does not retain its source DOM node", i)
-		}
+	if !layoutBoxMatchesNode(parent.Children[0], firstNode) ||
+		!layoutBoxMatchesNode(parent.Children[1], clipNode) ||
+		!layoutBoxMatchesNode(parent.Children[2], lastNode) {
+		t.Fatal("promoted sibling boxes do not retain their exact source DOM nodes")
 	}
 	rules := collectCSSRules(doc)
 	parentTop := emptyBlockTopMarginStrut(parentNode, parent, rules)
