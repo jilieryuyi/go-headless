@@ -15352,3 +15352,12 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Ensure interior sibling margin extrema inside a multi-child `overflow:clip` do not leak through nested ordinary empty wrappers' outer top/bottom edge struts | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyWrappersKeepClipInteriorMarginsOutOfOuterStruts` to the existing `layout_test.go`. Baseline and extreme middle-child margins are compared; outer, middle, and clip edge extrema are checked separately. Includes nested `display:contents`, hidden nodes, and DOM/layout mapping. No production change or new test file. Test commit: `0af3af0c89bc8136e1f778a5f15c9745ffc19315`. CI ignored. |
 
 - [Stage 1566 record](development/1566-stage-nested-clip-outer-strut-isolation.md)
+
+
+### Stage 1567 — leading inline content stops top-edge margin collapse through display:contents
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover leading inline/text boundaries for empty top-edge strut collection through nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added four cases to existing `layout_test.go`: text/inline element stop propagation (+12), whitespace/display:none remain transparent (+90). No production change or new test file. Test commit: `f2d229fa3f796f8db54c37bc139fbe55c767b0ed`. CI ignored. |
+
+- [Stage 1567 record](development/1567-stage-leading-inline-top-edge-margin-boundary.md)
