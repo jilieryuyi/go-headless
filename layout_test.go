@@ -10882,12 +10882,8 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 			if got := parent.Content.Height; got != tc.wantHeight {
 				outer, inner := parent.Children[0], parent.Children[0].Children[0]
 				rules := collectCSSRules(doc)
-				outerNode := findFirst(doc.root, func(n *xhtml.Node) bool {
-					return n.Type == xhtml.ElementNode && strings.Contains(attribute(n, "class"), "outer")
-				})
-				innerNode := findFirst(doc.root, func(n *xhtml.Node) bool {
-					return n.Type == xhtml.ElementNode && strings.Contains(attribute(n, "class"), "inner")
-				})
+				outerNode := doc.QuerySelector(".outer").node
+				innerNode := doc.QuerySelector(".inner").node
 				outerEmpty := isEmptyBlockForMarginCollapse(outerNode, outer, false, 0, rules)
 				innerEmpty := isEmptyBlockForMarginCollapse(innerNode, inner, false, 0, rules)
 				outerTop := layoutBoxTopMarginStrut(outerNode, outer, rules)
