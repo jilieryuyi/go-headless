@@ -5597,6 +5597,10 @@ func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
 		wantGap float64
 	}{
 		{name: "non-whitespace text", separator: "inline text", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "text promoted through display contents", separator: `<div style="display: contents">inline text</div>`, firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "whitespace promoted through display contents stays transparent", separator: `<div style="display: contents">   </div>`, firstBottom: "20px", secondTop: "30px", wantGap: 30},
+		{name: "inline element promoted through nested contents", separator: `<div style="display: contents"><section style="display: contents"><span class="separator">x</span></section></div>`, separatorStyle: "display: inline;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "display none subtree promoted through contents stays transparent", separator: `<div style="display: contents"><span class="separator">x</span></div>`, separatorStyle: "display: none;", firstBottom: "20px", secondTop: "30px", wantGap: 30},
 		{name: "inline element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "inline-block element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-block;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "inline-table element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-table;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
