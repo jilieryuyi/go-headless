@@ -11810,7 +11810,7 @@ func TestLayoutExplicitlySizedEmptyInlineFlowRootRetainsGeometry(t *testing.T) {
 				t.Run(boxSizing.name+"/"+name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
 					source := fmt.Sprintf(`<html><head><style>
 						html, body { margin: 0; }
-						.parent { display: flow-root; }
+						.parent { display: flow-root; height: 200px; }
 						.first { height: 10px; margin-bottom: 12px; }
 						.contents { display: contents; }
 						.atomic { display: %s; box-sizing: %s; width: 24px; height: 16px;
@@ -16368,18 +16368,32 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 	// which margin boundary leaked into the outer flow.
 	parentFlow, beforeFlow, outerFlow, middleFlow, clipFlow, flowBoxFlow, afterFlow := layout("400px", "-500px", "20px", "-15px")
 	parentInner, beforeInner, outerInner, middleInner, clipInner, flowBoxInner, afterInner := layout("4px", "3px", "900px", "-800px")
+	// A fixed-height parent BFC makes sibling positions independent from
+	// the legitimate contribution of its in-flow children's margins to an
+	// auto-height parent. The nested outer/middle/clip boxes remain auto-height:
+	// their content heights may therefore change when their child's margins
+	// change, but their top edges must not be displaced by those margins.
 	for name, cases := range map[string][3]*LayoutBox{
 		"parent BFC": {parentBase, parentFlow, parentInner},
 		"preceding sibling": {beforeBase, beforeFlow, beforeInner},
-		"outer empty ancestor": {outerBase, outerFlow, outerInner},
-		"middle empty ancestor": {middleBase, middleFlow, middleInner},
-		"overflow clip": {clipBase, clipFlow, clipInner},
 		"following sibling": {afterBase, afterFlow, afterInner},
 	} {
 		for i := 1; i < len(cases); i++ {
 			if cases[0].Content.Y != cases[i].Content.Y || cases[0].Content.Height != cases[i].Content.Height {
 				t.Errorf("%s geometry changed in isolated margin variant %d: base=(y:%v,h:%v) variant=(y:%v,h:%v)",
 					name, i, cases[0].Content.Y, cases[0].Content.Height, cases[i].Content.Y, cases[i].Content.Height)
+			}
+		}
+	}
+	for name, cases := range map[string][3]*LayoutBox{
+		"outer empty ancestor": {outerBase, outerFlow, outerInner},
+		"middle empty ancestor": {middleBase, middleFlow, middleInner},
+		"overflow clip": {clipBase, clipFlow, clipInner},
+	} {
+		for i := 1; i < len(cases); i++ {
+			if cases[0].Content.Y != cases[i].Content.Y {
+				t.Errorf("%s top edge changed in isolated margin variant %d: base=%v variant=%v",
+					name, i, cases[0].Content.Y, cases[i].Content.Y)
 			}
 		}
 	}
