@@ -249,15 +249,6 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
 		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules)
-		if collapseFirstChildTop && child == firstBlockChild &&
-			isEmptyBlockForMarginCollapse(child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules) {
-			// The first child's top margin has already joined this block's
-			// Content.Y through blockTopMarginStrut. advanceBlockFlow removes
-			// that edge while rebuilding the empty child's complete through
-			// strut; add it back to the cursor so the already-collapsed top
-			// margin is not counted a second time in this block's content height.
-			cursor += childTopStrut.value()
-		}
 
 		// BFC child-flow cursor accounting intentionally remains unchanged.
 		// Correct only the visible content edge when two empty promoted blocks
