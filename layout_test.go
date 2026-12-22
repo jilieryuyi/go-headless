@@ -2135,6 +2135,64 @@ func TestLayoutNestedVisibilityHiddenInlineAndDisplayNoneMarginBoundaries(t *tes
 	}
 }
 
+
+func TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut(t *testing.T) {
+	tests := []struct {
+		name    string
+		hidden  string
+		wantGap float64
+	}{
+		{
+			name: "hidden empty block",
+			hidden: `<div class="hidden-empty"></div>`,
+			wantGap: 20,
+		},
+		{
+			name: "nested hidden empty block",
+			hidden: `<div class="hidden-parent"><div class="hidden-empty"></div></div>`,
+			wantGap: 20,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.first { overflow: hidden; margin-bottom: 30px; }
+				.first-child, .second-child { height: 10px; }
+				.empty { margin-top: -20px; margin-bottom: 15px; }
+				.hidden-parent { visibility: hidden; margin-top: 40px; margin-bottom: -5px; }
+				.hidden-empty { visibility: hidden; margin-top: 40px; margin-bottom: -5px; }
+				.second { display: flow-root; margin-top: 25px; }
+			</style></head><body>
+				<div class="first"><div class="first-child"></div></div>
+				<div class="empty">` + tt.hidden + `</div>
+				<div class="second"><div class="second-child"></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 3 {
+				t.Fatalf("expected three in-flow block children, got %d", len(body.Children))
+			}
+			first, separator, second := body.Children[0], body.Children[1], body.Children[2]
+			if separator.Content.Height != 0 {
+				t.Fatalf("visibility:hidden empty descendants should not add content height: %+v", separator)
+			}
+			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+			if gotGap != tt.wantGap {
+				t.Fatalf("visibility:hidden empty-block margins should join the collapsed strut: gap=%v, want %v; first=%+v separator=%+v second=%+v",
+					gotGap, tt.wantGap, first, separator, second)
+			}
+		})
+	}
+}
+
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name        string
