@@ -419,3 +419,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Report free space for every mounted filesystem drive, not only C: and D: | Implemented | 100% implementation | Updated `scripts/test-windows-d-drive.ps1` to enumerate all filesystem PSDrives, including alternate volumes supplied through `-WorkRoot`/`-CacheRoot`. This improves diagnosis when the user selects E: or another volume. Commit `eab62d1`. Local script execution remains pending; no test result is inferred. |
+
+
+### Windows test runner — focused regression modes (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Add reusable Full, BF117, BF121, and Adjacent modes to the D: runner | Implemented | 100% implementation | `scripts/test-windows-d-drive.ps1` now selects the exact test command by `-TestMode`, uses `-p 1`, pins temp/cache paths, and chooses a mode-specific default log path. This allows targeted validation before a full suite build. Commit `cf7c838`. Script execution on the user's Windows host remains pending. |
