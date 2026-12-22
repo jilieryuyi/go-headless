@@ -484,3 +484,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Add missing boundary regression to the existing module test file | Implemented; validation pending | 100% implementation | Added `TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure` to the existing `page_pipeline_test.go`. A deterministic RoundTripper body returns partial data and an error in the same read; the test verifies consumed bytes remain charged to both the child resource-class budget and navigation ancestor. No new test file and no production behavior change. Commit `687d427`. |
 | Run focused budget regressions, then the relevant local package suite | Pending user execution | 0% | Run the new partial-body regression together with `TestHTTPResourceLoaderReservesOnlyAcceptedResponseChunks`, cancellation, nested-budget, and the Stage 1066 required-fetch-wins/inverse-order regressions. CI is intentionally ignored. |
 
+### Stage 1068 — Resource-budget integer overflow hardening
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent cumulative byte usage from wrapping when a budget is unlimited | Implemented; validation pending | 100% implementation | `ResourceBudget.Reserve` now rejects reservations larger than the remaining positive `int64` accounting range before updating local or ancestor usage. This applies to unlimited budgets as well as capped budgets and preserves child-to-parent atomicity. Commit `a32b6f9`. |
+| Add regression coverage for root and nested unlimited budgets | Implemented; validation pending | 100% implementation | Added `TestResourceBudgetRejectsUsageOverflow` to existing `page_pipeline_test.go`. It reserves MaxInt64, rejects one additional byte, and checks that neither child nor parent usage wraps. Commit `26a5f3e`. |
+| Run focused overflow, nested-budget, loader, and script-budget regressions | Pending user execution | 0% | Run the focused command below with `-timeout 30s`; full suite remains separately unverified. CI intentionally ignored. |
+
