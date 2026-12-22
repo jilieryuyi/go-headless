@@ -11835,3 +11835,21 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 5f88055754ddc0c9bc365bfaad83abf3140af89a.
 **Validation note:** committed directly to main. Local Go execution remains unavailable through the current GitHub connector; expected geometry is not execution-verified.
+
+
+### Stage 1211 — Repair reported layout expectation and async/defer microtask regression
+
+**STATUS: TEST FIXES COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Correct the indefinite-percentage negative-margin sibling Y expectation to include the parent's 10px content height: 10 + (-8) + 5 = 7px.
+- [x] Make the deferred-fetch microtask regression deterministic with a per-resource release gate.
+- [x] Hold the deferred resource response until both async script execution tasks have returned from their event-loop microtask checkpoints.
+- [x] Preserve the assertion that the async Promise microtask runs before defer execution.
+- [x] Keep changes in existing layout_test.go and page_pipeline_test.go; no new test files.
+- [ ] Run the two reported focused tests, then go test ./... -count=1 -v -timeout 10s.
+- [ ] Run go vet ./... and record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Layout test commit:** fbF8363ccb3c88b7cf3c69882ec5fc88eda5ee64.
+**Async test commits:** 26a992e5b2839f6c0ef8863094981fdb8f8b1ab9 and a88a70f813718289cab560c435337a94632cd604.
+**Validation note:** committed directly to main. The current GitHub connector does not provide a local Go runtime; these fixes have not been execution-verified.
