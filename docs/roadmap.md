@@ -13416,3 +13416,13 @@ Status: regression committed; local validation pending.
 - [x] Assert constrained content height and signed trailing margin gaps in layout_test.go.
 - [ ] Run `go test . -run '^TestLayoutHiddenBFCAutoHeightBoundedTrailingMarginStrut$' -count=1 -timeout 10s` and record results.
 - [ ] Continue mixed block/BFC boundary coverage independently of CI.
+
+
+### Stage 1179 — Conflicting height bounds with trailing margin strut
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover 8px min-height overriding 6px max-height with a 10px child.
+- [x] Assert constrained height and signed trailing margin gaps in layout_test.go.
+- [ ] Run `go test . -run '^TestLayoutHiddenBFCAutoHeightConflictingBoundsTrailingMarginStrut$' -count=1 -timeout 10s` and record results.
+- [ ] Continue mixed block/BFC boundary coverage independently of CI.
