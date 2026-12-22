@@ -229,11 +229,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			len(previousFlowBox.Children) == 0 && len(childBox.Children) == 0 {
 			previousStrut := emptyBlockMarginStrut(previousFlowNode, previousFlowBox, rules)
 			currentStrut := emptyBlockMarginStrut(child, childBox, rules)
-			// Content.Y already includes the previous leaf's top margin.
-			// Reconstruct the shared flow origin before applying the margins
-			// that remain outside that content edge; otherwise the complete
-			// strut values count the previous top margin twice and include the
-			// current bottom margin before its box has been positioned.
+			// Content.Y already includes the previous box's complete
+			// collapsible top-edge chain. Remove that resolved strut to recover
+			// the common flow origin before positioning the next empty leaf.
 			topEdge := layoutBoxTopMarginStrut(previousFlowNode, previousFlowBox, rules)
 			flowOriginY := previousFlowBox.Content.Y - topEdge.value()
 			var targetY float64
