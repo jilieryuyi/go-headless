@@ -610,3 +610,16 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 
 - **Code commit:** c0f65c7d9726a576bcc2b4da83415d76786df1cb.
 - **Test commit:** f4f25d6fe9848d844fd82f78e93cb7f0ecdf4704.
+
+## BF-078 — Inline margin barrier discarded the following block's top margin
+
+| Field | Details |
+|---|---|
+| Symptom | After BF-077 made inline content interrupt sibling margin collapse, the following block's `margin-top` was not added to the flow cursor. The barrier therefore prevented collapse but also dropped one side of the spacing. |
+| Root cause | Clearing `hasPreviousBlock` made the next block follow the first-child path, which does not apply its top margin when it is not the parent's first in-flow block. The previous block's bottom margin was already included in the cursor. |
+| Fix | Track a pending separated-margin boundary. When the next block follows non-whitespace text or an inline-level child, add its top margin independently to the cursor, preserving both margins without collapsing them. |
+| Regression | Expanded `TestLayoutInlineContentSeparatesBlockSiblingMargins` in the existing `layout_test.go` to cover positive, negative, and mixed-sign margins; whitespace-only and `display:none` separators remain transparent. |
+| Validation | Not run in this environment. Run the focused inline-content regression and sibling/empty-block margin-collapse tests, then the full Go suite. CI is ignored. |
+
+- **Code commit:** 0f25d1d9f60c3bb73588347bfa2f9626dbf470bb.
+- **Regression commit:** e51fe1f95a0a4d24bc20c899f226615bdd3dffc4.
