@@ -1973,3 +1973,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Expected geometry:** Nested BFC containing width 278px gives 27.8px left/top and 13.9px right/bottom margins; promoted child through contents wrappers uses the real 800px parent's width and gets 80px/40px margins.
 - **Production code:** No change; `layoutBlock` resolves margins using its `availableWidth`, and flattened contents descendants are passed the actual parent's content width. Local tests must confirm this behavior.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+### Stage 1265 — negative percentage margins with min/max-width constraints
+
+- **Coverage gap:** Existing tests covered negative percentage margins and min/max-width separately, but not their combined horizontal constraint equations, border-box edge conversion, and RTL auto-margin overflow behavior.
+- **Regression:** Added `TestLayoutNegativePercentageMarginsWithMinOverMaxWidth` and `TestLayoutRTLNegativePercentageMarginWithMinWidthAndAutoMargin` to `layout_test.go`.
+- **Expected geometry:** LTR content-box: 600px width, -80px left margin, 280px adjusted right margin. Border-box: 576px content width after 24px edges, same margins, content X=-68px. RTL: 500px min width, -40px left margin and -60px right auto margin.
+- **Production code:** No change pending local execution. These tests are intended to verify the existing signed-margin and direction-aware constraint handling before altering production logic.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
