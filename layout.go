@@ -692,13 +692,43 @@ func displayEstablishesBlockFormattingContext(value string) bool {
 }
 
 func containmentEstablishesBlockFormattingContext(value string) bool {
-	for _, token := range strings.Fields(strings.ToLower(strings.TrimSpace(value))) {
-		switch token {
-		case "layout", "paint", "content", "strict":
+	fields := strings.Fields(strings.ToLower(strings.TrimSpace(value)))
+	if len(fields) == 0 {
+		return false
+	}
+	// The composite keywords are standalone values; they cannot be combined
+	// with individual containment tokens or with each other.
+	if len(fields) == 1 {
+		switch fields[0] {
+		case "content", "strict":
 			return true
 		}
 	}
-	return false
+	var size, inlineSize, layout, paint, style bool
+	for _, token := range fields {
+		switch token {
+		case "size":
+			if size || inlineSize { return false }
+			size = true
+		case "inline-size":
+			if size || inlineSize { return false }
+			inlineSize = true
+		case "layout":
+			if layout { return false }
+			layout = true
+		case "paint":
+			if paint { return false }
+			paint = true
+		case "style":
+			if style { return false }
+			style = true
+		default:
+			// "none", composite keywords, and unknown identifiers are not
+			// valid alongside the individual containment components.
+			return false
+		}
+	}
+	return layout || paint
 }
 
 func normalizedOverflowValue(value string) string {
