@@ -404,7 +404,13 @@ func resolveBlockWidth(style map[string]string, available float64, box *LayoutBo
 	remaining := available - width - edgesWithoutMargins - marginLeft - marginRight
 	switch {
 	case leftAuto && rightAuto:
-		marginLeft, marginRight = remaining/2, remaining/2
+		if remaining >= 0 {
+			marginLeft, marginRight = remaining/2, remaining/2
+		} else {
+			// CSS 2.1 resolves negative free space asymmetrically in LTR:
+			// the left auto margin becomes zero and the right margin absorbs it.
+			marginLeft, marginRight = 0, remaining
+		}
 	case leftAuto:
 		marginLeft = remaining
 	case rightAuto:
