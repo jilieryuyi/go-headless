@@ -5043,3 +5043,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Investigation:** Current-main code contained the Stage 1672 accounting switch. The failure was left open pending an exact local revision discriminator; no further production edit was made in response to the repeated report.
 - **Validation:** User subsequently reported the complete local suite `go test ./... -count=1 -v -timeout 300s` passed. This closes the reported regression for the current working revision; do not rerun the already-passed suite.
 - **Status:** Closed by user-reported full-suite pass. CI ignored completely.
+
+
+### BF-184 — Duplicate layout test function declaration — CLOSED
+
+- **Symptom:** `go test ./... -count=1 -v -timeout 300s` failed during compilation because `TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents` was declared twice in `layout_test.go` (reported near lines 11257 and 16935).
+- **Root cause:** A narrower Stage 1530 test declaration and a more comprehensive Stage 1568 declaration shared the same Go function name.
+- **Fix:** Removed the earlier, narrower duplicate and retained the later test, which covers trailing text, inline elements, transparent whitespace, and `display:none` through nested `display:contents` wrappers.
+- **Validation:** Compilation fix committed; focused and full test validation are pending user execution.
+- **Status:** Code fix complete; validation pending. CI ignored completely.
