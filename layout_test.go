@@ -15376,3 +15376,70 @@ func TestLayoutParentBFCContainsPromotedNestedOverflowClipThroughStrut(t *testin
 		t.Errorf("promoted nested clip through-strut = (+%v,%v), want (+30,-20)", clipThrough.positive, clipThrough.negative)
 	}
 }
+
+
+// Stage 1541: a promoted overflow:clip remains a distinct sibling boundary;
+// its descendant through-strut must not merge into adjacent empty siblings.
+func TestLayoutParentBFCKeepsPromotedOverflowClipSiblingStrutsSeparate(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; margin-top: 11px; margin-bottom: 13px; }
+		.contents-one, .contents-two { display: contents; }
+		.first { height: 0; margin-top: 30px; margin-bottom: -12px; }
+		.clip { overflow: clip; margin-top: 17px; margin-bottom: 19px; }
+		.descendant { height: 0; margin-top: 40px; margin-bottom: -30px; }
+		.last { height: 0; margin-top: 25px; margin-bottom: -8px; }
+	</style></head><body>
+		<div class="parent">
+			<div class="contents-one">
+				<div class="first"></div>
+				<div class="contents-two"><div class="clip"><div class="descendant"></div></div></div>
+				<div class="contents-two"><div class="last"></div></div>
+			</div>
+		</div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent layout structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 3 || len(parent.Children[1].Children) != 1 {
+		t.Fatalf("promoted parent children = %+v, want first/clip/last with one clip descendant", parent.Children)
+	}
+	parentNode := doc.QuerySelector(".parent").node
+	firstNode := doc.QuerySelector(".first").node
+	clipNode := doc.QuerySelector(".clip").node
+	lastNode := doc.QuerySelector(".last").node
+	if parentNode == nil || firstNode == nil || clipNode == nil || lastNode == nil {
+		t.Fatal("expected all source nodes to exist")
+	}
+	for i, node := range []*xhtml.Node{firstNode, clipNode, lastNode} {
+		if !layoutBoxMatchesNode(parent.Children[i], node) {
+			t.Errorf("promoted child box %d does not retain its source DOM node", i)
+		}
+	}
+	rules := collectCSSRules(doc)
+	parentTop := emptyBlockTopMarginStrut(parentNode, parent, rules)
+	parentBottom := emptyBlockBottomMarginStrut(parentNode, parent, rules)
+	if parentTop.positive != 11 || parentTop.negative != 0 {
+		t.Errorf("ancestor BFC top edge = (+%v,%v), want (+11,0)", parentTop.positive, parentTop.negative)
+	}
+	if parentBottom.positive != 13 || parentBottom.negative != 0 {
+		t.Errorf("ancestor BFC bottom edge = (+%v,%v), want (+13,0)", parentBottom.positive, parentBottom.negative)
+	}
+	want := []verticalMarginStrut{
+		newVerticalMarginStrut(30).add(-12),
+		newVerticalMarginStrut(40).add(-30),
+		newVerticalMarginStrut(25).add(-8),
+	}
+	for i, node := range []*xhtml.Node{firstNode, clipNode, lastNode} {
+		got := emptyBlockMarginStrut(node, parent.Children[i], rules)
+		if got != want[i] {
+			t.Errorf("sibling %d margin strut = (+%v,%v), want (+%v,%v)",
+				i, got.positive, got.negative, want[i].positive, want[i].negative)
+		}
+	}
+}
