@@ -7351,3 +7351,44 @@ func TestLayoutNestedBFCPercentageMarginsUseConstrainedContentWidth(t *testing.T
 			target.Content.Width, target.Content.X, target.Content.Y, middle.Content.X+60, middle.Content.Y+60)
 	}
 }
+
+
+// Stage 1270: min-height constrains an auto-height BFC but does not make
+// that block's content height definite for descendant percentage heights.
+func TestLayoutNestedBFCMinHeightDoesNotResolveDescendantPercentageHeight(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; height: 400px; }
+		.middle { display: flow-root; min-height: 50%; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 40px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested min-height percentage layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	content := target.Children[0]
+	// The outer 400px height is definite, so middle's 50% min-height is
+	// 200px. However, min-height does not turn middle's auto height into a
+	// definite height: target's 50% height remains auto and its 40px child
+	// supplies its natural content height.
+	const epsilon = 1e-9
+	if math.Abs(outer.Content.Height-400) > epsilon ||
+		math.Abs(middle.Content.Height-200) > epsilon {
+		t.Errorf("outer/middle heights = %v/%v, want 400/200", outer.Content.Height, middle.Content.Height)
+	}
+	if math.Abs(target.Content.Height-40) > epsilon ||
+		math.Abs(content.Content.Height-40) > epsilon {
+		t.Errorf("descendant percentage height incorrectly resolved: target/content heights = %v/%v, want 40/40",
+			target.Content.Height, content.Content.Height)
+	}
+}
