@@ -3282,3 +3282,9 @@ Extended `TestPageAccessorsConcurrentWithNavigation` to assert the observable co
 This strengthens regression coverage from “accessors do not hang/panic” to “accessors expose a coherent committed snapshot while a candidate navigation is pending.” No production code was changed. No new test file was created. Imports were normalized.
 
 **Status:** committed on main; focused repeated test and full local test suite pending user execution. CI ignored.
+
+## Stage 1495 — bound accessor barrier cleanup
+
+A barrier timeout previously could leave the test server handler waiting for release while the navigation goroutine remained alive until its 10-second context expired—the same timeout used by the full test command. The accessor goroutine now defers the idempotent release function so every exit path unblocks the handler. The request-start wait is 3 seconds and the navigation sequence context is 6 seconds, leaving headroom for the test process to report a failure rather than being pre-empted by the suite timeout.
+
+No production code changed. The test remains in `page_test.go`; no additional test file. **Focused repeated/full local validation pending.** CI ignored.
