@@ -8278,8 +8278,8 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPerce
 	if err != nil { t.Fatal(err) }
 	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
 		len(boxes[0].Children[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children[0].Children) != 2 ||
-		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 2 ||
 		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 ||
 		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
 		t.Fatalf("unexpected nested BFC grandchild percentage min-height layout: %+v", boxes)
