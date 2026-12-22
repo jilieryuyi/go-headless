@@ -2377,3 +2377,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify non-whitespace text promoted through contents wrappers blocks only the matching first/last margin-adjacency edge | Regression committed; local validation pending | 100% test implementation | Extended the existing inline-edge table with leading, trailing, and middle promoted text-node cases. Leading/trailing text blocks the corresponding edge; middle text does not hide a later final block. No production change or new test file. CI ignored. |
+
+
+### Stage 1484 — whitespace and empty contents wrappers at block-flow edges
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify whitespace-only text and empty `display:contents` wrappers do not create false inline boundaries | Regression committed; local validation pending | 100% test implementation | Extended the existing first/last in-flow child table with leading/trailing whitespace promoted through contents (including nested contents) and empty contents wrappers around edge blocks. No production change or new test file. CI ignored. |
