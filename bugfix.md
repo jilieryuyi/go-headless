@@ -2606,3 +2606,8 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Correction:** Reverted the broad `previousBlockBox` tracking, generic empty-block repositioning, cursor override, and `shiftLayoutBoxY` helper. Restored the block-flow loop from the pre-Stage-1345 implementation.
 - **Commit:** `6e2fa84db517dfbd935fb8bb7e89a09c1c772013`.
 - **Status:** The 22 regressions are addressed by reverting their cause, but this connector cannot execute Go tests. The original three Stage 1345 failures remain unresolved. A narrower fix must be developed and validated against Stages 1342–1345. CI ignored.
+
+
+## Validation correction — 22 failures persist after Stage 1345 rollback
+
+The user reported the same 22 failures again after rollback commit `6e2fa84`. Inspection confirms that the current remote `main` has the pre-Stage-1345 child-flow loop restored; compared with `07c0679`, `layout.go` differs only by a blank line before `advanceBlockFlow`. Thus the earlier claim that the 22 failures were fully caused by the broad Stage 1345 implementation was not established. No additional production-code patch is safe without confirming the local checkout and isolating all failing assertions. Current remote main head at inspection: `7f0c29f5591ecd032f90da59194c3483f0582a75`. CI ignored.
