@@ -3033,3 +3033,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify an `overflow:clip` box with no in-flow descendants preserves its own mixed-sign top/bottom margins as one through-strut while an ancestor BFC contains them | Implemented; local validation pending | 100% implementation | Added `TestLayoutOverflowClipWithoutChildrenKeepsOwnThroughStrut` to the existing `layout_test.go`. It asserts top (+12px, 0), bottom (0, -7px), combined through-strut (+12px, -7px), and zero top/bottom edge struts at the ancestor `display:flow-root`. Test commit: `4cffaf050646525d83defaeac1e8b103c1f6446c`. No production changes or new test files. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1550 — childless overflow:clip computed-axis margin boundaries (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify childless empty-block margin propagation follows computed overflow axes, including single-axis clip and cross-axis conversion to a BFC | Implemented; local validation pending | 100% implementation | Added table-driven `TestLayoutChildlessOverflowClipMarginsUseComputedAxes` to existing `layout_test.go`. Covers shorthand clip, x-only clip, y-only clip, clip overridden by hidden, and clip overridden by auto. Confirms mixed-sign (+14px/-9px) through-strut only for non-BFC clip cases and verifies the other computed axis combinations stop empty-subtree propagation. Test commits: `a70a9a413599443b5aba56a084ac83c4e7ff0d73` and `be5dfb83f60bf3bf0f66a62b7d33b07d378611d0`. No production changes or new test files. Focused/full local validation pending; CI ignored. |
