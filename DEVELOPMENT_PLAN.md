@@ -237,3 +237,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Capture complete goroutine stacks when the Eval/navigation overlap regression times out | Implemented; local reproduction pending | 35% | Added a focused-test helper using the goroutine pprof profile and attached the complete stack dump to each bounded timeout in `TestPageEvalOverlapsNavigationAndUsesCommittedDocument`. This is diagnostic instrumentation only; the cancellation/interrupt or commit-lock root cause remains open until the focused test is run and the dump is inspected. Commit: `4b5bc35`. |
+
+
+### Float-established BFC margin containment coverage
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify left/right/inline float values isolate child margins at the BFC boundary | Regression committed; local validation pending | 70% | Extended the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table with `float:left`, `float:right`, `float:inline-start`, and `float:inline-end`. Assertions cover child top/bottom margin containment, parent content height, and following-sibling flow. This tests BFC margin semantics only; float positioning remains out of scope. Commit: `5c34607`. |
