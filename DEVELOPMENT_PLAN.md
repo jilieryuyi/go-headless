@@ -1882,3 +1882,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Preserve empty-block margin participation when visibility:hidden is inherited through nested display:contents wrappers | Regression added; validation pending | 100% test implementation | Added a case to the existing TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut group. A visibility:hidden; display:contents wrapper and a nested contents wrapper promote an empty block whose visibility is inherited; its margins must still join the same empty-block strut. No production code or new test file. Local focused/full Go test execution remains pending; CI ignored. |
+
+
+### Stage 1364 — atomic inline-level boxes as block-margin boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent an atomic inline-level layout box from collapsing its margins with adjacent block siblings | Implemented; regression added; local validation pending | 100% implementation and test authoring | `layoutBlock` now resets pending block adjacency before laying out an atomic inline-level box and leaves adjacency reset after it. The atomic box remains represented in this block-layout subset, but its inline outer display type separates both neighboring block margins. Added one grouped regression in `layout_test.go` with positive margins on both sides (18px leading gap and 40px trailing gap) so collapse cannot accidentally pass due to opposite-sign arithmetic. No new test file. CI ignored. |
