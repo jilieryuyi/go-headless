@@ -2279,3 +2279,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Preserve bottom margins from nested empty descendants inside hidden atomic inline flow-root | Implemented; local validation pending | 100% implementation | The previous implementation derived an empty chain's bottom edge solely from the root `LayoutBox.bottomMarginStrut`. That loses descendant bottom margins when a zero-height specified intermediate box is treated as empty for sibling-flow accounting but does not fold its child's bottom strut during normal block sizing. Added `emptyBlockBottomMarginStrut` to walk the actual final in-flow descendant chain and combine each resolved `MarginBottom`, stopping at formatting-context boundaries. `emptyBlockMarginStrut` now combines independently collected top and bottom edge extrema. Restored `layoutHeightAllowsMarginCollapse` to keep explicit zero heights as parent/child collapse barriers; the empty-chain flow collector handles their contained geometry without weakening that CSS barrier. Reuses the existing positive and mixed-sign nested margin matrix in `layout_test.go`; no new test file. Local focused/full validation pending; CI ignored. |
+
+
+### Stage 1470 — isolate signed nested margin loss in parent BFC
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose remaining `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs` height mismatch | Instrumented; local validation pending | 100% diagnostic instrumentation | The remaining mixed-sign case reports 15px instead of 10px while the sibling positive-only and negative-only cases pass. Expanded the existing assertion in `layout_test.go` to print the outer and inner `LayoutBox` geometry and both `bottomMarginStrut` values on failure. No new test file. The additional runtime evidence is needed before changing the collapse algorithm again, to avoid weakening already-passing positive/negative and BFC-boundary cases. CI ignored. |
