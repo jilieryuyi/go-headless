@@ -961,6 +961,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	remainingSourceBytes := maxTotalScriptBytes-priorScriptBytes-totalInlineBytes
 	if remainingSourceBytes < 0 { return nil, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded) }
 	scriptBudget := newChildResourceBudget(int64(remainingSourceBytes), candidate.budget)
+	// Async fetches get an independent source budget so a concurrently
+	// downloaded parser/defer script cannot consume their reserved allowance.
+	// Their bytes are charged to the navigation budget when committed below.
+	asyncScriptBudget := NewResourceBudget(int64(remainingSourceBytes))
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = headlessJSScriptExecutor{} }
 	eventLoop := parserSession.eventLoop
@@ -1027,7 +1031,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	if len(asyncExternal) > 0 {
 		if fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher); ok && fetcher.SupportsConcurrentFetch() {
 			var startErr error
-			asyncResults, asyncDone, startErr = p.startAsyncScriptResourceFetches(execCtx, parserSession.owner, asyncExternal, baseURL, scriptBudget, int64(remainingSourceBytes))
+			asyncResults, asyncDone, startErr = p.startAsyncScriptResourceFetches(execCtx, parserSession.owner, asyncExternal, baseURL, asyncScriptBudget, int64(remainingSourceBytes))
 			if startErr != nil { return nil, startErr }
 		}
 	}
@@ -1086,6 +1090,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				return fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, err)
 			}
 			return nil
+		}
+		if completed.fetched == nil || completed.fetched.resource == nil ||
+			!candidate.budget.Reserve(int64(len(completed.fetched.resource.Body))) {
+			return fmt.Errorf("%w: navigation resource budget exhausted while committing async script", errResourceBudgetExceeded)
 		}
 		source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
 		if err != nil {
