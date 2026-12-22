@@ -4923,3 +4923,14 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve implementation scope | Complete | 100% | Test-only change; no production code or unsupported overflow rendering behavior was introduced. |
 | Validate focused matrix and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutChildlessOverflowClipMarginsUseComputedAxes$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing runs. Ignore CI completely. |
 | Keep tests grouped and changes on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
+
+
+### Stage 1680 — Verify descendant margin isolation across BFC triggers (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Close computed overflow-axis coercion matrix | Completed (user-reported full suite) | 100% | User reports the full local suite passed after Stage 1679. The expanded symmetric overflow-axis cases are therefore accepted; do not repeat that run. |
+| Add integration coverage for representative BFC triggers | Implemented; validation pending | 100% implementation | Added a grouped regression to the existing layout_test.go covering flow-root, overflow hidden/auto, layout/paint containment, content-visibility:auto, size/inline-size query containers, flex, and grid. Each case verifies child top/bottom margins stay inside the formatting context and the following sibling uses only the parent's outer bottom margin. |
+| Preserve implementation scope | Complete | 100% | This is a regression matrix for already-classified BFC boundaries; it does not claim flex/grid layout algorithms or out-of-flow positioning are implemented. No production behavior changed and no new test file was created. |
+| Validate focused matrix and full local suite | Pending user execution | 0% | Run go test ./... -run '^TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. Do not inspect or report CI. |
+| Keep changes on main and tests grouped | Complete | 100% | Directly updated main; reused layout_test.go. |
