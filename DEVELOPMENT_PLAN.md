@@ -2586,3 +2586,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify empty descendant top/bottom margins collapse through an `overflow:clip` wrapper and join adjacent sibling margin struts, including mixed and all-negative values | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough` to `layout_test.go`. Three cases cover all-positive, mixed-sign, and all-negative margins. The initial external content-edge gap expectations were invalid for zero-height empty boxes because their content origin already incorporates the top-edge margin strut; they were replaced with direct assertions of the collected top-edge, bottom-edge, and through-strut positive/negative extrema, plus zero content heights. No production change or new test file. Focused Stages 1513–1516 and full local validation pending. CI ignored. |
+
+### Stage 1517 — empty margin chains through nested display:contents under overflow:clip
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify nested `display:contents` wrappers preserve empty descendant top/bottom margin struts through `overflow:clip`, while a promoted BFC descendant stops both edge chains | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents` to existing `layout_test.go`. Covers nested wrapper depth, positive and mixed-sign descendant margins, and a promoted `display:flow-root` boundary. Asserts top, bottom, and combined signed extrema directly. No production code change or new test file. Local focused/full validation pending; CI ignored. |
