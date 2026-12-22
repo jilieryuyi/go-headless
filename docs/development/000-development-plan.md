@@ -12462,3 +12462,12 @@ Status: regression committed; local validation pending.
 - [ ] Obtain focused local test output before changing production code; source inspection alone does not establish a deterministic production defect.
 - [ ] After focused tests pass, run full local tests; if they fail, use exact diagnostics to select the next fix.
 - **Status:** source/test audit complete; execution evidence pending. Production code unchanged. CI ignored.
+
+
+### Stage 1358 — display:none remains transparent to empty-block strut adjacency
+
+- [x] Extend the existing grouped regression with a hidden inline element between the promoted empty blocks; it must not create an inline boundary (10px combined-strut gap).
+- [x] Add a hidden descendant nested in a `display:contents` wrapper; hidden text must not create an inline boundary (10px combined-strut gap).
+- [x] Keep both cases in `layout_test.go`; no new test file and no production change.
+- [ ] Run the focused grouped regression locally and inspect any failing geometry before changing layout logic.
+- **Status:** regression committed; local validation pending. CI ignored.
