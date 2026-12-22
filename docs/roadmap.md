@@ -14427,3 +14427,15 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests. CI ignored.
 
 - [Stage 1273 — nested BFC border-box percentage max-height](development/1273-stage-nested-bfc-border-box-percentage-max-height.md)
+
+
+### Stage 1274 — descendant percentages under clamped specified height
+
+**Status: IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a nested BFC with definite border-box height and a stricter max-height.
+- [x] Resolve descendant percentage height against the constrained used content height.
+- [x] Keep auto-height min/max constraints from establishing definiteness.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1274 — constrained-height percentage resolution](development/1274-stage-nested-bfc-clamped-height-percentage-resolution.md)
