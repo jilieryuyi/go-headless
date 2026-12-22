@@ -12914,3 +12914,14 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 **Commit:** `1fbe5ea1d49fb874f4fceb8d7e5026f735e58202`.
 **Validation:** Source inspection confirms the reported malformed literal is corrected. Compilation and tests have not been executed in this editing session.
+
+
+### Stage 1553 — Reconfirm repeated page_test.go parser report
+
+- [x] Re-fetch the current `main` version and confirm line 8497 no longer contains the malformed double-quoted HTML attribute.
+- [x] Simplify the fixture to a conventional Go double-quoted string with a single-quoted HTML `id` attribute, removing ambiguity around raw-string delimiters and embedded quotes.
+- [ ] User must synchronize the local checkout with `origin/main` before rerunning the reported command; the reported line is already corrected in the remote source.
+- [ ] Await local compile/test output; no Go tests were run here.
+- [x] Ignore CI completely.
+
+**Commit:** `83b8883d19c955df464d308448fc35d934d00c18`.
