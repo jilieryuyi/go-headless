@@ -9168,3 +9168,123 @@ func TestPageRuntimeOwnerContextCancellationInterruptsWakeCheckpoint(t *testing.
 		t.Fatalf("completion after wake cancellation error = %v, want owner-closed error", err)
 	}
 }
+
+
+func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
+		"/accepted-before-full.js":  time.Millisecond,
+		"/rejected-after-full.js":  50 * time.Millisecond,
+	}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1120, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	requestDone := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			close(entered)
+			<-release
+			return nil, nil
+		})
+		requestDone <- requestErr
+	}()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		close(release)
+		t.Fatal("Runtime owner did not enter blocking request")
+	}
+
+	// Leave exactly one slot for the first async completion. The second
+	// completion must be rejected while the owner is still blocked.
+	for i := 0; i < cap(owner.completions)-1; i++ {
+		id := owner.completionSequence.Add(1)
+		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: owner.generation,
+			id:         id,
+			kind:       "partial-handoff-saturation-test",
+			apply:      func(*headlessjs.Runtime, any, error) {},
+		}); err != nil {
+			close(release)
+			t.Fatalf("fill completion queue at slot %d: %v", i, err)
+		}
+	}
+
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(
+		context.Background(), owner,
+		[]pageScript{
+			{src: "/accepted-before-full.js", order: 0},
+			{src: "/rejected-after-full.js", order: 1},
+		},
+		baseURL, NewResourceBudget(1024), 1024,
+	)
+	if err != nil {
+		close(release)
+		t.Fatalf("start async fetches: %v", err)
+	}
+
+	deadline := time.After(2 * time.Second)
+	for len(owner.completions) != cap(owner.completions) {
+		select {
+		case <-deadline:
+			close(release)
+			t.Fatal("first async completion did not occupy the final queue slot")
+		case <-time.After(time.Millisecond):
+		}
+	}
+
+	select {
+	case result := <-results:
+		if result.script.src != "/rejected-after-full.js" {
+			close(release)
+			t.Fatalf("rejected result script = %q, want /rejected-after-full.js", result.script.src)
+		}
+		if !errors.Is(result.err, errPageRuntimeOwnerCompletionQueueFull) {
+			close(release)
+			t.Fatalf("rejected completion error = %v, want queue-full error", result.err)
+		}
+	case <-time.After(2 * time.Second):
+		close(release)
+		t.Fatal("queue-full result was not delivered")
+	}
+
+	// A prior accepted completion is still queued, but a later rejected
+	// handoff must let the coordinator terminate without waiting for it.
+	select {
+	case coordinatorErr := <-done:
+		if coordinatorErr != nil {
+			close(release)
+			t.Fatalf("coordinator error = %v, want nil", coordinatorErr)
+		}
+	case <-time.After(time.Second):
+		close(release)
+		t.Fatal("coordinator waited for the previously accepted completion after a handoff failure")
+	}
+
+	close(release)
+	select {
+	case requestErr := <-requestDone:
+		if requestErr != nil {
+			t.Fatalf("blocking Runtime owner request: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish after release")
+	}
+	select {
+	case result := <-results:
+		if result.script.src != "/accepted-before-full.js" {
+			t.Fatalf("accepted result script = %q, want /accepted-before-full.js", result.script.src)
+		}
+		if result.err != nil {
+			t.Fatalf("accepted result error = %v, want nil", result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("previously accepted completion was lost")
+	}
+}
