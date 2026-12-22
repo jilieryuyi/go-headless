@@ -618,10 +618,10 @@ func layoutMarginLength(value string, referenceWidth float64) float64 {
 
 func layoutSignedPercentValue(value string) (float64, bool) {
 	value = trimCSSWhitespace(value)
-	if !strings.HasSuffix(value, "%") { return 0, false }
-	number, err := strconv.ParseFloat(trimCSSWhitespace(strings.TrimSuffix(value, "%")), 64)
-	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
-	return number, true
+	if !strings.HasSuffix(value, "%") {
+		return 0, false
+	}
+	return parseLayoutCSSNumber(strings.TrimSuffix(value, "%"))
 }
 
 func layoutSignedLengthValue(value string) (float64, bool) {
@@ -635,16 +635,9 @@ func layoutSignedLengthValue(value string) (float64, bool) {
 	if !strings.HasSuffix(value, "px") {
 		return 0, false
 	}
-	number, err := strconv.ParseFloat(strings.TrimSuffix(value, "px"), 64)
-	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) {
-		return 0, false
-	}
-	return number, true
+	return parseLayoutCSSNumber(strings.TrimSuffix(value, "px"))
 }
 
-// normalizeLayoutLengthUnit trims only surrounding CSS whitespace and
-// decodes escapes in the unit identifier. It deliberately leaves whitespace
-// between the numeric token and unit untouched: "10 px" is not a dimension.
 func normalizeLayoutLengthUnit(value string) (string, bool) {
 	value = trimCSSWhitespace(value)
 	if value == "" {
@@ -689,8 +682,8 @@ func layoutLengthValue(value string) (float64, bool) {
 	if !strings.HasSuffix(value, "px") {
 		return 0, false
 	}
-	number, err := strconv.ParseFloat(strings.TrimSuffix(value, "px"), 64)
-	if err != nil || number < 0 || math.IsNaN(number) || math.IsInf(number, 0) {
+	number, ok := parseLayoutCSSNumber(strings.TrimSuffix(value, "px"))
+	if !ok || number < 0 {
 		return 0, false
 	}
 	return number, true
@@ -698,12 +691,72 @@ func layoutLengthValue(value string) (float64, bool) {
 
 func layoutPercentValue(value string) (float64, bool) {
 	value = trimCSSWhitespace(value)
-	if !strings.HasSuffix(value, "%") { return 0, false }
-	number, err := strconv.ParseFloat(trimCSSWhitespace(strings.TrimSuffix(value, "%")), 64)
-	if err != nil || number < 0 || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
+	if !strings.HasSuffix(value, "%") {
+		return 0, false
+	}
+	number, ok := parseLayoutCSSNumber(strings.TrimSuffix(value, "%"))
+	if !ok || number < 0 {
+		return 0, false
+	}
 	return number, true
 }
 
+// parseLayoutCSSNumber accepts exactly one CSS number token. ParseFloat alone
+// is too permissive for CSS dimensions (for example, it accepts "1.").
+// CSS numbers require digits after a decimal point and a complete exponent.
+func parseLayoutCSSNumber(value string) (float64, bool) {
+	if value == "" {
+		return 0, false
+	}
+	i := 0
+	if value[i] == '+' || value[i] == '-' {
+		i++
+		if i == len(value) {
+			return 0, false
+		}
+	}
+	integerDigits := 0
+	for i < len(value) && value[i] >= '0' && value[i] <= '9' {
+		i++
+		integerDigits++
+	}
+	fractionDigits := 0
+	if i < len(value) && value[i] == '.' {
+		i++
+		for i < len(value) && value[i] >= '0' && value[i] <= '9' {
+			i++
+			fractionDigits++
+		}
+		if fractionDigits == 0 {
+			return 0, false
+		}
+	}
+	if integerDigits == 0 && fractionDigits == 0 {
+		return 0, false
+	}
+	if i < len(value) && (value[i] == 'e' || value[i] == 'E') {
+		i++
+		if i < len(value) && (value[i] == '+' || value[i] == '-') {
+			i++
+		}
+		exponentDigits := 0
+		for i < len(value) && value[i] >= '0' && value[i] <= '9' {
+			i++
+			exponentDigits++
+		}
+		if exponentDigits == 0 {
+			return 0, false
+		}
+	}
+	if i != len(value) {
+		return 0, false
+	}
+	number, err := strconv.ParseFloat(value, 64)
+	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) {
+		return 0, false
+	}
+	return number, true
+}
 
 // verticalMarginStrut preserves the largest positive and most negative
 // adjoining margins. Keeping both components is necessary because collapsing
