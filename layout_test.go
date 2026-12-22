@@ -3675,6 +3675,9 @@ func TestLayoutBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
  </style></head><body><div class="box"></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
+ computed, err := doc.ComputedStyle(".box")
+ if err != nil { t.Fatal(err) }
+ t.Logf("computed .box styles: %#v", computed.Properties())
  boxes, err := doc.Layout(800, 600)
  if err != nil { t.Fatal(err) }
  if len(boxes) != 1 || len(boxes[0].Children) != 1 {
@@ -3702,6 +3705,9 @@ func TestLayoutBorderBoxMinHeightIncludesVerticalEdges(t *testing.T) {
  </style></head><body><div class="box"><div class="child"></div></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
+ computed, err := doc.ComputedStyle(".box")
+ if err != nil { t.Fatal(err) }
+ t.Logf("computed .box styles: %#v", computed.Properties())
  boxes, err := doc.Layout(800, 600)
  if err != nil { t.Fatal(err) }
  if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
@@ -3726,6 +3732,9 @@ func TestLayoutBorderBoxMaxHeightIncludesVerticalEdges(t *testing.T) {
  </style></head><body><div class="box"><div class="child"></div></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
+ computed, err := doc.ComputedStyle(".box")
+ if err != nil { t.Fatal(err) }
+ t.Logf("computed .box styles: %#v", computed.Properties())
  boxes, err := doc.Layout(800, 600)
  if err != nil { t.Fatal(err) }
  if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
