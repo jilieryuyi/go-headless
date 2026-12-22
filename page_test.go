@@ -2487,6 +2487,9 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 		t.Fatal(err)
 	}
 	defer browser.Close()
+	// Release the blocked response before Browser.Close can cancel the
+	// in-flight navigation and begin tearing down its Page.
+	defer releaseValidResponse()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
