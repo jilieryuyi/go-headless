@@ -2432,3 +2432,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure the concurrent accessor regression actually overlaps an in-flight navigation instead of relying on goroutine scheduling | Deterministic request barrier added; local validation pending | 100% test implementation | The test server now pauses the first replacement navigation after it arrives. The accessor goroutine waits for that signal, performs its bounded accessor sweep while navigation is in flight, then releases the response. This makes overlap deterministic while preserving the 8-navigation workload and sampled layout calculations. No production code changes. CI ignored. |
+
+
+### Stage 1492 — bound deterministic accessor/navigation test handoff
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure the deterministic request barrier cannot strand the accessor goroutine or HTTP handler when navigation fails before the first request | Test robustness implemented; local validation pending | 100% test implementation | Added a bounded wait for the first replacement request, a navigation completion signal, and a 10-second context for the navigation sequence. The test server now also exits its barrier when the request context is canceled. A once-guarded release is deferred after server shutdown registration so the barrier is released before the test server waits for handlers. The regression remains in `page_test.go`; no new test file and no production synchronization change. Focused test with a 30-second timeout and full local suite remain pending. CI ignored. |
