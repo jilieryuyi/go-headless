@@ -4767,3 +4767,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Regression:** Added `TestPageRuntimeOwnerContainsCallbackPanics` to existing `page_test.go`, covering all three callback classes and a successful request after the panics.
 - **Validation:** Local focused and Runtime-owner test runs pending. CI ignored completely.
 - **Organization:** No new test file.
+
+
+### BF-161 — Initialization and shutdown callback panics must not strand Runtime-owner lifecycle
+
+- **Target:** Runtime-owner initialization, cleanup, and pending-completion discard callbacks.
+- **Risk:** These callbacks execute outside the ordinary request loop. A panic must not escape the owner goroutine, prevent constructor completion, or block shutdown indefinitely.
+- **Regression:** Added `TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics` to existing `page_test.go`. It checks initialization panic propagation, cleanup execution despite initialization failure, and owner close completion when a pending completion's discard callback panics.
+- **Production assessment:** The shared panic boundary added in BF-160 already covers these paths; this stage adds explicit regression coverage without changing production behavior.
+- **Validation:** Local focused and Runtime-owner test runs pending. CI ignored completely.
+- **Organization:** No new test file.
