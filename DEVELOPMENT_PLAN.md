@@ -1221,3 +1221,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1304 — inline-block atomic box layout participation](docs/development/1304-stage-inline-block-atomic-box-layout-participation.md)
+
+
+### Stage 1305 — computed inline flow-root box recognition
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend atomic inline-block classification to recognize both the legacy `inline-block` keyword and its modern computed two-keyword equivalent `inline flow-root` (in either accepted order).
+- [x] Keep the existing shared block traversal checks and BFC classification; no extra traversal special cases.
+- [x] Reuse the Stage 1302 regression in `layout_test.go`; no new test file.
+- [ ] Run the focused regression and full local test suite; record actual results before closing the item.
+- CI results ignored by project instruction.
+
+- [Stage 1305 — computed inline flow-root box recognition](docs/development/1305-stage-computed-inline-flow-root-box-recognition.md)
