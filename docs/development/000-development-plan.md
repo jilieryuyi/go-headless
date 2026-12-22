@@ -12588,3 +12588,15 @@ Implementation commit: `249939faa3f576b2c5d1a99512d5c1636a8e34d3`.
 - [x] Ignore CI results as a development gate.
 
 Implementation commit: `819a2c0a73e69fc9ea2aceb4d58f70f164e98e29`.
+
+
+### Stage 1412 — Combined containing-block min/max constraints determine descendant percentage basis
+
+- [x] Add grouped regression coverage for a definite containing block with `height: 300px`, `min-height: 260px`, and `max-height: 240px`.
+- [x] Verify CSS min-height precedence produces a 260px used content height despite the smaller max-height.
+- [x] Verify the descendant `max-height: 50%` uses 260px as its basis, producing a 130px border-box limit.
+- [x] Cover child `content-box` and `border-box` conversions and preserve the natural 180px descendant height.
+- [ ] Run focused and full local Go tests; record actual output before marking validation complete.
+- [x] Ignore CI results as a development gate.
+
+Implementation commit: `7f23cf45299434a3f4f8eb821b71dc788ee1b098`.
