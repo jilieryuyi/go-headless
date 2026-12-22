@@ -4446,3 +4446,13 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 - Focused verification: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 15s`.
 - Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
 - If the focused test fails, retain the complete goroutine dump and identify the blocked phase before changing code. CI ignored completely.
+
+
+### BF-140 — TestPageEvalContextCancellationAndRuntimeRecovery package-timeout attribution
+
+- Inspected the complete existing test in `page_test.go`. It runs a deliberately infinite Eval with a 100ms context deadline, waits at most 2 seconds for cancellation, then performs `40 + 2` with a 2-second recovery bound. Deferred Browser cleanup also has a 2-second watchdog.
+- The supplied panic reports `TestPageEvalContextCancellationAndRuntimeRecovery (0s)`. Go's `-timeout 10s` is a global deadline for the package test binary, not a separate deadline for each test. A test age of 0s means this test had just started when the aggregate deadline expired; it does not demonstrate that the Eval cancellation or recovery wait hung.
+- The previous Runtime-owner audit found request-context watchers calling `Runtime.Interrupt` and joining the watcher before clearing interruption. No new evidence justifies changing this synchronization.
+- Focused verification: `go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery$' -count=1 -v -timeout 15s`.
+- Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
+- If the focused test fails, retain the complete goroutine dump emitted by its bounded waits and identify the blocked phase before modifying production code. CI ignored completely.
