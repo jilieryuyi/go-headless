@@ -83,11 +83,11 @@ page.OnRequest(func(req *http.Request, resp *http.Response) {
 })
 ```
 
-The initial JavaScript runtime uses a Go 1.23-compatible pure-Go Goja revision. Its limited DOM bridge supports document lookup/query, element creation, child insertion/removal, attributes, text and HTML-fragment operations. Scripts run sequentially after the full HTML document has been parsed; this is not a parser-time HTML execution model, and `async`/`defer` timing is not emulated. Module scripts and browser event-loop APIs remain unsupported. A script error returns a navigation error and leaves the previously committed page document intact.
+The initial JavaScript runtime is implemented in the repository's own pure-Go `js` package. Its limited DOM bridge supports document lookup/query, element creation, child insertion/removal, attributes, text and HTML-fragment operations. Scripts run sequentially after the full HTML document has been parsed; this is not a parser-time HTML execution model, and `async`/`defer` timing is not emulated. Module scripts and browser event-loop APIs remain unsupported. A script error returns a navigation error and leaves the previously committed page document intact.
 
 ## Evaluating JavaScript on a page
 
-After a successful navigation, `Page.Eval(ctx, source)` evaluates code in that page's persistent JavaScript realm. It shares globals and the same `window` / `document` bridge used by supported classic scripts; separate Eval calls preserve global state. The method returns the last expression converted to a Go value (Goja's `Export` representation); JavaScript `null` and `undefined` both return `nil`.
+After a successful navigation, `Page.Eval(ctx, source)` evaluates code in that page's persistent JavaScript realm. It shares globals and the same `window` / `document` bridge used by supported classic scripts; separate Eval calls preserve global state. The method returns the last expression converted to a Go value (the runtime's Go-value export representation); JavaScript `null` and `undefined` both return `nil`.
 
 ```go
 value, err := page.Eval(ctx, `globalThis.answer = 40 + 2; answer`)
