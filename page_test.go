@@ -2441,7 +2441,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}
 		if time.Now().After(deadline) {
 			unlockState()
-			t.Fatal("first Close did not mark the page closed within 1s; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Fatalf("first Close did not mark the page closed within 1s; goroutines:\\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -2460,7 +2460,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	case <-owner.done:
 	case <-time.After(time.Second):
 		unlockState()
-		t.Fatal("Runtime owner did not stop within 1s while the page state lock was held; goroutines:\\n%s")
+		t.Fatalf("Runtime owner did not stop within 1s while the page state lock was held; goroutines:\\n%s", pageTestGoroutineDump())
 	}
 
 	unlockState()
