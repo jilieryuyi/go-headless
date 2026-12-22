@@ -9456,3 +9456,30 @@ func TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent(t *testing
 		t.Fatal("request did not finish after both contexts were canceled")
 	}
 }
+
+// TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextError verifies cleanup panic cannot replace startup cancellation.
+func TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextError(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	cleanupCalls := 0
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ctx,
+		58,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls++
+			panic("pre-canceled cleanup sentinel")
+		},
+	)
+	if owner != nil {
+		owner.close()
+		t.Fatal("owner = non-nil, want nil after startup cancellation")
+	}
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("constructor error = %v, want context.Canceled", err)
+	}
+	if cleanupCalls != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
+	}
+}
