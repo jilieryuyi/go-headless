@@ -12896,12 +12896,12 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Add `TestPageNewerNavigationCommitRetiresOlderPostCommitLifecycle` to existing `page_test.go`.
 - [x] Force the interleaving by holding the initial Runtime owner, committing a first replacement, then committing a second replacement before releasing the initial owner.
 - [x] Assert the first Navigate still returns success, the second Document remains active, only the latest navigation emits OnLoad, and the intermediate Runtime owner is closed.
-- [ ] Await user-run local validation of the Stage 1551 regression test.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full after the compile fix; Stage 1551 regression coverage is included in that run.
 - [x] No production change: current active Document/generation/owner checks correctly suppress stale lifecycle work in this reviewed interleaving.
 - [x] Ignore CI results completely.
 
 **Implementation commit:** `c8b190d92177e3219763af2cfc4190b95d7a827e`.
-**Validation:** Stage 1551's new regression test has not yet been run locally.
+**Validation:** User-reported full-suite pass on the corrected `main`; Stage 1551 regression test passed as part of that run. No CI checks were consulted.
 
 
 ### Stage 1552 — Repair malformed HTML fixture in navigation regression test
