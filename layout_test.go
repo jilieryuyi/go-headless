@@ -10989,6 +10989,26 @@ func TestLayoutEmptyInlineFlowRootPositiveMinimumSizeIsLaidOut(t *testing.T) {
 	}
 }
 
+// Percentage min-width is resolved against the containing block's inline size.
+func TestLayoutEmptyInlineFlowRootPercentageMinimumWidthIsLaidOut(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; width: 240px; }
+		.atomic { display: inline flow-root; width: auto; min-width: 25%; }
+	</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 {
+		t.Fatalf("parent child boxes = %d, want one empty atomic inline flow-root", len(parent.Children))
+	}
+	if got := parent.Children[0].Content.Width; got != 60 {
+		t.Errorf("content width = %v, want 60 (25%% of 240px)", got)
+	}
+}
+
 func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *testing.T) {
 	// The list-item flag must not change the inline outer boundary. Exercise
 	// every accepted ordering alongside the two-keyword forms.
