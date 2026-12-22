@@ -5368,7 +5368,18 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Record Stage 1719 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Do not repeat the full suite. |
-| Cover nested containing-block percentage padding | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolvePercentagePaddingAgainstNestedContainingBlockWidth` to existing `layout_test.go`. A 200px parent is nested inside a 400px ancestor; all four 10% padding sides on an atomic inline flow-root must resolve to 20px, not 40px. |
+| Cover nested containing-block percentage padding | Regression test added; passed (user-reported) | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolvePercentagePaddingAgainstNestedContainingBlockWidth` to existing `layout_test.go`. A 200px parent is nested inside a 400px ancestor; all four 10% padding sides on an atomic inline flow-root must resolve to 20px, not 40px. |
 | Verify border-box geometry and direction/display combinations | Implemented in regression | 100% | Covers LTR/RTL and both modern display keyword orders. Checks 56px × 56px content size from a 100px × 100px border-box with 20px padding and 2px borders on each edge, and retains its child. |
 | Keep module tests grouped | Complete | 100% | Extends existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
-| Validate Stage 1720 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolvePercentagePaddingAgainstNestedContainingBlockWidth$' -count=1 -v`. Do not rerun the full suite already reported passing. |
+| Validate Stage 1720 | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed, including Stage 1720. Do not rerun. |
+
+
+### Stage 1721 — Resolve descendant percentages against a clamped parent content width (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1720 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Do not repeat the full suite. |
+| Cover descendants of percentage-clamped containing blocks | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolvePercentagePaddingAgainstClampedParentContentWidth` to existing `layout_test.go`. The 400px ancestor contains a border-box parent with 50% width and 60% min-width; its used content width must be 240px. |
+| Verify child padding uses the parent's final content width | Implemented in regression | 100% | The nested atomic inline flow-root uses 10% padding on all sides, which must resolve to 24px (10% of 240px), not 40px or 20px. Checks 48px × 48px child content size, four 2px borders, child retention, LTR/RTL, and both display keyword orders. |
+| Keep module tests grouped | Complete | 100% | Extends existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate Stage 1721 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolvePercentagePaddingAgainstClampedParentContentWidth$' -count=1 -v`. Do not rerun the full suite already reported passing. |
