@@ -3399,3 +3399,12 @@ All changes remain in existing page_test.go; no new test file.
 | Validate the focused regression and full package suite; identify any remaining production deadlock | Awaiting user run | 0% | The supplied stack is truncated before the blocked goroutines. This change improves bounded diagnostics and cleanup ordering; it does not assert that Browser.Close production code is faulty or fixed. No production code, test files, or global timeout changes. CI ignored. |
 
 Changes remain in existing page_test.go.
+
+### Stage 1586 — Guard Browser.Close test lock cleanup ownership (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure the deferred page-lock release only unlocks a lock acquired by this test | Implemented | 100% implementation | Follow-up audit found the cleanup closure was registered before `TryLock` succeeded. If acquisition timed out, the deferred closure could attempt to unlock a mutex it did not own and panic. Added an explicit ownership flag; the release remains idempotent and the cleanup defer ordering is preserved. |
+| Re-run focused repeated regression and full local suite | Awaiting user run | 0% | No test output has been provided since the prior bounded-wait change. This is a test-harness correctness fix, not a production Browser.Close fix. CI ignored. |
+
+Change remains in existing page_test.go.
