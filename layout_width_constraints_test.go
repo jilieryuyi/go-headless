@@ -172,11 +172,11 @@ func TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAnces
 			t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
 				source := fmt.Sprintf(`<html><head><style>
 					html, body { margin: 0; }
-					body { width: 400px; }
+					.outer { display: flow-root; width: 400px; height: 600px; }
 					.parent { display: flow-root; box-sizing: border-box; width: 400px; height: 60%%; min-height: 20%%; max-height: 40%%; padding: 10%%; border: 2px solid; direction: %s; }
 					.child { display: %s; height: 50%%; }
 					.grandchild { height: 50%%; }
-				</style></head><body><div class="parent"><div class="child"><div class="grandchild"></div></div></div></body></html>`, direction, display)
+				</style></head><body><div class="outer"><div class="parent"><div class="child"><div class="grandchild"></div></div></div></div></body></html>`, direction, display)
 				doc, err := parseDocument(strings.NewReader(source))
 				if err != nil {
 					t.Fatal(err)
