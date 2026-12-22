@@ -2332,3 +2332,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; this stage adds paired regression coverage only.
 - **Validation:** Focused/full local tests and vet pending. CI ignored.
 - **Plan:** [Stage 1292](docs/development/1292-stage-transitive-bfc-percentage-min-height-max-height.md).
+
+## Stage 1293 — content-box transitive percentage max-height isolation
+
+- **Coverage gap:** Stage 1292 covers the transitive percentage max-height case with `box-sizing: border-box`; the default content-box sizing path lacked the same wrapper-level regression.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotResolveGrandchildContentBoxPercentageMaxHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/wrapper/inner content heights are 400/200/130/100px, with 30px inner vertical padding/borders. The inner content-box percentage max-height remains unresolved, preserving 100px natural content; the deeper percentage height also remains 100px.
+- **Production code:** Unchanged; this stage adds box-sizing-specific regression coverage only.
+- **Validation:** Focused/full local tests and vet pending. CI ignored.
+- **Plan:** [Stage 1293](docs/development/1293-stage-content-box-transitive-percentage-max-height.md).
