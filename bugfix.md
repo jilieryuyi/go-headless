@@ -3620,3 +3620,10 @@ The reported timeout was isolated to the redirect-callback regression fixture. I
 The test continues to assert that cancellation preserves the last committed Document, URL, title, status, response headers, callbacks, and JavaScript Runtime. No production code change or additional test file.
 
 **Status:** test and plan documentation committed to `main`; focused and full local Go validation pending. CI ignored.
+
+
+## Stage 1530 — trailing inline content at the empty bottom margin edge
+
+Added a grouped regression to the existing `layout_test.go` to check bottom-edge behavior after nested `display:contents` flattening. Trailing non-whitespace text and trailing inline-level elements must prevent the final empty block's +90px bottom margin from escaping through the parent; trailing CSS whitespace must not create that boundary. Expected external bottom-edge positive extrema are +12px for the two inline-content cases and +90px for whitespace-only content.
+
+No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
