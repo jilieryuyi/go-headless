@@ -10426,3 +10426,88 @@ func TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp(t *
 		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
 	}
 }
+
+
+// TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp
+// verifies shutdown waits for an in-flight request that returns an ordinary
+// error, preserving both its partial value and original error identity.
+func TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp(t *testing.T) {
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		74,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	wantErr := errors.New("in-flight request failure during close")
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	type requestResult struct {
+		value any
+		err   error
+	}
+	requestDone := make(chan requestResult, 1)
+	go func() {
+		value, requestErr := owner.doForGeneration(context.Background(), 74, func(*headlessjs.Runtime) (any, error) {
+			close(callbackStarted)
+			<-releaseCallback
+			return "partial-result", wantErr
+		})
+		requestDone <- requestResult{value: value, err: requestErr}
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		owner.close()
+		t.Fatal("request callback did not start")
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		owner.close()
+		t.Fatal("close did not signal shutdown")
+	}
+	select {
+	case <-closeDone:
+		close(releaseCallback)
+		t.Fatal("close returned while the request callback was still running")
+	default:
+	}
+
+	close(releaseCallback)
+	select {
+	case got := <-requestDone:
+		if got.err != wantErr {
+			t.Fatalf("request error = %v, want original error identity %v", got.err, wantErr)
+		}
+		if got.value != "partial-result" {
+			t.Fatalf("request value = %#v, want partial-result", got.value)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("in-flight request did not return after callback release")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("close did not return after the request callback finished")
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
+	}
+}
