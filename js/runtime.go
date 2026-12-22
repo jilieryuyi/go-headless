@@ -415,11 +415,14 @@ func (e *Exception) Value() Value {
 }
 
 func (e *Exception) Unwrap() error {
-	if obj, ok := e.val.(*Object); ok {
-		if obj.runtime.getGoError().self.hasInstance(obj) {
-			if val := obj.Get("value"); val != nil {
-				e1, _ := val.Export().(error)
-				return e1
+	if obj, ok := e.val.(*Object); ok && obj.runtime != nil {
+		// GoError values carry the original Go error in their "value"
+		// property. Do not rely on the JavaScript prototype-chain
+		// check here: wrapped errors must remain discoverable even when
+		// the thrown object has crossed a host/Callable boundary.
+		if val := obj.Get("value"); val != nil {
+			if underlying, ok := val.Export().(error); ok {
+				return underlying
 			}
 		}
 	}
