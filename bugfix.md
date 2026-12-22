@@ -2792,3 +2792,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Regression:** Added `TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins` to the existing `layout_test.go`. It verifies the leading 18px and trailing 40px gaps with positive margins on both sides, avoiding ambiguous mixed-sign collapse arithmetic.
 - **Commits:** `ebc421c` (layout fix), `c954205` (regression).
 - **Validation:** Local focused/full Go tests have not been run in this GitHub-only editing session. Run the focused test and then `go test ./... -count=1 -v -timeout 10s` locally. CI ignored.
+
+
+## Stage 1365 — regression for promoted atomic inline-block boundaries
+
+- **Coverage gap:** Stage 1364 verified direct atomic inline-block children. The same inline-level margin boundary must remain intact when the atomic inline-block is promoted through a `display:contents` wrapper.
+- **Regression:** Added `TestLayoutPromotedAtomicInlineBlockSeparatesAdjacentBlockMargins` in the existing `layout_test.go`. The test verifies the promoted inline-block remains represented with its internal block child and that the adjacent content gaps remain 18px and 40px.
+- **Production changes:** None. The existing flattened-child traversal already promotes this child; this stage locks the behavior down with a regression.
+- **Commit:** `ef243b6`.
+- **Validation:** Local focused and full Go tests remain pending user execution. CI ignored.
