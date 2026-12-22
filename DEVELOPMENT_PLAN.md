@@ -5792,8 +5792,8 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Audit initialization-error and cleanup-panic precedence | Complete | 100% | Initialization failure explicitly invokes cleanup before publishing the constructor error; cleanup callbacks use the shared panic containment boundary, so cleanup panic must not replace the original initialization error. |
-| Add grouped initialization/cleanup precedence regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic` to existing `page_test.go`. It verifies the original error is preserved, cleanup receives the same Runtime, and cleanup runs exactly once despite panicking. No production change or new test file. |
-| Validate initialization/cleanup precedence and adjacent lifecycle cases | Awaiting user local run | 0% | Run the focused regression, grouped initialization panic/error tests, then the full suite. |
+| Add grouped initialization/cleanup precedence regression | Implemented; validated by user | 100% | Added `TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic` to existing `page_test.go`. It verifies the original error is preserved, cleanup receives the same Runtime, and cleanup runs exactly once despite panicking. User reports the full suite passed after Stage 1635 was added. |
+| Validate initialization/cleanup precedence and adjacent lifecycle cases | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1635 was added; no duplicate run. |
 | Preserve test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; CI is ignored completely. |
 
 PowerShell verification:
@@ -5801,5 +5801,23 @@ PowerShell verification:
 ```powershell
 go test . -run '^TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic$' -count=1 -v -timeout 15s
 go test . -run '^(TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic|TestPageRuntimeOwnerContainsInitializationPanic|TestPageRuntimeOwnerContainsRequestCallbackPanic|TestPageRuntimeOwnerContainsWakeAndCleanupPanics)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1636 — Parent cancellation during initialization (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit initialization cancellation/error precedence | Complete | 100% | The constructor waits for the initialization callback and watcher; if the parent context is canceled before handoff, the context error intentionally overrides a callback-returned error. |
+| Add deterministic cancellation-precedence regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerInitializationCancellationTakesPrecedence` to existing `page_test.go`. It coordinates cancellation and callback release with channels, asserts no owner escapes, checks `context.Canceled` is returned, and verifies cleanup runs exactly once. No production change or new test file. |
+| Validate initialization cancellation and adjacent cleanup cases | Awaiting user local run | 0% | Run the focused regression, grouped initialization panic/error/cancellation tests, then the full suite. |
+| Preserve test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerInitializationCancellationTakesPrecedence$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerInitializationCancellationTakesPrecedence|TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic|TestPageRuntimeOwnerContainsInitializationPanic)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 300s
 ```
