@@ -10783,13 +10783,16 @@ func TestLayoutParentBFCNonEmptyPromotedBlockSeparatesEmptySiblingStruts(t *test
 	if middle.Content.Height != 10 {
 		t.Fatalf("middle promoted block height = %v, want 10", middle.Content.Height)
 	}
-	// The first empty block's bottom (-12px) collapses with the middle
-	// block's top (+18px), yielding a 6px gap. The middle block's non-zero
-	// content height prevents its top/bottom margins from joining; its
-	// bottom (-20px) then collapses only with the last block's top (+25px),
-	// yielding a separate 5px gap.
-	if got := middle.Content.Y - (first.Content.Y + first.Content.Height); got != 6 {
-		t.Errorf("first-to-middle gap = %v, want 6; the non-empty block must retain its own boundary", got)
+	// The first empty block's +30px top and -12px bottom margins collapse
+	// through to the middle block's +18px top margin. The resulting strut is
+	// +30px/-12px (=18px) from the parent's flow origin. Since the first
+	// empty block's own Content.Y already includes its +30px top margin,
+	// the measured gap from that content edge to the middle is -12px.
+	// The middle block's non-zero content height prevents its top/bottom
+	// margins from joining; its bottom (-20px) then collapses only with the
+	// last block's top (+25px), yielding a separate 5px gap.
+	if got := middle.Content.Y - (first.Content.Y + first.Content.Height); got != -12 {
+		t.Errorf("first-to-middle content-edge offset = %v, want -12 after empty-block top margin is accounted for", got)
 	}
 	if got := last.Content.Y - (middle.Content.Y + middle.Content.Height); got != 5 {
 		t.Errorf("middle-to-last gap = %v, want 5; margin struts must not cross non-empty content", got)
