@@ -569,3 +569,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify case-insensitive display keyword classification through layout | Regression case added; focused validation pending | 100% implementation | Added uppercase reversed `FLEX BLOCK` to exercise the helper's normalization path through parsed CSS and geometry. |
 | Keep permutation coverage grouped with existing BFC margin-collapse tests | Complete | 100% implementation | All additions remain in `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` in `layout_test.go`; no new test file and no production change. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1074 remain pending a local run after the latest changes. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+
+### Stage 1075 — Distinguish list-item flow from list-item flow-root (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify valid `list-item flow` does not establish an independent BFC | Regression cases added; focused validation pending | 100% implementation | Added `display: list-item flow` and `display: block list-item flow` negative geometry controls. The ordinary flow inner type must not be conflated with `flow-root`. |
+| Reject list-item combined with an unrelated inner formatting type | Regression case added; focused validation pending | 100% implementation | Added `display: block grid list-item` as an invalid-value negative control; it must not be classified as a BFC from the `grid` token alone. |
+| Keep list-item positive and negative grammar boundaries grouped | Complete | 100% implementation | All cases remain in `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` in `layout_test.go`; no new test file and no production change. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1075 remain pending a local run after the latest changes. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
