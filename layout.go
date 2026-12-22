@@ -428,9 +428,10 @@ func resolveBlockWidth(style map[string]string, available float64, box *LayoutBo
 	}
 	if width < 0 { width = 0 }
 
-	if !widthSpecified {
-		return width, marginLeft, marginRight
-	}
+	// Re-run the horizontal constraint equation after min/max clamping.
+	// A constrained auto width behaves like a specified used width here, so
+	// auto margins absorb the remaining space (for example, centering a
+	// max-width block). When no constraint changes the width, remaining is 0.
 	remaining := available - width - edgesWithoutMargins - marginLeft - marginRight
 	rtl := strings.EqualFold(strings.TrimSpace(direction), "rtl")
 	switch {
