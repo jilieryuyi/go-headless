@@ -12642,3 +12642,15 @@ Implementation and test are committed together; see `docs/development/1486-stage
 - [x] Make the mixed CSS-whitespace/NBSP expectation explicit (`false`).
 - [x] Preserve colocated tests in `layout_test.go`; no additional test file.
 - [ ] Await local rerun of `go test ./... -count=1 -v -timeout 10s`; no passing test result is claimed.
+
+
+### Stage 1487 — CSS whitespace tokenization for layout keywords
+
+- [x] Add CSS-specific trimming and token splitting limited to TAB, LF, FF, CR, and SPACE.
+- [x] Apply CSS tokenization to display multi-keyword parsing and containment keyword parsing.
+- [x] Preserve NBSP as part of a token instead of accepting it as a separator or trimming it from a keyword.
+- [x] Add grouped regression coverage to the existing `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests and record actual output; execution has not been performed in this editing session.
+- [x] Ignore CI results as requested.
+
+Implementation commits: `b4c6044`, `3ce1940`, `87de460`, `bdff3ad`, `118c7f1`.
