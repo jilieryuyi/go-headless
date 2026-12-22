@@ -1047,3 +1047,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Recognize `content-visibility:auto` and `hidden` as BFC roots; preserve `visible` as a non-BFC value. Add all three cases to the existing grouped margin-collapse regression. |
 | Scope | Formatting-context margin boundary only. Skipped subtree rendering, intrinsic-size placeholders, and full content-visibility behavior remain unimplemented. No new test file. |
 | Validation | Source and regression committed directly to `main` as `c14de45` and `6a2f87c`; local tests pending. CI ignored. |
+
+
+## BF-116 — CSS Display multi-keyword syntax missed BFC classification
+
+| Field | Details |
+|---|---|
+| Symptom | Multi-keyword display values such as `block flow-root`, `inline flow-root`, `block flex`, and `inline grid` were not recognized by the exact-value display switch. |
+| Root cause | The classifier only matched legacy single-keyword computed display values. |
+| Fix | Extracted `displayEstablishesBlockFormattingContext` and recognize the supported multi-keyword outer/inner combinations for flow-root, flex, and grid. Added six geometry-based margin-containment cases to the existing grouped regression. |
+| Scope | This change only classifies independent formatting contexts. It does not implement inline-level formatting or flex/grid layout algorithms. |
+| Validation | Source and regression committed directly to `main` as `7789499` and `ea2dfe3`; local tests pending. CI ignored. |
