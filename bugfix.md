@@ -3308,3 +3308,13 @@ No production code changed: current locking/sequence checks already implement th
 **Regression:** added `TestPageCloseInterruptsInFlightEval` in the existing `page_test.go`. It starts an infinite Eval, waits until the Runtime owner reports execution, calls Close, requires Close and Eval to finish within 2 seconds, checks the owner terminates, and verifies Eval after Close is rejected.
 
 **Status:** production fix and regression test committed to main; local focused/full test validation pending. No additional test file. CI ignored.
+
+## Stage 1498 — concurrent Page.Close returned before cleanup finished
+
+**Finding:** after the first `Close` set `closed=true`, a concurrent second call returned immediately. The first call could still be waiting for `jsMu`, stopping the Runtime owner, or removing the page from the Browser. This made idempotent Close calls have inconsistent completion semantics, and could let `Browser.Close` return while another caller was still cleaning up that page.
+
+**Fix:** added `Page.closeDone`, initialized by the first Close while holding `navMu`. The first caller closes this channel after all cleanup completes. Later callers snapshot the channel, release `navMu`, and wait for it. Waiting is deliberately outside the mutex.
+
+**Regression:** added `TestPageConcurrentCloseWaitsForCleanup` to `page_test.go`. It holds `jsMu` to pause the first closer after the page is marked closed, starts a second Close, verifies the second caller remains blocked, then releases the lock and checks both calls finish.
+
+**Status:** production fix and regression test committed to main; local focused/full validation pending. No additional test file. CI ignored.
