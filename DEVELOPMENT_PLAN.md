@@ -2966,3 +2966,11 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 |---|---|---:|---|
 | Cover a nested `overflow:clip` empty through-strut promoted through nested `display:contents` wrappers inside an ancestor `display:flow-root` | Implemented; local validation pending | 100% implementation | Added `TestLayoutParentBFCContainsPromotedNestedOverflowClipThroughStrut` to the existing `layout_test.go`. It checks exact DOM-node identity, ancestor BFC top/bottom extrema (+11px, +13px), and the nested clip's independent mixed-sign through-strut (+30px, -20px). No new test file. Test commit: `ce235f48d4cc4a8b93fdab5b49c736cbe807d446`; stage record: `90b0494db318c046f150d0226a8308ac13558242`. Focused and full local validation remain pending; CI ignored. |
 
+
+
+### Stage 1541 — promoted overflow:clip sibling strut isolation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a promoted nested `overflow:clip` with an empty descendant keeps its mixed-sign through-strut separate from adjacent empty siblings inside a parent BFC | Implemented; local validation pending | 100% implementation | Added `TestLayoutParentBFCKeepsPromotedOverflowClipSiblingStrutsSeparate` to the existing `layout_test.go`. It asserts exact DOM-node mapping, parent BFC edges (+11px, +13px), and independent sibling struts (+30px/-12px, +40px/-30px, +25px/-8px). No production layout changes and no new test file. Source commits: `45ed5d0fcbe69665dc07ac92557bd85b7e999e94`, `efb9d57cdc8d357a54872a4be70d342c40dfd223`, `3483d2059009dec8b756365550fcbfc36dd2ff83`; stage record: `73d17232ce8e8c8559f1282572d23a2896faeae2`. Focused and full local validation remain pending; CI ignored. |
+
