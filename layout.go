@@ -302,27 +302,6 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 	return false
 }
 
-// layoutMaxHeightConstrainsContent reports whether the resolved max-height
-// actually clamps the natural content height. An unresolved percentage
-// max-height behaves as none until the containing block has a definite height.
-func layoutMaxHeightConstrainsContent(value string, hasDefiniteHeight bool, availableHeight, contentHeight float64, borderBox bool, verticalInnerEdges float64) bool {
-	maxHeight, ok := layoutLengthValue(value)
-	if !ok {
-		if !hasDefiniteHeight {
-			return false
-		}
-		percent, percentOK := layoutPercentValue(value)
-		if !percentOK {
-			return false
-		}
-		maxHeight = availableHeight * percent / 100
-	}
-	if borderBox {
-		maxHeight -= verticalInnerEdges
-	}
-	return contentHeight > maxHeight
-}
-
 // layoutMaxHeightAllowsEmptyBlockCollapse implements the max-height part of
 // the CSS empty-block margin-collapse test: the computed value must be none or
 // zero. An unresolved percentage computes as none; a resolved zero percentage
