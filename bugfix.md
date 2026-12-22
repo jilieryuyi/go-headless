@@ -4896,3 +4896,14 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production assessment:** Existing in-flight callback error handling and deferred queue drain provide separate terminal paths; no production code change made.
 - **Validation:** Focused repeated test and full local suite pending. CI ignored.
 - **Organization:** Reused existing `page_test.go`; no new test file.
+
+
+### BF-173 — Parent-cancellation drain must continue after a discard callback panic
+
+- **Target:** `pageRuntimeOwner.closePendingHostCompletions` deferred shutdown drain.
+- **Scenario:** Parent cancellation occurs while a host request is active and several completions are queued. The first queued discard callback panics.
+- **Required invariant:** Callback panic isolation applies independently to each queued item; later discard callbacks still run once in FIFO order, and owner shutdown completes.
+- **Regression:** Added `TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic` to existing `page_test.go`.
+- **Production assessment:** Existing drain invokes each callback through `invokePageRuntimeOwnerCallback` outside `completionMu`, so a single callback panic is contained without aborting the loop. No production code change made.
+- **Validation:** Focused repeated test and full local suite pending. CI ignored.
+- **Organization:** Existing `page_test.go`; no new test file.
