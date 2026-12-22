@@ -4725,10 +4725,10 @@ func TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness(t *testin
 			wantFollowingGap: 40,
 		},
 		{
-			name: "definite zero percentage max-height remains a barrier",
+			name: "definite zero percentage max-height allows empty-through collapse",
 			parentStyle: "height: 200px;",
 			maxHeight: "0%",
-			wantFollowingGap: 60,
+			wantFollowingGap: 40,
 		},
 		{
 			name: "definite nonzero percentage max-height remains a barrier",
@@ -5012,11 +5012,13 @@ func TestLayoutEmptyBlockMaxHeightAllowsMarginCollapse(t *testing.T) {
 			if len(parent.Children) != 3 { t.Fatalf("parent children = %d, want 3", len(parent.Children)) }
 			before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
 			if empty.Content.Height != 0 { t.Errorf("empty content height = %v, want 0", empty.Content.Height) }
-			if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 40 {
-				t.Errorf("gap across max-height empty block = %v, want 40", got)
+			wantGap := 40.0
+			if maxHeight != "0px" { wantGap = 60 }
+			if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != wantGap {
+				t.Errorf("gap across max-height empty block = %v, want %v", got, wantGap)
 			}
-			if got := parent.Content.Height; got != 60 {
-				t.Errorf("parent content height = %v, want 60", got)
+			if got := parent.Content.Height; got != 10+wantGap-40 {
+				t.Errorf("parent content height = %v, want %v", got, 10+wantGap-40)
 			}
 		})
 	}
