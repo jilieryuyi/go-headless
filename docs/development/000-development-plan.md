@@ -12776,3 +12776,16 @@ Development record: `docs/development/1540-stage-vm-interrupt-propagation.md`.
 - [x] Commit directly to `main`; CI ignored.
 
 Correction commits: `69ac77dc5558a0fb3282a5a765a347114cbc1771`, `f7f9da5173cf94b814b9b933cc2ed8ab954ad4f7`.
+
+
+### Stage 1542 — propagate uncatchable errors through GoError wrappers
+
+- [x] Trace the stale interrupt after `TestInterruptInWrappedFunction2` to the recursive Callable → Go callback → GoError → `*Exception` path.
+- [x] Update `vm.handleThrow` to detect uncatchable exceptions through the existing error unwrap chain and bypass JavaScript catch frames.
+- [x] Ensure the top-level Runtime recovery reaches `leaveAbrupt()` and clears the interrupt state.
+- [x] Simplify `TestRuntimeInterruptEscapesJavaScriptTryCatch` to use a timer instead of a host startup callback.
+- [x] Keep the regression test in existing `js/runtime_interrupt_test.go`.
+- [ ] Run focused JS interruption tests and full local suite.
+- [x] CI ignored.
+
+Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a94305461a21b47ad004927a95a5197101e7`.
