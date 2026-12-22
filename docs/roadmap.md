@@ -15410,3 +15410,11 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 |---|---|---:|---|
 | Audit current Browser.Close/Page.Close cleanup sequence and existing grouped regression | Audit complete; exact blocking frame unavailable | 65% | Latest local report identifies `TestBrowserConcurrentCloseWaitsForCleanup`. Browser snapshots pages while holding `b.mu`, releases it before closing pages, then closes `closeDone`; concurrent callers wait for that channel. |
 | Capture complete focused stack and repair only the proven synchronization defect | Awaiting local diagnostic output | 0% | Keep test in existing `page_test.go`. Run the Stage 1588 command in [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md#stage-1588--browserclose-concurrent-cleanup-timeout). CI ignored. |
+
+
+### Stage 1589 — CSS declaration structural fuzz seed timeout
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `FuzzCSSDeclarationStructuralInvariants` and seed #1 | Source audit complete | 60% | Existing `css_test.go` fuzz target parses twice and checks deterministic declaration output and structural invariants. Seed #1 is `color: fn([broken}); background: blue`; source review shows a bounded declaration-recovery lookahead, not a proven infinite loop. |
+| Isolate seed execution and obtain full stacks if it hangs | Awaiting local output | 0% | Run `go test . -run '^FuzzCSSDeclarationStructuralInvariants$' -count=1 -v -timeout 30s`; see Stage 1589 in [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md#stage-1589--css-declaration-structural-fuzz-seed-timeout). Do not skip the seed or weaken invariants. CI ignored. |
