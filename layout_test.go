@@ -12325,8 +12325,8 @@ func TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightWithContent(t 
 }
 
 
-// Stage 1414: min-height precedence must not clamp natural content that already exceeds both percentage limits.
-func TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightAboveNaturalContent(t *testing.T) {
+// Stage 1414: max-height clamps natural content first; min-height then raises it when the limits conflict.
+func TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightWithNaturalContentAboveBothLimits(t *testing.T) {
 	for _, boxSizing := range []string{"content-box", "border-box"} {
 		t.Run(boxSizing, func(t *testing.T) {
 			source := fmt.Sprintf(`<html><head><style>
