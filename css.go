@@ -5408,6 +5408,19 @@ func expandCSSDeclaration(property, value string) map[string]string {
 		if len(parts) == 2 { y = parts[1] }
 		return map[string]string{"overflow-x": x, "overflow-y": y, property: value}
 	}
+	// Expand side border shorthands to their width longhand.
+	for _, side := range []string{"top", "right", "bottom", "left"} {
+		if property != "border-"+side { continue }
+		width := ""
+		for _, part := range parts {
+			if isCSSWideKeywordComponent(part) { return map[string]string{property: value} }
+			if isCSSBorderWidthComponent(part) {
+				if width != "" { return map[string]string{property: value} }
+				width = part
+			}
+		}
+		if width != "" { return map[string]string{"border-"+side+"-width": width} }
+	}
 	if property == "border" {
 		for _, part := range parts {
 			if isCSSWideKeywordComponent(part) {
