@@ -694,3 +694,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Keep semantic BFC assertions for inline cases | Complete | 100% implementation | Both direct display classification and style-map classification are checked before skipping geometry assertions. |
 | Keep test files consolidated | Complete | 100% implementation | Only the existing `layout_test.go` changed; no production code or new test file. |
 | Run local focused and full tests | Pending user execution | 0% validation | Run commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1088 — Add the reported inline list-item flow-root case as a guarded regression (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reintroduce the exact inline list-item/flow-root input in the BFC matrix | Added | 100% implementation | Added `display: inline list-item flow-root` so the reported shape is explicitly exercised. |
+| Ensure it takes the semantic-only path | Implemented | 100% implementation | The target loop recognizes the inline outer display, asserts BFC classification, and returns before block geometry child indexing. |
+| Preserve grouped test layout | Complete | 100% implementation | Existing `layout_test.go` only; no production change or additional test file. |
+| Run focused and full local tests | Pending user execution | 0% validation | Commands in `bugfix.md`; CI ignored. |
