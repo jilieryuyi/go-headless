@@ -16,7 +16,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Prevent async-script completion handoff stalls | In progress | 97% | Runtime-owner apply/discard paths now produce terminal results; shutdown drains pending completions and invokes discard callbacks after releasing the queue mutex. Added a grouped reentrant-discard shutdown regression in `page_pipeline_test.go`. Focused and full local validation remain pending. |
+| Prevent async-script completion handoff stalls | In progress | 98% | Coordinator now distinguishes fetch-worker completion from accepted Runtime-owner handoff completion: it waits for apply/discard acknowledgements on the normal path, but parent cancellation releases it promptly without dropping queued results. Added/retained cancellation-preserves-queued-results coverage in `page_pipeline_test.go`; local focused and full validation remain pending. |
 
 ## Validation policy
 
