@@ -4638,7 +4638,7 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Review Browser.Close invoked from OnLoad and OnChange callbacks | Completed | 100% | Browser.Close snapshots pages and calls Page.Close outside Browser.mu; Page.Close removes itself from the registry after cleanup. The lifecycle dispatcher must then stop the remaining callback batch because the owning page is closed. |
 | Add grouped reentrancy regressions | Implemented; validation pending | 100% implementation | Added TestBrowserCloseStopsRemainingPageLifecycleCallbacks with OnLoad and OnChange subtests in existing page_test.go. Each verifies Browser.Close returns without deadlock, remaining callbacks are suppressed, and the committed Navigate result remains successful. No production change required; Stage 1553 close-state guard supplies the behavior. |
-| Validate focused regressions and full local suite | Pending user execution | 0% validation | Run the new regression and full local suite. CI remains ignored. |
+| Validate focused regressions and full local suite | Completed | 100% | User reported `go test ./... -count=1 -v -timeout 300s` passed after the Stage 1554 regression was added; no repeat run needed. |
 
 
 ### Stage 1555 — Browser.Close from pre-commit OnRequest callbacks
