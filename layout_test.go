@@ -14662,6 +14662,52 @@ func TestLayoutOverflowClipWithoutChildrenKeepsOwnThroughStrut(t *testing.T) {
 	}
 }
 
+// Stage 1550: childless clip margin propagation follows the computed overflow axes.
+func TestLayoutChildlessOverflowClipMarginsUseComputedAxes(t *testing.T) {
+	tests := []struct {
+		name, declarations string
+		wantX, wantY string
+		wantThrough bool
+	}{
+		{name: "shorthand clip", declarations: "overflow: clip;", wantX: "clip", wantY: "clip", wantThrough: true},
+		{name: "x clip y visible", declarations: "overflow-x: clip; overflow-y: visible;", wantX: "clip", wantY: "visible", wantThrough: true},
+		{name: "y clip x visible", declarations: "overflow-x: visible; overflow-y: clip;", wantX: "visible", wantY: "clip", wantThrough: true},
+		{name: "clip overridden by hidden y", declarations: "overflow: clip; overflow-y: hidden;", wantX: "hidden", wantY: "hidden", wantThrough: false},
+		{name: "clip overridden by auto y", declarations: "overflow: clip; overflow-y: auto;", wantX: "hidden", wantY: "auto", wantThrough: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; }
+				.clip { ` + tt.declarations + ` margin-top: 14px; margin-bottom: -9px; }
+			</style></head><body><div class="parent"><div class="clip"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("expected one clip child: %+v", parent.Children) }
+			clip := parent.Children[0]
+			node := doc.QuerySelector(".clip").node
+			rules := collectCSSRules(doc)
+			style := computeNodeStyle(node, rules)
+			x, y := computedOverflowAxes(style)
+			if x != tt.wantX || y != tt.wantY {
+				t.Fatalf("computed overflow axes = (%q,%q), want (%q,%q)", x, y, tt.wantX, tt.wantY)
+			}
+			through := emptyBlockMarginStrut(node, clip, rules)
+			if tt.wantThrough {
+				if through.positive != 14 || through.negative != -9 {
+					t.Errorf("clip through-strut = (+%v,%v), want (+14,-9)", through.positive, through.negative)
+				}
+			} else if through.positive != 0 || through.negative != 0 {
+				t.Errorf("BFC clip through-strut = (+%v,%v), want (0,0)", through.positive, through.negative)
+			}
+		})
+	}
+}
+
 // Stage 1517: nested display:contents wrappers preserve empty margin chains
 // through overflow:clip, while promoted BFC descendants remain boundaries.
 // Stage 1533: overflow:clip may merge an empty descendant's top and
