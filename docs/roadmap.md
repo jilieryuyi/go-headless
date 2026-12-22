@@ -15404,6 +15404,8 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 
 ### Stage 1588 — Browser.Close concurrent cleanup timeout
 
+| Bound concurrency-test stack diagnostics | Implemented; local verification pending | 100% | `pageTestGoroutineDump` now uses a fixed 256 KiB `runtime.Stack` buffer instead of formatting an unbounded pprof profile. This prevents a large goroutine population from making failure diagnostics overrun the test deadline; it does not by itself establish the Browser.Close root cause. |
+
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Audit current Browser.Close/Page.Close cleanup sequence and existing grouped regression | Audit complete; exact blocking frame unavailable | 65% | Latest local report identifies `TestBrowserConcurrentCloseWaitsForCleanup`. Browser snapshots pages while holding `b.mu`, releases it before closing pages, then closes `closeDone`; concurrent callers wait for that channel. |
