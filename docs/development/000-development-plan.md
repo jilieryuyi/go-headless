@@ -11803,3 +11803,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** d1e21290e679fe4e07c19d439bb284f507f96d3a.
 **Validation note:** committed directly to main. Local Go execution remains unavailable through the current GitHub connector; expected geometry has not been confirmed by execution.
+
+
+### Stage 1209 — Indefinite percentage min-height with negative bottom margins
+
+**STATUS: REGRESSION MATRIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Expand the existing indefinite-percentage min-height bottom-collapse regression into grouped positive/negative child-margin cases.
+- [x] Include a nonzero parent bottom margin and a following sibling with its own top margin.
+- [x] Assert the collapsed parent bottom margin, auto content height, and following sibling Y coordinate.
+- [x] Keep coverage in layout_test.go; no new test file and no production-code change.
+- [ ] Run the focused indefinite-percentage min-height cases alongside definite-percentage and zero-min-height collapse tests.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** 69d27dad4ad2b88ac12c76012de6be251faf60de.
+**Validation note:** committed directly to main. The expected negative-margin strut geometry has not been confirmed by local execution; the current GitHub connector does not provide a Go runtime.
