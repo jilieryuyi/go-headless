@@ -4174,3 +4174,8 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 ### BF-128 follow-up — distinguish cancellation from Runtime-reuse stalls
 
 Review of the hardened test found that only the initial infinite-loop Eval had a bounded wait. The subsequent `40 + 2` recovery Eval still ran synchronously and could itself account for the package-level timeout. Updated the same test to run recovery Eval in a goroutine with a 2-second deadline and full goroutine dump. This distinguishes a stuck cancellation from a Runtime that fails to become reusable after interruption. No production synchronization change is justified until the specific phase and blocked goroutine are identified.
+
+
+### BF-129 — TestPageConcurrentCloseWaitsForCleanup package timeout
+
+The reported panic only retained the testing alarm and goroutine 1; the blocked test goroutine stack was truncated, so the precise lock/wait site is not yet established. Inspection found unbounded operations in the regression test itself: initial state-lock acquisition, navigation-lock observation, and deferred Browser.Close cleanup. Hardened the existing `page_test.go` test by using bounded TryLock polling for the lock observations and a 2-second bounded Browser.Close cleanup with goroutine dump. Existing first/second Close and Runtime-owner assertions remain. No production Page.Close or owner synchronization was changed without a complete stack identifying a production defect.
