@@ -1,0 +1,162 @@
+> [!WARNING]
+> **实验性项目——仍在积极开发和测试中。** 本项目尚未达到生产可用状态。API、行为和支持的功能可能随时发生变化；部分功能可能尚未完成或不稳定。请勿将其用于生产环境。
+
+# go-headless
+
+一个原生 Go 无头浏览器引擎，涵盖 HTML/CSS 解析、初步 JavaScript 运行时、样式计算和布局。无需依赖 Chrome、Chromium、WebKit、Node.js 或 CGO。
+
+[English](README.md) | **简体中文**
+
+> **项目状态：** 早期开发阶段。目前的实验性实现包括 HTTP 导航、HTML5 解析、初步 DOM 桥接、经典 JavaScript 执行、部分 CSS 级联以及早期块级流式布局。像素绘制、截图和完整的浏览器自动化功能尚未实现。
+
+## 默认渲染配置
+
+默认渲染视口为 **2560 × 1440 像素（2K/QHD，16:9）**，不受宿主机器物理显示器分辨率影响。默认图像输出格式为 **JPEG**，质量为 90。可以通过浏览器选项配置视口尺寸和输出格式：
+
+```go
+browser, err := goheadless.New(
+    goheadless.WithViewport(1920, 1080),
+    goheadless.WithOutputFormat(goheadless.FormatPNG),
+)
+```
+
+支持配置的输出格式为 JPEG（默认）和 PNG。目前已经可以获取布局几何信息，但尚未实现像素绘制、截图生成和图像编码。
+
+## 整体架构
+
+引擎采用分层、由 Page 持有的处理流水线：
+
+```text
+Browser（共享 HTTP 客户端和默认配置）
+  └─ Page（导航状态、回调、响应元数据）
+       ├─ Network：请求 -> 有界响应体缓冲 -> 响应钩子
+       │    └─ HTTP(S) 导航 / 经典外部脚本
+       └─ HTML5 解析器 -> Document / DOM 树
+            ├─ DOM 检查和变更通知
+            ├─ JavaScript 运行时 -> 支持的经典脚本 + DOM 桥接
+            ├─ CSS：分词 -> 解析 -> 选择器匹配 -> 级联
+            └─ 样式计算 -> 块级流式布局
+                 └─ [计划中] 显示列表 -> 绘制/光栅化 -> JPEG 或 PNG
+```
+
+公开 API 由 Browser、Page、Document 和 Element 组成。Browser 配置和 HTTP 客户端由多个页面共享；每个 Page 持有自己的当前文档、导航元数据和生命周期状态。DOM 节点及计算后的文档状态均属于各自页面。网络层目前负责加载顶层导航文档和经典外部 JavaScript；更广泛的子资源加载仍属于后续工作。CSS 解析/级联和布局目前都只覆盖有限子集。显示列表构建、像素绘制、图像编码和完整浏览器自动化尚未实现。
+
+生命周期钩子用于观察已经实现的处理边界：`OnLoad` 表示 HTML 解析和受支持的经典脚本执行已经完成，并且生成的 Document 已提交。当前运行时仍不完整：不支持解析器执行期间的脚本执行，也不模拟模块脚本或 async/defer 调度。
+
+## 设计目标
+
+- **纯 Go：** 核心代码应支持在 `CGO_ENABLED=0` 的环境下构建。
+- **自主实现引擎：** 在本仓库中实现面向浏览器的模块；仅在依赖能够提供边界明确的基础能力时使用精简的 Go 库。
+- **以标准为依据：** 以 WHATWG 和 W3C 规范作为兼容性参考。
+- **渐进式兼容：** 如实记录功能支持情况，并为每项功能编写测试。
+- **无头优先：** 优先实现确定性的页面加载、检查和光栅输出，再考虑 GUI。
+
+## Page 生命周期钩子
+
+Page 提供三个导航/文档事件：
+
+- `Page.OnLoad(func(*Page))`：成功导航完成 HTML 解析、按文档顺序执行所有受支持的经典脚本，并安装新 Document 后触发。
+- `Page.OnChange(func(*Document))`：公开 DOM 操作改变文档后触发，变更类型包括属性、文本、HTML 片段或元素树操作。
+- `Page.OnRequest(func(*http.Request, *http.Response))`：观察导航请求、经典外部脚本请求及其响应。每个回调都会获得可读取的响应体快照；读取或关闭该快照不会消耗导航解析器或脚本运行时各自独立的缓冲区。发生重定向后，request 参数表示最终返回响应对应的请求；中间重定向请求不会单独报告。
+
+示例：
+
+```go
+import (
+    "fmt"
+    "io"
+    "net/http"
+
+    "github.com/jilieryuyi/go-headless"
+)
+```
+
+```go
+page.OnLoad(func(p *goheadless.Page) {
+    fmt.Println("loaded:", p.URL())
+})
+page.OnChange(func(doc *goheadless.Document) {
+    fmt.Println("document changed:", doc.Title())
+})
+page.OnRequest(func(req *http.Request, resp *http.Response) {
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(req.Method, req.URL, resp.StatusCode, len(body))
+})
+```
+
+初步 JavaScript 运行时由仓库内部自主实现的纯 Go `js` 包提供。当前有限的 DOM 桥接支持文档查询、元素创建、子节点插入/移除、属性、文本和 HTML 片段操作。脚本会在整个 HTML 文档解析完成后按顺序执行；这并不是 HTML 解析期间执行脚本的模型，也不会模拟 `async`/`defer` 的调度时序。模块脚本和浏览器事件循环 API 目前仍不支持。脚本执行错误会导致导航返回错误，并保留此前已经提交的页面文档。
+
+## 在页面中执行 JavaScript
+
+成功导航后，可以通过 `Page.Eval(ctx, source)` 在该页面持久化的 JavaScript Realm 中执行代码。它与受支持的经典脚本共享全局变量以及同一个 `window`/`document` 桥接；多次 Eval 调用之间会保留全局状态。该方法返回最后一个表达式转换为 Go 值后的结果（即运行时的 Go 值导出表示）；JavaScript 的 `null` 和 `undefined` 都会返回 `nil`。
+
+```go
+value, err := page.Eval(ctx, `globalThis.answer = 40 + 2; answer`)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(value) // 42
+```
+
+后续导航成功后，会为新文档安装全新的 JavaScript Realm。在成功导航之前调用 Eval 会返回错误。每次求值都受到脚本源码大小和执行时间限制，并且可以通过 context 中断。每个 Page 内部的运行时调用会串行执行。由 Eval 触发的 DOM 变更会在求值返回后通过 `Page.OnChange` 发送通知。
+
+**安全性与限制：** Eval 会执行调用方提供的可信代码，并允许其访问页面 DOM 桥接；它不是用于运行不可信 JavaScript 的安全沙箱。当前运行时仍只是一个不完整的浏览器子集：尚未提供定时器、事件循环调度、模块、异步任务、fetch/XHR 和完整的浏览器 API。
+
+## 当前支持的功能
+
+- 创建浏览器实例和相互隔离的页面对象。
+- 使用 Go 的 `net/http` 导航到 HTTP 和 HTTPS URL。
+- 使用 HTML5 解析器解析响应体。
+- 在触发 `Page.OnLoad` 前，使用内嵌的纯 Go ECMAScript 运行时执行经典内联和外部 JavaScript。
+- 提供初步的 `document`/Element DOM 桥接，支持查询、选择器、元素创建、树结构插入/移除、属性、文本和 HTML 片段变更。
+- 读取文档标题和序列化后的 HTML。
+- 使用简单的标签、ID 或 class 选择器查询元素。
+- 根据嵌入的 `<style>` 块和内联 `style` 属性计算初步 CSS 样式，支持基本优先级、源码顺序、`!important` 和继承。
+- 检查响应状态、最终 URL 和响应头。
+
+JavaScript 环境目前只实现了初步子集：经典脚本在 HTML 解析完成后顺序执行；模块脚本、解析期间执行、事件循环任务、定时器、Worker、fetch/XHR 和完整浏览器 API 尚未实现。当前不模拟 `async` 和 `defer` 的调度语义。脚本源码大小和执行时间均受到限制；脚本错误会使导航失败，但不会替换此前的文档。DOM 查询和 CSS 选择器 API 尚不完整。CSS 解析、选择器、级联和计算值目前只覆盖初步子集。布局目前仅支持早期块级流式布局；像素渲染尚未实现。
+
+## 快速开始
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "log"
+
+    "github.com/jilieryuyi/go-headless"
+)
+
+func main() {
+    ctx := context.Background()
+
+    browser, err := goheadless.New()
+    if err != nil { log.Fatal(err) }
+    defer browser.Close()
+
+    page, err := browser.NewPage()
+    if err != nil { log.Fatal(err) }
+    if err := page.Navigate(ctx, "https://example.com"); err != nil { log.Fatal(err) }
+
+    title, err := page.Title()
+    if err != nil { log.Fatal(err) }
+    fmt.Println(title)
+}
+```
+
+## 开发与验证
+
+```sh
+CGO_ENABLED=0 go test ./...
+CGO_ENABLED=0 go vet ./...
+```
+
+架构说明和分阶段开发计划请参阅 [docs/architecture.md](docs/architecture.md) 与 [docs/roadmap.md](docs/roadmap.md)。
+
+## 当前布局支持范围
+
+第一阶段布局功能可通过 `Page.Layout()`（使用页面配置的视口）或 `Document.Layout(width, height)` 使用。目前会为块级元素计算块级流式几何信息，包括 CSS 像素单位的宽度/高度、百分比宽度、有符号外边距、相对于确定包含块计算的百分比高度、最小/最大高度、相邻块级兄弟元素之间的外边距折叠、CSS 普通流中的自动宽度和水平方向自动外边距解析、最小/最大宽度约束（包括百分比）、margin/padding/border 简写属性，以及 `box-sizing: border-box`。
+
+这还不是完整的 CSS 布局引擎：行内格式化和文本度量、父子元素外边距折叠、固有尺寸计算、定位、Flexbox 和 Grid 尚未实现。布局目前也不会生成截图或编码后的图像。
