@@ -12302,3 +12302,13 @@ Status: regression committed; local validation pending.
 - [x] Verify expected 400px/200px/260px content heights and 30px inner vertical edges.
 - [ ] Run focused regression, full local Go tests, and vet.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1285 — resolved percentage min-height and descendant definiteness
+
+- [x] Add `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotEstablishDefiniteness` to the existing `layout_test.go`.
+- [x] Cover a definite 400px containing block resolving an intermediate auto-height BFC's 50% min-height to a 200px used-height clamp.
+- [x] Verify the clamp does not make the intermediate specified auto height definite for nested percentage min-height or descendant percentage height.
+- [x] Verify expected 400px/200px/40px content heights and 30px inner vertical edges.
+- [ ] Run focused regression, full local Go tests, and vet.
+- **Status:** regression committed; local validation pending. CI ignored.
