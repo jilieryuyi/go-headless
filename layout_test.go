@@ -4291,9 +4291,9 @@ func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 		t.Fatalf("got %d parent children, want 1", len(parent.Children))
 	}
 	child := parent.Children[0]
-	wantY := parent.Content.Y + child.MarginTop + child.BorderTop + child.PaddingTop
+	wantY := parent.Content.Y + child.BorderTop + child.PaddingTop
 	if child.Content.Y != wantY {
-		t.Errorf("child content y = %v, want %v; non-zero parent min-height does not prevent top-margin collapse",
+		t.Errorf("child content y = %v, want %v; non-zero parent min-height must still allow top-margin collapse",
 			child.Content.Y, wantY)
 	}
 }
@@ -4334,9 +4334,8 @@ func TestLayoutMaxHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 	}
 }
 
-// Stage 1197: unresolved percentage min-height does not block top-margin collapse.
-// A percentage min-height resolves against a definite containing block and
-// therefore prevents parent/child margin collapse at either vertical edge.
+// A definite percentage min-height affects bottom-edge collapse, but does not
+// prevent the first in-flow child's top margin from collapsing with the parent.
 func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
