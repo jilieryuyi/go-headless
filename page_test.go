@@ -4879,12 +4879,12 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	go func() { secondClose <- browser.Close() }()
 	select {
 	case err := <-secondClose:
-		page.jsMu.Unlock()
+		unlockPage()
 		t.Fatalf("concurrent Browser.Close returned before cleanup completed: %v", err)
 	case <-time.After(50 * time.Millisecond):
 	}
 
-	page.jsMu.Unlock()
+	unlockPage()
 	for name, result := range map[string]<-chan error{
 		"first Browser.Close": firstClose,
 		"second Browser.Close": secondClose,
