@@ -5254,4 +5254,14 @@ go test ./... -count=1 -v -timeout 300s
 | Cover mixed fixed/auto and fully fixed horizontal margins | Regression tests added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins` to existing `layout_test.go`. Covers left-fixed/right-auto, left-auto/right-fixed, and both-fixed margins in LTR and RTL containing blocks, both accepted display keyword orders, and direct/nested `display:contents` promotion. |
 | Verify atomic content remains laid out | Implemented in regression | 100% | Each case asserts a 40x10 atomic inline flow-root with its child, in addition to exact used horizontal margins. |
 | Preserve test organization | Complete | 100% | Reuses `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
-| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not inspect CI. |
+| Validate focused and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1709. Do not rerun the already-passed suite. |
+
+
+### Stage 1710 — Assert used horizontal margins also determine atomic inline flow-root positioning (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1709 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Mixed fixed/auto and fully fixed margin cases are validated. |
+| Verify horizontal placement follows used margins | Regression assertion added; validation pending | 100% test implementation | Extended `TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins` to assert `atomic.Content.X == parent.Content.X + used margin-left` for every LTR/RTL, display-order, and display:contents case. This catches a mismatch where reported margin fields are correct but the actual content box is still shifted incorrectly. |
+| Keep regression tests grouped | Complete | 100% | Extends the existing `layout_test.go` test; no new test file. |
+| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. CI ignored. |
