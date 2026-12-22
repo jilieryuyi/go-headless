@@ -2766,3 +2766,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected behavior:** The flattened descendant remains a layout participant and preserves the inline boundary between empty promoted blocks (23px expected gap).
 - **Production code:** Unchanged; this is a more discriminating regression for flattening plus visibility behavior.
 - **Validation:** Focused local test pending; CI ignored.
+
+
+## Stage 1362 — inherited visibility on transparent contents wrapper
+
+- **Regression refinement:** The nested visibility case now sets `visibility:hidden` on the `display:contents` wrapper itself; a nested inline descendant inherits that visibility through nested contents wrappers.
+- **Expected behavior:** Visibility inheritance changes painting only. The flattened inline descendant still participates in layout and separates the empty-block struts (23px expected gap).
+- **Production code:** Unchanged. This targets inherited visibility across flattening rather than only an explicitly styled child.
+- **Validation:** Focused local test pending; CI ignored.
