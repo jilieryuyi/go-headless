@@ -11030,15 +11030,13 @@ func TestLayoutEmptyInlineFlowRootPercentageMinimumHeightRequiresDefiniteContain
 			boxes, err := doc.Layout(800, 600)
 			if err != nil { t.Fatal(err) }
 			parent := boxes[0].Children[0].Children[0]
-			if len(parent.Children) != 1 { t.Fatalf("parent child boxes = %d, want one parent box", len(parent.Children)) }
-			children := parent.Children[0].Children
 			if tc.wantChild {
-				if len(children) != 1 { t.Fatalf("atomic children = %d, want one percentage-min-height box", len(children)) }
-				if got := children[0].Content.Height; got != tc.wantHeight {
-					t.Errorf("content height = %v, want %v", got, tc.wantHeight)
+				if len(parent.Children) != 1 { t.Fatalf("parent child boxes = %d, want one percentage-min-height atomic box", len(parent.Children)) }
+				if got := parent.Children[0].Content.Height; got != tc.wantHeight {
+					t.Errorf("atomic content height = %v, want %v", got, tc.wantHeight)
 				}
-			} else if len(children) != 0 {
-				t.Errorf("atomic children = %d, want no layout box for unresolved percentage min-height", len(children))
+			} else if len(parent.Children) != 0 {
+				t.Errorf("parent child boxes = %d, want no layout box for unresolved percentage min-height", len(parent.Children))
 			}
 		})
 	}
