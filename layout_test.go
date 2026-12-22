@@ -15224,3 +15224,55 @@ func TestLayoutEmptyMarginStrutsMatchRepeatedTagNodesAcrossDisplayContents(t *te
 		t.Errorf("through extrema = (+%v,%v), want (+30,-20)", through.positive, through.negative)
 	}
 }
+
+
+// Stage 1538: descendant margins inside a promoted nested BFC must not leak into overflow:clip outer-edge struts.
+func TestLayoutOverflowClipNestedBFCContainsDescendantMarginExtrema(t *testing.T) {
+	tests := []struct {
+		name string
+		childTop, childBottom string
+	}{
+		{name: "large positive and negative descendant margins", childTop: "400px", childBottom: "-500px"},
+		{name: "reversed signed descendant margins", childTop: "-400px", childBottom: "500px"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.clip { overflow: clip; margin-top: 7px; margin-bottom: 9px; }
+				.contents-one, .contents-two { display: contents; }
+				.flow { display: flow-root; height: 10px; margin-top: 30px; margin-bottom: -20px; }
+				.child { height: 1px; margin-top: ` + tc.childTop + `; margin-bottom: ` + tc.childBottom + `; }
+			</style></head><body>
+				<div class="clip"><div class="contents-one"><div class="contents-two">
+					<div class="flow"><div class="child"></div></div>
+				</div></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected root/body/clip layout structure: %+v", boxes)
+			}
+			clip := boxes[0].Children[0].Children[0]
+			if len(clip.Children) != 1 {
+				t.Fatalf("clip should expose exactly one promoted BFC box, got %d", len(clip.Children))
+			}
+			clipNode := doc.QuerySelector(".clip").node
+			rules := collectCSSRules(doc)
+			top := emptyBlockTopMarginStrut(clipNode, clip, rules)
+			bottom := emptyBlockBottomMarginStrut(clipNode, clip, rules)
+			if top.positive != 7 || top.negative != 0 {
+				t.Errorf("clip top-edge extrema = (+%v,%v), want (+7,0)", top.positive, top.negative)
+			}
+			if bottom.positive != 9 || bottom.negative != 0 {
+				t.Errorf("clip bottom-edge extrema = (+%v,%v), want (+9,0)", bottom.positive, bottom.negative)
+			}
+		})
+	}
+}
