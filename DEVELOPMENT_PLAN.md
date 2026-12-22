@@ -3006,3 +3006,11 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 |---|---|---:|---|
 | Ensure multiple empty in-flow children keep their interior sibling margins internal while only first/last outer-edge margins propagate through an empty `overflow:clip` | Implemented; local validation pending | 100% implementation | Added `TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal` to existing `layout_test.go`. It checks the clip and parent bottom-edge extrema are (+6px, -23px), despite large +100px/+90px interior sibling margins. No new test file or production code changes. Test commit: `9a685ad6d7b5cbf03cdfce89088eda889fc9040f`; stage record: `093342ef33bf24223a15c0170f165036516a10d5`. Focused and full local validation remain pending; CI ignored. |
 
+
+
+### Stage 1546 — clip edge struts stop at parent BFC (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Strengthen multiple-empty-child clip coverage by checking top/bottom edges independently and ensuring descendant struts stop at the ancestor BFC | Implemented; local validation pending | 100% implementation | Extended `TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal`: clip top edge (+5px,-11px), bottom edge (+6px,-23px), combined through-strut (+6px,-23px); ancestor `display:flow-root` top and bottom edges must both be (0,0). This also corrects Stage 1545's mistaken parent-bottom expectation, which incorrectly allowed descendant clip margins to cross a BFC boundary. No production changes or new test files. Test commit: `3ee17036db6a82056831f9ad89bfdecb0abc59fb`; stage record: `fef34a3b32009129917fcf780d4d70beafc20ca4`. Focused and full local validation remain pending; CI ignored. |
+
