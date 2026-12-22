@@ -13793,3 +13793,12 @@ Status: regression committed; local validation pending.
 - [x] Keep all cases in the existing grouped BFC margin-collapse test; no new test file or production change.
 - [ ] Run the focused grouped BFC regression and full local Go suite. Stages 1070–1074 postdate the last reported full-suite run. CI ignored.
 
+### Stage 1233 — List-item flow versus flow-root BFC boundary
+
+**Status: REGRESSION CASES ADDED; FOCUSED VALIDATION PENDING.**
+
+- [x] Add valid `display: list-item flow` and `display: block list-item flow` as non-BFC geometry controls.
+- [x] Add invalid `display: block grid list-item` to ensure a stray grid token cannot establish a BFC through malformed syntax.
+- [x] Keep all cases in the existing grouped BFC margin-collapse test; no new test file or production change.
+- [ ] Run the focused grouped BFC regression and full local Go suite. Stages 1070–1075 postdate the last reported full-suite run. CI ignored.
+
