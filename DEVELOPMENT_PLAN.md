@@ -3329,3 +3329,18 @@ Progress: both Eval phases now have bounded diagnostics; production behavior rem
 - [ ] Run the focused test repeatedly and the full local test suite; pending user execution.
 
 Progress: regression-test diagnostics hardened on main. The supplied timeout stack was truncated before the blocked test goroutine, so this change does not claim a production root-cause fix.
+
+### Stage 1581 — CSS fuzz seed#2 timeout investigation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reproduce and localize `FuzzParseCSSNoPanic/seed#2` timeout | Source audit started; root cause unconfirmed | 35% | Identified seed#2 as the third explicit corpus input: a nested `@media` block followed by a top-level `span` rule. Audited the top-level `parseCSS`, block scanners, declaration splitting, selector-list tokenization, and fuzz callback. The reported stack is truncated before the active parser goroutine, so it does not identify the blocked function. No production parser change is justified from the available evidence. |
+| Add a minimal regression or fix the non-terminating / pathological scanner path | Not started | 0% | First obtain the complete goroutine dump from the isolated seed run; then add the smallest regression to the existing `css_test.go` and fix the proven cause. Do not increase the normal test timeout as a workaround. |
+| Validate focused seed and full local suite | Awaiting user output | 0% | CI is ignored. |
+
+Diagnostic command:
+```sh
+go test . -run '^FuzzParseCSSNoPanic/seed#2$' -count=1 -v -timeout 10s
+```
+
+If this still times out, provide the complete output from the first `panic: test timed out` line through the final goroutine stack, without truncation. Keep all CSS fuzz regressions in the existing `css_test.go`; no new test file.
