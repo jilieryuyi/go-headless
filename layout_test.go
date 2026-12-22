@@ -11042,6 +11042,44 @@ func TestLayoutEmptyInlineFlowRootPercentageMinimumHeightRequiresDefiniteContain
 	}
 }
 
+// Percentage min-height keeps the box-sizing distinction for an empty atomic inline box.
+func TestLayoutEmptyInlineFlowRootPercentageMinimumHeightBoxSizing(t *testing.T) {
+	for _, tc := range []struct {
+		name, boxSizing string
+		wantContentHeight float64
+	}{
+		{name: "content-box", boxSizing: "content-box", wantContentHeight: 50},
+		{name: "border-box", boxSizing: "border-box", wantContentHeight: 36},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; height: 200px; }
+				.atomic { display: inline flow-root; width: auto; height: auto;
+					min-height: 25%%; box-sizing: %s;
+					padding-top: 5px; padding-bottom: 5px;
+					border-top: 2px solid; border-bottom: 2px solid; }
+			</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`, tc.boxSizing)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("atomic layout boxes = %d, want one", len(parent.Children)) }
+			atomic := parent.Children[0]
+			if got := atomic.Content.Height; got != tc.wantContentHeight {
+				t.Errorf("content height = %v, want %v", got, tc.wantContentHeight)
+			}
+			outerHeight := atomic.Content.Height + atomic.PaddingTop + atomic.PaddingBottom + atomic.BorderTop + atomic.BorderBottom
+			wantOuterHeight := 64.0
+			if tc.boxSizing == "border-box" { wantOuterHeight = 50 }
+			if outerHeight != wantOuterHeight {
+				t.Errorf("outer height = %v, want %v", outerHeight, wantOuterHeight)
+			}
+		})
+	}
+}
+
 func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *testing.T) {
 	// The list-item flag must not change the inline outer boundary. Exercise
 	// every accepted ordering alongside the two-keyword forms.
