@@ -3489,3 +3489,13 @@ The table verifies:
 No production code change was indicated: `establishesBlockFormattingContext` already implements the expected overflow-axis computation and classification. No new test file was created.
 
 **Status:** regression and plan entry committed to `main`; focused and full local Go validation pending user execution. CI ignored.
+
+## Stage 1513 — overflow:clip first-child top margin collapse
+
+Added table-driven `TestLayoutOverflowClipPreservesFirstChildTopMarginCollapse` to the existing `layout_test.go`.
+
+The regression contrasts `overflow:clip` with `overflow:hidden` using the same preceding sibling, container top margin, and first-child top margin. For `clip`, the container does not establish a BFC, so the 12px preceding bottom margin, 8px container top margin, and 20px first-child top margin collapse into a 20px external gap; the child begins at the container's content top and the container content height remains 10px. For `hidden`, a BFC boundary is established: the external gap is 12px, the child remains offset by 20px inside the container, and the container content height is 30px.
+
+No production code change was made in this stage; the new regression needs local execution to determine whether the existing layout path already satisfies the expected behavior. No new test file was created.
+
+**Status:** regression and plan entry committed to `main`; focused and full local Go validation pending user execution. CI ignored.
