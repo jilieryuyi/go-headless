@@ -15026,3 +15026,12 @@ Status: regression committed; local validation pending.
 | Verify hidden siblings do not interrupt first/last in-flow child discovery across `display:contents` | Regression test committed; local validation pending | 100% implementation | Added `TestLayoutEmptyMarginStrutsIgnoreDisplayNoneSiblings` to the existing `layout_test.go`. A hidden leading sibling must not block top-edge collapse; a hidden trailing sibling must not block bottom-edge collapse. The visible empty child contributes +25px top and +30px bottom extrema, while hidden +500px/+600px margins are ignored. No production change or new test file. CI ignored. |
 
 - [Stage 1478 record](development/1478-stage-display-none-margin-edge.md)
+
+
+### Stage 1479 — first/last in-flow child discovery ignores hidden siblings
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify first/last block-child discovery skips `display:none` siblings and follows nested `display:contents` flattening | Regression committed; local validation pending | 100% test implementation | Added one grouped regression to the existing `layout_test.go`. It checks the first visible block promoted through nested contents wrappers and the final visible block before a hidden trailing sibling. No production code change or new test file. CI ignored. |
+
+- [Stage 1479 record](development/1479-stage-inflow-child-discovery-hidden-siblings.md)
