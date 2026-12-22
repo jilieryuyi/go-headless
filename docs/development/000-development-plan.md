@@ -11326,3 +11326,15 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Verify exact-head GitHub Actions across configured platforms; queued jobs are not passes.
 
 **Scope:** this stage checks signed external sibling-margin collapse across adjacent BFC roots while varying contained descendant margins. It does not implement complete float, inline, table, Flexbox, or Grid layout.
+
+### Stage 1147 — Nested BFC containment inside visibility-hidden BFC
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add grouped nested-BFC regression coverage to `layout_test.go`.
+- [x] Verify a 30px nested descendant margin change is contained and reflected in outer hidden-BFC content height.
+- [x] Verify external sibling gaps around the outer hidden BFC remain unchanged.
+- [ ] Run focused visibility-hidden/BFC tests, full tests, and vet with 10-second timeouts; record actual results.
+- [ ] Continue with nested empty/non-empty BFC combinations without waiting on CI.
+
+**Scope:** regression coverage only; no production layout change.
