@@ -14453,14 +14453,15 @@ Status: regression committed; local validation pending.
 - [Stage 1275 — min-height clamp percentage resolution](development/1275-stage-min-height-clamp-percentage-resolution.md)
 
 
-### Stage 1276 — nested BFC min/max-height definiteness interaction
+### Stage 1276 — nested BFC percentage min-height with an indefinite containing block
 
 **Status: PLANNED.**
 
 - [ ] Add one grouped regression to the existing `layout_test.go`.
-- [ ] Cover percentage min-height and max-height together on an auto-height nested BFC.
-- [ ] Verify min-over-max used-height behavior without incorrectly making the auto height definite for descendants.
+- [ ] Cover an auto-height outer BFC with a nonzero min-height and a nested BFC with percentage min-height.
+- [ ] Verify the outer min-height does not make its auto height definite for the nested percentage min-height or descendant percentage height.
 - [ ] Run focused and full local Go tests plus vet.
 - CI results ignored by project instruction.
 
-- [Stage 1276 — nested BFC min/max-height definiteness interaction](development/1276-stage-nested-bfc-minmax-height-definiteness.md)
+- [Stage 1276 — nested BFC percentage min-height with an indefinite containing block](development/1276-stage-nested-bfc-minmax-height-definiteness.md)
+
