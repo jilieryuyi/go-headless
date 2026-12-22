@@ -3528,3 +3528,15 @@ Focused command:
 ```powershell
 go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s
 ```
+
+
+### Stage 1594 — Audit async completion publication and Runtime-owner handoff (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Trace accepted completion publication through owner apply/discard | Source audit complete | 100% | Each accepted async fetch completion publishes exactly one result before signaling its buffered delivery acknowledgement. The coordinator waits for workers to finish before snapshotting the accepted count, so the counter cannot be observed mid-update. |
+| Check owner shutdown interaction with completion callbacks | Source audit complete | 100% | Owner shutdown detaches pending completions under completionMu and invokes discard callbacks after unlocking; the async discard callback publishes a terminal result and acknowledgement. No lock-held callback cycle was found in this path. |
+| Prove the reported deferred-fetch timeout's blocking edge | Awaiting focused local goroutine dump | 0% | The source audit narrows the handoff invariants but does not identify a production deadlock. Need the phase-specific 3-second dump from Stage 1593 before changing synchronization. |
+| Apply a production scheduler fix and verify it | Not started; evidence required | 0% | Preserve result-once delivery, worker joining, async error-event ordering, and defer execution ordering. No production behavior changed in this stage. |
+
+Validation remains pending user-run focused test; GitHub source operations cannot execute local Go tests. CI ignored completely.
