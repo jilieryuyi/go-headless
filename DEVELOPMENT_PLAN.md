@@ -492,3 +492,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Add regression coverage for root and nested unlimited budgets | Implemented; validation pending | 100% implementation | Added `TestResourceBudgetRejectsUsageOverflow` to existing `page_pipeline_test.go`. It reserves MaxInt64, rejects one additional byte, and checks that neither child nor parent usage wraps. Commit `26a5f3e`. |
 | Run focused overflow, nested-budget, loader, and script-budget regressions | Pending user execution | 0% | Run the focused command below with `-timeout 30s`; full suite remains separately unverified. CI intentionally ignored. |
 
+
+### Stage 1069 — Page.Eval context-cancellation timeout investigation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reproduce and isolate `TestPageEvalContextCancellationAndRuntimeRecovery` timeout | In progress | 35% | The test performs a 100 ms context-bounded `Page.Eval("while (true) {}")`, expects prompt interruption, then immediately reuses the same Runtime. The relevant path is `Page.Eval` → `pageRuntimeOwner.doForGeneration` → owner request watcher → `Runtime.Interrupt`. Source review confirms the caller intentionally waits for the owner to finish interruption before permitting Runtime reuse. |
+| Audit owner request dispatch, wake/checkpoint handling, and interrupt synchronization | In progress | 55% | `pageRuntimeOwner.run` has independent watchers for request, wake, and completion execution. The event-loop wake handler currently receives only the Runtime and invokes a checkpoint with `context.Background()`; the owner wraps the handler with its own timeout watcher. No confirmed root cause yet. The supplied timeout stack was truncated before the relevant owner/Runtime goroutines, so no speculative production change is made. |
+| Add a deterministic regression or apply the minimal production fix | Blocked on stack evidence | 0% | Preserve the single-owner invariant: never return from a canceled Eval while its Runtime callback is still executing, and never allow a second Eval to reuse that Runtime concurrently. Keep tests in `page_test.go` or the existing runtime-owner test section. |
+| Validate focused cancellation/recovery and adjacent navigation cancellation tests | Pending | 0% | First obtain the complete focused timeout stack. CI is intentionally ignored. |
+
