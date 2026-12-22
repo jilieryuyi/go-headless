@@ -4810,3 +4810,11 @@ go test ./... -count=1 -v -timeout 300s
 | Revalidate each async completion using committed sources plus its own body | Implemented | 100% | Commit `cf3b9ec` removes uncommitted sibling reservations from the async-commit checkpoint, then checks the committed aggregate plus the current completion body. Earlier required-fetch checks still include all outstanding async reservations to prevent required scripts from consuming capacity already reserved by active async workers. Thus successful async completions are accepted in turn until the actual aggregate limit is reached; the next one fails without committing. |
 | Verify exact three-async-plus-defer outcome and full suite | Pending user execution | 0% | Run the focused test repeatedly and then the complete suite. Expected committed byte total is three `maxScriptBytes` bodies plus the defer source, with the fourth async response rejected as a fatal aggregate-budget error. |
 | Preserve test grouping | Complete | 100% | Existing `page_pipeline_test.go`; no new test files. |
+
+
+### Stage 1670 — Remove stale async reservation diagnostic reference (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix compile failure in required-script budget error path | Implemented | 100% | Commit `c86985f` removes the stale `pendingAsyncSourceBytes` formatting argument. The variable was removed during the Stage 1668 accounting correction, but its old diagnostic reference remained. The error now reports that outstanding async reservations are included without referring to a nonexistent local. |
+| Verify build, focused budget regression, and full suite | Pending user execution | 0% | Run the focused required-fetch budget test and then the complete suite. |
