@@ -15,7 +15,7 @@ Add one focused test to the existing `layout_test.go`:
 
 ## Acceptance
 
-- [ ] Add the grouped regression to `layout_test.go`; do not create another test file.
+- [x] Add `TestLayoutNestedBFCPercentageMinHeightIgnoresAncestorMinHeightDefiniteness` to the existing `layout_test.go`; no new test file.
 - [ ] Assert the outer and nested BFC natural/used heights.
 - [ ] Assert the descendant percentage height remains auto and follows its natural content.
 - [ ] Run the focused regression, full local Go tests, and vet.
@@ -23,4 +23,4 @@ Add one focused test to the existing `layout_test.go`:
 
 ## Status
 
-**PLANNED — source review found adjacent coverage for an empty block with an indefinite percentage min-height, but not this nested BFC/ancestor-min-height interaction.**
+**REGRESSION ADDED — local validation pending.**
