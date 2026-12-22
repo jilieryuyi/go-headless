@@ -13812,3 +13812,12 @@ Status: regression committed; local validation pending.
 - [x] Keep all regression cases in the existing grouped BFC margin-collapse test; no new test file.
 - [ ] Run focused BFC and full local Go tests. Stages 1070–1076 are not yet validated after these changes. CI ignored.
 
+### Stage 1235 — Valid containment combinations and duplicate-token boundaries
+
+**Status: REGRESSION CASES ADDED; FOCUSED VALIDATION PENDING.**
+
+- [x] Add valid `contain` combinations proving layout/paint continue to establish BFC alongside size, inline-size, and style components.
+- [x] Add duplicate `layout` and duplicate `paint` negative controls.
+- [x] Keep all cases in the existing grouped BFC margin-collapse test; no new test file or production change.
+- [ ] Run focused BFC and full local Go tests. Stages 1070–1077 have not yet been validated after the latest edits. CI ignored.
+
