@@ -4235,3 +4235,14 @@ go test . -run '^TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents
 go test . -run '^(TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents|TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1632 — Preserve completion IDs when the bounded queue is full (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit auto-ID allocation against queue publication | Complete | 100% | Found that `enqueueHostCompletionInternal` advanced `completionSequence` before attempting the non-blocking queue send. When the queue was full, the call failed but still consumed an ID, contrary to the allocation/publication contract. |
+| Commit the sequence only after successful enqueue | Implemented; local validation pending | 100% implementation | Compute the candidate ID under `completionMu`, publish the completion, and store the new sequence only in the successful-send branch. Queue overflow leaves the sequence unchanged; concurrent producers remain serialized by the same mutex. |
+| Add bounded-queue retry regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID` to existing `page_test.go`. It fills the 64-entry queue while the owner is occupied, verifies overflow does not consume an ID, releases the owner, then verifies the next accepted enqueue uses the next contiguous ID. |
+| Keep test grouping and ignore CI | Complete | 100% | Existing Runtime-owner test file only; no new test file. CI is not inspected or used. |
+| Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused regression with a 15s deadline and the full suite with a 60s deadline. |
