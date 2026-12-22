@@ -247,7 +247,6 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 
 ### Absolutely/fixed positioned BFC margin containment
-
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Treat absolute and fixed positioned boxes as BFC roots for descendant margin containment | Implemented; local validation pending | 85% | `establishesBlockFormattingContext` now recognizes `position:absolute` and `position:fixed`. The existing grouped BFC regression covers both values and verifies child margins stay inside the formatting context. Out-of-flow positioning remains unimplemented and is not claimed by this change. Commits: `166bbdf`, `461c533`. |
@@ -502,3 +501,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Add a deterministic regression or apply the minimal production fix | Deferred pending recurrence | 0% | Preserve the single-owner invariant: never return from a canceled Eval while its Runtime callback is still executing, and never allow a second Eval to reuse that Runtime concurrently. Keep tests in `page_test.go` or the existing runtime-owner test section. |
 | Validate focused cancellation/recovery and adjacent navigation cancellation tests | Focused cancellation/recovery passed; adjacent/full suite pending | 50% | User supplied passing isolated output (0.12s). Rerun the complete package suite to determine whether the earlier 10s timeout was transient or load/order dependent. | First obtain the complete focused timeout stack. CI is intentionally ignored. |
 
+
+### Stage 1069 — Page.Eval context-cancellation timeout investigation: full-suite validation (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reproduce and isolate `TestPageEvalContextCancellationAndRuntimeRecovery` timeout | Full-suite timeout not reproduced | 100% | The focused test passed in 0.12s, and the user's subsequent full repository run reports 4,797 PASS, 0 FAIL, 2 expected SKIP, with all tested packages returning `ok`. The earlier 10s timeout did not recur. |
+| Audit owner request dispatch, wake/checkpoint handling, and interrupt synchronization | Reviewed; no production change warranted | 100% review | Source review found no confirmed defect. With both focused and full-suite validation passing, avoid speculative changes to Runtime interruption or owner scheduling. The earlier timeout remains classified as intermittent/unconfirmed, not as a proven fixed code defect. |
+| Add a deterministic regression or apply the minimal production fix | Deferred; no change required | 100% disposition | No additional regression or production patch was added because the reported failure did not reproduce and no root cause was established. Preserve the single-owner Runtime invariant. Reopen only if the timeout recurs with a complete goroutine dump. |
+| Validate focused cancellation/recovery and full repository suite | Passed (user local run) | 100% | Focused cancellation/recovery passed in 0.12s. The subsequent full run reports 4,797 PASS, 0 FAIL, 2 expected SKIP (`TestProfiler1`, `TestTC39`), no panic/fatal/exit-status errors, and all six tested packages `ok`. CI intentionally ignored. |
