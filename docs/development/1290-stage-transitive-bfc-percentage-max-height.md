@@ -31,3 +31,12 @@ Complement Stage 1289 by checking the descendant percentage max-height path thro
 - **Fix:** Replaced both guards with stepwise traversal and named checks: document roots, outer → middle (one child), middle → wrapper/filler (two children), wrapper → inner, inner → target, target → content (one child at each step).
 - **Geometry assertions:** Unchanged. **Production layout code:** Unchanged.
 - **Validation:** User-reported full-suite run exposed both guard failures; focused and full reruns after this correction are pending.
+
+
+## Follow-up — decouple regression traversal from incidental root-box indexes
+
+- Replaced repeated `div` fixture tags with distinct block-level semantic tags so each node is unambiguous.
+- Locate the named fixture boxes recursively, then verify their direct BFC parent/child relationships. This avoids assuming that `html` and `body` always appear at fixed layout-tree indexes.
+- Production layout code and all expected geometry remain unchanged.
+- **Validation:** Focused and full local tests plus vet pending; CI ignored.
+- **Status:** Test-guard robustness update committed; behavioral validation pending.
