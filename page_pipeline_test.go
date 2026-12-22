@@ -8487,7 +8487,12 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 				diagnosticPhase.Store("parser-blocking executor entered")
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 				if !ok || runtime == nil { return errors.New("unexpected or nil runtime") }
-				if !runtime.Get("asyncErrorMicrotask").ToBoolean() {
+				microtaskState := runtime.Get("asyncErrorMicrotask")
+				// Runtime.Get returns nil for an absent global binding; it does not
+				// return the JavaScript undefined sentinel. Check before calling a
+				// Value method so a missing listener result becomes an assertion
+				// failure instead of a nil-interface panic.
+				if microtaskState == nil || !microtaskState.ToBoolean() {
 					return errors.New("parser-blocking script began before async error-listener microtask")
 				}
 				executionOrder = append(executionOrder, "blocking")
