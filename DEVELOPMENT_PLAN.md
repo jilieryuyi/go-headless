@@ -6015,3 +6015,26 @@ go test . -run '^TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID
 go test . -run '^(TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID|TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID|TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1645:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. An explicit maximum ID rejected by a full queue did not consume the shared sequence; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1646 — Preserve host-completion payload and error across the owner boundary (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit completion callback argument forwarding | Complete | 100% | The owner applies a queued completion with its Runtime, Go-owned data, and original host error. Existing tests exercise application and discard paths but do not explicitly assert identity-preserving forwarding of both payload and error. |
+| Add grouped completion argument-forwarding regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError` to existing `page_test.go`. It verifies a non-nil owner Runtime, exact payload pointer identity, exact error identity, and exactly one apply invocation. |
+| Validate payload/error forwarding and completion lifecycle group | Pending user local run | 0% validation | Run the focused regression repeatedly, related completion apply tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; no production change or new test file; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError|TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
