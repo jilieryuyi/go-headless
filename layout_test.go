@@ -10142,3 +10142,55 @@ func TestLayoutIndefinitePercentageMinHeightDoesNotCollapseLastChildBFCBottomMar
 		})
 	}
 }
+
+// Stage 1333: when the parent itself establishes a BFC, its last child's
+// bottom margin is contained in the parent's auto height rather than
+// collapsing through the parent boundary.
+func TestLayoutIndefinitePercentageMinHeightParentBFCContainsLastChildBottomMargin(t *testing.T) {
+	tests := []struct {
+		name string
+		bfc  string
+	}{
+		{name: "overflow hidden", bfc: "overflow: hidden;"},
+		{name: "flow-root", bfc: "display: flow-root;"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { min-height: 50%; margin-bottom: 7px; ` + tc.bfc + ` }
+				.last { height: 10px; margin-bottom: 15px; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body>
+				<div class="parent"><div class="last"></div></div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 {
+				t.Fatalf("parent children = %d, want one child", len(parent.Children))
+			}
+			if got := parent.Content.Height; got != 25 {
+				t.Errorf("parent content height = %v, want 25 including contained child bottom margin", got)
+			}
+			if got := parent.MarginBottom; got != 7 {
+				t.Errorf("parent bottom margin = %v, want 7", got)
+			}
+			wantNextY := parent.Content.Y + parent.Content.Height + 7
+			if got := next.Content.Y; got != wantNextY {
+				t.Errorf("following sibling Y = %v, want %v after parent BFC boundary", got, wantNextY)
+			}
+		})
+	}
+}
