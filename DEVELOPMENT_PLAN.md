@@ -3737,3 +3737,23 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 Do not treat increasing the full-suite timeout as a code fix; it is a diagnostic to test whether the repository suite simply exceeds 10 seconds. CI ignored completely.
+
+
+### Stage 1607 — Attribute Eval context-cancellation/recovery package timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `TestPageEvalContextCancellationAndRuntimeRecovery` | Source audit complete | 100% | The test starts `Page.Eval(ctx, "while (true) {}")` with a 100ms deadline, bounds the cancellation wait to 2s, then runs `40 + 2` to verify the same Runtime remains usable. Browser cleanup also has a 2s watchdog. |
+| Attribute the supplied 10s timeout | Aggregate package timeout is the leading explanation; isolated result pending | 75% | The panic reports the active test as `(0s)`, which means it had just started when the test binary's global 10s deadline fired. The Go `-timeout` flag is not a per-test timeout. The truncated stack does not show the test's bounded wait failing. |
+| Verify cancellation/recovery independently and measure aggregate suite duration | Awaiting user local run | 0% | Run the focused test with 15s and the full suite with 60s. If focused execution fails, inspect its complete watchdog goroutine dump before changing Runtime owner synchronization. |
+| Keep tests grouped and avoid speculative production changes | In progress | 100% | Existing coverage remains in `page_test.go`; no new test file. No production code changed because no isolated failure or blocked synchronization edge has been demonstrated. CI ignored completely. |
+
+Recommended PowerShell commands:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+The 60s run is diagnostic only; it does not replace fixing a real isolated hang. CI ignored completely.
