@@ -266,6 +266,11 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 	if _, ok := layoutPercentValue(value); ok {
 		return !hasDefiniteHeight
 	}
+	// Invalid or unsupported declarations are ignored by layoutBlock, so
+	// they cannot establish a fixed-height margin-collapse barrier.
+	if _, ok := layoutLengthValue(value); !ok {
+		return true
+	}
 	return false
 }
 
@@ -585,9 +590,9 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 			// Match layoutBlock: an unresolved percentage height behaves as
 			// auto, while a definite zero percentage remains collapsible.
 			if hasDefiniteHeight && percent != 0 { return false }
-		} else {
-			return false
 		}
+		// Invalid or unsupported height declarations are ignored by layoutBlock
+		// and therefore do not make this subtree non-empty.
 	}
 	if !layoutMinHeightAllowsMarginCollapse(style["min-height"], hasDefiniteHeight) {
 		return false
