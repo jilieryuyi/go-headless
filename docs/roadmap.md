@@ -13565,3 +13565,14 @@ Status: regression committed; local validation pending.
 - [x] Add a grouped regression covering both top and bottom edges in the existing layout_test.go.
 - [ ] Run focused regressions, full layout tests, full Go tests, and vet with 10-second timeouts; record actual local results.
 - Continue with Stage 1212 after validation; ignore CI results.
+
+
+### Stage 1212 — Correct max-height margin-collapse semantics
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Verify CSS 2.1/2.2 rules: max-height does not determine whether a parent's bottom margin adjoins its last in-flow child's bottom margin.
+- [x] Remove max-height as a bottom-margin-collapse barrier, independent of whether its percentage value resolves.
+- [x] Update the existing grouped barrier tests for fixed and definite percentage max-height.
+- [ ] Run focused regressions, full layout tests, full Go tests, and vet with 10-second timeouts; record actual local results.
+- Re-audit min-height's special interaction with parent top-margin collapse before Stage 1213; ignore CI results.
