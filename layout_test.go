@@ -459,6 +459,7 @@ func TestLayoutParentLastChildBottomMarginCollapseBarriers(t *testing.T) {
 		{name: "fixed height", parentStyle: "height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 70},
 		{name: "nonzero min height", parentStyle: "min-height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 70},
 		{name: "max height does not block bottom margin collapse", parentStyle: "max-height: 50px;", wantHeight: 10, wantMargin: 30, wantNextY: 40},
+		{name: "auto min height with non-clamping max height allows bottom margin collapse", parentStyle: "min-height: auto; max-height: 50px;", wantHeight: 10, wantMargin: 30, wantNextY: 40},
 		{name: "indefinite percentage max height behaves as none", parentStyle: "max-height: 50%;", wantHeight: 10, wantMargin: 30, wantNextY: 40},
 		{name: "definite percentage max height does not block bottom margin collapse", rootStyle: "html, body { height: 200px; margin: 0; }", parentStyle: "max-height: 50%;", wantHeight: 10, wantMargin: 30, wantNextY: 40},
 	}
