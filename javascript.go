@@ -992,6 +992,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	// downloaded parser/defer script cannot consume their reserved allowance.
 	// Their bytes are charged to the navigation budget when committed below.
 	asyncScriptBudget := NewResourceBudget(int64(remainingSourceBytes))
+	// Async fetch workers reserve source bytes before their Runtime-owner
+	// completion is published. Track bytes already represented by committed
+	// async resources so required scripts can include queued-but-uncommitted
+	// async responses in their aggregate budget check without double-counting.
+	asyncCommittedSourceBytes := 0
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = headlessJSScriptExecutor{} }
 	eventLoop := parserSession.eventLoop
@@ -1145,6 +1150,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		source, sourceURL, err := p.commitFetchedScriptResource(execCtx, completed.fetched, navigationSeq, candidate)
 		if err != nil {
+			// Cancellation initiated by this resource's observer is navigation-
+			// fatal. Do not route it through the recoverable script-error path.
+			if ctxErr := execCtx.Err(); ctxErr != nil {
+				return fmt.Errorf("goheadless: async script commit interrupted: %w", ctxErr)
+			}
 			// HTTP status failures are navigation-fatal for parser-blocking
 			// scripts, but an async script reports its own error event and does
 			// not prevent sibling async scripts or the load event from settling.
@@ -1159,6 +1169,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			}
 			return nil
 		}
+		asyncCommittedSourceBytes += bodyBytes
 		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order); err != nil {
 			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
 				return reportErr
@@ -1259,8 +1270,13 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				if result.fetched == nil || result.fetched.resource == nil {
 					return "", "", nil, fmt.Errorf("%w: required script fetch returned an incomplete resource", errScriptCommitInfrastructure)
 				}
-				if len(result.fetched.resource.Body) > maxTotalScriptBytes-aggregateSourceBytes() {
-					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
+				pendingAsyncSourceBytes := int(asyncScriptBudget.Used()) - asyncCommittedSourceBytes
+				if pendingAsyncSourceBytes < 0 {
+					pendingAsyncSourceBytes = 0
+				}
+				remainingAggregateBytes := maxTotalScriptBytes - aggregateSourceBytes() - pendingAsyncSourceBytes
+				if len(result.fetched.resource.Body) > remainingAggregateBytes {
+					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded (including %d bytes reserved by completed or queued async fetches)", errResourceBudgetExceeded, pendingAsyncSourceBytes)
 				}
 				source, sourceURL, commitErr := p.commitFetchedScriptResource(execCtx, result.fetched, navigationSeq, candidate)
 				return source, sourceURL, resolved, commitErr
