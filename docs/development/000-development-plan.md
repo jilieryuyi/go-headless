@@ -11566,3 +11566,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** `96cf01e806d9480c3c89efca39934e74a86eb721`.
 **Scope:** regression coverage for auto-height min/max precedence and sibling-flow accounting; no new layout feature or production algorithm change.
+
+### Stage 1193 — Percentage auto-height min/max precedence
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover auto-height children with percentage `min-height` greater than percentage `max-height` in a definite 400px containing block.
+- [x] Verify percentage constraints resolve against the containing block before border-box edge subtraction.
+- [x] Cover both border-box (185px content) and content-box (200px content) sizing with 15px vertical edges.
+- [x] Assert subsequent sibling positions use each preceding constrained border box.
+- [x] Keep the regression in existing `layout_test.go`; no new test file and no production change.
+- [ ] Run `TestLayoutAutoHeightPercentageMinConstraintsOverrideMaxConstraints` and the Stage 1191–1192 focused tests with a 10-second timeout.
+- [ ] Run related percentage-height, border-box, and sibling-flow tests, then `go test ./... -count=1 -timeout 10s` and `go vet ./...`; fix failures and continue.
+- [ ] Record actual local verification; ignore CI results.
+
+**Test commit:** `6b1ebdb8866c3c3f3ca86f219e296be130ade9b2`.
+**Scope:** regression coverage for percentage min/max precedence in auto-height children; no production layout algorithm change.
