@@ -3915,3 +3915,24 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 CI ignored completely.
+
+
+### Stage 1614 — Attribute Eval Runtime recovery cancellation package timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `TestPageEvalRuntimeRecoversAfterContextCancellation` | Complete | 100% | Existing test in `page_test.go` covers active infinite-loop Eval cancellation, preservation of the pre-interrupt DOM mutation, expected change notifications, and successful reuse of the persistent Runtime for a subsequent Eval. |
+| Inspect test-local bounds and cleanup | Complete | 100% | Cancellation return and subsequent Runtime recovery each have a 2s bounded wait. Browser cleanup has a separate 2s bounded wait with a goroutine dump. |
+| Attribute the supplied 10s panic | Package-wide deadline is the leading explanation; focused run pending | 85% | The failure is the Go package test-binary timeout, not an assertion emitted by this test. It is listed at `(0s)`; recent repeated failures have moved among unrelated tests and all show the same package-wide 10s alarm. This is consistent with aggregate suite runtime exceeding 10s. Truncated stacks do not establish a Runtime interrupt deadlock. |
+| Verify in isolation and measure full package runtime | Awaiting user local run | 0% | Run the exact test with a 15s timeout, then the package with a 60s timeout. A passing isolated test plus a passing 60s package run confirms the 10s command deadline was too short. |
+| Avoid speculative Runtime changes; keep tests grouped | Complete | 100% | No production change without a focused reproduction. Keep coverage in `page_test.go`. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+Do not use the package-wide 10s deadline as the acceptance command for the complete suite. CI ignored completely.
