@@ -3675,15 +3675,12 @@ func TestLayoutBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
  </style></head><body><div class="box"></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
- computed, err := doc.ComputedStyle(".box")
- if err != nil { t.Fatal(err) }
- t.Logf("computed .box styles: %#v", computed.Properties())
  boxes, err := doc.Layout(800, 600)
  if err != nil { t.Fatal(err) }
- if len(boxes) != 1 || len(boxes[0].Children) != 1 {
+ if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
   t.Fatalf("unexpected layout structure: %+v", boxes)
  }
- box := boxes[0].Children[0]
+ box := boxes[0].Children[0].Children[0]
  if box.Content.Height != 5 {
   t.Errorf("border-box content height = %v, want 5 (20 - 2 - 6 - 3 - 4)", box.Content.Height)
  }
@@ -3705,15 +3702,12 @@ func TestLayoutBorderBoxMinHeightIncludesVerticalEdges(t *testing.T) {
  </style></head><body><div class="box"><div class="child"></div></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
- computed, err := doc.ComputedStyle(".box")
- if err != nil { t.Fatal(err) }
- t.Logf("computed .box styles: %#v", computed.Properties())
  boxes, err := doc.Layout(800, 600)
  if err != nil { t.Fatal(err) }
- if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+ if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 || len(boxes[0].Children[0].Children[0].Children) != 1 {
   t.Fatalf("unexpected layout structure: %+v", boxes)
  }
- box := boxes[0].Children[0]
+ box := boxes[0].Children[0].Children[0]
  if box.Content.Height != 5 {
   t.Errorf("border-box min-height content = %v, want 5 (20 - 2 - 6 - 3 - 4)", box.Content.Height)
  }
@@ -3732,15 +3726,12 @@ func TestLayoutBorderBoxMaxHeightIncludesVerticalEdges(t *testing.T) {
  </style></head><body><div class="box"><div class="child"></div></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
- computed, err := doc.ComputedStyle(".box")
- if err != nil { t.Fatal(err) }
- t.Logf("computed .box styles: %#v", computed.Properties())
  boxes, err := doc.Layout(800, 600)
  if err != nil { t.Fatal(err) }
- if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+ if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 || len(boxes[0].Children[0].Children[0].Children) != 1 {
   t.Fatalf("unexpected layout structure: %+v", boxes)
  }
- box := boxes[0].Children[0]
+ box := boxes[0].Children[0].Children[0]
  if box.Content.Height != 5 {
   t.Errorf("border-box max-height content = %v, want 5 (20 - 2 - 6 - 3 - 4)", box.Content.Height)
  }
