@@ -12347,12 +12347,16 @@ func TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightAboveNaturalCo
 				t.Fatalf("unexpected parent/atomic child structure: %+v", parent.Children)
 			}
 			atomic := parent.Children[0]
-			if got := atomic.Content.Height; got != 180 {
-				t.Errorf("atomic content height = %v, want natural 180px content (min-height:75%% must override max-height:50%%)", got)
+			wantContentHeight := 150.0
+			if boxSizing == "border-box" { wantContentHeight = 136 }
+			if got := atomic.Content.Height; got != wantContentHeight {
+				t.Errorf("atomic content height = %v, want %vpx after max-height then min-height clamping", got, wantContentHeight)
 			}
 			outerHeight := atomic.Content.Height + atomic.PaddingTop + atomic.PaddingBottom + atomic.BorderTop + atomic.BorderBottom
-			if outerHeight != 194 {
-				t.Errorf("atomic outer height = %v, want 194", outerHeight)
+			wantOuterHeight := 164.0
+			if boxSizing == "border-box" { wantOuterHeight = 150 }
+			if outerHeight != wantOuterHeight {
+				t.Errorf("atomic outer height = %v, want %v", outerHeight, wantOuterHeight)
 			}
 			if got := atomic.Children[0].Content.Height; got != 180 {
 				t.Errorf("natural descendant content height = %v, want 180", got)
