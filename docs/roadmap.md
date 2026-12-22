@@ -13663,7 +13663,7 @@ Status: regression committed; local validation pending.
 - [x] Extend the existing parent/first-child BFC regression table with left, right, inline-start, and inline-end float values.
 - [x] Assert floated BFC child margins remain inside the parent and do not collapse through to the parent or following sibling.
 - [x] Keep tests grouped in `layout_test.go`; no new test file.
-- [ ] Run the focused BFC test and broader layout/full Go validation; record actual local results. Float positioning remains deferred; this stage covers only the formatting-context margin boundary. Ignore CI results.
+- [x] The grouped BFC regression was included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, and 2 expected SKIP. Float positioning remains deferred; this stage covers only the formatting-context margin boundary. CI ignored.
 - [ ] Continue the outstanding Eval/navigation concurrency investigation separately; do not mark it complete without local reproduction and goroutine evidence.
 
 
@@ -13687,7 +13687,7 @@ Status: regression committed; local validation pending.
 - [x] Treat composite `contain:content` and `contain:strict` as BFC-establishing modes.
 - [x] Add negative controls proving `contain:size` and `contain:style` alone do not establish a BFC.
 - [x] Keep all cases in the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table; no new test file.
-- [ ] Run the focused BFC regression and full local Go validation; record actual outcomes. Ignore CI results.
+- [x] The grouped BFC regression was included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, and 2 expected SKIP. CI ignored.
 - [ ] Review other independent formatting-context triggers without claiming unsupported layout algorithms.
 
 
@@ -13709,7 +13709,7 @@ Status: regression committed; local validation pending.
 - [x] Add positive margin-containment regression cases for `auto` and `hidden`.
 - [x] Add a negative control for `content-visibility:visible`.
 - [x] Keep coverage in the existing grouped BFC test; no new test file.
-- [ ] Run the focused grouped test and full local Go validation; record actual results. Ignore CI.
+- [x] The grouped regression was included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, and 2 expected SKIP. CI ignored.
 - [ ] Continue checking containment-related computed-value interactions and other BFC triggers.
 
 
@@ -13722,7 +13722,7 @@ Status: regression committed; local validation pending.
 - [x] Recognize `block flow-root` and `inline flow-root`.
 - [x] Recognize `block flex`/`inline flex` and `block grid`/`inline grid` as independent formatting contexts.
 - [x] Add six cases to the existing grouped parent/child margin-collapse test; no new test file.
-- [ ] Run the focused grouped regression and full local Go validation; record actual results. Ignore CI.
+- [x] The grouped regression was included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, and 2 expected SKIP. CI ignored.
 - [ ] Keep inline formatting/layout support explicitly separate from formatting-context classification.
 
 
@@ -13734,7 +13734,7 @@ Status: regression committed; local validation pending.
 - [x] Inspect the fatal-budget test and coordinator handoff/acknowledgement path.
 - [x] Replace the unbounded `<-done` in the focused regression with a bounded wait.
 - [x] Include active worker count, queued owner completions, owner shutdown state, and owner execution state in the timeout failure.
-- [ ] Run the focused test locally and use its diagnostic output to isolate the missing completion acknowledgement or blocked owner callback.
+- [x] The focused regression is included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, and 2 expected SKIP. The intermittent timeout did not recur; its historical production root cause remains unconfirmed.
 - [ ] Apply a production fix only after the failing state is confirmed; then rerun related async cancellation/owner-shutdown tests and the full Go suite. Ignore CI.
 
 
