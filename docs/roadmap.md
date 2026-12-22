@@ -14300,3 +14300,15 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests. CI ignored.
 
 - [Stage 1264 — percentage margins across nested BFC and display:contents](development/1264-stage-percentage-margins-nested-bfc-display-contents.md)
+
+
+### Stage 1265 — negative percentage margins with min/max-width constraints
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover negative percentage margins combined with min-over-max constraints.
+- [x] Cover border-box edge deductions and RTL single-auto-margin overflow allocation.
+- [x] Keep tests in `layout_test.go`.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1265 — negative percentage margins with min/max-width constraints](development/1265-stage-negative-percentage-margins-minmax-width.md)
