@@ -671,4 +671,4 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Not run in this environment. Run the focused test and adjacent margin-collapse regressions, then `go test ./... -count=1 -v -timeout 10s`. CI is ignored. |
 
 - **Source commit:** b7437566c611de4eef0f43b9799ec589ec570236.
-- **Regression commits:** fd382c183023865f326886366f7468280a1a9b10, 8c492273fa5233fffa207c57fdf8541855ac0769, 7dbd4f15cdbb4b01fbfd9abb6fb8dfe6ea161417, 3a97b971f9528bc4e436657a608fa7b6bf898d65.
+- **Regression commits:** fd382c183023865f326886366f7468280a1a9b10, 8c492273fa5233fffa207c57fdf8541855ac0769, 7dbd4f15cdbb4b01fbfd9abb6fb8dfe6ea161417, 3a97b971f9528bc4e436657a608fa7b6bf898d65, 3e40aaa6205be722c12fe1abe6695f2dd482983e.
