@@ -3671,7 +3671,7 @@ func TestLayoutHiddenBFCAutoHeightConflictingBoundsTrailingMarginStrut(t *testin
 func TestLayoutBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
  source := `<html><head><style>
   body { margin: 0; }
-  .box { box-sizing: border-box; height: 20px; padding-top: 2px; padding-bottom: 6px; border-top-width: 3px; border-bottom-width: 4px; }
+  .box { box-sizing: border-box; border-style: solid; height: 20px; padding-top: 2px; padding-bottom: 6px; border-top-width: 3px; border-bottom-width: 4px; }
  </style></head><body><div class="box"></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
@@ -3697,7 +3697,7 @@ func TestLayoutBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
 func TestLayoutBorderBoxMinHeightIncludesVerticalEdges(t *testing.T) {
  source := `<html><head><style>
   body { margin: 0; }
-  .box { box-sizing: border-box; height: auto; min-height: 20px; padding-top: 2px; padding-bottom: 6px; border-top-width: 3px; border-bottom-width: 4px; }
+  .box { box-sizing: border-box; border-style: solid; height: auto; min-height: 20px; padding-top: 2px; padding-bottom: 6px; border-top-width: 3px; border-bottom-width: 4px; }
   .child { height: 2px; overflow: hidden; }
  </style></head><body><div class="box"><div class="child"></div></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
@@ -3721,7 +3721,7 @@ func TestLayoutBorderBoxMinHeightIncludesVerticalEdges(t *testing.T) {
 func TestLayoutBorderBoxMaxHeightIncludesVerticalEdges(t *testing.T) {
  source := `<html><head><style>
   body { margin: 0; }
-  .box { box-sizing: border-box; height: auto; max-height: 20px; padding-top: 2px; padding-bottom: 6px; border-top-width: 3px; border-bottom-width: 4px; }
+  .box { box-sizing: border-box; border-style: solid; height: auto; max-height: 20px; padding-top: 2px; padding-bottom: 6px; border-top-width: 3px; border-bottom-width: 4px; }
   .child { height: 10px; overflow: hidden; }
  </style></head><body><div class="box"><div class="child"></div></div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
