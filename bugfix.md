@@ -2480,3 +2480,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression coverage:** Reuses `TestDocumentLayoutSkipsAllInlineOuterDisplayRoots` in `layout_test.go`; no new test file.
 - **Validation:** User-local focused and full tests pending. CI ignored.
 - **Plan:** [Stage 1307](docs/development/1307-stage-inline-outer-document-root-filtering.md).
+
+
+## Stage 1308 — computed inline outer root regression matrix
+
+- **Coverage gap:** The document-root regression matrix covered the legacy `inline-block` keyword and several multi-keyword inline forms, but omitted the modern inline/flow-root representation.
+- **Change:** Extended `TestDocumentLayoutSkipsAllInlineOuterDisplayRoots` with `inline flow-root` and `flow-root inline`, confirming that both keyword orders remain excluded at the block-only document entry point.
+- **Scope:** Regression coverage only; Stage 1307's root filter and Stage 1306's descendant atomic-inline-block behavior are unchanged.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** User-local execution pending. CI ignored.
+- **Plan:** [Stage 1308](docs/development/1308-stage-computed-inline-root-regression-matrix.md).
