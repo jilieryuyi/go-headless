@@ -887,3 +887,13 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Corrected the top-edge min-height case's following-sibling coordinate to 127, reflecting the 20px top margin collapsing outward through the parent. Corrected the definite-percentage-height case to expect top collapse and the following sibling at Y=135 (15px collapsed top margin + 100px parent height + 20px parent bottom margin). Retained the bottom-edge non-collapse assertions. No production logic was changed. |
 | Regression | Both changes remain grouped in the existing `layout_test.go`. |
 | Validation | Test expectations updated directly on `main`. Focused and full local Go test execution pending; CI is ignored. |
+
+
+## BF-101 — Undefined availableHeight in empty-block subtree classification
+
+| Field | Details |
+|---|---|
+| Symptom | Build failed at `layout.go:669:86`: `undefined: availableHeight`. |
+| Root cause | `emptyBlockSubtree` used the containing-block height to resolve percentage `max-height`, but its function signature did not receive that value. |
+| Fix | Added the containing-height parameter to `emptyBlockSubtree`; pass `layoutBlock`'s `availableHeight` for the current node and the parent's natural content height for descendants. Set the natural `box.Content.Height` before subtree inspection so nested percentage constraints resolve against the correct parent height. |
+| Validation | Source fix committed on `main`; focused and full local Go tests pending. CI ignored. |
