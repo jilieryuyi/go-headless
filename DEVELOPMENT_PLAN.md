@@ -605,3 +605,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Recheck the `size` / `inline-size` grammar against CSS Containment | Corrected; focused validation pending | 100% implementation | The formal grammar is `[ [ size | inline-size ] || layout || style || paint ]`; the bracketed choice permits one of `size` or `inline-size`, not both. |
 | Reject `size inline-size` even when combined with layout | Implemented; focused validation pending | 100% implementation | Restored the mutual-exclusion check and changed the geometry case for `contain: size inline-size layout` to a non-BFC invalid-value control. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1078 require local validation after the latest changes. CI ignored. |
+
+
+### Stage 1079 — Legacy CSS display keyword BFC regression coverage (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover legacy inline-block, table, table-cell, and table-caption display modes as BFC roots | Regression cases added; focused validation pending | 100% implementation | Added positive geometry cases to the existing grouped BFC margin-collapse test in `layout_test.go`. |
+| Cover legacy flex/grid and inline variants | Regression cases added; focused validation pending | 100% implementation | Added `flex`, `inline-flex`, `grid`, and `inline-grid` cases alongside `table` and `inline-table`; no new test file and no production behavior change. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1079 need a local run after the latest grouped test additions. Run the focused BFC test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
