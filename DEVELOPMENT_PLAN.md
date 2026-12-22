@@ -940,3 +940,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 
 **Reported test result review (2026-12-22):** The supplied failure reports `want parent height=100`, which is the pre-correction expectation. The observed runtime geometry is `parent.Content.Height=95`, `promoted.Content.Height=80`, and `grandchild.Content.Y=60`; these values are consistent with the corrected case. Verified that `main` already contains commit `241f1da10eca6139fdca0a9232ea28147a2575d2`, changing the expected parent height from 100 to 95 and following sibling Y from 125 to 120. No production-code change is justified by this output. Pull the latest `main` before rerunning; validation on the corrected revision remains pending.
+
+
+### Promoted flow-root positive external margins (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify positive top and bottom margins on a flow-root promoted through nested `display: contents` remain external to its descendant-margin containment | Regression test added; local validation pending | 100% test implementation | Extended the existing `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` table in `layout_test.go`. With promoted margins +20px/+25px and descendant margins +30px/+40px, expected parent height is 125px and following sibling Y is 150px. The grandchild remains at Y=60px. No production change or new test file. Commit: `c2503592d45f35b0a7093413b6154516d27fafe0`. |
