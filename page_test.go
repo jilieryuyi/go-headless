@@ -2307,6 +2307,63 @@ func TestPageCloseInterruptsInFlightEval(t *testing.T) {
 	}
 }
 
+func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Hold the page state lock so the first Close has marked the page closed
+	// but cannot yet finish detaching its Runtime owner.
+	page.jsMu.Lock()
+	firstClose := make(chan error, 1)
+	go func() { firstClose <- page.Close() }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		page.navMu.Lock()
+		closed := page.closed
+		page.navMu.Unlock()
+		if closed {
+			break
+		}
+		if time.Now().After(deadline) {
+			page.jsMu.Unlock()
+			t.Fatal("first Close did not mark the page closed")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	secondClose := make(chan error, 1)
+	go func() { secondClose <- page.Close() }()
+	select {
+	case err := <-secondClose:
+		page.jsMu.Unlock()
+		t.Fatalf("concurrent Close returned before cleanup could proceed: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+
+	page.jsMu.Unlock()
+	for name, result := range map[string]<-chan error{
+		"first Close": firstClose,
+		"second Close": secondClose,
+	} {
+		select {
+		case err := <-result:
+			if err != nil {
+				t.Errorf("%s: %v", name, err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Errorf("%s did not finish after the state lock was released", name)
+		}
+	}
+}
+
 func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *testing.T) {
 	bodyStarted := make(chan struct{})
 	handlerCanceled := make(chan struct{})
