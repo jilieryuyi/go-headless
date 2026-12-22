@@ -856,6 +856,17 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Direct commits to main. Focused and full local Go tests pending; CI ignored. |
 
 
+## BF-099 — Async script commits exceeded the aggregate source budget after a required fetch won
+
+| Field | Details |
+|---|---|
+| Symptom | `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` found that committed classic-script resources exceeded the 16 MiB aggregate limit by the fast defer response's bytes, even though the execution path returned an aggregate-budget error. |
+| Root cause | Async completion checked the aggregate source limit in `execute`, after `commitFetchedScriptResource` had already published the fetched body. In addition, the aggregate check considered executed source bytes but omitted a required external script already committed while slower async fetches were still pending. |
+| Fix | Track committed classic-script resource bytes separately from executed external source bytes. Include committed-but-not-yet-executed script bodies in the aggregate total, check the remaining allowance before committing either async or concurrently fetched required scripts, and propagate aggregate exhaustion as a fatal navigation error rather than converting it to a recoverable per-script failure. |
+| Regression | Strengthen the existing `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` assertion that all committed classic-script resource bodies remain within 16 MiB while the fast defer resource can win. Keep the test in `page_pipeline_test.go`; no new test file. |
+| Validation | Source and tracking updates committed directly to `main`. Local focused/full Go execution must be run in the user's checkout. CI is ignored. |
+
+
 ## BF-098 — Aggregate script source exhaustion reported as a per-script limit
 
 | Field | Details |
