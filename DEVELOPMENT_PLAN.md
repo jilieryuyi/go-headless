@@ -251,3 +251,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Treat absolute and fixed positioned boxes as BFC roots for descendant margin containment | Implemented; local validation pending | 85% | `establishesBlockFormattingContext` now recognizes `position:absolute` and `position:fixed`. The existing grouped BFC regression covers both values and verifies child margins stay inside the formatting context. Out-of-flow positioning remains unimplemented and is not claimed by this change. Commits: `166bbdf`, `461c533`. |
+
+
+### CSS containment-established BFC margin containment
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize layout/paint/content/strict containment as BFC roots and preserve size/style-only non-BFC behavior | Implemented; local validation pending | 85% | Added `containmentEstablishesBlockFormattingContext` and wired it into the existing BFC classifier. Extended the grouped layout regression with positive cases for `layout`, `paint`, `content`, `strict`, and negative controls for `size` and `style`. No new test file. Commits: `0c82ff1`, `6d61789`, `853555b`, `3565e46`. |
