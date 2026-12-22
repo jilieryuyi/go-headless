@@ -8539,9 +8539,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		}
 		handler, runErr := runtime.RunString(`(function() {
 			globalThis.asyncErrorEvents = (globalThis.asyncErrorEvents || 0) + 1;
-			markAsyncErrorHandlerEntered();
 			queueMicrotask(function() {
-				markAsyncErrorMicrotaskEntered();
 				globalThis.asyncErrorMicrotask = true;
 			});
 		})`)
