@@ -10613,3 +10613,70 @@ func TestLayoutParentBFCContainsEmptyBlockStrutThroughDisplayContents(t *testing
 		})
 	}
 }
+
+
+// Stage 1342: display: contents can promote multiple empty block siblings,
+// not just one descendant chain. Their adjoining signed margins must collapse
+// as siblings while remaining inside the ancestor BFC.
+func TestLayoutParentBFCContainsPromotedEmptySiblingStrutThroughDisplayContents(t *testing.T) {
+	tests := []struct {
+		name string
+		contents string
+	}{
+		{
+			name: "two promoted empty siblings",
+			contents: `<div class="first"></div><div class="second"></div>`,
+		},
+		{
+			name: "whitespace comment and hidden subtree between promoted siblings",
+			contents: `
+				<div class="first"></div>
+				<!-- comments do not generate boxes -->
+				<div style="display:none"><div class="hidden"></div></div>
+				<div class="second"></div>
+			`,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; min-height: 50%; margin-bottom: 7px; }
+				.contents { display: contents; }
+				.first { margin-top: 30px; margin-bottom: -12px; }
+				.second { margin-top: 18px; margin-bottom: -20px; }
+				.hidden { margin-top: 100px; margin-bottom: 100px; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body>
+				<div class="parent"><div class="contents">` + tc.contents + `</div></div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 2 {
+				t.Fatalf("promoted child boxes = %d, want two visible empty siblings", len(parent.Children))
+			}
+			if got := parent.Content.Height; got != 10 {
+				t.Errorf("parent content height = %v, want 10 from promoted sibling margin extrema", got)
+			}
+			if got := parent.MarginBottom; got != 7 {
+				t.Errorf("parent bottom margin = %v, want 7", got)
+			}
+			wantNextY := parent.Content.Y + parent.Content.Height + 7
+			if got := next.Content.Y; got != wantNextY {
+				t.Errorf("following sibling Y = %v, want %v; promoted sibling strut escaped parent BFC", got, wantNextY)
+			}
+		})
+	}
+}
