@@ -6750,3 +6750,54 @@ func TestLayoutDisplayContentsPromotedBFCMaxWidthCentersAutoWidthWithAutoMargins
 		t.Errorf("following sibling Y = %v, want 225", next.Content.Y)
 	}
 }
+
+
+// Stage 1257: min-width may force an auto-width promoted BFC to overflow.
+// Its horizontal auto margins remain zero rather than becoming negative.
+func TestLayoutDisplayContentsPromotedBFCMinWidthOverflowKeepsAutoMarginsZero(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { width: 800px; margin-top: 10px; margin-bottom: 15px; }
+		.contents { display: contents; padding: 900px; }
+		.promoted { display: flow-root; min-width: 120%; margin: 10% auto 5%; }
+		.grandchild { height: 10px; margin-top: 30px; margin-bottom: 40px; }
+		.next { height: 10px; margin-top: 5px; }
+	</style></head><body>
+		<div class="parent"><div class="contents">
+			<div style="display: contents"><div class="promoted"><div class="grandchild"></div></div></div>
+		</div></div>
+		<div class="next"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[0]
+	parent, next := body.Children[0], body.Children[1]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+		t.Fatalf("unexpected promoted BFC layout tree: %+v", parent.Children)
+	}
+	promoted := parent.Children[0]
+	grandchild := promoted.Children[0]
+	if promoted.Content.Width != 960 {
+		t.Errorf("promoted BFC content width = %v, want 960 after 120%% min-width", promoted.Content.Width)
+	}
+	if promoted.MarginLeft != 0 || promoted.MarginRight != 0 {
+		t.Errorf("promoted BFC horizontal auto margins = (%v,%v), want (0,0) while min-width overflows", promoted.MarginLeft, promoted.MarginRight)
+	}
+	if promoted.Content.X != 0 {
+		t.Errorf("promoted BFC content X = %v, want 0 when auto margins remain zero", promoted.Content.X)
+	}
+	if promoted.MarginTop != 80 || promoted.MarginBottom != 40 {
+		t.Errorf("promoted BFC vertical percentage margins = (%v,%v), want (80,40) from 800px containing block", promoted.MarginTop, promoted.MarginBottom)
+	}
+	if grandchild.Content.Y != 120 {
+		t.Errorf("grandchild content Y = %v, want 120", grandchild.Content.Y)
+	}
+	if parent.Content.Height != 200 {
+		t.Errorf("parent content height = %v, want 200", parent.Content.Height)
+	}
+	if next.Content.Y != 225 {
+		t.Errorf("following sibling Y = %v, want 225", next.Content.Y)
+	}
+}
