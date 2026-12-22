@@ -935,6 +935,45 @@ func TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins(t *testing.T
 
 
 
+func TestDisplayListItemClassificationConsistency(t *testing.T) {
+	tests := []struct {
+		name string
+		display string
+		inline bool
+		bfc bool
+		atomic bool
+	}{
+		{name: "inline flow list-item", display: "inline flow list-item", inline: true},
+		{name: "inline list-item flow", display: "inline list-item flow", inline: true},
+		{name: "list-item flow inline", display: "list-item flow inline", inline: true},
+		{name: "inline list-item", display: "inline list-item", inline: true},
+		{name: "inline flow-root list-item", display: "inline flow-root list-item", inline: true, bfc: true, atomic: true},
+		{name: "flow-root inline list-item", display: "flow-root inline list-item", inline: true, bfc: true, atomic: true},
+		{name: "flow-root list-item inline", display: "flow-root list-item inline", inline: true, bfc: true, atomic: true},
+		{name: "list-item inline flow-root", display: "list-item inline flow-root", inline: true, bfc: true, atomic: true},
+		{name: "list-item flow-root inline", display: "list-item flow-root inline", inline: true, bfc: true, atomic: true},
+		{name: "inline list-item flow-root", display: "inline list-item flow-root", inline: true, bfc: true, atomic: true},
+		{name: "block list-item flow", display: "block list-item flow"},
+		{name: "block flow-root list-item", display: "block flow-root list-item", bfc: true},
+		{name: "flow-root block list-item", display: "flow-root block list-item", bfc: true},
+		{name: "block list-item flow-root", display: "block list-item flow-root", bfc: true},
+		{name: "list-item block flow-root", display: "list-item block flow-root", bfc: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isInlineLevelDisplay(tc.display); got != tc.inline {
+				t.Errorf("isInlineLevelDisplay(%q) = %v, want %v", tc.display, got, tc.inline)
+			}
+			if got := displayEstablishesBlockFormattingContext(tc.display); got != tc.bfc {
+				t.Errorf("displayEstablishesBlockFormattingContext(%q) = %v, want %v", tc.display, got, tc.bfc)
+			}
+			if got := isAtomicInlineBlockDisplay(tc.display); got != tc.atomic {
+				t.Errorf("isAtomicInlineBlockDisplay(%q) = %v, want %v", tc.display, got, tc.atomic)
+			}
+		})
+	}
+}
+
 func TestIsAtomicInlineBlockDisplay(t *testing.T) {
 	tests := []struct {
 		display string
