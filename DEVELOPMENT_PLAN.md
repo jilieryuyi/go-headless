@@ -5053,7 +5053,7 @@ go test ./... -count=1 -v -timeout 300s
 | Close prior inline/display classification stages | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Stages 1687–1690 are now recorded as validated. |
 | Add atomic inline BFC integration regression | Implemented; validation pending | 100% implementation | Added `TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow` to the existing `layout_test.go`. It exercises legacy `inline-block`, modern `inline flow-root`, and `inline flow-root list-item`; verifies child top/bottom margins remain inside the atomic box and the following block starts after the atomic box's own margins. |
 | Preserve supported-scope boundaries | Complete | 100% | The test covers only atomic inline boxes that the current block-flow subset deliberately lays out because they contain block descendants. It does not claim general inline formatting, line-box layout, or inline placement support. No production code changed. |
-| Validate focused regression and full suite | Completed (user-reported full suite) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed completely after Stage 1691 was added. The atomic inline BFC margin-isolation test is validated; do not rerun. Ignore CI completely. |
+| Validate focused regression and full suite | Correction applied; validation pending | 100% fixture correction | A later full-suite run exposed that the test fixture used `<span>` around a block `<div>`. The HTML parser repairs this invalid nesting, so the expected layout-tree shape was not preserved. Replaced the wrapper with a `<div>` styled by CSS as each atomic inline display; do not change production layout behavior to compensate for invalid markup. Await the user's next local test result. |
 | Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
 
 ### Stage 1692 — Flatten nested display:contents descendants inside atomic inline BFCs (2026-12-23)
@@ -5066,3 +5066,13 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve supported-scope boundaries | Complete | 100% | Tests only nested display:contents flattening for block descendants in the supported atomic inline flow-root path; does not claim general inline formatting or text line-box layout. No production code change. |
 | Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBFCFlattensNestedDisplayContentsDescendants$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not rerun the already-reported Stage 1691 suite. Ignore CI completely. |
 | Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; direct commits to `main`; no new test file or branch. |
+
+### Stage 1693 — Correct invalid HTML in atomic inline margin regression fixture (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose three subtest failures | Completed | 100% | All three display variants failed at the same layout-tree shape assertion. The fixture used a `span` containing a block `div`; HTML parsing repairs this invalid content nesting and therefore does not preserve the assumed atomic parent/child/sibling tree. |
+| Correct the test fixture | Completed | 100% | Updated `TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow` to use a `div` container with CSS display variants (`inline-block`, `inline flow-root`, `inline flow-root list-item`). Updated the expected tag name accordingly. |
+| Preserve production layout implementation | Complete | 100% | No production source change: the failure was in test markup, not in the atomic inline BFC algorithm. Retain geometry assertions for descendant margin containment and following block placement. |
+| Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat tests in this session. Ignore CI completely. |
+| Keep tests grouped and work on main | Complete | 100% | Updated existing `layout_test.go`; no new test file or branch. |
