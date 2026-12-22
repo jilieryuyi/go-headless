@@ -876,10 +876,10 @@ func isAtomicInlineBlockDisplay(value string) bool {
 	return hasInline && hasFlowRoot
 }
 
-// shouldLayoutAtomicInlineBlock limits atomic inline-block geometry to boxes
-// that contain block-flow descendants. Inline-blocks containing only text or
-// inline content remain line-content boundaries: they separate block margins
-// but do not become extra children in this block-only layout tree.
+// shouldLayoutAtomicInlineBlock selects atomic inline boxes whose geometry
+// this block-flow subset can represent: boxes with block-flow descendants, or
+// empty boxes with an explicit width/height. Text/inline-only content remains
+// a line-content boundary because inline formatting is not implemented yet.
 func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []cssRule) bool {
 	if !isAtomicInlineBlockDisplay(display) || node == nil {
 		return false
