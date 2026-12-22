@@ -4916,3 +4916,14 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Coverage assessment:** Existing Page tests cover failed navigation, supersession, and Page.Close behavior. They do not directly assert both sides of candidate Runtime-owner transfer.
 - **Next action:** Add focused coverage in existing `page_test.go` for failed-candidate owner shutdown and committed-candidate owner retention, if this can be tested without adding production-only hooks.
 - **CI:** Ignored completely.
+
+
+### BF-175 — Navigation candidate Runtime-owner transfer must be regression-tested
+
+- **Target:** `navigationCandidate.close` and the `Navigate` commit ownership boundary.
+- **Invariant A:** Failed/uncommitted candidates close their private Runtime owner; repeated cleanup is safe; subsequent Runtime work is rejected as closed.
+- **Invariant B:** Once the candidate reaches `NavigationPhaseCommitted`, deferred candidate cleanup must preserve its Runtime owner so the active Page realm remains usable.
+- **Regression tests:** Added `TestNavigationCandidateCloseReleasesUncommittedRuntimeOwner` and `TestNavigationCandidateClosePreservesCommittedRuntimeOwner` to existing `page_test.go`.
+- **Production changes:** None. The source audit did not reveal a production defect.
+- **Validation:** Tests added but not executed locally yet. Do not treat source inspection as a passing test.
+- **CI:** Ignored completely.
