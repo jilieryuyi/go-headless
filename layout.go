@@ -156,7 +156,6 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		box.BorderBottom == 0 && box.PaddingBottom == 0 &&
 		layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight) &&
 		zeroMinHeight &&
-		layoutMaxHeightAllowsMarginCollapse(style["max-height"], hasDefiniteHeight)
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
 		lastChildBox := box.Children[len(box.Children)-1]
 		contentHeight -= lastChildBox.MarginBottom
@@ -242,24 +241,6 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 	value = strings.TrimSpace(value)
 	if value == "" || strings.EqualFold(value, "auto") {
 		return true
-	}
-	if _, ok := layoutPercentValue(value); ok {
-		return !hasDefiniteHeight
-	}
-	return false
-}
-
-// layoutMaxHeightAllowsMarginCollapse reports whether max-height is inactive
-// for bottom-edge margin adjacency. Percentage max-heights are ignored when
-// the containing block has no definite height, but resolved max-heights
-// establish a constraint even when their used value is zero.
-func layoutMaxHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool {
-	value = strings.TrimSpace(value)
-	if value == "" || strings.EqualFold(value, "none") {
-		return true
-	}
-	if _, ok := layoutLengthValue(value); ok {
-		return false
 	}
 	if _, ok := layoutPercentValue(value); ok {
 		return !hasDefiniteHeight
