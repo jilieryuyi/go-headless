@@ -12600,3 +12600,15 @@ Implementation commit: `819a2c0a73e69fc9ea2aceb4d58f70f164e98e29`.
 - [x] Ignore CI results as a development gate.
 
 Implementation commit: `7f23cf45299434a3f4f8eb821b71dc788ee1b098`.
+
+
+### Stage 1413 — Atomic inline percentage min-height overrides smaller percentage max-height with content
+
+- [x] Add grouped regression coverage for a non-empty atomic inline `flow-root` with `min-height: 75%` and `max-height: 50%`.
+- [x] Verify the containing block's definite 200px content height is the percentage basis.
+- [x] Verify min-height wins over the smaller max-height: 150px content height for `content-box`, and 150px border-box height for `border-box`.
+- [x] Preserve and assert the natural 80px descendant content height.
+- [ ] Run focused and full local Go tests; record actual output before marking validation complete.
+- [x] Ignore CI results as a development gate.
+
+Implementation commit: `c86d236ec1445b1cf73b0a592be782046dd6d68c`.
