@@ -5654,7 +5654,8 @@ func TestLayoutOverflowShorthandImportantCascade(t *testing.T) {
 }
 
 // A BFC promoted through display: contents retains its own formatting
-// boundary and margin behavior.
+// boundary and margin behavior. Its external margins contribute to the
+// ancestor's auto height, while descendant margins stay inside the BFC.
 func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 	tests := []struct {
 		name string
@@ -5748,8 +5749,8 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 			promotedMargins: "margin-top: 20px; margin-bottom: -5px;",
 			wantParentY: 10,
 			wantChildY: 60,
-			wantParentHeight: 100,
-			wantNextY: 125,
+			wantParentHeight: 95,
+			wantNextY: 120,
 		},
 	}
 	for _, tc := range tests {
