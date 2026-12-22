@@ -1387,3 +1387,17 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestIsInlineLevelDisplay|TestLayoutInlineContentSeparatesBlockSiblingMargins|TestLayoutInlineContentBlocksParentEdgeMarginCollapse)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Document.Layout root filter did not share inline outer display classification (2026-12-22)
+
+- **Issue:** The top-level `Document.Layout` loop had a separate hard-coded skip condition for only `inline` and `inline-block`. Other inline outer display values were eventually rejected by `layoutBlock`, but root filtering was inconsistent with the centralized descendant classifier.
+- **Fix:** Replaced the hard-coded aliases with `isInlineLevelDisplay` in the root traversal, keeping the block-only layout boundary explicit and consistent.
+- **Tests:** Added `TestDocumentLayoutSkipsAllInlineOuterDisplayRoots` to the existing `layout_test.go`; covers legacy inline outer aliases and modern inline table/flex/grid forms. No new test file.
+- **Commits:** production fix `3115b957da3ca49b78a885211f5ae6f46e3e9f57`; tests `dff71eb8287327690cec087adf522a9c2089b768`.
+- **Validation:** committed; local tests not run here. CI ignored.
+- **Next commands (PowerShell):**
+  ```powershell
+  go test . -run '^(TestDocumentLayoutSkipsAllInlineOuterDisplayRoots|TestIsInlineLevelDisplay|TestLayoutInlineContentSeparatesBlockSiblingMargins|TestLayoutInlineContentBlocksParentEdgeMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
