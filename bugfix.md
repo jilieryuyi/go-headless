@@ -1928,3 +1928,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Expected geometry:** In an 800px containing block, `max-width: 50%` gives a 400px border-box limit. Subtracting 20px padding and 4px borders yields 376px content width; the 400px remaining inline space is split into 200px margins; content X is 212px.
 - **Production code:** No change; current constraint and auto-margin logic is being exercised at this interaction boundary.
 - **Validation:** Local focused/full Go tests pending. CI ignored.
+
+
+### Stage 1261 — percentage border-box min/max and RTL auto margins
+
+- **Coverage gap:** Existing coverage tested percentage min/max independently and RTL margin behavior in other cases, but not percentage border-box min-over-max combined with RTL negative free space and asymmetric auto margins.
+- **Regression:** Added `TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins` to existing `layout_test.go`.
+- **Expected geometry:** With an 800px containing block and 24px horizontal edges, 50% border-box min-width (400px) overrides 25% max-width (200px), leaving 376px content width and 200px margins. In RTL, a 960px used width creates -160px free space: paired auto margins resolve to (-160px, 0); left-auto/right-fixed-10px resolves to (-170px, 10px).
+- **Production code:** No change pending local execution of the regression; implementation currently applies min-width after max-width and direction-aware negative-space allocation.
+- **Validation:** Local focused/full Go tests pending. CI ignored.
