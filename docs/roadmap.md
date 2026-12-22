@@ -13576,3 +13576,14 @@ Status: regression committed; local validation pending.
 - [x] Update the existing grouped barrier tests for fixed and definite percentage max-height.
 - [ ] Run focused regressions, full layout tests, full Go tests, and vet with 10-second timeouts; record actual local results.
 - Re-audit min-height's special interaction with parent top-margin collapse before Stage 1213; ignore CI results.
+
+
+### Stage 1213 — Correct percentage-height margin-collapse regression expectations
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Trace the reported next-sibling offset through parent/first-child top-margin collapse and sibling flow.
+- [x] Correct the indefinite-percentage case: the 15px first-child top margin collapses outward, shifting the parent's content origin; the following sibling therefore starts at Y=55, not Y=40.
+- [x] Repair the bottom-collapse boolean gate after the Stage 1212 max-height correction.
+- [ ] Run the reported focused regression, related margin-collapse regressions, full Go tests, and vet with 10-second timeouts; record actual local results.
+- Continue the margin-collapse audit after local validation; ignore CI results.
