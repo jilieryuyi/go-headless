@@ -10153,3 +10153,36 @@ func TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion(t *t
 		t.Fatalf("discard count = %d, want 0 for successful apply callbacks", got)
 	}
 }
+
+
+// TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests verifies a panic
+// from an ordinary job-queue wake checkpoint is contained and does not stop
+// subsequent Runtime-owner requests.
+func TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests(t *testing.T) {
+	wakeCalled := make(chan struct{}, 1)
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 68, nil, func(*headlessjs.Runtime) {
+		wakeCalled <- struct{}{}
+		panic("ordinary wake sentinel")
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	owner.notify()
+	select {
+	case <-wakeCalled:
+	case <-time.After(time.Second):
+		t.Fatal("ordinary wake handler was not invoked")
+	}
+
+	result, err := owner.doForGeneration(context.Background(), 68, func(*headlessjs.Runtime) (any, error) {
+		return "request-after-wake-panic", nil
+	})
+	if err != nil {
+		t.Fatalf("request after wake-handler panic: %v", err)
+	}
+	if got, want := result, "request-after-wake-panic"; got != want {
+		t.Fatalf("request result after wake-handler panic = %#v, want %q", got, want)
+	}
+}
