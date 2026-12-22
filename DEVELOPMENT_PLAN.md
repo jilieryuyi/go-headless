@@ -1300,3 +1300,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1310 — CSS Display BFC classification matrix](docs/development/1310-stage-css-display-bfc-classification-matrix.md)
+
+
+### Stage 1311 — modern inline flow-root margin-boundary regressions
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the inline-content sibling-margin matrix with `inline flow-root` and `flow-root inline` separators.
+- [x] Extend parent top/bottom margin-collapse boundary coverage with modern `inline flow-root`.
+- [x] Reuse the existing inline-content tests in `layout_test.go`; no new test file and no production change.
+- [ ] Run the focused inline-content tests, CSS Display/BFC classification tests, nested inline-block BFC regression, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1311 — modern inline flow-root margin boundaries](docs/development/1311-stage-modern-inline-flow-root-margin-boundaries.md)
