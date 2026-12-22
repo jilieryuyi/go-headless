@@ -12236,3 +12236,11 @@ Status: regression committed; local validation pending.
 - [x] Verify the nested BFC remains auto-height for descendant percentage-height resolution; the 50% child remains auto at 40px natural height.
 - [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1270 follow-up — fixture traversal correction
+
+- [x] Correct the regression's box selection to skip the html and body boxes before selecting the fixture's outer div.
+- [x] Keep production layout code unchanged; the reported 400/400/200 values came from checking the wrong ancestor levels.
+- [ ] Rerun focused and full local Go tests.
+- **Status:** test correction committed; validation pending. CI ignored.
