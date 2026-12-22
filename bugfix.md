@@ -4456,3 +4456,14 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 - Focused verification: `go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery$' -count=1 -v -timeout 15s`.
 - Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
 - If the focused test fails, retain the complete goroutine dump emitted by its bounded waits and identify the blocked phase before modifying production code. CI ignored completely.
+
+
+### BF-141 — TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle package-timeout attribution
+
+- Inspected the complete existing test in `page_test.go`: it navigates from a stable document to a parser-blocking infinite script, starts a second navigation whose HTTP handler blocks until request-context cancellation, verifies the old navigation is interrupted, then cancels the second navigation and checks that the old navigation's deferred cleanup did not erase the newer cancellation handle. It also checks the stable committed title remains unchanged.
+- Audited `Page.Navigate` in `page.go`: the new candidate increments `navSeq` and installs its cancel function under `navMu`; the previous cancel is invoked after unlocking. Deferred cleanup clears `p.navCancel` only if its captured sequence still equals the current `navSeq`. This generation guard is specifically intended to preserve the newer handle.
+- The supplied panic reports this test as `(0s)`. Go's `-timeout 10s` is a package-test-binary deadline, not a per-test timeout. The truncated stack does not show the test's own bounded waits failing, so it does not establish a navigation cancellation deadlock.
+- No production synchronization change is justified without a focused failure. Do not remove the test's race coverage or replace it with a weaker assertion.
+- Focused verification: `go test . -run '^TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle$' -count=1 -v -timeout 15s`.
+- Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
+- If the focused test fails, provide the complete stack and local watchdog output to identify whether the block is in script interruption, HTTP request cancellation, or deferred candidate cleanup. CI ignored completely.
