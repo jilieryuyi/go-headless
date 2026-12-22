@@ -936,3 +936,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 
 **Follow-up cleanup:** Declared the new `wantNextY` table field explicitly and corrected the test's stale descriptive comment. Commits: `2ad5f6f0bcd4e15a72bd13e4334126f88470915a`, `bb25d07863b20b3c34419b2b6fb2076193dbae18`. Local execution remains pending.
+
+
+
+**Reported test result review (2026-12-22):** The supplied failure reports `want parent height=100`, which is the pre-correction expectation. The observed runtime geometry is `parent.Content.Height=95`, `promoted.Content.Height=80`, and `grandchild.Content.Y=60`; these values are consistent with the corrected case. Verified that `main` already contains commit `241f1da10eca6139fdca0a9232ea28147a2575d2`, changing the expected parent height from 100 to 95 and following sibling Y from 125 to 120. No production-code change is justified by this output. Pull the latest `main` before rerunning; validation on the corrected revision remains pending.
