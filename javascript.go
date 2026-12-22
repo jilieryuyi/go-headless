@@ -1378,8 +1378,6 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	// close the candidate owner, which terminates any handoff still queued there.
 	var acceptedDeliveries atomic.Int64
 	deliveryDone := make(chan struct{}, jobCount)
-	var fatalErrMu sync.Mutex
-	var fatalErr error
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
 		go func() {
@@ -1443,11 +1441,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					// Ordinary resource failures belong to this script only. Keep
 					// fetching siblings; cancel the pool only for fatal conditions.
 					if err != nil && !isRecoverableClassicScriptFailure(err) {
-						fatalErrMu.Lock()
-						if fatalErr == nil {
-							fatalErr = err
-						}
-						fatalErrMu.Unlock()
+						// The fatal task error is delivered with its result above.
+						// Cancel sibling work, but do not duplicate that task error
+						// as a coordinator/parent-context error on done.
 						cancel()
 						return
 					}
@@ -1485,13 +1481,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 			}
 		}
 		cancel()
-		coordinatorErr := ctx.Err()
-		if coordinatorErr == nil {
-			fatalErrMu.Lock()
-			coordinatorErr = fatalErr
-			fatalErrMu.Unlock()
-		}
-		done <- coordinatorErr
+		// done reports only the caller's context outcome. Fatal fetch errors
+		// are carried by their individual results and consumed by navigation.
+		done <- ctx.Err()
 		close(done)
 	}()
 	return results, done, nil
