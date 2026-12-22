@@ -2909,3 +2909,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Guard the test executor before inspecting ScriptExecution.Record | Source fix committed; local validation pending | 100% source change | The panic persisted because the closure dereferenced `execution.Record.External` before checking `SourceURL`. The stack's nil first field is consistent with a nil record. Added an early explicit error for a missing record, before any field access. Commit: `a76767378e3065e524745ad7e01edbba1cdad10e`. CI ignored. |
+
+
+### Async execution-failure regression: reject typed-nil runtime values (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Guard the runtime assertion against a typed-nil `*headlessjs.Runtime` | Source fix committed; local validation pending | 100% source change | A successful type assertion does not prove the resulting pointer is non-nil. The test now checks both `ok` and `runtime != nil` before calling `Get`. Commit: `61e4648f05d5541e9891f45ec723d419114309ed`. CI ignored. |
