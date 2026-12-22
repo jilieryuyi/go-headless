@@ -14855,3 +14855,13 @@ Status: regression committed; local validation pending.
 - CI results ignored.
 
 - [Stage 1458 record](development/1458-stage-hidden-promoted-modern-inline-flow-root.md)
+
+### Stage 1459 — signed margins on hidden promoted modern inline flow-root
+
+- [x] Extend hidden promoted modern inline flow-root coverage to positive and negative margins.
+- [x] Assert 30px/40px positive gaps and -30px/-40px negative gaps for both display keyword orders.
+- [x] Reuse the existing `layout_test.go`; no production code or extra test file.
+- [ ] Run focused and full local Go tests; validation pending.
+- CI results ignored.
+
+- [Stage 1459 record](development/1459-stage-hidden-promoted-inline-flow-root-signed-margins.md)
