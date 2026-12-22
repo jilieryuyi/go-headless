@@ -3261,6 +3261,7 @@ func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.
 	deadline := time.NewTimer(2 * time.Second)
 	defer deadline.Stop()
 	requestDone := false
+waitForProgress:
 	for !requestDone || wakeCalls.Load() < completionCount+1 || applied.Load() != completionCount {
 		select {
 		case err := <-requestResult:
@@ -3273,7 +3274,7 @@ func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.
 			// becomes ready. Recheck the predicate before reporting a timeout;
 			// select is allowed to choose either ready case.
 			if requestDone && wakeCalls.Load() >= completionCount+1 && applied.Load() == completionCount {
-				break
+				break waitForProgress
 			}
 			t.Fatalf("owner did not service all ready event classes: request=%v wake-calls=%d/%d completions=%d/%d", requestDone, wakeCalls.Load(), completionCount+1, applied.Load(), completionCount)
 		}
