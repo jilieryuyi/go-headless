@@ -2264,3 +2264,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression coverage only.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1290](docs/development/1290-stage-transitive-bfc-percentage-max-height.md).
+
+
+## Stage 1289 follow-up — correct layout-tree child-count guard
+
+- **Reported failure:** `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPercentageMinHeight` failed at `layout_test.go:8285` with the unexpected-layout guard.
+- **Cause:** The guard expected two children under `outer` and one under `middle`, reversing the fixture's actual tree. `outer` contains only `middle`; `middle` contains `wrapper` and `filler`.
+- **Fix:** Swap those two expected child counts. Geometry assertions and production layout code are unchanged.
+- **Validation:** User-reported full-suite run exposed this guard failure; focused and full reruns after the fix are pending.
