@@ -4392,3 +4392,9 @@ Get-Content D:\page-close-cleanup.log
 ```
 
 Current status: diagnostic instrumentation committed; no production code changed because the supplied timeout stack is truncated before the blocked test goroutine.
+
+### Stage 1602 follow-up — `undefined: atomic`
+
+- [x] Reworked phase tracking in `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` and `TestPageConcurrentCloseWaitsForCleanup` to use `sync.Mutex` rather than `atomic.Value`; removed the atomic import.
+- [ ] Await local build/test confirmation and the phase-specific timeout dump.
+- No production code changed; CI ignored.
