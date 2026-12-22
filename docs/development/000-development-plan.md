@@ -11661,3 +11661,15 @@ Status: regression committed; local validation pending.
 **Test cleanup commit:** `d3c5262974a7616b70c2d4c5472560c113a713ad`.
 **Fix commit:** `60ed9f65202ebbb4b22a96b34d61a3485b9d5728`.
 **Correction:** supersedes the Stage 1196 claim that max-height alone should allow parent/last-child bottom-margin collapse. The existing barrier regression is authoritative for this implementation's supported behavior.
+
+### Stage 1199 — Retain focused unresolved-percentage regression
+
+**STATUS: TEST RESTORED; LOCAL VALIDATION PENDING.**
+
+- [x] Restore a focused regression for first-child top-margin collapse with unresolved percentage `min-height` after cleanup of the contradictory Stage 1196 test.
+- [x] Keep the test grouped in `layout_test.go`.
+- [ ] Validate the focused test together with the reported max-height barrier test and related margin-collapse cases.
+- [ ] Run full Go tests and `go vet ./...`; record actual results.
+
+**Test commit:** `bbe62e6c9e78020a3c11aa268f8d70f4da119187`.
+**Note:** the Stage 1197 shared helper remains in production code; the restored test deliberately isolates the top-edge percentage behavior. The prior attempted bottom-edge percentage test was removed during cleanup and is not claimed as covered.
