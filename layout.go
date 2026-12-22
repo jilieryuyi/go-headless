@@ -94,11 +94,15 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
 	firstBlockChild := firstInFlowBlockChild(node, rules)
+	firstMinHeight := strings.TrimSpace(style["min-height"])
+	firstMinHeightValue, firstMinHeightIsLength := layoutLengthValue(firstMinHeight)
+	firstMinHeightIsZero := firstMinHeight == "" || (firstMinHeightIsLength && firstMinHeightValue == 0)
 	collapseFirstChildTop := firstBlockChild != nil &&
 		!establishesBlockFormattingContext(style) &&
 		!establishesBlockFormattingContext(computeNodeStyle(firstBlockChild, rules)) &&
 		box.BorderTop == 0 && box.PaddingTop == 0 &&
-		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto"))
+		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto")) &&
+		firstMinHeightIsZero
 	if collapseFirstChildTop {
 		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"])
 		box.Content.Y = y + collapseVerticalMargins(box.MarginTop, firstMargin)
