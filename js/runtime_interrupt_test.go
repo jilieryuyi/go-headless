@@ -86,7 +86,7 @@ func TestRuntimeInterruptEscapesJavaScriptTryCatch(t *testing.T) {
 	}
 	result := make(chan error, 1)
 	go func() {
-		_, err := runtime.RunString(`try {
+		_, err := runtime.RunString(`globalThis.interruptionWasCaught = false;\n\t\ttry {
 			signalStarted();
 			for (;;) {}
 		} catch (err) {
@@ -114,7 +114,7 @@ func TestRuntimeInterruptEscapesJavaScriptTryCatch(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("RunString did not escape JavaScript try/catch after interruption")
 	}
-	if caught := runtime.Get("interruptionWasCaught"); !IsUndefined(caught) && caught.ToBoolean() {
+	if caught := runtime.Get("interruptionWasCaught"); caught.ToBoolean() {
 		t.Fatal("JavaScript catch block observed an uncatchable interruption")
 	}
 
