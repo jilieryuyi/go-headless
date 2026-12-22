@@ -4811,6 +4811,66 @@ func TestPageEvalDrainsPromiseJobsBeforeReturning(t *testing.T) {
 }
 
 
+func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Hold the page lock so the first Browser.Close has marked the Browser
+	// closed but cannot finish closing its managed Page.
+	page.jsMu.Lock()
+	firstClose := make(chan error, 1)
+	go func() { firstClose <- browser.Close() }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		browser.mu.Lock()
+		closed := browser.closed
+		browser.mu.Unlock()
+		if closed {
+			break
+		}
+		if time.Now().After(deadline) {
+			page.jsMu.Unlock()
+			t.Fatal("first Browser.Close did not mark the Browser closed")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	secondClose := make(chan error, 1)
+	go func() { secondClose <- browser.Close() }()
+	select {
+	case err := <-secondClose:
+		page.jsMu.Unlock()
+		t.Fatalf("concurrent Browser.Close returned before cleanup completed: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+
+	page.jsMu.Unlock()
+	for name, result := range map[string]<-chan error{
+		"first Browser.Close": firstClose,
+		"second Browser.Close": secondClose,
+	} {
+		select {
+		case err := <-result:
+			if err != nil {
+				t.Errorf("%s: %v", name, err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Errorf("%s did not finish after the page lock was released", name)
+		}
+	}
+
+	if _, err := page.Eval(context.Background(), "1 + 1"); err == nil || !strings.Contains(err.Error(), "page is closed") {
+		t.Fatalf("Eval after Browser.Close error = %v, want page closed", err)
+	}
+}
+
 func TestBrowserCloseClosesPageRuntimeOwner(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "<html><body><script>globalThis.active = true;</script></body></html>")
