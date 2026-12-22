@@ -802,11 +802,9 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 	// A Go callback can return an error produced by a recursively invoked
 	// Callable. That error is exposed to JavaScript as a GoError object, so
 	// exceptionFromValue creates an *Exception even when its underlying Go
-	// error is an uncatchable interruption. Preserve the uncatchable contract
-	// across that wrapper: JavaScript catch clauses must not consume it.
-	if ex != nil && isUncatchableException(ex) {
-		panic(ex)
-	}
+	// error is an uncatchable interruption. Such exceptions must unwind VM
+	// state, but must never enter JavaScript catch or finally blocks.
+	uncatchable := ex != nil && isUncatchableException(ex)
 	for len(vm.tryStack) > 0 {
 		tf := &vm.tryStack[len(vm.tryStack)-1]
 		if tf.catchPos == -1 && tf.finallyPos == -1 || ex == nil && tf.catchPos != tryPanicMarker {
@@ -829,6 +827,13 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 			break
 		}
 
+		if uncatchable {
+			// Skip both catch and finally handlers, but continue unwinding
+			// to the enclosing panic marker so stack/context state is restored.
+			tf.exception = nil
+			vm.popTryFrame()
+			continue
+		}
 		if tf.catchPos >= 0 {
 			// exception is caught
 			vm.push(ex.val)
@@ -844,6 +849,9 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 			tf.finallyRet = -1
 			return nil
 		}
+	}
+	if uncatchable {
+		panic(ex)
 	}
 	if ex == nil {
 		panic(arg)
