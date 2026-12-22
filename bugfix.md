@@ -1312,3 +1312,9 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression:** `TestPageOnRequestSupportsNonComparableRequestBodyReaders` covers normal OnRequest dispatch and OnRequest panic followed by OnRequestError dispatch. It verifies independent clones close and the original body remains open. Tests are colocated in `page_test.go`.
 - **Commits:** `89775b1` production fix; `28014c5` regression coverage.
 - **Validation:** not executed in this repository-editing session. Focused and race tests remain pending; CI ignored.
+## BF-Script-Budget-Test-Timeout — avoid parsing multi-megabyte filler source (2026-12-22)
+
+- **Failure:** `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` timed out under the 10-second package deadline.
+- **Finding:** the test fills the source budget with four 4 MiB repeated-`x` bodies, but used `headlessJSScriptExecutor`. Its assertions concern required/defer-vs-async fetch ordering, aggregate byte accounting, committed resources, and worker cleanup—not JavaScript semantics. The adjacent inverse-order budget test uses a no-op executor.
+- **Fix:** changed only this test's ScriptExecutorFunc to a no-op. Preserved all fetch delays, payload sizes, budget checks, committed-resource assertions, and active-worker checks. No production behavior changed. Commit `cf28c03`.
+- **Validation:** not yet executed. Run `go test . -run '^TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins$' -count=1 -v -timeout 30s`. If it still times out, collect the complete goroutine dump; the user-provided excerpt was truncated before the blocked test goroutine stack. CI ignored.
