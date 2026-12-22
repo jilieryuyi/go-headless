@@ -2121,3 +2121,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify nested `display:contents` wrappers preserve percentage min-height resolution and the promoted block's margin-collapse barrier | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutDisplayContentsPromotedPercentageMinHeightBlocksMarginCollapse` to existing `layout_test.go`. Two nested `display:contents` wrappers promote the empty block into a 200px definite parent; `min-height:50%` overrides `max-height:0`, yielding 100px content height and a 160px adjacent sibling gap. No production change/new test file. CI ignored. |
+
+### Stage 1454 — promoted border-box percentage min-height margin barrier
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify nested `display:contents` promotion preserves border-box percentage min-height conversion and the margin-collapse barrier | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutDisplayContentsPromotedBorderBoxPercentageMinHeightMarginBarrier` to existing `layout_test.go`. A definite 200px parent resolves 50% to a 100px border box; 10px padding and 4px borders leave 86px content height, while adjacent sibling gap remains 160px. No production change/new test file. CI ignored. |
