@@ -14746,3 +14746,14 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1320 record](development/1320-stage-nested-empty-list-item-margin-strut-propagation.md)
+
+
+### Stage 1321 — empty list-item margin struts across BFC boundaries
+
+- [x] Cover two empty list-item flow boxes between overflow and flow-root BFC siblings.
+- [x] Exercise six display keyword orders and positive, negative, mixed-sign margin chains.
+- [x] Assert real layout gap and empty list-item geometry.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1321 record](development/1321-stage-empty-list-item-margin-struts-across-bfc-boundaries.md)
