@@ -172,5 +172,6 @@ Update the status and progress when a work item is completed; keep tests grouped
 - [x] Count committed-but-not-yet-executed external classic-script bodies in the aggregate source budget.
 - [x] Validate aggregate capacity before publishing async and concurrently fetched required script resources.
 - [x] Keep aggregate exhaustion fatal instead of downgrading it to a recoverable async script error.
+- [x] Strengthen the required-fetch-wins regression to assert exactly three async resources plus the defer resource are committed, with an exact aggregate byte total.
 - [ ] Run the focused script-budget regression and full Go test suite locally; CI results are intentionally ignored.
 - Test coverage remains grouped in `page_pipeline_test.go`; no additional test file is planned.
