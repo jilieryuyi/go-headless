@@ -1461,3 +1461,18 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Inline BFC geometry guard — exact regression coverage (2026-12-22)
+
+- Rechecked the current `main` versions of `layout_test.go`, `layout.go`, `docs/roadmap.md`, and `DEVELOPMENT_PLAN.md`.
+- Confirmed the inline guard is inside the intended `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` subtest loop, before `parseDocument`, layout, and any `body.Children[1]` access.
+- Confirmed `display: inline list-item flow-root` is present in that same table and is checked through both `displayEstablishesBlockFormattingContext` and `establishesBlockFormattingContext`.
+- This is a test-fixture boundary correction only; no production layout behavior was changed and no new test file was added.
+- Recorded as Roadmap Stage 1237 / Development Plan Stage 1089. Implementation is complete; local validation remains pending because this session cannot execute the user's Windows Go test environment. CI ignored.
+- Run in PowerShell:
+  ```powershell
+  go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
