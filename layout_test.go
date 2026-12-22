@@ -10846,12 +10846,14 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 		innerTop string
 		innerBottom string
 		wantHeight float64
+		wantPositive float64
+		wantNegative float64
 	}{
-		{name: "mixed signs", outerTop: "20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "15px", wantHeight: 10},
-		{name: "mixed signs reversed edges", outerTop: "-10px", outerBottom: "20px", innerTop: "15px", innerBottom: "-5px", wantHeight: 10},
-		{name: "mixed signs negative bottom extreme", outerTop: "15px", outerBottom: "-20px", innerTop: "-5px", innerBottom: "10px", wantHeight: 0},
-		{name: "all positive", outerTop: "10px", outerBottom: "20px", innerTop: "5px", innerBottom: "30px", wantHeight: 30},
-		{name: "all negative clamps", outerTop: "-20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "-15px", wantHeight: 0},
+		{name: "mixed signs", outerTop: "20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "15px", wantHeight: 10, wantPositive: 20, wantNegative: -10},
+		{name: "mixed signs reversed edges", outerTop: "-10px", outerBottom: "20px", innerTop: "15px", innerBottom: "-5px", wantHeight: 10, wantPositive: 20, wantNegative: -10},
+		{name: "mixed signs negative bottom extreme", outerTop: "15px", outerBottom: "-20px", innerTop: "-5px", innerBottom: "10px", wantHeight: 0, wantPositive: 15, wantNegative: -20},
+		{name: "all positive", outerTop: "10px", outerBottom: "20px", innerTop: "5px", innerBottom: "30px", wantHeight: 30, wantPositive: 30, wantNegative: 0},
+		{name: "all negative clamps", outerTop: "-20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "-15px", wantHeight: 0, wantPositive: 0, wantNegative: -20},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -10881,10 +10883,15 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 			if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
 				t.Fatalf("unexpected nested empty block structure: parent=%+v", parent)
 			}
+			rules := collectCSSRules(doc)
+			outerNode := doc.QuerySelector(".outer").node
+			outerThrough := emptyBlockMarginStrut(outerNode, parent.Children[0], rules)
+			if outerThrough.positive != tc.wantPositive || outerThrough.negative != tc.wantNegative {
+				t.Errorf("nested empty margin strut extrema = (+%v,%v), want (+%v,%v)",
+					outerThrough.positive, outerThrough.negative, tc.wantPositive, tc.wantNegative)
+			}
 			if got := parent.Content.Height; got != tc.wantHeight {
 				outer, inner := parent.Children[0], parent.Children[0].Children[0]
-				rules := collectCSSRules(doc)
-				outerNode := doc.QuerySelector(".outer").node
 				innerNode := doc.QuerySelector(".inner").node
 				outerEmpty := isEmptyBlockForMarginCollapse(outerNode, outer, false, 0, rules)
 				innerEmpty := isEmptyBlockForMarginCollapse(innerNode, inner, false, 0, rules)
