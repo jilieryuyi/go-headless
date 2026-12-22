@@ -5653,8 +5653,8 @@ func TestLayoutOverflowShorthandImportantCascade(t *testing.T) {
 	}
 }
 
-// Inline content between block siblings creates a line-box boundary, so the
-// adjoining block margins on its two sides must not collapse together.
+// A BFC promoted through display: contents retains its own formatting
+// boundary and margin behavior.
 func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 	tests := []struct {
 		name string
