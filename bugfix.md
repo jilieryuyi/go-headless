@@ -2702,3 +2702,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Current assessment:** The source paths and expected equations are identifiable, but the latest user-local numeric failure output is not present in this task turn. A safe production change cannot be selected from the test names alone; changing the eligibility gate or cursor accounting without those values risks undoing Stages 1347–1352.
 - **Next action:** Request/use the exact latest three subtest outputs, then correct only the failing layer (empty-block eligibility, flattened boundary propagation, or visual content-edge shift). Keep all regression coverage in `layout_test.go`.
 - **Validation:** Not run here; the GitHub repository connector cannot execute local Go commands. CI ignored.
+
+
+## Stage 1354 — whitespace adjacency around display:contents inline boundaries
+
+- **Coverage added:** Extended the existing `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` table with (1) whitespace surrounding a text-node inline separator and (2) whitespace surrounding an inline element, both nested through `display:contents` wrappers.
+- **Expected behavior:** Whitespace-only content remains transparent and keeps the combined-strut 10px gap. Once non-whitespace text or an inline element is present, surrounding whitespace does not erase the inline formatting boundary; each empty block's own through-strut remains separate, giving a 23px gap.
+- **Production code:** Unchanged. This stage deliberately adds edge-case coverage before changing the Stage 1352 geometry correction.
+- **Validation:** Focused and full local Go tests not run by the GitHub connector; awaiting user-local execution. CI ignored.
