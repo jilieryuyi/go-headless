@@ -889,3 +889,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Keep descendant top/bottom margins inside the BFC | Regression coverage added | 100% test implementation | Existing geometry assertions require the wrapper content height to remain 40px and its following-flow gap to remain 53px. |
 | Keep tests consolidated | Complete | 100% | Reused the existing test in `layout_test.go`; no new test file or production changes. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1106 — Keep empty BFC roots out of empty-block margin struts (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose empty flow-root sibling margin collapse | Complete | 100% | The empty-subtree predicate excluded BFC roots only when they had an in-flow child; childless flow-roots incorrectly entered the recursive empty margin strut. |
+| Preserve empty BFC top/bottom margin separation | Implemented | 100% implementation | Any BFC root is now a margin-collapse boundary for empty-subtree classification, including a childless flow-root. |
+| Reuse the existing signed-margin regression matrix | Complete | 100% | Existing positive, negative, and mixed-sign nested-contents cases exercise expected gaps +90px, -90px, and 0px. |
+| Focused/full local Go tests | Pending user execution | 0% validation | CI ignored; no local Go execution in this session. |
