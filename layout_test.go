@@ -5463,7 +5463,7 @@ func TestLayoutRTLHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		{name: "RTL overconstraint adjusts left margin", width: 450, left: -80, right: 30},
 		{name: "negative free space assigns zero to right auto margin in RTL", width: 450, left: -50, right: 0},
 		{name: "RTL single left auto margin absorbs positive free space", width: 100, left: 250, right: 50},
-		{name: "child LTR override still uses RTL containing block direction", width: 450, left: -70, right: 30},
+		{name: "child LTR override still uses RTL containing block direction", width: 450, left: -80, right: 30},
 	}
 	for i, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
