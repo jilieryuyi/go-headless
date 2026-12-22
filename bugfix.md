@@ -4016,3 +4016,13 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Changed file:** `page_pipeline_test.go`.
 - **Commit:** `0f0f634a3b701c3852466bdc42ce289c7c7c8a91`.
 - **Validation:** source edit committed; local full-suite test remains pending. CI ignored.
+
+
+## 2026-12-23 — Async error listener aborted before queuing its microtask
+
+- **Related test:** `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`.
+- **Root cause:** the listener registered on the async script element invoked `markAsyncErrorHandlerEntered()` and later `markAsyncErrorMicrotaskEntered()`. Neither function existed in the test's JavaScript Runtime. The first invocation raised a `ReferenceError`, so execution never reached `queueMicrotask`; the expected `asyncErrorMicrotask` global was consequently never set.
+- **Fix:** remove the stale, undefined instrumentation hooks. Keep the observable `asyncErrorEvents` counter and queue the microtask that sets `globalThis.asyncErrorMicrotask = true`.
+- **Changed file:** `page_pipeline_test.go`.
+- **Commit:** `2872e5ea4a2c98dff2f20742cdafed06908e12b1`.
+- **Validation:** source change committed; local full-suite validation pending. CI ignored.
