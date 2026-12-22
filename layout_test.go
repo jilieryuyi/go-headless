@@ -10848,12 +10848,16 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 		wantHeight float64
 		wantPositive float64
 		wantNegative float64
+		wantTopPositive float64
+		wantTopNegative float64
+		wantBottomPositive float64
+		wantBottomNegative float64
 	}{
-		{name: "mixed signs", outerTop: "20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "15px", wantHeight: 10, wantPositive: 20, wantNegative: -10},
-		{name: "mixed signs reversed edges", outerTop: "-10px", outerBottom: "20px", innerTop: "15px", innerBottom: "-5px", wantHeight: 10, wantPositive: 20, wantNegative: -10},
-		{name: "mixed signs negative bottom extreme", outerTop: "15px", outerBottom: "-20px", innerTop: "-5px", innerBottom: "10px", wantHeight: 0, wantPositive: 15, wantNegative: -20},
-		{name: "all positive", outerTop: "10px", outerBottom: "20px", innerTop: "5px", innerBottom: "30px", wantHeight: 30, wantPositive: 30, wantNegative: 0},
-		{name: "all negative clamps", outerTop: "-20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "-15px", wantHeight: 0, wantPositive: 0, wantNegative: -20},
+		{name: "mixed signs", outerTop: "20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "15px", wantHeight: 10, wantPositive: 20, wantNegative: -10, wantTopPositive: 20, wantTopNegative: -5, wantBottomPositive: 15, wantBottomNegative: -10},
+		{name: "mixed signs reversed edges", outerTop: "-10px", outerBottom: "20px", innerTop: "15px", innerBottom: "-5px", wantHeight: 10, wantPositive: 20, wantNegative: -10, wantTopPositive: 15, wantTopNegative: -10, wantBottomPositive: 20, wantBottomNegative: -5},
+		{name: "mixed signs negative bottom extreme", outerTop: "15px", outerBottom: "-20px", innerTop: "-5px", innerBottom: "10px", wantHeight: 0, wantPositive: 15, wantNegative: -20, wantTopPositive: 15, wantTopNegative: -5, wantBottomPositive: 10, wantBottomNegative: -20},
+		{name: "all positive", outerTop: "10px", outerBottom: "20px", innerTop: "5px", innerBottom: "30px", wantHeight: 30, wantPositive: 30, wantNegative: 0, wantTopPositive: 10, wantBottomPositive: 30},
+		{name: "all negative clamps", outerTop: "-20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "-15px", wantHeight: 0, wantPositive: 0, wantNegative: -20, wantTopNegative: -20, wantBottomNegative: -15},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -10886,6 +10890,16 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 			rules := collectCSSRules(doc)
 			outerNode := doc.QuerySelector(".outer").node
 			outerThrough := emptyBlockMarginStrut(outerNode, parent.Children[0], rules)
+			topEdge := emptyBlockTopMarginStrut(outerNode, parent.Children[0], rules)
+			bottomEdge := emptyBlockBottomMarginStrut(outerNode, parent.Children[0], rules)
+			if topEdge.positive != tc.wantTopPositive || topEdge.negative != tc.wantTopNegative {
+				t.Errorf("nested empty top-edge extrema = (+%v,%v), want (+%v,%v)",
+					topEdge.positive, topEdge.negative, tc.wantTopPositive, tc.wantTopNegative)
+			}
+			if bottomEdge.positive != tc.wantBottomPositive || bottomEdge.negative != tc.wantBottomNegative {
+				t.Errorf("nested empty bottom-edge extrema = (+%v,%v), want (+%v,%v)",
+					bottomEdge.positive, bottomEdge.negative, tc.wantBottomPositive, tc.wantBottomNegative)
+			}
 			if outerThrough.positive != tc.wantPositive || outerThrough.negative != tc.wantNegative {
 				t.Errorf("nested empty margin strut extrema = (+%v,%v), want (+%v,%v)",
 					outerThrough.positive, outerThrough.negative, tc.wantPositive, tc.wantNegative)
