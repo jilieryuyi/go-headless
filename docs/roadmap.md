@@ -14009,3 +14009,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual output.
 - **Commit:** `a9ebf0598d9ea51fda12ebe4bd6765681b69a1ff`.
 - CI ignored.
+
+
+### Stage 1168 — Multiple nested empty blocks in one margin strut
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a second empty block promoted through nested `display: contents`.
+- [x] Give the second empty block a larger positive and negative margin contribution (+35px/-8px).
+- [x] Assert both empty boxes remain zero-height.
+- [x] Assert the shared adjoining strut is 27px and outer BFC height is 47px.
+- [x] Keep test in the existing `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual output.
+- **Commit:** `fdffdc8acd17d03851cb89e8b6db9760199203a7`.
+- CI ignored.
