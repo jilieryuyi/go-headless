@@ -1216,11 +1216,13 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 	if node == nil || box == nil {
 		return verticalMarginStrut{}
 	}
-	// MarginBottom is the used, potentially parent/child-collapsed value.
-	// bottomMarginStrut retains the original signed extrema collected before
-	// that presentation field is rewritten, so use it as the edge's source.
-	strut := box.bottomMarginStrut
-	if establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
+	// The accumulated strut may have been normalized when an ancestor's
+	// first/last-edge collapse changes which margin adjoins the outside flow.
+	// Reintroduce this box's own authored bottom margin from computed style;
+	// unioning it is idempotent when bottomMarginStrut already contains it.
+	style := computeNodeStyle(node, rules)
+	strut := box.bottomMarginStrut.add(layoutMarginLength(style["margin-bottom"], box.Content.Width))
+	if establishesBlockFormattingContext(style) {
 		return strut
 	}
 	last := lastInFlowBlockChild(node, rules)
