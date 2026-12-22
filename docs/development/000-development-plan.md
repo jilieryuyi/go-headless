@@ -12218,3 +12218,12 @@ Status: regression committed; local validation pending.
 - [x] Verify RTL assigns the 120px over-constraint correction to the left margin (80px used) while preserving the 20px right margin.
 - [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1269 — descendant percentage margins after nested BFC min/max sizing
+
+- [x] Add `TestLayoutNestedBFCPercentageMarginsUseConstrainedContentWidth` to `layout_test.go`.
+- [x] Verify the middle BFC's 75% min-width overrides its 50% max-width (600px final content width).
+- [x] Verify descendant percentage margins use 600px (60px/30px on both axes) and auto width resolves to 510px.
+- [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
+- **Status:** regression committed; local validation pending. CI ignored.
