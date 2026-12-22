@@ -4065,3 +4065,14 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Scope:** Test-only correction in the existing `layout_test.go`; no production layout code changed and no new test file created.
 - **Commit:** `3148b83d855d360e2a315083af4d25b1a39b6f22`.
 - **Validation:** Local focused and full-suite reruns pending. CI ignored.
+
+
+## BF-121 — rejected-navigation regression test timeout masks an earlier assertion
+
+- **Related test:** `TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation`.
+- **Symptom:** The test suite reports a timeout panic while this test is running.
+- **Root cause:** Its test HTTP handler blocks on `releaseValid`, but that channel was only closed on the normal path. If an earlier assertion failed, deferred `httptest.Server.Close` waited for the handler forever and masked the original assertion as a timeout.
+- **Fix:** Added an idempotent release closure and deferred cleanup that runs before server shutdown. The normal path uses the same closure, preventing double-close panics.
+- **Scope:** Test-harness-only change in existing `page_test.go`; no production navigation code changed and no new test file created.
+- **Commit:** `13f279904cd5e7343d802d2dd710b85b61b461ad`.
+- **Validation:** Local focused and full-suite reruns pending. CI ignored.
