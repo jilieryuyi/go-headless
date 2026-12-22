@@ -3108,3 +3108,14 @@ Added `TestLayoutEmptyTopMarginStrutStopsAtBFCThroughDisplayContents` to the exi
 - [ ] Run signed-extrema regression and full suite.
 
 **Validation:** pending user test output. CI ignored.
+
+### Stage 1477 — bottom-edge BFC boundaries through display:contents
+
+Added `TestLayoutEmptyBottomMarginStrutStopsAtBFCThroughDisplayContents` to the existing `layout_test.go`, covering two flattened DOM cases: a descendant `flow-root` as the final flattened child, and trailing inline text after that BFC. In both cases the outer bottom-edge strut must remain `(+12, 0)`; the nested BFC's +90px bottom margin and its inner child's -40px margin must not leak outward. This locks down `lastInFlowBlockChild` and bottom-edge BFC stopping across `display:contents`. No production change.
+
+- [x] Add final-flattened-BFC regression.
+- [x] Add trailing-inline-content regression.
+- [ ] Run focused top/bottom display:contents BFC tests.
+- [ ] Run signed-extrema regression and full suite.
+
+**Validation:** pending user test output. CI ignored.
