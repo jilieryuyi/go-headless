@@ -14913,6 +14913,51 @@ func TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents(t *testing.T
 	}
 }
 
+// Stage 1551: display:none descendants stay transparent inside nested display:contents margin chains.
+func TestLayoutOverflowClipNestedContentsIgnoreDisplayNoneMarginExtrema(t *testing.T) {
+	tests := []struct {
+		name, hiddenMarkup string
+	}{
+		{name: "hidden before and after empty descendant", hiddenMarkup: `<div class="hidden before"></div><div class="contents-one"><div class="contents-two"><div class="empty"></div></div></div><div class="hidden after"></div>`},
+		{name: "hidden nodes interleaved through nested contents", hiddenMarkup: `<div class="contents-one"><div class="hidden before"></div><div class="contents-two"><div class="empty"></div><div class="hidden after"></div></div></div>`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.clip { overflow: clip; margin-top: 8px; margin-bottom: 10px; }
+				.contents-one, .contents-two { display: contents; }
+				.empty { margin-top: 40px; margin-bottom: -30px; }
+				.hidden { display: none; margin-top: 900px; margin-bottom: -800px; }
+			</style></head><body><div class="clip">` + tt.hiddenMarkup + `</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 { t.Fatalf("expected one clip box: %+v", body.Children) }
+			clip := body.Children[0]
+			node := doc.QuerySelector(".clip").node
+			rules := collectCSSRules(doc)
+			top := emptyBlockTopMarginStrut(node, clip, rules)
+			bottom := emptyBlockBottomMarginStrut(node, clip, rules)
+			through := emptyBlockMarginStrut(node, clip, rules)
+			if top.positive != 40 || top.negative != 0 {
+				t.Errorf("top extrema = (+%v,%v), want (+40,0); display:none margins must be ignored", top.positive, top.negative)
+			}
+			if bottom.positive != 0 || bottom.negative != -30 {
+				t.Errorf("bottom extrema = (+%v,%v), want (0,-30); display:none margins must be ignored", bottom.positive, bottom.negative)
+			}
+			if through.positive != 40 || through.negative != -30 {
+				t.Errorf("through extrema = (+%v,%v), want (+40,-30)", through.positive, through.negative)
+			}
+			if clip.Content.Height != 0 {
+				t.Errorf("clip content height = %v, want 0", clip.Content.Height)
+			}
+		})
+	}
+}
+
 // Stage 1518: multiple empty siblings promoted through nested display:contents
 // share one signed margin strut in overflow:clip; overflow:hidden contains it.
 // Stage 1535: inline content between multiple empty block siblings must not
