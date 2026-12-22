@@ -2567,7 +2567,23 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	if successfulResults != 1 { t.Fatalf("successful terminal results = %d, want 1", successfulResults) }
 	// The fatal budget error is carried by its job result. Internal pool
 	// cancellation must not be confused with parent navigation cancellation.
-	if err := <-done; err != nil { t.Fatalf("fetch coordinator returned unexpected parent-context error: %v", err) }
+	select {
+	case coordinatorErr := <-done:
+		if coordinatorErr != nil {
+			t.Fatalf("fetch coordinator returned unexpected parent-context error: %v", coordinatorErr)
+		}
+	case <-time.After(2 * time.Second):
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		ownerDone := false
+		select {
+		case <-owner.done:
+			ownerDone = true
+		default:
+		}
+		t.Fatalf("fetch coordinator did not finish after all six terminal results: activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v", active, len(owner.completions), ownerDone, owner.executing.Load())
+	}
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
