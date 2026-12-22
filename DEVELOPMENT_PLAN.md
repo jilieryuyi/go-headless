@@ -1529,3 +1529,15 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - [ ] Run `TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth` and the full layout suite locally.
 - [ ] Continue diagnosing the independently reported hidden-empty-strut and indefinite-percentage-min-height failures; do not alter their expected values without confirming CSS geometry.
 - CI results ignored by project instruction.
+
+
+### Stage 1328 — preserve complete top-edge struts when advancing empty nested blocks
+
+**Status: IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Reconstruct the complete resolved first-child top-margin strut from laid-out boxes when advancing an empty block.
+- [x] Remove the complete already-accounted-for top-edge strut, including prior-sibling collapse, before applying the empty subtree's full margin strut.
+- [x] Preserve nested positive and negative margin extrema for visibility-hidden empty descendants.
+- [ ] Run `TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut` and related empty-block/BFC regressions locally.
+- [ ] Diagnose the remaining `TestLayoutIndefinitePercentageMinHeightAllowsBottomMarginCollapse/negative_child_margin` failure using the complete parent/child geometry from the local run.
+- CI results ignored by project instruction.
