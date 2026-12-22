@@ -3966,3 +3966,24 @@ $env:GOTRACEBACK = "all"
 go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+### Stage 1617 — Reassess parser-blocking fetch async-error timeout report (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reinspect the exact async-error/microtask regression | Complete | 100% | Existing test in `page_pipeline_test.go` uses a 15ms async fetch that throws and a 180ms parser-blocking fetch; it asserts the async error event and its microtask run before the blocking script, then checks parser lifecycle order. |
+| Inspect existing test-local diagnostics | Complete | 100% | A 7s watchdog already captures the active phase, Runtime-owner generation/execution/queue/completion state, fetcher active/max counts and started paths, and all goroutine stacks. |
+| Classify the repeated 10s package alarm | Aggregate package deadline remains the leading explanation | 85% | The supplied output is truncated after the package-wide `panic: test timed out after 10s` and shows the target at `(0s)`. Go's test timeout applies to the entire package test binary. No 7s watchdog output, assertion, or complete target-test stack is present. This is consistent with accumulated package duration and does not prove a scheduler deadlock. |
+| Change production scheduling or Runtime-owner synchronization | Deferred; no isolated defect demonstrated | 100% disposition | Do not alter the async completion handoff or microtask checkpoint based only on a package-wide timeout; doing so could regress script ordering. |
+| Verify the target independently and measure the package | Awaiting user local run | 0% | Run the exact test alone at 15s, then the full suite at 60s. If isolated execution fails, provide all watchdog output and the full goroutine dump. |
+| Preserve test grouping and CI policy | Complete | 100% | Keep this test in existing `page_pipeline_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+The 60s timeout is a local diagnostic limit, not a production workaround. Do not use the 10s package-wide deadline as evidence of a failure in whichever test happens to be active when it expires.
