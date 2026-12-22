@@ -16316,7 +16316,7 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 		t.Helper()
 		source := `<html><head><style>
 			html, body { margin: 0; }
-			.parent { display: flow-root; }
+			.parent { display: flow-root; height: 200px; }
 			.before { height: 10px; margin-bottom: 7px; }
 			.outer { height: 60px; margin-top: 13px; margin-bottom: -17px; }
 			.middle { height: 50px; margin-top: 20px; margin-bottom: -30px; }
