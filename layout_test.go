@@ -3144,6 +3144,43 @@ func TestLayoutHiddenBFCOrdinaryBlockBeforeNestedEmptyBlockStrut(t *testing.T) {
 }
 
 
+// Stage 1171: mixed-sign promoted empty margins preserve both strut extrema.
+func TestLayoutHiddenBFCOrdinaryBlockBeforeNestedEmptyBlockMixedSignStrut(t *testing.T) {
+ source := `<html><head><style>
+ body { margin: 0; }
+ .outer { visibility: hidden; overflow: hidden; }
+ .before { height: 10px; margin-bottom: -12px; }
+ .empty { margin-top: 25px; margin-bottom: -18px; }
+ .empty.second { margin-top: 10px; margin-bottom: -30px; }
+ .contents { display: contents; }
+ .after { overflow: hidden; height: 10px; margin-top: -5px; }
+ </style></head><body><div class="outer">
+ <div class="before"></div>
+ <div class="contents"><section class="contents"><div class="empty"></div></section></div>
+ <div class="contents"><section class="contents"><div class="empty second"></div></section></div>
+ <div class="after"></div>
+ </div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ body := boxes[0].Children[0]
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 4 {
+  t.Fatalf("unexpected layout structure: %+v", body.Children)
+ }
+ outer := body.Children[0]
+ before, empty, second, after := outer.Children[0], outer.Children[1], outer.Children[2], outer.Children[3]
+ if empty.Content.Height != 0 || second.Content.Height != 0 {
+  t.Errorf("promoted empty block heights = (%v,%v), want (0,0)", empty.Content.Height, second.Content.Height)
+ }
+ // The shared strut is max(0,-12,25,10,-5) + min(0,-12,-18,-30) = -5.
+ if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != -5 {
+  t.Errorf("mixed-sign gap after ordinary block = %v, want -5", got)
+ }
+ if after.Content.Height != 10 { t.Errorf("following BFC height = %v, want 10", after.Content.Height) }
+}
+
+
 // Stage 1152: a nested BFC's child margins must not join an adjacent empty-block strut.
 func TestLayoutHiddenBFCChildMarginsIsolatedFromEmptySibling(t *testing.T) {
  source := `<html><head><style>
