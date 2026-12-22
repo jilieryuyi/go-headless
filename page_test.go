@@ -10348,3 +10348,81 @@ func TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce(
 		t.Fatalf("cleanup handler calls after parent cancellation = %d, want exactly once", got)
 	}
 }
+
+
+// TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp
+// verifies shutdown waits for an in-flight host callback, reports its recovered
+// panic to the caller, and still executes cleanup exactly once.
+func TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp(t *testing.T) {
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		73,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	requestResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 73, func(*headlessjs.Runtime) (any, error) {
+			close(callbackStarted)
+			<-releaseCallback
+			panic("in-flight shutdown panic")
+		})
+		requestResult <- requestErr
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		owner.close()
+		t.Fatal("request callback did not start")
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		owner.close()
+		t.Fatal("close did not signal shutdown")
+	}
+
+	select {
+	case <-closeDone:
+		close(releaseCallback)
+		t.Fatal("close returned while the request callback was still running")
+	default:
+	}
+
+	close(releaseCallback)
+	select {
+	case requestErr := <-requestResult:
+		if requestErr == nil || !strings.Contains(requestErr.Error(), "in-flight shutdown panic") {
+			t.Fatalf("request error = %v, want recovered in-flight panic", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("in-flight request did not receive its callback panic")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("close did not return after the request callback finished")
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
+	}
+}
