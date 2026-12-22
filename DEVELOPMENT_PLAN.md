@@ -2556,3 +2556,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify `overflow:clip` does not itself establish a BFC, while an explicit `display:flow-root` still does, and neither auto used height nor clipping makes descendant percentages definite | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCFlowRootOverflowClipAutoHeightDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`. The clipper is a flow-root (the BFC trigger; `overflow:clip` alone is not), with 130px natural height from a 70px inner border-box and 60px sibling filler. Its auto height remains indefinite: the inner 60%/40% min/max remain unresolved, inner content stays 40px, and its 50% child stays auto at 40px. No production change or new test file. Focused Stages 1509–1511 and full local validation pending. CI ignored. |
+
+### Stage 1512 — overflow axis values and BFC classification
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that `overflow:clip` alone does not establish a BFC, while scrollable overflow values do, including mixed-axis computed-value interactions | Regression committed; local validation pending | 100% test implementation | Added the grouped `TestEstablishesBlockFormattingContextOverflowAxisValues` table to the existing `layout_test.go`. It covers visible/clip non-BFC combinations, hidden/auto/scroll/overlay BFC triggers, and the rule that `clip` computes to `hidden` when the other axis is neither `visible` nor `clip`. No production change or new test file. Focused Stages 1511–1512 and full local validation pending. CI ignored. |
