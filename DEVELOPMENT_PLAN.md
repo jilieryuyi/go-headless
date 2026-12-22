@@ -230,3 +230,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Treat a positive child-sizing height as a resolved percentage basis during sibling margin classification | Implemented; local validation pending | 100% implementation | `isEmptyBlockForMarginCollapse` now preserves definiteness when the caller supplies a positive resolved containing height, even if an auto-height wrapper failed to propagate the boolean flag. This prevents `max-height:10%` from being treated as unresolved and allowing empty-through collapse when its basis is 200px. Existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` retains the 10% barrier regression. Commit: `c9929dd`. |
+
+
+### Eval/navigation overlap timeout diagnostics
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Capture complete goroutine stacks when the Eval/navigation overlap regression times out | Implemented; local reproduction pending | 35% | Added a focused-test helper using the goroutine pprof profile and attached the complete stack dump to each bounded timeout in `TestPageEvalOverlapsNavigationAndUsesCommittedDocument`. This is diagnostic instrumentation only; the cancellation/interrupt or commit-lock root cause remains open until the focused test is run and the dump is inspected. Commit: `4b5bc35`. |
