@@ -4037,3 +4037,11 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Changed file:** `page_pipeline_test.go` (no new test file; no production code changed).
 - **Commit:** `622fa9396d5355ca8cc3d588e4db1d8eb510f343`.
 - **Validation:** local focused/full test pending. Use the reported event count to choose the next fix; do not mark BF-118 complete yet. CI ignored.
+
+
+## 2026-12-23 — BF-118 source audit: async completion publication is gated by Runtime-owner selection
+
+- **Trace:** async fetch worker -> `owner.enqueueNextHostCompletion` -> Runtime-owner `o.completions` case -> completion `apply` callback publishes to `asyncResults` -> navigation goroutine `processAsyncCompletion` -> `reportRecoverableScriptFailure` -> `dispatchScriptError` -> EventTarget listener -> microtask checkpoint.
+- **Finding:** `runtime_owner.go` currently selects `o.completions` and `o.requests` in the same Go `select`. If an async completion and a parser-blocking JS request are both ready, selection is nondeterministic. Since the async result is not visible to navigation until the owner applies its completion, this may permit the parser-blocking request to begin first. This is a plausible race matching the ordering assertion, but the current run has not provided the diagnostic values needed to confirm it.
+- **Decision:** no production scheduling change yet. Prioritizing all host completions globally could affect cancellation, lifecycle ordering, and fairness; first obtain the focused test's `error events` and `microtask` values.
+- **Validation:** source audit only; local focused test pending. CI ignored.
