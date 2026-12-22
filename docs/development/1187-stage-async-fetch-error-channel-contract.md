@@ -33,3 +33,20 @@ The same failure report was supplied after the initial fix. The coordinator now 
 - [x] Follow-up code committed: `042395c387ce7c78fd398063d863871cb0d74676`.
 - [ ] Re-run focused aggregate-budget test and parent-cancellation test.
 - [ ] Full suite and vet pending.
+
+## Reproduction triage
+
+The failing test passes `context.Background()` to the coordinator. Its parent `Done` channel is nil. The committed implementation at `042395c387ce7c78fd398063d863871cb0d74676` can only send a non-nil coordinator error if a non-nil parent cancellation signal is observed. Thus the reported result cannot be produced by the current committed implementation and current test together.
+
+No further speculative source change is appropriate until the local checkout is verified. Required local check:
+```sh
+git fetch origin
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+go test ./... -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$' -count=10 -v -timeout 30s
+```
+
+The expected checkout must include `042395c387ce7c78fd398063d863871cb0d74676`. If the test still reports the same error at that revision, capture the current function body and inspect every send to the returned `done` channel before modifying production code.
+
+Local execution is unavailable through the GitHub repository interface; CI is not used.
