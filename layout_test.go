@@ -10881,8 +10881,23 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 			}
 			if got := parent.Content.Height; got != tc.wantHeight {
 				outer, inner := parent.Children[0], parent.Children[0].Children[0]
-				t.Errorf("parent content height = %v, want %v from nested collapsed margin strut; outer=%+v outerBottomStrut=%+v inner=%+v innerBottomStrut=%+v",
-					got, tc.wantHeight, outer, outer.bottomMarginStrut, inner, inner.bottomMarginStrut)
+				rules := collectCSSRules(doc)
+				outerNode := findFirst(doc.root, func(n *xhtml.Node) bool {
+					return n.Type == xhtml.ElementNode && strings.Contains(attribute(n, "class"), "outer")
+				})
+				innerNode := findFirst(doc.root, func(n *xhtml.Node) bool {
+					return n.Type == xhtml.ElementNode && strings.Contains(attribute(n, "class"), "inner")
+				})
+				outerEmpty := isEmptyBlockForMarginCollapse(outerNode, outer, false, 0, rules)
+				innerEmpty := isEmptyBlockForMarginCollapse(innerNode, inner, false, 0, rules)
+				outerTop := layoutBoxTopMarginStrut(outerNode, outer, rules)
+				outerThrough := emptyBlockMarginStrut(outerNode, outer, rules)
+				innerThrough := emptyBlockMarginStrut(innerNode, inner, rules)
+				t.Errorf("parent content height = %v, want %v; parentY=%v outerY=%v outerH=%v outerMargins=(%v,%v) outerEmpty=%v outerTop=%+v outerThrough=%+v outerBottom=%+v innerY=%v innerH=%v innerMargins=(%v,%v) innerEmpty=%v innerThrough=%+v innerBottom=%+v",
+					got, tc.wantHeight, parent.Content.Y, outer.Content.Y, outer.Content.Height,
+					outer.MarginTop, outer.MarginBottom, outerEmpty, outerTop, outerThrough, outer.bottomMarginStrut,
+					inner.Content.Y, inner.Content.Height, inner.MarginTop, inner.MarginBottom,
+					innerEmpty, innerThrough, inner.bottomMarginStrut)
 			}
 			if got := parent.MarginBottom; got != 7 {
 				t.Errorf("parent bottom margin = %v, want 7", got)
