@@ -768,3 +768,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Keep classifier responsibilities distinct | Covered | 100% implementation | Inline-level classification is tested independently from BFC trigger classification. |
 | Keep tests consolidated | Complete | 100% implementation | Only existing `layout_test.go` changed; no new test file or production change. |
 | Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1095 — Track box-suppressing display classification and contents flattening (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Classify `contents` and `none` as non-inline values | Covered | 100% test coverage | Added both values to the existing inline display table. |
+| Ensure neither value triggers BFC classification | Covered | 100% test coverage | Added direct negative classifier assertions. |
+| Preserve distinction between classification and box generation | Documented | 100% | `display: none` is skipped in block layout; `display: contents` still needs box-tree flattening. |
+| Implement boxless `display: contents` child promotion | Pending | 0% | Must avoid emitting a wrapper box and preserve child flow/margins. |
+| Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
