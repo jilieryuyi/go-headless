@@ -13293,3 +13293,12 @@ Status: regression committed; local validation pending.
 - [x] Assert zero content height, 33px and 9px content-coordinate gaps, and 62px outer height.
 - [ ] Run focused regression with a 10-second timeout and record actual results.
 - [ ] Continue mixed block/BFC boundary coverage independently of CI results.
+
+### Stage 1166 — Zero max-height with padding and borders
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover combined vertical padding and borders on a zero-max-height ordinary block between BFCs.
+- [x] Assert zero content height, 35px and 15px content-coordinate gaps, and 70px outer height.
+- [ ] Run focused regression with a 10-second timeout and record actual results.
+- [ ] Continue mixed block/BFC boundary coverage independently of CI results.
