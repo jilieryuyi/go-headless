@@ -1085,3 +1085,10 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 | Regression | Existing `TestPageEvalContextCancellationAndRuntimeRecovery` covers cancellation of an infinite loop, prompt return, and successful evaluation on the same Runtime afterward. No new test file. |
 | Commits | `dfe958bdabc3836affd32a64b99a008fcd086f66` (single interruption authority); `bbcf03822c937097d1dfd02060e302e7d81b075b` (bounded Eval context). |
 | Validation | Not executed in this environment. Run the focused test, adjacent Eval cancellation/serialization tests, then the full local suite. CI ignored. |
+
+
+### BF-117 follow-up — cancellation may race with buffered job dequeue
+
+- **Source-review finding:** Each worker selects between `fetchCtx.Done()` and the buffered `jobs` channel. Once cancellation occurs, both cases can be ready; Go select does not prioritize the cancellation case. A worker may therefore dequeue another job after cancellation and invoke the fetcher with an already-canceled context.
+- **Impact:** A context-aware fetcher should return promptly, but an implementation that performs work before checking its context can delay worker shutdown. The queued-job cancellation regression currently checks terminal result count and final worker count, but does not assert that queued URLs were never started.
+- **Status:** Confirmed concurrency edge case and regression-coverage gap; not proven to be the reported aggregate-budget timeout's root cause. Production change is deferred until a deterministic regression can be added without weakening the existing owner-handoff contract.
