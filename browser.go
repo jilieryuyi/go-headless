@@ -45,6 +45,7 @@ type Browser struct {
 	mu           sync.Mutex
 	pages        map[*Page]struct{}
 	closed       bool
+	closeDone    chan struct{}
 }
 
 // Option configures a Browser.
@@ -208,10 +209,16 @@ func (b *Browser) Close() error {
 	}
 	b.mu.Lock()
 	if b.closed {
+		closeDone := b.closeDone
 		b.mu.Unlock()
+		if closeDone != nil {
+			<-closeDone
+		}
 		return nil
 	}
 	b.closed = true
+	b.closeDone = make(chan struct{})
+	closeDone := b.closeDone
 	pages := make([]*Page, 0, len(b.pages))
 	for page := range b.pages {
 		pages = append(pages, page)
@@ -225,5 +232,6 @@ func (b *Browser) Close() error {
 	if transport, ok := b.client.Transport.(*http.Transport); ok {
 		transport.CloseIdleConnections()
 	}
+	close(closeDone)
 	return nil
 }
