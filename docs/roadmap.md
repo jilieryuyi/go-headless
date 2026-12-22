@@ -13756,3 +13756,13 @@ Status: regression committed; local validation pending.
 - [x] Add positive and negative geometry cases to the existing grouped `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` test in `layout_test.go`; no new test file.
 - [ ] Run the focused grouped BFC regression, then the full local Go suite. The previous 4,797-pass run predates these changes and is not validation for this stage. CI ignored.
 
+### Stage 1229 — CSS Display multi-keyword table formatting context
+
+**Status: IMPLEMENTED; FOCUSED VALIDATION PENDING.**
+
+- [x] Recognize `display: block table` as a BFC-establishing multi-keyword display value.
+- [x] Recognize `display: inline table` as a BFC-establishing multi-keyword display value.
+- [x] Preserve existing legacy `table` and `inline-table` classification.
+- [x] Add both geometry cases to the existing grouped `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table in `layout_test.go`; no new test file.
+- [ ] Run the focused grouped BFC regression and full local Go suite. The previous 4,797-pass result predates Stages 1070–1071 and does not validate these changes. CI ignored.
+
