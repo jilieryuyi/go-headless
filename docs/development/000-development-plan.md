@@ -12387,3 +12387,15 @@ Status: regression committed; local validation pending.
 - [ ] Run `go vet ./...` and record actual local output.
 - **Status:** regression and tracking docs committed; local validation pending. CI ignored.
 - **Detailed plan:** [1291-stage-transitive-bfc-percentage-min-height.md](1291-stage-transitive-bfc-percentage-min-height.md).
+
+### Stage 1292 — transitive definiteness isolation for descendant percentage max-height under resolved percentage min-height
+
+- [x] Add `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotResolveGrandchildPercentageMaxHeight` to existing `layout_test.go`.
+- [x] Cover a middle auto-height BFC whose 50% min-height resolves to 200px while its natural content is 170px.
+- [x] Place an auto-height wrapper at 130px between the constrained middle and inner border-box with percentage max-height.
+- [x] Assert 400px/200px/130px/100px content heights, 30px inner vertical edges, and unresolved 100px grandchild percentage height.
+- [x] Keep tests grouped; no new test file and no production layout change.
+- [ ] Run focused regression and full local Go tests.
+- [ ] Run `go vet ./...` and record actual local output.
+- **Status:** regression and tracking docs committed; local validation pending. CI ignored.
+- **Detailed plan:** [1292-stage-transitive-bfc-percentage-min-height-max-height.md](1292-stage-transitive-bfc-percentage-min-height-max-height.md).
