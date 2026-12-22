@@ -685,3 +685,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Source fix committed; local focused and full test execution remain pending. CI is ignored. |
 
 - **Code commit:** ebf3afab159f0098ab9a51b0df5642bc0b9fafb9.
+
+
+## BF-084 — Make inline parent-edge regression table declarations unambiguous
+
+| Field | Details |
+|---|---|
+| Symptom | Local `go test ./... -count=1 -v -timeout 10s` reported Go composite-literal errors in `TestLayoutInlineContentBlocksParentEdgeMarginCollapse`. |
+| Root cause / ambiguity | The grouped test struct field declarations made the reported mixed keyed/positional literal diagnostic harder to localize against the current remote source. The table entries are intended to use keyed fields throughout. |
+| Fix | Expanded the grouped field declarations into one field per line, keeping every test case keyed. This is a syntax-only test-maintenance change; layout behavior is unchanged. |
+| Validation | Source committed; local focused and full test execution remain pending. CI is ignored. |
+
+- **Code commit:** 936bc27f3aa5b057745813db91fc6713b5c563a3.
