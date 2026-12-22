@@ -5165,18 +5165,13 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	setStage("create page")
-	page, err := browser.NewPage()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// Keep cleanup bounded. Register cleanup before the lock-release defer so
-	// LIFO defer order releases the deliberately held page lock first.
+	// Keep cleanup bounded and register it immediately after Browser creation,
+	// so even a NewPage failure cannot leak Browser-owned resources.
 	var unlockPageOnce sync.Once
 	pageLockHeld := false
+	var page *Page
 	unlockPage := func() {
-		if !pageLockHeld {
+		if !pageLockHeld || page == nil {
 			return
 		}
 		unlockPageOnce.Do(func() {
@@ -5197,6 +5192,14 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 			t.Errorf("deferred Browser.Close cleanup did not finish within 1s; goroutines:\n%s", pageTestGoroutineDump())
 		}
 	}()
+
+	setStage("create page")
+	page, err = browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Register after Browser cleanup so LIFO defer order releases the
+	// deliberately held page lock before Browser.Close runs.
 	defer unlockPage()
 
 	// Hold the page lock so Browser.Close can publish its closed state but
