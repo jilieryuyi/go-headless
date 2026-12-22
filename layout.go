@@ -50,7 +50,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 			continue
 		}
 		childStyle := computeNodeStyle(child, rules)
-		if childStyle["display"] == "none" || childStyle["display"] == "inline" || childStyle["display"] == "inline-block" {
+		if childStyle["display"] == "none" || isInlineLevelDisplay(childStyle["display"]) {
 			continue
 		}
 		childY := cursor
