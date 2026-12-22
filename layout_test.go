@@ -3739,3 +3739,75 @@ func TestLayoutBorderBoxMaxHeightIncludesVerticalEdges(t *testing.T) {
   t.Errorf("content y = %v, want 5", box.Content.Y)
  }
 }
+
+
+// Stage 1183: border-box width constraints include horizontal padding and borders.
+func TestLayoutBorderBoxWidthIncludesHorizontalEdges(t *testing.T) {
+ source := `<html><head><style>
+  body { margin: 0; }
+  .box { box-sizing: border-box; border-style: solid; width: 20px; padding-left: 2px; padding-right: 6px; border-left-width: 3px; border-right-width: 4px; }
+ </style></head><body><div class="box"></div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+  t.Fatalf("unexpected layout structure: %+v", boxes)
+ }
+ box := boxes[0].Children[0].Children[0]
+ if box.Content.Width != 5 {
+  t.Errorf("border-box content width = %v, want 5 (20 - 2 - 6 - 3 - 4)", box.Content.Width)
+ }
+ if box.Content.X != 5 {
+  t.Errorf("content x = %v, want 5 (left border + padding)", box.Content.X)
+ }
+ if box.BorderLeft != 3 || box.BorderRight != 4 || box.PaddingLeft != 2 || box.PaddingRight != 6 {
+  t.Errorf("unexpected horizontal edges: border=(%v,%v) padding=(%v,%v)", box.BorderLeft, box.BorderRight, box.PaddingLeft, box.PaddingRight)
+ }
+}
+
+
+// Stage 1184: border-box min-width is converted to the content-box constraint.
+func TestLayoutBorderBoxMinWidthIncludesHorizontalEdges(t *testing.T) {
+ source := `<html><head><style>
+  body { margin: 0; }
+  .box { box-sizing: border-box; border-style: solid; width: 10px; min-width: 20px; padding-left: 2px; padding-right: 6px; border-left-width: 3px; border-right-width: 4px; }
+ </style></head><body><div class="box"></div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+  t.Fatalf("unexpected layout structure: %+v", boxes)
+ }
+ box := boxes[0].Children[0].Children[0]
+ if box.Content.Width != 5 {
+  t.Errorf("border-box min-width content = %v, want 5 (20 - 2 - 6 - 3 - 4)", box.Content.Width)
+ }
+ if box.Content.X != 5 {
+  t.Errorf("content x = %v, want 5", box.Content.X)
+ }
+}
+
+
+// Stage 1185: border-box max-width is converted to the content-box constraint.
+func TestLayoutBorderBoxMaxWidthIncludesHorizontalEdges(t *testing.T) {
+ source := `<html><head><style>
+  body { margin: 0; }
+  .box { box-sizing: border-box; border-style: solid; width: 30px; max-width: 20px; padding-left: 2px; padding-right: 6px; border-left-width: 3px; border-right-width: 4px; }
+ </style></head><body><div class="box"></div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+  t.Fatalf("unexpected layout structure: %+v", boxes)
+ }
+ box := boxes[0].Children[0].Children[0]
+ if box.Content.Width != 5 {
+  t.Errorf("border-box max-width content = %v, want 5 (20 - 2 - 6 - 3 - 4)", box.Content.Width)
+ }
+ if box.Content.X != 5 {
+  t.Errorf("content x = %v, want 5", box.Content.X)
+ }
+}
