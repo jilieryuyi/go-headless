@@ -13766,3 +13766,12 @@ Status: regression committed; local validation pending.
 - [x] Add both geometry cases to the existing grouped `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table in `layout_test.go`; no new test file.
 - [ ] Run the focused grouped BFC regression and full local Go suite. The previous 4,797-pass result predates Stages 1070–1071 and does not validate these changes. CI ignored.
 
+### Stage 1230 — Order-independent CSS Display outer/inner keyword pairs
+
+**Status: IMPLEMENTED; FOCUSED VALIDATION PENDING.**
+
+- [x] Accept BFC-establishing outer/inner pairs in either order: `flow-root block`, `flex block`, `grid inline`, and `table inline`.
+- [x] Preserve the existing forward-order forms and both `list-item flow-root` permutations.
+- [x] Add the reversed-order geometry cases to the existing grouped BFC test in `layout_test.go`; no new test file.
+- [ ] Run the focused grouped BFC regression, then the full local Go suite. The previously reported 4,797-pass run predates Stages 1070–1072 and does not validate the new changes. CI ignored.
+
