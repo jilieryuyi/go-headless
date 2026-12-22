@@ -11157,6 +11157,32 @@ func TestLayoutEmptyTopMarginStrutRejectsMismatchedFirstChildBox(t *testing.T) {
 	}
 }
 
+// Stage 1568: top-edge reconstruction must reject a mismatched first layout child.
+func TestLayoutBoxTopMarginStrutRejectsMismatchedFirstChildBox(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 12px; }
+		.first { height: 0; margin-top: 90px; }
+	</style></head><body>
+		<div class="outer"><div class="first"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := doc.QuerySelector(".outer").node
+	box := &LayoutBox{
+		TagName: "div",
+		MarginTop: 12,
+		Children: []*LayoutBox{{TagName: "not-first", MarginTop: 900}},
+	}
+	got := layoutBoxTopMarginStrut(node, box, collectCSSRules(doc))
+	if got.positive != 12 || got.negative != 0 {
+		t.Fatalf("top-edge strut with mismatched first child box = (+%v,%v), want (+12,0); unrelated layout margins must not leak into the ancestor",
+			got.positive, got.negative)
+	}
+}
+
 // Stage 1524: non-whitespace inline content before the first block prevents
 // its top margin from collapsing through the parent's top edge.
 func TestLayoutEmptyTopMarginStrutStopsAtLeadingInlineText(t *testing.T) {
