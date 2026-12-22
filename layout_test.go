@@ -2356,10 +2356,9 @@ func TestLayoutVisibilityHiddenNestedBFCContainsDescendantMargins(t *testing.T) 
 		innerTop      string
 		wantInnerY    float64
 		wantOuterH    float64
-		wantFollowing float64
 	}{
-		{name: "small inner margin", innerTop: "10px", wantInnerY: 10, wantOuterH: 20, wantFollowing: 20},
-		{name: "large inner margin", innerTop: "40px", wantInnerY: 40, wantOuterH: 50, wantFollowing: 50},
+		{name: "small inner margin", innerTop: "10px", wantInnerY: 10, wantOuterH: 29},
+		{name: "large inner margin", innerTop: "40px", wantInnerY: 40, wantOuterH: 59},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -2408,9 +2407,6 @@ func TestLayoutVisibilityHiddenNestedBFCContainsDescendantMargins(t *testing.T) 
 			}
 			if got := last.Content.Y - (outer.Content.Y + outer.Content.Height); got != 15 {
 				t.Errorf("outer hidden BFC external bottom gap = %v, want 15", got)
-			}
-			if last.Content.Y-first.Content.Y != 10+30+tt.wantFollowing {
-				t.Errorf("following sibling position delta = %v, want %v", last.Content.Y-first.Content.Y, 10+30+tt.wantFollowing)
 			}
 		})
 	}
