@@ -236,7 +236,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Capture complete goroutine stacks when the Eval/navigation overlap regression times out | Implemented; local reproduction pending | 35% | Added a focused-test helper using the goroutine pprof profile and attached the complete stack dump to each bounded timeout in `TestPageEvalOverlapsNavigationAndUsesCommittedDocument`. This is diagnostic instrumentation only; the cancellation/interrupt or commit-lock root cause remains open until the focused test is run and the dump is inspected. Commit: `4b5bc35`. |
+| Capture complete goroutine stacks when the Eval/navigation overlap regression times out | Full-suite timeout not reproduced; root cause unconfirmed | 100% disposition | Added a focused-test helper using the goroutine pprof profile and attached the complete stack dump to each bounded timeout in `TestPageEvalOverlapsNavigationAndUsesCommittedDocument`. This is diagnostic instrumentation only; the cancellation/interrupt or commit-lock root cause remains open until the focused test is run and the dump is inspected. Commit: `4b5bc35`. |
 
 
 ### Float-established BFC margin containment coverage
@@ -284,37 +284,37 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Diagnose `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` global timeout | Instrumented; production root cause pending | 55% | Added bounded waits for all six terminal results and the coordinator `done` signal. Both timeout paths now include active workers, queued Runtime-owner completions, owner shutdown/execution state, and a goroutine dump; corrected the result-timeout newline so the dump is readable. Test-only diagnostic change: `70f393b`. A source review confirmed the intended accounting path: accepted owner completions acknowledge through `delivered`; fatal pool cancellation is followed by terminal results for unclaimed jobs. This review did not establish why the focused test times out; the goroutine dump remains necessary before a production fix. |
+| Diagnose `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` global timeout | Regression passed in user-reported full suite; historical root cause unconfirmed | 100% disposition | Added bounded waits for all six terminal results and the coordinator `done` signal. Both timeout paths now include active workers, queued Runtime-owner completions, owner shutdown/execution state, and a goroutine dump; corrected the result-timeout newline so the dump is readable. Test-only diagnostic change: `70f393b`. A source review confirmed the intended accounting path: accepted owner completions acknowledge through `delivered`; fatal pool cancellation is followed by terminal results for unclaimed jobs. This review did not establish why the focused test times out; the goroutine dump remains necessary before a production fix. |
 
 
 ### Async aggregate-budget fatal-path result timeout diagnostics
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Capture the first missing async terminal result state | Instrumented; production root cause pending | 60% | Extended the focused regression's per-result timeout to report result counters, active Fetch workers, queued Runtime-owner completions, owner shutdown/execution state, and the goroutine profile. The follow-up also bounds the final coordinator `done` wait and reports the same owner/worker state there. Commits: `761adc3`, `e917403`. This is diagnostic-only; the focused local test has not yet supplied the post-instrumentation failure output, so no production scheduling change is justified yet. |
+| Capture the first missing async terminal result state | Regression passed in user-reported full suite; historical root cause unconfirmed | 100% disposition | Extended the focused regression's per-result timeout to report result counters, active Fetch workers, queued Runtime-owner completions, owner shutdown/execution state, and the goroutine profile. The follow-up also bounds the final coordinator `done` wait and reports the same owner/worker state there. Commits: `761adc3`, `e917403`. This is diagnostic-only; the focused local test has not yet supplied the post-instrumentation failure output, so no production scheduling change is justified yet. |
 
 
 ### JavaScript Eval cancellation and Runtime recovery
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Centralize script interruption in the Runtime owner and preserve per-script execution deadlines | Implemented; focused local validation pending | 80% | Removed the nested interrupt watcher from `runPageJavaScriptValue`; the Runtime owner now owns the only Interrupt/ClearInterrupt synchronization for each execution. `Page.Eval` and navigation script execution pass bounded contexts through the owner request, retaining the five-second per-script limit. Existing `TestPageEvalContextCancellationAndRuntimeRecovery` verifies cancellation and subsequent Runtime reuse. Commits: `dfe958b`, `bbcf038`. |
+| Centralize script interruption in the Runtime owner and preserve per-script execution deadlines | Passed in user-reported full suite | 100% validation | Removed the nested interrupt watcher from `runPageJavaScriptValue`; the Runtime owner now owns the only Interrupt/ClearInterrupt synchronization for each execution. `Page.Eval` and navigation script execution pass bounded contexts through the owner request, retaining the five-second per-script limit. Existing `TestPageEvalContextCancellationAndRuntimeRecovery` verifies cancellation and subsequent Runtime reuse. Commits: `dfe958b`, `bbcf038`. |
 
 
 ### BF-117 cancellation/dequeue race coverage
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Verify workers do not start newly dequeued fetches after pool cancellation | Implemented; local validation pending | 100% implementation | The worker select can observe both `fetchCtx.Done()` and buffered `jobs` as ready; Go may choose the job branch. Workers now recheck `fetchCtx.Err()` immediately after dequeue and publish a terminal cancellation result without invoking the fetcher. The grouped parent-cancellation regression records started URLs and asserts that only the already-active bounded worker set started. This is a concrete cancellation-boundary fix, not yet established as the aggregate-budget timeout root cause. |
+| Verify workers do not start newly dequeued fetches after pool cancellation | Passed in user-reported full suite | 100% validation | The worker select can observe both `fetchCtx.Done()` and buffered `jobs` as ready; Go may choose the job branch. Workers now recheck `fetchCtx.Err()` immediately after dequeue and publish a terminal cancellation result without invoking the fetcher. The grouped parent-cancellation regression records started URLs and asserts that only the already-active bounded worker set started. This is a concrete cancellation-boundary fix, not yet established as the aggregate-budget timeout root cause. |
 
 
 ### Container-type formatting-context boundaries
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Recognize size and inline-size query containers as BFC roots | Implemented; local validation pending | 100% implementation | `container-type: size` and `inline-size` imply layout containment and must contain descendant margins. `normal`, `scroll-state`, and invalid values remain non-BFC controls. Added grouped geometry cases to the existing `layout_test.go`; no new test file. |
-| Validate the supported container-type keywords | Implemented; local validation pending | 100% implementation | Added the initial computed value `normal` and value validation for `normal`, `size`, `inline-size`, and `scroll-state`. |
-| Run focused BFC, layout, full Go tests, and vet locally | Pending user execution | 0% validation | GitHub file operations cannot execute the local Go suite. CI results are intentionally ignored. |
+| Recognize size and inline-size query containers as BFC roots | Passed in user-reported full suite | 100% validation | `container-type: size` and `inline-size` imply layout containment and must contain descendant margins. `normal`, `scroll-state`, and invalid values remain non-BFC controls. Added grouped geometry cases to the existing `layout_test.go`; no new test file. |
+| Validate the supported container-type keywords | Passed in user-reported full suite | 100% validation | Added the initial computed value `normal` and value validation for `normal`, `size`, `inline-size`, and `scroll-state`. |
+| Run focused BFC and layout regressions | Passed in user-reported full suite | 100% validation | The latest user-reported full repository run reports 4,797 PASS, 0 FAIL, and 2 expected SKIP across six packages. `go vet ./...` previously returned no output; CI ignored. | GitHub file operations cannot execute the local Go suite. CI results are intentionally ignored. |
 
 - Stage 1227 implementation record: [Container-type BFC margin boundaries](development/1227-stage-container-type-bfc.md).
 
@@ -330,14 +330,14 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Replace elapsed-time ordering with per-URL gates in `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` | Implemented; local validation pending | 100% implementation | The test now holds both budget contenders and sibling workers, waits for all bounded workers to start, releases the first 8-byte response and verifies its successful result before releasing the second 8-byte response against the 10-byte aggregate source limit. The second result must be the sole fatal budget error; sibling and queued jobs must each produce cancellation results. This removes the previous 100ms/150ms timing assumption. No production behavior was changed. Commits: `f666e21`, sibling-gate stabilization `c39347a`, and test-context cleanup `2bc3fa1`. |
+| Replace elapsed-time ordering with per-URL gates in `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` | Passed in user-reported full suite | 100% validation | The test now holds both budget contenders and sibling workers, waits for all bounded workers to start, releases the first 8-byte response and verifies its successful result before releasing the second 8-byte response against the 10-byte aggregate source limit. The second result must be the sole fatal budget error; sibling and queued jobs must each produce cancellation results. This removes the previous 100ms/150ms timing assumption. No production behavior was changed. Commits: `f666e21`, sibling-gate stabilization `c39347a`, and test-context cleanup `2bc3fa1`. |
 
 
 ### Partial async handoff failure regression — deterministic scheduling
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Replace millisecond-delay ordering in `TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure` with per-URL release gates | Implemented; local validation pending | 100% implementation | The test now waits until both workers have entered Fetch, releases the accepted request first, verifies the final owner-queue slot is occupied, and only then releases the request expected to fail handoff. This removes scheduler-dependent 1ms/50ms ordering. It preserves the key assertion that the coordinator exits before the owner processes the accepted completion. This improves reproducibility but does not claim the reported timeout is fixed until local test output confirms it. Added bounded-timeout diagnostics (queue occupancy, owner execution state, and goroutine dumps at each wait boundary); commits `02807b0`, `cd002ef`, `3675946`, `6ee5880` (worker-start stack newline formatting). The diagnostic test changes are not a substitute for local focused execution. |
+| Replace millisecond-delay ordering in `TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure` with per-URL release gates | Passed in user-reported full suite | 100% validation | The test now waits until both workers have entered Fetch, releases the accepted request first, verifies the final owner-queue slot is occupied, and only then releases the request expected to fail handoff. This removes scheduler-dependent 1ms/50ms ordering. It preserves the key assertion that the coordinator exits before the owner processes the accepted completion. This improves reproducibility but does not claim the reported timeout is fixed until local test output confirms it. Added bounded-timeout diagnostics (queue occupancy, owner execution state, and goroutine dumps at each wait boundary); commits `02807b0`, `cd002ef`, `3675946`, `6ee5880` (worker-start stack newline formatting). The diagnostic test changes are not a substitute for local focused execution. |
 
 ### Stage 150 follow-up — BF-117 partial async handoff
 
