@@ -12665,3 +12665,14 @@ Implementation commits: `b4c6044`, `3ce1940`, `87de460`, `bdff3ad`, `118c7f1`.
 - [x] Ignore CI results as requested.
 
 Fix commit: `ec1ef20a1e7c6085140e90f241b78b2c71b17383`.
+
+
+### Stage 1488 — CSS-only whitespace trimming in layout values
+
+- [x] Audit all layout-side value normalization and replace Unicode-aware `strings.TrimSpace` with the shared CSS whitespace trimmer.
+- [x] Preserve NBSP as part of dimensions, percentages, direction values, and other CSS property tokens instead of silently accepting it as surrounding whitespace.
+- [x] Add grouped regression coverage to the existing `layout_test.go` for lengths, percentages, and signed values.
+- [ ] Run focused and full local Go tests; execution has not been performed in this editing session.
+- [x] Ignore CI results as requested.
+
+Implementation and regression tests committed directly to `main`; local validation remains pending.
