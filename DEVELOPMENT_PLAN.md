@@ -17,7 +17,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent async-script completion handoff stalls | In progress | 98% | Coordinator distinguishes fetch-worker completion from accepted Runtime-owner handoff completion; parent cancellation releases it promptly without dropping queued results. Added a grouped partial-handoff/queue-saturation regression proving a later rejected enqueue cannot strand the coordinator while an earlier completion remains queued. Local focused and full validation remain pending. |
-| Stabilize async fetch completion-order regression | Test adjustment committed; validation pending | 100% test update | Retained production ordering by the worker timestamp captured immediately after fetch completion. Expanded the grouped fixture intervals from 10/30/60ms to 50/250/500ms to avoid platform timer-resolution and scheduler-jitter ambiguity. The parser-blocking HTTP-error timeout remains under investigation pending its complete goroutine stack. |
+| Stabilize async fetch completion-order regression | Test adjustment committed; validation pending | 100% test update | Retained production ordering by the worker timestamp captured immediately after fetch completion. Expanded the grouped fixture intervals from 10/30/60ms to 50/250/500ms to avoid platform timer-resolution and scheduler-jitter ambiguity. Corrected the parser-blocking HTTP-error regression to install its EventTarget handler through the Runtime owner rather than accessing Runtime-bound objects from the test goroutine. |
 
 ## Validation policy
 
