@@ -958,6 +958,30 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		return nil, fmt.Errorf("goheadless: candidate JavaScript Runtime owner is not initialized")
 	}
 	totalBytes := priorScriptBytes
+	// Track external script bytes already represented in totalBytes. Candidate
+	// resources can include a required script that was committed before slower
+	// async siblings finish; those pending bytes must remain part of the aggregate
+	// source budget until their execution is accounted for.
+	executedExternalBytes := 0
+	for _, resource := range candidate.loadedResources {
+		if resource != nil && resource.Request.Kind == ResourceKindClassicScript {
+			executedExternalBytes += len(resource.Body)
+		}
+	}
+	committedExternalBytes := func() int {
+		total := 0
+		for _, resource := range candidate.loadedResources {
+			if resource != nil && resource.Request.Kind == ResourceKindClassicScript {
+				total += len(resource.Body)
+			}
+		}
+		return total
+	}
+	aggregateSourceBytes := func() int {
+		pending := committedExternalBytes() - executedExternalBytes
+		if pending < 0 { pending = 0 }
+		return totalBytes + pending
+	}
 	remainingSourceBytes := maxTotalScriptBytes-priorScriptBytes-totalInlineBytes
 	if remainingSourceBytes < 0 { return nil, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded) }
 	scriptBudget := newChildResourceBudget(int64(remainingSourceBytes), candidate.budget)
@@ -982,6 +1006,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			return fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 		}
 		totalBytes += len(source)
+		if script.src != "" {
+			executedExternalBytes += len(source)
+		}
 		recordURL := resolvedURL
 		if script.src != "" {
 			if finalURL, parseErr := url.Parse(sourceURL); parseErr == nil { recordURL = finalURL }
@@ -1094,8 +1121,14 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			}
 			return nil
 		}
-		if completed.fetched == nil || completed.fetched.resource == nil ||
-			!candidate.budget.Reserve(int64(len(completed.fetched.resource.Body))) {
+		if completed.fetched == nil || completed.fetched.resource == nil {
+			return fmt.Errorf("%w: async script fetch returned an incomplete resource", errScriptCommitInfrastructure)
+		}
+		bodyBytes := len(completed.fetched.resource.Body)
+		if bodyBytes > maxTotalScriptBytes-aggregateSourceBytes() {
+			return fmt.Errorf("%w: aggregate script source budget exceeded while committing async script", errResourceBudgetExceeded)
+		}
+		if !candidate.budget.Reserve(int64(bodyBytes)) {
 			return fmt.Errorf("%w: navigation resource budget exhausted while committing async script", errResourceBudgetExceeded)
 		}
 		source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
@@ -1214,7 +1247,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				if result.fetched == nil || result.fetched.resource == nil {
 					return "", "", nil, fmt.Errorf("%w: required script fetch returned an incomplete resource", errScriptCommitInfrastructure)
 				}
-				if int64(len(result.fetched.resource.Body)) > int64(maxTotalScriptBytes-totalBytes) {
+				if len(result.fetched.resource.Body) > maxTotalScriptBytes-aggregateSourceBytes() {
 					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 				}
 				source, sourceURL, commitErr := p.commitFetchedScriptResource(result.fetched, navigationSeq, candidate)
