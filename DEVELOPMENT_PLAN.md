@@ -588,3 +588,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve valid unordered containment combinations | Regression case added; focused validation pending | 100% implementation | Added `contain: paint layout` to ensure valid order-independent components still establish a BFC. |
 | Keep containment grammar regressions grouped with existing BFC tests | Complete | 100% implementation | Added cases to the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table in `layout_test.go`; no new test file. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1076 need a local run after the latest changes. CI ignored. |
+
+### Stage 1077 — Cover valid containment component combinations (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify layout/paint remain BFC-establishing when combined with size, inline-size, or style | Regression cases added; focused validation pending | 100% implementation | Added positive geometry cases for `size layout`, `inline-size style paint`, and the combined `style size paint layout` token set. |
+| Verify duplicate layout/paint components are rejected | Regression cases added; focused validation pending | 100% implementation | Added negative geometry controls for duplicate `layout` and duplicate `paint` tokens. |
+| Keep containment grammar coverage grouped with existing BFC tests | Complete | 100% implementation | All additions remain in the existing grouped test in `layout_test.go`; no new test file and no production behavior change. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1077 require local validation after the latest changes. CI ignored. |
