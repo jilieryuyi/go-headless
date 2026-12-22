@@ -1993,7 +1993,6 @@ func TestLayoutDisplayNoneDescendantDoesNotBlockEmptyMarginCollapseBetweenBFCs(t
 	}
 }
 
-
 func TestLayoutWhitespaceAndCommentsDoNotBlockEmptyMarginCollapseBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name    string
