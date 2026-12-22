@@ -4419,3 +4419,11 @@ Current status: diagnostic instrumentation committed; production cause remains u
 ### Stage 1603 follow-up — timeout attribution
 
 The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (0s)`. Go's `-timeout` is a package-wide test-binary deadline; `(0s)` indicates this test had just started when the 10-second deadline expired. It does not prove this test is deadlocked. Keep the phase watchdog already committed, run this test alone with 15s, then run the full suite with a larger timeout (60s). Do not modify production code based only on this package-wide timeout report.
+
+
+### Stage 1604 — `TestPageEvalDocumentMethodsRequireArguments` timeout attribution
+
+- Reviewed the entire test: it performs a single local HTTP navigation and two finite Eval snippets validating required Document method arguments; no explicit wait loop or intentionally unbounded JavaScript is present.
+- The report says `TestPageEvalDocumentMethodsRequireArguments (0s)`, matching a package-wide test-binary timeout reached as this test starts. It does not prove this test itself hangs.
+- No code change is justified from this truncated stack. Run the test alone with `-timeout 15s`, then the complete suite with `-timeout 60s`. If the focused test hangs, provide its full output and goroutine stack before production changes.
+- CI ignored.
