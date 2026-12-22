@@ -7901,3 +7901,58 @@ func TestLayoutNestedBFCBorderBoxPercentageMinMaxHeightIgnoreAncestorConflicting
 			target.Content.Height, content.Content.Height)
 	}
 }
+
+
+// Stage 1282: intermediate auto-height BFC min-height constraints must not
+// leak definite-height state to a deeper percentage-sized BFC.
+func TestLayoutNestedBFCPercentageMinHeightDoesNotInheritThroughIntermediateMinHeight(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; min-height: 400px; }
+		.middle { display: flow-root; min-height: 300px; }
+		.inner { display: flow-root; box-sizing: border-box; min-height: 50%; padding: 10px 0; border: 5px solid; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 40px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="inner"><div class="target"><div class="content"></div></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected three-level nested BFC percentage min-height layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	inner := middle.Children[0]
+	target := inner.Children[0]
+	content := target.Children[0]
+
+	// Both outer and middle have auto specified heights despite their
+	// nonzero min-heights. Neither used-size constraint establishes a
+	// definite containing-block height for inner's 50% min-height.
+	// Consequently inner remains naturally 40px content-sized; its own
+	// auto height cannot resolve target's 50% height.
+	const epsilon = 1e-9
+	verticalEdges := inner.PaddingTop + inner.PaddingBottom + inner.BorderTop + inner.BorderBottom
+	if math.Abs(outer.Content.Height-400) > epsilon ||
+		math.Abs(middle.Content.Height-300) > epsilon ||
+		math.Abs(inner.Content.Height-40) > epsilon ||
+		math.Abs(verticalEdges-30) > epsilon {
+		t.Errorf("outer/middle/inner content and inner edges = %v/%v/%v/%v, want 400/300/40/30",
+			outer.Content.Height, middle.Content.Height, inner.Content.Height, verticalEdges)
+	}
+	if math.Abs(target.Content.Height-40) > epsilon ||
+		math.Abs(content.Content.Height-40) > epsilon {
+		t.Errorf("deep descendant percentage height unexpectedly resolved: target/content = %v/%v, want 40/40",
+			target.Content.Height, content.Content.Height)
+	}
+}
