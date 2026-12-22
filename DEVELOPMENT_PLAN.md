@@ -306,7 +306,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Verify workers do not start newly dequeued fetches after pool cancellation | Coverage gap identified; implementation pending | 30% | The worker select can observe both `fetchCtx.Done()` and buffered `jobs` as ready; Go may choose the job branch. The existing parent-cancellation regression verifies terminal results but does not assert that queued URLs were never passed to the fetcher. This is a concrete cancellation-boundary risk, not yet established as the aggregate-budget timeout root cause. Next step: add deterministic start tracking and make post-cancellation dequeue publish a cancellation result without invoking the fetcher. |
+| Verify workers do not start newly dequeued fetches after pool cancellation | Implemented; local validation pending | 100% implementation | The worker select can observe both `fetchCtx.Done()` and buffered `jobs` as ready; Go may choose the job branch. Workers now recheck `fetchCtx.Err()` immediately after dequeue and publish a terminal cancellation result without invoking the fetcher. The grouped parent-cancellation regression records started URLs and asserts that only the already-active bounded worker set started. This is a concrete cancellation-boundary fix, not yet established as the aggregate-budget timeout root cause. |
 
 
 ### Container-type formatting-context boundaries
