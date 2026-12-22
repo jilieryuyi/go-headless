@@ -1257,6 +1257,13 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 		if child.Type != xhtml.ElementNode || computeNodeStyle(child, rules)["display"] == "none" {
 			continue
 		}
+		childStyle := computeNodeStyle(child, rules)
+		// A descendant BFC is a margin-collapse boundary: its own top
+		// margin must not be folded into this ancestor's external top strut.
+		if establishesBlockFormattingContext(childStyle) {
+			boxIndex++
+			continue
+		}
 		if boxIndex >= len(box.Children) {
 			break
 		}
