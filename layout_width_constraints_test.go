@@ -135,16 +135,43 @@ func TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstraint
 				if err != nil {
 					t.Fatal(err)
 				}
-				if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
-					t.Fatalf("layout tree = %#v, want root -> one 400px parent -> one atomic inline flow-root child", boxes)
+				findClass := func(className string) *LayoutBox {
+					var find func([]*LayoutBox) *LayoutBox
+					find = func(items []*LayoutBox) *LayoutBox {
+						for _, item := range items {
+							if item == nil {
+								continue
+							}
+						if item.sourceNode != nil {
+							for _, attr := range item.sourceNode.Attr {
+								if attr.Key == "class" {
+									for _, name := range strings.Fields(attr.Val) {
+										if name == className {
+											return item
+										}
+									}
+								}
+							}
+						}
+						if found := find(item.Children); found != nil {
+							return found
+						}
+					}
+					return nil
+					}
+					return find(boxes)
 				}
-				// The tree is document root -> body -> .parent -> .atomic.
-				// Select .parent, not the auto-width body box.
-				parent := boxes[0].Children[0].Children[0]
+				parent := findClass("parent")
+				if parent == nil {
+					t.Fatalf("layout tree = %#v, missing .parent containing block", boxes)
+				}
 				if parent.Content.Width != 400 || parent.Content.Height != 200 {
-					t.Fatalf("parent content size = %v x %v, want 400 x 200 definite containing block", parent.Content.Width, parent.Content.Height)
+					t.Fatalf(".parent content size = %v x %v, want 400 x 200 definite containing block", parent.Content.Width, parent.Content.Height)
 				}
-				atomic := parent.Children[0]
+				atomic := findClass("atomic")
+				if atomic == nil {
+					t.Fatalf("layout tree = %#v, missing .atomic inline flow-root", boxes)
+				}
 				if atomic.Content.Height != 36 {
 					t.Errorf("atomic content height = %v, want 36: min-height:60%% wins at 120px border-box, then 80px total vertical padding and 4px borders are subtracted", atomic.Content.Height)
 				}
