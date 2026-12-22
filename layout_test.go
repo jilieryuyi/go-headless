@@ -15276,3 +15276,56 @@ func TestLayoutOverflowClipNestedBFCContainsDescendantMarginExtrema(t *testing.T
 		})
 	}
 }
+
+
+// Stage 1539: an overflow:clip through-strut remains internal to its ancestor BFC.
+func TestLayoutParentBFCContainsNestedOverflowClipThroughStrut(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; margin-top: 11px; margin-bottom: 13px; }
+		.clip { overflow: clip; margin-top: 17px; margin-bottom: 19px; }
+		.empty { height: 0; margin-top: 30px; margin-bottom: -20px; }
+	</style></head><body>
+		<div class="parent"><div class="clip"><div class="empty"></div></div></div>
+		<div class="next" style="height:5px"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 {
+		t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+	}
+	parent, next := body.Children[0], body.Children[1]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+		t.Fatalf("unexpected parent/clip/empty layout structure: %+v", parent)
+	}
+	clip := parent.Children[0]
+	if clip.Content.Height != 0 || clip.Children[0].Content.Height != 0 {
+		t.Fatalf("clip/empty heights = %v/%v, want 0/0", clip.Content.Height, clip.Children[0].Content.Height)
+	}
+	rules := collectCSSRules(doc)
+	parentNode := doc.QuerySelector(".parent").node
+	clipNode := doc.QuerySelector(".clip").node
+	parentTop := emptyBlockTopMarginStrut(parentNode, parent, rules)
+	parentBottom := emptyBlockBottomMarginStrut(parentNode, parent, rules)
+	clipThrough := emptyBlockMarginStrut(clipNode, clip, rules)
+	if parentTop.positive != 11 || parentTop.negative != 0 {
+		t.Errorf("parent BFC top edge = (+%v,%v), want (+11,0)", parentTop.positive, parentTop.negative)
+	}
+	if parentBottom.positive != 13 || parentBottom.negative != 0 {
+		t.Errorf("parent BFC bottom edge = (+%v,%v), want (+13,0)", parentBottom.positive, parentBottom.negative)
+	}
+	if clipThrough.positive != 30 || clipThrough.negative != -20 {
+		t.Errorf("nested clip through-strut = (+%v,%v), want (+30,-20)", clipThrough.positive, clipThrough.negative)
+	}
+	wantNextY := parent.Content.Y + parent.Content.Height + parent.MarginBottom
+	if next.Content.Y != wantNextY {
+		t.Errorf("following sibling Y = %v, want %v; nested clip strut must remain contained by parent BFC", next.Content.Y, wantNextY)
+	}
+}
