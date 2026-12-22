@@ -13980,3 +13980,6 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet; record actual output.
 - **Commit:** `26594feb575de0bdcc5497ad9dd73f34de67b9ab`.
 - CI ignored.
+
+
+**Follow-up report review:** The user-provided failure log still expects parent height 100px, while the actual layout reports 95px. This is the pre-fix assertion; `241f1da` already corrects the expected parent height to 95px and next sibling Y to 120px on `main`. No runtime fix indicated by this log. Local verification after pulling the corrected commit is pending.
