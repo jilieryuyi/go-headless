@@ -14970,3 +14970,11 @@ Status: regression committed; local validation pending.
 | Preserve each box's authored bottom margin after resolving it against the actual containing-block width | Implementation committed; local validation pending | 100% implementation | Replaced Stage 1470's reconstruction from computed style plus `box.Content.Width` with a private `LayoutBox.authoredBottomMargin` captured at `layoutBlock` creation using the same `availableWidth` as `MarginBottom`. This avoids resolving percentage margins against the box's own content width, which is not the CSS containing-block reference. Bottom-edge reconstruction unions this stable resolved value with the accumulated extrema. No new test file. CI ignored. |
 
 - [Stage 1471 record](development/1471-stage-preserve-resolved-authored-bottom-margin.md)
+
+### Stage 1472 — percentage bottom-margin reference-width regression
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify nested empty bottom-edge reconstruction retains percentage margins resolved against the containing block rather than the narrower child content box | Regression test committed; local validation pending | 100% implementation | Added a case to the existing `layout_test.go` module coverage: an 800px containing block, a 200px empty descendant, and `margin-bottom:10%` must preserve an 80px resolved authored margin and bottom-edge positive extremum. No new test file or production change. CI ignored. |
+
+- [Stage 1472 record](development/1472-stage-percentage-bottom-margin-reference-width.md)
