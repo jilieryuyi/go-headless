@@ -45,7 +45,6 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 	cursor := 0.0
 	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
-	separatedBlockMargins := false
 	for child := d.root.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type != xhtml.ElementNode {
 			continue
@@ -130,6 +129,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	cursor := box.Content.Y
 	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
+	separatedBlockMargins := false
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == xhtml.TextNode {
 			// Non-whitespace text creates inline content between block siblings.
