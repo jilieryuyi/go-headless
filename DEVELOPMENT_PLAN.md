@@ -5308,4 +5308,15 @@ go test ./... -count=1 -v -timeout 300s
 | Cover percentage min/max with border-box sizing | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossPercentageBorderBoxClamping` to existing `layout_test.go`. Uses a 260px containing block, 60% min-width and 70% max-width, with `box-sizing:border-box`, 3px padding, and 2px borders. Expected content widths are 146px and 172px after subtracting horizontal edges. |
 | Verify used margins and actual content position | Implemented in regression | 100% | Both directions and both modern display keyword orders assert horizontal edge values, fixed 13px/17px margins, retained child, and content X including border and padding. |
 | Keep test organization | Complete | 100% | Extends `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
-| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossPercentageBorderBoxClamping$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
+| Validate focused and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1714. Do not rerun the already-passed suite. |
+
+
+### Stage 1715 — Keep atomic inline auto margins zero across percentage border-box clamping (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1714 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed, including percentage border-box min/max constraints with fixed margins. |
+| Cover auto margins combined with percentage border-box constraints | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsKeepAutoMarginsZeroAcrossPercentageBorderBoxClamping` to `layout_test.go`. It combines 40%/90% widths with 60%/70% min/max constraints, border-box sizing, 3px padding, and 2px borders. |
+| Verify auto-margin normalization and content placement | Implemented in regression | 100% | Both LTR/RTL and both modern display keyword orders assert the clamped content widths (146px/172px), zero used horizontal auto margins, retained child, and content X offset from border and padding only. |
+| Keep test organization | Complete | 100% | Extends `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsKeepAutoMarginsZeroAcrossPercentageBorderBoxClamping$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
