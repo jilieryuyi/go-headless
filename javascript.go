@@ -1439,6 +1439,20 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	}
 	go func() {
 		workers.Wait()
+		// A fatal fetch error or parent cancellation can stop the bounded worker
+		// pool while jobs are still queued. Give every unclaimed script one
+		// terminal result as well; the navigation coordinator accounts for
+		// asyncRemaining by result count and must never wait for work that was
+		// abandoned when the pool was canceled.
+		for job := range jobs {
+			terminalErr := fetchCtx.Err()
+			if terminalErr == nil {
+				terminalErr = context.Canceled
+			}
+			results <- completedScriptFetch{
+				script: job.script, completedAt: time.Now(), err: terminalErr,
+			}
+		}
 		// Join accepted Runtime handoffs on normal completion, but make the
 		// join cancellation-aware. Checking fetchCtx.Err() only once before a
 		// WaitGroup.Wait leaves a race: cancellation immediately after the check
