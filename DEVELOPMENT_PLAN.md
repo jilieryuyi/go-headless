@@ -4790,3 +4790,13 @@ go test ./... -count=1 -v -timeout 300s
 | Align all fixture navigation identities to one valid generation | Implemented | 100% | Commit `68d1c80` consistently sets Page `navSeq`, navigation candidate sequence, parser-session generation, and `executeDocumentScripts` navigation sequence to `1017`. This preserves the production non-zero Runtime-owner generation invariant while allowing `notifyRequest` to recognize the async request as belonging to the current navigation. |
 | Verify observer cancellation and async no-commit behavior | Pending user execution | 0% | Repeat the focused regression, then run the complete local test suite. Confirm the Observer fires exactly once, the error matches `context.Canceled`, the async script is not executed/committed, and workers are joined. |
 | Preserve test grouping | Complete | 100% | Existing `page_pipeline_test.go` only; no new test file. |
+
+
+### Stage 1668 — Correct required-fetch aggregate accounting and cancellation fixture generation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix required-fetch async reservation double-counting | Implemented | 100% | Commit `640902a` removes the second subtraction of pending async reservations. `aggregateSourceBytes()` already includes `asyncScriptBudget.Used() - asyncCommittedSourceBytes`; subtracting the same reservation again made the required defer fetch reject before the expected three async resources could be committed. The required response is now compared against the remaining aggregate budget exactly once. |
+| Make the observer-cancellation fixture use a default valid Runtime-owner generation | Implemented | 100% | Commit `beac635` changes the fixture's Page, candidate, parser session, and execution navigation sequence to generation `1`. The parser-session constructor's default is also `1`; keeping the standalone test on this baseline avoids a synthetic non-default generation and maintains a consistent owner/candidate identity. |
+| Verify both reported regressions and the complete suite | Pending user execution | 0% | Run the two focused tests, then the full test suite. Confirm the budget test commits exactly three async scripts plus the defer script, and the cancellation test returns `context.Canceled` without committing/executing the canceled async resource. |
+| Preserve test grouping | Complete | 100% | Existing `page_pipeline_test.go`; no new test files. |
