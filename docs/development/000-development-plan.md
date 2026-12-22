@@ -12471,3 +12471,12 @@ Status: regression committed; local validation pending.
 - [x] Keep both cases in `layout_test.go`; no new test file and no production change.
 - [ ] Run the focused grouped regression locally and inspect any failing geometry before changing layout logic.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1359 — hidden siblings must not erase an existing inline boundary
+
+- [x] Add a text-node boundary followed by a `display:none` inline sibling; the hidden sibling must not clear the already-established boundary (23px expected gap).
+- [x] Add the equivalent case with a visible inline element followed by a hidden inline sibling (23px expected gap).
+- [x] Keep both cases in the existing grouped test in `layout_test.go`; no new test file and no production change.
+- [ ] Run the focused grouped regression locally and use exact failure geometry before changing production logic.
+- **Status:** regression committed; local validation pending. CI ignored.
