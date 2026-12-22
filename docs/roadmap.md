@@ -13599,3 +13599,14 @@ Status: regression committed; local validation pending.
 - [x] Extend the existing grouped constrained-height regression for clamping max-height and positive min-height with a top border; no new test file.
 - [ ] Run focused layout regressions, the full layout suite, full Go tests, and vet with 10-second timeouts; record actual local results.
 - Continue with mixed min/max-height, top-edge, and BFC margin-strut interactions; ignore CI results.
+
+
+### Stage 1215 — Stabilize min-height margin-collapse implementation
+
+**Status: SOURCE CLEANUP COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Recheck the CSS 2.1 8.3.1 normative adjoining-margin pairs and 2012 erratum: min-height does not block parent/first-child top-margin collapse.
+- [x] Preserve the special non-zero computed min-height rule only for the last-child bottom edge when the parent's top margin also collapses with that child's top margin.
+- [x] Remove an obsolete local declaration left after the Stage 1214 predicate refactor; keep the existing positive/zero/percentage min-height regression cases grouped in layout_test.go.
+- [ ] Run focused top/bottom min-height and max-height collapse regressions, full layout tests, full Go tests, and vet; record local output.
+- [ ] Continue with nested margin-strut and clearance coverage; ignore CI results.
