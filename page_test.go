@@ -2557,6 +2557,9 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 	finalStarted := make(chan struct{})
 	finalCanceled := make(chan struct{})
 	finalURL := make(chan string, 1)
+	releaseFinal := make(chan struct{})
+	var releaseFinalOnce sync.Once
+	releaseFinalHandler := func() { releaseFinalOnce.Do(func() { close(releaseFinal) }) }
 	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/stable" {
 			w.Header().Set("X-Stable-Version", "committed")
@@ -2574,10 +2577,15 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 			flusher.Flush()
 		}
 		close(finalStarted)
-		<-r.Context().Done()
+		select {
+		case <-r.Context().Done():
+		case <-releaseFinal:
+		}
 		close(finalCanceled)
 	}))
 	defer finalServer.Close()
+	// Release the blocked handler before server shutdown if an assertion fails.
+	defer releaseFinalHandler()
 	finalURL <- finalServer.URL + "/final"
 
 	redirectServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2617,6 +2625,7 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 	page.OnLoad(func(*Page) { loadCalls++ })
 
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	result := make(chan error, 1)
 	go func() {
 		result <- page.Navigate(ctx, redirectServer.URL+"/start")
@@ -2625,6 +2634,7 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 	case <-finalStarted:
 	case <-time.After(2 * time.Second):
 		cancel()
+		releaseFinalHandler()
 		t.Fatal("redirect chain did not reach the final response")
 	}
 	cancel()
@@ -2634,11 +2644,13 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 			t.Fatalf("redirected Navigate error = %v, want context.Canceled", navigateErr)
 		}
 	case <-time.After(2 * time.Second):
+		releaseFinalHandler()
 		t.Fatal("redirected Navigate did not stop after cancellation")
 	}
 	select {
 	case <-finalCanceled:
 	case <-time.After(2 * time.Second):
+		releaseFinalHandler()
 		t.Fatal("final response handler did not observe cancellation")
 	}
 
