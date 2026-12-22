@@ -929,7 +929,7 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	go func() {
 		defer group.Done()
 		defer close(navigationDone)
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 		defer cancel()
 		for i := 1; i <= 8; i++ {
 			if err := page.Navigate(ctx, server.URL+fmt.Sprintf("/%d", i)); err != nil {
@@ -940,11 +940,12 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	}()
 	go func() {
 		defer group.Done()
+		defer release()
 		select {
 		case <-requestStarted:
 		case <-navigationDone:
 			return
-		case <-time.After(5 * time.Second):
+		case <-time.After(3 * time.Second):
 			errCh <- errors.New("first replacement navigation did not reach the test server")
 			return
 		}
