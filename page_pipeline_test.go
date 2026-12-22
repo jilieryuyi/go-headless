@@ -8489,7 +8489,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 			if path == "/slow-blocking.js" {
 				diagnosticPhase.Store("parser-blocking executor entered")
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
-				if !ok { return errors.New("unexpected runtime type") }
+				if !ok || runtime == nil { return errors.New("unexpected or nil runtime") }
 				if !runtime.Get("asyncErrorMicrotask").ToBoolean() {
 					return errors.New("parser-blocking script began before async error-listener microtask")
 				}
