@@ -14045,7 +14045,7 @@ func TestLayoutNestedBFCFlowRootOverflowClipAutoHeightDoesNotResolveDescendantPe
 		.target { display: flow-root; height: 50%; }
 		.content { height: 40px; }
 		.filler { height: 60px; }
-	</style></head><body><main class="outer"><section class="clipper"><article class="inner"><nav class="target"><p class="content"></p></nav><footer class="filler"></footer></article></section></main></body></html>`
+	</style></head><body><main class="outer"><section class="clipper"><article class="inner"><nav class="target"><p class="content"></p></nav></article><footer class="filler"></footer></section></main></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil {
 		t.Fatal(err)
@@ -14077,8 +14077,8 @@ func TestLayoutNestedBFCFlowRootOverflowClipAutoHeightDoesNotResolveDescendantPe
 			outer, clipper, inner, target, content, filler)
 	}
 	if len(outer.Children) != 1 || outer.Children[0] != clipper ||
-		len(clipper.Children) != 1 || clipper.Children[0] != inner ||
-		len(inner.Children) != 2 || inner.Children[0] != target || inner.Children[1] != filler ||
+		len(clipper.Children) != 2 || clipper.Children[0] != inner || clipper.Children[1] != filler ||
+		len(inner.Children) != 1 || inner.Children[0] != target ||
 		len(target.Children) != 1 || target.Children[0] != content {
 		t.Fatal("flow-root/overflow:clip fixture boxes are not in the expected BFC ancestry")
 	}
