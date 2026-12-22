@@ -4045,3 +4045,12 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Finding:** `runtime_owner.go` currently selects `o.completions` and `o.requests` in the same Go `select`. If an async completion and a parser-blocking JS request are both ready, selection is nondeterministic. Since the async result is not visible to navigation until the owner applies its completion, this may permit the parser-blocking request to begin first. This is a plausible race matching the ordering assertion, but the current run has not provided the diagnostic values needed to confirm it.
 - **Decision:** no production scheduling change yet. Prioritizing all host completions globally could affect cancellation, lifecycle ordering, and fairness; first obtain the focused test's `error events` and `microtask` values.
 - **Validation:** source audit only; local focused test pending. CI ignored.
+
+
+## BF-119 — multiple empty overflow:clip children leak interior sibling margin into bottom strut
+
+- **Symptom:** `TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal` reports an incorrect clip bottom/combined through-strut when interior sibling margins are larger than the clip's outer-edge margins.
+- **Root cause:** The descendant walk reconstructs the last-child bottom edge, but the caller unions the entire `LayoutBox.bottomMarginStrut`, which may include internal sibling margin extrema accumulated by `layoutBlock`.
+- **Fix:** For an `overflow:clip` box with multiple in-flow children, reconstruct the external bottom edge from the authored bottom margin and last in-flow child; do not union the accumulated strut back into the combined through-strut. Preserve prior behavior for single-child clip through-struts and other empty chains.
+- **Regression:** Existing `TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal` in `layout_test.go`.
+- **Validation:** Source-level change committed; focused and full local tests pending. CI ignored.
