@@ -373,3 +373,11 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Complete adjacent async handoff/cancellation validation and full local suite | Pending user execution | 0% | Continue with related async-fetch tests, then full Go tests and vet. CI remains ignored. |
 
 The BF-117 test's verbose output includes intentional checkpoint goroutine dumps on each iteration; these are diagnostic snapshots, not test failures. The first checkpoint is now aligned after the accepted completion has occupied the final owner-queue slot (commit `8fcb1a3`).
+
+
+### BF-117 — adjacent async handoff and cancellation regression validation (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Run the adjacent async-fetch, completion-queue, Runtime-owner shutdown, cancellation, budget, and script-pipeline regressions | User-reported adjacent validation passed | 100% focused adjacent validation | The supplied `bf117-adjacent.log` filtered output shows every listed adjacent test passing, including the queue-full fatal paths, owner close/apply races, parser/deferred-fetch completion pumping, cancellation, and budget revalidation. The BF-117 partial-handoff regression also passed on each occurrence shown in the log. No `FAIL`, panic, or timeout marker was present. Diagnostic goroutine snapshots were emitted but their corresponding test invocations completed with `PASS`; treat those snapshots as instrumentation, not failures. |
+| Run the full local repository test suite and vet | Pending user execution | 0% | Adjacent coverage is not equivalent to full-suite validation. CI remains intentionally ignored. |
