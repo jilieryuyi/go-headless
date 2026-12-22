@@ -15197,3 +15197,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Stop clip through-strut merging when leading/trailing inline content interrupts either edge after nested `display:contents` flattening | Production fix and regression committed; local validation pending | 100% implementation | Both clip-through branches now require the sole empty block to be first and last in-flow child, so inline content cannot be silently ignored by a block-only child count. Added a paired regression for leading text and trailing inline content. CI ignored. |
 
 - [Stage 1533 record](development/1533-stage-overflow-clip-inline-edge-through-struts.md)
+
+
+### Stage 1534 — signed margin extrema at overflow:clip inline boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover positive/negative extrema when inline content blocks one overflow:clip edge and the opposite edge remains collapsible | Regression committed; local validation pending | 100% test implementation | Added four focused cases in the existing `layout_test.go`: leading/trailing inline boundaries with mixed signs and reversed signs. No production change. CI ignored. |
+
+- [Stage 1534 record](development/1534-stage-clip-inline-boundary-signed-extrema.md)
