@@ -18,7 +18,7 @@ Navigation publishes the candidate Document and Runtime owner while holding `nav
 - [x] Implement active Document/generation/owner checks.
 - [x] Add deterministic regression coverage in the existing Page test file.
 - [x] Record the prior user-reported full-suite pass without rerunning it.
-- [ ] Await local validation of this stage's new change and regression.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after the production fix and regression were added.
 - [x] Ignore CI completely.
 
 ## Commits
@@ -29,4 +29,4 @@ Navigation publishes the candidate Document and Runtime owner while holding `nav
 
 ## Validation
 
-The user-reported full-suite success occurred before these Stage 1550 changes. No local test result is claimed for Stage 1550 yet.
+The user subsequently reported the full local suite passed after the Stage 1550 changes. The command was not repeated.
