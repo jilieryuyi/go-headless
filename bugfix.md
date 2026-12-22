@@ -908,3 +908,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Thread the actual containing height through `advanceBlockFlow` and `isEmptyBlockForMarginCollapse`. Top-level flow passes viewport height; nested flow passes the same `contentHeightForChildren` used to lay out that child. |
 | Regression | Existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` covers indefinite `50%`, definite `0%`, definite positive `10%`, and `none`. It remains in `layout_test.go`; no new test file. |
 | Validation | Fix committed directly to `main`; local focused and full Go tests pending. CI ignored. |
+
+
+## BF-103 — Positive percentage max-height was classified as unresolved during sibling flow
+
+| Field | Details |
+|---|---|
+| Symptom | `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness/definite_nonzero_percentage_max-height_remains_a_barrier` reported a 40px following-flow gap instead of 60px for `max-height:10%` with a 200px parent. |
+| Root cause | Empty-block classification could receive a positive resolved child-sizing height while its definiteness flag had been lost through an auto-height wrapper. The percentage max-height helper then treated the declaration as unresolved and allowed the empty margins to collapse through. |
+| Fix | In `isEmptyBlockForMarginCollapse`, preserve a resolved percentage basis when either the explicit definiteness flag is true or the supplied containing height is positive. A 200px basis now resolves 10% to a positive 20px barrier; an auto-height wrapper continues to pass a zero child-sizing height and leaves percentages unresolved. |
+| Regression | Retained the existing grouped `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` case for definite 10%; no new test file. |
+| Validation | Fix committed directly to `main`; focused and full local Go tests pending. CI ignored. |
