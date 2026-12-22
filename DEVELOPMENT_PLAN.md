@@ -5565,4 +5565,16 @@ go test ./... -count=1 -v -timeout 300s
 | Verify final content height and width-based vertical padding | Implemented in regression | 100% | For a 400px border-box width, 10% vertical padding is 40px per side; with 2px borders, the 240px border-box height leaves 156px content height. |
 | Verify nested descendant percentage heights | Implemented in regression | 100% | Child height:50% resolves to 78px; grandchild height:50% resolves to 39px from the child's definite content height. |
 | Cover direction/display variants and consolidate tests | Complete | 100% | Extends existing `layout_width_constraints_test.go`; covers LTR/RTL and both modern inline flow-root display keyword orders. |
-| Validate Stage 1731 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
+| Validate Stage 1731 | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1731 was added; no repeat run needed. |
+
+
+### Stage 1732 — Resolve descendant percentages when min-height exceeds max-height (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1731 full-suite validation | Passed (user-reported) | 100% | User reports the full suite passed after Stage 1731; no duplicate test run. |
+| Cover the CSS min-height/max-height conflict for a nested flow-root | Regression test added; validation pending | 100% test implementation | Parent height:20% (120px), min-height:60% (360px), max-height:40% (240px) against a 600px definite containing block. The minimum constraint must win, yielding a 360px border-box. |
+| Verify the final parent content height and width-based padding | Implemented in regression | 100% | 400px border-box width with 10% padding gives 40px vertical padding per side; 2px borders leave 276px content height. |
+| Verify nested percentage descendants | Implemented in regression | 100% | Child height:50% resolves to 138px; grandchild height:50% resolves to 69px. |
+| Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four variants added to existing `layout_width_constraints_test.go`; no new test file and no production code change. |
+| Validate Stage 1732 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
