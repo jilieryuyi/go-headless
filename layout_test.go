@@ -3512,3 +3512,54 @@ func TestLayoutHiddenBFCAutoHeightContentTrailingMarginStrut(t *testing.T) {
   })
  }
 }
+
+// Stage 1177: max-height limits an auto-height separator containing a taller child.
+func TestLayoutHiddenBFCAutoHeightMaxHeightTrailingMarginStrut(t *testing.T) {
+ for _, tc := range []struct {
+  name string
+  margin, next int
+  gap, height float64
+ }{
+  {"negative", -8, 0, 2, 49},
+  {"zero", 0, 0, 10, 57},
+  {"smaller positive", 3, 8, 18, 65},
+  {"larger positive", 12, 8, 22, 69},
+  {"mixed signs", -5, 8, 13, 60},
+  {"positive then negative", 12, -5, 17, 64},
+  {"negative then positive", -8, 12, 14, 61},
+  {"both negative", -5, -8, 2, 49},
+  {"equal positive", 8, 8, 18, 65},
+ } {
+  t.Run(tc.name, func(t *testing.T) {
+   source := fmt.Sprintf(`<html><head><style>
+    body { margin: 0; }
+    .outer { visibility: hidden; overflow: hidden; }
+    .before, .after { overflow: hidden; height: 10px; }
+    .before { margin-bottom: 20px; }
+    .middle { margin-top: 10px; margin-bottom: %dpx; height: auto; max-height: 2px; border-top-width: 3px; border-bottom-width: 4px; padding-top: 2px; padding-bottom: 6px; }
+    .after { margin-top: %dpx; }
+    .child { height: 4px; overflow: hidden; }
+   </style></head><body><div class="outer">
+    <div class="before"></div><div class="middle"><div class="child"></div></div><div class="after"></div>
+   </div></body></html>`, tc.margin, tc.next)
+   doc, err := parseDocument(strings.NewReader(source))
+   if err != nil { t.Fatal(err) }
+   boxes, err := doc.Layout(800, 600)
+   if err != nil { t.Fatal(err) }
+   body := boxes[0].Children[0]
+   if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+    t.Fatalf("unexpected layout structure: %+v", body.Children)
+   }
+   outer := body.Children[0]
+   before, middle, after := outer.Children[0], outer.Children[1], outer.Children[2]
+   if middle.Content.Height != 2 { t.Errorf("middle height = %v, want 2", middle.Content.Height) }
+   if got := middle.Content.Y - (before.Content.Y + before.Content.Height); got != 25 {
+    t.Errorf("leading gap = %v, want 25", got)
+   }
+   if got := after.Content.Y - (middle.Content.Y + middle.Content.Height); got != tc.gap {
+    t.Errorf("trailing gap = %v, want %v", got, tc.gap)
+   }
+   if outer.Content.Height != tc.height { t.Errorf("outer height = %v, want %v", outer.Content.Height, tc.height) }
+  })
+ }
+}
