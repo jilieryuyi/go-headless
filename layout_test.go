@@ -2347,3 +2347,71 @@ func TestLayoutVisibilityHiddenBFCContainsChildMarginsAndCollapsesExternalMargin
 		t.Errorf("hidden BFC external bottom margin gap = %v, want 15; hidden=%+v last=%+v", got, hidden, last)
 	}
 }
+
+
+// Stage 1147: nested BFC boundaries remain independent inside a hidden BFC.
+func TestLayoutVisibilityHiddenNestedBFCContainsDescendantMargins(t *testing.T) {
+	tests := []struct {
+		name          string
+		innerTop      string
+		wantInnerY    float64
+		wantOuterH    float64
+		wantFollowing float64
+	}{
+		{name: "small inner margin", innerTop: "10px", wantInnerY: 10, wantOuterH: 20, wantFollowing: 20},
+		{name: "large inner margin", innerTop: "40px", wantInnerY: 40, wantOuterH: 50, wantFollowing: 50},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.first { overflow: hidden; margin-bottom: 30px; }
+				.first-child, .inner-child, .last-child { height: 10px; }
+				.hidden-outer {
+					visibility: hidden;
+				overflow: hidden;
+					margin-top: 25px;
+					margin-bottom: -10px;
+				}
+				.inner-bfc { overflow: hidden; margin-top: 5px; margin-bottom: -3px; }
+				.inner-child { margin-top: ` + tt.innerTop + `; margin-bottom: 7px; }
+				.last { display: flow-root; margin-top: 15px; }
+			</style></head><body>
+				<div class="first"><div class="first-child"></div></div>
+				<div class="hidden-outer"><div class="inner-bfc"><div class="inner-child"></div></div></div>
+				<div class="last"><div class="last-child"></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 3 || len(body.Children[1].Children) != 1 ||
+				len(body.Children[1].Children[0].Children) != 1 {
+				t.Fatalf("unexpected nested hidden BFC structure: %+v", body.Children)
+			}
+			first, outer, last := body.Children[0], body.Children[1], body.Children[2]
+			inner := outer.Children[0]
+			child := inner.Children[0]
+			if got := outer.Content.Y - (first.Content.Y + first.Content.Height); got != 30 {
+				t.Errorf("outer hidden BFC external top gap = %v, want 30", got)
+			}
+			if got := child.Content.Y - inner.Content.Y; got != tt.wantInnerY {
+				t.Errorf("inner BFC child top offset = %v, want %v", got, tt.wantInnerY)
+			}
+			if outer.Content.Height != tt.wantOuterH {
+				t.Errorf("outer hidden BFC content height = %v, want %v", outer.Content.Height, tt.wantOuterH)
+			}
+			if got := last.Content.Y - (outer.Content.Y + outer.Content.Height); got != 15 {
+				t.Errorf("outer hidden BFC external bottom gap = %v, want 15", got)
+			}
+			if last.Content.Y-first.Content.Y != 10+30+tt.wantFollowing {
+				t.Errorf("following sibling position delta = %v, want %v", last.Content.Y-first.Content.Y, 10+30+tt.wantFollowing)
+			}
+		})
+	}
+}
