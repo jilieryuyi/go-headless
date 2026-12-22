@@ -2355,7 +2355,7 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Ensure `display:none` siblings do not cause top/bottom empty margin-strut collection to skip a BFC promoted through `display:contents` | Regression committed; local validation pending | 100% test implementation | Stage 1481 adds both edge cases to `layout_test.go`; production layout code unchanged. |
+| Ensure `display:none` siblings do not cause top/bottom empty margin-strut collection to skip a BFC promoted through `display:contents` | Regression committed; local validation pending | 100% test implementation | Stage 1481 adds both edge cases to `layout_test.go`; hidden siblings now carry opposing extreme margins (+500px top / -600px bottom), while the outer top/bottom extrema remain (+12px, 0). Production layout code unchanged. |
 
 
 ### Stage 1480 test expectation correction
