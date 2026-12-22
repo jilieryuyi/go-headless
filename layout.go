@@ -242,7 +242,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	box.bottomMarginStrut = newVerticalMarginStrut(layoutMarginLength(style["margin-bottom"], availableWidth))
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
 		lastChildBox := box.Children[len(box.Children)-1]
-		contentHeight -= lastChildBox.MarginBottom
+		contentHeight -= lastChildBox.bottomMarginStrut.value()
 		box.MarginBottom = collapseVerticalMargins(box.MarginBottom, lastChildBox.MarginBottom)
 		box.bottomMarginStrut = box.bottomMarginStrut.addStrut(lastChildBox.bottomMarginStrut)
 	}
