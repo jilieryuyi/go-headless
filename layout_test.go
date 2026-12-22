@@ -4227,3 +4227,32 @@ func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 			child.Content.Y, wantY)
 	}
 }
+
+// Stage 1197: unresolved percentage min-height does not block top-margin collapse.
+func TestLayoutIndefinitePercentageMinHeightAllowsTopMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { min-height: 50%; }
+		.child { height: 10px; margin-top: 20px; }
+	</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 {
+		t.Fatalf("got %d parent children, want 1", len(parent.Children))
+	}
+	child := parent.Children[0]
+	if child.Content.Y != parent.Content.Y {
+		t.Errorf("child content y = %v, want %v when unresolved percentage min-height permits top-margin collapse",
+			child.Content.Y, parent.Content.Y)
+	}
+}
