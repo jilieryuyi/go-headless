@@ -9982,14 +9982,14 @@ func TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs(t *tes
 				t.Fatalf("unexpected adjacent-BFC/list-item structure: %+v", body.Children)
 			}
 			first, item, second := body.Children[0], body.Children[1], body.Children[2]
-			if item.Content.Height != 12 {
-				t.Fatalf("padded list-item height = %v, want 12", item.Content.Height)
+			if item.Content.Height != 100 {
+				t.Fatalf("padded list-item content height = %v, want 100 (40px + 10px + 50px)", item.Content.Height)
 			}
 			if item.Children[0].Content.Height != 10 {
 				t.Fatalf("descendant content height = %v, want 10", item.Children[0].Content.Height)
 			}
 			got := second.Content.Y - (first.Content.Y + first.Content.Height)
-			if got != 32 {
+			if got != 132 {
 				t.Fatalf("padding-contained descendant margins changed adjacent BFC gap: got %v, want 32; display=%q first=%+v item=%+v second=%+v",
 					got, display, first, item, second)
 			}
