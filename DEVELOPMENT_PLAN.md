@@ -3540,3 +3540,14 @@ go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFe
 | Apply a production scheduler fix and verify it | Not started; evidence required | 0% | Preserve result-once delivery, worker joining, async error-event ordering, and defer execution ordering. No production behavior changed in this stage. |
 
 Validation remains pending user-run focused test; GitHub source operations cannot execute local Go tests. CI ignored completely.
+
+
+### Stage 1595 — Enrich async/defer stall diagnostics with fetch and owner state (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Capture concurrent fetch paths and worker activity on scheduler timeout | Implemented | 100% | The existing focused regression now reports started resource paths, active/max concurrent fetches, and the Runtime-owner completion queue occupancy at either bounded timeout. |
+| Keep diagnostics race-safe | Implemented | 100% | Fetcher state is copied while holding its mutex; goroutine dump remains supplemental. |
+| Prove and fix the production timeout | Awaiting focused local output | 0% | These diagnostics distinguish a fetcher stall from owner-queue saturation or a later lifecycle read stall. No production scheduling behavior changed. |
+
+Validation pending user-run focused test. CI ignored completely.
