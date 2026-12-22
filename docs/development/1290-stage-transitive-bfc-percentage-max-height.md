@@ -16,7 +16,7 @@ Complement Stage 1289 by checking the descendant percentage max-height path thro
 ## Acceptance
 
 - [x] Add `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPercentageMaxHeight` to existing `layout_test.go`.
-- [x] Assert outer/middle/wrapper/inner content heights and inner vertical edges are 400px/200px/100px/100px/30px.
+- [x] Assert outer/middle/wrapper/inner content heights and inner vertical edges are 400px/200px/130px/100px/30px.
 - [x] Assert deeper percentage height remains unresolved at 100px.
 - [ ] Run focused regression, full local Go tests, and vet.
 - CI results ignored.
