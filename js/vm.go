@@ -805,6 +805,11 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 	// error is an uncatchable interruption. Such exceptions must unwind VM
 	// state, but must never enter JavaScript catch or finally blocks.
 	uncatchable := ex != nil && isUncatchableException(ex)
+	if !uncatchable {
+		if originalErr, ok := arg.(error); ok {
+			uncatchable = isUncatchableException(originalErr)
+		}
+	}
 	for len(vm.tryStack) > 0 {
 		tf := &vm.tryStack[len(vm.tryStack)-1]
 		if !uncatchable && (tf.catchPos == -1 && tf.finallyPos == -1 || ex == nil && tf.catchPos != tryPanicMarker) {
@@ -851,7 +856,10 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 		}
 	}
 	if uncatchable {
-		panic(ex)
+		if ex != nil {
+			panic(ex)
+		}
+		panic(arg)
 	}
 	if ex == nil {
 		panic(arg)
