@@ -791,3 +791,5 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Cover nested contents and wrapper style isolation | Added | 100% implementation | Existing `layout_test.go` verifies no wrapper box, child order/size, hidden subtree omission, and no wrapper margin/padding leakage. |
 | Add margin-collapse and inherited-style edge cases | Pending | 0% | Follow-up regression work. |
 | Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+| Verify inherited direction and sibling margin collapse | Added | 100% test coverage | Extended the existing nested contents test with RTL over-constraint resolution and promoted sibling margin collapse. |
