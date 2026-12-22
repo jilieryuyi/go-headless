@@ -293,3 +293,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Capture the first missing async terminal result state | Instrumented; production root cause pending | 60% | Extended the focused regression's per-result timeout to report result counters, active Fetch workers, queued Runtime-owner completions, owner shutdown/execution state, and the goroutine profile. The follow-up also bounds the final coordinator `done` wait and reports the same owner/worker state there. Commits: `761adc3`, `e917403`. This is diagnostic-only; the focused local test has not yet supplied the post-instrumentation failure output, so no production scheduling change is justified yet. |
+
+
+### JavaScript Eval cancellation and Runtime recovery
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Centralize script interruption in the Runtime owner and preserve per-script execution deadlines | Implemented; focused local validation pending | 80% | Removed the nested interrupt watcher from `runPageJavaScriptValue`; the Runtime owner now owns the only Interrupt/ClearInterrupt synchronization for each execution. `Page.Eval` and navigation script execution pass bounded contexts through the owner request, retaining the five-second per-script limit. Existing `TestPageEvalContextCancellationAndRuntimeRecovery` verifies cancellation and subsequent Runtime reuse. Commits: `dfe958b`, `bbcf038`. |
