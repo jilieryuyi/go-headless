@@ -1571,3 +1571,20 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Implement `display: contents` box-tree flattening (2026-12-22)
+
+- **Implementation:** Added `flattenedLayoutChildren`, which recursively promotes descendants of `display: contents`, omits `display: none` subtrees, and retains text nodes as inline-content boundaries.
+- **Integration:** Replaced direct child traversal in document root layout, block child layout, first/last in-flow block child discovery, empty-block subtree analysis, and empty-block margin-strut aggregation. The promoted element retains its original DOM parent, so computed inherited styles continue to follow the DOM ancestry while its generated layout box is attached to the formatting parent's box tree.
+- **Regression:** Added `TestDisplayContentsFlattensNestedLayoutBoxes` in existing `layout_test.go`; covers nested contents, omission of wrapper boxes, promoted child order and dimensions, `display:none` descendants, and isolation from wrapper margin/padding.
+- **Commits:** implementation `3110fdb686e531d36cb898d112c8fd9478586876`; regression `1b87299fb44c45414990552623bcec17c210ad89`.
+- **Validation:** Go tests and vet were not run in this session; local validation remains pending. CI ignored.
+- **Follow-up:** Add targeted margin-collapse and inherited-style tests for promoted descendants before considering this area complete.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestDisplayContentsFlattensNestedLayoutBoxes|TestDocumentBlockLayout|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
