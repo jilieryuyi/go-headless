@@ -5484,3 +5484,13 @@ go test ./... -count=1 -v -timeout 300s
 | Correct Stage 1729 layout-tree traversal | Implemented; validation pending | 100% implementation | Assert root -> parent -> atomic child and bind the parent to `boxes[0].Children[0]`. No production code changed. |
 | Correct Stage 1730 fixture traversal proactively | Implemented; validation pending | 100% implementation | Applied the same root -> parent traversal to avoid the identical fixture defect. |
 | Validate corrected percentage-height regressions | Awaiting user execution | 0% | Run the focused command below; do not rerun tests on the user's behalf. CI ignored. |
+
+
+### Stage 1730 follow-up — Locate fixture boxes by source DOM class (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose reported Stage 1730 failures | Complete | 100% | Positional traversal selected an unstyled 800px wrapper; subsequent edge and descendant assertions therefore inspected the wrong boxes. |
+| Replace positional traversal with source-class lookup | Implemented; validation pending | 100% implementation | Locate `.parent`, `.child`, and `.grandchild` through `LayoutBox.sourceNode` class attributes, independent of anonymous/wrapper depth. |
+| Keep production layout unchanged | Complete | 100% | This is a regression-test fixture correction; no production code modified. |
+| Validate Stage 1730 | Awaiting user execution | 0% | Run the focused test below, then the full suite if it passes. CI ignored. |
