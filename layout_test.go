@@ -6917,3 +6917,42 @@ func TestLayoutBorderBoxAutoWidthMaxWidthCentersAutoMargins(t *testing.T) {
 		t.Errorf("box edges changed: padding=(%v,%v), border=(%v,%v)", box.PaddingLeft, box.PaddingRight, box.BorderLeft, box.BorderRight)
 	}
 }
+
+
+// Stage 1261: percentage min-width wins over max-width for border-box sizing,
+// and RTL distributes negative free space to the direction-sensitive auto margin.
+func TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { width: 800px; }
+		.min-over-max { display: flow-root; box-sizing: border-box; width: 100px; min-width: 50%; max-width: 25%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; margin-left: auto; margin-right: auto; height: 10px; }
+		.rtl-parent { width: 800px; direction: rtl; }
+		.rtl-both-auto { display: flow-root; width: 120%; margin-left: auto; margin-right: auto; height: 10px; }
+		.rtl-left-auto { display: flow-root; width: 120%; margin-left: auto; margin-right: 10px; height: 10px; }
+	</style></head><body><div class="parent"><div class="min-over-max"></div></div><div class="rtl-parent"><div class="rtl-both-auto"></div><div class="rtl-left-auto"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected document/body layout: %+v", boxes)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 || len(body.Children[0].Children) != 1 || len(body.Children[1].Children) != 2 {
+		t.Fatalf("unexpected parent layout: %+v", body.Children)
+	}
+	minOverMax := body.Children[0].Children[0]
+	if minOverMax.Content.Width != 376 || minOverMax.MarginLeft != 200 || minOverMax.MarginRight != 200 || minOverMax.Content.X != 212 {
+		t.Errorf("percentage border-box min-over-max geometry = width:%v margins:(%v,%v) x:%v, want width:376 margins:(200,200) x:212", minOverMax.Content.Width, minOverMax.MarginLeft, minOverMax.MarginRight, minOverMax.Content.X)
+	}
+	for _, tc := range []struct { name string; box *LayoutBox; left, right, x float64 }{
+		{name: "paired auto margins in RTL", box: body.Children[1].Children[0], left: -160, right: 0, x: -160},
+		{name: "left auto margin with fixed right margin in RTL", box: body.Children[1].Children[1], left: -170, right: 10, x: -170},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.box.Content.Width != 960 { t.Errorf("content width = %v, want 960", tc.box.Content.Width) }
+			if tc.box.MarginLeft != tc.left || tc.box.MarginRight != tc.right { t.Errorf("horizontal margins = (%v,%v), want (%v,%v)", tc.box.MarginLeft, tc.box.MarginRight, tc.left, tc.right) }
+			if tc.box.Content.X != tc.x { t.Errorf("content X = %v, want %v", tc.box.Content.X, tc.x) }
+		})
+	}
+}
