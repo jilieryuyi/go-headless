@@ -4613,3 +4613,21 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 - **Organization/policy:** Keep coverage in `page_test.go`; no new test file. No speculative production change. CI ignored completely.
+
+### BF-148 — Runtime-owner cleanup-handler test timeout report
+
+- **Target:** `TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler` in `page_test.go`.
+- **Test behavior:** Creates a standalone Runtime owner, starts two concurrent `close()` calls, blocks the cleanup handler on a test channel, verifies neither close returns early, then releases cleanup and verifies both close calls and `owner.done` complete.
+- **Existing safeguards:** `sync.Once` protects both test channels; the release channel is deferred; individual waits are bounded. Production `close()` stops the owner and waits on `done`; the owner closes `done` only after its cleanup handler returns.
+- **Test cleanup gap fixed:** Added a deferred owner cleanup after construction. It releases the deliberately blocked cleanup handler first, then calls `owner.close()` to wait for the owner goroutine on every test exit, including early assertion failures. This ordering avoids waiting on a cleanup handler that is still blocked.
+- **Timeout evidence:** The supplied output again contains only `panic: test timed out after 10s`, identifies this test as running for `(0s)`, and truncates the stack before showing a blocked owner goroutine. Recent timeouts have moved among unrelated tests under the same 10s package-wide deadline. This does not prove a production deadlock.
+- **Production changes:** None; do not change Runtime-owner synchronization without a focused reproduction.
+- **Next verification:**
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+- **Organization/policy:** Keep the test in `page_test.go`; no new test file. CI ignored completely.
