@@ -2514,3 +2514,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify conflicting border-box min/max constraints that are both smaller than the vertical padding/border edges preserve min-over-max precedence without producing negative content height | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutBorderBoxConflictingMinMaxBelowVerticalEdges` to the existing `layout_test.go`. With 15px of vertical edges, `min-height: 8px` and `max-height: 4px` both convert to negative content-box constraints; min-height must still win, then the used content height must floor at zero, leaving a 15px outer box. No production change or new test file. Run focused Stages 1502–1504 tests and then the full local suite. CI ignored. |
+
+### Stage 1505 — preserve the min-height margin-collapse boundary with zero content-box height
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a positive border-box `min-height` still prevents empty-through margin collapse when the minimum is smaller than the vertical padding/border edges and the used content height floors at zero | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutBorderBoxMinHeightBelowVerticalEdgesBlocksEmptyThroughMarginCollapse` to the existing `layout_test.go`. The 8px min-height and 4px max-height are both below 15px of vertical edges, so content height is zero but the box still occupies 15px and remains a margin-collapse boundary. With adjoining margins, the expected sibling gap is 75px and parent content height is 95px. No production change or new test file. Focused Stages 1502–1505 tests and full local suite pending. CI ignored. |
