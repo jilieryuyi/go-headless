@@ -23,6 +23,12 @@ type LayoutBox struct {
 	PaddingTop, PaddingRight, PaddingBottom, PaddingLeft float64
 	BorderTop, BorderRight, BorderBottom, BorderLeft float64
 	Children []*LayoutBox
+
+	// Preserve the positive and negative extrema of margins that collapse
+	// through this box's first/last in-flow descendants. A single summed
+	// MarginTop/MarginBottom cannot represent a multi-box collapse chain.
+	topMarginStrut    verticalMarginStrut
+	bottomMarginStrut verticalMarginStrut
 }
 
 // Layout calculates the supported block-flow subset for the given CSS-pixel viewport.
@@ -144,12 +150,8 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		!establishesBlockFormattingContext(style) &&
 		!establishesBlockFormattingContext(computeNodeStyle(firstBlockChild, rules)) &&
 		box.BorderTop == 0 && box.PaddingTop == 0
-	if collapseFirstChildTop {
-		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"], availableWidth)
-		box.Content.Y = y + collapseVerticalMargins(box.MarginTop, firstMargin)
-	} else {
-		box.Content.Y = y + box.MarginTop
-	}
+	box.topMarginStrut = blockTopMarginStrut(node, availableWidth, rules)
+	box.Content.Y = y + box.topMarginStrut.value()
 	box.Content.Y += box.BorderTop + box.PaddingTop
 	box.Content.Width = contentWidth
 
@@ -201,12 +203,13 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			}
 			continue
 		}
+		childTopStrut := blockTopMarginStrut(child, contentWidth, rules)
 		childY := cursor
 		if hasPreviousBlock {
-			nextTopMargin := layoutMarginLength(childStyle["margin-top"], availableWidth)
-			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
+			combined := previousMargins.addStrut(childTopStrut)
+			childY = cursor - previousMargins.value() + combined.value() - childTopStrut.value()
 		} else if collapseFirstChildTop && child == firstBlockChild {
-			childY -= layoutMarginLength(childStyle["margin-top"], availableWidth)
+			childY -= childTopStrut.value()
 		}
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
@@ -237,10 +240,12 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			style["min-height"], hasDefiniteHeight, collapseFirstChildTop,
 		)
 	}
+	box.bottomMarginStrut = newVerticalMarginStrut(layoutMarginLength(style["margin-bottom"], availableWidth))
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
 		lastChildBox := box.Children[len(box.Children)-1]
 		contentHeight -= lastChildBox.MarginBottom
 		box.MarginBottom = collapseVerticalMargins(box.MarginBottom, lastChildBox.MarginBottom)
+		box.bottomMarginStrut = box.bottomMarginStrut.addStrut(lastChildBox.bottomMarginStrut)
 	}
 	if heightSpecified {
 		contentHeight = contentHeightForChildren
@@ -613,12 +618,33 @@ func collapseVerticalMargins(a, b float64) float64 {
 }
 
 
+// blockTopMarginStrut collects the complete adjoining first-child margin
+// chain. Keeping the positive and negative extrema separate is essential:
+// collapsing each parent/child pair first is not associative with the margin
+// of the preceding sibling.
+func blockTopMarginStrut(node *xhtml.Node, availableWidth float64, rules []cssRule) verticalMarginStrut {
+	if node == nil {
+		return verticalMarginStrut{}
+	}
+	style := computeNodeStyle(node, rules)
+	strut := newVerticalMarginStrut(layoutMarginLength(style["margin-top"], availableWidth))
+	if layoutLength(style["border-top-width"]) != 0 || layoutLength(style["padding-top"]) != 0 ||
+		establishesBlockFormattingContext(style) {
+		return strut
+	}
+	first := firstInFlowBlockChild(node, rules)
+	if first == nil || establishesBlockFormattingContext(computeNodeStyle(first, rules)) {
+		return strut
+	}
+	return strut.addStrut(blockTopMarginStrut(first, availableWidth, rules))
+}
+
 // advanceBlockFlow updates the block cursor and the pending bottom-margin strut.
 // Empty blocks with no in-flow content, vertical padding, or border collapse
 // their own top and bottom margins through to adjacent block siblings.
 func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious bool, node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, availableHeight float64, rules []cssRule) (float64, verticalMarginStrut) {
 	if !isEmptyBlockForMarginCollapse(node, box, hasDefiniteHeight, availableHeight, rules) {
-		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, newVerticalMarginStrut(box.MarginBottom)
+		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, box.bottomMarginStrut
 	}
 
 	collapsed := emptyBlockMarginStrut(node, box, rules)
