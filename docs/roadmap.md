@@ -14803,3 +14803,13 @@ Status: regression committed; local validation pending.
 - CI results ignored.
 
 - [Stage 1453 record](development/1453-stage-display-contents-percentage-min-height-margin-barrier.md)
+
+### Stage 1454 — promoted border-box percentage min-height margin barrier
+
+- [x] Cover nested `display:contents` promotion with `box-sizing:border-box`, vertical padding, and borders.
+- [x] Assert the 50% minimum resolves to a 100px border box / 86px content box and retains a 160px sibling gap.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests; validation remains pending.
+- CI results ignored.
+
+- [Stage 1454 record](development/1454-stage-display-contents-border-box-percentage-min-height.md)
