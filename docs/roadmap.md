@@ -13213,3 +13213,13 @@ Status: regression committed; local validation pending.
 - [x] Assert 4px content height, 30px and 5px gaps, and 59px outer height.
 - [ ] Run focused regression with a 10-second timeout and record actual results.
 - [ ] Continue mixed block/BFC boundary coverage independently of CI results.
+
+
+### Stage 1158 — Minimum height overrides maximum height
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover min-height exceeding max-height on an ordinary block between BFCs.
+- [x] Assert 12px content height, 30px and 5px gaps, and 67px outer height.
+- [ ] Run focused regression with a 10-second timeout and record actual results.
+- [ ] Continue mixed block/BFC boundary coverage independently of CI results.
