@@ -1919,7 +1919,7 @@ func pageTestGoroutineDump() string {
 	buffer := make([]byte, maxDumpBytes)
 	n := runtime.Stack(buffer, true)
 	if n == len(buffer) {
-		const truncated = "\\n[goroutine dump truncated at 256 KiB]"
+		const truncated = "\n[goroutine dump truncated at 256 KiB]"
 		if len(truncated) < len(buffer) {
 			copy(buffer[len(buffer)-len(truncated):], truncated)
 		}
