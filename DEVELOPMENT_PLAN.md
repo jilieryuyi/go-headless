@@ -3084,3 +3084,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify a regular empty ancestor wrapper inherits only the first/last external margin extrema from a multi-child `overflow:clip` descendant | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyWrapperPreservesThreeChildClipOuterEdges` to existing `layout_test.go`. Checks wrapper top (+13px,-11px), bottom (+6px,-23px), through (+13px,-23px) while internal sibling margins remain isolated; includes nested `display:contents`, hidden extreme-margin nodes, and source-node/LayoutBox identity. No production change or new test file. Test commit: `8a0a47e3b126077087b0937dc9627b86643dd8bf`; stage record: `f0655e009493aaded31c82c6d6ff231854ce3888`. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1557 — nested empty ancestors stop at a promoted overflow:clip BFC (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify top and bottom margin-edge propagation across nested ordinary ancestors stops at a flow-root promoted through `overflow:clip` and nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyAncestorsStopAtPromotedClipBFC` to existing `layout_test.go`. Checks outer top (+38px,0), bottom (+6px,-47px); extreme BFC/descendant and hidden-node margins must remain isolated. Checks source-node/LayoutBox identity. No production change or new test file. Test commit: `8075b109f10835c918c86c7999fbfe2ffe76a5eb`; stage record: `feb6fefaa26e66f9bae1ce5a48912802078e628b`. Focused/full local validation pending; CI ignored. |
