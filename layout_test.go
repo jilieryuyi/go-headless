@@ -3937,3 +3937,52 @@ func TestLayoutBorderBoxPercentageWidthIncludesHorizontalEdges(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1190: percentage border-box height constraints subtract vertical edges.
+func TestLayoutPercentageBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { height: 400px; }
+		.box { box-sizing: border-box; border-style: solid;
+			border-top-width: 3px; border-bottom-width: 4px;
+			padding-top: 5px; padding-bottom: 8px; }
+		.percent-height { height: 50%; }
+		.percent-min { min-height: 60%; }
+		.percent-max { height: 300px; max-height: 50%; }
+	</style></head><body><div class="parent">
+		<div class="box percent-height"></div>
+		<div class="box percent-min"><div style="height: 1px; overflow: hidden"></div></div>
+		<div class="box percent-max"><div style="height: 300px; overflow: hidden"></div></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	if len(children) != 3 {
+		t.Fatalf("got %d constrained children, want 3", len(children))
+	}
+	// The vertical border and padding edges total 20px.
+	for i, want := range []float64{180, 220, 180} {
+		if got := children[i].Content.Height; got != want {
+			t.Errorf("case %d content height = %v, want %v after subtracting 20px vertical edges", i, got, want)
+		}
+		if got := children[i].Content.Y; got != children[i].MarginTop+8 {
+			t.Errorf("case %d content y = %v, want margin-top + 8px", i, got)
+		}
+		if children[i].BorderTop != 3 || children[i].BorderBottom != 4 ||
+			children[i].PaddingTop != 5 || children[i].PaddingBottom != 8 {
+			t.Errorf("case %d vertical edges changed: border=(%v,%v) padding=(%v,%v)",
+				i, children[i].BorderTop, children[i].BorderBottom,
+				children[i].PaddingTop, children[i].PaddingBottom)
+		}
+	}
+}
