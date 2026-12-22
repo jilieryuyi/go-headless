@@ -4121,3 +4121,13 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Conclusion:** the supplied stack is truncated before the blocked goroutine stacks. It does not identify whether the wait is in Runtime-owner termination, `jsMu`, `ownerMu`, Browser deregistration, or test teardown. No production locking change is justified yet; avoid a speculative patch that could introduce lock inversion.
 - **Next evidence needed:** complete timeout dump, particularly every goroutine stack containing `Page.Close`, `pageRuntimeOwner.run`, `pageRuntimeOwner.close`, `Browser.Close`, and mutex/channel waits.
 - **Scope:** diagnosis only; no new test file and no production source change. Continue directly on `main`; CI ignored.
+
+
+
+## BF-126 — concurrent Page.Close test did not exercise Runtime-owner shutdown
+
+- **Related test:** `TestPageConcurrentCloseWaitsForCleanup` in existing `page_test.go`.
+- **Finding:** The test created a fresh Page without navigating; `NewPage` leaves `jsOwner == nil`. Thus the test's comment claimed to cover Runtime-owner detachment, but its actual path skipped `pageRuntimeOwner.close()`.
+- **Change:** Install an idle Runtime owner for generation 1 before taking the test's deliberate `jsMu` lock. The first `Page.Close` must now stop and wait for the owner before blocking on page-state cleanup. Assert that `owner.done` is closed after both concurrent Close calls return.
+- **Scope:** Existing test only; no production synchronization changes and no new test file. Directly on `main`; CI ignored.
+- **Validation:** Local focused/full test runs pending.
