@@ -1025,3 +1025,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify nested BFC percentage min/max-width containing-block references | Regression added; validation pending | 100% test implementation | Added `TestLayoutNestedBFCAndDisplayContentsPercentageWidthReference` to `layout_test.go`; an 800→400→200px flow-root chain checks 75% min-width (150px) overriding 60% max-width (120px) against the innermost containing block. |
 | Verify display:contents wrappers do not become containing blocks or contribute box edges | Regression added; validation pending | 100% test implementation | Nested contents wrappers carry large padding/margins but generate no boxes; the promoted child's 75% min-width resolves against the actual 800px parent (600px). |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1261 follow-up — fix regression fixture tree assertion
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct expected body child count in `TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins` | Fixed | 100% | The fixture has two sibling top-level block containers (`.parent` and `.rtl-parent`); the prior structural assertion incorrectly expected one body child and failed before geometry checks. Updated assertion to require two. Production layout unchanged. |
+| Re-run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
