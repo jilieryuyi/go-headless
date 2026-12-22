@@ -5294,12 +5294,20 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		.right-auto { width: 100px; margin-left: 50px; margin-right: auto; }
 		.overconstrained { width: 450px; margin-left: 20px; margin-right: 30px; }
 		.auto-width { width: auto; margin-left: auto; margin-right: auto; }
+		.min-centered { width: 100px; min-width: 200px; margin-left: auto; margin-right: auto; }
+		.max-centered { width: 300px; max-width: 200px; margin-left: auto; margin-right: auto; }
+		.percent-centered { width: 50%; margin-left: auto; margin-right: auto; }
+		.border-centered { box-sizing: border-box; width: 200px; padding-left: 10px; padding-right: 10px; margin-left: auto; margin-right: auto; }
 	</style></head><body><div class="wrap">
 		<div class="centered"></div>
 		<div class="left-auto"></div>
 		<div class="right-auto"></div>
 		<div class="overconstrained"></div>
 		<div class="auto-width"></div>
+		<div class="min-centered"></div>
+		<div class="max-centered"></div>
+		<div class="percent-centered"></div>
+		<div class="border-centered"></div>
 	</div></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
@@ -5309,7 +5317,7 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		t.Fatalf("unexpected layout structure: %+v", boxes)
 	}
 	children := boxes[0].Children[0].Children[0].Children
-	if len(children) != 5 { t.Fatalf("got %d boxes, want 5", len(children)) }
+	if len(children) != 9 { t.Fatalf("got %d boxes, want 9", len(children)) }
 	tests := []struct {
 		name string
 		wantWidth float64
@@ -5321,6 +5329,10 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		{name: "right auto margin absorbs remaining space", wantWidth: 100, wantLeft: 50, wantRight: 250},
 		{name: "LTR overconstraint adjusts right margin", wantWidth: 450, wantLeft: 20, wantRight: -70},
 		{name: "auto width forces auto margins to zero", wantWidth: 400, wantLeft: 0, wantRight: 0},
+		{name: "min-width is applied before centering", wantWidth: 200, wantLeft: 100, wantRight: 100},
+		{name: "max-width is applied before centering", wantWidth: 200, wantLeft: 100, wantRight: 100},
+		{name: "percentage width is centered", wantWidth: 200, wantLeft: 100, wantRight: 100},
+		{name: "border-box width includes edges when centering", wantWidth: 180, wantLeft: 100, wantRight: 100},
 	}
 	for i, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
