@@ -1656,3 +1656,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Signed margin barriers through nested `display: contents` (2026-12-22)
+
+- **Regression:** Extended existing `TestLayoutInlineContentSeparatesBlockSiblingMargins` in `layout_test.go`; no new test file.
+- **Added cases:** Inline text promoted through two nested contents wrappers separates negative margins (-20px and -30px, expected gap -50px) and mixed-sign margins (+20px and -30px, expected gap -10px).
+- **Purpose:** Ensure flattening preserves inline formatting barriers for signed margin values, not only positive margins.
+- **Commit:** test `54a5be6f98b0630473e90707bf9e33e94e5b5ee1`.
+- **Validation:** Not executed in this session. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutInlineContentSeparatesBlockSiblingMargins$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
