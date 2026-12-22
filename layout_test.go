@@ -4570,13 +4570,23 @@ func TestLayoutPercentageHeightEmptyBlockMarginCollapseDefiniteness(t *testing.T
 			if err != nil { t.Fatal(err) }
 			boxes, err := doc.Layout(800, 600)
 			if err != nil { t.Fatal(err) }
-			if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
-				len(boxes[0].Children[0].Children) != 1 {
-				t.Fatalf("unexpected html/body/parent layout: %+v", boxes)
+			// Locate the fixture parent by its three direct block children instead
+			// of assuming a fixed html/body wrapper depth in the layout result.
+			var children []*LayoutBox
+			var findParent func([]*LayoutBox)
+			findParent = func(nodes []*LayoutBox) {
+				for _, candidate := range nodes {
+					if len(candidate.Children) == 3 {
+						children = candidate.Children
+						return
+					}
+					findParent(candidate.Children)
+					if children != nil { return }
+				}
 			}
-			children := boxes[0].Children[0].Children[0].Children
+			findParent(boxes)
 			if len(children) != 3 {
-				t.Fatalf("got %d parent children, want 3", len(children))
+				t.Fatalf("could not find parent with three block children in layout: %+v", boxes)
 			}
 			before, empty, after := children[0], children[1], children[2]
 			if got := empty.Content.Height; got != tc.wantEmptyHeight {
