@@ -13446,3 +13446,13 @@ Status: regression committed; local validation pending.
 - [x] Assert the resulting 5px content height and content origin in layout_test.go.
 - [ ] Run `go test . -run '^TestLayoutBorderBoxMinHeightIncludesVerticalEdges$' -count=1 -timeout 10s` and record actual results.
 - [ ] Continue layout sizing and block/BFC regression coverage independently of CI.
+
+
+### Stage 1182 — Border-box max-height accounting
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover auto-height content capped by a 20px border-box max-height with vertical padding and borders.
+- [x] Assert the resulting 5px content height and content origin in layout_test.go.
+- [ ] Run `go test . -run '^TestLayoutBorderBoxMaxHeightIncludesVerticalEdges$' -count=1 -timeout 10s` and record actual results.
+- [ ] Continue layout sizing and block/BFC regression coverage independently of CI.
