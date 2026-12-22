@@ -3938,3 +3938,12 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Change:** removed both callback registrations and kept the Runtime-owner setup and `onerror` handler intact. Audited the complete current file: all remaining `diagnosticPhase` references are within the single test that declares the local `atomic.Value`.
 - **Commit:** `0c1bbffa24a94f33219b08fed8e0df00b8a030d7`.
 - **Validation:** source audit confirms no remaining out-of-scope references. Full local Go tests cannot be run through the GitHub editing connection; request the next local test output. CI ignored as requested.
+
+
+## 2026-12-23 — Recheck of repeated diagnosticPhase build error at former lines 8416/8420
+
+- **Reported error:** undefined `diagnosticPhase` at `page_pipeline_test.go:8416` and `:8420`.
+- **Current-main inspection:** fetched the complete current `page_pipeline_test.go` from `main` (blob SHA `d9d38ee32b74e4cc99a2f4bb3ba33c8db9cc2114`). The reported lines are now part of the async HTTP-failure test and contain no `diagnosticPhase` references. The two formerly out-of-scope callback references were removed in commit `0c1bbffa24a94f33219b08fed8e0df00b8a030d7`.
+- **Scope audit:** every remaining occurrence of `diagnosticPhase` belongs to the adjacent async execution-failure/microtask test, which declares `var diagnosticPhase atomic.Value` locally.
+- **Action:** no additional code change; changing current source without a remaining defect would be unsafe. Ensure the local checkout is updated from origin/main before rerunning.
+- **Validation:** source audit only; local full-suite result still pending. CI ignored.
