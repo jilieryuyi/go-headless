@@ -48,3 +48,12 @@ The user reported a compiler error at `page_test.go:8497:48`. The HTML fixture i
 The close-path review found no evidence of a lock-order cycle or a registry race in the current implementation. Browser.Close snapshots the page set and releases `browser.mu` before closing pages; Page.Close publishes its idempotent close state under `navMu`, releases it before waiting for the Runtime owner and `jsMu`, and only later removes itself from the registry. Added `TestBrowserCloseWaitsForConcurrentPageClose` to cover the previously missing overlap where Page.Close is paused in state cleanup while Browser.Close joins it.
 
 The user reported a full-suite pass after the Stage 1551 regression test and fixture correction. No production code was changed. Test commits: `4e85602a13ee16316309ad7038f1e9e36c3db512` (regression test), `196e730064af9b0204a81bfe971603edcd0a9103` (deferred Browser cleanup safeguard).
+
+
+## Stage 1555 — Browser.Close during an active navigation
+
+The lifecycle review traced cancellation from Browser.Close through Page.Close to the navigation context. Navigate publishes its cancellation function while holding `navMu`; Page.Close invalidates the navigation sequence and calls the cancel function after releasing the mutex. The candidate owns any uncommitted Runtime owner and its deferred cleanup closes that owner when Navigate exits. The commit path checks both sequence and context before publishing a candidate. No production-code defect was established.
+
+Added `TestBrowserCloseCancelsInFlightNavigation` in the existing `page_test.go`. It verifies cancellation reaches the HTTP request, Navigate exits, the browser page registry is empty, and repeated Page.Close is safe. The user's full-suite pass was reported before this test was added; the new test awaits local validation. No Go tests were run in this editing session.
+
+Commit: `51fce2ad87425c8d419c5df3a0d76dfd11975099`.
