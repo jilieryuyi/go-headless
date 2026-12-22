@@ -12507,3 +12507,13 @@ Status: regression committed; local validation pending.
 - [x] Keep the scenario in the existing grouped regression; no production change or extra test file.
 - [ ] Run the focused grouped regression locally and report exact failing subtests/geometry before any algorithm change.
 - **Status:** regression refinement committed; local validation pending. CI ignored.
+
+
+### Stage 1405 — Percentage min-height overrides percentage max-height
+
+- [x] Add grouped `layout_test.go` regression coverage for an empty atomic inline `flow-root` with `min-height: 25%` and `max-height: 20%` in a definite 200px containing block.
+- [x] Cover both `content-box` and `border-box`, including vertical padding and borders.
+- [ ] Run the focused regression and broader layout tests locally; record actual results before marking validation complete.
+- [x] Ignore CI results as a development gate, per project instruction.
+
+Implementation commit: `9ee7727756b73c662227d1c48797f4ee9006d1b7`.
