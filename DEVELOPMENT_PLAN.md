@@ -175,3 +175,13 @@ Update the status and progress when a work item is completed; keep tests grouped
 - [x] Strengthen the required-fetch-wins regression to assert exactly three async resources plus the defer resource are committed, with an exact aggregate byte total.
 - [ ] Run the focused script-budget regression and full Go test suite locally; CI results are intentionally ignored.
 - Test coverage remains grouped in `page_pipeline_test.go`; no additional test file is planned.
+
+
+## Async completion during parser-blocking fetch — investigation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reproduce and locate the timeout in TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch | Awaiting complete local goroutine dump | 0% | The fixture starts `/async.js` with a 15 ms delay and `/blocking.js` with a 180 ms delay. The test calls `executeDocumentScripts` with `context.Background()`, so the reported 10 s package timeout does not identify which internal wait is blocked. |
+| Trace async result publication, Runtime-owner completion, and navigation consumption | Source path inspected | 60% investigation | Async workers enqueue owner completions; owner apply/discard callbacks publish into a result channel buffered to the job count and acknowledge through a separately buffered channel. Navigation consumes the result and executes the script through `owner.doForGeneration`. The coordinator joins workers and accepted handoffs. No definitive deadlock is established from source inspection alone. |
+| Apply a root-cause fix and add a grouped regression | Blocked on goroutine evidence | 0% | Do not change channel capacities, cancellation ordering, or owner scheduling without identifying the blocked goroutine. Keep tests in `page_pipeline_test.go`; do not add a new test file. |
+| Run focused and full Go tests locally | Pending user execution | 0% validation | GitHub operations cannot run the local Go test suite; CI is intentionally ignored. |
