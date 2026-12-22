@@ -3091,3 +3091,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify top and bottom margin-edge propagation across nested ordinary ancestors stops at a flow-root promoted through `overflow:clip` and nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyAncestorsStopAtPromotedClipBFC` to existing `layout_test.go`. Checks outer top (+38px,0), bottom (+6px,-47px); extreme BFC/descendant and hidden-node margins must remain isolated. Checks source-node/LayoutBox identity. No production change or new test file. Test commit: `8075b109f10835c918c86c7999fbfe2ffe76a5eb`; stage record: `feb6fefaa26e66f9bae1ce5a48912802078e628b`. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1558 — promoted clip BFC descendant margins preserve outer geometry (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Differentially verify changing descendant margins inside a flow-root promoted through `overflow:clip` does not alter outer ancestor or sibling geometry | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutPromotedClipBFCDescendantMarginsDoNotMoveOuterSiblings` to existing `layout_test.go`. Compares preceding/following siblings, ordinary ancestors, clip, and promoted BFC between +20/-15px and +80/-70px inner-margin cases; checks fixed flow-root/clip/outer heights 10/40/60px. No production change or new test file. Test commit: `3394cd95c030c90ef89d6fdc13787f107c3a1fdf`; stage record: `2d8aae6712c38bf8cd4fb7b57cac837d1ab775a5`. Focused/full local validation pending; CI ignored. |
