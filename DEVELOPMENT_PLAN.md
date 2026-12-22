@@ -926,3 +926,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover same-sign positive and negative margins at both edges of a nested BFC | Regression tests added; validation pending | 100% test implementation | Extended the existing `TestLayoutVisibilityHiddenNestedBFCMixedSignSiblingMargins` table in `layout_test.go`. Positive adjoining margins must collapse to the largest positive value (12px / 20px); negative adjoining margins must collapse to the most negative value (-12px / -20px). Existing mixed-sign cases remain. No production code or new test file. Commit: `ceed066c2a6830cf266bd8930df3241fd8e5ce49`. Local focused/full Go test and vet validation remain pending; CI ignored. |
+
+
+### Promoted flow-root external and descendant margin interaction (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a flow-root promoted through nested `display: contents` preserves its own external margins | Regression test added; validation pending | 100% test implementation | Extended `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in the existing `layout_test.go`. The promoted flow-root uses +20px/-5px margins while its descendant has +30px/+40px margins; assertions cover parent position, descendant position, parent height, and following sibling position (125px). No production change or new test file. Commit: `26594feb575de0bdcc5497ad9dd73f34de67b9ab`. Local focused/full tests and vet remain pending; CI ignored. |
