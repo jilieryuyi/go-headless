@@ -857,3 +857,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify mixed-sign margin strut propagation | Regression coverage added | 100% test implementation | The +20px/-40px/+50px/-30px chain must resolve to +10px. |
 | Keep tests consolidated | Complete | 100% | Extended existing `TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse` in `layout_test.go`; no new test file and no production change. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1103 — Preserve promoted BFC boundaries through nested contents (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify promoted flow-root survives multiple boxless ancestors | Regression coverage added | 100% test implementation | Added a positive-control case with two additional nested `display: contents` wrappers around the promoted `flow-root`. |
+| Verify descendant margins remain contained by the promoted BFC | Regression coverage added | 100% test implementation | Reuses the existing child geometry assertions: grandchild top margin remains inside the flow-root and parent height includes the contained top/bottom margins. |
+| Verify following sibling placement | Regression coverage added | 100% test implementation | The nested promoted flow-root must preserve the same following-sibling Y coordinate as the direct promoted flow-root case. |
+| Keep tests consolidated | Complete | 100% | Extended `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in `layout_test.go`; no new test file and no production change. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
