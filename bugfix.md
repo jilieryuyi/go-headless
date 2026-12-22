@@ -4792,3 +4792,13 @@ go test ./... -count=1 -v -timeout 60s
 #### BF-162 follow-up — Labeled exit for the outer progress loop
 
 A follow-up review caught a Go control-flow detail in the initial timeout-race patch: an unlabeled `break` inside the timer's `select` branch exits only the select, not the surrounding `for`. If the success predicate was already true, the test could then re-enter the loop after consuming its one-shot timer and wait indefinitely. The branch now uses `break waitForProgress` to exit the intended outer loop.
+
+
+### BF-163 — Explicit completion IDs could collide with later generated IDs
+
+- **Target:** `pageRuntimeOwner.enqueueHostCompletionInternal`.
+- **Root cause:** Explicit-ID publication did not advance `completionSequence`. If an explicit completion with ID 1 was accepted while the sequence was 0, the next auto-ID publication also received ID 1. The owner would then treat one of the two distinct completions as a duplicate.
+- **Fix:** Treat `completionSequence` as the high-water mark across both publication paths. After a successful explicit enqueue, store its ID only when it exceeds the previous high-water mark. The update remains under `completionMu`; rejected/full-queue publications do not advance it, and out-of-order explicit IDs do not move it backwards.
+- **Regression:** Added `TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence` to existing `page_test.go`. It queues explicit IDs 7 and 5, then verifies the generated ID is 8 and the queue preserves publication order.
+- **Validation:** Local focused and full-suite Go runs pending. CI ignored completely.
+- **Organization:** Existing `page_test.go`; no new test file.
