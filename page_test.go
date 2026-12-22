@@ -8487,3 +8487,107 @@ func TestNavigationCandidateClosePreservesCommittedRuntimeOwner(t *testing.T) {
 	}
 	owner.close()
 }
+
+// TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation verifies
+// that Page.Close cannot turn a navigation that already published its new
+// Document/Runtime owner into a failed Navigate result while the previous
+// Runtime owner is still draining an in-flight request.
+func TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><body><p>committed</p></body></html>")
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+
+	page.ownerMu.Lock()
+	previousOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if previousOwner == nil {
+		t.Fatal("initial navigation did not install a Runtime owner")
+	}
+
+	requestStarted := make(chan struct{})
+	releaseRequest := make(chan struct{})
+	previousRequest := make(chan error, 1)
+	go func() {
+		_, requestErr := previousOwner.doForGeneration(context.Background(), previousOwner.generation, func(*headlessjs.Runtime) (any, error) {
+			close(requestStarted)
+			<-releaseRequest
+			return nil, nil
+		})
+		previousRequest <- requestErr
+	}()
+	select {
+	case <-requestStarted:
+	case <-time.After(2 * time.Second):
+		close(releaseRequest)
+		t.Fatal("previous Runtime owner request did not start")
+	}
+
+	navigateResult := make(chan error, 1)
+	go func() {
+		navigateResult <- page.Navigate(context.Background(), server.URL+"/replacement")
+	}()
+
+	var committedOwner *pageRuntimeOwner
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		page.ownerMu.Lock()
+		currentOwner := page.jsOwner
+		page.ownerMu.Unlock()
+		if currentOwner != nil && currentOwner != previousOwner {
+			committedOwner = currentOwner
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if committedOwner == nil {
+		close(releaseRequest)
+		t.Fatal("replacement navigation did not publish its Runtime owner")
+	}
+	if got := page.Document(); got == nil || got.GetElementByID("p") == nil {
+		close(releaseRequest)
+		t.Fatal("replacement navigation did not publish its Document before old-owner shutdown")
+	}
+
+	// Commit has happened, but Navigate is still waiting for previousOwner.close.
+	if err := page.Close(); err != nil {
+		close(releaseRequest)
+		t.Fatalf("Page.Close after commit: %v", err)
+	}
+	close(releaseRequest)
+
+	select {
+	case err := <-previousRequest:
+		if err != nil {
+			t.Fatalf("previous Runtime request: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("previous Runtime request did not finish after release")
+	}
+	select {
+	case err := <-navigateResult:
+		if err != nil {
+			t.Fatalf("Navigate returned %v after its commit boundary; want nil", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("committed Navigate did not return after Page.Close")
+	}
+	select {
+	case <-committedOwner.done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Page.Close did not stop the committed Runtime owner")
+	}
+}
