@@ -12764,3 +12764,15 @@ Development record: `docs/development/1539-stage-parent-bfc-contains-overflow-cl
 - [x] Ignore CI results as requested.
 
 Development record: `docs/development/1540-stage-vm-interrupt-propagation.md`.
+
+
+### Stage 1540 correction / Stage 1541 — restore established VM interruption semantics
+
+- [x] Revert the direct uncatchable-error re-panic in `runTryInner`; preserve `vm.handleThrow` as the single VM try-frame unwinding path.
+- [x] Correct the new regression test's raw JavaScript source so its startup callback can execute.
+- [x] Record that the original Page cancellation timeout is still unresolved; do not claim Stage 1540 fixed it.
+- [ ] Re-run JS interruption tests, especially `TestRuntimeInterruptEscapesJavaScriptTryCatch` and `TestInterruptInWrappedFunction2`.
+- [ ] Continue root-cause analysis of Page cancellation based on fresh complete failure output.
+- [x] Commit directly to `main`; CI ignored.
+
+Correction commits: `69ac77dc5558a0fb3282a5a765a347114cbc1771`, `f7f9da5173cf94b814b9b933cc2ed8ab954ad4f7`.
