@@ -179,13 +179,17 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	cursor := box.Content.Y
 	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
+	var previousFlowNode *xhtml.Node
+	var previousFlowBox *LayoutBox
+	inlineBoundarySincePrevious := false
 	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type == xhtml.TextNode {
 			// Non-whitespace text creates inline content between block siblings.
 			// Inline formatting is not laid out yet, but it still prevents the
 			// adjoining block margins on either side from collapsing together.
-			if strings.TrimSpace(child.Data) != "" && hasPreviousBlock {
+			if strings.TrimSpace(child.Data) != "" && previousFlowBox != nil {
 				hasPreviousBlock = false
+				inlineBoundarySincePrevious = true
 			}
 			continue
 		}
@@ -197,8 +201,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			// geometry is outside this block-only layout subset. Preserve the
 			// previous block's bottom margin and apply the next top margin
 			// separately instead of collapsing either margin away.
-			if hasPreviousBlock {
+			if previousFlowBox != nil {
 				hasPreviousBlock = false
+				inlineBoundarySincePrevious = true
 			}
 			continue
 		}
@@ -214,6 +219,27 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
 		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules)
+
+		// BFC child-flow cursor accounting intentionally remains unchanged.
+		// Correct only the visible content edge when two empty promoted blocks
+		// are separated by display:contents inline content, or remain adjacent
+		// through whitespace. The cursor still drives parent content sizing.
+		if establishesBlockFormattingContext(style) && previousFlowBox != nil &&
+			isEmptyBlockForMarginCollapse(previousFlowNode, previousFlowBox, childHasDefiniteHeight, contentHeightForChildren, rules) &&
+			isEmptyBlockForMarginCollapse(child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules) {
+			previousStrut := emptyBlockMarginStrut(previousFlowNode, previousFlowBox, rules)
+			currentStrut := emptyBlockMarginStrut(child, childBox, rules)
+			var contentOffset float64
+			if inlineBoundarySincePrevious {
+				contentOffset = previousStrut.value() + currentStrut.value()
+			} else {
+				contentOffset = previousStrut.addStrut(currentStrut).value()
+			}
+			targetY := previousFlowBox.Content.Y + contentOffset
+			shiftLayoutBoxY(childBox, targetY-childBox.Content.Y)
+		}
+		previousFlowNode, previousFlowBox = child, childBox
+		inlineBoundarySincePrevious = false
 		hasPreviousBlock = true
 	}
 	contentHeight := cursor - box.Content.Y
@@ -272,6 +298,21 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	}
 	box.Content.Height = contentHeight
 	return box
+}
+
+
+// shiftLayoutBoxY moves a laid-out subtree without changing its measured flow
+// contribution. It is used only for the visual content-edge correction of
+// consecutive empty promoted blocks inside a BFC; the parent flow cursor and
+// content-height calculation remain untouched.
+func shiftLayoutBoxY(box *LayoutBox, delta float64) {
+	if box == nil || delta == 0 {
+		return
+	}
+	box.Content.Y += delta
+	for _, child := range box.Children {
+		shiftLayoutBoxY(child, delta)
+	}
 }
 
 // firstInFlowBlockChild returns the first child represented by this block-flow
