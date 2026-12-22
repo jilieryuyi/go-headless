@@ -11511,3 +11511,16 @@ Status: regression committed; local validation pending.
 - [ ] Run the focused regression and adjacent percentage-height tests with a 10-second timeout.
 - [ ] Run the full local Go test suite and `go vet ./...`; fix failures and continue.
 - [ ] Ignore CI results.
+
+
+### Stage 1191 — Conflicting min/max size constraint precedence
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover simultaneous percentage `min-width`/`max-width` with min larger than max.
+- [x] Cover simultaneous percentage `min-height`/`max-height` with min larger than max in a definite containing block.
+- [x] Assert min constraints override max constraints after border-box edge conversion.
+- [x] Keep both axes in one test in existing `layout_test.go`.
+- [ ] Run the focused regression and related width/height constraint tests.
+- [ ] Run the full local Go test suite and `go vet ./...`; repair failures and continue.
+- [ ] Ignore CI results.
