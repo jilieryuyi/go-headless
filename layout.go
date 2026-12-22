@@ -276,10 +276,15 @@ func layoutMaxHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) b
 	if value == "" || strings.EqualFold(value, "none") {
 		return true
 	}
+	if _, ok := layoutLengthValue(value); ok {
+		return false
+	}
 	if _, ok := layoutPercentValue(value); ok {
 		return !hasDefiniteHeight
 	}
-	return false
+	// Invalid or unsupported values are ignored by layoutBlock, so they
+	// must not create a margin-collapse barrier here.
+	return true
 }
 
 // layoutMaxHeightConstrainsContent reports whether the resolved max-height
@@ -319,7 +324,8 @@ func layoutMinHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) b
 	if percent, ok := layoutPercentValue(value); ok {
 		return !hasDefiniteHeight || percent == 0
 	}
-	return false
+	// Invalid or unsupported values are ignored by layoutBlock.
+	return true
 }
 
 // layoutMarginLength accepts negative px values; padding and border widths do not.
@@ -590,7 +596,7 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 		if _, ok := layoutLengthValue(maxHeight); ok {
 			return false
 		}
-		if _, ok := layoutPercentValue(maxHeight); !ok || hasDefiniteHeight {
+		if _, ok := layoutPercentValue(maxHeight); ok && hasDefiniteHeight {
 			// An unresolved percentage max-height computes as none, matching
 			// layoutBlock's rule that percentage max-height needs a definite
 			// containing-block height. A resolved percentage remains a barrier.
