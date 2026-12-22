@@ -12634,3 +12634,11 @@ Implementation commit: `e1c2dc1044d22bca3a1b0697f3f991aa9a394f1e`.
 - [ ] Execute focused and full local Go tests when a repository runtime is available. CI results are intentionally ignored per the current working instruction.
 
 Implementation and test are committed together; see `docs/development/1486-stage-css-whitespace-layout-boundaries.md`.
+
+
+### Stage 1486 follow-up — whitespace fixture correction
+
+- [x] Correct the `css_spaces` fixture to construct actual CSS whitespace bytes rather than literal backslash sequences.
+- [x] Make the mixed CSS-whitespace/NBSP expectation explicit (`false`).
+- [x] Preserve colocated tests in `layout_test.go`; no additional test file.
+- [ ] Await local rerun of `go test ./... -count=1 -v -timeout 10s`; no passing test result is claimed.
