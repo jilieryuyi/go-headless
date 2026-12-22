@@ -1242,3 +1242,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Repository change:** added `scripts/test-windows-d-drive.ps1` (commit `b309712`). The script explicitly sets `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` for the test process, reports C:/D: free space and effective Go paths, runs package builds serially with `-p 1`, and captures the full output at `D:\\go-headless-full.log`. It deliberately does not delete caches or stale temp directories automatically.
 - **Next action:** from the repository root run `powershell -ExecutionPolicy Bypass -File .\\scripts\\test-windows-d-drive.ps1`. If D: is not the writable volume, provide alternate paths with `-WorkRoot`, `-CacheRoot`, and `-LogPath`.
 - **Status:** implementation complete; local execution pending. Do not alter product code or mark full-suite validation successful until a run completes. CI ignored.
+
+
+## Windows test-runner diagnostics refinement (2026-12-22)
+
+- Updated `scripts/test-windows-d-drive.ps1` to report free space for all mounted filesystem drives rather than only C: and D:.
+- This makes alternate-volume runs (`-WorkRoot`, `-CacheRoot`, `-LogPath`) diagnosable without changing the script again.
+- Commit: `eab62d1857985745e51d571564276a4bd71e8043`.
+- **Validation:** script execution is still pending on the user's Windows host; this documentation/code change is not evidence that Go tests pass.
