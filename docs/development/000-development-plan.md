@@ -11984,3 +11984,19 @@ Status: regression committed; local validation pending.
 **Regression commit:** e51fe1f95a0a4d24bc20c899f226615bdd3dffc4.
 **Bugfix ledger commit:** 0110ca1555c3b68a99fe1477f0689b7604821a2b.
 **Validation note:** committed directly to `main`; local Go execution is unavailable through the GitHub connector, so these results remain unverified until run in the user's checkout.
+
+### Stage 1228 — Prevent double application of separated sibling top margins
+
+**STATUS: PRODUCTION CORRECTION AND BUG LEDGER ENTRY COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Remove the extra parent-cursor adjustment introduced by the BF-078 follow-up.
+- [x] Keep the sibling margin-collapse barrier so previous bottom and next top margins remain independent.
+- [x] Reuse positive, negative, and mixed-sign inline-separator regression cases (50px, -50px, and -10px expected gaps).
+- [x] Record the duplicate-margin defect as BF-079 in `bugfix.md`.
+- [ ] Run `TestLayoutInlineContentSeparatesBlockSiblingMargins` and existing adjacent-sibling / empty-block margin-collapse tests.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`; record actual local output.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Production commit:** 664f63fcced8bddfa54ed79e11c4b9775b465e90.
+**Bugfix ledger commit:** pending.
+**Validation note:** committed directly to `main`; no local Go runtime is available through the repository connector, so execution results remain unverified.
