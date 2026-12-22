@@ -2275,6 +2275,59 @@ func TestLayoutAtomicInlineBFCFlattensNestedDisplayContentsDescendants(t *testin
 	}
 }
 
+// TestLayoutAtomicInlineBFCSkipsDisplayNoneDescendantsThroughContents verifies
+// that hidden descendants are omitted while visible block descendants promoted
+// through display:contents remain inside the atomic inline formatting context.
+func TestLayoutAtomicInlineBFCSkipsDisplayNoneDescendantsThroughContents(t *testing.T) {
+	source := `<html><head><style>
+		html, body, .host { margin: 0; }
+		.host { display: flow-root; }
+		.atomic { display: inline flow-root; width: 100px; margin-top: 10px; margin-bottom: 5px; }
+		.contents { display: contents; }
+		.hidden { display: none; height: 90px; margin-top: 70px; margin-bottom: 80px; }
+		.child { height: 10px; margin-top: 30px; margin-bottom: 40px; }
+		.next { height: 10px; margin-top: 15px; }
+	</style></head><body><div class="host">
+		<div class="atomic"><div class="contents">
+			<div class="hidden"></div>
+			<div class="contents"><div class="child"></div><div class="hidden"></div></div>
+		</div></div>
+		<div class="next"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected html/body/host layout structure: %+v", boxes)
+	}
+	host := boxes[0].Children[0].Children[0]
+	if len(host.Children) != 2 {
+		t.Fatalf("host children = %d, want atomic inline box and following block", len(host.Children))
+	}
+	atomic, next := host.Children[0], host.Children[1]
+	if len(atomic.Children) != 1 {
+		t.Fatalf("display:none descendants produced %d atomic children, want only the visible promoted block", len(atomic.Children))
+	}
+	child := atomic.Children[0]
+	if child.Content.Y != 40 || child.Content.Height != 10 ||
+		atomic.Content.Y != 10 || atomic.Content.Height != 80 {
+		t.Errorf("hidden descendants affected atomic geometry: atomic=%+v child=%+v; want atomicY=10 height=80 and childY=40 height=10",
+			atomic, child)
+	}
+	if next.Content.Y != 110 {
+		t.Errorf("following block Y = %v, want 110 after atomic inline BFC", next.Content.Y)
+	}
+	if atomic.TagName != "div" || child.TagName != "div" {
+		t.Errorf("unexpected visible layout tags: atomic=%q child=%q", atomic.TagName, child.TagName)
+	}
+}
+
 func TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow(t *testing.T) {
 	tests := []struct {
 		name, declaration string
