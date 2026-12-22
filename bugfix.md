@@ -2029,3 +2029,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this stage isolates the reference-width handoff after min/max clamping.
 - **Commit:** `5d6f2ac04d3d090a0c227c3800ce21f18f944f7d`.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+## Stage 1270 — nested BFC min-height and descendant percentage-height definiteness
+
+- **Coverage gap:** Existing percentage-height definiteness cases did not isolate the distinction between a resolved min-height and a definite used height on an auto-height nested BFC.
+- **Regression:** Added `TestLayoutNestedBFCMinHeightDoesNotResolveDescendantPercentageHeight` to `layout_test.go`.
+- **Expected geometry:** The outer BFC has definite height 400px; the middle BFC's 50% min-height resolves to 200px. Its auto height remains indefinite for descendants, so a child's 50% height stays auto and its 40px in-flow descendant determines its natural content height.
+- **Production code:** No change; this stage locks down percentage-height definiteness propagation at the min-height boundary.
+- **Commit:** `6474f3ef55443aefd099f227db41dcc358486d7f`.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
