@@ -4877,7 +4877,7 @@ go test ./... -count=1 -v -timeout 300s
 | Audit existing top/bottom edge-strut coverage | Completed | 100% review | Existing Stage 1567 covers leading inline content through nested `display:contents` wrappers for `emptyBlockTopMarginStrut`. The corresponding trailing-inline bottom-edge case was not present in the reviewed test tail. |
 | Add mirrored bottom-edge regression matrix | Implemented | 100% test implementation | Added `TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents` to the existing `layout_test.go`. It checks trailing text and inline elements as barriers, while whitespace and `display:none` remain transparent, and verifies positive/negative strut extrema directly. |
 | Keep production behavior unchanged | Complete | 100% | This is a coverage-only change; no unsupported float/absolute/fixed positioning behavior was introduced and no production layout semantics were changed. |
-| Validate focused regression and full local suite | Pending user execution | 0% | Run `go test ./... -run '^TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not rerun the full suite until the focused test passes. Ignore CI completely. |
+| Validate focused regression and full local suite | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed completely. This validates the retained trailing-inline regression; do not rerun the suite. Ignore CI completely. |
 | Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
 
 
@@ -4888,7 +4888,7 @@ go test ./... -count=1 -v -timeout 300s
 | Audit BFC trigger predicate test matrix | Completed | 100% review | Existing `TestLayoutFloatAndClearFormattingContextBoundaries` covered float/display/clear triggers but omitted several already-implemented independent formatting-context triggers in `establishesBlockFormattingContext`. |
 | Add missing position and containment cases | Implemented | 100% test implementation | Extended the existing table in `layout_test.go` with absolute/fixed versus static/relative positioning; `content-visibility` auto/hidden/visible; size/inline-size/normal container types; and layout/paint/content/strict versus size/style containment. Includes case/whitespace normalization for fixed positioning. |
 | Preserve supported-scope boundaries | Complete | 100% | Predicate-only tests do not claim that absolute/fixed positioning, containment, or container queries have complete layout/rendering implementations. No production code changed. |
-| Validate focused test and full suite | Pending user execution | 0% | Run `go test ./... -run '^TestLayoutFloatAndClearFormattingContextBoundaries$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat prior passing full-suite runs. Ignore CI completely. |
+| Validate focused test and full suite | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed completely, covering the expanded BFC classification matrix. Do not rerun. Ignore CI completely. |
 | Keep tests grouped and changes on main | Complete | 100% | Extended the existing test table in `layout_test.go`; no new test file or branch. |
 
 
@@ -4898,5 +4898,17 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Diagnose user-reported build failure | Completed | 100% | The same Go test function, `TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents`, was declared twice in `layout_test.go` (reported around lines 11257 and 16935). |
 | Consolidate duplicate test coverage | Completed | 100% | Removed the earlier, narrower duplicate declaration and retained the later Stage 1568 variant, which covers trailing text, inline elements, whitespace, and `display:none` through nested `display:contents` wrappers. No coverage scenario was lost; the retained test is the more complete version. |
-| Revalidate Stage 1676 and full package | Pending user execution | 0% | Run `go test ./... -run '^(TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents|TestLayoutFloatAndClearFormattingContextBoundaries)$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
+| Revalidate Stage 1676 and full package | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed completely after syncing/fixing the duplicate declaration. The full suite includes both target regressions; no repeat run requested. |
 | Repository workflow | Complete | 100% | Fixed directly on `main`; reused `layout_test.go`; CI remains intentionally ignored. |
+
+
+
+### Stage 1678 — Cover valid multi-token containment combinations in BFC classification (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit containment predicate coverage | Completed | 100% review | Stage 1676 covered single-token layout/paint/content/strict and size/style-only values. The helper also accepts valid combinations of size/inline-size with layout, paint, and style, but those branches lacked explicit table coverage. |
+| Extend the existing BFC predicate matrix | Implemented | 100% test implementation | Add valid multi-token combinations and invalid duplicate/conflicting/composite combinations to the existing `TestLayoutFloatAndClearFormattingContextBoundaries` table. |
+| Keep scope at predicate semantics | Complete | 100% | No claim that containment layout/paint effects are fully rendered; no production code change. |
+| Validate focused matrix and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutFloatAndClearFormattingContextBoundaries$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing runs; this stage adds new cases. Ignore CI completely. |
+| Keep tests grouped and changes on main | Complete | 100% | Reuse the existing `layout_test.go`; no new test file or branch. |
