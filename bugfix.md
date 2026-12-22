@@ -4131,3 +4131,12 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Change:** Install an idle Runtime owner for generation 1 before taking the test's deliberate `jsMu` lock. The first `Page.Close` must now stop and wait for the owner before blocking on page-state cleanup. Assert that `owner.done` is closed after both concurrent Close calls return.
 - **Scope:** Existing test only; no production synchronization changes and no new test file. Directly on `main`; CI ignored.
 - **Validation:** Local focused/full test runs pending.
+
+
+
+### BF-126 follow-up — assert shutdown ordering
+
+- Strengthened the existing regression so it waits for `owner.done` **before** releasing the deliberately held `page.jsMu`. This makes the intended ordering deterministic: Runtime-owner shutdown must complete without acquiring the Page state lock; only subsequent Page cleanup may wait for that lock.
+- Retained the final owner-stopped assertion after both Close calls return.
+- Commit: `b520242ec838d98c2e18d887d86e31e7ac0fa4d2`.
+- Local validation remains pending; CI ignored.
