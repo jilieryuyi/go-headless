@@ -4921,7 +4921,7 @@ go test ./... -count=1 -v -timeout 300s
 | Audit computed overflow-axis test coverage | Completed | 100% review | Existing childless overflow-clip coverage checked shorthand clip, individual clip/visible axes, and clip paired with hidden/auto. The implementation also coerces visible to auto and clip to hidden when the opposite axis is scroll/overlay; these symmetric combinations were not directly asserted. |
 | Extend existing computed-axis regression matrix | Implemented | 100% test implementation | Added eight cases to `TestLayoutChildlessOverflowClipMarginsUseComputedAxes`, covering both axis directions with scroll/auto and visible/clip plus overlay. Assertions verify computed axis values, BFC classification, and that empty-through margin collapse is blocked. |
 | Preserve implementation scope | Complete | 100% | Test-only change; no production code or unsupported overflow rendering behavior was introduced. |
-| Validate focused matrix and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutChildlessOverflowClipMarginsUseComputedAxes$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing runs. Ignore CI completely. |
+| Validate focused matrix and full local suite | Completed (user-reported full suite) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed completely. Do not rerun. Ignore CI completely. |
 | Keep tests grouped and changes on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
 
 
@@ -4930,9 +4930,9 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Close computed overflow-axis coercion matrix | Completed (user-reported full suite) | 100% | User reports the full local suite passed after Stage 1679. The expanded symmetric overflow-axis cases are therefore accepted; do not repeat that run. |
-| Add integration coverage for representative BFC triggers | Implemented; validation pending | 100% implementation | Added a grouped regression to the existing layout_test.go covering flow-root, overflow hidden/auto, layout/paint containment, content-visibility:auto, size/inline-size query containers, flex, and grid. Each case verifies child top/bottom margins stay inside the formatting context and the following sibling uses only the parent's outer bottom margin. |
+| Add integration coverage for representative BFC triggers | Implemented and validated | 100% implementation | Added a grouped regression to the existing layout_test.go covering flow-root, overflow hidden/auto, layout/paint containment, content-visibility:auto, size/inline-size query containers, flex, and grid. Each case verifies child top/bottom margins stay inside the formatting context and the following sibling uses only the parent's outer bottom margin. |
 | Preserve implementation scope | Complete | 100% | This is a regression matrix for already-classified BFC boundaries; it does not claim flex/grid layout algorithms or out-of-flow positioning are implemented. No production behavior changed and no new test file was created. |
-| Validate focused matrix and full local suite | Pending user execution | 0% | Run go test ./... -run '^TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. Do not inspect or report CI. |
+| Validate focused matrix and full local suite | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed completely. Do not rerun. Ignore CI completely. |
 | Keep changes on main and tests grouped | Complete | 100% | Directly updated main; reused layout_test.go. |
 
 
@@ -4941,9 +4941,9 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Diagnose computed-axis regression | Completed | 100% | The overflow-axis computation already handled overlay, but CSS declaration validation rejected it. Invalid declarations were discarded, leaving both axes at their initial visible values. |
-| Fix overflow keyword validation | Implemented; validation pending | 100% implementation | Added the legacy overlay keyword to the accepted values for overflow, overflow-x, and overflow-y. Existing BFC classification and cross-axis computation already treat overlay as a scroll-container value. |
+| Fix overflow keyword validation | Implemented and validated | 100% implementation | Added the legacy overlay keyword to the accepted values for overflow, overflow-x, and overflow-y. Existing BFC classification and cross-axis computation already treat overlay as a scroll-container value. |
 | Regression coverage | Existing cases retained | 100% | Reuses the two overlay cases in TestLayoutChildlessOverflowClipMarginsUseComputedAxes; no new test file or redundant test added. |
-| Validate focused regression and full suite | Pending user execution | 0% validation | Run go test ./... -run '^TestLayoutChildlessOverflowClipMarginsUseComputedAxes$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. Ignore CI. |
+| Validate focused regression and full suite | Completed (user-reported full suite) | 100% validation | Run go test ./... -run '^TestLayoutChildlessOverflowClipMarginsUseComputedAxes$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. Ignore CI. |
 | Branch and file discipline | Complete | 100% | Direct main update; production fix in css.go, tests remain grouped in layout_test.go. |
 
 
@@ -4952,7 +4952,18 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reconcile reported failures with current main | Completed | 100% source audit | The supplied log used stale expectations for the BFC integration test (50/80 instead of the current 80/110 assertions) and did not include the committed overlay parser acceptance. No production change was justified by that stale log; local checkout synchronization remains unverified. |
-| Extend overlay shorthand regression coverage | Implemented; validation pending | 100% implementation | Added cases for `overflow: overlay`, `overflow: visible overlay`, and `overflow: clip overlay` to the existing computed-axis/empty-through matrix. This exercises shorthand validation and expansion as well as visible/clip cross-axis coercion. |
+| Extend overlay shorthand regression coverage | Implemented and validated | 100% implementation | Added cases for `overflow: overlay`, `overflow: visible overlay`, and `overflow: clip overlay` to the existing computed-axis/empty-through matrix. This exercises shorthand validation and expansion as well as visible/clip cross-axis coercion. |
 | Preserve test organization and scope | Complete | 100% | Reused `layout_test.go`; no new test file and no change to layout algorithms. |
-| Validate current main checkout | Pending user execution | 0% validation | First synchronize local main with `git pull --ff-only origin main`; then run `go test ./... -run '^(TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow|TestLayoutChildlessOverflowClipMarginsUseComputedAxes)$' -count=1 -v` and `go test ./... -count=1 -v -timeout 300s`. Do not claim validation until the user reports results. Ignore CI completely. |
+| Validate current main checkout | Completed (user-reported full suite) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed completely after syncing the latest main revision. This validates the BFC integration, overflow keyword parsing, and shorthand coercion cases. Do not rerun. Ignore CI completely. |
 | Branch and file discipline | Complete | 100% | Direct main update; related cases remain grouped in the existing layout test. |
+
+
+### Stage 1683 — Verify scroll-container BFC margin isolation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Confirm previous overflow/BFC regression stages | Completed (user-reported full suite) | 100% | User reports the complete `go test ./... -count=1 -v -timeout 300s` suite passed. Mark Stages 1679–1682 validated; no rerun requested. |
+| Extend BFC integration matrix for scroll containers | Implemented; validation pending | 100% implementation | Added `overflow: scroll`, legacy `overflow: overlay`, and one-axis visible-to-scroll computed coercion to the existing descendant-margin isolation integration test. The cases verify that scroll-container BFCs contain child margins and preserve following sibling flow. |
+| Preserve supported-scope boundaries | Complete | 100% | The tests validate BFC margin isolation only; they do not claim full scrollport clipping, scrollbar, or overlay rendering. No production behavior changed. |
+| Validate focused matrix and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing runs. Ignore CI completely. |
+| Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
