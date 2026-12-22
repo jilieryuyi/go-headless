@@ -2446,3 +2446,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Resolve `undefined: release` from an accidentally misplaced deferred helper call | Corrected on main | 100% source correction | The release closure belongs only to `TestPageAccessorsConcurrentWithNavigation`, where it is declared. An intermediate commit briefly placed `defer release()` in `TestPageOnChangeObservesDOMMutations`, outside that closure's scope. The follow-up `d855b8e` commit removed the misplaced call and placed the defer inside the accessor/navigation regression. Current main source has the declaration and defer together in that test; no additional test file or production change. User's local checkout should pull the latest main commit before rerunning. CI ignored. |
+
+### Stage 1494 — assert accessor snapshot consistency before navigation commit
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify every public page accessor continues to expose the previous committed page while a replacement response is deliberately held before commit | Regression assertions added; local validation pending | 100% test implementation | Extended `TestPageAccessorsConcurrentWithNavigation` in `page_test.go` to retain the initial `Document` identity and assert `Title`, `URL`, `StatusCode`, `ResponseHeaders`, serialized `HTML`, and `Layout` still describe `/0` while `/1` is in flight but uncommitted. The existing accessor sweep and subsequent eight navigations remain. This verifies a coherent last-committed snapshot, not merely absence of a panic. No production synchronization changes and no new test file. Focused repeated test and full local suite remain pending. CI ignored. |
