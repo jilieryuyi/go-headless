@@ -17784,7 +17784,7 @@ func TestLayoutAdjacentModernInlineFlowRootsTreatVerticalAutoMarginsAsZero(t *te
 			atomicMarkup := `<div class="atomic"><div class="child"></div></div>`
 			if promoted {
 				name = "nested display contents"
-				atomicMarkup = `<div class="contents"><div class="contents"> + atomicMarkup + `</div></div>`
+				atomicMarkup = `<div class="contents"><div class="contents">` + atomicMarkup + `</div></div>`
 			}
 			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
 				source := fmt.Sprintf(`<html><head><style>
