@@ -25,7 +25,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 ## Validation policy
 
-- Run focused layout tests while iterating, then `go test ./... -count=1 -v -timeout 10s` when a local execution environment is available.
+- Run focused tests while iterating, then use `go test ./... -count=1 -v -timeout 60s` for the full local suite. The Go `-timeout` is a package-test-binary-wide deadline, not a per-test timeout; use a focused `-run` invocation with `-timeout 15s` to isolate an individual regression. Do not interpret a target reported at `(0s)` under a package-wide 10s alarm as proof that the named test itself is stuck.
 - Ignore all CI runs and results completely: do not inspect, monitor, record, or use CI status to make development decisions.
 - Use local Go test output as the validation source. Do not mark an implementation item validated until its relevant local tests have passed.
 
@@ -4074,3 +4074,14 @@ $env:GOTRACEBACK = "all"
 go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1623 — Align full-suite timeout policy with isolated regression diagnostics (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reconcile the validation policy with recent timeout investigations | Complete | 100% | The plan's top-level validation policy still prescribed a 10s timeout for the entire package suite, while Stages 1619–1622 correctly required 60s for aggregate validation and 15s for isolated tests. This contradiction could repeatedly terminate the suite as it reached a later test and misattribute the package-wide alarm. |
+| Standardize full-suite and focused-test commands | Complete | 100% | Full suite: `go test ./... -count=1 -v -timeout 60s`. Focused regression: `go test . -run '^TestName$' -count=1 -v -timeout 15s`. The timeout applies to the package test binary; retain the test-local watchdogs for phase-specific evidence. |
+| Reassess Eval cancellation source before production changes | Complete | 100% source audit | `Page.Eval` passes the bounded context to `pageRuntimeOwner.doForGeneration`; the owner interrupts the Runtime, joins the watcher, clears interruption, and returns the context error before the caller can issue its next serialized Eval. The JS Runtime has an independent interrupt-and-reuse regression. No confirmed production defect is established by the truncated 10s package alarm. |
+| Obtain local focused and full-suite results | Awaiting user local run | 0% | Run the focused Eval cancellation test at 15s, then the full suite at 60s. If the focused test fails, retain the complete output and goroutine dump. CI is ignored completely. |
+| Keep test organization unchanged | Complete | 100% | No new test file; existing coverage remains in `page_test.go` and `js/runtime_interrupt_test.go`. No speculative production change. |
