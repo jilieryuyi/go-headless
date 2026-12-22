@@ -3301,6 +3301,90 @@ func TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics(t *test
 	}
 }
 
+
+// TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions verifies
+// parent-context cancellation follows the same queue-drain path as explicit
+// owner shutdown, even when an active host callback must finish first.
+func TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions(t *testing.T) {
+	ownerCtx, cancelOwner := context.WithCancel(context.Background())
+	defer cancelOwner()
+	owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, 44, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 44, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	var applyCalls atomic.Int32
+	var discardCalls atomic.Int32
+	discardResult := make(chan error, 1)
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 44,
+		kind:       "parent-cancellation-drain",
+		apply: func(*headlessjs.Runtime, any, error) {
+			applyCalls.Add(1)
+		},
+		discard: func(err error) {
+			discardCalls.Add(1)
+			discardResult <- err
+		},
+	}); err != nil {
+		t.Fatalf("enqueue pending completion: %v", err)
+	}
+
+	cancelOwner()
+	release()
+	select {
+	case err := <-activeResult:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("active request error = %v, want context.Canceled", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after parent cancellation")
+	}
+
+	closed := make(chan struct{})
+	go func() { owner.close(); close(closed) }()
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not finish after parent cancellation")
+	}
+	select {
+	case err := <-discardResult:
+		if !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("discard error = %v, want owner-closed error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("pending completion was not discarded after parent cancellation")
+	}
+	if got := applyCalls.Load(); got != 0 {
+		t.Fatalf("completion apply calls = %d, want 0 after cancellation", got)
+	}
+	if got := discardCalls.Load(); got != 1 {
+		t.Fatalf("completion discard calls = %d, want exactly 1", got)
+	}
+}
+
 func TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy(t *testing.T) {
 	wakeHandled := make(chan struct{}, 4)
 	var wakeCount atomic.Int32
