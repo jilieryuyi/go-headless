@@ -1507,3 +1507,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Inline outer display classifier assumed keyword order (2026-12-22)
+
+- **Finding:** The inline outer-display classifier required `inline` to be the first token. The BFC classifier already accepts valid outer/inner keyword permutations, so forms such as `flow-root inline list-item` could be classified as BFC-establishing by one helper but fail the inline-layout guard. That could send an inline-level display into block-only geometry indexing.
+- **Fix:** Parse the complete 2–3-token sequence, identify exactly one `inline` outer keyword independent of position, and retain inner-type/list-item validation. Duplicate and malformed combinations remain rejected.
+- **Tests:** Added reversed `flow-root inline`, `flex inline`, `grid inline`, `table inline`, and reordered list-item cases to existing `TestIsInlineLevelDisplay` in `layout_test.go`.
+- **Commits:** production `97b25e4980884fce4e9951f3fbae71980f85e962`; tests `3edf84d3a6d4c74ea8347b828119719a822a75ef`.
+- **Validation:** Source and regression changes committed; Go test execution remains pending in the user's local environment. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestIsInlineLevelDisplay|TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
