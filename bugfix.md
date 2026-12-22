@@ -2864,3 +2864,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; this stage closes a regression-coverage gap in atomic inline boundary handling.
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** Focused and full local Go tests have not been run in this GitHub editing session. Run `go test ./... -run '^TestLayoutModernInlineFlowRootListItemSeparatesAdjacentBlockMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 10s`. CI ignored.
+
+## Stage 1410 — percentage dimensions on empty atomic inline flow-root boxes
+
+- **Coverage gap:** Empty atomic inline flow-root promotion recognized pixel `width`/`height` and percentage minimum constraints, but did not recognize percentage `width` or `height`. As a result, an empty box with a resolvable percentage dimension was omitted from the layout tree even though its used size is observable.
+- **Implementation:** `shouldLayoutAtomicInlineBlock` now recognizes percentage width declarations and recognizes percentage height only when the containing block height is definite. Existing sizing logic continues to resolve the actual used dimensions.
+- **Regression coverage:** Added grouped tests to existing `layout_test.go`: 25% width against 240px produces 60px; 25% height against definite 200px produces 50px; the same percentage height against an auto-height parent remains unresolved and does not create a layout box.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** Focused and full local Go tests pending user execution. CI ignored.
