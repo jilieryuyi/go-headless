@@ -1978,3 +1978,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify percentage `min-height` on empty atomic inline flow-root boxes preserves content-box and border-box sizing | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyInlineFlowRootPercentageMinimumHeightBoxSizing` to existing `layout_test.go`. With a 200px definite containing height, 25% min-height, and 14px total vertical padding/border edges, content-box yields 50px content / 64px outer height; border-box yields 36px content / 50px outer height. Exercises the existing border-box edge conversion without duplicating sizing logic. No new test file. CI ignored. |
+
+### Inline flow-root list-item signed-margin coverage
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify positive and negative sibling-margin separation for all inline/flow-root/list-item keyword permutations, directly and through nested display:contents | Regression coverage expanded; local validation pending | 100% test implementation | Extended the existing grouped test in `layout_test.go` from positive-only to positive and negative margins across all six keyword orders and both placement modes. Expected leading/trailing gaps are +30/+40px and -30/-40px. No production change or new test file. Focused and full local Go tests remain pending; CI ignored. |
