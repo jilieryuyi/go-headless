@@ -10215,3 +10215,36 @@ func TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive(t *testing.T
 		t.Fatalf("request result after callback panic = %#v, want %q", got, want)
 	}
 }
+
+
+// TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive verifies
+// ordinary request errors are returned unchanged and do not poison later
+// requests on the same Runtime owner.
+func TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 70, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	wantErr := errors.New("request operation failed")
+	value, err := owner.doForGeneration(context.Background(), 70, func(*headlessjs.Runtime) (any, error) {
+		return "partial-result", wantErr
+	})
+	if err != wantErr {
+		t.Fatalf("request error = %v, want original error identity %v", err, wantErr)
+	}
+	if value != "partial-result" {
+		t.Fatalf("request value = %#v, want partial result alongside error", value)
+	}
+
+	value, err = owner.doForGeneration(context.Background(), 70, func(*headlessjs.Runtime) (any, error) {
+		return "request-after-error", nil
+	})
+	if err != nil {
+		t.Fatalf("request after ordinary callback error: %v", err)
+	}
+	if value != "request-after-error" {
+		t.Fatalf("request result after ordinary callback error = %#v, want request-after-error", value)
+	}
+}
