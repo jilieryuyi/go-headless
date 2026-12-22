@@ -4787,3 +4787,8 @@ go test ./... -count=1 -v -timeout 60s
 - **Fix:** Recheck `requestDone`, the wake count, and the completion count in the deadline branch before reporting failure. This fixes a test synchronization race; it does not alter Runtime Owner scheduling.
 - **Validation:** Patch committed; local repeated focused run and full-suite run pending. CI ignored completely.
 - **Organization:** Existing `page_test.go`; no new test file.
+
+
+#### BF-162 follow-up — Labeled exit for the outer progress loop
+
+A follow-up review caught a Go control-flow detail in the initial timeout-race patch: an unlabeled `break` inside the timer's `select` branch exits only the select, not the surrounding `for`. If the success predicate was already true, the test could then re-enter the loop after consuming its one-shot timer and wait indefinitely. The branch now uses `break waitForProgress` to exit the intended outer loop.
