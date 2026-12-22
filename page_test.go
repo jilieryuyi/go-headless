@@ -4843,8 +4843,8 @@ func TestBrowserCloseClosesPageRuntimeOwner(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("Browser.Close did not stop the page Runtime owner")
 	}
-	if _, err := page.Eval(context.Background(), "1 + 1"); err == nil || !strings.Contains(err.Error(), "no active JavaScript context") {
-		t.Fatalf("Eval after Browser.Close error = %v, want no active context", err)
+	if _, err := page.Eval(context.Background(), "1 + 1"); err == nil || !strings.Contains(err.Error(), "page is closed") {
+		t.Fatalf("Eval after Browser.Close error = %v, want page closed", err)
 	}
 	if _, err := browser.NewPage(); err == nil || !strings.Contains(err.Error(), "browser is closed") {
 		t.Fatalf("NewPage after Browser.Close error = %v, want browser closed", err)
