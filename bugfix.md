@@ -3545,3 +3545,11 @@ Added `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` to the existing `l
 The test promotes two empty block siblings through two nested `display:contents` wrappers. It verifies that `overflow:clip` keeps the adjoining signed margin extrema available to the wrapper edge/through struts, while `overflow:hidden` establishes a BFC and exposes only the wrapper's own margins. The assertions use the strut helpers directly rather than relying on uncertain empty-box coordinate gaps.
 
 No production code change or new test file was needed. Local test execution remains pending; CI is ignored.
+
+## Stage 1518 follow-up — empty sibling edge-strut regression
+
+User-reported failure showed that `emptyBlockTopMarginStrut` omitted the first empty child's bottom margin and `emptyBlockBottomMarginStrut` omitted the last empty child's top margin. Consequently, two promoted empty siblings lost the interior adjoining margins at the wrapper edges (`-12px` on the top edge and `+18px` on the bottom edge).
+
+Updated `layout.go` so the top edge includes the first collapsible empty child's bottom strut, and the bottom edge includes the last collapsible empty child's top strut. The existing BFC checks remain in place, so a `flow-root`/`overflow:hidden` boundary still prevents descendant margins from escaping. Updated Stage 1516 and Stage 1517 assertions to account for the complete collapsed signed margin chain. Added no new test files.
+
+Local `go test ./... -count=1 -v -timeout 10s` has not yet been rerun; validation remains pending.
