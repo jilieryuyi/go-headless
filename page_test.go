@@ -1989,6 +1989,22 @@ func (c *evalStartSignalContext) cancel() {
 // persistent Runtime. Once Eval exits, navigation must commit a consistent
 // Document/Runtime pair and later Eval calls must use that replacement.
 func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
+	var phase atomic.Value
+	phase.Store("test setup")
+	watchdogDone := make(chan struct{})
+	defer close(watchdogDone)
+	go func() {
+		timer := time.NewTimer(6 * time.Second)
+		defer timer.Stop()
+		select {
+		case <-watchdogDone:
+			return
+		case <-timer.C:
+			t.Errorf("Eval/navigation overlap regression stalled during %v\\n goroutines:\\n%s", phase.Load(), pageTestGoroutineDump())
+		}
+	}()
+
+	phase.Store("HTTP server setup")
 	requestStarted := make(chan struct{})
 	allowResponse := make(chan struct{})
 	responseWritten := make(chan struct{})
@@ -2003,11 +2019,13 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		_, _ = w.Write([]byte(`<html><head><title>initial</title></head><body><div id="old"></div></body></html>`))
 	}))
 	defer server.Close()
+	phase.Store("browser creation")
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
 	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
+	phase.Store("initial navigation")
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatal(err) }
 	oldDocument := page.Document()
 
@@ -2017,6 +2035,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		started: make(chan struct{}),
 	}
 	evalResult := make(chan error, 1)
+	phase.Store("starting infinite Eval")
 	go func() {
 		_, evalErr := page.Eval(evalCtx, `
 			document.getElementById("old").setAttribute("data-before-navigation", "kept");
@@ -2033,6 +2052,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	// synchronous mutation before the cancellation/navigation race is arranged.
 	time.Sleep(25 * time.Millisecond)
 
+	phase.Store("Eval active; starting replacement navigation")
 	navigateResult := make(chan error, 1)
 	go func() {
 		navigateResult <- page.Navigate(context.Background(), server.URL+"/replacement")
@@ -2040,13 +2060,15 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	select {
 	case <-requestStarted:
 	case <-time.After(2 * time.Second):
-		evalCtx.cancel()
+		phase.Store("canceling Eval and waiting for Runtime interrupt")
+	evalCtx.cancel()
 		t.Fatalf("replacement navigation did not reach the HTTP handler\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 
 	// Deliver the complete replacement response while Eval still owns jsMu.
 	// Navigate can parse its candidate but must wait for Eval to release the Runtime
 	// before it atomically commits the replacement Document/Runtime pair.
+	phase.Store("replacement response and candidate commit")
 	close(allowResponse)
 	select {
 	case <-responseWritten:
@@ -2068,6 +2090,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	if got, ok := oldDocument.GetElementByID("old").GetAttribute("data-before-navigation"); !ok || got != "kept" {
 		t.Fatalf("old Document pre-navigation mutation = %q, %v; want kept, true", got, ok)
 	}
+	phase.Store("waiting for replacement navigation commit")
 	select {
 	case navigateErr := <-navigateResult:
 		if navigateErr != nil { t.Fatalf("replacement Navigate: %v", navigateErr) }
@@ -2092,6 +2115,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		t.Fatal("replacement Document unexpectedly contains the old page element")
 	}
 
+	phase.Store("validating committed document with subsequent Eval")
 	value, evalErr := page.Eval(context.Background(), `
 		document.title = "evaluated replacement";
 		document.getElementById("replacement").setAttribute("data-current-runtime", "yes");
