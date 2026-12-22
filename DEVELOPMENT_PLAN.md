@@ -4324,3 +4324,8 @@ The deadline branch now uses a labeled break (`break waitForProgress`). In Go, a
 | Execute cleanup synchronously on initialization failure | Implemented; local validation pending | 100% implementation | Added a single-use owner-goroutine cleanup closure. It is deferred for normal shutdown, but explicitly invoked before sending an initialization error to the constructor. The closure clears its handler before invocation, so a panicking cleanup is contained and cannot be invoked twice by the deferred path. |
 | Preserve cleanup on normal owner exit and panic containment | Implemented; local validation pending | 100% implementation | All exit paths retain the deferred cleanup fallback; callback panics remain contained by the shared callback boundary. |
 | Validate initialization and shutdown panic regression | Awaiting user local run | 0% validation | Repeat the focused test, then run the Runtime-owner test group and full suite. CI ignored. |
+
+
+#### Stage 1639 follow-up — Make both optional callback slots explicit in the regression
+
+The initialization/shutdown panic test now supplies a non-nil no-op wake handler followed by the cleanup handler. This removes nil from the variadic callback setup and makes the expected slot ordering unambiguous. The production cleanup path also runs before the constructor receives an initialization error, with a single-use guard preventing duplicate cleanup during deferred unwinding.
