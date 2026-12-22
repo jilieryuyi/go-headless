@@ -4855,3 +4855,16 @@ go test ./... -count=1 -v -timeout 300s
 | Identify the exact tested source revision | Waiting for user | 0% | Need `git rev-parse HEAD`, `git status --short`, and `git log -1 --oneline` from the same checkout that ran the failing command. Also inspect `git show HEAD:javascript.go` around `pendingAsyncSourceBytes` and the async completion execution call. |
 | Continue root-cause analysis after revision confirmation | Pending | 0% | If HEAD includes commit `841232c`, trace the second async completion's exact failure path (async worker fetch/reservation, committed aggregate check, navigation budget reservation, Runtime-owner execution, and worker-pool completion). If not, synchronize main before retesting. |
 | Keep tests grouped and ignore CI | Complete | 100% | Continue using the existing `page_pipeline_test.go`; do not add a new test file or alter the exact three-async-plus-defer assertion. Ignore all CI results. |
+
+
+
+### Stage 1674 — Accept async script aggregate-budget regression validation and resume layout coverage (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate required-fetch-wins async budget regression | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed completely after the repeated `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` failure. Per instruction, do not rerun tests already reported as passing. |
+| Close Stage 1672 execution-accounting validation | Completed | 100% | The full local suite now passes with the original exact three-async-plus-defer assertion intact. No test expectation was reduced. |
+| Close Stage 1673 source-revision reconciliation | Completed | 100% | The user has now supplied a passing full-suite result, so no further local revision diagnostics are needed for this regression. |
+| Update bug tracking | Completed | 100% | BF-182 and BF-183 are closed by the user-reported full-suite pass; retain their history and validation outcome in `bugfix.md`. |
+| Resume CSS layout normative coverage | Next task selected | 0% | Continue nested BFC / CSS 2.1 margin-collapse boundary coverage. First audit the existing first/last in-flow child discovery and edge-strut helpers against nested BFC, empty-block, and `display:contents` combinations; add only a distinct missing case to existing `layout_test.go` (do not duplicate existing extensive percentage min/max-height coverage). |
+| Keep work on main, group tests, ignore CI | Complete | 100% | Continue direct main-branch work; keep layout tests in `layout_test.go`; ignore CI completely. |
