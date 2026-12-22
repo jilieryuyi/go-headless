@@ -5104,5 +5104,15 @@ go test ./... -count=1 -v -timeout 300s
 | Cover multiple promoted block siblings | Implemented; validation pending | 100% implementation | Added `TestLayoutAtomicInlineBFCFlattensMultipleBlockSiblingsThroughContents` to `layout_test.go`. Two visible block descendants are promoted through two nested `display:contents` wrappers, with a hidden block between them. |
 | Verify internal sibling margin collapse | Implemented; validation pending | 100% implementation | Asserts the positive sibling margins collapse to the larger margin, first/second child coordinates remain correct, outer child margins are contained by the atomic inline BFC, and the following block starts at the expected position. |
 | Preserve scope and test organization | Complete | 100% | No production layout change and no new test file. This covers the supported block-flow subset, not general inline formatting or text line boxes. |
-| Validate Stage 1696 regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBFCFlattensMultipleBlockSiblingsThroughContents$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not run or inspect CI. |
+| Validate Stage 1696 regression and full suite | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Stage 1696 is validated; no duplicate test execution. CI ignored. |
+| Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; direct commits to `main`; no new test file or branch. |
+
+### Stage 1697 — Preserve mixed-sign sibling margin collapse through nested contents in atomic inline BFCs (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover positive/negative adjoining sibling margins | Implemented; validation pending | 100% implementation | Added `TestLayoutAtomicInlineBFCFlattensMixedSignSiblingMarginsThroughContents` to `layout_test.go`. Two visible block descendants are promoted through nested `display:contents` wrappers, with a hidden block between them. |
+| Verify margin-strut extrema and geometry | Implemented; validation pending | 100% implementation | The first sibling's positive bottom margin and second sibling's negative top margin must collapse to the positive maximum plus the negative minimum. Assertions cover both child coordinates, atomic BFC height, and following block position. |
+| Preserve scope and test organization | Complete | 100% | No production layout change and no new test file; coverage remains within supported block-flow layout. |
+| Validate Stage 1697 regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBFCFlattensMixedSignSiblingMarginsThroughContents$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not run or inspect CI. |
 | Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; direct commits to `main`; no new test file or branch. |
