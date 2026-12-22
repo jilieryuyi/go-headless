@@ -545,3 +545,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Reject `math.IsNaN` and `math.IsInf` in the shared signed-length parser. Finite negative margins remain supported. |
 | Regression | Added `TestLayoutSignedMarginParserRejectsNonFiniteValues` to `layout_test.go`, covering NaN/+Inf/-Inf parsing and a layout fixture proving invalid margins resolve to zero without contaminating positions. |
 | Validation | Not run in this environment; focused and full local tests remain pending. CI is ignored per current instruction. |
+
+
+## BF-071 — Definite percentage max-height incorrectly collapses through empty blocks
+
+| Field | Details |
+|---|---|
+| Symptom | `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` reported a 40px following-flow gap instead of 60px for `max-height: 0%` and `10%` when the parent had `height: 200px`. |
+| Root cause | `emptyBlockSubtree` treated every max-height as irrelevant to an otherwise empty subtree. This erased the barrier for resolved percentage max-height declarations. |
+| Fix | When the containing block has a definite height, a valid percentage `max-height` now makes `emptyBlockSubtree` return false, including `0%`. An unresolved percentage still behaves as `none`; length max-height behavior is unchanged. |
+| Regression | Existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` covers indefinite `50%`, definite `0%`, definite `10%`, and explicit `none`; no additional test file was created. |
+| Validation | Not run in this environment. Run the focused regression and then `go test ./... -count=1 -v -timeout 10s`. CI is ignored per current instruction. |
