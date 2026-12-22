@@ -14319,3 +14319,14 @@ Status: regression committed; local validation pending.
 - **Reported failure:** `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth` compared percentage-derived margins and auto width with exact floating-point equality. The observed values (`13.900000000000016`, `236.29999999999998`) differ from their decimal expectations only by floating-point rounding.
 - **Fix:** Added `math` and changed the geometry assertions in that test to use an absolute tolerance of `1e-9`; the expected layout values and production implementation are unchanged.
 - **Validation:** Fix committed; focused/full local test rerun pending user. CI ignored.
+
+
+### Stage 1266 — nested BFC negative percentage margins
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover negative percentage margins on all four sides of a nested BFC child.
+- [x] Verify vertical percentages use the containing block content width, not its height.
+- [x] Verify auto-width resolution retains signed horizontal percentage margins.
+- [x] Keep the regression in the existing `layout_test.go`; no new test file.
+- [ ] Run the focused regression and full local Go suite. CI ignored.
