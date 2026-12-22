@@ -5923,3 +5923,26 @@ go test . -run '^TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCal
 go test . -run '^(TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCalls|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerContainsRequestCallbackPanic)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1641:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. The invalid-constructor and nil-receiver regression was present before that run; no duplicate execution was performed.
+- CI remains completely ignored.
+
+### Stage 1642 — Reject nil request contexts without poisoning the Runtime owner (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit request-context boundary validation | Complete | 100% | `doForGeneration` rejects a nil context before dispatch. Existing invalid-request coverage exercised pre-canceled contexts, stale generations, and nil callbacks, but omitted the nil-context contract. |
+| Extend grouped invalid-request regression | Implemented; validation pending | 100% implementation | Extended `TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch` in existing `page_test.go` to assert nil context returns the documented validation error, never invokes the callback, and does not prevent a subsequent valid request. No new test file or production change. |
+| Validate invalid-request boundary and Runtime-owner lifecycle group | Pending user local run | 0% validation | Run the focused test and full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch|TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCalls|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerContainsRequestCallbackPanic)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
