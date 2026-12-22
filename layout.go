@@ -100,6 +100,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		!establishesBlockFormattingContext(computeNodeStyle(firstBlockChild, rules)) &&
 		box.BorderTop == 0 && box.PaddingTop == 0 &&
 		layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight) &&
+		layoutMaxHeightAllowsMarginCollapse(style["max-height"], hasDefiniteHeight) &&
 		minHeightAllowsMarginCollapse
 	if collapseFirstChildTop {
 		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"])
