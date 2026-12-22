@@ -5300,6 +5300,10 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		.border-centered { box-sizing: border-box; width: 200px; padding-left: 10px; padding-right: 10px; margin-left: auto; margin-right: auto; }
 		.negative-auto { width: 450px; margin-left: auto; margin-right: auto; }
 		.negative-min-auto { width: 100px; min-width: 450px; margin-left: auto; margin-right: auto; }
+		.min-over-max { width: 300px; min-width: 250px; max-width: 200px; margin-left: auto; margin-right: auto; }
+		.min-over-max-border { box-sizing: border-box; width: 300px; min-width: 250px; max-width: 200px; padding-left: 10px; padding-right: 10px; margin-left: auto; margin-right: auto; }
+		.negative-min-ignored { width: 100px; min-width: -50px; margin-left: auto; margin-right: auto; }
+		.negative-max-ignored { width: 300px; max-width: -50px; margin-left: auto; margin-right: auto; }
 	</style></head><body><div class="wrap">
 		<div class="centered"></div>
 		<div class="left-auto"></div>
@@ -5312,6 +5316,10 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		<div class="border-centered"></div>
 		<div class="negative-auto"></div>
 		<div class="negative-min-auto"></div>
+		<div class="min-over-max"></div>
+		<div class="min-over-max-border"></div>
+		<div class="negative-min-ignored"></div>
+		<div class="negative-max-ignored"></div>
 	</div></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
@@ -5321,7 +5329,7 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		t.Fatalf("unexpected layout structure: %+v", boxes)
 	}
 	children := boxes[0].Children[0].Children[0].Children
-	if len(children) != 11 { t.Fatalf("got %d boxes, want 11", len(children)) }
+	if len(children) != 15 { t.Fatalf("got %d boxes, want 15", len(children)) }
 	tests := []struct {
 		name string
 		wantWidth float64
@@ -5339,6 +5347,10 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		{name: "border-box width includes edges when centering", wantWidth: 180, wantLeft: 100, wantRight: 100},
 		{name: "negative free space assigns zero to left auto margin in LTR", wantWidth: 450, wantLeft: 0, wantRight: -50},
 		{name: "min-width overflow assigns negative free space to right margin", wantWidth: 450, wantLeft: 0, wantRight: -50},
+		{name: "min-width overrides a smaller max-width before centering", wantWidth: 250, wantLeft: 75, wantRight: 75},
+		{name: "border-box min-width overrides max-width before centering", wantWidth: 230, wantLeft: 75, wantRight: 75},
+		{name: "negative min-width is ignored", wantWidth: 100, wantLeft: 150, wantRight: 150},
+		{name: "negative max-width is ignored", wantWidth: 300, wantLeft: 50, wantRight: 50},
 	}
 	for i, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
