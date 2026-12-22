@@ -4511,3 +4511,8 @@ The repeated report is still the package-wide `-timeout 10s` panic and still ide
 #### BF-139 follow-up — repeated JavaScript cancellation timeout (2026-12-23)
 
 The test source confirms a 100ms context deadline, a 3s navigation-return watchdog, a 2s elapsed-time assertion, and a check that cancellation does not commit the candidate document. The new report is still only `panic: test timed out after 10s` with the test listed at `(0s)`; its goroutine output is truncated. Since `-timeout 10s` governs the whole package test binary, this alone does not prove the cancellation test itself is stuck. Obtain a focused run with `-timeout 15s` and complete `GOTRACEBACK=all` output before changing runtime interruption code. CI ignored.
+
+
+#### BF-142 follow-up — repeated Page.Close timeout (2026-12-23)
+
+The focused source audit confirms the test itself should report a phase and goroutine dump after 6s if cleanup stalls. Its individual synchronization checks are bounded at 1s (with a 50ms negative assertion). Current `Page.Close` stops the Runtime owner before blocking on `jsMu`, and later concurrent Close callers wait for `closeDone`. The new report is only the package-wide `-timeout 10s` alarm with `(0s)` and a truncated stack; no phase-specific failure is available. Do not treat it as proof of a Close deadlock. Run the isolated test at 15s and the full suite at 60s with `GOTRACEBACK=all`; retain no speculative production changes. CI ignored.
