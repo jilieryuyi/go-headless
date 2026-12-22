@@ -13898,3 +13898,14 @@ Status: regression committed; local validation pending.
 - [x] Verify both direct display classification and style-map BFC classification agree.
 - [x] Keep coverage in `layout_test.go`; no new test file and no production-code change.
 - [ ] Run focused display/BFC tests and the full local Go suite; record actual results. CI ignored.
+
+
+### Stage 1243 — Guard box-suppressing display values in classifiers
+
+**Status: CLASSIFIER REGRESSION COVERAGE ADDED; BOX-TREE SUPPORT GAP TRACKED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover `display: contents` and `display: none` as neither inline-level boxes nor BFC triggers in the existing classifier tests.
+- [x] Keep classifier assertions separate from box-tree behavior; `display: none` omission is already handled in block layout.
+- [ ] Implement `display: contents` box suppression and child-box promotion in the layout tree without introducing a wrapper box.
+- [ ] Add layout geometry regressions for nested contents, inherited styles, and margin adjacency after promotion.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
