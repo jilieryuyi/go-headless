@@ -4501,3 +4501,23 @@ go test . -run '^(TestPageRuntimeOwnerParentCancellationDuringPanickingCompletio
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1649 — Parent cancellation with one in-flight and multiple queued Completions (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover cancellation while the first Completion callback is in flight | Implemented; local validation pending | 100% implementation | The active callback is held until after the parent context is canceled, then deliberately panics. |
+| Cover multiple queued Completion terminal outcomes | Implemented | 100% implementation | Two later queue entries must be discarded with the owner-closed error and must never be applied. |
+| Assert exactly-once handling across both paths | Implemented | 100% implementation | Checks one panic discard for the in-flight item, one discard per queued item, apply count=1, and no wake callback after cancellation. |
+| Validate repeated lifecycle regression and full suite | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped; ignore CI | Complete | 100% | Added to existing `page_test.go`; no production change. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions|TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
