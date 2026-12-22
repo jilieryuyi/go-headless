@@ -1592,3 +1592,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1332 — contain last-child BFC bottom margins under indefinite percentage min-height](docs/development/1332-stage-contain-last-child-bfc-bottom-margin.md)
+
+### Stage 1333 — contain last-child margins when the parent establishes a BFC
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add cases for parent BFC establishment through `overflow: hidden` and `display: flow-root`.
+- [x] Verify the last child's positive bottom margin contributes to the parent's auto content height instead of collapsing through the parent boundary.
+- [x] Verify the parent's own +7px bottom margin remains the adjoining margin seen by the following sibling.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1329–1333 focused regressions and adjacent BFC/margin-strut tests, then full local tests and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1333 — contain last-child margins when the parent establishes a BFC](docs/development/1333-stage-parent-bfc-contains-last-child-margin.md)
