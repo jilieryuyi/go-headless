@@ -10511,3 +10511,92 @@ func TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp(t *te
 		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
 	}
 }
+
+
+// TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation
+// verifies request cancellation remains the caller-visible result when close
+// overlaps an in-flight callback that also returns a value and an error.
+func TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation(t *testing.T) {
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		75,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	requestCtx, cancelRequest := context.WithCancel(context.Background())
+	defer cancelRequest()
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	callbackErr := errors.New("callback error after request cancellation")
+	type requestResult struct {
+		value any
+		err   error
+	}
+	requestDone := make(chan requestResult, 1)
+	go func() {
+		value, requestErr := owner.doForGeneration(requestCtx, 75, func(*headlessjs.Runtime) (any, error) {
+			close(callbackStarted)
+			<-releaseCallback
+			return "must-be-discarded", callbackErr
+		})
+		requestDone <- requestResult{value: value, err: requestErr}
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		owner.close()
+		t.Fatal("request callback did not start")
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		owner.close()
+		t.Fatal("close did not signal shutdown")
+	}
+
+	cancelRequest()
+	select {
+	case <-closeDone:
+		close(releaseCallback)
+		t.Fatal("close returned while the canceled request callback was still running")
+	default:
+	}
+	close(releaseCallback)
+
+	select {
+	case got := <-requestDone:
+		if !errors.Is(got.err, context.Canceled) {
+			t.Fatalf("request error = %v, want context.Canceled to take precedence", got.err)
+		}
+		if got.value != nil {
+			t.Fatalf("request value = %#v, want nil after request cancellation", got.value)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("canceled in-flight request did not return")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("close did not return after canceled request finished")
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
+	}
+}
