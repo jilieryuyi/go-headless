@@ -572,3 +572,12 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Fix:** Move both EventTarget lookup and `onerror` installation into `session.owner.do`. Keep the production async-fetch and parser-blocking scheduling logic unchanged.
 - **Files:** Existing `page_pipeline_test.go`; no new test file.
 - **Status:** Test correction committed; focused and full local validation pending. The supplied stack was truncated, so the ownership violation was identified by comparing this fixture with the neighboring test that correctly performs setup on the Runtime owner.
+
+
+## BF-074 — Script error-handler test fixtures accessed Runtime bridge objects off-owner
+
+- **Failure/risk:** Multiple parser-script tests fetched script EventTargets through `session.bridge.elementValue` and installed JavaScript `onerror` callbacks directly from the test goroutine.
+- **Root cause:** The tests bypassed the page Runtime ownership boundary. The bridge may create or return Runtime-bound objects, and those objects must only be read or mutated on the `pageRuntimeOwner` goroutine.
+- **Fix:** Added the shared `installScriptOnErrorHandler` test helper. It resolves the EventTarget and installs the handler inside `session.owner.do`. Replaced seven direct setup blocks across parser-blocking, async, deferred, invalid-URL, and HTTP-status regressions. Audited remaining `session.bridge.elementValue` references; the only direct references left are inside explicit owner callbacks or the helper itself.
+- **Files:** Existing `page_pipeline_test.go`; no new test file.
+- **Status:** Test ownership correction committed; focused and full local validation pending. CI is ignored.
