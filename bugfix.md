@@ -2049,3 +2049,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; observed values already matched the intended fixture nodes when indexed correctly.
 - **Commit:** `5b681fd9ad7827c50ebedf1cf7d049668127d507`.
 - **Validation:** Focused and full local tests pending; CI ignored.
+
+
+## Stage 1271 — nested BFC max-height and descendant percentage-height definiteness
+
+- **Coverage gap:** Stage 1270 covered min-height but not the complementary max-height constraint on an auto-height nested BFC.
+- **Regression:** Added `TestLayoutNestedBFCAutoHeightMaxHeightDoesNotResolveDescendantPercentageHeight` to `layout_test.go`.
+- **Expected geometry:** Outer height 400px; middle auto-height BFC is clamped to 100px by max-height; descendant's 50% height remains auto and follows its 140px in-flow content.
+- **Production code:** No change; this stage adds regression coverage for existing definiteness propagation.
+- **Commit:** `f69ccc7931b00eb43f954366a5a2b7f617008d01`.
+- **Validation:** Focused and full local tests pending. CI ignored.
