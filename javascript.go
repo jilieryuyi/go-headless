@@ -963,6 +963,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	// async siblings finish; those pending bytes must remain part of the aggregate
 	// source budget until their execution is accounted for.
 	executedExternalBytes := 0
+	executedInlineBytes := 0
 	for _, resource := range candidate.loadedResources {
 		if resource != nil && resource.Request.Kind == ResourceKindClassicScript {
 			executedExternalBytes += len(resource.Body)
@@ -980,7 +981,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	aggregateSourceBytes := func() int {
 		pending := committedExternalBytes() - executedExternalBytes
 		if pending < 0 { pending = 0 }
-		return totalBytes + pending
+		pendingInline := totalInlineBytes - executedInlineBytes
+		if pendingInline < 0 { pendingInline = 0 }
+		return totalBytes + pending + pendingInline
 	}
 	remainingSourceBytes := maxTotalScriptBytes-priorScriptBytes-totalInlineBytes
 	if remainingSourceBytes < 0 { return nil, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded) }
@@ -1008,6 +1011,8 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		totalBytes += len(source)
 		if script.src != "" {
 			executedExternalBytes += len(source)
+		} else {
+			executedInlineBytes += len(source)
 		}
 		recordURL := resolvedURL
 		if script.src != "" {
