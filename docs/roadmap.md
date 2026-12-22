@@ -13967,3 +13967,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused layout regression, full Go tests, and vet locally.
 - **Commit:** `ceed066c2a6830cf266bd8930df3241fd8e5ce49`.
 - CI ignored; validation status must not be inferred from CI.
+
+
+### Stage 1165 — Promoted flow-root external/descendant margin interaction
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a flow-root promoted through nested `display: contents` with non-zero top/bottom margins.
+- [x] Verify descendant margins remain contained within the promoted BFC.
+- [x] Verify the parent content height and following sibling position, including parent/sibling margin collapse.
+- [x] Keep the regression in the existing `layout_test.go` table.
+- [ ] Run focused and full local Go tests plus vet; record actual output.
+- **Commit:** `26594feb575de0bdcc5497ad9dd73f34de67b9ab`.
+- CI ignored.
