@@ -12312,3 +12312,13 @@ Status: regression committed; local validation pending.
 - [x] Verify expected 400px/200px/40px content heights and 30px inner vertical edges.
 - [ ] Run focused regression, full local Go tests, and vet.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1286 — resolved percentage min-height and descendant percentage max-height
+
+- [x] Add `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotResolveDescendantPercentageMaxHeight` to the existing `layout_test.go`.
+- [x] Verify an intermediate auto-height BFC's resolved 50% min-height does not make a nested percentage max-height definite.
+- [x] Verify the inner border-box remains at 100px natural content height rather than being incorrectly clamped to 70px.
+- [x] Verify the deeper percentage-height child remains auto at 100px.
+- [ ] Run focused regression, full local Go tests, and vet.
+- **Status:** regression committed; local validation pending. CI ignored.
