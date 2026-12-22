@@ -15288,3 +15288,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Keep Promise jobs queued before an abrupt interruption available to the next Runtime turn | Implemented; local validation pending | 100% implementation | `leaveAbrupt()` now clears only the interrupt flag instead of setting `jobQueue = nil`. Existing `TestInterruptInWrappedFunction2` exercises the continuation behavior. |
+
+
+### Stage 1545 — restore interrupted-turn Promise job isolation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent Promise jobs from an abruptly interrupted turn from running during a later Runtime turn | Corrected; local validation pending | 100% implementation | Reinstated job queue clearing in `leaveAbrupt()`; the reported forbidden callback panic identified the regression introduced in Stage 1544. |
