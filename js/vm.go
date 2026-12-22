@@ -880,14 +880,11 @@ func (vm *vm) runTry() (ex *Exception) {
 func (vm *vm) runTryInner() (ex *Exception) {
 	defer func() {
 		if x := recover(); x != nil {
-			// Interruptions and other uncatchable engine failures must escape
-			// the JavaScript try-frame machinery. exceptionFromValue returns
-			// nil for these values; feeding that nil back to runTry makes the
-			// outer execution loop resume at the interrupted program counter
-			// forever instead of returning control to Runtime.RunProgram.
-			if uncatchable := asUncatchableException(x); uncatchable != nil {
-				panic(uncatchable)
-			}
+			// handleThrow deliberately skips JavaScript catch clauses for
+			// uncatchable engine errors, unwinds the VM try frames, and
+			// re-panics once it reaches the outer panic marker. Keep this
+			// single path so wrapped Go callbacks retain their established
+			// interruption semantics.
 			ex = vm.handleThrow(x)
 		}
 	}()
