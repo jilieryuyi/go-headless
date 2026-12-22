@@ -4576,3 +4576,20 @@ go test . -run '^TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner$' -c
 go test . -run '^(TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce)$' -count=30 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1653 — Test exact Completion deduplication-window boundaries (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit the 256-ID deduplication boundary | Complete | 100% review | The owner rejects an unseen ID when it trails the highest applied ID by 256 or more. Existing coverage tested clearly in-window and clearly expired IDs, but not the exact 255/256 boundary. |
+| Extend the existing grouped deduplication regression | Implemented; local validation pending | 100% implementation | Extended `TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs`: after ID 300, ID 45 (distance 255) must still apply, while ID 44 (distance 256) must be discarded. Existing out-of-order, stale-ID, and duplicate-ID assertions remain. No new test file or production change. |
+| Validate repeated boundary and related owner queue tests | Awaiting user local run | 0% validation | Run the focused test repeatedly, then the grouped deduplication/ID tests and full suite. |
+| Keep tests grouped and ignore CI | Complete | 100% | Reused `page_test.go`; CI results are not inspected or used. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence|TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
