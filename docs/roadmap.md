@@ -13677,3 +13677,15 @@ Status: regression committed; local validation pending.
 - [x] Keep regression coverage in `layout_test.go`; no new test file. Do not imply that absolute/fixed out-of-flow positioning is implemented.
 - [ ] Run focused BFC regressions and full local Go validation; record actual results. Ignore CI results.
 - [ ] Continue checking other BFC-establishing CSS conditions and the separate Eval/navigation timeout investigation.
+
+
+### Stage 1222 — CSS containment BFC margin boundaries
+
+**Status: SOURCE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Treat `contain:layout` and `contain:paint` as BFC-establishing containment modes.
+- [x] Treat composite `contain:content` and `contain:strict` as BFC-establishing modes.
+- [x] Add negative controls proving `contain:size` and `contain:style` alone do not establish a BFC.
+- [x] Keep all cases in the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table; no new test file.
+- [ ] Run the focused BFC regression and full local Go validation; record actual outcomes. Ignore CI results.
+- [ ] Review other independent formatting-context triggers without claiming unsupported layout algorithms.
