@@ -3026,3 +3026,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reconstruct the external bottom edge of a multiple-child empty `overflow:clip` without reintroducing internal sibling margin extrema | Fixed in source; local validation pending | 100% implementation | The prior bottom-edge walk correctly selected the last in-flow child's bottom edge, but `emptyBlockMarginStrut` then unioned the full accumulated `box.bottomMarginStrut`, reintroducing the +100px interior sibling margin. The fix rebuilds the multiple-child clip bottom edge from its authored bottom margin and skips that contaminated union only for this case. Existing grouped regression remains in `layout_test.go`; no new test file. Source commits: `592edab84d3737bcd694e3aa2eead9eee45db4d7` (algorithm) and `54e7a3a06c55392bb0571fbf6b69cc4a3e8527c7` (scope correction). Focused and full local tests were not run in this environment. CI ignored. |
+
+
+### Stage 1549 — childless overflow:clip own through-strut (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify an `overflow:clip` box with no in-flow descendants preserves its own mixed-sign top/bottom margins as one through-strut while an ancestor BFC contains them | Implemented; local validation pending | 100% implementation | Added `TestLayoutOverflowClipWithoutChildrenKeepsOwnThroughStrut` to the existing `layout_test.go`. It asserts top (+12px, 0), bottom (0, -7px), combined through-strut (+12px, -7px), and zero top/bottom edge struts at the ancestor `display:flow-root`. Test commit: `4cffaf050646525d83defaeac1e8b103c1f6446c`. No production changes or new test files. Focused/full local validation pending; CI ignored. |
