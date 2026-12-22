@@ -3859,3 +3859,14 @@ The direct catch/finally regression had a separate test bug: it read globals tha
 - [ ] Run focused JS interruption tests and TestPageEvalContextCancellationAndRuntimeRecovery locally.
 - [ ] Run the complete local Go suite.
 - [x] CI ignored.
+
+
+### Stage 1551 — harden uncatchable catch/finally regression tests
+
+The reported nil-pointer panic was consistent with the tests dereferencing Runtime.Get results after abrupt completion. Runtime.Get returns nil when a binding is absent; calling ToBoolean on a nil Value can panic before the test reports whether the intended JS handler ran. Removed these global flag reads entirely. Each JavaScript catch/finally handler now throws a distinct ordinary Error; the test asserts that execution still returns the original *InterruptedError. If either handler executes, the returned error type/message no longer matches. Callback registration errors are now checked rather than ignored.
+
+- [x] Replace global flag reads with handler-thrown sentinel errors.
+- [x] Check Runtime.Set callback registration errors.
+- [ ] Run focused JS interruption tests locally.
+- [ ] Run the full local Go suite.
+- [x] CI ignored.
