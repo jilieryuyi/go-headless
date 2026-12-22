@@ -3555,6 +3555,9 @@ func TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion(t
 		if !ok {
 			t.Fatalf("queued completion %d payload type = %T, want int", wantID, completion.data)
 		}
+		if payload < 0 || payload >= producerCount {
+			t.Fatalf("producer payload %d is outside [0, %d)", payload, producerCount)
+		}
 		if _, duplicate := seenPayloads[payload]; duplicate {
 			t.Fatalf("producer payload %d was published more than once", payload)
 		}
