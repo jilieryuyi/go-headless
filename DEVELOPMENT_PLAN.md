@@ -2660,3 +2660,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify computed overflow axes change real promoted-empty-sibling margin-strut layout: `clip` and `clip/visible` propagate, while `clip/auto` and `clip/scroll` compute to BFC-establishing values and contain | Regression committed; local validation pending | 100% test implementation | Expanded the existing `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` table in `layout_test.go`. The cases now exercise full document layout and inspect top, bottom, and through signed extrema for shorthand clip, single-axis clip, `clip auto`, `clip/scroll`, and hidden control. No new test file or production code change. Focused and full local Go tests remain to be run by the developer; CI results are ignored as requested. |
+
+
+### Stage 1521 — display:none transparency in promoted empty sibling chains
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure a `display:none` element between promoted empty siblings contributes no box or margin and does not split the adjoining signed margin strut | Regression committed; local validation pending | 100% test implementation | Extended the existing `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` fixture with an intervening `.ignored { display:none }` element carrying deliberately extreme positive/negative margins. The expected extrema remain unchanged, and the existing box-count assertion verifies only the two in-flow siblings produce boxes. Applies across the clip, cross-axis clip, and BFC control cases. No new test file or production change. Local focused/full tests pending; CI ignored. |
