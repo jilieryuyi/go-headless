@@ -2100,6 +2100,65 @@ func TestLayoutDisplayBFCClassification(t *testing.T) {
 	}
 }
 
+func TestLayoutInlineDisplayClassification(t *testing.T) {
+	tests := []struct {
+		display string
+		inline bool
+		atomicBFC bool
+	}{
+		{"inline", true, false},
+		{"inline-block", true, true},
+		{"inline-table", true, false},
+		{"inline-flex", true, false},
+		{"inline-grid", true, false},
+		{"inline flow", true, false},
+		{"flow inline", true, false},
+		{"inline flow-root", true, true},
+		{"flow-root inline", true, true},
+		{"inline table", true, false},
+		{"table inline", true, false},
+		{"inline flex", true, false},
+		{"flex inline", true, false},
+		{"inline grid", true, false},
+		{"grid inline", true, false},
+		{"inline ruby", true, false},
+		{"ruby inline", true, false},
+		{"inline list-item", true, false},
+		{"list-item inline", true, false},
+		{"inline flow list-item", true, false},
+		{"flow inline list-item", true, false},
+		{"inline flow-root list-item", true, true},
+		{"flow-root inline list-item", true, true},
+		{"list-item inline flow-root", true, true},
+		{"block", false, false},
+		{"block flow-root", false, false},
+		{"flow-root block", false, false},
+		{"table", false, false},
+		{"flex", false, false},
+		{"grid", false, false},
+		{"inline table list-item", false, false},
+		{"inline flex list-item", false, false},
+		{"inline grid list-item", false, false},
+		{"inline inline flow", false, false},
+		{"inline flow grid", false, false},
+		{"block inline flow", false, false},
+		{"inline list-item list-item", false, false},
+		{"unknown", false, false},
+		{"", false, false},
+		{"  INLINE   FLOW-ROOT  ", true, true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.display, func(t *testing.T) {
+			if got := isInlineLevelDisplay(tc.display); got != tc.inline {
+				t.Errorf("isInlineLevelDisplay(%q) = %t, want %t", tc.display, got, tc.inline)
+			}
+			if got := isAtomicInlineBlockDisplay(tc.display); got != tc.atomicBFC {
+				t.Errorf("isAtomicInlineBlockDisplay(%q) = %t, want %t", tc.display, got, tc.atomicBFC)
+			}
+		})
+	}
+}
+
 func TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow(t *testing.T) {
 	tests := []struct {
 		name, declaration string
