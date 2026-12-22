@@ -4677,3 +4677,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production audit:** The existing owner method validates nil inputs and generation before handoff, rejects an already-canceled owner context, and selects on request cancellation, owner cancellation, stop, done, or the unbuffered request channel. No production defect was demonstrated, so production code is unchanged.
 - **Validation:** Test implementation committed; local focused and full-suite execution pending. GitHub source operations cannot execute Go tests.
 - **Organization/policy:** Added to existing `page_test.go`; no new test file. Use 15s for focused tests and 60s for the full suite. CI ignored completely.
+
+
+### BF-152 — A canceled Runtime-owner request queued behind active JavaScript must not execute
+
+- **Target:** `pageRuntimeOwner.doForGeneration` unbuffered request handoff.
+- **Risk:** While the owner is executing a callback, a second caller can be blocked trying to send on the unbuffered request channel. Canceling that caller must return its context error without dispatching its callback, and must not corrupt the active request or later Runtime use.
+- **Regression:** Added `TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner` in existing `page_test.go`. It holds an active callback, starts a second request, waits briefly for it to reach the blocked handoff, cancels it, asserts `context.Canceled` and no callback execution, releases the active request, and confirms a subsequent valid request succeeds.
+- **Production assessment:** Current select on request context, owner context, stop/done, and the unbuffered request channel implements the required cancellation path. No production defect demonstrated; production code unchanged.
+- **Validation:** Test and documentation committed; local focused and full-suite runs pending. GitHub source operations cannot execute Go tests.
+- **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
