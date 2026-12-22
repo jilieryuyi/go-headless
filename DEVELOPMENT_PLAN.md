@@ -339,3 +339,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Replace millisecond-delay ordering in `TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure` with per-URL release gates | Implemented; local validation pending | 100% implementation | The test now waits until both workers have entered Fetch, releases the accepted request first, verifies the final owner-queue slot is occupied, and only then releases the request expected to fail handoff. This removes scheduler-dependent 1ms/50ms ordering. It preserves the key assertion that the coordinator exits before the owner processes the accepted completion. This improves reproducibility but does not claim the reported timeout is fixed until local test output confirms it. Added bounded-timeout diagnostics (queue occupancy, owner execution state, and goroutine dumps at each wait boundary); commits `02807b0`, `cd002ef`, `3675946`, `6ee5880` (worker-start stack newline formatting). The diagnostic test changes are not a substitute for local focused execution. |
+
+### Stage 150 follow-up — BF-117 partial async handoff
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Re-audit accepted-completion accounting, queue-full failure, and coordinator termination ordering | Source review complete; runtime validation pending | 100% review | Confirmed that the coordinator waits for all workers before snapshotting accepted/failure state; successful acknowledgements are buffered to the maximum job count; a queue-full handoff sets the failure flag and causes the coordinator to skip waiting for previously accepted completions. No production change is justified without a reproducible failing trace. |
+| Reproduce the focused partial-handoff regression locally | Blocked on local execution | 0% validation | This environment cannot resolve github.com to clone the repository, so no local Go test result is available. Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$' -count=20 -v -timeout 15s` in the local checkout. CI ignored. |
