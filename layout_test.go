@@ -2324,8 +2324,11 @@ func TestLayoutAtomicInlineBFCFlattensMixedSignSiblingMarginsThroughContents(t *
 	if atomic.Content.Y != 10 || atomic.Content.Height != 110 {
 		t.Errorf("atomic inline BFC geometry: %+v; want y=10 height=110 including first/last child margins", atomic)
 	}
-	if next.Content.Y != 135 {
-		t.Errorf("following block Y = %v, want 135 after atomic box and adjoining outer margins", next.Content.Y)
+	// Atomic inline boxes retain an inline-level boundary: their bottom
+	// margin and the following block's top margin are applied separately.
+	// The 5px + 15px outer margins therefore add to the 110px atomic height.
+	if next.Content.Y != 140 {
+		t.Errorf("following block Y = %v, want 140 after atomic box and separate outer margins", next.Content.Y)
 	}
 }
 
