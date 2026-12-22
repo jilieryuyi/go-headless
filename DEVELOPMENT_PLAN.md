@@ -21,6 +21,8 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Repair Runtime completion deduplication boundary test build | Fixed; local validation pending | 100% implementation | Restored the missing `; err != nil` clause and owner-barrier error assertion after `owner.do`, which caused `page_pipeline_test.go:8760: expected operand, found 'if'`. |
 
+| Repair malformed Runtime-owned script error-handler test call | Fixed; local validation pending | 100% implementation | Removed a stale `err != nil` suffix from the `installScriptOnErrorHandler` invocation in the async HTTP error lifecycle regression; the helper returns no value. |
+
 ## Validation policy
 
 - Run focused layout tests while iterating, then `go test ./... -count=1 -v -timeout 10s`.
