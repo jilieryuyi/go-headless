@@ -228,7 +228,7 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 			boxes, err := doc.Layout(800, 600)
 			if err != nil { t.Fatal(err) }
 			children := boxes[0].Children[0].Children[0].Children
-			if len(children) != 4 { t.Fatalf("got %d child boxes, want 4", len(children)) }
+			if len(children) != 3 { t.Fatalf("got %d child boxes, want 3", len(children)) }
 			got := children[2].Content.Y - (children[0].Content.Y + children[0].Content.Height)
 			if got != tc.want { t.Fatalf("collapsed gap = %v, want %v; empty box=%+v", got, tc.want, children[1]) }
 		})
@@ -5448,11 +5448,21 @@ func TestLayoutRTLHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
-	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
-		t.Fatalf("unexpected layout structure: %+v", boxes)
+	if len(boxes) != 1 || boxes[0].TagName != "html" {
+		t.Fatalf("unexpected root layout: %#v", boxes)
 	}
-	children := boxes[0].Children[0].Children[0].Children
-	if len(children) != 4 { t.Fatalf("got %d child boxes, want 4", len(children)) }
+	if len(boxes[0].Children) != 1 || boxes[0].Children[0].TagName != "body" {
+		t.Fatalf("unexpected html children: %#v", boxes[0].Children)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 {
+		t.Fatalf("got %d body child boxes, want 2", len(body.Children))
+	}
+	wrapper := body.Children[0]
+	if len(wrapper.Children) != 4 {
+		t.Fatalf("got %d RTL wrapper child boxes, want 4", len(wrapper.Children))
+	}
+	children := wrapper.Children
 
 	cases := []struct {
 		name string
