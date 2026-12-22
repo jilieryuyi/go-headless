@@ -225,8 +225,8 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		// are separated by display:contents inline content, or remain adjacent
 		// through whitespace. The cursor still drives parent content sizing.
 		if establishesBlockFormattingContext(style) && previousFlowBox != nil &&
-			isEmptyBlockForMarginCollapse(previousFlowNode, previousFlowBox, childHasDefiniteHeight, contentHeightForChildren, rules) &&
-			isEmptyBlockForMarginCollapse(child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules) {
+			previousFlowBox.Content.Height == 0 && childBox.Content.Height == 0 &&
+			len(previousFlowBox.Children) == 0 && len(childBox.Children) == 0 {
 			previousStrut := emptyBlockMarginStrut(previousFlowNode, previousFlowBox, rules)
 			currentStrut := emptyBlockMarginStrut(child, childBox, rules)
 			var contentOffset float64
