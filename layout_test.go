@@ -7185,3 +7185,47 @@ func TestLayoutRTLNegativePercentageMarginWithMinWidthAndAutoMargin(t *testing.T
 		t.Errorf("RTL geometry = width:%v margins:(%v,%v) x:%v, want width:500 margins:(-40,-60) x:-40", child.Content.Width, child.MarginLeft, child.MarginRight, child.Content.X)
 	}
 }
+
+
+// Stage 1266: negative vertical percentage margins and auto width must use
+// the nested containing block's content width on both axes.
+func TestLayoutNestedBFCNegativePercentageMarginsUseContentWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; width: 800px; }
+		.middle { display: flow-root; width: 50%; }
+		.target { display: flow-root; width: auto; margin-left: -10%; margin-right: 5%; margin-top: -12.5%; margin-bottom: -10%; height: 10px; }
+	</style></head><body><div class="parent"><div class="middle"><div class="target"></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested negative-percentage-margin layout: %+v", boxes)
+	}
+	middle := boxes[0].Children[0].Children[0].Children[0]
+	target := middle.Children[0]
+	// The middle BFC has a 400px content width. Percentage margins on all
+	// four sides use that inline-size reference, including negative vertical
+	// margins. Auto width absorbs the signed horizontal margins.
+	const epsilon = 1e-9
+	if math.Abs(middle.Content.Width-400) > epsilon {
+		t.Errorf("middle content width = %v, want 400", middle.Content.Width)
+	}
+	if math.Abs(target.MarginLeft+40) > epsilon || math.Abs(target.MarginRight-20) > epsilon ||
+		math.Abs(target.MarginTop+50) > epsilon || math.Abs(target.MarginBottom+40) > epsilon {
+		t.Errorf("target margins = (%v,%v,%v,%v), want (-40,20,-50,-40)",
+			target.MarginLeft, target.MarginRight, target.MarginTop, target.MarginBottom)
+	}
+	if math.Abs(target.Content.Width-420) > epsilon ||
+		math.Abs(target.Content.X-(middle.Content.X-40)) > epsilon {
+		t.Errorf("target horizontal geometry = width:%v x:%v, want width:420 x:%v",
+			target.Content.Width, target.Content.X, middle.Content.X-40)
+	}
+	if math.Abs(target.Content.Y-(middle.Content.Y-50)) > epsilon {
+		t.Errorf("target content Y = %v, want %v", target.Content.Y, middle.Content.Y-50)
+	}
+}
