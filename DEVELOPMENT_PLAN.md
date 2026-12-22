@@ -4843,3 +4843,15 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve the 16 MiB aggregate invariant | Implemented; validation pending | 100% implementation | The regression continues to require exactly the defer body plus three 4 MiB async bodies to be committed, with the fourth async response rejected. No assertion was weakened. |
 | Run focused regression and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins$' -count=30 -timeout 300s`, then `go test ./... -count=1 -v -timeout 300s`. CI is ignored. |
 | Keep tests grouped and changes on main | Complete | 100% | Reused existing `page_pipeline_test.go`; production fix is in `javascript.go`; no new test file. |
+
+
+
+### Stage 1673 — Reconcile the repeated required-fetch-wins budget regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recheck current-main async execution accounting | Completed | 100% | Current `javascript.go` contains Stage 1672's `includePendingAsyncReservations` switch. Async completions call `execute(..., false)`; parser-blocking, defer, and inline scripts call `execute(..., true)`. |
+| Confirm regression remains unresolved in user's environment | Reported | 100% | The user again reports exactly 4,194,339 committed bytes rather than 12,582,947. This is the same observed outcome as before; no test assertion or expected budget should be weakened. |
+| Identify the exact tested source revision | Waiting for user | 0% | Need `git rev-parse HEAD`, `git status --short`, and `git log -1 --oneline` from the same checkout that ran the failing command. Also inspect `git show HEAD:javascript.go` around `pendingAsyncSourceBytes` and the async completion execution call. |
+| Continue root-cause analysis after revision confirmation | Pending | 0% | If HEAD includes commit `841232c`, trace the second async completion's exact failure path (async worker fetch/reservation, committed aggregate check, navigation budget reservation, Runtime-owner execution, and worker-pool completion). If not, synchronize main before retesting. |
+| Keep tests grouped and ignore CI | Complete | 100% | Continue using the existing `page_pipeline_test.go`; do not add a new test file or alter the exact three-async-plus-defer assertion. Ignore all CI results. |
