@@ -6176,3 +6176,26 @@ go test . -run '^TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerA
 go test . -run '^(TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive|TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1652:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Ordinary request errors preserve both the original error identity and partial callback result, and the owner remains reusable; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1653 — Stress concurrent Runtime-owner close idempotence (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit concurrent close and cleanup guarantees | Complete | 100% | Existing coverage checks two overlapping closers waiting for a blocked cleanup callback. Add a contention regression that starts many closers together and proves cleanup is still invoked exactly once. |
+| Add grouped concurrent-close stress regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce` to existing `page_test.go`. Thirty-two concurrent callers race to close one owner; every caller must return, the done channel must be closed, and the cleanup handler must run once. No production change or new test file. |
+| Validate concurrent close idempotence and adjacent lifecycle cases | Pending user local run | 0% validation | Run the focused regression repeatedly, the related concurrent-close/cleanup panic/shutdown tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler|TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics|TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled|TestPageRuntimeOwnerRejectsRequestsDuringClose)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
