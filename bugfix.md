@@ -4936,6 +4936,17 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Required invariant:** Once the candidate has crossed the commit boundary, a concurrent Page.Close or newer navigation may suppress further lifecycle callbacks, but must not retroactively change the committed Navigate result to failure.
 - **Fix:** Added `navigationOwnerIsActive`, which checks Page closed state, active Document, generation, and owner identity. Re-check around lifecycle dispatch; if the committed realm has been retired, return nil rather than reporting a lifecycle error from the closed owner.
 - **Regression:** Added `TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation` to existing `page_test.go`. It blocks an old-owner request to deterministically hold navigation between publication and lifecycle dispatch, closes the Page, then releases the old owner.
-- **Validation:** New production change and regression have not yet been run locally. The full-suite pass reported by the user preceded this BF-176 change.
+- **Validation:** User subsequently reported `go test ./... -count=1 -v -timeout 300s` passed after the production change and regression were added; the command was not repeated.
 - **CI:** Ignored completely.
 - **Files:** `page.go`, existing `page_test.go`; no new test file.
+
+
+### BF-177 — Overlapping committed navigations must suppress stale lifecycle callbacks
+
+- **Target:** `Page.Navigate` commit ordering and post-commit lifecycle dispatch.
+- **Interleaving:** Navigation A publishes its Document/owner and blocks while closing the previously active Runtime owner. Navigation B then publishes a newer Document/owner and closes A's owner. When A resumes, it must not dispatch OnLoad for its retired Document.
+- **Invariant:** A navigation that already committed may still return success after being superseded post-commit, but only the currently active committed realm may receive lifecycle work or OnLoad.
+- **Regression:** Added `TestPageNewerNavigationCommitRetiresOlderPostCommitLifecycle` to existing `page_test.go`. It blocks the initial owner, commits two replacements in the overlapping window, then verifies only the newest Document receives OnLoad and the intermediate owner is closed.
+- **Production changes:** None. The existing active Document/generation/owner checks correctly handle this reviewed ordering.
+- **Validation:** The new regression has not yet been run locally.
+- **CI:** Ignored completely.
