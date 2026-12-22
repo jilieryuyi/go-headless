@@ -11498,3 +11498,16 @@ Status: regression committed; local validation pending.
 - [ ] Run the focused regression with a 10-second timeout.
 - [ ] Run full local Go tests and `go vet ./...`; fix failures and continue.
 - [ ] Ignore CI results.
+
+
+### Stage 1190 — Percentage border-box height edge accounting
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover percentage `height`, `min-height`, and `max-height` against a definite 400px containing block.
+- [x] Use asymmetric vertical border/padding edges totalling 20px.
+- [x] Assert the percentage constraint is resolved against the containing block before converting border-box size to content-box size.
+- [x] Keep the cases together in existing `layout_test.go`.
+- [ ] Run the focused regression and adjacent percentage-height tests with a 10-second timeout.
+- [ ] Run the full local Go test suite and `go vet ./...`; fix failures and continue.
+- [ ] Ignore CI results.
