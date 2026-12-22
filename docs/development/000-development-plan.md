@@ -11711,3 +11711,16 @@ Status: regression committed; local validation pending.
 
 **Test commit:** `9d21488f8a18d12e49fd831167ca61e578382b9f`.
 **Scope:** regression coverage only; no production change until the local run demonstrates a defect.
+
+### Stage 1203 — Zero-percent min-height collapse semantics
+
+**STATUS: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a table-driven regression for top- and bottom-edge parent/child margin collapse with `min-height: 0%` against a definite containing block.
+- [x] Assert that the zero resolved minimum does not create a collapse barrier at either edge.
+- [x] Keep the cases grouped with the percentage min-height regressions in `layout_test.go`.
+- [ ] Run this test alongside the non-zero definite-percentage barriers, unresolved-percentage cases, and zero-length min-height baseline.
+- [ ] Run the full Go test suite and `go vet ./...`; record actual local results.
+
+**Test commit:** `bc4496a154d9740ac223db6adf0b83624e69eea2`.
+**Scope:** regression coverage only; no production change until a failing local test demonstrates a behavior defect.
