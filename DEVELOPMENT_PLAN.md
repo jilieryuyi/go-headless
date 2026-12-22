@@ -2944,3 +2944,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure the async script `error` listener reaches its microtask callback | Test fixture corrected; local validation pending | 100% test-source change | The listener called `markAsyncErrorHandlerEntered()` and `markAsyncErrorMicrotaskEntered()`, but neither function was defined or installed in the test Runtime. The first call therefore threw a `ReferenceError` before `queueMicrotask` was reached. Removed the stale instrumentation calls; the listener now increments `asyncErrorEvents` and queues the actual microtask state update directly. Commit: `2872e5ea4a2c98dff2f20742cdafed06908e12b1`. CI ignored. |
+
+
+### BF-118: distinguish missing async error dispatch from missing microtask checkpoint (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Capture async error-event and microtask state at the parser-blocking boundary | Diagnostic refinement committed; local validation pending | 100% diagnostic instrumentation | The previous assertion reported only that `asyncErrorMicrotask` was false, which could mean either the script `error` listener never ran or its queued Runtime job was not checkpointed. The existing test executor now includes both `asyncErrorEvents` and `asyncErrorMicrotask` values in the failure. This is test-only evidence gathering; no production scheduler behavior was changed. Commit: `622fa9396d5355ca8cc3d588e4db1d8eb510f343`. CI ignored. |
