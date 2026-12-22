@@ -209,3 +209,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct top-edge expectations for definite percentage min-height and height | Implemented; local validation pending | 100% implementation | The failing fixtures incorrectly treated definite positive min-height/height as top-edge collapse barriers. Updated the min-height fixture's following-sibling Y from 107 to 127; updated the definite percentage-height fixture to expect top collapse and following-sibling Y=135. Bottom-edge constraints remain asserted. No production change; tests remain in `layout_test.go`. See BF-100 in `bugfix.md`. Focused/full local Go validation pending. |
+
+
+### Empty-block percentage max-height scope and containing-height propagation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix undefined containing-height reference in empty-block subtree classification | Implemented; local validation pending | 100% implementation | `emptyBlockSubtree` now receives the current block's containing height explicitly, and recursive descendants use the parent's natural content height after it is made available before the empty-subtree check. This preserves percentage `max-height` zero/positive resolution rather than dropping the percentage condition to silence the compiler. Commits: `448e6c5`, `ea93e3c`. |
