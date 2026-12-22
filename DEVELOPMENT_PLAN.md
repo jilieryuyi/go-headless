@@ -4593,3 +4593,21 @@ go test . -run '^TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs$
 go test . -run '^(TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence|TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID)$' -count=30 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1654 — Remove duplicate Runtime Owner shutdown re-entry test declaration (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose the reported build failure | Complete | 100% | `page_test.go` contained two top-level declarations of `TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner` (the reported locations were around lines 2723 and 3382). Go rejects duplicate function declarations in one package. |
+| Remove the redundant duplicate while preserving coverage | Complete | 100% | Removed the later duplicate block and retained the earlier complete regression, which verifies that shutdown invokes the discard callback, reentrant publication returns `errPageRuntimeOwnerClosed`, and `owner.close()` returns. No production behavior changed and no new test file was created. |
+| Verify source-level uniqueness and commit the fix | Complete | 100% | Re-fetched `page_test.go` from `main` and confirmed exactly one declaration remains. |
+| Run Go build/tests locally | Awaiting user local run | 0% validation | Remote file editing cannot execute `go test`; run the commands below locally. |
+| Keep tests grouped and ignore CI | Complete | 100% | Kept the test in `page_test.go`; CI is not inspected or used. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
