@@ -876,3 +876,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Split the checks. A single source exceeding 4 MiB returns `errScriptSourceBudgetExceeded`; a source that individually fits but exceeds the remaining aggregate 16 MiB allowance returns `errResourceBudgetExceeded` with an aggregate-budget message. |
 | Related ordering regression | `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` continues to expect the aggregate resource-budget sentinel when async scripts consume the available allowance before defer commit. Current remote test source already uses this expectation; local output's older wording should be refreshed by syncing `main`. |
 | Validation | Fix committed directly to main. Local focused/full Go tests pending; CI ignored. |
+
+
+## BF-100 — Percentage height margin-collapse regression expectations contradicted CSS rules
+
+| Field | Details |
+|---|---|
+| Symptoms | `TestLayoutDefinitePercentageMinHeightAllowsTopButBlocksBottomMarginCollapse/top_edge` expected the following sibling at Y=107 instead of Y=127. `TestLayoutPercentageHeightParentChildMarginCollapseDefiniteness/definite_percentage_height_remains_a_barrier` expected the first-child top margin not to collapse and the following sibling at Y=120 instead of Y=135. |
+| Root cause | The test expectations incorrectly treated a positive definite `min-height` or definite percentage `height` as a top-edge parent/child margin-collapse barrier. CSS block margin adjacency at the top edge is not blocked by those height constraints. A positive used `min-height` still blocks bottom-edge collapse; a definite `height` blocks bottom-edge collapse while allowing top-edge collapse. |
+| Fix | Corrected the top-edge min-height case's following-sibling coordinate to 127, reflecting the 20px top margin collapsing outward through the parent. Corrected the definite-percentage-height case to expect top collapse and the following sibling at Y=135 (15px collapsed top margin + 100px parent height + 20px parent bottom margin). Retained the bottom-edge non-collapse assertions. No production logic was changed. |
+| Regression | Both changes remain grouped in the existing `layout_test.go`. |
+| Validation | Test expectations updated directly on `main`. Focused and full local Go test execution pending; CI is ignored. |
