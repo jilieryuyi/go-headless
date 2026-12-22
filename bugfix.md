@@ -3136,3 +3136,8 @@ Added `TestLayoutEmptyMarginStrutsIgnoreDisplayNoneSiblings` in the existing `la
 ## Stage 1479 — hidden siblings in first/last in-flow child discovery
 
 Added a grouped regression proving that `firstInFlowBlockChild` and `lastInFlowBlockChild` ignore `display:none` siblings while honoring visible descendants flattened through nested `display:contents` wrappers. This complements Stage 1478's margin-strut collection test by exercising the child-discovery helpers used by parent-edge collapse classification. Tests remain in `layout_test.go`; production code unchanged. Local focused/full validation pending; CI ignored.
+
+
+## Stage 1480 — inline edges in first/last in-flow child discovery
+
+Added table-driven regression coverage for leading inline content (first-child adjacency blocked), trailing inline content (last-child adjacency blocked), whitespace-only text (does not block), and inline content before a later block (the later block remains the last block child). Tests remain grouped in `layout_test.go`. Production layout code unchanged. Local focused/full validation pending; CI ignored.
