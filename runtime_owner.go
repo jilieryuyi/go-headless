@@ -314,17 +314,23 @@ func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeH
 		o.completionMu.Unlock()
 		return errPageRuntimeOwnerStaleGeneration
 	}
+	var nextSequence uint64
 	if assignID {
 		sequence := o.completionSequence.Load()
 		if sequence == ^uint64(0) {
 			o.completionMu.Unlock()
 			return errPageRuntimeOwnerCompletionSequenceExhausted
 		}
-		completion.id = sequence + 1
-		o.completionSequence.Store(completion.id)
+		nextSequence = sequence + 1
+		completion.id = nextSequence
 	}
 	select {
 	case o.completions <- completion:
+		// Publish the sequence only after the queue accepts the completion.
+		// A full queue must not consume an ID that was never published.
+		if assignID {
+			o.completionSequence.Store(nextSequence)
+		}
 		o.completionMu.Unlock()
 		return nil
 	default:
