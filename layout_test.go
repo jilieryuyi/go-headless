@@ -773,6 +773,10 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "inline flex multi-keyword", bfc: "display: inline flex;"},
 		{name: "block grid multi-keyword", bfc: "display: block grid;"},
 		{name: "inline grid multi-keyword", bfc: "display: inline grid;"},
+		{name: "list-item flow-root", bfc: "display: list-item flow-root;"},
+		{name: "flow-root list-item", bfc: "display: flow-root list-item;"},
+		{name: "block list-item flow-root", bfc: "display: block list-item flow-root;"},
+		{name: "inline list-item flow-root", bfc: "display: inline list-item flow-root;"},
 		// Floats establish a BFC for their contents even though float
 		// positioning itself is intentionally outside this layout stage.
 		{name: "float left", bfc: "float: left;"},
