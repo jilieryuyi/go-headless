@@ -4925,5 +4925,17 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Invariant B:** Once the candidate reaches `NavigationPhaseCommitted`, deferred candidate cleanup must preserve its Runtime owner so the active Page realm remains usable.
 - **Regression tests:** Added `TestNavigationCandidateCloseReleasesUncommittedRuntimeOwner` and `TestNavigationCandidateClosePreservesCommittedRuntimeOwner` to existing `page_test.go`.
 - **Production changes:** None. The source audit did not reveal a production defect.
-- **Validation:** Tests added but not executed locally yet. Do not treat source inspection as a passing test.
+- **Validation:** User subsequently reported `go test ./... -count=1 -v -timeout 300s` passed, covering the added regressions.
 - **CI:** Ignored completely.
+
+
+### BF-176 — Page.Close after navigation commit must not retroactively fail Navigate
+
+- **Target:** `Page.Navigate` post-commit lifecycle dispatch and `Page.Close` concurrency.
+- **Race:** Navigation publishes its new Document and Runtime owner while holding `navMu`, releases the lock, and then waits for the previous Runtime owner to shut down. A concurrent `Page.Close` can close the newly published owner during that wait. The committed navigation then attempts to dispatch `load` on a retired owner and can incorrectly return an error.
+- **Required invariant:** Once the candidate has crossed the commit boundary, a concurrent Page.Close or newer navigation may suppress further lifecycle callbacks, but must not retroactively change the committed Navigate result to failure.
+- **Fix:** Added `navigationOwnerIsActive`, which checks Page closed state, active Document, generation, and owner identity. Re-check around lifecycle dispatch; if the committed realm has been retired, return nil rather than reporting a lifecycle error from the closed owner.
+- **Regression:** Added `TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation` to existing `page_test.go`. It blocks an old-owner request to deterministically hold navigation between publication and lifecycle dispatch, closes the Page, then releases the old owner.
+- **Validation:** New production change and regression have not yet been run locally. The full-suite pass reported by the user preceded this BF-176 change.
+- **CI:** Ignored completely.
+- **Files:** `page.go`, existing `page_test.go`; no new test file.
