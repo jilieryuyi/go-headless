@@ -4491,3 +4491,13 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 - Focused verification: `go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s`.
 - Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
 - If the focused test fails, capture the complete output before changing owner shutdown synchronization. Keep the test in `page_test.go`; no additional test file. CI ignored completely.
+
+
+### BF-144 — Document required-argument test package-timeout attribution
+
+- Inspected `TestPageEvalDocumentMethodsRequireArguments` in `page_test.go`. It serves a static HTML document, navigates a Page, counts change notifications, verifies missing arguments throw TypeError for `createElement`, `getElementById`, `querySelector`, `querySelectorAll`, `getElementsByTagName`, and `getElementsByClassName`, then checks a valid detached `createElement("section")` call and unchanged document/change count.
+- The supplied failure is truncated after the package timeout header. It reports `TestPageEvalDocumentMethodsRequireArguments (0s)` but provides no failing assertion, local panic, or test goroutine stack. This does not establish a defect in Document argument validation.
+- Go's `-timeout 10s` is a package-wide test-binary deadline. The test name shown at `(0s)` may be the test running when the accumulated suite deadline expires.
+- Focused verification: `go test . -run '^TestPageEvalDocumentMethodsRequireArguments$' -count=1 -v -timeout 15s`.
+- Aggregate diagnostic: `go test ./... -count=1 -v -timeout 60s`.
+- No production code change and no new test file. Keep related coverage in `page_test.go`. CI ignored completely.
