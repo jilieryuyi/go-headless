@@ -952,3 +952,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Removed the dead helper. Kept `layoutMaxHeightAllowsEmptyBlockCollapse` intact because CSS empty-block-through eligibility has a separate max-height rule. No runtime behavior change intended. |
 | Regression | Existing nested empty-block and signed margin-strut tests remain in `layout_test.go`; no duplicate cases or new test file. |
 | Validation | Cleanup and roadmap tracking committed directly on `main`; local Go tests/vet pending. Float-dependent `clear` behavior remains deferred until float layout exists. CI ignored. |
+
+
+## BF-107 — Signed first-child margins lacked min-height regression symmetry
+
+| Field | Details |
+|---|---|
+| Symptom | The first-child/min-height integration test covered only a positive child top margin, leaving negative-margin behavior without a paired assertion. |
+| Root cause | The top-edge rule was tested with one sign only, despite the margin-strut algorithm supporting mixed positive/negative collapse. |
+| Fix | Converted the existing test into a compact table covering positive and negative child top margins with positive and zero min-height. The assertions verify the child content origin remains adjoining to the parent content origin. No production behavior change. |
+| Regression | Extended `TestLayoutMinHeightAllowsFirstChildTopMarginCollapse` in `layout_test.go`; no new test file. |
+| Validation | Regression committed directly on `main`; local focused/full Go tests and vet pending. CI ignored. |
