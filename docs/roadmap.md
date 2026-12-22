@@ -14725,3 +14725,13 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1318 record](development/1318-stage-list-item-flow-root-descendant-margin-containment.md)
+
+
+### Stage 1319 — list-item flow empty margin-strut propagation
+
+- [x] Cover six block/flow/list-item keyword orders without flow-root.
+- [x] Assert positive, negative, and mixed-sign empty sibling margin collapse in actual layout.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1319 record](development/1319-stage-list-item-flow-empty-margin-strut-propagation.md)
