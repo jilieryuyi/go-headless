@@ -3499,3 +3499,13 @@ The regression contrasts `overflow:clip` with `overflow:hidden` using the same p
 No production code change was made in this stage; the new regression needs local execution to determine whether the existing layout path already satisfies the expected behavior. No new test file was created.
 
 **Status:** regression and plan entry committed to `main`; focused and full local Go validation pending user execution. CI ignored.
+
+## Stage 1514 — overflow:clip last-child bottom margin collapse
+
+Added table-driven `TestLayoutOverflowClipPreservesLastChildBottomMarginCollapse` to the existing `layout_test.go`.
+
+The test compares `overflow:clip` and `overflow:hidden` on the same auto-height container. A 10px child has a 20px bottom margin, the container has an 8px bottom margin, and the following sibling has a 12px top margin. With `clip`, the child's bottom margin can collapse through the container and join the adjoining sibling margins, producing a 10px container content height and a 20px gap. With `hidden`, the container establishes a BFC, contains the child's bottom margin, grows to 30px content height, and leaves a 12px gap from the container's own/following sibling margins.
+
+No production code change was made; local execution is required to determine whether the current layout implementation satisfies the expected behavior. The regression is grouped in `layout_test.go`; no new test file was created.
+
+**Status:** test and plan entry committed to `main`; focused and full local Go validation pending. CI ignored.
