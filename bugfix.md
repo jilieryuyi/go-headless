@@ -797,3 +797,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Model direction as an inherited CSS property with initial value ltr. Resolve over-constraint on the left in RTL; when both margins are auto and free space is negative, set the right margin to zero and assign the negative remainder to the left margin. |
 | Regression coverage | Added TestLayoutRTLHorizontalAutoMarginsAndOverconstraint to the existing layout_test.go, covering inherited RTL direction, fixed-margin over-constraint, paired auto margins with negative free space, and a single auto margin. |
 | Validation | Source, grouped regression, and tracking documents committed directly to main. Focused and full local Go execution remain pending; CI is ignored. |
+
+
+## BF-093 — Width equation used child direction instead of containing block direction
+
+| Field | Details |
+|---|---|
+| Scope | CSS 2.1 §10.3.3 block-level, non-replaced elements in normal flow. |
+| Symptom | A child with an explicit direction opposite to its containing block could adjust the wrong horizontal margin in an over-constrained width equation. |
+| Root cause | layoutBlock passed the child's computed direction to resolveBlockWidth. CSS 2.1 specifies that the containing block's direction controls whether the left or right margin is adjusted. |
+| Fix | Read the parent element's computed direction and pass it to resolveBlockWidth; default to ltr when the parent is not an element. |
+| Regression | Extended TestLayoutRTLHorizontalAutoMarginsAndOverconstraint in the existing layout_test.go with RTL child in LTR containing block and LTR child in RTL containing block cases. |
+| Validation | Production and grouped regression changes committed directly to main. Local focused/full Go execution pending; CI is ignored. |
