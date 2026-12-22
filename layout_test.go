@@ -17825,3 +17825,42 @@ func TestLayoutAdjacentModernInlineFlowRootsTreatVerticalAutoMarginsAsZero(t *te
 		}
 	}
 }
+
+// Stage 1705: horizontal auto margins on atomic inline flow-root boxes
+// resolve to zero rather than centering the atomic box in its containing block.
+func TestLayoutAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		for _, promoted := range []bool{false, true} {
+			name := "direct"
+			atomicMarkup := `<div class="atomic"><div class="child"></div></div>`
+			if promoted {
+				name = "nested display contents"
+				atomicMarkup = `<div class="contents"><div class="contents">` + atomicMarkup + `</div></div>`
+			}
+			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.parent { display: flow-root; width: 240px; }
+					.contents { display: contents; }
+					.atomic { display: %s; width: 40px; margin-left: auto; margin-right: auto; }
+					.child { height: 10px; }
+				</style></head><body><div class="parent">%s</div></body></html>`, display, atomicMarkup)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				parent := boxes[0].Children[0].Children[0]
+				if len(parent.Children) != 1 {
+					t.Fatalf("parent child boxes = %d, want one atomic inline flow-root", len(parent.Children))
+				}
+				atomic := parent.Children[0]
+				if atomic.Content.Width != 40 || atomic.Content.Height != 10 || len(atomic.Children) != 1 {
+					t.Fatalf("atomic inline flow-root content = %+v, children = %d; want 40x10 with one child", atomic.Content, len(atomic.Children))
+				}
+				if atomic.MarginLeft != 0 || atomic.MarginRight != 0 {
+					t.Errorf("horizontal auto margins = %v/%v, want 0/0 for an atomic inline-level box", atomic.MarginLeft, atomic.MarginRight)
+				}
+			})
+		}
+	}
+}
