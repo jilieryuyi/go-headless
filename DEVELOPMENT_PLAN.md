@@ -614,3 +614,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Cover legacy inline-block, table, table-cell, and table-caption display modes as BFC roots | Regression cases added; focused validation pending | 100% implementation | Added positive geometry cases to the existing grouped BFC margin-collapse test in `layout_test.go`. |
 | Cover legacy flex/grid and inline variants | Regression cases added; focused validation pending | 100% implementation | Added `flex`, `inline-flex`, `grid`, and `inline-grid` cases alongside `table` and `inline-table`; no new test file and no production behavior change. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1079 need a local run after the latest grouped test additions. Run the focused BFC test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+
+
+### Stage 1080 — Inline-block BFC test fixture correction (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove inline-block from block-sibling geometry fixture | Fixed | 100% | `layoutBlock` intentionally omits inline-level `inline-block` boxes from the current block layout tree; the generic fixture incorrectly indexed it as a block sibling and panicked. |
+| Preserve inline-block BFC coverage | Added dedicated classifier regression | 100% | New test directly asserts both display classification and the aggregate BFC classifier, without assuming inline-level layout support. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Run the two commands recorded in `bugfix.md`. CI ignored. |
