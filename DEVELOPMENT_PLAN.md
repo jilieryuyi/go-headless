@@ -202,3 +202,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Apply the CSS empty-block max-height condition using computed none-or-zero semantics | Implemented; local validation pending | 100% implementation | Corrected `emptyBlockSubtree`: an empty block may collapse through when computed `max-height` is `none` or zero. A definite `0%` therefore allows collapse; a positive resolved percentage or positive length prevents empty-through collapse. Unresolved percentages compute as none, and invalid negative declarations are ignored. Updated existing `layout_test.go` cases for zero/positive length and percentage max-height. Commits: `ed41520` and `ac50b60` (empty-block max-height semantics and invalid negative sizing), `b7d2b85`, `bab7c40`, and `afd11ae` (grouped regression updates). Focused/full local Go validation pending. |
+
+
+### Percentage-height margin-collapse regression expectation correction
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct top-edge expectations for definite percentage min-height and height | Implemented; local validation pending | 100% implementation | The failing fixtures incorrectly treated definite positive min-height/height as top-edge collapse barriers. Updated the min-height fixture's following-sibling Y from 107 to 127; updated the definite percentage-height fixture to expect top collapse and following-sibling Y=135. Bottom-edge constraints remain asserted. No production change; tests remain in `layout_test.go`. See BF-100 in `bugfix.md`. Focused/full local Go validation pending. |
