@@ -25,3 +25,7 @@ Added `TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAnc
 
 ## Validation
 No test command was run for this increment. Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. The earlier Stage 1728 floating-point assertion fix also remains awaiting the user's next test result. Ignore CI entirely.
+
+
+## Follow-up test-fixture correction
+The first layout box is the root-level 800px container; the styled parent is its first child. Updated the test to traverse `boxes[0].Children[0]` and verify the expected root -> parent -> child structure. No production layout code changed. Validation remains pending user execution.
