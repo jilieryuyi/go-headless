@@ -14678,6 +14678,76 @@ func TestLayoutOverflowClipEmptyThroughStrutStopsAtPromotedInlineEdges(t *testin
 	}
 }
 
+// Stage 1534: inline edge barriers must preserve both positive and negative
+// extrema when overflow:clip propagates the opposite edge's empty margin.
+func TestLayoutOverflowClipInlineEdgesPreserveMixedSignedMarginExtrema(t *testing.T) {
+	tests := []struct {
+		name string
+		before, after string
+		clipTop, clipBottom, emptyTop, emptyBottom string
+		wantTopPositive, wantTopNegative float64
+		wantBottomPositive, wantBottomNegative float64
+	}{
+		{
+			name: "leading inline blocks top but bottom keeps mixed extrema",
+			before: `<div class="contents"><div class="contents">leading text</div></div>`,
+			clipTop: "8px", clipBottom: "10px", emptyTop: "-5px", emptyBottom: "-15px",
+			wantTopPositive: 8, wantBottomPositive: 10, wantBottomNegative: -15,
+		},
+		{
+			name: "trailing inline blocks bottom but top keeps mixed extrema",
+			after: `<div class="contents"><div class="contents"><span class="inline">trailing</span></div></div>`,
+			clipTop: "8px", clipBottom: "10px", emptyTop: "-5px", emptyBottom: "-15px",
+			wantTopPositive: 8, wantTopNegative: -5, wantBottomPositive: 10,
+		},
+		{
+			name: "leading inline with negative clip edge preserves negative bottom",
+			before: `<div class="contents">leading text</div>`,
+			clipTop: "-8px", clipBottom: "-10px", emptyTop: "5px", emptyBottom: "15px",
+			wantTopNegative: -8, wantBottomPositive: 15, wantBottomNegative: -10,
+		},
+		{
+			name: "trailing inline with negative clip edge preserves positive top",
+			after: `<div class="contents"><span class="inline">trailing</span></div>`,
+			clipTop: "-8px", clipBottom: "-10px", emptyTop: "5px", emptyBottom: "15px",
+			wantTopPositive: 5, wantTopNegative: -8, wantBottomNegative: -10,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.clip { overflow: clip; margin-top: ` + tc.clipTop + `; margin-bottom: ` + tc.clipBottom + `; }
+				.contents { display: contents; }
+				.empty { height: 0; margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
+				.inline { display: inline; }
+			</style></head><body><div class="clip">` + tc.before + `
+				<div class="contents"><div class="contents"><div class="empty"></div></div></div>
+				` + tc.after + `
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 1 {
+				t.Fatalf("unexpected clip/empty layout structure: %+v", body)
+			}
+			clip := body.Children[0]
+			node := doc.QuerySelector(".clip").node
+			rules := collectCSSRules(doc)
+			top := emptyBlockTopMarginStrut(node, clip, rules)
+			bottom := emptyBlockBottomMarginStrut(node, clip, rules)
+			if top.positive != tc.wantTopPositive || top.negative != tc.wantTopNegative {
+				t.Errorf("clip top-edge extrema = (+%v,%v), want (+%v,%v)", top.positive, top.negative, tc.wantTopPositive, tc.wantTopNegative)
+			}
+			if bottom.positive != tc.wantBottomPositive || bottom.negative != tc.wantBottomNegative {
+				t.Errorf("clip bottom-edge extrema = (+%v,%v), want (+%v,%v)", bottom.positive, bottom.negative, tc.wantBottomPositive, tc.wantBottomNegative)
+			}
+		})
+	}
+}
+
 func TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents(t *testing.T) {
 	tests := []struct {
 		name string
