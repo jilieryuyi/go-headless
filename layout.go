@@ -667,10 +667,17 @@ func displayEstablishesBlockFormattingContext(value string) bool {
 		var outside, inside, listItem bool
 		for _, field := range fields {
 			switch field {
-			case "block", "inline": outside = true
-			case "flow-root": inside = true
-			case "list-item": listItem = true
-		default: return false
+			case "block", "inline":
+				if outside { return false }
+				outside = true
+			case "flow-root":
+				if inside { return false }
+				inside = true
+			case "list-item":
+				if listItem { return false }
+				listItem = true
+			default:
+				return false
 			}
 		}
 		if outside && inside && listItem { return true }
