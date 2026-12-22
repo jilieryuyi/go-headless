@@ -86,7 +86,7 @@ func TestDisplayContentsFlattensNestedLayoutBoxes(t *testing.T) {
 func TestDocumentLayoutSkipsAllInlineOuterDisplayRoots(t *testing.T) {
 	displays := []string{
 		"inline", "inline-block", "inline-table", "inline-flex", "inline-grid",
-		"inline flow", "inline table", "inline flex", "inline grid",
+		"inline flow", "inline flow-root", "flow-root inline", "inline table", "inline flex", "inline grid",
 	}
 	for _, display := range displays {
 		t.Run(display, func(t *testing.T) {
