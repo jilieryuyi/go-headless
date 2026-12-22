@@ -11771,3 +11771,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 04206926f6c290b739fce43f94fe53b5cbdbd873.
 **Validation note:** committed directly to main. Local Go execution is unavailable through the current GitHub connector; tests remain unverified.
+
+
+### Stage 1207 — Constrained-height bottom margin-collapse barriers
+
+**STATUS: REGRESSION MATRIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add grouped cases for nonzero min-height with a negative last-child margin.
+- [x] Add max-height cases where a tall child is actually clamped, with positive and negative trailing margins.
+- [x] Assert the constrained parent content height, retained parent bottom margin, and following sibling position.
+- [x] Keep all cases in layout_test.go; no new test file and no production-code change.
+- [ ] Run the focused constrained-height/margin-collapse tests and related max-height/min-height cases.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** df7f38cf35fd524a0070c9849846ab8d9acbeb14.
+**Validation note:** committed directly to main. Local Go execution remains unavailable through the current GitHub connector; expected geometry has not been confirmed by execution.
