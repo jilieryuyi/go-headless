@@ -13311,3 +13311,12 @@ Status: regression committed; local validation pending.
 - [x] Assert 2px content height, 35px and 15px content-coordinate gaps, and 72px outer height.
 - [ ] Run focused regression with a 10-second timeout and record actual results.
 - [ ] Continue mixed block/BFC boundary coverage independently of CI results.
+
+### Stage 1168 — Positive trailing margin with constrained padded block
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover positive trailing margin combined with negative preceding margin, padding, borders and conflicting height bounds.
+- [x] Assert 2px content height, 35px and 20px content-coordinate gaps, and 77px outer height.
+- [ ] Run focused regression with a 10-second timeout and record actual results.
+- [ ] Continue mixed block/BFC boundary coverage independently of CI results.
