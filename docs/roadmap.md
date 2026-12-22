@@ -14081,3 +14081,16 @@ Status: regression committed; local validation pending.
 
 
 - [Stage 1248 — Percentage margins on promoted BFCs](development/1248-stage-3-promoted-bfc-percentage-margins.md)
+
+
+### Stage 1249 — Constrained containing-block width for promoted BFC margins
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Verify percentage margins use the containing block content width after border-box sizing and padding.
+- [x] Verify the reference width differs from both border-box width and viewport width.
+- [x] Verify descendant margin containment and downstream sibling geometry.
+- [x] Keep the regression in `layout_test.go`.
+- [ ] Run focused and full local tests; record actual results. CI ignored.
+
+- [Stage 1249 — Constrained containing-block width](development/1249-stage-constrained-width-promoted-bfc-margins.md)
