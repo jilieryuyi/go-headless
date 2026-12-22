@@ -3632,3 +3632,21 @@ Get-Content D:\eval-navigation-overlap.log
 ```
 
 Use the watchdog's reported phase and goroutine stacks to identify whether the stall is in Eval interrupt, navigation commit, subsequent Eval, or deferred cleanup. CI ignored completely.
+### Stage 1602 — Localize concurrent Page.Close cleanup timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect Page.Close, Browser.Close, Runtime owner shutdown and the existing regression | Source audit complete | 100% | Page.Close marks closed, snapshots the Runtime owner under `ownerMu`, waits for owner shutdown before taking `jsMu`, then clears owner state and removes the page from Browser. The test deliberately holds `jsMu` to verify Runtime shutdown is independent of the page-state lock. The supplied timeout stack is truncated before the test goroutine, so it does not identify which wait stalled. |
+| Add phase-aware timeout diagnostics to the existing test | Implemented | 100% | Added a 6-second watchdog to `TestPageConcurrentCloseWaitsForCleanup`; it reports the last phase and goroutine stacks. Existing synchronization assertions remain intact. |
+| Identify and fix the production shutdown race | Awaiting diagnostic | 0% | No production behavior changed without evidence of the blocked lock/channel. |
+| Verify focused and full tests | Awaiting local run | 0% | Test remains in `page_test.go`; no new test file. CI ignored. |
+
+Focused command:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s *> D:\page-close-cleanup.log
+Get-Content D:\page-close-cleanup.log
+```
+
+Use the watchdog phase and goroutine dump to distinguish Runtime owner shutdown, closeDone waiting, jsMu reacquisition, Browser page-map cleanup, and deferred Browser.Close. CI ignored completely.
