@@ -10433,3 +10433,76 @@ func TestLayoutParentBFCContainsNestedEmptyFlowRootDescendantMargins(t *testing.
 			previousGapSmall, previousGapLarge, nextGapSmall, nextGapLarge)
 	}
 }
+
+
+// Stage 1339: preserve signed margin extrema across a three-level empty
+// descendant chain contained by a parent BFC. This extends Stage 1338 beyond
+// the two-level reproducer and moves the positive/negative extrema between
+// different boxes to catch order-dependent or repeated bottom-strut folding.
+func TestLayoutParentBFCContainsThreeLevelEmptyBlockMarginStrut(t *testing.T) {
+	tests := []struct {
+		name string
+		outerTop, outerBottom string
+		middleTop, middleBottom string
+		innerTop, innerBottom string
+		wantHeight float64
+	}{
+		{
+			name: "outer positive and inner negative extrema",
+			outerTop: "30px", outerBottom: "-12px",
+			middleTop: "18px", middleBottom: "-8px",
+			innerTop: "25px", innerBottom: "-20px",
+			wantHeight: 10,
+		},
+		{
+			name: "inner positive and middle negative extrema",
+			outerTop: "-15px", outerBottom: "7px",
+			middleTop: "12px", middleBottom: "-25px",
+			innerTop: "28px", innerBottom: "-9px",
+			wantHeight: 3,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; min-height: 50%; margin-bottom: 7px; }
+				.outer { margin-top: ` + tc.outerTop + `; margin-bottom: ` + tc.outerBottom + `; }
+				.middle { margin-top: ` + tc.middleTop + `; margin-bottom: ` + tc.middleBottom + `; }
+				.inner { margin-top: ` + tc.innerTop + `; margin-bottom: ` + tc.innerBottom + `; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body>
+				<div class="parent"><div class="outer"><div class="middle"><div class="inner"></div></div></div></div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 ||
+				len(parent.Children[0].Children) != 1 ||
+				len(parent.Children[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected three-level empty block chain: parent=%+v", parent)
+			}
+			if got := parent.Content.Height; got != tc.wantHeight {
+				t.Errorf("parent content height = %v, want %v from three-level signed margin extrema", got, tc.wantHeight)
+			}
+			if got := parent.MarginBottom; got != 7 {
+				t.Errorf("parent bottom margin = %v, want 7", got)
+			}
+			wantNextY := parent.Content.Y + parent.Content.Height + 7
+			if got := next.Content.Y; got != wantNextY {
+				t.Errorf("following sibling Y = %v, want %v; descendant strut must remain inside parent BFC", got, wantNextY)
+			}
+		})
+	}
+}
