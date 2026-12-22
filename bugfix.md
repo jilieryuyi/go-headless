@@ -2957,3 +2957,10 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 |---|---|---|---|
 | BF-063 | Four cases in `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins` still reported atomic content heights of 7px instead of 11px for positive nested margins, and 11px instead of 4px for mixed +11px/-7px margins. | `emptyBlockMarginStrut` trusted only the root box's `bottomMarginStrut`. A zero-height specified intermediate box can be recognized as an empty block for sibling-flow accounting while its normal block-sizing path does not fold the last descendant's bottom strut into the root field. Added a bottom-edge traversal over the actual final in-flow descendant chain, combining resolved bottom margins and stopping at BFC boundaries. Restored the explicit-zero-height parent/child margin-collapse barrier in `layoutHeightAllowsMarginCollapse`; descendant geometry is collected by the empty-chain flow path instead. | Production fix committed; local focused/full validation pending |
 
+
+
+## Latest failure inventory — BF-064 mixed-sign nested BFC margin diagnostic
+
+| ID | Failing test / symptom | Current finding | Status |
+|---|---|---|---|
+| BF-064 | `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs`: parent content height 15px, expected 10px; positive-only and all-negative sibling cases pass. | Added failure-only diagnostics to the existing `layout_test.go` assertion, printing outer/inner boxes and their bottom margin struts. Need the resulting values to identify whether the negative bottom extreme is lost during child layout, empty-subtree classification, or BFC cursor advancement. Avoided speculative production changes. | Instrumentation committed; awaiting local test output |
