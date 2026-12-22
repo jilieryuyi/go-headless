@@ -1909,3 +1909,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Expected behavior:** The 120% min-width produces a 960px content width in an 800px containing block. Every auto margin remains zero; fixed 12px margins remain unchanged; content X follows the used left margin.
 - **Production code:** No change; Stage 1257's overflow guard is exercised across all auto-margin combinations.
 - **Validation:** Local focused/full Go tests pending. CI ignored.
+
+
+### Stage 1259 — border-box min-width overflow and auto margins
+
+- **Coverage gap:** Stage 1258 covered content-box min-width overflow, but did not verify that border-box edge subtraction and negative fixed margins remain correct when an auto-width block overflows.
+- **Regression:** Added `TestLayoutBorderBoxMinWidthOverflowKeepsAutoMarginsZero` to the existing `layout_test.go`.
+- **Cases:** Paired auto margins; negative fixed left margin with auto right margin.
+- **Expected geometry:** A 120% border-box minimum is 960px in an 800px containing block. After 20px padding and 4px borders, content width is 936px. Auto margins remain zero; the negative fixed margin remains -15px; content X is 12px and -3px respectively.
+- **Production code:** No change; this is targeted coverage of the existing min-width overflow guard and border-box conversion.
+- **Validation:** Local focused/full Go tests pending. CI ignored.
