@@ -4777,3 +4777,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production assessment:** The shared panic boundary added in BF-160 already covers these paths; this stage adds explicit regression coverage without changing production behavior.
 - **Validation:** Local focused and Runtime-owner test runs pending. CI ignored completely.
 - **Organization:** No new test file.
+
+
+### BF-162 — Mixed-event progress test could fail after all work completed
+
+- **Reported test:** `TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents`.
+- **Observed output:** `request=true wake-calls=65/65 completions=64/64`; the request, all wake callbacks, and all completion callbacks had already finished.
+- **Root cause:** The test's `select` waited for the request result or deadline. When the request result and final counters became complete at approximately the same time as the timer, Go could select the timer branch even though the success predicate was already true. The timeout branch failed without rechecking the predicate.
+- **Fix:** Recheck `requestDone`, the wake count, and the completion count in the deadline branch before reporting failure. This fixes a test synchronization race; it does not alter Runtime Owner scheduling.
+- **Validation:** Patch committed; local repeated focused run and full-suite run pending. CI ignored completely.
+- **Organization:** Existing `page_test.go`; no new test file.
