@@ -5160,5 +5160,14 @@ go test ./... -count=1 -v -timeout 300s
 | Validate preceding adjacent atomic inline margin regressions | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. This confirms the Stage 1698 and Stage 1699 regressions and the corrected mixed-sign BFC expectation in the tested local revision. Do not rerun the already-passed suite. |
 | Extend coverage to modern multi-keyword inline flow-root displays | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins` to the existing `layout_test.go`. It covers both `inline flow-root` and `flow-root inline` keyword orders with two adjacent atomic boxes and positive/negative margins on all three boundaries. |
 | Verify signed gap behavior | Implemented; validation pending | 100% implementation | The same expected gaps are +4px, -9px, and -13px for block-to-atomic, atomic-to-atomic, and atomic-to-block. No production layout code changed. |
-| Validate focused new regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins$' -count=1 -v`, then the full suite when convenient. Ignore CI results. |
+| Validate Stage 1700 regression and full suite | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Stage 1700 is validated; do not rerun the already-passed suite. Ignore CI results. |
 | Keep main-only workflow and grouped tests | Complete | 100% | Direct commit on `main`; reused `layout_test.go`; no new test file or branch. |
+
+### Stage 1701 — Cover adjacent atomic inline margins across display keyword permutations and contents promotion (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Expand modern inline flow-root display coverage | Implemented; validation pending | 100% implementation | Expanded `TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins` to all eight accepted `inline` / `flow-root` / `list-item` keyword permutations. |
+| Verify direct and promoted atomic siblings | Implemented; validation pending | 100% implementation | Each display permutation is tested both directly and when each atomic box is promoted through nested `display:contents` wrappers. The test checks retained 40x10 content geometry and the +4px, -9px, and -13px signed gaps. |
+| Validate expanded focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins$' -count=1 -v`. The previous full-suite pass predates this expansion and does not validate the new matrix. |
+| Preserve production behavior and test organization | Complete | 100% | Test-only expansion in existing `layout_test.go`; no production layout changes, no new test files, direct commit on `main`. |
