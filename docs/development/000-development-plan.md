@@ -12528,3 +12528,14 @@ Implementation commit: `9ee7727756b73c662227d1c48797f4ee9006d1b7`.
 - [x] Ignore CI results as a development gate.
 
 Implementation commit: `affac58cfad8a65129061c85fff7cd5c3d756b0e`.
+
+
+### Stage 1407 — Unresolved percentage min-height with definite max-height
+
+- [x] Add a grouped atomic inline `flow-root` regression inside an auto-height containing block.
+- [x] Verify unresolved `min-height: 50%` behaves as `auto`, while definite `max-height: 40px` still constrains the box.
+- [x] Cover `content-box` and `border-box`, vertical padding/borders, and preservation of the natural 80px descendant height.
+- [ ] Run focused and full local Go tests; record actual output before marking validation complete.
+- [x] Ignore CI results as a development gate.
+
+Implementation commit: `b7f2cb43490fb9f0661da6f49ab14c2e865de1e5`.
