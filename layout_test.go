@@ -507,6 +507,66 @@ func TestLayoutListItemFlowPreservesEmptySiblingMarginStrut(t *testing.T) {
 	}
 }
 
+func TestLayoutNestedEmptyListItemFlowJoinsAncestorMarginStrut(t *testing.T) {
+	displays := []string{
+		"block flow list-item",
+		"block list-item flow",
+		"flow block list-item",
+		"flow list-item block",
+		"list-item block flow",
+		"list-item flow block",
+	}
+	tests := []struct {
+		name string
+		before, outerTop, itemTop, itemBottom, outerBottom, after string
+		want float64
+	}{
+		{name: "positive ancestor chain", before: "10px", outerTop: "20px", itemTop: "30px", itemBottom: "40px", outerBottom: "50px", after: "15px", want: 50},
+		{name: "negative ancestor chain", before: "-10px", outerTop: "-20px", itemTop: "-30px", itemBottom: "-40px", outerBottom: "-50px", after: "-15px", want: -50},
+		{name: "mixed signed ancestor chain", before: "20px", outerTop: "-10px", itemTop: "35px", itemBottom: "-25px", outerBottom: "8px", after: "-5px", want: 10},
+	}
+	for _, display := range displays {
+		for _, tc := range tests {
+			t.Run(display+"/"+tc.name, func(t *testing.T) {
+				source := `<html><head><style>
+					body { margin: 0; }
+					.parent { height: 0; }
+					.before { height: 10px; margin-bottom: BEFORE; }
+					.outer { margin-top: OUTER_TOP; margin-bottom: OUTER_BOTTOM; }
+					.item { display: DISPLAY; margin-top: ITEM_TOP; margin-bottom: ITEM_BOTTOM; }
+					.after { height: 10px; margin-top: AFTER; }
+				</style></head><body><div class="parent">
+					<div class="before"></div><div class="outer"><div class="item"></div></div><div class="after"></div>
+				</div></body></html>`
+				for old, value := range map[string]string{
+					"DISPLAY": display, "BEFORE": tc.before, "OUTER_TOP": tc.outerTop,
+					"ITEM_TOP": tc.itemTop, "ITEM_BOTTOM": tc.itemBottom,
+					"OUTER_BOTTOM": tc.outerBottom, "AFTER": tc.after,
+				} {
+					source = strings.ReplaceAll(source, old, value)
+				}
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				children := boxes[0].Children[0].Children[0].Children
+				if len(children) != 3 || len(children[1].Children) != 1 {
+					t.Fatalf("unexpected nested empty list-item structure: %+v", children)
+				}
+				before, outer, after := children[0], children[1], children[2]
+				if outer.Content.Height != 0 || outer.Children[0].Content.Height != 0 {
+					t.Fatalf("expected empty ancestor/list-item boxes, outer=%+v item=%+v", outer, outer.Children[0])
+				}
+				got := after.Content.Y - (before.Content.Y + before.Content.Height)
+				if got != tc.want {
+					t.Fatalf("nested empty list-item margin strut gap = %v, want %v; before=%+v outer=%+v item=%+v after=%+v",
+						got, tc.want, before, outer, outer.Children[0], after)
+				}
+			})
+		}
+	}
+}
+
 func TestLayoutEmptyBlockMarginDoesNotCollapseThroughPaddingOrContent(t *testing.T) {
 	source := `<html><head><style>
 		.parent { height: 0; }
