@@ -102,7 +102,6 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
 	firstBlockChild := firstInFlowBlockChild(node, rules)
-	minHeightAllowsMarginCollapse := layoutMinHeightAllowsMarginCollapse(style["min-height"], hasDefiniteHeight)
 	collapseFirstChildTop := firstBlockChild != nil &&
 		!establishesBlockFormattingContext(style) &&
 		!establishesBlockFormattingContext(computeNodeStyle(firstBlockChild, rules)) &&
