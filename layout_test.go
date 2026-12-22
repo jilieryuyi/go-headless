@@ -5282,3 +5282,54 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 		})
 	}
 }
+
+
+// Horizontal auto margins follow the CSS 2.1 LTR block-width equations.
+func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.wrap { width: 400px; }
+		.centered { width: 100px; margin-left: auto; margin-right: auto; }
+		.left-auto { width: 100px; margin-left: auto; margin-right: 50px; }
+		.right-auto { width: 100px; margin-left: 50px; margin-right: auto; }
+		.overconstrained { width: 450px; margin-left: 20px; margin-right: 30px; }
+		.auto-width { width: auto; margin-left: auto; margin-right: auto; }
+	</style></head><body><div class="wrap">
+		<div class="centered"></div>
+		<div class="left-auto"></div>
+		<div class="right-auto"></div>
+		<div class="overconstrained"></div>
+		<div class="auto-width"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	if len(children) != 5 { t.Fatalf("got %d boxes, want 5", len(children)) }
+	tests := []struct {
+		name string
+		wantWidth float64
+		wantLeft float64
+		wantRight float64
+	}{
+		{name: "both auto margins center fixed width", wantWidth: 100, wantLeft: 150, wantRight: 150},
+		{name: "left auto margin absorbs remaining space", wantWidth: 100, wantLeft: 250, wantRight: 50},
+		{name: "right auto margin absorbs remaining space", wantWidth: 100, wantLeft: 50, wantRight: 250},
+		{name: "LTR overconstraint adjusts right margin", wantWidth: 450, wantLeft: 20, wantRight: -70},
+		{name: "auto width forces auto margins to zero", wantWidth: 400, wantLeft: 0, wantRight: 0},
+	}
+	for i, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			box := children[i]
+			if box.Content.Width != tc.wantWidth || box.MarginLeft != tc.wantLeft || box.MarginRight != tc.wantRight {
+				t.Errorf("used width/margins = (%v, %v, %v), want (%v, %v, %v)",
+					box.Content.Width, box.MarginLeft, box.MarginRight,
+					tc.wantWidth, tc.wantLeft, tc.wantRight)
+			}
+		})
+	}
+}
