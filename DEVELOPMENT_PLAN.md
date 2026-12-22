@@ -318,3 +318,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Run focused BFC, layout, full Go tests, and vet locally | Pending user execution | 0% validation | GitHub file operations cannot execute the local Go suite. CI results are intentionally ignored. |
 
 - Stage 1227 implementation record: [Container-type BFC margin boundaries](development/1227-stage-container-type-bfc.md).
+
+
+### BF-117 — prevent buffered async jobs from starting after pool cancellation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recheck worker cancellation after buffered job dequeue and before fetch | Implemented; local validation pending | 100% implementation | Go select may choose a ready buffered job even when the cancellation channel is also ready. Workers now publish a terminal cancellation result for a dequeued job instead of invoking the fetcher. Extended the existing grouped async-fetch test fixture to record started paths and assert queued jobs do not start after parent cancellation. This is a concrete cancellation-boundary fix; it is not yet confirmed as the root cause of the separate partial-handoff coordinator timeout. |
