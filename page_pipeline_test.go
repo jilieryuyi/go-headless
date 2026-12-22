@@ -2494,6 +2494,7 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 			"/second.js": 150 * time.Millisecond,
 			"/cancelled-sibling.js": 5 * time.Second,
 			"/cancelled-sibling-2.js": 5 * time.Second,
+			"/queued-5.js": 5 * time.Second,
 		},
 		bodies: map[string][]byte{
 			"/first.js": []byte("12345678"),
