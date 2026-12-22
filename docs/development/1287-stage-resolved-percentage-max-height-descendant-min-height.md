@@ -12,6 +12,10 @@ Complement Stages 1285–1286 by checking the cross-constraint case: a resolved 
 - Since middle's specified height remains auto, inner's percentage min-height remains unresolved. It must not raise inner content to 70px.
 - The deeper `height: 50%` remains auto at 40px.
 
+## Follow-up fix
+
+- Corrected the regression's box-tree shape guard: the filler is a second child of the intermediate `middle` BFC, not a sibling of `middle` under `outer`. The original guard failed before geometry assertions and did not indicate a layout-engine defect.
+
 ## Acceptance
 
 - [x] Add `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveDescendantPercentageMinHeight` to existing `layout_test.go`.
