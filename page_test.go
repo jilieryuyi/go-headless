@@ -2975,6 +2975,103 @@ func TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy(t *testing.T) {
 	}
 }
 
+
+func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.T) {
+	const completionCount = 64
+	var applied atomic.Int32
+	wakeHandled := make(chan struct{}, 1)
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 29, nil, func(*headlessjs.Runtime) {
+		select {
+		case wakeHandled <- struct{}{}:
+		default:
+		}
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 29, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	// Make all three event classes ready before allowing the owner loop to
+	// select again: queued completions, one coalesced wake, and a waiting request.
+	for id := uint64(1); id <= completionCount; id++ {
+		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: 29,
+			id:         id,
+			kind:       "fairness",
+			apply: func(*headlessjs.Runtime, any, error) {
+				applied.Add(1)
+			},
+		}); err != nil {
+			t.Fatalf("enqueue completion %d: %v", id, err)
+		}
+	}
+	owner.notify()
+
+	requestStarted := make(chan struct{})
+	requestResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 29, func(*headlessjs.Runtime) (any, error) {
+			close(requestStarted)
+			return nil, nil
+		})
+		requestResult <- err
+	}()
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish")
+	}
+
+	deadline := time.NewTimer(2 * time.Second)
+	defer deadline.Stop()
+	requestDone := false
+	wakeDone := false
+	for !requestDone || !wakeDone || applied.Load() != completionCount {
+		select {
+		case err := <-requestResult:
+			if err != nil {
+				t.Fatalf("competing request returned error: %v", err)
+			}
+			requestDone = true
+		case <-wakeHandled:
+			wakeDone = true
+		case <-deadline.C:
+			t.Fatalf("owner did not service all ready event classes: request=%v wake=%v completions=%d/%d", requestDone, wakeDone, applied.Load(), completionCount)
+		}
+	}
+	select {
+	case <-requestStarted:
+	default:
+		t.Fatal("competing request callback was not executed")
+	}
+}
+
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
