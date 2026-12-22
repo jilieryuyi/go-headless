@@ -154,7 +154,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	containingBlockDirection := "ltr"
 	if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 		parentStyle := computeNodeStyle(node.Parent, rules)
-		if direction := strings.TrimSpace(parentStyle["direction"]); direction != "" {
+		if direction := trimCSSWhitespace(parentStyle["direction"]); direction != "" {
 			containingBlockDirection = direction
 		}
 	}
@@ -165,7 +165,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		// For an empty atomic inline box, shrink-to-fit has zero preferred
 		// width. Preserve min-width constraints, but do not stretch it like
 		// an auto-width block box. Inline-level auto margins resolve to zero.
-		if strings.EqualFold(strings.TrimSpace(style["width"]), "auto") || strings.TrimSpace(style["width"]) == "" {
+		if strings.EqualFold(trimCSSWhitespace(style["width"]), "auto") || trimCSSWhitespace(style["width"]) == "" {
 			widthStyle = make(map[string]string, len(style)+1)
 			for key, value := range style {
 				widthStyle[key] = value
@@ -429,7 +429,7 @@ func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 // parent/child margin adjacency. An unresolved percentage height computes
 // as auto; a percentage with a definite containing block remains a barrier.
 func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool {
-	value = strings.TrimSpace(value)
+	value = trimCSSWhitespace(value)
 	if value == "" || strings.EqualFold(value, "auto") {
 		return true
 	}
@@ -449,7 +449,7 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 // is therefore allowed, while any positive used maximum prevents empty-through
 // collapse even when the block's natural content height is zero.
 func layoutMaxHeightAllowsEmptyBlockCollapse(value string, hasDefiniteHeight bool, availableHeight float64) bool {
-	value = strings.TrimSpace(value)
+	value = trimCSSWhitespace(value)
 	if value == "" || strings.EqualFold(value, "none") {
 		return true
 	}
@@ -508,7 +508,7 @@ func layoutMinHeightAllowsBottomMarginCollapse(value string, hasDefiniteHeight, 
 // a non-zero used minimum. Percentage min-heights are unresolved when the
 // containing block has no definite height, so they do not block margin collapse.
 func layoutMinHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool {
-	value = strings.TrimSpace(value)
+	value = trimCSSWhitespace(value)
 	// The initial min-height value is auto; for ordinary block layout its
 	// used minimum is zero and therefore does not prevent margin collapse.
 	if value == "" || strings.EqualFold(value, "auto") {
@@ -535,8 +535,8 @@ func layoutMinHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) b
 // of this early implementation.
 func resolveBlockWidth(style map[string]string, available float64, box *LayoutBox, borderBox bool, innerEdges float64, direction string) (width, marginLeft, marginRight float64) {
 	marginLeft, marginRight = box.MarginLeft, box.MarginRight
-	leftAuto := strings.EqualFold(strings.TrimSpace(style["margin-left"]), "auto")
-	rightAuto := strings.EqualFold(strings.TrimSpace(style["margin-right"]), "auto")
+	leftAuto := strings.EqualFold(trimCSSWhitespace(style["margin-left"]), "auto")
+	rightAuto := strings.EqualFold(trimCSSWhitespace(style["margin-right"]), "auto")
 
 	edgesWithoutMargins := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
 	specifiedWidth, widthSpecified := layoutSizeValue(style["width"], available)
@@ -574,7 +574,7 @@ func resolveBlockWidth(style map[string]string, available float64, box *LayoutBo
 		if rightAuto { marginRight = 0 }
 		return width, marginLeft, marginRight
 	}
-	rtl := strings.EqualFold(strings.TrimSpace(direction), "rtl")
+	rtl := strings.EqualFold(trimCSSWhitespace(direction), "rtl")
 	switch {
 	case leftAuto && rightAuto:
 		if remaining >= 0 {
@@ -617,18 +617,18 @@ func layoutMarginLength(value string, referenceWidth float64) float64 {
 }
 
 func layoutSignedPercentValue(value string) (float64, bool) {
-	value = strings.TrimSpace(value)
+	value = trimCSSWhitespace(value)
 	if !strings.HasSuffix(value, "%") { return 0, false }
-	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "%")), 64)
+	number, err := strconv.ParseFloat(trimCSSWhitespace(strings.TrimSuffix(value, "%")), 64)
 	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
 	return number, true
 }
 
 func layoutSignedLengthValue(value string) (float64, bool) {
-	value = strings.TrimSpace(strings.ToLower(value))
+	value = trimCSSWhitespace(strings.ToLower(value))
 	if value == "0" { return 0, true }
 	if !strings.HasSuffix(value, "px") { return 0, false }
-	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "px")), 64)
+	number, err := strconv.ParseFloat(trimCSSWhitespace(strings.TrimSuffix(value, "px")), 64)
 	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
 	return number, true
 }
@@ -655,7 +655,7 @@ func layoutLengthValue(value string) (float64, bool) {
 			value = value[:unitStart] + unit
 		}
 	}
-	value = strings.TrimSpace(strings.ToLower(value))
+	value = trimCSSWhitespace(strings.ToLower(value))
 	if value == "" || value == "auto" {
 		return 0, false
 	}
@@ -665,7 +665,7 @@ func layoutLengthValue(value string) (float64, bool) {
 	if !strings.HasSuffix(value, "px") {
 		return 0, false
 	}
-	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "px")), 64)
+	number, err := strconv.ParseFloat(trimCSSWhitespace(strings.TrimSuffix(value, "px")), 64)
 	if err != nil || number < 0 || math.IsNaN(number) || math.IsInf(number, 0) {
 		return 0, false
 	}
@@ -673,9 +673,9 @@ func layoutLengthValue(value string) (float64, bool) {
 }
 
 func layoutPercentValue(value string) (float64, bool) {
-	value = strings.TrimSpace(value)
+	value = trimCSSWhitespace(value)
 	if !strings.HasSuffix(value, "%") { return 0, false }
-	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "%")), 64)
+	number, err := strconv.ParseFloat(trimCSSWhitespace(strings.TrimSuffix(value, "%")), 64)
 	if err != nil || number < 0 || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
 	return number, true
 }
@@ -765,7 +765,7 @@ func blockContentWidthForMarginStrut(node *xhtml.Node, availableWidth float64, s
 	innerEdges := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
 	direction := "ltr"
 	if node != nil && node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
-		if value := strings.TrimSpace(computeNodeStyle(node.Parent, rules)["direction"]); value != "" {
+		if value := trimCSSWhitespace(computeNodeStyle(node.Parent, rules)["direction"]); value != "" {
 			direction = value
 		}
 	}
@@ -823,14 +823,14 @@ func layoutBoxTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) 
 func establishesBlockFormattingContext(style map[string]string) bool {
 	// content-visibility:auto/hidden apply layout containment (and therefore
 	// establish an independent formatting context). "visible" does not.
-	switch value := strings.ToLower(strings.TrimSpace(style["content-visibility"])); value {
+	switch value := strings.ToLower(trimCSSWhitespace(style["content-visibility"])); value {
 	case "auto", "hidden":
 		return true
 	}
 	// Size and inline-size query containers imply layout containment and
 	// therefore establish an independent formatting context. Scroll-state
 	// containers do not imply that layout boundary.
-	switch value := strings.ToLower(strings.TrimSpace(style["container-type"])); value {
+	switch value := strings.ToLower(trimCSSWhitespace(style["container-type"])); value {
 	case "size", "inline-size":
 		return true
 	}
@@ -849,13 +849,13 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 	// Absolutely and fixed positioned boxes establish an independent
 	// formatting context for their in-flow descendants. Their out-of-flow
 	// positioning is not yet implemented, but child margins must not escape.
-	switch value := strings.ToLower(strings.TrimSpace(style["position"])); value {
+	switch value := strings.ToLower(trimCSSWhitespace(style["position"])); value {
 	case "absolute", "fixed":
 		return true
 	}
 	// Floats establish an independent block formatting context even though
 	// float positioning itself is not yet implemented by this layout engine.
-	switch value := strings.ToLower(strings.TrimSpace(style["float"])); value {
+	switch value := strings.ToLower(trimCSSWhitespace(style["float"])); value {
 	case "left", "right", "inline-start", "inline-end":
 		return true
 	}
@@ -1115,7 +1115,7 @@ func containmentEstablishesBlockFormattingContext(value string) bool {
 }
 
 func normalizedOverflowValue(value string) string {
-	value = strings.ToLower(strings.TrimSpace(value))
+	value = strings.ToLower(trimCSSWhitespace(value))
 	if value == "" { return "visible" }
 	return value
 }
@@ -1142,7 +1142,7 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 	if establishesBlockFormattingContext(style) {
 		return false
 	}
-	if height := strings.TrimSpace(style["height"]); height != "" && !strings.EqualFold(height, "auto") {
+	if height := trimCSSWhitespace(style["height"]); height != "" && !strings.EqualFold(height, "auto") {
 		if value, ok := layoutLengthValue(height); ok {
 			if value != 0 { return false }
 		} else if percent, ok := layoutPercentValue(height); ok {
