@@ -137,6 +137,18 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Support bounded `:is()` and `:where()` functional pseudo-classes, including forgiving selector lists and their distinct specificity rules (Stage 065).
 
+
+### Stage 1146 — Visibility-hidden BFC external and contained margins
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add one grouped regression in `layout_test.go` for a visibility-hidden BFC between adjacent BFC siblings.
+- [x] Verify the BFC root's external top/bottom margins collapse with adjacent sibling margins.
+- [x] Verify positive/negative child margins remain contained and contribute to BFC content height.
+- [ ] Run the focused regression, layout tests, full CGO-disabled tests, and vet with 10-second timeouts.
+- [ ] Continue with the next bounded BFC margin interaction; CI status is informational, not a development gate.
+
+
 ## Development records
 
 
