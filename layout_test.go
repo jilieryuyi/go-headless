@@ -4149,3 +4149,48 @@ func TestLayoutAutoHeightPercentageMinConstraintsOverrideMaxConstraints(t *testi
 		}
 	}
 }
+
+// Stage 1194: percentage child height constraints use the parent's content-box height.
+func TestLayoutPercentageMinMaxHeightUsesBorderBoxParentContentHeight(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { box-sizing: border-box; height: 400px; border-style: solid;
+			border-top-width: 5px; border-bottom-width: 5px;
+			padding-top: 7px; padding-bottom: 3px; }
+		.child { box-sizing: border-box; border-style: solid;
+			border-top-width: 2px; border-bottom-width: 3px;
+			padding-top: 6px; padding-bottom: 4px;
+			min-height: 50%; max-height: 20%; }
+		.content { height: 300px; overflow: hidden; }
+	</style></head><body><div class="parent">
+		<div class="child"><div class="content"></div></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if got := parent.Content.Height; got != 380 {
+		t.Fatalf("border-box parent content height = %v, want 380 after subtracting 20px vertical edges", got)
+	}
+	if len(parent.Children) != 1 {
+		t.Fatalf("got %d parent children, want 1", len(parent.Children))
+	}
+	child := parent.Children[0]
+	// Resolve 50% and 20% against the parent's 380px content box:
+	// min = 190px, max = 76px; then subtract 15px child edges.
+	if got := child.Content.Height; got != 175 {
+		t.Errorf("child content height = %v, want 175 after percentage min-height overrides max-height", got)
+	}
+	if child.Content.Y != parent.Content.Y+child.MarginTop+child.BorderTop+child.PaddingTop {
+		t.Errorf("child content y = %v, want %v from parent content origin and child top edges",
+			child.Content.Y, parent.Content.Y+child.MarginTop+child.BorderTop+child.PaddingTop)
+	}
+}
