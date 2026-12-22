@@ -15068,3 +15068,10 @@ The case with a block child, then inline content, then another block now asserts
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify non-whitespace text promoted through contents wrappers participates in first/last block-child edge discovery | Regression committed; local validation pending | 100% implementation | Extended `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` with leading, trailing, and middle promoted text-node cases. Production code unchanged; existing `layout_test.go` reused. CI ignored. |
+
+
+### Stage 1484 — whitespace and empty contents wrappers at flow edges
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure whitespace-only flattened text and empty contents wrappers do not block first/last block-child discovery | Regression committed; local validation pending | 100% implementation | Extended `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` with leading/trailing whitespace and empty-wrapper cases. Production code unchanged; existing test file reused. CI ignored. |
