@@ -48,6 +48,7 @@ type pageRuntimeOwnerRequest struct {
 // the Runtime on its goroutine, serializes requests, and never exposes
 // Runtime-bound values to callers.
 type pageRuntimeOwner struct {
+	ctx context.Context
 	generation uint64
 	wakeHandler func(*headlessjs.Runtime)
 	cleanupHandler func(*headlessjs.Runtime)
@@ -77,6 +78,7 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 		return nil, errors.New("goheadless: page Runtime owner context must not be nil")
 	}
 	owner := &pageRuntimeOwner{
+		ctx: ctx,
 		generation: generation,
 		requests:   make(chan pageRuntimeOwnerRequest),
 		completions: make(chan pageRuntimeHostCompletion, 64),
@@ -393,6 +395,14 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	if generation != o.generation {
 		return nil, errPageRuntimeOwnerStaleGeneration
 	}
+	// Reject before entering the unbuffered request handoff when the owner
+	// parent is already canceled; this avoids relying on shutdown scheduling
+	// to release a caller queued behind an active Runtime callback.
+	if o.ctx != nil {
+		if err := o.ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
 	request := pageRuntimeOwnerRequest{
 		ctx:        ctx,
 		generation: generation,
@@ -402,6 +412,8 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()
+	case <-o.ctx.Done():
+		return nil, o.ctx.Err()
 	case <-o.stop:
 		return nil, errPageRuntimeOwnerClosed
 	case <-o.done:
