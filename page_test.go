@@ -1790,7 +1790,18 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 	defer server.Close()
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
-	defer browser.Close()
+	defer func() {
+		closed := make(chan struct{})
+		go func() {
+			_ = browser.Close()
+			close(closed)
+		}()
+		select {
+		case <-closed:
+		case <-time.After(2 * time.Second):
+			t.Errorf("browser cleanup did not finish after Runtime recovery test; goroutines:\\n%s", pageTestGoroutineDump())
+		}
+	}()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
@@ -1803,7 +1814,8 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-interrupt", "kept"); while (true) {}`)
 		result <- evalErr
 	}()
-	// The mutation is synchronous and precedes the infinite loop.
+	// The mutation precedes the loop. Keep the delay short, but never let a
+	// failed interrupt consume the package-wide test deadline.
 	time.Sleep(50 * time.Millisecond)
 	cancel()
 	select {
@@ -1812,7 +1824,7 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 			t.Fatalf("interrupted Eval error = %v, want context.Canceled", evalErr)
 		}
 	case <-time.After(2 * time.Second):
-		t.Fatal("context cancellation did not interrupt Eval")
+		t.Fatalf("context cancellation did not interrupt Eval; goroutines:\\n%s", pageTestGoroutineDump())
 	}
 
 	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-before-interrupt"); !ok || got != "kept" {
@@ -1822,15 +1834,27 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 		t.Fatalf("OnChange calls after interrupted Eval = %d, want 1", changes)
 	}
 
-	value, evalErr := page.Eval(context.Background(), `
-		document.title = "recovered";
-		document.getElementById("target").setAttribute("data-after-recovery", "yes");
-		23;
-	`)
-	if evalErr != nil { t.Fatalf("Eval after Runtime interruption: %v", evalErr) }
-	if got := fmt.Sprint(value); got != "23" {
-		t.Fatalf("recovery Eval result = %q, want 23", got)
+	type evalResult struct {
+		value any
+		err error
 	}
+	recovery := make(chan evalResult, 1)
+	go func() {
+		value, evalErr := page.Eval(context.Background(), `
+			document.title = "recovered";
+			document.getElementById("target").setAttribute("data-after-recovery", "yes");
+			23;
+		`)
+		recovery <- evalResult{value: value, err: evalErr}
+	}()
+	var recovered evalResult
+	select {
+	case recovered = <-recovery:
+	case <-time.After(2 * time.Second):
+		t.Fatalf("Runtime did not recover for the next Eval; goroutines:\\n%s", pageTestGoroutineDump())
+	}
+	if recovered.err != nil { t.Fatalf("Eval after Runtime interruption: %v", recovered.err) }
+	if got := fmt.Sprint(recovered.value); got != "23" { t.Fatalf("recovery Eval result = %q, want 23", got) }
 	if title, err := page.Title(); err != nil || title != "recovered" {
 		t.Fatalf("recovered title = %q, err = %v; want recovered", title, err)
 	}
@@ -1842,9 +1866,6 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 	}
 }
 
-
-// Stage 793: OnChange callbacks may synchronously re-enter Eval on the same
-// document; nested notifications must not corrupt the outer Eval result.
 func TestPageEvalCanReenterFromOnChangeCallback(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`<html><head><title>initial</title></head><body><div id="target"></div></body></html>`))
