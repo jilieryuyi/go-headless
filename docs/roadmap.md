@@ -15061,3 +15061,10 @@ The case with a block child, then inline content, then another block now asserts
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure inline content promoted through nested contents wrappers is honored by first/last in-flow block-child discovery | Regression committed; local validation pending | 100% implementation | Extended `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` in `layout_test.go` with leading, trailing, and middle promoted-inline cases. Production code unchanged; no additional test file. CI ignored. |
+
+
+### Stage 1483 — text-node boundaries through `display: contents`
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify non-whitespace text promoted through contents wrappers participates in first/last block-child edge discovery | Regression committed; local validation pending | 100% implementation | Extended `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` with leading, trailing, and middle promoted text-node cases. Production code unchanged; existing `layout_test.go` reused. CI ignored. |
