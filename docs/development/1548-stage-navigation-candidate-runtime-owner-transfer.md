@@ -19,14 +19,23 @@ Verify the ownership contract for the JavaScript Runtime created while a navigat
 - [x] Trace candidate owner creation and deferred cleanup.
 - [x] Trace ownership transfer at commit and retirement of the previous owner.
 - [x] Reuse the existing Page test module.
-- [ ] Add a regression proving failed candidates close their Runtime owner.
-- [ ] Add a regression proving committed candidates retain a usable Runtime owner after candidate cleanup.
+- [x] Add `TestNavigationCandidateCloseReleasesUncommittedRuntimeOwner` in existing `page_test.go`.
+- [x] Add `TestNavigationCandidateClosePreservesCommittedRuntimeOwner` in existing `page_test.go`.
 - [x] Ignore CI results completely.
 
 ## Validation
 
-The full local test suite passed according to the user's report. No tests were rerun during this audit. The two direct owner-transfer regressions remain pending.
+The full local test suite passed according to the user's report. The two direct owner-transfer regressions were added in commit `99bbbe791f9aa26847d2c9e3f83b48e257916a12`, but have not yet been run locally.
 
 ## Implementation status
 
 Source audit only; no production code change was justified.
+
+
+## Follow-up — Stage 1549 test coverage
+
+The ownership contract is now covered in both directions:
+- failed/uncommitted candidate cleanup closes the owner and is idempotent;
+- committed candidate cleanup preserves a usable owner.
+
+Both tests are in `page_test.go`. No production-only hooks or new test files were introduced. Local validation is pending.
