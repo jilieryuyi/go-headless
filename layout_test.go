@@ -13744,3 +13744,51 @@ func TestLayoutBorderBoxMinHeightBelowVerticalEdgesBlocksEmptyThroughMarginColla
 		t.Errorf("parent content height = %v, want 95", parent.Content.Height)
 	}
 }
+
+// Stage 1506: conflicting border-box min/max constraints below the vertical edges do not make an auto-height BFC definite for descendants.
+func TestLayoutNestedBFCBorderBoxMinMaxBelowVerticalEdgesDoesNotResolveDescendantPercentageHeight(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; height: 400px; }
+		.middle {
+			display: flow-root;
+			box-sizing: border-box;
+			min-height: 8px; max-height: 4px;
+			padding: 6px 0 4px;
+			border-top: 2px solid; border-bottom: 3px solid;
+		}
+		.target { display: flow-root; height: 50%; }
+		.content { height: 40px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested border-box BFC layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	content := target.Children[0]
+	verticalEdges := middle.PaddingTop + middle.PaddingBottom + middle.BorderTop + middle.BorderBottom
+	if outer.Content.Height != 400 || verticalEdges != 15 {
+		t.Errorf("outer height/vertical edges = %v/%v, want 400/15", outer.Content.Height, verticalEdges)
+	}
+	if middle.Content.Height != 0 {
+		t.Errorf("middle used content height = %v, want 0 after border-box min-over-max constraints floor below edges", middle.Content.Height)
+	}
+	// middle's specified height is still auto: its min/max constraints affect
+	// its used size but must not make target's 50% height definite.
+	if target.Content.Height != 40 || content.Content.Height != 40 {
+		t.Errorf("descendant percentage height incorrectly resolved: target/content = %v/%v, want natural 40/40", target.Content.Height, content.Content.Height)
+	}
+}
