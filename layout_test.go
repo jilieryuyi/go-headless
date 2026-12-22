@@ -3324,6 +3324,8 @@ func TestLayoutHiddenBFCMinHeightOverrideLeadingMarginStrut(t *testing.T) {
   {"smaller positive", 10, 25, 52},
   {"larger positive", 25, 30, 57},
   {"negative", -5, 20, 47},
+  {"equal positive", 20, 25, 52},
+  {"zero", 0, 25, 52},
  } {
   t.Run(tc.name, func(t *testing.T) {
    source := fmt.Sprintf(`<html><head><style>
