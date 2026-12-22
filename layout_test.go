@@ -6887,3 +6887,33 @@ func TestLayoutBorderBoxMinWidthOverflowKeepsAutoMarginsZero(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1260: auto-width border-box blocks recenter after max-width clamps the used width.
+func TestLayoutBorderBoxAutoWidthMaxWidthCentersAutoMargins(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { width: 800px; }
+		.box { display: flow-root; box-sizing: border-box; max-width: 50%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; margin-left: auto; margin-right: auto; height: 10px; }
+	</style></head><body><div class="parent"><div class="box"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 || len(boxes[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	box := boxes[0].Children[0].Children[0].Children[0]
+	if box.Content.Width != 376 {
+		t.Errorf("content width = %v, want 376 (400px border-box max-width minus 24px edges)", box.Content.Width)
+	}
+	if box.MarginLeft != 200 || box.MarginRight != 200 {
+		t.Errorf("horizontal auto margins = (%v,%v), want (200,200)", box.MarginLeft, box.MarginRight)
+	}
+	if box.Content.X != 212 {
+		t.Errorf("content X = %v, want 212 (200px margin + 12px border/padding)", box.Content.X)
+	}
+	if box.PaddingLeft != 10 || box.PaddingRight != 10 || box.BorderLeft != 2 || box.BorderRight != 2 {
+		t.Errorf("box edges changed: padding=(%v,%v), border=(%v,%v)", box.PaddingLeft, box.PaddingRight, box.BorderLeft, box.BorderRight)
+	}
+}
