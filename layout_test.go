@@ -5452,7 +5452,7 @@ func TestLayoutRTLHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		t.Fatalf("unexpected layout structure: %+v", boxes)
 	}
 	children := boxes[0].Children[0].Children[0].Children
-	if len(children) != 3 { t.Fatalf("got %d child boxes, want 3", len(children)) }
+	if len(children) != 4 { t.Fatalf("got %d child boxes, want 4", len(children)) }
 
 	cases := []struct {
 		name string
