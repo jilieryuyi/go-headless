@@ -15188,3 +15188,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Verify inline-content boundaries and nested BFC containment together on both external empty-block margin edges | Regression committed; local validation pending | 100% test implementation | Added a combined integration test in the existing `layout_test.go`, with a nested `flow-root` and large descendant margins between promoted leading/trailing inline content. Expected external edge extrema remain +11px and +13px. No production change or new test file. CI ignored. |
 
 - [Stage 1532 record](development/1532-stage-inline-bfc-margin-boundaries.md)
+
+
+### Stage 1533 — overflow:clip through-struts stop at promoted inline edges
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Stop clip through-strut merging when leading/trailing inline content interrupts either edge after nested `display:contents` flattening | Production fix and regression committed; local validation pending | 100% implementation | Both clip-through branches now require the sole empty block to be first and last in-flow child, so inline content cannot be silently ignored by a block-only child count. Added a paired regression for leading text and trailing inline content. CI ignored. |
+
+- [Stage 1533 record](development/1533-stage-overflow-clip-inline-edge-through-struts.md)
