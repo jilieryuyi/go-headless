@@ -2936,6 +2936,16 @@ func TestLayoutVisibilityHiddenNestedBFCMixedSignSiblingMargins(t *testing.T) {
 			beforeBottom: "12px", innerTop: "-8px", innerBottom: "15px", afterTop: "-20px",
 			wantBeforeGap: 4, wantAfterGap: -5,
 		},
+		{
+			name: "positive margins collapse to the largest adjoining margin",
+			beforeBottom: "12px", innerTop: "8px", innerBottom: "15px", afterTop: "20px",
+			wantBeforeGap: 12, wantAfterGap: 20,
+		},
+		{
+			name: "negative margins collapse to the most negative adjoining margin",
+			beforeBottom: "-12px", innerTop: "-8px", innerBottom: "-15px", afterTop: "-20px",
+			wantBeforeGap: -12, wantAfterGap: -20,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
