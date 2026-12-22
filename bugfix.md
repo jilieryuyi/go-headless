@@ -2726,3 +2726,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected behavior:** The whitespace wrappers remain transparent, but the inline element still separates the empty block margin struts (23px expected gap).
 - **Production code:** Unchanged; this expands coverage of the same boundary-propagation invariant.
 - **Validation:** Focused/full local tests pending. The GitHub connector cannot execute Go tests; CI ignored.
+
+
+## Stage 1357 — consolidated source audit of display:contents inline boundaries
+
+- **Coverage inventory:** Seven grouped cases cover direct text (23px), direct inline element (23px), whitespace-only transparent content (10px), surrounding whitespace with text (23px), surrounding whitespace with inline element (23px), nested whitespace wrappers around text (23px), and nested whitespace wrappers around an inline element (23px).
+- **Source audit:** `layoutBlock` retains the inline-boundary flag for non-whitespace text and inline-level elements. The visual correction uses separate empty-through strut values across inline boundaries and a combined strut for transparent whitespace. `shiftLayoutBoxY` changes visual subtree coordinates without changing parent cursor/content-height accounting.
+- **Assessment:** No additional deterministic production defect is established by source inspection alone. The next production change must be driven by focused local test output rather than speculative edits to margin-collapse logic.
+- **Validation:** Not run here. Awaiting focused local test output; CI ignored.
