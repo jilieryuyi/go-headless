@@ -4194,3 +4194,36 @@ func TestLayoutPercentageMinMaxHeightUsesBorderBoxParentContentHeight(t *testing
 			child.Content.Y, parent.Content.Y+child.MarginTop+child.BorderTop+child.PaddingTop)
 	}
 }
+
+// Stage 1195: a non-zero min-height prevents first-child top-margin collapse.
+func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { min-height: 100px; }
+		.child { height: 10px; margin-top: 20px; }
+	</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if got := parent.Content.Height; got != 100 {
+		t.Errorf("parent content height = %v, want 100 from min-height", got)
+	}
+	if len(parent.Children) != 1 {
+		t.Fatalf("got %d parent children, want 1", len(parent.Children))
+	}
+	child := parent.Children[0]
+	wantY := parent.Content.Y + child.MarginTop + child.BorderTop + child.PaddingTop
+	if child.Content.Y != wantY {
+		t.Errorf("child content y = %v, want %v; non-zero parent min-height must prevent top-margin collapse",
+			child.Content.Y, wantY)
+	}
+}
