@@ -2720,6 +2720,134 @@ func TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain(t *testing.T) {
 
 // TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner verifies shutdown
 // invokes host discard callbacks outside completionMu, allowing safe re-entry.
+
+// TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion
+// races multiple producers against shutdown and verifies that every accepted
+// completion is discarded exactly once while rejected publications are inert.
+func TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 45, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 45, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	discarded := make(chan uint64, 129)
+	makeCompletion := func(id uint64) pageRuntimeHostCompletion {
+		return pageRuntimeHostCompletion{
+			generation: 45,
+			id:         id,
+			kind:       "publish-close-race",
+			apply:      func(*headlessjs.Runtime, any, error) {},
+			discard: func(error) {
+				discarded <- id
+			},
+		}
+	}
+	// Reserve one accepted completion so the test always verifies a non-empty
+	// shutdown drain, independent of which side wins the concurrent race.
+	if err := owner.enqueueHostCompletion(makeCompletion(1)); err != nil {
+		t.Fatalf("enqueue baseline completion: %v", err)
+	}
+
+	const producers = 128
+	start := make(chan struct{})
+	type publishResult struct {
+		id  uint64
+		err error
+	}
+	results := make(chan publishResult, producers)
+	var producerWG sync.WaitGroup
+	producerWG.Add(producers)
+	for i := 0; i < producers; i++ {
+		id := uint64(i + 2)
+		go func() {
+			defer producerWG.Done()
+			<-start
+			results <- publishResult{id: id, err: owner.enqueueHostCompletion(makeCompletion(id))}
+		}()
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		<-start
+		owner.close()
+		close(closeDone)
+	}()
+	close(start)
+
+	accepted := map[uint64]bool{1: true}
+	for i := 0; i < producers; i++ {
+		result := <-results
+		if result.err == nil {
+			accepted[result.id] = true
+			continue
+		}
+		if !errors.Is(result.err, errPageRuntimeOwnerClosed) &&
+			!errors.Is(result.err, errPageRuntimeOwnerCompletionQueueFull) {
+			t.Errorf("producer %d enqueue error = %v, want closed or queue-full", result.id, result.err)
+		}
+	}
+	producerWG.Wait()
+
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not signal shutdown")
+	}
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish during shutdown")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not finish after concurrent publications")
+	}
+
+	seen := make(map[uint64]int, len(accepted))
+	for range accepted {
+		select {
+		case id := <-discarded:
+			seen[id]++
+		case <-time.After(time.Second):
+			t.Fatalf("received %d/%d discard callbacks", len(seen), len(accepted))
+		}
+	}
+	for id := range accepted {
+		if seen[id] != 1 {
+			t.Errorf("accepted completion %d discard count = %d, want exactly 1", id, seen[id])
+		}
+	}
+	if len(seen) != len(accepted) {
+		t.Fatalf("discarded completion count = %d, accepted completion count = %d", len(seen), len(accepted))
+	}
+}
+
 func TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 43, nil)
 	if err != nil {
