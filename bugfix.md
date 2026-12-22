@@ -3929,3 +3929,12 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Change:** removed the entire wrapper from the existing parser-blocking script failure regression in `page_pipeline_test.go`; did not add a test file or alter production code.
 - **Commit:** `1e75e0c4e0531fab2ec8dcce4162604dc7c1651d`.
 - **Validation:** source-level compile error addressed; local Go test execution is not available through the GitHub editing connection. Await the user's next local `go test ./... -count=1 -v -timeout 10s` result. CI ignored as requested.
+
+
+## 2026-12-23 — Follow-up build failure: out-of-scope diagnosticPhase references
+
+- **Reported error:** local `go test ./... -count=1 -v -timeout 10s` still reported undefined `diagnosticPhase` references in `page_pipeline_test.go` (including lines 2959/2961 and 8426/8430 in the user's checkout).
+- **Root cause:** the async HTTP-failure test had two temporary diagnostic callback registrations that referenced `diagnosticPhase`, but that variable was declared locally in the immediately following async execution-failure/microtask test. The callbacks were never needed by the HTTP-failure test; its actual behavior is verified by the `onerror` event counter.
+- **Change:** removed both callback registrations and kept the Runtime-owner setup and `onerror` handler intact. Audited the complete current file: all remaining `diagnosticPhase` references are within the single test that declares the local `atomic.Value`.
+- **Commit:** `0c1bbffa24a94f33219b08fed8e0df00b8a030d7`.
+- **Validation:** source audit confirms no remaining out-of-scope references. Full local Go tests cannot be run through the GitHub editing connection; request the next local test output. CI ignored as requested.
