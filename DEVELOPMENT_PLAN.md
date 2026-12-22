@@ -316,3 +316,5 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Recognize size and inline-size query containers as BFC roots | Implemented; local validation pending | 100% implementation | `container-type: size` and `inline-size` imply layout containment and must contain descendant margins. `normal`, `scroll-state`, and invalid values remain non-BFC controls. Added grouped geometry cases to the existing `layout_test.go`; no new test file. |
 | Validate the supported container-type keywords | Implemented; local validation pending | 100% implementation | Added the initial computed value `normal` and value validation for `normal`, `size`, `inline-size`, and `scroll-state`. |
 | Run focused BFC, layout, full Go tests, and vet locally | Pending user execution | 0% validation | GitHub file operations cannot execute the local Go suite. CI results are intentionally ignored. |
+
+- Stage 1227 implementation record: [Container-type BFC margin boundaries](development/1227-stage-container-type-bfc.md).
