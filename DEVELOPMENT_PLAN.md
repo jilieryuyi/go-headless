@@ -1966,3 +1966,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Promote empty atomic inline flow-root boxes whose positive percentage `min-width` resolves to a visible used width | Implementation and regression committed; local validation pending | 100% implementation | Extended the empty-box promotion predicate to recognize positive percentage `min-width` values; the existing width resolver resolves the percentage against the containing block's available inline size. Added `TestLayoutEmptyInlineFlowRootPercentageMinimumWidthIsLaidOut` in existing `layout_test.go`, checking 25% of a 240px containing block produces 60px. No new test file. Percentage `min-height` remains a separate case because it requires a definite containing-block height. See `docs/development/1392-stage-empty-inline-flow-root-percentage-min-width.md`. CI ignored. |
+
+### Stage 1398 — definite percentage min-height for empty inline flow-root boxes
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Promote empty atomic inline flow-root boxes with positive percentage `min-height` only when their containing block has a definite height | Implementation and regression committed; local validation pending | 100% implementation | Passed containing-block available height and definiteness into the atomic-inline promotion predicate. Positive percentage `min-height` now triggers layout only when the containing block height is definite and positive; used height is resolved by the existing block height constraint logic. Added `TestLayoutEmptyInlineFlowRootPercentageMinimumHeightRequiresDefiniteContainingHeight` to existing `layout_test.go`, covering a 25% minimum against 200px (50px) and an auto-height parent (unresolved/no atomic layout box). No new test file. CI ignored. |
