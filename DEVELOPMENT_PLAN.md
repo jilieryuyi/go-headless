@@ -2702,3 +2702,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent a first block descendant's top margin from crossing preceding non-whitespace text | Production fix and regression committed; local validation pending | 100% implementation | `emptyBlockTopMarginStrut` previously skipped all text nodes while searching for the first block child. Non-whitespace text is inline content and prevents parent/child top-edge adjacency, so the helper now stops at such text while continuing across whitespace-only text. Added a nil guard and a regression test in the existing `layout_test.go`. No new test file. Run the focused test and full local Go suite; CI ignored. |
+
+
+### Stage 1525 — validate top-strut DOM/layout child correspondence
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Refuse to descend into the first layout child unless it represents the first flattened in-flow DOM child | Production fix and regression committed; local validation pending | 100% implementation | `emptyBlockTopMarginStrut` selected `box.Children[0]` without verifying that it represented the DOM child found after flattening `display:contents` and skipping `display:none`. Added a nil/`TagName` correspondence guard, matching the bottom-edge helper, and a focused regression using a deliberately mismatched layout child. No new test file. Run focused and full local Go tests; CI ignored. |
