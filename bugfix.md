@@ -5002,3 +5002,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Action:** Do not duplicate the Stage 1670 fix. Synchronize with `git pull --ff-only origin main`, verify `git rev-parse HEAD`, and check `git grep -n pendingAsyncSourceBytes -- javascript.go` (expected no match).
 - **Validation:** Pending user execution of the full local command after synchronization. If it still fails, capture the local HEAD and the exact source lines around the compiler location.
 - **CI:** Ignored completely.
+
+
+
+### BF-182 — Async sibling reservations incorrectly rejected committed async script execution
+
+- **Symptom:** `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` expected 12,582,947 committed bytes (defer plus three 4 MiB async scripts), but observed only 4,194,339 bytes (defer plus one async script).
+- **Root cause:** Async completion first checked the committed aggregate correctly by subtracting uncommitted sibling reservations. It then called the shared `execute` closure, whose generic aggregate check reintroduced all outstanding async sibling reservations. The just-committed async script was therefore rejected during execution even though it had passed the correct commit-time check.
+- **Fix:** Added a shared `pendingAsyncSourceBytes()` calculation. The `execute` closure now takes an explicit accounting mode: parser-blocking, defer, and inline scripts include all outstanding async reservations; async scripts use committed-only accounting after their resource has been committed and its aggregate check has passed.
+- **Regression:** Retained `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` in the existing `page_pipeline_test.go`; it still asserts defer plus exactly three async resources and fatal rejection of the fourth. No new test file and no weakened assertion.
+- **Code commit:** `841232c0dc695bc8db05e21b7326431d73b7671e`.
+- **Validation:** Implementation committed directly to `main`; focused repeated test and full local suite are pending user execution. Do not claim a pass before receiving the test result.
+- **CI:** Ignored completely.
