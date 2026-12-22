@@ -879,3 +879,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Cover mixed-sign margins around a promoted empty flow-root | Regression coverage added | 100% test implementation | Each side retains its own signed margin strut; the two resolved gaps sum to 0px. |
 | Keep tests consolidated | Complete | 100% | Extended `TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse`; no new test file and no production change. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1105 — Preserve BFC descendant margins through nested contents wrappers (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Promote a BFC descendant through multiple contents ancestors | Regression coverage added | 100% test implementation | Extended the existing empty-ancestor descendant-margin test with two nested boxless wrappers around the `overflow: hidden` BFC. |
+| Keep descendant top/bottom margins inside the BFC | Regression coverage added | 100% test implementation | Existing geometry assertions require the wrapper content height to remain 40px and its following-flow gap to remain 53px. |
+| Keep tests consolidated | Complete | 100% | Reused the existing test in `layout_test.go`; no new test file or production changes. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
