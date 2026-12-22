@@ -1261,8 +1261,9 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 		// A descendant BFC is a margin-collapse boundary: its own top
 		// margin must not be folded into this ancestor's external top strut.
 		if establishesBlockFormattingContext(childStyle) {
-			boxIndex++
-			continue
+			// The first in-flow child establishes a collapse boundary.
+			// Later siblings cannot become top-edge-adjacent through it.
+			return strut
 		}
 		if boxIndex >= len(box.Children) {
 			break
