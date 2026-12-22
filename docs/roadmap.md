@@ -13933,3 +13933,14 @@ Status: regression committed; local validation pending.
 - [x] Cover an empty block promoted from a contents wrapper; its own margins must participate in the formatting parent's sibling margin strut.
 - [x] Keep the cases in the existing layout margin-collapse test file.
 - [ ] Run focused contents/margin tests and full local suite; record actual results. CI ignored.
+
+
+### Stage 1246 — Preserve inline boundaries across nested `display: contents`
+
+**Status: REGRESSION COVERAGE ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Verify non-whitespace text promoted through a contents wrapper still prevents adjoining block margins from collapsing.
+- [x] Verify whitespace-only text remains transparent to block margin adjacency after promotion.
+- [x] Verify an inline element promoted through multiple nested contents wrappers remains an inline-flow boundary.
+- [x] Verify a promoted `display: none` subtree does not create an inline boundary.
+- [ ] Run focused and full local tests; record actual results. CI ignored.
