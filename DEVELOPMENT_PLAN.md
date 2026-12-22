@@ -5222,3 +5222,14 @@ go test ./... -count=1 -v -timeout 300s
 | Verify direction-independent zero margins | Implemented; validation pending | 100% implementation | Uses an RTL flow-root containing block and asserts both horizontal auto margins remain zero while atomic content remains 40x10 with its child. |
 | Validate focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero$' -count=1 -v`. |
 | Preserve scope and test organization | Complete | 100% | Test-only addition to existing `layout_test.go`; no production changes or new test files; direct work on `main`. CI ignored. |
+
+
+### Stage 1707 — Resolve auto margins on non-empty modern atomic inline flow-root boxes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix non-empty atomic inline horizontal auto margins | Implemented; validation pending | 100% implementation | The existing override only handled empty atomic inline boxes. Non-empty inline flow-root / flow-root inline boxes with block descendants still inherited block-level free-space balancing from resolveBlockWidth, incorrectly receiving 100px left/right margins in the reported 240px containing block. layoutBlock now restores authored fixed margins for every atomic inline box and resolves only authored auto sides to zero. |
+| Preserve ordinary block width equations and authored atomic margins | Implemented; validation pending | 100% implementation | The correction is gated by atomicInline; ordinary blocks continue using CSS block-level auto-margin balancing. Non-auto margins on atomic inline boxes are restored from the parsed box values. |
+| Keep regression coverage grouped | Complete | 100% | Reuses TestLayoutAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero and the existing RTL counterpart in layout_test.go; no new test file or branch. |
+| Validate focused and full local tests | Pending user execution | 0% validation | Run the focused horizontal-auto-margin test and then go test ./... -count=1 -v -timeout 300s. CI is ignored completely. |
+| Commit directly to main | Complete | 100% | Production fix committed directly to main; no feature branch or PR. |
