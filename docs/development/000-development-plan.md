@@ -12227,3 +12227,12 @@ Status: regression committed; local validation pending.
 - [x] Verify descendant percentage margins use 600px (60px/30px on both axes) and auto width resolves to 510px.
 - [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1270 — nested BFC min-height and descendant percentage-height definiteness
+
+- [x] Add `TestLayoutNestedBFCMinHeightDoesNotResolveDescendantPercentageHeight` to `layout_test.go`.
+- [x] Verify a 50% min-height resolves to 200px against the outer definite 400px height.
+- [x] Verify the nested BFC remains auto-height for descendant percentage-height resolution; the 50% child remains auto at 40px natural height.
+- [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
+- **Status:** regression committed; local validation pending. CI ignored.
