@@ -1068,3 +1068,8 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Current diagnosis | The hang occurs after or during the coordinator completion-acknowledgement phase, but the user-provided stack was truncated and does not establish whether an accepted Runtime-owner completion is not acknowledged, an owner callback is blocked, or a worker remains active. |
 | Change | Added a 2-second timeout around the final `done` receive. The failure now reports active workers, queued owner completions, owner shutdown state, and owner execution state. Commit: `795764a`. |
 | Status | Diagnostic guard only; **production root cause and fix remain pending** until the focused test is rerun and its diagnostic output is available. CI ignored. |
+
+
+### BF-117 follow-up — identify whether the stall precedes result delivery
+
+The focused test now diagnoses both wait points: each of the six expected terminal results and the coordinator's final `done` signal. The result timeout includes partial counters, active workers, queued owner completions, owner state, and `pageTestGoroutineDump()`. Commit: `761adc3`. This is still diagnostic instrumentation; no production scheduling fix is claimed without the focused local failure output.
