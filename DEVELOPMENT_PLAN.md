@@ -1287,3 +1287,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1309 — CSS Display outer-type root filtering matrix](docs/development/1309-stage-css-display-outer-root-matrix.md)
+
+
+### Stage 1310 — CSS Display BFC classification matrix
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add table-driven coverage for BFC-establishing legacy and modern display forms, including both outer/inner keyword orders.
+- [x] Cover list-item + flow-root three-keyword forms and negative cases such as inline flow, inline list-item, and inline ruby.
+- [x] Reuse `layout_test.go`; no production behavior change and no new test file.
+- [ ] Run the BFC classification test, document root display tests, inline-content margin regressions, nested inline-block BFC regression, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1310 — CSS Display BFC classification matrix](docs/development/1310-stage-css-display-bfc-classification-matrix.md)
