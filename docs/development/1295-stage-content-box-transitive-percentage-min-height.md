@@ -8,7 +8,8 @@ Pair Stage 1294's content-box percentage max-height case with percentage min-hei
 
 - Outer flow-root has a definite 400px content height.
 - Middle flow-root has `max-height: 50%`, resolving to a 200px used maximum while its specified height remains auto.
-- Middle's natural content exceeds the clamp: the 130px wrapper plus a 260px filler.
+- Inner's natural outer height is 70px (40px content plus 30px vertical padding/borders); a 60px in-wrapper sibling makes the wrapper's auto content height 130px.
+- A separate 260px sibling after the wrapper makes middle's natural content exceed its 200px max-height clamp.
 - Wrapper remains auto-height at 130px and contains the inner flow-root.
 - Inner uses content-box sizing, `min-height: 50%`, 30px vertical padding/borders, and 40px natural content.
 - The wrapper's used auto height must not resolve inner's percentage min-height. Inner content remains 40px; incorrect resolution against 130px would raise it to 65px.
