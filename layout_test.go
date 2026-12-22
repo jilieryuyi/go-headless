@@ -776,6 +776,12 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		// Out-of-flow positioning itself is not modeled by this test.
 		{name: "position absolute", bfc: "position: absolute;"},
 		{name: "position fixed", bfc: "position: fixed;"},
+		{name: "contain layout", bfc: "contain: layout;"},
+		{name: "contain paint", bfc: "contain: paint;"},
+		{name: "contain content", bfc: "contain: content;"},
+		{name: "contain strict", bfc: "contain: strict;"},
+		{name: "contain size alone is not BFC", bfc: "contain: size;", wantBFC: false},
+		{name: "contain style alone is not BFC", bfc: "contain: style;", wantBFC: false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -793,6 +799,12 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 			parent, next := body.Children[0], body.Children[1]
 			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
 			child := parent.Children[0]
+			if tc.wantBFC == false {
+				if parent.Content.Height != 0 || child.Content.Y != 40 {
+					t.Fatalf("non-BFC containment case geometry = parent:%+v child:%+v", parent, child)
+				}
+				return
+			}
 			if child.Content.Y != 40 || child.Content.Height != 10 {
 				t.Fatalf("child geometry = %+v, want y=40 height=10", child.Content)
 			}
