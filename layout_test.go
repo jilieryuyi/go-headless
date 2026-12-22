@@ -4088,6 +4088,15 @@ func TestLayoutAutoHeightMinConstraintsOverrideMaxConstraints(t *testing.T) {
 			t.Errorf("case %d auto-height content = %v, want %v after min-height overrides max-height", i, got, want)
 		}
 	}
+	// The border-box case must occupy exactly the 50px min-height despite
+	// its 20px max-height; content-box sizing adds its 15px vertical edges.
+	for i, want := range []float64{50, 65} {
+		child := children[i]
+		got := child.Content.Height + child.PaddingTop + child.PaddingBottom + child.BorderTop + child.BorderBottom
+		if got != want {
+			t.Errorf("case %d auto-height outer border-box height = %v, want %v", i, got, want)
+		}
+	}
 	// Each following sibling starts after the previous complete border box.
 	for i := 1; i < len(children); i++ {
 		previous, current := children[i-1], children[i]
@@ -4137,6 +4146,15 @@ func TestLayoutAutoHeightPercentageMinConstraintsOverrideMaxConstraints(t *testi
 	for i, want := range []float64{185, 200} {
 		if got := children[i].Content.Height; got != want {
 			t.Errorf("case %d auto-height percentage content = %v, want %v after min-height overrides max-height", i, got, want)
+		}
+	}
+	// The border-box percentage minimum resolves to 200px overall; the
+	// content-box case keeps its 15px of vertical edges outside the 200px.
+	for i, want := range []float64{200, 215} {
+		child := children[i]
+		got := child.Content.Height + child.PaddingTop + child.PaddingBottom + child.BorderTop + child.BorderBottom
+		if got != want {
+			t.Errorf("case %d percentage outer border-box height = %v, want %v", i, got, want)
 		}
 	}
 	for i := 1; i < len(children); i++ {
