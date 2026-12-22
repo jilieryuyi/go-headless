@@ -597,3 +597,16 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Root cause:** The test had been converted from an inline `owner.do` setup to `installScriptOnErrorHandler`, which returns no value, but the old `); err != nil { ... }` suffix remained after the helper call.
 - **Fix:** Removed the obsolete error clause. The helper itself performs owner validation and fails the test if setup fails.
 - **Status:** Fix committed; local Go validation pending. CI ignored.
+
+## BF-077 — Inline content failed to separate adjoining block sibling margins
+
+| Field | Details |
+|---|---|
+| Symptom | Block siblings separated by non-whitespace text, an inline element, or an inline-block element incorrectly collapsed their bottom/top margins as if they were adjacent. |
+| Root cause | `layoutBlock` skipped text and inline-level children without clearing `hasPreviousBlock`, so the previous block's margin strut leaked across inline content. |
+| Fix | Treat non-whitespace text and inline/inline-block children as sibling-margin adjacency barriers. Whitespace-only text, comments, and `display:none` children remain transparent. Inline geometry remains outside the current block-only layout subset. |
+| Regression | Added `TestLayoutInlineContentSeparatesBlockSiblingMargins` to the existing `layout_test.go`, covering text, inline, inline-block, and whitespace-only separators. |
+| Validation | Not run in this environment. Run the focused regression and existing adjacent-sibling margin-collapse tests, then `go test ./... -count=1 -v -timeout 10s`. CI is ignored. |
+
+- **Code commit:** c0f65c7d9726a576bcc2b4da83415d76786df1cb.
+- **Test commit:** f4f25d6fe9848d844fd82f78e93cb7f0ecdf4704.
