@@ -14381,3 +14381,10 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests. CI ignored.
 
 - [Stage 1270 — nested BFC min-height and descendant percentage-height definiteness](development/1270-stage-nested-bfc-min-height-percentage-definiteness.md)
+
+
+### Stage 1270 follow-up — fixture traversal correction
+
+- [x] Correct the test's html → body → fixture div traversal; the earlier assertions selected body as the outer fixture node.
+- [x] Confirm the failure was in test-node selection, not production layout logic.
+- [ ] Rerun focused and full local tests; pending. CI ignored.
