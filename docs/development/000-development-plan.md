@@ -12575,3 +12575,16 @@ Implementation commit: `b7f4bbd1cf5b60f46e042c04134ae74e81de295f`.
 - [x] Ignore CI results as a development gate.
 
 Implementation commit: `249939faa3f576b2c5d1a99512d5c1636a8e34d3`.
+
+
+### Stage 1411 — Descendant percentage max-height uses the containing block's max-height-clamped used height
+
+- [x] Add grouped regression coverage for an atomic inline `flow-root` descendant with `max-height: 50%`.
+- [x] Make the containing block's specified 300px height clamp to a 240px used content height through `max-height`.
+- [x] Verify the descendant percentage max-height resolves to 120px from the clamped 240px containing content height.
+- [x] Cover child `content-box` and `border-box` conversions with vertical padding/borders.
+- [x] Preserve and assert the descendant's natural 180px child content height.
+- [ ] Run focused and full local Go tests; record actual output before marking validation complete.
+- [x] Ignore CI results as a development gate.
+
+Implementation commit: `819a2c0a73e69fc9ea2aceb4d58f70f164e98e29`.
