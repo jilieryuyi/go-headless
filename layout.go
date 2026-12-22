@@ -908,7 +908,14 @@ func layoutBoxTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) 
 		establishesBlockFormattingContext(computeNodeStyle(first, rules)) {
 		return strut
 	}
-	return strut.addStrut(layoutBoxTopMarginStrut(first, box.Children[0], rules))
+	firstBox := box.Children[0]
+	// The DOM walk unwraps display:contents and skips display:none. Do not
+	// recurse through a layout box unless it represents that first in-flow
+	// block child; otherwise an unrelated box can leak its top margin upward.
+	if !layoutBoxMatchesNode(firstBox, first) {
+		return strut
+	}
+	return strut.addStrut(layoutBoxTopMarginStrut(first, firstBox, rules))
 }
 
 // emptyBlockSubtree reports whether a block and all of its descendants form
