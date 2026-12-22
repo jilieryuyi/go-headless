@@ -2032,3 +2032,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify a constrained nested BFC establishes the correct percentage-height basis through multiple definite-height descendant BFC levels | Regression coverage committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCPercentageHeightPropagatesThroughDescendantChain` to existing `layout_test.go`. Expected content heights are 370px (outer), 192px (constrained middle), 96px (50% child), and 48px (50% grandchild), with a 20px natural leaf. No production change/new test file. CI ignored. |
+
+
+### Stage 1415 — percentage min/max conflict with natural content between limits
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify percentage `min-height` overrides a smaller percentage `max-height` when natural atomic inline flow-root content lies between the two limits | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightBetweenLimits` to the existing `layout_test.go`. With a 200px definite containing height, `min-height:75%` resolves to 150px and `max-height:50%` to 100px, while natural content is 120px. Both `content-box` (150px content / 164px outer) and `border-box` (136px content / 150px outer) are covered. This fills the middle case between Stage 1413 (natural content below both limits) and Stage 1414 (natural content above both limits). No production code or new test file. Local focused/full Go validation remains pending; CI ignored. |
