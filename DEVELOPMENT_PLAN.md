@@ -17,6 +17,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent async-script completion handoff stalls | In progress | 98% | Coordinator distinguishes fetch-worker completion from accepted Runtime-owner handoff completion; parent cancellation releases it promptly without dropping queued results. Added a grouped partial-handoff/queue-saturation regression proving a later rejected enqueue cannot strand the coordinator while an earlier completion remains queued. Local focused and full validation remain pending. |
+| Preserve async fetch completion publication order | Implemented; validation pending | 100% implementation | `fetchAsyncScriptResources` now preserves FIFO result-channel publication order instead of re-sorting by timestamps captured before shared-budget accounting. Expanded the grouped completion-order fixture intervals to reduce timer-resolution flakiness. The parser-blocking HTTP-error timeout remains under investigation pending its complete goroutine stack. |
 
 ## Validation policy
 
