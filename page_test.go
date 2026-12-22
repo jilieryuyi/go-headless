@@ -1575,7 +1575,8 @@ func TestPageEvalMutationBeforeCancellationPersistsAndNotifies(t *testing.T) {
 	if owner == nil || generation == 0 { t.Fatal("navigation did not install a Runtime owner") }
 	mutationReached := make(chan struct{})
 	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
-		return nil, runtime.Set("signalMutationReached", func() { close(mutationReached) })
+		var mutationReachedOnce sync.Once
+		return nil, runtime.Set("signalMutationReached", func() { mutationReachedOnce.Do(func() { close(mutationReached) }) })
 	}); err != nil { t.Fatalf("install mutation signal: %v", err) }
 
 	changes := 0
@@ -1584,11 +1585,11 @@ func TestPageEvalMutationBeforeCancellationPersistsAndNotifies(t *testing.T) {
 	defer cancel()
 	result := make(chan error, 1)
 	go func() {
-		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-cancel", "kept"); signalMutationReached(); while (true) {}`)
+		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-cancel", "kept"); while (true) { signalMutationReached(); }`)
 		result <- evalErr
 	}()
-	// Cancel only after the DOM mutation is complete and execution has entered
-	// the following non-terminating loop; no scheduler-dependent sleep.
+	// The signal is emitted from inside the non-terminating loop, after the
+	// DOM mutation. Cancel only after that point; no scheduler-dependent sleep.
 	select {
 	case <-mutationReached:
 	case <-time.After(2 * time.Second): t.Fatalf("Eval did not complete its DOM mutation before the deadline\n goroutines:\n%s", pageTestGoroutineDump())
