@@ -5705,3 +5705,10 @@ go test . -run '^TestPageRuntimeOwnerDiscardsCompletionsOutsideLock$' -count=1 -
 go test . -run '^(TestPageRuntimeOwnerDiscardsCompletionsOutsideLock|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stages 1621–1622 and 1624–1629:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed in full. This supersedes the earlier “awaiting user local run” entries for tests already present at the time of that run.
+- **Stage 1630:** Implementation and plan entry were committed after that successful run; its newly added regression has not yet been executed locally.
+- CI status remains intentionally ignored.
