@@ -2564,3 +2564,34 @@ func TestLayoutVisibilityHiddenPaddedEmptyNestedBFC(t *testing.T) {
  }
  if outer.Content.Height != 72 { t.Errorf("outer content height = %v, want 72", outer.Content.Height) }
 }
+
+
+// Stage 1151: an ordinary empty block joins the margin strut between BFCs.
+func TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs(t *testing.T) {
+ source := `<html><head><style>
+ body { margin: 0; }
+ .outer { visibility: hidden; overflow: hidden; }
+ .before, .after { overflow: hidden; height: 10px; }
+ .before { margin-bottom: 20px; }
+ .empty { margin-top: 30px; margin-bottom: -5px; }
+ .after { margin-top: 10px; }
+ </style></head><body><div class="outer">
+ <div class="before"></div><div class="empty"></div><div class="after"></div>
+ </div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ body := boxes[0].Children[0]
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+  t.Fatalf("unexpected mixed block structure: %+v", body.Children)
+ }
+ outer := body.Children[0]
+ before, empty, after := outer.Children[0], outer.Children[1], outer.Children[2]
+ if empty.Content.Height != 0 { t.Errorf("empty block height = %v, want 0", empty.Content.Height) }
+ // The adjoining margins form one strut: max(20,30,10) - 5 = 25.
+ if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 25 {
+  t.Errorf("BFC sibling gap through ordinary empty block = %v, want 25", got)
+ }
+ if outer.Content.Height != 45 { t.Errorf("outer height = %v, want 45", outer.Content.Height) }
+}
