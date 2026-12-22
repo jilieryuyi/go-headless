@@ -13553,3 +13553,15 @@ Status: regression committed; local validation pending.
 - [x] Extend the existing grouped bottom-margin-collapse table with indefinite and definite percentage cases.
 - [ ] Run focused layout regressions, the complete layout suite, full Go tests, and vet with 10-second timeouts; record actual local results.
 - Continue with Stage 1211 after validation; ignore CI results.
+
+
+### Stage 1211 — Percentage height and parent/child margin adjacency
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Align first-child top and last-child bottom collapse gates with percentage-height resolution in layoutBlock.
+- [x] Treat unresolved percentage height as auto for parent/child margin adjacency.
+- [x] Preserve the barrier for percentage heights resolved against a definite containing block.
+- [x] Add a grouped regression covering both top and bottom edges in the existing layout_test.go.
+- [ ] Run focused regressions, full layout tests, full Go tests, and vet with 10-second timeouts; record actual local results.
+- Continue with Stage 1212 after validation; ignore CI results.
