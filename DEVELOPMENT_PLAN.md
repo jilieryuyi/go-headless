@@ -3202,3 +3202,10 @@ Test commits: `884fb3e5646521debd91f54493d4bbd05e45cb2a` (initial regression), `
 - [x] Direct `main`; CI ignored.
 
 Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation pending.
+
+
+### Stage 1566 — nested empty wrappers isolate clip interior margins from outer edge struts (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that changing a middle empty child's positive/negative margins inside a multi-child `overflow:clip` cannot leak into the top/bottom edge extrema of nested ordinary empty wrappers | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyWrappersKeepClipInteriorMarginsOutOfOuterStruts` to the existing root `layout_test.go`. Compares baseline (+90/-130px) and extreme (+900/-800px) interior margins while checking the outer wrapper, middle wrapper, and clip top/bottom edge extrema independently. Includes nested `display:contents`, hidden extreme-margin nodes, and source DOM/layout-box identity checks. No production change and no new test file. Test commit: `0af3af0c89bc8136e1f778a5f15c9745ffc19315`; stage record: `4664555fd017ffdd00980919c35ac73436cfe0e9`. Focused/full local validation pending; CI ignored. |
