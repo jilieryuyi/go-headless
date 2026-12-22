@@ -4768,3 +4768,15 @@ go test ./... -count=1 -v -timeout 300s
 | Verify observer cancellation propagation and no commit/no execution | Pending user execution | 0% | Run the focused regression repeatedly; it must return an error matching `context.Canceled`, invoke the observer exactly once, and leave the async script unexecuted and uncommitted. |
 | Run the full local test suite | Pending user execution | 0% | After focused success, run `go test ./... -count=1 -v -timeout 300s`. Ignore CI results. |
 | Keep regression coverage grouped | Complete | 100% | Continue using `page_pipeline_test.go`; no new test file. |
+
+
+### Stage 1666 — Revalidate aggregate script budget against in-flight async reservations (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose concurrent async/defer budget race | Completed | 100% | The aggregate accounting included committed resources and pending inline/parser bytes, but omitted bytes already reserved by async fetch workers and not yet delivered to the completion loop. A faster defer fetch could therefore commit while one or more large async responses were still in flight. |
+| Include pending async reservations in aggregate accounting | Implemented | 100% | Commit `7b06013` adds `asyncScriptBudget.Used() - asyncCommittedSourceBytes` to aggregate source bytes, clamped at zero. This covers queued and in-flight async fetch responses while avoiding double-counting async resources already represented as committed. |
+| Avoid double-counting the current async completion | Implemented | 100% | Commit `3d25389` changes the async completion check to compare the aggregate total directly with the configured maximum. The current response is already included in the worker's reservation, so adding its body length again would incorrectly reject valid responses. |
+| Preserve required-script revalidation and navigation resource charging | Complete | 100% | Existing required/defer checks continue to compare their newly fetched body against aggregate bytes including pending async reservations; navigation resource budget reservation and commit flow remain unchanged. |
+| Run focused regression and full local suite | Pending user execution | 0% | Run the concurrent async budget regression repeatedly, then the full `go test ./... -count=1 -v -timeout 300s` suite. CI is intentionally ignored. |
+| Keep tests grouped | Complete | 100% | Reuses existing `page_pipeline_test.go`; no additional test file. |
