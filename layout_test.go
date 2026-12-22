@@ -16602,10 +16602,10 @@ func TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal(t *test
 		t.Fatal("expected parent, clip, and all three source nodes")
 	}
 	clipBox := parent.Children[0]
-	for i, node := range []*xhtml.Node{firstNode, middleNode, lastNode} {
-		if !layoutBoxMatchesNode(clipBox.Children[i], node) {
-			t.Errorf("flattened child %d does not match its source DOM node", i)
-		}
+	if !layoutBoxMatchesNode(clipBox.Children[0], firstNode) ||
+		!layoutBoxMatchesNode(clipBox.Children[1], middleNode) ||
+		!layoutBoxMatchesNode(clipBox.Children[2], lastNode) {
+		t.Error("flattened clip children do not match first, middle, and last source DOM nodes")
 	}
 	rules := collectCSSRules(doc)
 	top := emptyBlockTopMarginStrut(clipNode, clipBox, rules)
