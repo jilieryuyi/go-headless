@@ -325,6 +325,11 @@ func layoutMinHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) b
 		return true
 	}
 	if length, ok := layoutLengthValue(value); ok {
+		// CSS min-height rejects negative lengths. Keep margin-collapse
+		// classification aligned with block sizing, which ignores them.
+		if length < 0 {
+			return true
+		}
 		return length == 0
 	}
 	if percent, ok := layoutPercentValue(value); ok {
