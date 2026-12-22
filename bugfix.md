@@ -1373,3 +1373,17 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestIsInlineLevelDisplay|TestLayoutInlineContentSeparatesBlockSiblingMargins|TestLayoutInlineContentBlocksParentEdgeMarginCollapse)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Inline display helper accepted malformed multi-keyword values (2026-12-22)
+
+- **Issue:** The initial `isInlineLevelDisplay` implementation treated every value beginning with `inline` and containing another token as inline-level. Invalid values such as `inline banana` or duplicate inner display tokens could therefore affect block layout and margin-collapse boundaries.
+- **Fix:** Restrict multi-keyword recognition to two or three tokens with `inline` as the outer type, at most one supported inner type (`flow`, `flow-root`, `table`, `flex`, `grid`, `ruby`), and at most one `list-item`. Preserve the legacy single-keyword aliases.
+- **Tests:** Extended `TestIsInlineLevelDisplay` in `layout_test.go` with valid `inline flow` / list-item combinations and invalid unknown/duplicate token combinations.
+- **Commits:** implementation `40e53214286b246e38efb41268e609f715256b62`; tests `5b32dc9859413e13a4c8d49cf62b1ce865384186`.
+- **Validation:** committed; local tests not run here. CI ignored.
+- **Next commands (PowerShell):**
+  ```powershell
+  go test . -run '^(TestIsInlineLevelDisplay|TestLayoutInlineContentSeparatesBlockSiblingMargins|TestLayoutInlineContentBlocksParentEdgeMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
