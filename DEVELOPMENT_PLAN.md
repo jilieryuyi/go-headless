@@ -4800,3 +4800,13 @@ go test ./... -count=1 -v -timeout 300s
 | Make the observer-cancellation fixture use a default valid Runtime-owner generation | Implemented | 100% | Commit `beac635` changes the fixture's Page, candidate, parser session, and execution navigation sequence to generation `1`. The parser-session constructor's default is also `1`; keeping the standalone test on this baseline avoids a synthetic non-default generation and maintains a consistent owner/candidate identity. |
 | Verify both reported regressions and the complete suite | Pending user execution | 0% | Run the two focused tests, then the full test suite. Confirm the budget test commits exactly three async scripts plus the defer script, and the cancellation test returns `context.Canceled` without committing/executing the canceled async resource. |
 | Preserve test grouping | Complete | 100% | Existing `page_pipeline_test.go`; no new test files. |
+
+
+### Stage 1669 — Commit async script resources against committed aggregate bytes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose premature rejection of the first async completion | Completed | 100% | The shared async fetch budget can temporarily contain reservations for all four concurrent responses. After a small required defer script is committed, comparing that full reservation total against the aggregate limit rejects the first async completion, even though only three async scripts plus defer fit. |
+| Revalidate each async completion using committed sources plus its own body | Implemented | 100% | Commit `cf3b9ec` removes uncommitted sibling reservations from the async-commit checkpoint, then checks the committed aggregate plus the current completion body. Earlier required-fetch checks still include all outstanding async reservations to prevent required scripts from consuming capacity already reserved by active async workers. Thus successful async completions are accepted in turn until the actual aggregate limit is reached; the next one fails without committing. |
+| Verify exact three-async-plus-defer outcome and full suite | Pending user execution | 0% | Run the focused test repeatedly and then the complete suite. Expected committed byte total is three `maxScriptBytes` bodies plus the defer source, with the fourth async response rejected as a fatal aggregate-budget error. |
+| Preserve test grouping | Complete | 100% | Existing `page_pipeline_test.go`; no new test files. |
