@@ -7560,3 +7560,45 @@ func TestLayoutNestedBFCClampedBorderBoxHeightResolvesDescendantPercentageAgains
 		t.Errorf("descendant content height = %v, want natural 20", content.Content.Height)
 	}
 }
+
+
+func TestLayoutNestedBFCMinHeightClampResolvesDescendantPercentageAgainstUsedHeight(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		.outer { display: flow-root; height: 400px; }
+		.middle { display: flow-root; box-sizing: border-box; height: 100px; min-height: 200px; max-height: 150px; padding: 10px 0; border: 5px solid; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 20px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested min-height constrained layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	content := target.Children[0]
+	// The 200px border-box min-height wins over the 150px max-height.
+	// Subtracting 30px of vertical edges leaves 170px content height;
+	// the descendant's 50% height must therefore resolve to 85px.
+	const epsilon = 1e-9
+	verticalEdges := middle.PaddingTop + middle.PaddingBottom + middle.BorderTop + middle.BorderBottom
+	if math.Abs(outer.Content.Height-400) > epsilon ||
+		math.Abs(middle.Content.Height-170) > epsilon ||
+		math.Abs(verticalEdges-30) > epsilon {
+		t.Errorf("outer/middle content/vertical edges = %v/%v/%v, want 400/170/30",
+			outer.Content.Height, middle.Content.Height, verticalEdges)
+	}
+	if math.Abs(target.Content.Height-85) > epsilon {
+		t.Errorf("descendant percentage height = %v, want 85 from min-height-clamped used content height", target.Content.Height)
+	}
+	if math.Abs(content.Content.Height-20) > epsilon {
+		t.Errorf("descendant content height = %v, want natural 20", content.Content.Height)
+	}
+}
