@@ -12208,7 +12208,8 @@ Status: regression committed; local validation pending.
 - [x] Verify the 400px nested containing block resolves min/max widths and percentage margins.
 - [x] Verify border-box edge deduction leaves 276px content width and the LTR equation adjusts the right margin to 140px.
 - [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
-- **Status:** regression committed; local validation pending. CI ignored.
+- **Follow-up:** corrected the nested box-tree child-count guard after the first local run failed in test setup, before geometry assertions.
+- **Status:** regression and guard fix committed; local validation pending. CI ignored.
 
 
 ### Stage 1268 — nested RTL border-box min/max percentage margins
