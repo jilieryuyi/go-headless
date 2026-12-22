@@ -9,7 +9,7 @@ Verify that vertical padding on a non-empty list-item prevents its first/last ch
 - Add `TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs` to the existing `layout_test.go`.
 - Cover all six block/flow/list-item keyword permutations.
 - Use large positive child margins with 1px top/bottom padding to make containment observable.
-- Assert the padded list-item height, child content height, and external gap between adjacent flow-root BFCs.
+- Assert the padded list-item height, child content height, and external gap between adjacent flow-root BFCs is 132px.
 - No new test file.
 
 ## Validation
