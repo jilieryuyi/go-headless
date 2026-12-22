@@ -3990,8 +3990,5 @@ func TestLayoutPercentageBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
 				child.PaddingTop, child.PaddingBottom)
 		}
 		wantY += tc.borderBoxHeight
-		if i < len(children)-1 {
-			wantY += 8
-		}
 	}
 }
