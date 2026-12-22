@@ -3400,8 +3400,10 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 	}
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
-		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+			// This regression exercises fetch ordering and aggregate byte accounting,
+			// not JavaScript parsing of the multi-megabyte budget-filling payloads.
+			return nil
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1030)
