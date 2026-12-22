@@ -114,3 +114,21 @@ The test now emits full goroutine dumps at both controlled handoff checkpoints a
 - all goroutine stacks captured by `runtime.Stack`.
 
 The test still forces the first completion to be accepted and the second to be rejected while the Runtime owner is blocked. Run it with `-v` to retain both checkpoint dumps. Local execution and root-cause confirmation remain pending.
+
+
+## Repeated local validation — 2026-12-22
+
+The user executed the focused regression with `-count=20` and a 60-second timeout. The supplied filtered output shows 20 individual `--- PASS: TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure` lines and a final package `PASS`; no `FAIL`, panic, timeout, or `coordinator waited` marker was present.
+
+The test emits intentional diagnostic goroutine snapshots at its two controlled handoff checkpoints on every iteration. These stack traces are expected instrumentation, not failures. The first checkpoint was corrected in commit `8fcb1a3` to occur only after the accepted completion fills the final available owner-queue slot; the second checkpoint captures the subsequent queue-full rejection.
+
+**Updated assessment:** the precise partial-acceptance/queue-full regression has now passed 20 consecutive local executions. This is sufficient to mark focused BF-117 regression validation complete for this scenario, but it does not prove all async handoff paths or the full repository suite. Static source review still finds the intended contract: queue-full handoff publishes its own terminal result, records failure, cancels the worker pool, and causes the coordinator to skip waiting for acknowledgements from earlier accepted completions. No production behavior change is warranted without a new failing reproduction.
+
+## Remaining work
+
+- [x] Run the focused BF-117 partial-handoff regression 20 times locally.
+- [ ] Run adjacent async fetch/handoff/cancellation regressions locally.
+- [ ] Run the full local Go test suite and `go vet ./...`.
+- [ ] Revisit production code only if one of those tests supplies a reproducible failure and diagnostic stack.
+
+CI remains ignored as requested. Tests remain grouped in `page_pipeline_test.go`; no additional test file was created.
