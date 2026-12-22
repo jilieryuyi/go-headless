@@ -93,3 +93,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify percentage min/max width resolution and border-box edge conversion with auto margins | Regression coverage added; validation pending | 100% implementation | Added four cases to the existing grouped horizontal auto-margin test: percentage min-width, percentage max-width, and both under border-box sizing. Existing source resolves percentages against available containing-block width and subtracts horizontal edges for border-box constraints. No production change needed. |
+
+
+### Horizontal free-space accounting with padding and negative margins
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify fixed, percentage, and auto widths with padding edges and signed horizontal margins | Regression coverage added; validation pending | 100% implementation | Added three cases to the existing grouped horizontal auto-margin test: padding-induced overflow, percentage width with a negative left margin, and auto width with a negative fixed margin. No production change was made. |
