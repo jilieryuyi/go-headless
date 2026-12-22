@@ -1104,3 +1104,15 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 | Regression | Extended the existing grouped `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table with size/inline-size positive cases and normal/scroll-state/invalid negative controls. No new test file. |
 | Scope | Margin boundary only. Container-query evaluation, query units, and full containment layout remain unsupported. |
 | Validation | Implementation and plan committed directly to `main`; focused/full local Go tests and vet pending. CI ignored. |
+
+
+## BF-117 — buffered async job may start after cancellation
+
+| Field | Details |
+|---|---|
+| Symptom | When the worker-pool cancellation signal and buffered jobs are both ready, a worker may dequeue another job and invoke the resource fetcher after cancellation. A context-aware fetcher should stop quickly, but it may still perform setup or side effects before checking its context. |
+| Root cause | Go select does not prioritize the cancellation case when multiple cases are ready. The worker previously checked cancellation only in the select, before receiving a job. |
+| Fix | Recheck fetchCtx.Err() immediately after dequeue and before calling fetchScriptResource. If canceled, publish one terminal canceled result for that job and exit the worker. |
+| Regression | Extended the existing parent-cancellation async-fetch test to record started URLs and assert that only the already-active bounded worker set started; queued URLs are never passed to the fetcher after cancellation. No new test file. |
+| Scope | Prevents post-cancellation fetch starts. This does not yet establish or resolve the separate TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure timeout; its full goroutine stack is still needed to identify the exact blocked wait. |
+| Validation | Implementation committed directly to main; focused/full local Go tests and vet pending. CI ignored. |
