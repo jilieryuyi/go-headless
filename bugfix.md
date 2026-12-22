@@ -842,3 +842,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Keep the child `scriptBudget` for async fetch workers and sequential fallback. When a required parser/defer fetch overlaps async work, fetch it against the navigation candidate budget instead. After async completions are drained, the existing `totalBytes` check still rejects the required response if committing it would exceed the aggregate script source limit. |
 | Regression | Existing `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` asserts four async resources are committed and `/defer.js` is not. The test remains in `page_pipeline_test.go`; no new test file. |
 | Validation | Production fix committed directly to main. Local focused/full Go execution pending; CI ignored. |
+
+
+## BF-097 — Async source-budget starvation and Runtime-owner parent-cancellation handoff
+
+| Field | Details |
+|---|---|
+| Symptoms | `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` committed only two async resources. `TestPageRuntimeOwnerDoesNotStartQueuedRequestAfterParentCancellation` could hang until the global test timeout. |
+| Async root cause | Async fetches and a concurrently fetched parser/defer resource shared budget accounting, so the required fetch could interfere with the async resources that must be applied first. |
+| Async fix | Async fetches now use a dedicated source budget. Each successful async response is charged to the navigation-wide budget on the navigation goroutine immediately before commit. The navigation-owned `totalBytes` check still rejects a required parser/defer script that would exceed `maxTotalScriptBytes`. The grouped regression now expects `errResourceBudgetExceeded` from that final aggregate check. |
+| Runtime-owner root cause | A caller could enter the unbuffered request handoff while the owner parent context was already canceled, leaving release dependent on owner shutdown scheduling. |
+| Runtime-owner fix | Store the owner parent context and check it before request handoff and in the enqueue select. Requests already dispatched continue to wait for their terminal result or owner shutdown, preserving the rule that callers do not race owner-shared state. |
+| Validation | Direct commits to main. Focused and full local Go tests pending; CI ignored. |
