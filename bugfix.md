@@ -4852,3 +4852,14 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production assessment:** The publication and drain paths use the same mutex and non-blocking channel send; no production defect was demonstrated by source inspection. No production code changed.
 - **Validation:** Test and docs committed; repeated focused and full local Go tests pending. CI ignored.
 - **Organization:** Existing `page_test.go`; no new test file.
+
+
+### BF-169 — Specify the terminal outcome of a Completion already executing when Close begins
+
+- **Target:** `pageRuntimeOwner.run` completion dispatch and shutdown interruption behavior.
+- **Finding:** Once the owner dequeues a completion, its host `apply` callback is in-flight and is no longer part of the pending queue drained by `closePendingHostCompletions`. Close interrupts Runtime execution and prevents the follow-up jobs checkpoint, but arbitrary Go callback code must return cooperatively.
+- **Invariant:** An in-flight callback is not also classified as a pending shutdown discard. On normal callback return it has one apply outcome; pending queued completions are discarded once. Existing callback panic/error handling still invokes that completion's discard callback.
+- **Regression:** Added `TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply` to existing `page_test.go`. It holds apply open across Close and asserts one apply, zero discard, and zero post-close wake callbacks.
+- **Production assessment:** Existing control flow already implements this boundary; no production change made.
+- **Validation:** Focused repeated test and full local suite pending. CI ignored.
+- **Organization:** Existing `page_test.go`; no new test file.
