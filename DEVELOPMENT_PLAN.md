@@ -653,3 +653,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Add invalid-value controls | Added | 100% implementation | Existing `TestIsInlineLevelDisplay` now checks malformed combinations such as unknown inner types, duplicate inner types, and duplicate `list-item`. |
 | Keep implementation and tests grouped | Complete | 100% implementation | Updated `layout.go` and existing `layout_test.go`; no new test file. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1084 — Consistent root-level inline display filtering (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reuse the centralized inline outer display classifier in `Document.Layout` | Implemented | 100% implementation | Root-level filtering now handles legacy aliases and modern multi-keyword inline outer display values consistently with descendant block-flow traversal. |
+| Add root-level regression coverage | Added | 100% implementation | Existing `layout_test.go` covers all supported inline outer aliases and modern inline table/flex/grid forms; no new test file. |
+| Preserve the current block-only layout boundary | Complete | 100% implementation | Inline-level root boxes remain intentionally omitted; this change does not claim inline formatting geometry support. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
