@@ -142,7 +142,8 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	}
 	widthStyle := style
 	atomicInline := isAtomicInlineBlockDisplay(display)
-	if atomicInline && atomicInlineHasNoVisibleContent(node, rules) {
+	emptyAtomicInline := atomicInline && atomicInlineHasNoVisibleContent(node, rules)
+	if emptyAtomicInline {
 		// For an empty atomic inline box, shrink-to-fit has zero preferred
 		// width. Preserve min-width constraints, but do not stretch it like
 		// an auto-width block box. Inline-level auto margins resolve to zero.
@@ -167,6 +168,11 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	contentWidth, marginLeft, marginRight := resolveBlockWidth(widthStyle, availableWidth, box, borderBox, horizontalInnerEdges, containingBlockDirection)
+	if emptyAtomicInline {
+		// resolveBlockWidth implements block-level constraint balancing;
+		// inline-level auto margins remain zero even when free space exists.
+		marginLeft, marginRight = 0, 0
+	}
 	box.MarginLeft, box.MarginRight = marginLeft, marginRight
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
