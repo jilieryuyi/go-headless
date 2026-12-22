@@ -15054,3 +15054,10 @@ Status: regression committed; local validation pending.
 ### Stage 1480 follow-up — corrected inline-middle expectation
 
 The case with a block child, then inline content, then another block now asserts the first block as the first in-flow block child and the later block as the last. The markup has no leading inline content; this corrects the regression expectation without changing layout behavior. Local validation pending; CI ignored.
+
+
+### Stage 1482 — inline edge boundaries through `display: contents`
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure inline content promoted through nested contents wrappers is honored by first/last in-flow block-child discovery | Regression committed; local validation pending | 100% implementation | Extended `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` in `layout_test.go` with leading, trailing, and middle promoted-inline cases. Production code unchanged; no additional test file. CI ignored. |
