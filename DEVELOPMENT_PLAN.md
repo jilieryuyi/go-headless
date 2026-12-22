@@ -243,41 +243,41 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Verify left/right/inline float values isolate child margins at the BFC boundary | Regression committed; local validation pending | 70% | Extended the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table with `float:left`, `float:right`, `float:inline-start`, and `float:inline-end`. Assertions cover child top/bottom margin containment, parent content height, and following-sibling flow. This tests BFC margin semantics only; float positioning remains out of scope. Commit: `5c34607`. |
+| Verify left/right/inline float values isolate child margins at the BFC boundary | Passed in user-reported full suite | 100% validation | Extended the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table with `float:left`, `float:right`, `float:inline-start`, and `float:inline-end`. Assertions cover child top/bottom margin containment, parent content height, and following-sibling flow. This tests BFC margin semantics only; float positioning remains out of scope. Commit: `5c34607`. |
 
 
 ### Absolutely/fixed positioned BFC margin containment
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Treat absolute and fixed positioned boxes as BFC roots for descendant margin containment | Implemented; local validation pending | 85% | `establishesBlockFormattingContext` now recognizes `position:absolute` and `position:fixed`. The existing grouped BFC regression covers both values and verifies child margins stay inside the formatting context. Out-of-flow positioning remains unimplemented and is not claimed by this change. Commits: `166bbdf`, `461c533`. |
+| Treat absolute and fixed positioned boxes as BFC roots for descendant margin containment | Passed in user-reported full suite | 100% validation | `establishesBlockFormattingContext` now recognizes `position:absolute` and `position:fixed`. The existing grouped BFC regression covers both values and verifies child margins stay inside the formatting context. Out-of-flow positioning remains unimplemented and is not claimed by this change. Commits: `166bbdf`, `461c533`. |
 
 
 ### CSS containment-established BFC margin containment
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Recognize layout/paint/content/strict containment as BFC roots and preserve size/style-only non-BFC behavior | Assertion corrected; local validation pending | 90% | The user's test run exposed an incorrect negative-control expectation, not a production classifier regression: size/style-only containment correctly allows the child's top margin to collapse through the parent (observed parent/child Y=30). Updated the existing test to assert the non-BFC top and bottom margin behavior. Commit: `f61afae`. Focused/full rerun still pending. |
+| Recognize layout/paint/content/strict containment as BFC roots and preserve size/style-only non-BFC behavior | Passed in user-reported full suite | 100% validation | The user's test run exposed an incorrect negative-control expectation, not a production classifier regression: size/style-only containment correctly allows the child's top margin to collapse through the parent (observed parent/child Y=30). Updated the existing test to assert the non-BFC top and bottom margin behavior. Commit: `f61afae`. Focused/full rerun still pending. |
 
 
 ### Non-BFC containment regression expectation correction
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Correct size/style-only containment negative-control assertions | Implemented; local validation pending | 90% | The reported geometry (parent and child Y=30) is the expected top-margin collapse when no BFC is established. Replaced the incorrect Y=40 expectation with explicit top- and bottom-margin collapse assertions. Commit: `f61afae`. |
+| Correct size/style-only containment negative-control assertions | Passed in user-reported full suite | 100% validation | The reported geometry (parent and child Y=30) is the expected top-margin collapse when no BFC is established. Replaced the incorrect Y=40 expectation with explicit top- and bottom-margin collapse assertions. Commit: `f61afae`. |
 
 
 ### Content visibility layout-containment BFC boundary
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Recognize `content-visibility:auto` and `hidden` as layout-containment BFC roots; retain `visible` as non-BFC | Implemented; local validation pending | 85% | Extended `establishesBlockFormattingContext` and the existing grouped margin-collapse regression with positive cases for `auto`/`hidden` and a negative control for `visible`. This covers the formatting-context boundary only, not skipped-content rendering or intrinsic-size behavior. Commits: `c14de45`, `6a2f87c`. |
+| Recognize `content-visibility:auto` and `hidden` as layout-containment BFC roots; retain `visible` as non-BFC | Passed in user-reported full suite | 100% validation | Extended `establishesBlockFormattingContext` and the existing grouped margin-collapse regression with positive cases for `auto`/`hidden` and a negative control for `visible`. This covers the formatting-context boundary only, not skipped-content rendering or intrinsic-size behavior. Commits: `c14de45`, `6a2f87c`. |
 
 
 ### CSS Display multi-keyword BFC classification
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Recognize multi-keyword `block/inline flow-root`, `block/inline flex`, and `block/inline grid` as independent formatting contexts | Implemented; local validation pending | 85% | Extracted display classification into `displayEstablishesBlockFormattingContext`; retained legacy single-keyword values and added six grouped margin-collapse regression cases. This classifies the formatting boundary only; inline-level layout behavior remains outside the current layout subset. Commits: `7789499`, `ea2dfe3`. |
+| Recognize multi-keyword `block/inline flow-root`, `block/inline flex`, and `block/inline grid` as independent formatting contexts | Passed in user-reported full suite | 100% validation | Extracted display classification into `displayEstablishesBlockFormattingContext`; retained legacy single-keyword values and added six grouped margin-collapse regression cases. This classifies the formatting boundary only; inline-level layout behavior remains outside the current layout subset. Commits: `7789499`, `ea2dfe3`. |
 
 
 ### Async aggregate-budget fatal-path coordinator hang triage
