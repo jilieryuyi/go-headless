@@ -3971,18 +3971,27 @@ func TestLayoutPercentageBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
 		t.Fatalf("got %d constrained children, want 3", len(children))
 	}
 	// The vertical border and padding edges total 20px.
-	for i, want := range []float64{180, 220, 180} {
-		if got := children[i].Content.Height; got != want {
-			t.Errorf("case %d content height = %v, want %v after subtracting 20px vertical edges", i, got, want)
+	parent := boxes[0].Children[0].Children[0]
+	wantY := parent.Content.Y + 8
+	for i, tc := range []struct {
+		contentHeight, borderBoxHeight float64
+	}{{180, 200}, {220, 240}, {180, 200}} {
+		child := children[i]
+		if got := child.Content.Height; got != tc.contentHeight {
+			t.Errorf("case %d content height = %v, want %v after subtracting 20px vertical edges", i, got, tc.contentHeight)
 		}
-		if got := children[i].Content.Y; got != children[i].MarginTop+8 {
-			t.Errorf("case %d content y = %v, want margin-top + 8px", i, got)
+		if child.Content.Y != wantY {
+			t.Errorf("case %d content y = %v, want %v after preceding border-box flow", i, child.Content.Y, wantY)
 		}
-		if children[i].BorderTop != 3 || children[i].BorderBottom != 4 ||
-			children[i].PaddingTop != 5 || children[i].PaddingBottom != 8 {
+		if child.BorderTop != 3 || child.BorderBottom != 4 ||
+			child.PaddingTop != 5 || child.PaddingBottom != 8 {
 			t.Errorf("case %d vertical edges changed: border=(%v,%v) padding=(%v,%v)",
-				i, children[i].BorderTop, children[i].BorderBottom,
-				children[i].PaddingTop, children[i].PaddingBottom)
+				i, child.BorderTop, child.BorderBottom,
+				child.PaddingTop, child.PaddingBottom)
+		}
+		wantY += tc.borderBoxHeight
+		if i < len(children)-1 {
+			wantY += 8
 		}
 	}
 }
