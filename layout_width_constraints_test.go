@@ -794,3 +794,68 @@ func TestLayoutModernInlineFlowRootsAutoHeightMaxHeightKeepsChildPercentageAuto(
 		}
 	}
 }
+
+// Stage 1738: an auto-height modern inline flow-root keeps percentage-height
+// descendants auto even when the percentage-height child is itself a flow-root.
+func TestLayoutModernInlineFlowRootsAutoHeightKeepsNestedFlowRootPercentageAuto(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, parentDisplay := range []string{"inline flow-root", "flow-root inline"} {
+			for _, childDisplay := range []string{"inline flow-root", "flow-root inline"} {
+				t.Run(direction+"/"+strings.ReplaceAll(parentDisplay, " ", "_")+"/"+strings.ReplaceAll(childDisplay, " ", "_"), func(t *testing.T) {
+					source := fmt.Sprintf(`<html><head><style>
+						html, body { margin: 0; }
+						body { width: 400px; height: 600px; }
+						.parent { display: %s; box-sizing: border-box; width: 400px; height: auto; min-height: 40%%; max-height: 60%%; padding: 10%%; border: 2px solid; direction: %s; }
+						.child { display: %s; height: 50%%; }
+						.grandchild { height: 300px; }
+					</style></head><body><div class="parent"><div class="child"><div class="grandchild"></div></div></div></body></html>`, parentDisplay, direction, childDisplay)
+					doc, err := parseDocument(strings.NewReader(source))
+					if err != nil {
+						t.Fatal(err)
+					}
+					boxes, err := doc.Layout(800, 600)
+					if err != nil {
+						t.Fatal(err)
+					}
+					findClass := func(className string) *LayoutBox {
+						var find func([]*LayoutBox) *LayoutBox
+						find = func(items []*LayoutBox) *LayoutBox {
+							for _, item := range items {
+								if item == nil {
+									continue
+								}
+								if item.sourceNode != nil {
+									for _, attr := range item.sourceNode.Attr {
+										if attr.Key == "class" && strings.Contains(" "+attr.Val+" ", " "+className+" ") {
+											return item
+										}
+									}
+								}
+								if found := find(item.Children); found != nil {
+									return found
+								}
+							}
+							return nil
+						}
+						return find(boxes)
+					}
+					parent := findClass("parent")
+					child := findClass("child")
+					grandchild := findClass("grandchild")
+					if parent == nil || child == nil || grandchild == nil {
+						t.Fatalf("layout tree is missing a target box: parent=%v child=%v grandchild=%v", parent != nil, child != nil, grandchild != nil)
+					}
+					if parent.Content.Width != 316 || parent.Content.Height != 156 {
+						t.Errorf("parent content size = %v x %v, want 316 x 156 after min-height:40%%", parent.Content.Width, parent.Content.Height)
+					}
+					if child.Content.Height != 300 {
+						t.Errorf("nested flow-root child content height = %v, want 300: 50%% remains auto because the parent's specified height is auto", child.Content.Height)
+					}
+					if grandchild.Content.Height != 300 {
+						t.Errorf("grandchild content height = %v, want its intrinsic 300px height", grandchild.Content.Height)
+					}
+				})
+			}
+		}
+	}
+}
