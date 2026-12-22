@@ -1990,3 +1990,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Promote empty atomic inline flow-root boxes with resolvable percentage width/height | Implementation and regression committed; local validation pending | 100% implementation | Percentage width is recognized independently of containing height; percentage height is recognized only with a definite containing height. Added 25% width (60px of 240px), definite 25% height (50px of 200px), and indefinite-height non-promotion cases in existing `layout_test.go`. No new test file. CI ignored. |
+
+### Stage 1416 — percentage width box-sizing and constraints on empty atomic inline flow-root boxes
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify percentage width, box-sizing, min/max-width constraints, and inline auto margins for empty atomic inline flow-root boxes | Regression coverage committed; local validation pending | 100% test implementation | Added six grouped cases in existing `layout_test.go`: content-box/border-box 50% width, max-width 100px and min-width 130px under both box-sizing modes, plus zero inline auto margins. No production change or new test file. CI ignored. |
