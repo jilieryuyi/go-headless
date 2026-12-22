@@ -125,9 +125,19 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		return
 	}
 	runtime := headlessjs.New()
-	if o.cleanupHandler != nil {
-		defer func() { _ = invokePageRuntimeOwnerCallback(func() { o.cleanupHandler(runtime) }) }()
+	// Cleanup belongs to the owner goroutine and must run exactly once on
+	// every exit path. On initialization failure, run it before publishing
+	// the constructor error so callers cannot observe a failed construction
+	// while cleanup is still pending.
+	cleanup := func() {
+		handler := o.cleanupHandler
+		if handler == nil {
+			return
+		}
+		o.cleanupHandler = nil
+		_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
 	}
+	defer cleanup()
 	if initialize != nil {
 		// Initialization may execute arbitrary JavaScript. Keep the same
 		// cross-goroutine interruption guarantee as ordinary owner requests.
@@ -152,6 +162,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			initializeErr = ctx.Err()
 		}
 		if initializeErr != nil {
+			cleanup()
 			initialized <- initializeErr
 			return
 		}
