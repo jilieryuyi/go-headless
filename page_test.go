@@ -2445,6 +2445,84 @@ func TestPageCloseInterruptsInFlightEval(t *testing.T) {
 	}
 }
 
+
+// TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner verifies a
+// caller canceled while waiting for the serialized owner handoff is never
+// executed and does not prevent later valid work.
+func TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 9, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 9, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return "active", nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		close(releaseActive)
+		t.Fatal("active owner request did not start")
+	}
+
+	canceledCallbackCalled := make(chan struct{}, 1)
+	queuedCtx, cancelQueued := context.WithCancel(context.Background())
+	queuedResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(queuedCtx, 9, func(*headlessjs.Runtime) (any, error) {
+			canceledCallbackCalled <- struct{}{}
+			return "unexpected", nil
+		})
+		queuedResult <- err
+	}()
+	cancelQueued()
+
+	select {
+	case err := <-queuedResult:
+		if !errors.Is(err, context.Canceled) {
+			close(releaseActive)
+			t.Fatalf("queued canceled request error = %v, want context.Canceled", err)
+		}
+	case <-time.After(time.Second):
+		close(releaseActive)
+		t.Fatal("queued request did not return after its context was canceled")
+	}
+
+	close(releaseActive)
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-canceledCallbackCalled:
+		t.Fatal("canceled queued request callback was executed")
+	default:
+	}
+
+	value, err := owner.doForGeneration(context.Background(), 9, func(*headlessjs.Runtime) (any, error) {
+		return "recovered", nil
+	})
+	if err != nil {
+		t.Fatalf("valid request after queued cancellation: %v", err)
+	}
+	if value != "recovered" {
+		t.Fatalf("valid request result = %v, want recovered", value)
+	}
+}
+
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
