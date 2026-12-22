@@ -13887,3 +13887,14 @@ Status: regression committed; local validation pending.
 - [x] Add invalid `ruby` + `list-item` combinations as negative grammar controls.
 - [x] Keep all cases in `layout_test.go`; no new test file and no production-code change.
 - [ ] Run focused display/BFC tests and the full local Go suite; record actual results. CI ignored.
+
+
+### Stage 1242 — Separate inline ruby classification from BFC triggers
+
+**Status: REGRESSION COVERAGE ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover `inline ruby` and `ruby inline` as valid inline outer-display forms in the existing classifier table.
+- [x] Assert that ruby inline displays do not accidentally establish a block formatting context.
+- [x] Verify both direct display classification and style-map BFC classification agree.
+- [x] Keep coverage in `layout_test.go`; no new test file and no production-code change.
+- [ ] Run focused display/BFC tests and the full local Go suite; record actual results. CI ignored.
