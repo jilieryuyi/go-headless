@@ -1058,3 +1058,13 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Extracted `displayEstablishesBlockFormattingContext` and recognize the supported multi-keyword outer/inner combinations for flow-root, flex, and grid. Added six geometry-based margin-containment cases to the existing grouped regression. |
 | Scope | This change only classifies independent formatting contexts. It does not implement inline-level formatting or flex/grid layout algorithms. |
 | Validation | Source and regression committed directly to `main` as `7789499` and `ea2dfe3`; local tests pending. CI ignored. |
+
+
+## BF-117 — Async aggregate-budget fatal-path coordinator wait can mask its failure state
+
+| Field | Details |
+|---|---|
+| Symptom | `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` hit the package-wide 10-second timeout. Its six result receives were individually bounded, but its final coordinator `done` receive was unbounded. |
+| Current diagnosis | The hang occurs after or during the coordinator completion-acknowledgement phase, but the user-provided stack was truncated and does not establish whether an accepted Runtime-owner completion is not acknowledged, an owner callback is blocked, or a worker remains active. |
+| Change | Added a 2-second timeout around the final `done` receive. The failure now reports active workers, queued owner completions, owner shutdown state, and owner execution state. Commit: `795764a`. |
+| Status | Diagnostic guard only; **production root cause and fix remain pending** until the focused test is rerun and its diagnostic output is available. CI ignored. |
