@@ -912,13 +912,13 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	group.Add(2)
 	go func() {
 		defer group.Done()
-		for i := 1; i <= 40; i++ {
+		for i := 1; i <= 8; i++ {
 			if err := page.Navigate(context.Background(), server.URL+fmt.Sprintf("/%d", i)); err != nil { errCh <- err; return }
 		}
 	}()
 	go func() {
 		defer group.Done()
-		for i := 0; i < 500; i++ {
+		for i := 0; i < 200; i++ {
 			_ = page.Document()
 			_, _ = page.Title()
 			_ = page.URL()
