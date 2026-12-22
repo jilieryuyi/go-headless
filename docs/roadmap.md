@@ -14695,3 +14695,13 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1315 record](development/1315-stage-inline-flow-root-list-item-permutation-parity.md)
+
+
+### Stage 1316 — list-item display classifier consistency
+
+- [x] Add cross-checks across inline-level, BFC, and atomic-inline display classifiers.
+- [x] Cover inline list-item flow versus flow-root and block-outer list-item flow-root distinctions.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1316 record](development/1316-stage-list-item-display-classifier-consistency.md)
