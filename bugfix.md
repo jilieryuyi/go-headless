@@ -4631,3 +4631,21 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 - **Organization/policy:** Keep the test in `page_test.go`; no new test file. CI ignored completely.
+
+### BF-149 — Browser concurrent-close test reported at package-wide 10s timeout
+
+- **Target:** `TestBrowserConcurrentCloseWaitsForCleanup` in `page_test.go`.
+- **Existing test design:** Holds `page.jsMu` while the first `Browser.Close` publishes the closed state and blocks in Page cleanup; verifies a second `Browser.Close` does not return early; releases the Page lock and waits for both callers. A 4s watchdog reports the current stage and all goroutine stacks; waits are bounded.
+- **Production audit:** `Browser.Close` serializes the first close under `Browser.mu`, publishes `closed` and `closeDone`, closes managed pages outside the mutex, and closes `closeDone` only after cleanup. Concurrent later callers wait on that channel. The supplied excerpt does not include a blocked stack proving a violation of this contract.
+- **Cleanup gap fixed:** The test previously registered its deferred Browser cleanup only after `NewPage()` succeeded. Moved the bounded cleanup registration immediately after `New()`, so a Page-construction failure cannot leak Browser resources. Kept the Page unlock defer registered later so it runs first (LIFO) before Browser.Close.
+- **Timeout assessment:** The report says the test was running for `(0s)` when the package-wide `-timeout 10s` alarm fired. Its local watchdog needs 4s after test start to emit diagnostics. Repeated different test names at `(0s)` under the same short package deadline remain consistent with cumulative suite runtime; this is not proof of a Browser.Close deadlock.
+- **Production changes:** None; wait for a focused reproduction before altering Browser lifecycle synchronization.
+- **Next verification:**
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+- **Organization/policy:** Keep the regression in `page_test.go`; no new test file. CI ignored completely.
