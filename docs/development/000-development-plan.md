@@ -11485,3 +11485,16 @@ Status: regression committed; local validation pending.
 - [ ] Ignore all CI results.
 
 **Scope:** vertical border-box edge clamping only; does not expand layout support for floats, inline formatting, tables, Flexbox, or Grid.
+
+
+### Stage 1189 — Percentage border-box width edge accounting
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover percentage `width`, `min-width`, and `max-width` with asymmetric horizontal padding and borders.
+- [x] Assert percentage constraints are resolved against available width before subtracting border-box edges.
+- [x] Assert content origin and edge geometry remain unchanged.
+- [x] Reuse root `layout_test.go`; no new test file.
+- [ ] Run the focused regression with a 10-second timeout.
+- [ ] Run full local Go tests and `go vet ./...`; fix failures and continue.
+- [ ] Ignore CI results.
