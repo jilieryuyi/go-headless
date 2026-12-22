@@ -5970,6 +5970,66 @@ func TestLayoutEmptyBlockPercentageMinHeightOverridesZeroMaxHeightMarginCollapse
 	}
 }
 
+// Stage 1418: percentage min-height remains a non-empty margin-collapse
+// boundary with positive, negative, and mixed-sign adjoining margins.
+func TestLayoutEmptyBlockPercentageMinHeightOverridesZeroMaxHeightSignedMargins(t *testing.T) {
+	tests := []struct {
+		name string
+		beforeMarginBottom, emptyMarginTop, emptyMarginBottom, afterMarginTop string
+		wantGap float64
+	}{
+		{
+			name: "negative leading margin",
+			beforeMarginBottom: "-15px", emptyMarginTop: "20px",
+			emptyMarginBottom: "30px", afterMarginTop: "40px",
+			wantGap: 145,
+		},
+		{
+			name: "negative trailing margin",
+			beforeMarginBottom: "10px", emptyMarginTop: "20px",
+			emptyMarginBottom: "-15px", afterMarginTop: "40px",
+			wantGap: 145,
+		},
+		{
+			name: "mixed-sign leading and trailing margins",
+			beforeMarginBottom: "-15px", emptyMarginTop: "20px",
+			emptyMarginBottom: "-25px", afterMarginTop: "10px",
+			wantGap: 90,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { height: 200px; }
+				.before { height: 10px; margin-bottom: ` + tc.beforeMarginBottom + `; }
+				.empty { min-height: 50%; max-height: 0;
+					margin-top: ` + tc.emptyMarginTop + `;
+					margin-bottom: ` + tc.emptyMarginBottom + `; }
+				.after { height: 10px; margin-top: ` + tc.afterMarginTop + `; }
+			</style></head><body><div class="parent">
+				<div class="before"></div><div class="empty"></div><div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 3 {
+				t.Fatalf("parent children = %d, want 3", len(parent.Children))
+			}
+			before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
+			if got := empty.Content.Height; got != 100 {
+				t.Errorf("empty content height = %v, want 100 from min-height:50%% overriding max-height:0", got)
+			}
+			gotGap := after.Content.Y - (before.Content.Y + before.Content.Height)
+			if gotGap != tc.wantGap {
+				t.Errorf("gap across percentage-min-height block = %v, want %v", gotGap, tc.wantGap)
+			}
+		})
+	}
+}
+
 func TestLayoutEmptyBlockMaxHeightControlsMarginCollapse(t *testing.T) {
 	for _, maxHeight := range []string{"0px", "10px"} {
 		t.Run(maxHeight, func(t *testing.T) {
