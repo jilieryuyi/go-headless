@@ -2088,3 +2088,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression:** `TestLayoutNestedBFCClampedBorderBoxHeightResolvesDescendantPercentageAgainstUsedHeight` verifies 200px border-box height clamped to 100px, 30px vertical edges, 70px used content height, and a 35px descendant at 50%.
 - **Commits:** test `196c22e6a0c485f54dda5e7a44d40d09fb214e4a`; implementation `2ca0937cfb87eb83973dc45971ecd27a2155f692`.
 - **Validation:** Focused and full local tests pending. CI ignored.
+
+
+## Stage 1275 — descendant percentages under min-height clamp
+
+- **Coverage gap:** Stage 1274 covered a specified height reduced by max-height; the complementary case where min-height increases the used height needed direct descendant-percentage coverage.
+- **Regression:** Added `TestLayoutNestedBFCMinHeightClampResolvesDescendantPercentageAgainstUsedHeight` to the existing `layout_test.go`.
+- **Expected geometry:** A 100px specified border-box height with 200px min-height and 150px max-height uses the 200px minimum. Thirty pixels of vertical padding/border leave 170px content height; a 50% descendant resolves to 85px.
+- **Production code:** No change; this isolates the min-height side of the already-constrained definite-height handoff.
+- **Commit:** regression `c2e0c28634eaf585a1f9a27b75f98083b273ba8a`.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
