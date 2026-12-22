@@ -2646,3 +2646,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure clip margin propagation and BFC detection share one computed overflow-axis implementation | Implementation committed; local validation pending | 100% implementation | Both paths now use `computedOverflowAxes`, which consumes the already-cascaded longhands produced by `computeNodeStyle` and applies the CSS cross-axis adjustment exactly once. Added grouped `layout_test.go` coverage for shorthand clip, single-axis clip, clip combined with hidden, and longhand overrides. No new test file. Local validation pending; CI ignored. |
+
+
+### Stage 1519 — overflow:clip cross-axis computed-value boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify `overflow: clip auto` and `overflow-x: clip; overflow-y: scroll` compute the clip axis to `hidden`, establish a BFC, and do not propagate empty margin struts | Regression committed; local validation pending | 100% test implementation | Extended the existing `TestLayoutOverflowClipUsesComputedOverflowAxes` table in `layout_test.go` with shorthand and longhand cross-axis cases. Both must compute to `hidden/auto` or `hidden/scroll`, respectively; clip propagation must be disabled and BFC detection enabled. No new test file or production change. Run the focused overflow-axis and margin-collapse regressions, then the full local suite. CI results are intentionally ignored. |
