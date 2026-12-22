@@ -4007,3 +4007,23 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 No production navigation or redirect-policy code was changed because the supplied package timeout does not demonstrate a redirect-handling deadlock.
+
+### Stage 1619 — Guarantee Runtime-owner test cleanup on every exit (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reinspect concurrent cleanup-handler test | Complete | 100% | The test creates a Runtime owner directly (not a Browser), starts concurrent `close()` calls, and deliberately blocks the cleanup handler until the test releases it. Its channels already use `sync.Once`. |
+| Make test cleanup unconditional | Complete | 100% | Added a deferred cleanup after successful owner construction. It first releases the cleanup handler, then calls `owner.close()` to wait for the owner goroutine, including when a later assertion calls `t.Fatal`. The earlier release defer remains as constructor/error-path protection. |
+| Change production owner lifecycle | Not justified by supplied evidence | 100% disposition | The report contains only the package-wide 10s alarm and a truncated stack; it does not show a blocked owner goroutine. The existing production close path waits on `done`, and `done` closes after the cleanup handler returns. No production synchronization changes made. |
+| Validate focused test and full suite | Awaiting user local run | 0% | Run the named test alone with 15s and the full suite with 60s. The target is reported at `(0s)`, consistent with the package deadline expiring as this test begins; this remains an unconfirmed aggregate-time explanation until the focused run. |
+| Preserve test grouping and CI policy | Complete | 100% | Updated existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+No production code changed. If the isolated test passes, the repeated different-test `(0s)` alarms should be treated as a too-short package-wide 10s deadline, not as independent defects in each named test.
