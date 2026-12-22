@@ -2902,3 +2902,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent the test executor from passing an external script record with no URL into the production JS executor | Source fix committed; local validation pending | 100% source change | Nil-safe path extraction alone was insufficient: an empty path still fell through to `headlessJSScriptExecutor.Execute`, whose external-script path requires a resolved source URL. The regression executor now returns a clear error for an external record with no source URL. Commit: `5cb5830e0e81bfbc42c446723f00db543d35ffe8`. CI ignored. |
+
+
+### Async execution-failure regression: guard nil ScriptExecution.Record (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Guard the test executor before inspecting ScriptExecution.Record | Source fix committed; local validation pending | 100% source change | The panic persisted because the closure dereferenced `execution.Record.External` before checking `SourceURL`. The stack's nil first field is consistent with a nil record. Added an early explicit error for a missing record, before any field access. Commit: `a76767378e3065e524745ad7e01edbba1cdad10e`. CI ignored. |
