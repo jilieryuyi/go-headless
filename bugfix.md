@@ -3657,3 +3657,10 @@ Focused and full local Go validation remain pending. CI ignored.
 Added four table-driven regression cases to the existing `layout_test.go`. They verify that leading/trailing inline content promoted through `display:contents` blocks the corresponding `overflow:clip` edge while the opposite edge retains both positive and negative margin extrema. Cases include mixed-sign margins and reversed signs with negative clip margins.
 
 No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
+
+
+## Stage 1535 — interleaved inline and empty sibling struts
+
+Added a regression to the existing `layout_test.go` for two empty block siblings inside `overflow:clip`, with inline content promoted between them through `display:contents`. A whitespace-only separator provides the transparency control. The test asserts that first/last block identity remains distinct and external top/bottom extrema remain (+30,0) and (+9,-20), rather than leaking middle sibling margins into both edges.
+
+No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
