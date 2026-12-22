@@ -2029,6 +2029,21 @@ func TestLayoutIndependentFormattingContextClassification(t *testing.T) {
 		{name: "size query container", style: map[string]string{"container-type": "size"}, want: true},
 		{name: "inline size query container", style: map[string]string{"container-type": "inline-size"}, want: true},
 		{name: "normal query container", style: map[string]string{"container-type": "normal"}, want: false},
+		{name: "legacy flow-root display", style: map[string]string{"display": "flow-root"}, want: true},
+		{name: "legacy inline-block display", style: map[string]string{"display": "inline-block"}, want: true},
+		{name: "legacy table-cell display", style: map[string]string{"display": "table-cell"}, want: true},
+		{name: "legacy inline-flex display", style: map[string]string{"display": "inline-flex"}, want: true},
+		{name: "modern block flow-root display", style: map[string]string{"display": "block flow-root"}, want: true},
+		{name: "modern flow-root block display", style: map[string]string{"display": "flow-root block"}, want: true},
+		{name: "modern inline grid display", style: map[string]string{"display": "inline grid"}, want: true},
+		{name: "modern grid inline display", style: map[string]string{"display": "grid inline"}, want: true},
+		{name: "modern list-item flow-root display", style: map[string]string{"display": "list-item flow-root"}, want: true},
+		{name: "modern inline list-item flow-root display", style: map[string]string{"display": "inline list-item flow-root"}, want: true},
+		{name: "ordinary block display", style: map[string]string{"display": "block"}, want: false},
+		{name: "ordinary inline display", style: map[string]string{"display": "inline"}, want: false},
+		{name: "ordinary inline flow display", style: map[string]string{"display": "inline flow"}, want: false},
+		{name: "display contents", style: map[string]string{"display": "contents"}, want: false},
+		{name: "display none", style: map[string]string{"display": "none"}, want: false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
