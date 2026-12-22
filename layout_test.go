@@ -4438,3 +4438,67 @@ func TestLayoutIndefinitePercentageMinHeightAllowsTopMarginCollapse(t *testing.T
 			child.Content.Y, parent.Content.Y)
 	}
 }
+
+// Stage 1207: height constraints that establish a bottom margin-collapse
+// barrier keep the parent's own margin and following sibling flow independent
+// from positive or negative margins on an overflowing last child.
+func TestLayoutConstrainedHeightBlocksLastChildMarginCollapse(t *testing.T) {
+	tests := []struct {
+		name string
+		parentStyle string
+		childStyle string
+		wantParentHeight float64
+		wantParentMarginBottom float64
+		wantNextY float64
+	}{
+		{
+			name: "min-height with negative child margin",
+			parentStyle: "min-height: 50px;",
+			childStyle: "height: 10px; margin-bottom: -15px;",
+			wantParentHeight: 50,
+			wantParentMarginBottom: 20,
+			wantNextY: 70,
+		},
+		{
+			name: "max-height clamps tall child with positive margin",
+			parentStyle: "max-height: 50px;",
+			childStyle: "height: 80px; margin-bottom: 30px;",
+			wantParentHeight: 50,
+			wantParentMarginBottom: 20,
+			wantNextY: 70,
+		},
+		{
+			name: "max-height clamps tall child with negative margin",
+			parentStyle: "max-height: 50px;",
+			childStyle: "height: 80px; margin-bottom: -15px;",
+			wantParentHeight: 50,
+			wantParentMarginBottom: 20,
+			wantNextY: 70,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { margin-bottom: 20px; ` + tc.parentStyle + ` }
+				.child { ` + tc.childStyle + ` }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			parent, next := body.Children[0], body.Children[1]
+			if got := parent.Content.Height; got != tc.wantParentHeight {
+				t.Errorf("parent content height = %v, want %v", got, tc.wantParentHeight)
+			}
+			if got := parent.MarginBottom; got != tc.wantParentMarginBottom {
+				t.Errorf("parent bottom margin = %v, want %v; constrained parent must retain its own margin", got, tc.wantParentMarginBottom)
+			}
+			if got := next.Content.Y; got != tc.wantNextY {
+				t.Errorf("following sibling y = %v, want %v; last-child margin must not escape constrained parent", got, tc.wantNextY)
+			}
+		})
+	}
+}
