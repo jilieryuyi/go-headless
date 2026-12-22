@@ -10,7 +10,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Restore parsing/buildability of the block layout implementation | Awaiting validation | 90% | Prior syntax fix is committed; local `go test ./... -count=1 -v -timeout 10s` still needs to be run. |
 | Verify vertical margin-collapse barriers and percentage-height definiteness | In progress | 98% | Fixed a mismatch in `layoutMinHeightAllowsMarginCollapse`: negative `min-height` lengths are invalid and must be ignored, matching block sizing; previously the margin-collapse classifier treated any parsed negative length as a nonzero minimum and blocked first/last-child collapse. Existing grouped regression `TestLayoutInvalidNegativeMinMaxHeightAllowsMarginCollapse` covers the combined negative min/max case. Fixed the empty-through classifier so a resolved percentage `max-height` remains a barrier even at `0%`, while an unresolved percentage behaves as `none`; existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` covers indefinite, definite-zero, and definite-nonzero cases. Local focused/full validation remains pending. |
 | Continue block sizing and min/max-height edge-case coverage | In progress | 34% | Margin-collapse checks now ignore invalid negative min/max values consistently with block sizing. Length and percentage parsers reject NaN and infinities; grouped parser regressions cover non-finite tokens. Existing clamp and min-over-max precedence coverage remains in `layout_test.go`. |
-| Consolidate layout regression coverage | In progress | 78% | Added grouped negative min/max-height and invalid `height` margin-collapse regressions, plus non-finite length/percentage, signed-margin parser, inline sibling-barrier, and parent-edge inline-content cases in the existing `layout_test.go`. No new test file; local execution remains pending. |
+| Consolidate layout regression coverage | In progress | 80% | Added grouped negative min/max-height and invalid `height` margin-collapse regressions, plus non-finite length/percentage, signed-margin parser, inline sibling-barrier, and parent-edge inline-content cases in the existing `layout_test.go`. No new test file; local execution remains pending. |
 
 ## Script execution and Runtime scheduling
 
@@ -44,3 +44,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Preserve resolved percentage max-height barriers in empty-through detection | Implemented; validation pending | 100% implementation | `emptyBlockSubtree` now rejects a subtree with a percentage `max-height` when its containing-block height is definite, including `0%`. Indefinite percentages still behave as `none`; length max-height behavior is unchanged. Existing grouped regression covers all four cases. |
 
 | Preserve parent bottom-margin collapse when inline content precedes the final block child | Implemented; validation pending | 100% implementation | Corrected `lastInFlowBlockChild`: inline text/elements before the final block do not break bottom-edge adjacency; inline content after the final block does. Added grouped leading/trailing text and inline-element regressions, plus whitespace and `display:none` controls, in the existing `layout_test.go`. Focused and full local execution remain pending. |
+
+
+### Inline sibling-margin accounting follow-up
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve both margins across inline sibling separators | Implemented; validation pending | 100% implementation | Removed the extra child-origin compensation after inline separators. The previous block's bottom margin stays in the parent cursor and the following block's normal layout applies its top margin once. Reuses the grouped `TestLayoutInlineContentSeparatesBlockSiblingMargins` regression; local focused/full validation remains pending. |
