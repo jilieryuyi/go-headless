@@ -2937,3 +2937,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure the regression test observes the dispatched script `error` event through the implemented EventTarget API | Fixed in source; local validation pending | 100% source change | Follow-up review found the test installed its handler with `target.Set("onerror", handler)`, but the current DOM bridge exposes `addEventListener`/`dispatchEvent` and does not implement the `onerror` event-handler IDL property. That setup could leave `asyncErrorMicrotask` absent even after the nil-value panic was fixed. The test now registers the callback using `addEventListener("error", handler)`, matching the bridge API and the event dispatched by `dispatchScriptError`. Commit: `0f0f634a3b701c3852466bdc42ce289c7c7c8a91`. Local validation pending; CI ignored. |
+
+
+### Async script error-listener regression: remove undefined test hooks (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure the async script `error` listener reaches its microtask callback | Test fixture corrected; local validation pending | 100% test-source change | The listener called `markAsyncErrorHandlerEntered()` and `markAsyncErrorMicrotaskEntered()`, but neither function was defined or installed in the test Runtime. The first call therefore threw a `ReferenceError` before `queueMicrotask` was reached. Removed the stale instrumentation calls; the listener now increments `asyncErrorEvents` and queues the actual microtask state update directly. Commit: `2872e5ea4a2c98dff2f20742cdafed06908e12b1`. CI ignored. |
