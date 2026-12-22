@@ -9588,3 +9588,116 @@ func TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCalls(t *testin
 	owner.notify()
 	owner.close()
 }
+
+
+// TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs verifies malformed
+// and stale completion publications are rejected without advancing the shared
+// sequence or occupying queue capacity.
+func TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 61, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 61, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	validApply := func(*headlessjs.Runtime, any, error) {}
+	invalid := []struct {
+		name       string
+		completion pageRuntimeHostCompletion
+		wantErr    error
+	}{
+		{
+			name: "zero generation",
+			completion: pageRuntimeHostCompletion{
+				id: 1, kind: "invalid", apply: validApply,
+			},
+			wantErr: errPageRuntimeOwnerInvalidCompletion,
+		},
+		{
+			name: "empty kind",
+			completion: pageRuntimeHostCompletion{
+				generation: 61, id: 1, apply: validApply,
+			},
+			wantErr: errPageRuntimeOwnerInvalidCompletion,
+		},
+		{
+			name: "missing apply callback",
+			completion: pageRuntimeHostCompletion{
+				generation: 61, id: 1, kind: "invalid",
+			},
+			wantErr: errPageRuntimeOwnerInvalidCompletion,
+		},
+		{
+			name: "zero explicit ID",
+			completion: pageRuntimeHostCompletion{
+				generation: 61, kind: "invalid", apply: validApply,
+			},
+			wantErr: errPageRuntimeOwnerInvalidCompletion,
+		},
+		{
+			name: "stale generation",
+			completion: pageRuntimeHostCompletion{
+				generation: 60, id: 1, kind: "stale", apply: validApply,
+			},
+			wantErr: errPageRuntimeOwnerStaleGeneration,
+		},
+	}
+	for _, tc := range invalid {
+		t.Run(tc.name, func(t *testing.T) {
+			if gotErr := owner.enqueueHostCompletion(tc.completion); !errors.Is(gotErr, tc.wantErr) {
+				t.Fatalf("enqueue error = %v, want %v", gotErr, tc.wantErr)
+			}
+			if got := owner.completionSequence.Load(); got != 0 {
+				t.Fatalf("rejected completion consumed ID: sequence = %d, want 0", got)
+			}
+			if got := len(owner.completions); got != 0 {
+				t.Fatalf("rejected completion occupied queue: len = %d, want 0", got)
+			}
+		})
+	}
+
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 61,
+		kind:       "first-valid",
+		apply:      validApply,
+	}); err != nil {
+		t.Fatalf("enqueue first valid completion after rejections: %v", err)
+	}
+	if got := owner.completionSequence.Load(); got != 1 {
+		t.Fatalf("sequence after first valid completion = %d, want 1", got)
+	}
+	queued := <-owner.completions
+	if queued.id != 1 {
+		t.Fatalf("first valid completion ID = %d, want 1", queued.id)
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+}
