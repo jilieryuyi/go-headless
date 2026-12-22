@@ -10801,7 +10801,14 @@ func TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing.T) {
 // Stage 1369: negative margins on both sides of a modern atomic inline
 // flow-root remain independent across block-flow boundaries.
 func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *testing.T) {
-	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+	// The list-item flag must not change the inline outer boundary. Exercise
+	// every accepted ordering alongside the two-keyword forms.
+	for _, display := range []string{
+		"inline flow-root", "flow-root inline",
+		"inline flow-root list-item", "inline list-item flow-root",
+		"flow-root inline list-item", "flow-root list-item inline",
+		"list-item inline flow-root", "list-item flow-root inline",
+	} {
 		for _, promoted := range []bool{false, true} {
 			name := "direct"
 			atomicMarkup := `<div class="atomic"><div class="atomic-child"></div></div>`
