@@ -3849,3 +3849,16 @@ CI ignored completely.
 #### Stage 1608 follow-up — repeated package timeout report (2026-12-23)
 
 The latest report again shows `TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle (0s)` under `go test ./... -timeout 10s`, with the stack truncated before any test-body goroutines. Re-audited the test: its waits for the first request, second request, old navigation interruption, and second request cancellation are each bounded at 2s; the 50ms sleep is only a scheduling allowance. Re-audited `Navigate`: it publishes the new cancel function under `navMu`, invokes the previous cancel outside the lock, and its deferred cleanup clears `navCancel` only when its sequence is still current. No new local failure evidence; keep Stage 1608 isolated verification pending. Do not change navigation synchronization speculatively.
+
+
+#### Stage 1606 follow-up — repeated JavaScript cancellation package alarm (2026-12-23)
+
+Rechecked `TestPageJavaScriptExecutionHonorsContextCancellation` in `page_test.go`: it runs a script containing an infinite loop under a 100ms context deadline, waits at most 3s for `Navigate`, additionally asserts completion under 2s, and verifies the initial document was not replaced. The current report again contains only the package-wide 10s timeout and the test name at `(0s)`; the supplied stack is truncated before test-body goroutine details. This is insufficient to attribute the alarm to the cancellation path. Keep isolated verification pending; no speculative runtime change.
+
+Run locally:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
