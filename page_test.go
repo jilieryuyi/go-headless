@@ -9018,3 +9018,76 @@ func TestBrowserCloseFromOnRequestStopsNavigationDispatch(t *testing.T) {
 		t.Fatal("pre-commit Browser.Close replaced the previously committed Document")
 	}
 }
+
+
+// TestPageRuntimeOwnerDiscardsCompletionsOutsideLock verifies shutdown
+// invokes host discard callbacks after releasing completionMu. The callback
+// re-enters the enqueue API; it must observe the closed owner without deadlock.
+func TestPageRuntimeOwnerDiscardsCompletionsOutsideLock(t *testing.T) {
+	owner, err := newPageRuntimeOwner(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("newPageRuntimeOwner: %v", err)
+	}
+	release := make(chan struct{})
+	started := make(chan struct{})
+	requestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			close(started)
+			<-release
+			return nil, nil
+		})
+		requestDone <- err
+	}()
+	defer func() {
+		select {
+		case <-release:
+		default:
+			close(release)
+		}
+		owner.close()
+	}()
+	<-started
+
+	discardDone := make(chan error, 1)
+	completion := pageRuntimeHostCompletion{
+		generation: owner.generation,
+		id:         1,
+		kind:       "reentrant-discard",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard: func(error) {
+			discardDone <- owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: owner.generation,
+				kind:       "from-discard",
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			})
+		},
+	}
+	if err := owner.enqueueHostCompletion(completion); err != nil {
+		t.Fatalf("enqueueHostCompletion: %v", err)
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	<-owner.stop
+	close(release)
+	if err := <-requestDone; err != nil {
+		t.Fatalf("active owner request: %v", err)
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("owner close deadlocked while invoking a reentrant discard callback")
+	}
+	select {
+	case err := <-discardDone:
+		if err != errPageRuntimeOwnerClosed {
+			t.Fatalf("reentrant enqueue error = %v, want %v", err, errPageRuntimeOwnerClosed)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("pending completion discard callback was not invoked")
+	}
+}
