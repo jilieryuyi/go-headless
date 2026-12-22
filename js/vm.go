@@ -807,7 +807,7 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 	uncatchable := ex != nil && isUncatchableException(ex)
 	for len(vm.tryStack) > 0 {
 		tf := &vm.tryStack[len(vm.tryStack)-1]
-		if tf.catchPos == -1 && tf.finallyPos == -1 || ex == nil && tf.catchPos != tryPanicMarker {
+		if !uncatchable && (tf.catchPos == -1 && tf.finallyPos == -1 || ex == nil && tf.catchPos != tryPanicMarker) {
 			tf.exception = nil
 			vm.popTryFrame()
 			continue
