@@ -72,3 +72,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify auto-margin centering after min/max, percentage, and border-box width resolution | Regression tests added; validation pending | 100% test implementation | Extended the existing horizontal auto-margin test group with four constraint interactions. No new test file or production change. Local execution remains pending. |
+
+
+### Negative free space with paired horizontal auto margins
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Apply the CSS 2.1 LTR negative-free-space rule when both horizontal margins are auto | Implemented; validation pending | 100% implementation | `resolveBlockWidth` now assigns zero to the left auto margin and the negative remainder to the right margin when the used width exceeds available width. Added explicit-width and min-width overflow regressions to the existing grouped test. Local execution remains pending. |
