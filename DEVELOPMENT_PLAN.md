@@ -3124,4 +3124,4 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 - [ ] Run the focused regression, related layout tests, full local Go suite, and vet; record actual results before marking validation complete.
 - [x] Work directly on `main`; ignore CI results.
 
-Implementation commit: `6d66dde2473cd28010ca37d78775f5288cb4b688`. Focused and full local validation pending.
+Test commits: `6d66dde2473cd28010ca37d78775f5288cb4b688` (initial regression), `956407c7cf7e8eab2d8713e918ee4137843b4d51` (corrected multi-return fixture bindings). Stage record: `docs/development/1561-stage-nested-clip-interior-margin-isolation.md`. Focused and full local validation pending.
