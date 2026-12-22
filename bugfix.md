@@ -4053,4 +4053,5 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Root cause:** The descendant walk reconstructs the last-child bottom edge, but the caller unions the entire `LayoutBox.bottomMarginStrut`, which may include internal sibling margin extrema accumulated by `layoutBlock`.
 - **Fix:** For an `overflow:clip` box with multiple in-flow children, reconstruct the external bottom edge from the authored bottom margin and last in-flow child; do not union the accumulated strut back into the combined through-strut. Preserve prior behavior for single-child clip through-struts and other empty chains.
 - **Regression:** Existing `TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal` in `layout_test.go`.
+- **Source commits:** `592edab84d3737bcd694e3aa2eead9eee45db4d7` (algorithm), `54e7a3a06c55392bb0571fbf6b69cc4a3e8527c7` (scope correction).
 - **Validation:** Source-level change committed; focused and full local tests pending. CI ignored.
