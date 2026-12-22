@@ -7,9 +7,9 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Restore parsing/buildability of the block layout implementation | In progress | 80% | Simplified the last-child margin-collapse predicate in `layout.go`; local `go test ./... -count=1 -v -timeout 10s` still needs to be run. |
-| Verify vertical margin-collapse barriers and percentage-height definiteness | In progress | 70% | Preserve existing cases in `layout_test.go`; add regressions in that file when a behavioral defect is reproduced. |
-| Continue block sizing and min/max-height edge-case coverage | Planned | 0% | Cover content-box/border-box edges, definite/indefinite percentages, and min/max constraint precedence. |
+| Restore parsing/buildability of the block layout implementation | Awaiting validation | 90% | Prior syntax fix is committed; local `go test ./... -count=1 -v -timeout 10s` still needs to be run. |
+| Verify vertical margin-collapse barriers and percentage-height definiteness | In progress | 80% | Added an actual-clamp check for definite and absolute `max-height`; preserve regressions in `layout_test.go`. |
+| Continue block sizing and min/max-height edge-case coverage | In progress | 20% | `max-height` now blocks last-child margin escape only when it actually clamps the natural content height; broader box-sizing and percentage cases remain. |
 | Consolidate layout regression coverage | In progress | 60% | Keep related layout tests together in `layout_test.go`; avoid one-file-per-case growth. |
 
 ## Validation policy
