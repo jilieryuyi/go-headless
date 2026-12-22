@@ -13830,3 +13830,15 @@ Status: regression committed; local validation pending.
 - [x] Change `contain: size inline-size layout` to an invalid/non-BFC geometry control.
 - [ ] Run focused BFC and full local Go tests. Stages 1070–1078 have not been validated after these changes. CI ignored.
 
+
+
+### Stage 1237 — Guard inline BFC cases from block-only geometry indexing
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Reproduce the reported fixture assumption: inline outer display boxes are intentionally omitted by the current block-only layout tree, so they cannot be indexed as ordinary block-flow children.
+- [x] In the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` subtest, detect inline outer display values before geometry setup; assert both direct display classification and style-map BFC classification, then return before child indexing.
+- [x] Keep the exact `display: inline list-item flow-root` regression in the same grouped test table.
+- [x] Keep all coverage in `layout_test.go`; no new test file and no production behavior change.
+- [ ] Run the focused BFC tests and full local Go suite; record actual results. CI ignored.
+- Next: once validated, continue the BFC trigger audit without treating inline formatting geometry as implemented.
