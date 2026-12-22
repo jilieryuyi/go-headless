@@ -2268,18 +2268,22 @@ func TestPageCloseInterruptsInFlightEval(t *testing.T) {
 		t.Fatal("navigation did not install a Runtime owner")
 	}
 
+	evalStarted := make(chan struct{})
+	if _, err := owner.doForGeneration(context.Background(), owner.generation, func(runtime *headlessjs.Runtime) (any, error) {
+		return nil, runtime.Set("signalEvalStarted", func() { close(evalStarted) })
+	}); err != nil {
+		t.Fatalf("install Eval start signal: %v", err)
+	}
 	evalResult := make(chan error, 1)
 	go func() {
-		_, evalErr := page.Eval(context.Background(), "while (true) {}")
+		_, evalErr := page.Eval(context.Background(), "signalEvalStarted(); while (true) {}")
 		evalResult <- evalErr
 	}()
 
-	deadline := time.Now().Add(2 * time.Second)
-	for !owner.executing.Load() && time.Now().Before(deadline) {
-		time.Sleep(time.Millisecond)
-	}
-	if !owner.executing.Load() {
-		t.Fatal("Eval did not enter the Runtime before the deadline")
+	select {
+	case <-evalStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Eval did not enter JavaScript before the deadline")
 	}
 
 	closeStarted := time.Now()
