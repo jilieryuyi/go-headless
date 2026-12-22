@@ -3451,3 +3451,15 @@ The scroll container establishes a BFC, but its auto used height must not become
 The test checks the expected ancestry, 400px outer height, 130px scroll-container height, 30px inner vertical edges, and natural 40px descendant/content heights. No production change or new test file was indicated by source inspection.
 
 **Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
+
+## Stage 1510 — overflow:scroll auto-height BFC definiteness parity
+
+Added `TestLayoutNestedBFCOverflowScrollAutoHeightDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`.
+
+The table-driven regression covers both `overflow: scroll` and the axis-longhand combination `overflow-x: visible; overflow-y: scroll`. Both forms establish a BFC, but the scroll container's auto used height must not become a definite containing-block height for percentage sizing.
+
+The fixture's natural scroll-container content height is 130px (70px inner border-box plus a 60px filler). The inner content-box BFC has `min-height: 60%` and `max-height: 40%`; these percentages must remain unresolved, leaving its content height at 40px rather than activating the min-height. Its `height: 50%` descendant likewise remains auto at 40px.
+
+The test checks expected box ancestry, the 400px outer height, 130px scroll-container height, 30px inner vertical edges, and natural 40px descendant/content heights. No production change or new test file was indicated by source inspection.
+
+**Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
