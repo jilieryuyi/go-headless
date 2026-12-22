@@ -2923,3 +2923,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Remove the invalid nil comparison against value-typed `ScriptExecution.Record` | Fixed in source; local validation pending | 100% source change | `ScriptExecution.Record` is a `ScriptRecord` value, not a pointer, so comparing it with `nil` fails compilation. The invalid guard was removed. The separate typed-nil runtime check remains. Commit: `a5a3f16f79fe3cb0c34bfaefaf459000c00550af`. CI ignored. |
+
+
+### Async execution-failure regression: handle absent Runtime global safely (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent the regression test from dereferencing a nil value returned by `Runtime.Get` | Fixed in source; local validation pending | 100% source change | Root cause identified in the custom test executor: `headlessjs.Runtime.Get(name)` explicitly returns a Go nil `Value` when the global binding is absent. The assertion called `.ToBoolean()` directly on that nil interface, producing the reported nil-pointer panic. The test now checks the returned value before calling `.ToBoolean()`, so a missing async-error microtask state reports the intended ordering assertion instead of panicking. Commit: `5bf00f48b274783577f3b4b91c39815177652aa3`. Local validation pending; CI ignored. |
