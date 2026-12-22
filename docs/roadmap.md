@@ -15392,3 +15392,11 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 
 
 | Concurrent Browser.Close regression test cleanup | Test-harness fix committed; local validation pending | 100% implementation | Added deferred idempotent release of the deliberately held Page lock before deferred Browser.Close, covering early exits. No production change. Commits `1bed0aaa`, `3dcb93a4`; CI ignored. |
+
+
+### Stage 1587 — Page.Close concurrency timeout investigation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Re-audit concurrent Page.Close shutdown and cleanup ownership | Source/test audit complete; failure boundary unconfirmed | 70% | The latest user-reported local run still names `TestPageConcurrentCloseWaitsForCleanup`. Current source was re-read; no production lock-order change is justified without the complete goroutine dump. |
+| Isolate the test, capture all goroutine frames, and fix the proven cause | Awaiting focused local output | 0% | Keep the regression in existing `page_test.go`; do not increase the normal package timeout. See [Stage 1587 investigation and diagnostic command](../DEVELOPMENT_PLAN.md#stage-1587--reconfirm-pageclose-concurrency-timeout-and-isolate-the-blocking-boundary). CI is ignored. |
