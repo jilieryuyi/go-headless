@@ -4874,3 +4874,14 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production assessment:** Existing panic containment and completion dispatch implement the intended behavior; no production code change made.
 - **Validation:** Repeated focused test and full local suite pending. CI ignored.
 - **Organization:** Existing `page_test.go`; no new test file.
+
+
+### BF-171 — Parent cancellation during an in-flight Completion panic must finish exactly once
+
+- **Target:** `pageRuntimeOwner.run` completion execution watcher and parent-context exit path.
+- **Finding:** Parent cancellation interrupts Runtime execution but cannot forcibly terminate arbitrary host Go callback code. When that callback subsequently panics, the panic must be contained and delivered to its own discard callback before the owner exits.
+- **Invariant:** The in-flight apply runs once; its panic invokes discard exactly once; no post-cancellation wake/checkpoint runs; the owner eventually closes `done`.
+- **Regression:** Added `TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce` to existing `page_test.go`.
+- **Production assessment:** Existing completion watcher, panic containment, and owner loop cancellation path appear to implement this behavior; no production code change made.
+- **Validation:** Repeated focused test and full local suite pending. CI ignored.
+- **Organization:** Existing `page_test.go`; no new test file.
