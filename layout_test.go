@@ -1960,6 +1960,24 @@ func TestLayoutFloatAndClearFormattingContextBoundaries(t *testing.T) {
 		{name: "clear both does not establish BFC", style: map[string]string{"clear": "both"}, wantBFC: false},
 		{name: "clear left does not establish BFC", style: map[string]string{"clear": "left"}, wantBFC: false},
 		{name: "unknown float value does not establish BFC", style: map[string]string{"float": "middle"}, wantBFC: false},
+
+		{name: "absolute positioning establishes BFC", style: map[string]string{"position": "absolute"}, wantBFC: true},
+		{name: "fixed positioning establishes BFC", style: map[string]string{"position": "fixed"}, wantBFC: true},
+		{name: "relative positioning does not establish BFC", style: map[string]string{"position": "relative"}, wantBFC: false},
+		{name: "static positioning does not establish BFC", style: map[string]string{"position": "static"}, wantBFC: false},
+		{name: "fixed positioning keyword is case-insensitive", style: map[string]string{"position": " FIXED "}, wantBFC: true},
+		{name: "content visibility auto establishes BFC", style: map[string]string{"content-visibility": "auto"}, wantBFC: true},
+		{name: "content visibility hidden establishes BFC", style: map[string]string{"content-visibility": "hidden"}, wantBFC: true},
+		{name: "content visibility visible does not establish BFC", style: map[string]string{"content-visibility": "visible"}, wantBFC: false},
+		{name: "size container establishes BFC", style: map[string]string{"container-type": "size"}, wantBFC: true},
+		{name: "inline-size container establishes BFC", style: map[string]string{"container-type": "inline-size"}, wantBFC: true},
+		{name: "normal container does not establish BFC", style: map[string]string{"container-type": "normal"}, wantBFC: false},
+		{name: "layout containment establishes BFC", style: map[string]string{"contain": "layout"}, wantBFC: true},
+		{name: "paint containment establishes BFC", style: map[string]string{"contain": "paint"}, wantBFC: true},
+		{name: "content containment establishes BFC", style: map[string]string{"contain": "content"}, wantBFC: true},
+		{name: "strict containment establishes BFC", style: map[string]string{"contain": "strict"}, wantBFC: true},
+		{name: "size containment alone does not establish BFC", style: map[string]string{"contain": "size"}, wantBFC: false},
+		{name: "style containment alone does not establish BFC", style: map[string]string{"contain": "style"}, wantBFC: false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
