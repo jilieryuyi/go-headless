@@ -13085,3 +13085,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused Stage 1136–1144 regressions with a 10-second timeout.
 - [ ] Run broader layout tests and record actual results.
 - [ ] Investigate any failing regression before changing production margin-strut logic; CI status is not a development gate.
+
+
+### Stage 1145 — visibility:hidden empty BFC boundaries
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a visibility:hidden empty descendant that establishes a BFC; its margins must not leak into the ancestor empty-block margin strut.
+- [x] Cover the same BFC boundary nested under another visibility:hidden block.
+- [ ] Run focused Stage 1136–1145 regressions with a 10-second timeout.
+- [ ] Run broader layout tests and record actual results.
+- [ ] If a regression fails, inspect box generation and margin-collapse boundaries before modifying production logic; CI status is not a development gate.
