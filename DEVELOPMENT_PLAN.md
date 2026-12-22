@@ -899,3 +899,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve empty BFC top/bottom margin separation | Implemented | 100% implementation | Any BFC root is now a margin-collapse boundary for empty-subtree classification, including a childless flow-root. |
 | Reuse the existing signed-margin regression matrix | Complete | 100% | Existing positive, negative, and mixed-sign nested-contents cases exercise expected gaps +90px, -90px, and 0px. |
 | Focused/full local Go tests | Pending user execution | 0% validation | CI ignored; no local Go execution in this session. |
+
+
+### Stage 1152 — Correct empty nested BFC sibling-margin expectations (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify nested empty BFC sibling margin semantics | Complete | 100% | Adjacent block sibling margins still collapse in the parent formatting context even when both siblings establish BFCs. |
+| Correct bottom-gap expectation | Complete | 100% | `-10px` and `+15px` collapse to `+5px`; implementation output was correct. |
+| Correct enclosing BFC content-height expectation | Complete | 100% | Expected height is 55px: 10px content + 30px first gap + 5px second gap + 10px content. |
+| Local focused/full Go tests | Pending user execution | 0% validation | No production change; CI ignored. |
