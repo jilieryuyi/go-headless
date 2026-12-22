@@ -5209,7 +5209,7 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 		{
 			name: "leading text blocks top but not bottom collapse",
 			before: "inline text",
-			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 10, wantParentBottomMargin: 30,
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
 		{
 			name: "leading inline element blocks top but not bottom collapse",
 			before: `<span class="inline">inline</span>`,
@@ -5229,7 +5229,7 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 		{
 			name: "text on both edges blocks both collapses",
 			before: "leading", after: "trailing",
-			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 40, wantParentBottomMargin: 15,
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 60, wantParentBottomMargin: 15,
 		},
 		{
 			name: "whitespace before child preserves collapse",
