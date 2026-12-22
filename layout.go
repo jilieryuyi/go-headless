@@ -1186,12 +1186,12 @@ func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefinite
 		emptyBlockSubtree(node, box, rules, hasResolvedContainingHeight, availableHeight)
 }
 
-// emptyBlockMarginStrut collects every vertical margin in an empty nested
-// block chain. The top margins are walked from the laid-out boxes, while the
-// root's bottomMarginStrut already preserves the complete collapsed bottom
-// edge (including descendant extrema). Re-reading each descendant's scalar
-// MarginBottom would double-count margins that layoutBlock has already folded
-// into its ancestor's bottom strut.
+// emptyBlockMarginStrut collects the signed margin extrema that remain
+// internal to an empty block subtree. Top and bottom edges are reconstructed
+// independently from laid-out descendants because a zero-height specified
+// box may not have folded its last child's bottom strut into its own box.
+// The root bottomMarginStrut is then unioned as well: it preserves extrema
+// already accumulated by layoutBlock, and addStrut is idempotent for them.
 func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
 	if node == nil || box == nil {
 		return verticalMarginStrut{}
@@ -1209,8 +1209,9 @@ func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) ve
 // descendant chain from the laid-out boxes. Do not rely only on the root's
 // bottomMarginStrut: a zero-height specified box can be empty for sibling-flow
 // accounting while still preventing layoutBlock from folding its last child's
-// bottom strut into that box. The margins remain part of the containing BFC's
-// child geometry and must be retained when the empty chain is advanced.
+// bottom strut into that box. The descendant walk recovers that edge; the
+// caller unions the root strut to retain extrema already accumulated during
+// layout without changing either extreme.
 func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
 	if node == nil || box == nil {
 		return verticalMarginStrut{}
