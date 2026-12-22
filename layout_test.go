@@ -5587,6 +5587,70 @@ func TestLayoutOverflowShorthandImportantCascade(t *testing.T) {
 
 // Inline content between block siblings creates a line-box boundary, so the
 // adjoining block margins on its two sides must not collapse together.
+func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		wrapperStyle string
+		childStyle string
+		wantParentY float64
+		wantChildY float64
+		wantParentHeight float64
+	}{
+		{
+			name: "contents wrapper overflow does not establish a box formatting context",
+			wrapperStyle: "display: contents; overflow: hidden; margin-top: 900px; padding: 40px;",
+			childStyle: "display: block;",
+			wantParentY: 30,
+			wantChildY: 30,
+			wantParentHeight: 10,
+		},
+		{
+			name: "promoted flow-root retains its own BFC boundary",
+			wrapperStyle: "display: contents;",
+			childStyle: "display: flow-root;",
+			wantParentY: 10,
+			wantChildY: 40,
+			wantParentHeight: 80,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { margin-top: 10px; margin-bottom: 15px; }
+				.contents { ` + tc.wrapperStyle + ` }
+				.promoted { ` + tc.childStyle + ` margin-top: 30px; margin-bottom: 40px; }
+				.grandchild { height: 10px; margin-top: 30px; margin-bottom: 40px; }
+				.next { height: 10px; margin-top: 5px; }
+			</style></head><body>
+				<div class="parent"><div class="contents">
+					<div class="promoted"><div class="grandchild"></div></div>
+				</div></div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 { t.Fatalf("body children = %d, want 2: %+v", len(body.Children), body.Children) }
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 { t.Fatalf("promoted children = %d, want 1: %+v", len(parent.Children), parent.Children) }
+			promoted := parent.Children[0]
+			if len(promoted.Children) != 1 { t.Fatalf("promoted BFC child count = %d, want 1: %+v", len(promoted.Children), promoted) }
+			grandchild := promoted.Children[0]
+			if parent.Content.Y != tc.wantParentY || grandchild.Content.Y != tc.wantChildY ||
+				parent.Content.Height != tc.wantParentHeight {
+				t.Fatalf("unexpected promoted BFC geometry: parent=%+v promoted=%+v grandchild=%+v; want parent y=%v height=%v grandchild y=%v",
+					parent, promoted, grandchild, tc.wantParentY, tc.wantParentHeight, tc.wantChildY)
+			}
+			if tc.childStyle == "display: flow-root;" && next.Content.Y != 105 {
+				t.Fatalf("following sibling Y after promoted flow-root = %v, want 105", next.Content.Y)
+			}
+		})
+	}
+}
+
 func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
 	tests := []struct {
 		name string
