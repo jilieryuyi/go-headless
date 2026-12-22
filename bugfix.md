@@ -4802,3 +4802,14 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Regression:** Added `TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence` to existing `page_test.go`. It queues explicit IDs 7 and 5, then verifies the generated ID is 8 and the queue preserves publication order.
 - **Validation:** Local focused and full-suite Go runs pending. CI ignored completely.
 - **Organization:** Existing `page_test.go`; no new test file.
+
+
+### BF-164 — Shutdown discard callback re-entry must not deadlock completion publication
+
+- **Target:** `pageRuntimeOwner.closePendingHostCompletions` and `enqueueHostCompletionInternal`.
+- **Invariant:** Shutdown detaches queued completions and releases `completionMu` before invoking host discard callbacks. A discard callback may safely re-enter the owner; the re-entrant publication must return `errPageRuntimeOwnerClosed` because shutdown has closed the queue.
+- **Regression:** Added `TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner` to existing `page_test.go`. It blocks an active owner request, queues a completion, waits for the stop signal, then releases the request. The pending completion's discard callback re-enters `enqueueNextHostCompletion`; the callback and owner shutdown must both finish, and the nested enqueue must return the closed error.
+- **Production assessment:** Current source already unlocks before callback invocation. No production change is justified unless the focused regression fails.
+- **Validation:** Implementation committed; focused repeated and full local Go test runs pending. GitHub source operations cannot execute Go tests. CI ignored completely.
+- **Organization:** Existing `page_test.go`; no new test file.
+
