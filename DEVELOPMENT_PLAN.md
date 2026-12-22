@@ -4481,3 +4481,23 @@ go test . -run '^(TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1648 — Parent cancellation during an in-flight Completion panic (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect parent-context cancellation during completion execution | Complete | 100% | Completion execution derives a timeout context from the owner parent; its watcher interrupts Runtime execution, while the owner loop exits after the callback returns and the parent context remains canceled. |
+| Add deterministic cancellation/Panic regression | Implemented; local validation pending | 100% implementation | Blocks inside an in-flight apply callback, cancels the parent context, then releases the callback to panic. |
+| Verify exactly-once terminal handling | Implemented | 100% implementation | Asserts apply=1, discard=1 with the contained panic error, owner done closes, and no wake/checkpoint callback runs. |
+| Validate repeated cancellation/Panic regression and lifecycle group | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Added to existing `page_test.go`; no production code change. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce|TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
