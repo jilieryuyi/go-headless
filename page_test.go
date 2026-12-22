@@ -8927,3 +8927,56 @@ func TestPageCloseStopsRemainingLifecycleCallbacks(t *testing.T) {
 		}
 	})
 }
+
+
+// TestBrowserCloseStopsRemainingPageLifecycleCallbacks verifies Browser.Close
+// is safe when invoked reentrantly from a page lifecycle callback.
+func TestBrowserCloseStopsRemainingPageLifecycleCallbacks(t *testing.T) {
+	t.Run("OnLoad", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.WriteString(w, "<html><body>loaded</body></html>")
+		}))
+		defer server.Close()
+		browser, err := New()
+		if err != nil { t.Fatal(err) }
+		page, err := browser.NewPage()
+		if err != nil { t.Fatal(err) }
+		first, second := 0, 0
+		page.OnLoad(func(*Page) {
+			first++
+			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in OnLoad callback: %v", err) }
+		})
+		page.OnLoad(func(*Page) { second++ })
+		done := make(chan error, 1)
+		go func() { done <- page.Navigate(context.Background(), server.URL) }()
+		select {
+		case err := <-done:
+			if err != nil { t.Fatalf("Navigate after reentrant Browser.Close: %v", err) }
+		case <-time.After(3 * time.Second):
+			t.Fatal("Browser.Close from OnLoad callback deadlocked")
+		}
+		if first != 1 || second != 0 { t.Fatalf("OnLoad callbacks = (%d, %d), want (1, 0)", first, second) }
+	})
+
+	t.Run("OnChange", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.WriteString(w, "<html><body><div id='target'>before</div></body></html>")
+		}))
+		defer server.Close()
+		browser, err := New()
+		if err != nil { t.Fatal(err) }
+		page, err := browser.NewPage()
+		if err != nil { t.Fatal(err) }
+		if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatalf("initial Navigate: %v", err) }
+		first, second := 0, 0
+		page.OnChange(func(*Document) {
+			first++
+			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in OnChange callback: %v", err) }
+		})
+		page.OnChange(func(*Document) { second++ })
+		if err := page.Document().GetElementByID("target").SetAttribute("data-state", "closed"); err != nil {
+			t.Fatalf("SetAttribute: %v", err)
+		}
+		if first != 1 || second != 0 { t.Fatalf("OnChange callbacks = (%d, %d), want (1, 0)", first, second) }
+	})
+}
