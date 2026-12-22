@@ -2439,3 +2439,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure the deterministic request barrier cannot strand the accessor goroutine or HTTP handler when navigation fails before the first request | Test robustness implemented; local validation pending | 100% test implementation | Added a bounded wait for the first replacement request, a navigation completion signal, and a 10-second context for the navigation sequence. The test server now also exits its barrier when the request context is canceled. A once-guarded release is deferred after server shutdown registration so the barrier is released before the test server waits for handlers. The regression remains in `page_test.go`; no new test file and no production synchronization change. Focused test with a 30-second timeout and full local suite remain pending. CI ignored. |
+
+
+### Stage 1493 — correct test-local release helper scope
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Resolve `undefined: release` from an accidentally misplaced deferred helper call | Corrected on main | 100% source correction | The release closure belongs only to `TestPageAccessorsConcurrentWithNavigation`, where it is declared. An intermediate commit briefly placed `defer release()` in `TestPageOnChangeObservesDOMMutations`, outside that closure's scope. The follow-up `d855b8e` commit removed the misplaced call and placed the defer inside the accessor/navigation regression. Current main source has the declaration and defer together in that test; no additional test file or production change. User's local checkout should pull the latest main commit before rerunning. CI ignored. |
