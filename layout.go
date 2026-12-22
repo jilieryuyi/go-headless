@@ -305,25 +305,6 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 	return false
 }
 
-// layoutMaxHeightAllowsMarginCollapse is used for first-child top-margin
-// adjacency: an unresolved percentage behaves as none; a specified resolved
-// maximum remains a barrier in this simplified top-edge layout path.
-func layoutMaxHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool {
-	value = strings.TrimSpace(value)
-	if value == "" || strings.EqualFold(value, "none") {
-		return true
-	}
-	if _, ok := layoutLengthValue(value); ok {
-		return false
-	}
-	if _, ok := layoutPercentValue(value); ok {
-		return !hasDefiniteHeight
-	}
-	// Invalid or unsupported values are ignored by layoutBlock, so they
-	// must not create a margin-collapse barrier here.
-	return true
-}
-
 // layoutMaxHeightConstrainsContent reports whether the resolved max-height
 // actually clamps the natural content height. An unresolved percentage
 // max-height behaves as none until the containing block has a definite height.
