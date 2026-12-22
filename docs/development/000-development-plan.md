@@ -11933,3 +11933,18 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 6f7168d2a171ed60f757bd991499cd30a6963b92.
 **Validation note:** committed directly to `main`. Local Go execution is unavailable through the GitHub connector; expected cascade and layout results have not been execution-verified.
+
+### Stage 1225 — Overflow shorthand and longhand !important cascade
+
+**STATUS: IMPORTANT-PRIORITY INTEGRATION REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover an important overflow shorthand followed by normal longhands; the shorthand must retain priority for both computed axes and establish a BFC.
+- [x] Cover important axis longhands followed by a normal shorthand; the important longhands must win independently and preserve the clip/visible non-BFC pair.
+- [x] Assert the cascade outcome through actual child/container offsets from `Document.Layout`.
+- [x] Keep cases in the existing `layout_test.go`; no new test file and no production-code change.
+- [ ] Run the focused overflow shorthand cascade tests and existing CSS `!important` regression tests.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** 6c9e032fffd9515f0a60b4c1b6da82b952271b94.
+**Validation note:** committed directly to `main`. Local Go execution is unavailable through the GitHub connector; expected cascade and layout results have not been execution-verified.
