@@ -3936,3 +3936,14 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 Do not use the package-wide 10s deadline as the acceptance command for the complete suite. CI ignored completely.
+
+### Stage 1615 — Align public architecture documentation with the in-tree JavaScript runtime (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit current README and architecture descriptions for stale external-runtime claims | Complete | 100% | Confirmed `go.mod` has no external Goja dependency and the active Runtime owner imports the repository's `js` package. README and architecture documentation still described the old external-runtime implementation. |
+| Update README runtime and Eval descriptions | Complete | 100% | Describe the in-tree pure-Go `js` package and its Go-value export behavior; remove obsolete external-runtime references from the README. |
+| Update architecture runtime ownership and adapter descriptions | Complete | 100% | Describe the in-tree runtime, page-owned execution goroutine, and Go-value export boundary; remove obsolete external-runtime references from `docs/architecture.md`. |
+| Verify source behavior and test compatibility | Pending local validation | 0% | Documentation-only change; run the focused existing JS/Runtime tests and the full local suite. Do not inspect or use CI results. |
+
+Tests remain grouped in the existing `js/*_test.go` and page-level test files; no test files were added. The next implementation increment should be based on the next isolated local failure or a clearly scoped runtime feature, not the package-wide 10s alarm alone.
