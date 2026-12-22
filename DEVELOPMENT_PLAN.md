@@ -447,3 +447,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reduce oversized-body regression fixture cost without weakening the failure-path assertion | Implemented; focused rerun pending | 100% implementation | `TestPageResponseBodyFailuresPreserveCommittedState/body_exceeds_navigation_limit` now configures a 256-byte document limit and supplies a 257-byte candidate body. The stable baseline document remains below the limit. This keeps the test focused on preserving committed state after a body-limit error rather than allocating and reading a 16 MiB fixture. Commit `eff27f7`. The report omitted the blocked goroutine stack, so this is a focused test-cost reduction, not yet proof of the timeout's underlying cause. |
+
+### Response-body over-limit regression — second-stage diagnosis (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reinspect the exact-head bounded-read and candidate-cleanup paths after the 257-byte fixture still times out | Source review complete; root cause unconfirmed | 100% review | HTTPResourceLoader.Fetch reads in 32 KiB chunks, checks len(body)+n > maxBytes before appending/reserving, and returns immediately on the first over-limit chunk. The test's 257-byte strings.Reader body with a 256-byte limit should therefore return on its first read. Page.Navigate returns before callbacks/parser/commit; candidate cleanup cancels the candidate and has no Runtime owner at this point. This does not establish a production deadlock. |
+| Capture the complete targeted subtest failure, including its goroutine stack | Pending user execution | 0% | Run the exact subtest alone with a longer package timeout and preserve the complete output: go test . -run '^TestPageResponseBodyFailuresPreserveCommittedState$/^body_exceeds_navigation_limit$' -count=1 -v -timeout 30s > D:\response-body-limit.log 2>&1. If it times out, provide the entire log from the first RUN through the timeout dump, not only the alarm goroutine. CI ignored. |
