@@ -708,7 +708,13 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 }
 
 func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, availableHeight float64, rules []cssRule) bool {
-	return box != nil && box.Content.Height == 0 && emptyBlockSubtree(node, box, rules, hasDefiniteHeight, availableHeight)
+	// A positive child-sizing height is supplied only when the containing
+	// block has a resolved height. Preserve that signal here even if an
+	// ancestor's definiteness flag was not propagated through an auto-height
+	// wrapper.
+	hasResolvedContainingHeight := hasDefiniteHeight || availableHeight > 0
+	return box != nil && box.Content.Height == 0 &&
+		emptyBlockSubtree(node, box, rules, hasResolvedContainingHeight, availableHeight)
 }
 
 // emptyBlockMarginStrut collects every vertical margin in an empty nested
