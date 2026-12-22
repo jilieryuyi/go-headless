@@ -4963,7 +4963,18 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Confirm previous overflow/BFC regression stages | Completed (user-reported full suite) | 100% | User reports the complete `go test ./... -count=1 -v -timeout 300s` suite passed. Mark Stages 1679–1682 validated; no rerun requested. |
-| Extend BFC integration matrix for scroll containers | Implemented; validation pending | 100% implementation | Added `overflow: scroll`, legacy `overflow: overlay`, and one-axis visible-to-scroll computed coercion to the existing descendant-margin isolation integration test. The cases verify that scroll-container BFCs contain child margins and preserve following sibling flow. |
+| Extend BFC integration matrix for scroll containers | Implemented and validated | 100% implementation | Added `overflow: scroll`, legacy `overflow: overlay`, and one-axis visible-to-scroll computed coercion to the existing descendant-margin isolation integration test. The cases verify that scroll-container BFCs contain child margins and preserve following sibling flow. |
 | Preserve supported-scope boundaries | Complete | 100% | The tests validate BFC margin isolation only; they do not claim full scrollport clipping, scrollbar, or overlay rendering. No production behavior changed. |
+| Validate focused matrix and full suite | Completed (user-reported full suite) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed completely, validating scroll/overlay BFC margin isolation. Do not rerun. Ignore CI completely. |
+| Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
+
+
+### Stage 1684 — Cover composite containment BFC margin isolation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Close scroll-container BFC regression | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed completely; Stage 1683 is validated. |
+| Extend containment integration cases | Implemented; validation pending | 100% implementation | Added `contain: content`, `contain: strict`, and `content-visibility: hidden` to the existing BFC descendant-margin isolation table. These cover composite containment and hidden content-visibility triggers already recognized by the BFC predicate. |
+| Preserve supported-scope boundaries | Complete | 100% | Assertions remain limited to BFC margin isolation; no claim of full paint containment, skipped rendering, or container-query implementation. No production behavior changed. |
 | Validate focused matrix and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing runs. Ignore CI completely. |
 | Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
