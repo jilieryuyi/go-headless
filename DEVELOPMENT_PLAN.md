@@ -357,7 +357,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Limit the aggregate-budget regression to its four active contenders/workers | Implemented; local validation pending | 100% implementation | The previous queued-URL gate did not make the regression failure go away in the reported run. To remove this unrelated scheduling dimension entirely, the test now contains only `/first.js`, `/second.js`, and two gated siblings; it asserts one fatal aggregate-budget error from `/second.js` plus two canceled sibling results. Queued-job cancellation remains covered by its dedicated test. Timeout count diagnostics updated. Commits `2af804a`, `bff4f19`. |
-| Run focused aggregate-budget regression repeatedly and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$' -count=20 -v -timeout 15s`, then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+| Run focused aggregate-budget regression repeatedly and full local suite | Adjacent validation passed; repeated focused/full validation pending | 35% validation | The user-supplied `bf117-adjacent.log` validation command selected `TestStartAsyncScriptResourceFetches*` with `-count=3`; the plan records all listed adjacent cases passing, which includes this aggregate-budget regression. The dedicated 20-run focused command and full repository suite remain pending. CI ignored. |
 ### Stage 150 — Async Runtime-owner partial handoff result-channel audit
 
 | Item | Status | Progress | Notes |
