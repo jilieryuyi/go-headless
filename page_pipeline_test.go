@@ -2296,12 +2296,14 @@ type concurrentScriptTestFetcher struct {
 	fetchRelease chan struct{}
 	fetchReleaseByPath map[string]<-chan struct{}
 	fetchCompleted chan string
+	fetchStartedPaths []string
 }
 
 func (f *concurrentScriptTestFetcher) SupportsConcurrentFetch() bool { return true }
 
 func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	f.mu.Lock()
+	f.fetchStartedPaths = append(f.fetchStartedPaths, request.URL.Path)
 	f.active++
 	if f.active > f.maxActive {
 		f.maxActive = f.active
@@ -2659,9 +2661,13 @@ func TestStartAsyncScriptResourceFetchesReturnsQueuedJobsAfterParentCancellation
 	}
 	fetcher.mu.Lock()
 	active := fetcher.active
+	started := append([]string(nil), fetcher.fetchStartedPaths...)
 	fetcher.mu.Unlock()
 	if active != 0 {
 		t.Fatalf("fetch workers still active after cancellation: %d", active)
+	}
+	if len(started) != maxConcurrentScriptFetches {
+		t.Fatalf("fetches started after cancellation race: started %v (%d), want exactly the %d already-active workers", started, len(started), maxConcurrentScriptFetches)
 	}
 }
 
