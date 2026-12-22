@@ -1384,6 +1384,9 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 // chain. Bottom margins are collected independently by
 // emptyBlockBottomMarginStrut so both edge extrema survive intermediate boxes.
 func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
+	if node == nil || box == nil {
+		return verticalMarginStrut{}
+	}
 	// MarginTop can be rewritten after first-child collapse. Rebuild this
 	// edge from the authored value, just as the bottom-edge helper does.
 	strut := newVerticalMarginStrut(box.authoredTopMargin)
@@ -1395,6 +1398,14 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 	// external edge; including them here incorrectly lets a later, larger
 	// margin move the ancestor's top edge.
 	for _, child := range flattenedLayoutChildren(node, rules) {
+		if child.Type == xhtml.TextNode {
+			// Non-whitespace text creates inline content before the first
+			// block and prevents its top margin from adjoining this edge.
+			if !isLayoutWhitespaceText(child.Data) {
+				return strut
+			}
+			continue
+		}
 		if child.Type != xhtml.ElementNode {
 			continue
 		}
