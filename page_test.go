@@ -2410,7 +2410,13 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 
 	// Hold the page state lock so the first Close has marked the page closed
 	// and stopped its Runtime owner, but cannot yet finish page-state cleanup.
-	page.jsMu.Lock()
+	lockDeadline := time.Now().Add(2 * time.Second)
+	for !page.jsMu.TryLock() {
+		if time.Now().After(lockDeadline) {
+			t.Fatalf("could not acquire page state lock before starting Close; goroutines:\\n%s", pageTestGoroutineDump())
+		}
+		time.Sleep(time.Millisecond)
+	}
 	var unlockStateOnce sync.Once
 	unlockState := func() { unlockStateOnce.Do(page.jsMu.Unlock) }
 	// Ensure deferred Browser.Close cannot wait forever if this test exits early.
@@ -2420,7 +2426,14 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 
 	deadline := time.Now().Add(2 * time.Second)
 	for {
-		page.navMu.Lock()
+		if !page.navMu.TryLock() {
+			if time.Now().After(deadline) {
+				unlockState()
+				t.Fatalf("could not inspect page close state; navMu remained locked; goroutines:\\n%s", pageTestGoroutineDump())
+			}
+			time.Sleep(time.Millisecond)
+			continue
+		}
 		closed := page.closed
 		page.navMu.Unlock()
 		if closed {
