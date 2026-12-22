@@ -2599,6 +2599,8 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 		t.Fatal(err)
 	}
 	defer browser.Close()
+	// Unblock the final-response handler before Browser.Close waits for navigation cleanup.
+	defer releaseFinalHandler()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
