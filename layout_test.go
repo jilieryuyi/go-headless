@@ -16367,7 +16367,7 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 	// margins. Keeping these dimensions independent makes a failure identify
 	// which margin boundary leaked into the outer flow.
 	parentFlow, beforeFlow, outerFlow, middleFlow, clipFlow, flowBoxFlow, afterFlow := layout("400px", "-500px", "20px", "-15px")
-	parentInner, beforeInner, outerInner, middleInner, clipInner, flowBoxInner, afterInner := layout("4px", "3px", "900px", "-800px")
+	parentInner, beforeInner, outerInner, middleInner, clipInner, flowBoxInner, afterInner := layout("4px", "-3px", "900px", "-800px")
 	// The parent BFC and each nested outer/middle/clip ancestor have fixed
 	// heights. This isolates both the outer sibling flow and every ancestor
 	// geometry from the promoted BFC's own margins and its descendant margins.
