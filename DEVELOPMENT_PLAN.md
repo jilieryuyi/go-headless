@@ -633,3 +633,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Cover a trailing inline-block after the last block child | Regression added | 100% implementation | Verifies inline-level content prevents last-child/parent bottom-margin collapse. |
 | Keep inline-level margin-boundary cases grouped | Complete | 100% implementation | Added both cases to the existing `TestLayoutInlineContentBlocksParentEdgeMarginCollapse` in `layout_test.go`; no new test file and no production-code change. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Run the focused inline-content tests and then the full suite. CI ignored. |
+
+
+### Stage 1082 — Inline outer display classification in block-flow boundaries (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Centralize inline-level outer display detection | Implemented | 100% implementation | Added `isInlineLevelDisplay` for legacy aliases (`inline`, `inline-block`, `inline-table`, `inline-flex`, `inline-grid`) and modern `inline ...` multi-keyword values. |
+| Apply consistent classification to block child layout and margin-collapse edges | Implemented | 100% implementation | Updated `layoutBlock`, `firstInFlowBlockChild`, and `lastInFlowBlockChild` so inline-flex/grid/table are not accidentally treated as block-flow children or margin-collapse partners. |
+| Add grouped classifier and geometry regressions | Added | 100% implementation | Tests remain in `layout_test.go`; covers legacy inline outer types, modern inline flex/grid/table, and leading/trailing inline formatting boundaries. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
