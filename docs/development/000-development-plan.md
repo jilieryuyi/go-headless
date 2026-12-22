@@ -12857,4 +12857,16 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 **Audit finding:** `Navigate` defers `candidate.close()`. The candidate closes its Runtime owner unless navigation reached `NavigationPhaseCommitted`; commit publishes the candidate owner as `p.jsOwner`, then closes the previous owner. Existing tests cover surrounding navigation outcomes, but do not directly assert the candidate-owner transfer/cleanup contract. No production code change is justified by this source audit.
 
-**Validation:** Full local suite passed per user report; focused owner-transfer regressions have not yet been added or run.
+**Validation:** Full local suite passed per user report. Two focused owner-transfer regressions were added to `page_test.go`; they have not yet been run locally.
+
+
+### Stage 1549 — Navigation candidate Runtime-owner transfer regression coverage
+
+- [x] Add a test that marks a candidate failed, runs candidate cleanup twice, and verifies its Runtime owner rejects subsequent work as closed.
+- [x] Add a paired test that marks a candidate committed, runs candidate cleanup, and verifies its Runtime owner still accepts and executes work.
+- [x] Keep both tests in existing `page_test.go`; add no test file and no production-only hook.
+- [ ] Await local execution of the focused tests and full suite; do not infer success from source edits.
+- [x] Ignore CI completely.
+
+**Implementation:** Commit `99bbbe791f9aa26847d2c9e3f83b48e257916a12`.
+**Validation:** Not run in this editing session.
