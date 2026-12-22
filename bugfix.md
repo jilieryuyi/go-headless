@@ -4214,3 +4214,18 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
   Get-Content D:\\browser-close-debug.log
   ```
 - CI: ignored completely; do not inspect or report CI results.
+
+
+### BF-011 — CSS declaration structural fuzz seed timeout
+
+- [x] Inspect `FuzzCSSDeclarationStructuralInvariants` and identify seed #1: `color: fn([broken}); background: blue`.
+- [x] Review `parseCSSDeclarations`, `splitCSSInternal`, `hasCSSComponentCloser`, and `validCSSDeclarationValueForProperty` for the reported seed.
+- [ ] Reproduce with the isolated fuzz target and a 30-second deadline.
+- [ ] If reproduced, use the complete goroutine dump to fix the parser path and retain the regression in existing `css_test.go`.
+- [ ] Re-run the full local suite.
+- Current assessment: no parser infinite loop is proven by source inspection. The reported stack is truncated before relevant goroutine frames, and the package-wide 10-second timeout may occur while the test runner is executing a seed without the seed being the cause.
+- Focused PowerShell command:
+  ```powershell
+  go test . -run '^FuzzCSSDeclarationStructuralInvariants$' -count=1 -v -timeout 30s
+  ```
+- CI: ignored completely.
