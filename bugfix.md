@@ -2986,3 +2986,8 @@ The existing `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed
 ## BF-064 — mixed-sign permutation coverage
 
 Expanded the existing nested empty-block signed-margin table with reversed edge signs and a case where the negative bottom margin dominates the positive margin. The negative-result strut case expects a zero used content height after the normal non-negative content-height clamp. These cases test that extrema are combined across the complete empty chain, independent of which level owns each sign. Production code unchanged; local test execution pending.
+
+
+### BF-064 follow-up — isolate strut aggregation from flow sizing
+
+Added direct assertions for the expected positive and negative extrema of the nested empty-block through-strut in each signed-margin permutation. If these assertions fail, the defect is in margin collection/propagation; if they pass while the parent height fails, investigation can focus on `advanceBlockFlow` and parent cursor sizing. Production algorithm unchanged pending local diagnostics.
