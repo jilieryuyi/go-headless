@@ -2568,3 +2568,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify `overflow:clip` does not establish a BFC and therefore allows the container's first-child top margin to collapse through, contrasted with `overflow:hidden` | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutOverflowClipPreservesFirstChildTopMarginCollapse` to the existing `layout_test.go`. The clip case expects the adjoining 12px, 8px, and 20px margins to collapse to a 20px external gap, with the child flush to the container and 10px content height. The hidden control expects a 12px external gap, 20px internal child offset, and 30px container height. No new test file. Focused Stages 1511–1513 and full local validation pending. CI ignored. |
+
+### Stage 1514 — overflow:clip last-child margin collapse parity
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify `overflow:clip` allows the last in-flow child's bottom margin to collapse through the container and contrasts with BFC-establishing `overflow:hidden` | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutOverflowClipPreservesLastChildBottomMarginCollapse` to the existing `layout_test.go`. With 10px child content, 20px child bottom margin, 8px container bottom margin, and 12px following sibling top margin, `clip` expects a 10px container content height and 20px following gap; `hidden` expects a 30px container content height and 12px following gap. No new test file or production change. Focused Stages 1513–1514 and full local validation pending. CI ignored. |
