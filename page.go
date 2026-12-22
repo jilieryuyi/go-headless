@@ -38,6 +38,7 @@ type Page struct {
 	navSeq       uint64
 	navCancel    context.CancelFunc
 	closed       bool
+	closeDone    chan struct{}
 	resources    []*ResourceResponse
 	resourceErrors []error
 	current      *url.URL
@@ -838,10 +839,16 @@ func (p *Page) Close() error {
 	}
 	p.navMu.Lock()
 	if p.closed {
+		closeDone := p.closeDone
 		p.navMu.Unlock()
+		if closeDone != nil {
+			<-closeDone
+		}
 		return nil
 	}
 	p.closed = true
+	p.closeDone = make(chan struct{})
+	closeDone := p.closeDone
 	p.navSeq++
 	cancelNavigation := p.navCancel
 	p.navCancel = nil
@@ -871,6 +878,7 @@ func (p *Page) Close() error {
 		delete(p.browser.pages, p)
 		p.browser.mu.Unlock()
 	}
+	close(closeDone)
 	return nil
 }
 
