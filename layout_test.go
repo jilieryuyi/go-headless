@@ -5017,8 +5017,9 @@ func TestLayoutEmptyBlockMaxHeightAllowsMarginCollapse(t *testing.T) {
 			if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != wantGap {
 				t.Errorf("gap across max-height empty block = %v, want %v", got, wantGap)
 			}
-			if got := parent.Content.Height; got != 10+wantGap-40 {
-				t.Errorf("parent content height = %v, want %v", got, 10+wantGap-40)
+			wantParentHeight := wantGap + 20 // before and after are each 10px high.
+			if got := parent.Content.Height; got != wantParentHeight {
+				t.Errorf("parent content height = %v, want %v", got, wantParentHeight)
 			}
 		})
 	}
