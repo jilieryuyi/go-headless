@@ -2388,8 +2388,8 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}()
 		select {
 		case <-closed:
-		case <-time.After(2 * time.Second):
-			t.Errorf("Browser.Close cleanup did not finish; goroutines:\\n%s", pageTestGoroutineDump())
+		case <-time.After(time.Second):
+			t.Errorf("Browser.Close cleanup did not finish within 1s; goroutines:\\n%s", pageTestGoroutineDump())
 		}
 	}()
 	page, err := browser.NewPage()
@@ -2410,10 +2410,10 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 
 	// Hold the page state lock so the first Close has marked the page closed
 	// and stopped its Runtime owner, but cannot yet finish page-state cleanup.
-	lockDeadline := time.Now().Add(2 * time.Second)
+	lockDeadline := time.Now().Add(time.Second)
 	for !page.jsMu.TryLock() {
 		if time.Now().After(lockDeadline) {
-			t.Fatalf("could not acquire page state lock before starting Close; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Fatalf("could not acquire page state lock within 1s before starting Close; goroutines:\\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -2424,12 +2424,12 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	firstClose := make(chan error, 1)
 	go func() { firstClose <- page.Close() }()
 
-	deadline := time.Now().Add(2 * time.Second)
+	deadline := time.Now().Add(time.Second)
 	for {
 		if !page.navMu.TryLock() {
 			if time.Now().After(deadline) {
 				unlockState()
-				t.Fatalf("could not inspect page close state; navMu remained locked; goroutines:\\n%s", pageTestGoroutineDump())
+				t.Fatalf("could not inspect page close state within 1s; navMu remained locked; goroutines:\\n%s", pageTestGoroutineDump())
 			}
 			time.Sleep(time.Millisecond)
 			continue
@@ -2441,7 +2441,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}
 		if time.Now().After(deadline) {
 			unlockState()
-			t.Fatal("first Close did not mark the page closed")
+			t.Fatal("first Close did not mark the page closed within 1s; goroutines:\\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -2458,9 +2458,9 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	// for page-state cleanup before it interrupts/releases the owner.
 	select {
 	case <-owner.done:
-	case <-time.After(2 * time.Second):
+	case <-time.After(time.Second):
 		unlockState()
-		t.Fatal("Runtime owner did not stop while the page state lock was held")
+		t.Fatal("Runtime owner did not stop within 1s while the page state lock was held; goroutines:\\n%s")
 	}
 
 	unlockState()
@@ -2473,8 +2473,8 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 			if err != nil {
 				t.Errorf("%s: %v", name, err)
 			}
-		case <-time.After(2 * time.Second):
-			t.Errorf("%s did not finish after the state lock was released", name)
+		case <-time.After(time.Second):
+			t.Errorf("%s did not finish within 1s after the state lock was released; goroutines:\\n%s", name, pageTestGoroutineDump())
 		}
 	}
 	select {
