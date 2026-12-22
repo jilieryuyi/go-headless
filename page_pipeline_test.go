@@ -8467,11 +8467,14 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		},
 	}
 	var executionOrder []string
+	var diagnosticPhase atomic.Value
+	diagnosticPhase.Store("test setup")
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			if execution.Record.SourceURL.Path == "/slow-blocking.js" {
+				diagnosticPhase.Store("parser-blocking executor entered")
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 				if !ok { return errors.New("unexpected runtime type") }
 				if !runtime.Get("asyncErrorMicrotask").ToBoolean() {
@@ -8480,9 +8483,16 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 				executionOrder = append(executionOrder, "blocking")
 			}
 			if execution.Record.SourceURL.Path == "/throw-async.js" {
+				diagnosticPhase.Store("async executor entered")
 				executionOrder = append(executionOrder, "async")
 			}
-			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			executeErr := (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			if execution.Record.SourceURL.Path == "/throw-async.js" {
+				diagnosticPhase.Store("async executor returned")
+			} else if execution.Record.SourceURL.Path == "/slow-blocking.js" {
+				diagnosticPhase.Store("parser-blocking executor returned")
+			}
+			return executeErr
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1015)
@@ -8552,13 +8562,15 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		}
 		buf := make([]byte, 1<<20)
 		n := runtime.Stack(buf, true)
-		t.Logf("\n--- async script failure diagnostic ---\nowner{generation=%d executing=%t done=%t queue=%d/%d completionSequence=%d requests=%d}\nfetcher{active=%d maxActive=%d started=%v}\n--- all goroutines ---\n%s\n--- end goroutines ---",
-			session.owner.generation, session.owner.executing.Load(), ownerDone,
+		t.Logf("\n--- async script failure diagnostic ---\nphase=%v\nowner{generation=%d executing=%t done=%t queue=%d/%d completionSequence=%d requests=%d}\nfetcher{active=%d maxActive=%d started=%v}\n--- all goroutines ---\n%s\n--- end goroutines ---",
+			diagnosticPhase.Load(), session.owner.generation, session.owner.executing.Load(), ownerDone,
 			len(session.owner.completions), cap(session.owner.completions), session.owner.completionSequence.Load(), len(session.owner.requests),
 			active, maxActive, started, buf[:n])
 	}()
 
+	diagnosticPhase.Store("executeDocumentScripts entered")
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1015, candidate, session)
+	diagnosticPhase.Store("executeDocumentScripts returned")
 	if err != nil {
 		t.Fatalf("execute document scripts: %v", err)
 	}
