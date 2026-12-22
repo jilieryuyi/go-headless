@@ -12451,3 +12451,14 @@ Status: regression committed; local validation pending.
 - [x] Reuse the existing grouped regression in `layout_test.go`; no new test file and no production change.
 - [ ] Run focused and full local Go tests; inspect exact diagnostics before any production adjustment.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1357 — consolidate inline-boundary regression coverage and source audit
+
+- [x] Audit the grouped regression: seven cases cover direct text, inline elements, whitespace-only transparency, surrounding whitespace, and nested transparent wrappers around text and inline elements.
+- [x] Confirm six boundary cases expect 23px and the whitespace-only transparent case expects 10px.
+- [x] Re-audit `layout.go`: text and inline elements set the boundary flag; inline-separated empty blocks use separate through-struts; transparent whitespace uses a combined strut; visual shifting does not alter parent flow accounting.
+- [x] Keep coverage grouped in `layout_test.go`; no new test file.
+- [ ] Obtain focused local test output before changing production code; source inspection alone does not establish a deterministic production defect.
+- [ ] After focused tests pass, run full local tests; if they fail, use exact diagnostics to select the next fix.
+- **Status:** source/test audit complete; execution evidence pending. Production code unchanged. CI ignored.
