@@ -2550,3 +2550,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify `overflow: scroll` and the `overflow-y: scroll` axis-longhand form establish a BFC without making its auto height definite for descendant percentage min/max-height or height | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCOverflowScrollAutoHeightDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`. Table-driven subtests cover the shorthand and `overflow-x: visible; overflow-y: scroll` computed-axis case. Both must retain a 130px natural scroll-container height, 40px inner content height, and 40px percentage-height descendant; resolving the inner percentages would incorrectly activate its 60% min-height over 40% max-height. No production change or new test file. Focused Stages 1509–1510 and full local validation pending. CI ignored. |
+
+### Stage 1511 — flow-root with overflow:clip retains auto-height percentage indefiniteness
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify `overflow:clip` does not itself establish a BFC, while an explicit `display:flow-root` still does, and neither auto used height nor clipping makes descendant percentages definite | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCFlowRootOverflowClipAutoHeightDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`. The clipper is a flow-root (the BFC trigger; `overflow:clip` alone is not), with 130px natural height from a 70px inner border-box and 60px sibling filler. Its auto height remains indefinite: the inner 60%/40% min/max remain unresolved, inner content stays 40px, and its 50% child stays auto at 40px. No production change or new test file. Focused Stages 1509–1511 and full local validation pending. CI ignored. |
