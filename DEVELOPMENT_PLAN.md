@@ -5067,13 +5067,13 @@ go test ./... -count=1 -v -timeout 300s
 | Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBFCFlattensNestedDisplayContentsDescendants$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not rerun the already-reported Stage 1691 suite. Ignore CI completely. |
 | Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; direct commits to `main`; no new test file or branch. |
 
-### Stage 1693 — Correct invalid HTML in atomic inline margin regression fixture (2026-12-23)
+### Stage 1693 — Replace invalid span/block test markup (2026-12-23)
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Diagnose three subtest failures | Completed | 100% | All three display variants failed at the same layout-tree shape assertion. The fixture markup was valid after the prior correction; the test navigated only `html -> body` and mistakenly treated the body as `.host`, omitting the actual host wrapper from the traversal. |
-| Correct the test fixture | Completed | 100% | The prior Stage 1693 commit correctly changed the wrapper to `div`; this stage fixes the remaining tree navigation to `html -> body -> .host`, matching the nested `display:contents` regression's existing traversal. Added an explicit root/body/host shape guard. |
-| Preserve production layout implementation | Complete | 100% | No production source change: the failure was a test traversal bug, not invalid HTML or an atomic inline BFC defect. Retain geometry assertions for descendant margin containment and following block placement. |
+| Diagnose three subtest failures | Completed | 100% | All three display variants initially used a `span` containing a block `div`. The HTML parser repairs this invalid nesting, so the test fixture was changed to use a `div` styled with each atomic inline display value. |
+| Correct the test fixture | Completed | 100% | Changed the fixture wrapper from `span` to `div` and updated the expected tag. This alone did not fix the reported sibling-tree assertion; the remaining traversal issue was isolated and corrected separately in Stage 1694. |
+| Preserve production layout implementation | Complete | 100% | No production source change: this stage corrected invalid test markup. The subsequent traversal correction is tracked in Stage 1694. |
 | Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat tests in this session. Ignore CI completely. |
 | Keep tests grouped and work on main | Complete | 100% | Updated existing `layout_test.go`; no new test file or branch. |
 
@@ -5085,4 +5085,14 @@ go test ./... -count=1 -v -timeout 300s
 | Correct test traversal | Completed | 100% | Updated the three-display regression to validate the html/body/host chain and then inspect `.host`'s two children. |
 | Keep production behavior unchanged | Complete | 100% | No layout implementation changes; the assertion was reading the wrong parent level. |
 | Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore CI completely. |
+| Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
+
+### Stage 1695 — Ignore display:none descendants within nested contents in atomic inline BFCs (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover hidden descendants at multiple flattening depths | Implemented; validation pending | 100% implementation | Added `TestLayoutAtomicInlineBFCSkipsDisplayNoneDescendantsThroughContents` to `layout_test.go`. Hidden block descendants appear both directly under a contents wrapper and under a nested contents wrapper around the visible block. |
+| Verify hidden boxes do not affect BFC geometry | Implemented; validation pending | 100% implementation | The regression asserts only the visible promoted block becomes an atomic child, hidden dimensions/margins do not affect the atomic box's margin containment, and the following block remains at the expected flow position. |
+| Preserve implementation scope | Complete | 100% | Exercises the existing `flattenedLayoutChildren` behavior; no production source change and no claim of general inline formatting support. |
+| Validate Stage 1694 correction and Stage 1695 regression | Pending user execution | 0% validation | First synchronize `main` and confirm the local source contains the Stage 1694 root/body/host traversal correction. Then run `go test ./... -run '^(TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow|TestLayoutAtomicInlineBFCSkipsDisplayNoneDescendantsThroughContents)$' -count=1 -v`, followed by `go test ./... -count=1 -v -timeout 300s`. Ignore CI completely. |
 | Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
