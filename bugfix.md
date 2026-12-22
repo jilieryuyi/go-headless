@@ -1858,3 +1858,14 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this is a targeted regression for flattened layout children and margin-strut propagation.
 - **Commit:** `a9ebf0598d9ea51fda12ebe4bd6765681b69a1ff`.
 - **Validation:** Local focused/full Go tests and vet pending. CI ignored.
+
+
+### Stage 1168: multiple nested empty blocks share one margin strut
+
+- **Coverage gap:** The previous nested-`display: contents` regression exercised one empty block only; it did not prove that consecutive promoted empty blocks continue contributing to the same adjoining strut.
+- **Regression:** Extended `TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs` with a second empty block, also wrapped in two `display: contents` layers.
+- **Margins:** preceding BFC +20px; first empty block +30px/-5px; second empty block +35px/-8px; following BFC +10px.
+- **Expected result:** One adjoining strut yields max(20,30,35,10) - 8 = 27px. Outer BFC auto height is 47px. Both empty boxes remain zero-height.
+- **Production code:** No change. Test-only extension in existing `layout_test.go`.
+- **Commit:** `fdffdc8acd17d03851cb89e8b6db9760199203a7`.
+- **Validation:** Local Go tests pending; CI ignored.
