@@ -3496,3 +3496,20 @@ Focused PowerShell command:
 ```powershell
 go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=30 -v -timeout 30s
 ```
+
+
+### Stage 1592 — Async HTTP failure while deferred script fetch is pending (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Trace the async/defer scheduler path | Source audit complete | 70% | Audited `executeDocumentScripts`, `processAsyncCompletion`, `fetchRequiredAndPump`, and `startAsyncScriptResourceFetches` in `javascript.go`. The async HTTP status is only classified after the fetch result is committed on the navigation goroutine; the deferred fetch runs concurrently and pumps async results. |
+| Identify the exact blocking edge | Awaiting complete focused goroutine dump | 0% | The report contains only the testing alarm and truncates before test goroutine frames. It cannot distinguish a Runtime-owner completion handoff, script error-event dispatch, deferred fetch join, or cleanup stall. |
+| Apply a production fix without weakening scheduling guarantees | Not started; evidence required | 0% | Do not change queue capacity, error dispatch ordering, worker cancellation, or defer execution based only on the truncated summary. |
+| Reproduce in isolation and verify | Awaiting user output | 0% | Run the focused test with GOTRACEBACK=all and a 20-second deadline, then run the full local suite after the proven fix. Keep coverage in existing `page_pipeline_test.go`. CI ignored completely. |
+
+Focused PowerShell diagnostic command:
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 20s *> D:\\async-defer-http-debug.log
+Get-Content D:\\async-defer-http-debug.log
+```
