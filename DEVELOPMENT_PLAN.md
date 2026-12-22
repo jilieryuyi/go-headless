@@ -344,13 +344,13 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Re-audit accepted-completion accounting, queue-full failure, and coordinator termination ordering | Source review complete; runtime validation pending | 100% review | Confirmed that the coordinator waits for all workers before snapshotting accepted/failure state; successful acknowledgements are buffered to the maximum job count; a queue-full handoff sets the failure flag and causes the coordinator to skip waiting for previously accepted completions. No production change is justified without a reproducible failing trace. |
-| Reproduce the focused partial-handoff regression locally | Blocked on local execution | 0% validation | This environment cannot resolve github.com to clone the repository, so no local Go test result is available. Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$' -count=20 -v -timeout 15s` in the local checkout. CI ignored. |
+| Reproduce the focused partial-handoff regression locally | Blocked on local execution | 0% validation | This environment cannot resolve github.com to clone the repository, so no local Go test result is available. Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure -count=20 -v -timeout 15s` in the local checkout. CI ignored. |
 ### BF-120 — Aggregate-budget test queued-job race
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Gate queued jobs until the intended aggregate-budget contender fails | Implemented; local validation pending | 100% implementation | The failure was caused by the test fixture leaving `/queued-5.js` and `/queued-6.js` ungated. A worker freed by `/first.js` could fetch `/queued-5.js` before `/second.js` was released, producing an unintended second budget error. Both queued URLs now share the sibling gate and are canceled by the intended fatal `/second.js` failure. Test-only change in `page_pipeline_test.go`; commit `1b8babb`. |
-| Run focused aggregate-budget regression repeatedly and then full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$' -count=20 -v -timeout 15s`, then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+| Run focused aggregate-budget regression repeatedly and then full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal -count=20 -v -timeout 15s`, then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
 ### BF-121 — Isolate aggregate-budget fatality test from queued-job scheduling
 
 | Item | Status | Progress | Notes |
@@ -368,7 +368,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Repeat the deterministic partial-handoff regression 20 times | Focused local validation passed | 100% focused validation | User ran `go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$' -count=20 -v -timeout 60s`. The supplied filtered output contains 20 individual `--- PASS` results and a final package `PASS`; no `FAIL`, panic, timeout, or `coordinator waited` marker appeared. This confirms the targeted interleaving is stable across these 20 executions, but does not establish full-suite or adjacent-test validation. |
+| Repeat the deterministic partial-handoff regression 20 times | Focused local validation passed | 100% focused validation | User ran `go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure -count=20 -v -timeout 60s`. The supplied filtered output contains 20 individual `--- PASS` results and a final package `PASS`; no `FAIL`, panic, timeout, or `coordinator waited` marker appeared. This confirms the targeted interleaving is stable across these 20 executions, but does not establish full-suite or adjacent-test validation. |
 | Run the full local repository test suite and `go vet ./...` | Pending user execution | 0% | Focused BF-117 and adjacent async/owner/pipeline tests have passed in the supplied logs; this does not replace full-suite and vet validation. CI remains ignored. |
 
 The BF-117 test's verbose output includes intentional checkpoint goroutine dumps on each iteration; these are diagnostic snapshots, not test failures. The first checkpoint is now aligned after the accepted completion has occupied the final owner-queue slot (commit `8fcb1a3`).
@@ -452,7 +452,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reinspect the exact-head bounded-read and candidate-cleanup paths after the 257-byte fixture still times out | Source review complete; root cause unconfirmed | 100% review | HTTPResourceLoader.Fetch reads in 32 KiB chunks, checks len(body)+n > maxBytes before appending/reserving, and returns immediately on the first over-limit chunk. The test's 257-byte strings.Reader body with a 256-byte limit should therefore return on its first read. Page.Navigate returns before callbacks/parser/commit; candidate cleanup cancels the candidate and has no Runtime owner at this point. This does not establish a production deadlock. |
-| Capture the complete targeted subtest failure, including its goroutine stack | Pending user execution | 0% | Run the exact subtest alone with a longer package timeout and preserve the complete output: go test . -run '^TestPageResponseBodyFailuresPreserveCommittedState$/^body_exceeds_navigation_limit$' -count=1 -v -timeout 30s > D:\response-body-limit.log 2>&1. If it times out, provide the entire log from the first RUN through the timeout dump, not only the alarm goroutine. CI ignored. |
+| Capture the complete targeted subtest failure, including its goroutine stack | Pending user execution | 0% | Run the exact subtest alone with a longer package timeout and preserve the complete output: go test . -run '^TestPageResponseBodyFailuresPreserveCommittedState$/^body_exceeds_navigation_limit -count=1 -v -timeout 30s > D:\response-body-limit.log 2>&1. If it times out, provide the entire log from the first RUN through the timeout dump, not only the alarm goroutine. CI ignored. |
 ### Response-body timeout — pinpoint the blocking test phase (2026-12-22)
 
 | Item | Status | Progress | Notes |
@@ -2849,7 +2849,7 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Diagnose timeout while an async script throws during a concurrent parser-blocking fetch | Diagnostics added; root cause pending | 60% investigation | Inspected the async fetch worker's Runtime-owner completion handoff, navigation-side completion processing, script error-event dispatch, and microtask checkpoint. Added a failure-only watchdog to the existing `page_pipeline_test.go` test; after 7 seconds it logs fetcher activity, owner queue/request state, and all goroutine stacks. This is not a production fix and is not yet validated. Next: run `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch$' -count=1 -v -timeout 30s`, use the emitted stack to identify the exact blocked edge, then fix and rerun. CI ignored. Commit: `19d76f2683d6d302ad261acbbee1b87642ab45d5`. |
+| Diagnose timeout while an async script throws during a concurrent parser-blocking fetch | Diagnostics added; root cause pending | 60% investigation | Inspected the async fetch worker's Runtime-owner completion handoff, navigation-side completion processing, script error-event dispatch, and microtask checkpoint. Added a failure-only watchdog to the existing `page_pipeline_test.go` test; after 7 seconds it logs fetcher activity, owner queue/request state, and all goroutine stacks. This is not a production fix and is not yet validated. Next: run `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch -count=1 -v -timeout 30s`, use the emitted stack to identify the exact blocked edge, then fix and rerun. CI ignored. Commit: `19d76f2683d6d302ad261acbbee1b87642ab45d5`. |
 
 - Watchdog lifecycle follow-up: the regression now waits for the diagnostic goroutine to exit during test cleanup, avoiding logging from a goroutine after the test has returned. Commit: `e1145cf2e3c06d313ae4ea6731796c260daddf1c`. Local validation pending.
 
@@ -3340,7 +3340,7 @@ Progress: regression-test diagnostics hardened on main. The supplied timeout sta
 
 Diagnostic command:
 ```sh
-go test . -run '^FuzzParseCSSNoPanic/seed#2$' -count=1 -v -timeout 10s
+go test . -run '^FuzzParseCSSNoPanic/seed#2 -count=1 -v -timeout 10s
 ```
 
 If this still times out, provide the complete output from the first `panic: test timed out` line through the final goroutine stack, without truncation. Keep all CSS fuzz regressions in the existing `css_test.go`; no new test file.
@@ -3364,7 +3364,7 @@ The fuzz callback exercises four separate paths in sequence: `parseCSS` twice, `
 Focused diagnostic command (PowerShell):
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s *> D:\\page-close-debug.log
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup -count=1 -v -timeout 15s *> D:\\page-close-debug.log
 Get-Content D:\\page-close-debug.log
 ```
 
@@ -3421,7 +3421,7 @@ Change remains in existing page_test.go.
 PowerShell diagnostic command:
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s *> D:\\page-close-debug.log
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup -count=1 -v -timeout 15s *> D:\\page-close-debug.log
 Get-Content D:\\page-close-debug.log
 ```
 
@@ -3441,7 +3441,7 @@ The latest user report is recorded as a local test failure only. CI remains comp
 PowerShell diagnostic command:
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s *> D:\\browser-close-debug.log
+go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup -count=1 -v -timeout 15s *> D:\\browser-close-debug.log
 Get-Content D:\\browser-close-debug.log
 ```
 
@@ -3459,7 +3459,7 @@ The reported 10-second timeout is recorded as a local test failure, not as a con
 
 PowerShell isolation command:
 ```powershell
-go test . -run '^FuzzCSSDeclarationStructuralInvariants$' -count=1 -v -timeout 30s
+go test . -run '^FuzzCSSDeclarationStructuralInvariants -count=1 -v -timeout 30s
 ```
 
 Do not classify the CSS parser as defective unless the isolated seed reproduces the hang or the complete goroutine dump identifies a parser loop. A package timeout during fuzz seed execution is not, by itself, proof of a seed-specific failure.
@@ -3475,7 +3475,7 @@ Do not classify the CSS parser as defective unless the isolated seed reproduces 
 
 Focused PowerShell command:
 ```powershell
-go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=30 -v -timeout 30s
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler -count=30 -v -timeout 30s
 ```
 
 Stage 1590 follow-up: hardened both test synchronization signals with sync.Once. This addresses the test's `close of closed channel` panic path; repeated local verification is still pending.
@@ -3494,7 +3494,7 @@ The reported package timeout does not include the blocked goroutine stacks, so t
 
 Focused PowerShell command:
 ```powershell
-go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=30 -v -timeout 30s
+go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation -count=30 -v -timeout 30s
 ```
 
 
@@ -3510,7 +3510,7 @@ go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=30
 Focused PowerShell diagnostic command:
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 20s *> D:\\async-defer-http-debug.log
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch -count=1 -v -timeout 20s *> D:\\async-defer-http-debug.log
 Get-Content D:\\async-defer-http-debug.log
 ```
 
@@ -3526,7 +3526,7 @@ Get-Content D:\\async-defer-http-debug.log
 
 Focused command:
 ```powershell
-go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch -count=1 -v -timeout 10s
 ```
 
 
@@ -3561,7 +3561,7 @@ Validation pending user-run focused test. CI ignored completely.
 | Preserve cancellation assertions | Implemented | 100% | The test still requires Navigate to return an error within 2 seconds and verifies the original document remains committed. |
 | Identify the blocked cancellation edge and fix production behavior | Awaiting focused local dump | 0% | Source audit confirms the request watcher calls Runtime.Interrupt and joins before ClearInterrupt; the exact stuck goroutine is not available in the truncated report. No production synchronization was changed without evidence. |
 
-Focused validation: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
+Focused validation: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
 
 
 ### Stage 1597 — Add an outer watchdog to concurrent Browser.Close regression (2026-12-23)
@@ -3572,7 +3572,7 @@ Focused validation: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCa
 | Capture a dump if the entire regression stalls outside its existing checkpoints | Implemented | 100% | Added a 5-second watchdog around the existing test, complementing its per-stage one-second bounds and goroutine dumps. |
 | Establish the actual production deadlock and apply a behavior fix | Awaiting watchdog output | 0% | The user-provided package timeout stack is truncated and does not identify the blocked test frame. No production lock changes were made without a demonstrated cycle. |
 
-Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
+Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
 
 
 ### Stage 1598 — Bound deferred-fetch async HTTP failure regression cleanup (2026-12-23)
@@ -3583,7 +3583,7 @@ Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$
 | Cover stalls after the assertions, including deferred cleanup | Implemented | 100% | Added a 6-second whole-test watchdog around the existing regression so hangs in deferred Runtime-owner or navigation-candidate cleanup emit a goroutine dump before the package-wide timeout. |
 | Identify and fix the production scheduler/cleanup defect | Awaiting complete focused output | 0% | The supplied package timeout stack is truncated and does not identify whether the stall is in execution, lifecycle read, or deferred cleanup. No production behavior changed without that evidence. |
 
-Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
+Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
 
 
 ### Stage 1599 — Identify the exact stalled phase in concurrent Browser.Close regression (2026-12-23)
@@ -3594,7 +3594,7 @@ Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFa
 | Preserve existing lock-release and close completion assertions | Implemented | 100% | Existing one-second checkpoints and cleanup ordering remain intact. |
 | Fix production deadlock | Awaiting phase-specific goroutine dump | 0% | Current supplied stack is truncated before the blocked test goroutine. Static lock-order audit still does not demonstrate a production lock cycle. No production behavior changed. |
 
-Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
+Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
 
 ### Stage 1600 — Isolate CSS comment-removal fuzz timeout (2026-12-23)
 
@@ -3609,7 +3609,7 @@ Focused PowerShell diagnostics:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^FuzzCSSCommentRemovalDeterminism$' -count=1 -v -timeout 30s *> D:\css-comment-fuzz-debug.log
+go test . -run '^FuzzCSSCommentRemovalDeterminism -count=1 -v -timeout 30s *> D:\css-comment-fuzz-debug.log
 Get-Content D:\css-comment-fuzz-debug.log
 ```
 
@@ -3627,7 +3627,7 @@ Focused command:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout 10s *> D:\eval-navigation-overlap.log
+go test . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument -count=1 -v -timeout 10s *> D:\eval-navigation-overlap.log
 Get-Content D:\eval-navigation-overlap.log
 ```
 
@@ -3645,7 +3645,7 @@ Focused command:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s *> D:\page-close-cleanup.log
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup -count=1 -v -timeout 10s *> D:\page-close-cleanup.log
 Get-Content D:\page-close-cleanup.log
 ```
 
@@ -3671,7 +3671,7 @@ Focused command:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated$' -count=1 -v -timeout 10s *> D:\\onrequest-metadata-snapshot.log
+go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated -count=1 -v -timeout 10s *> D:\\onrequest-metadata-snapshot.log
 Get-Content D:\\onrequest-metadata-snapshot.log
 ```
 
@@ -3686,7 +3686,7 @@ Get-Content D:\\onrequest-metadata-snapshot.log
 Recommended commands:
 
 ```powershell
-go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated$' -count=1 -v -timeout 15s
+go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3700,7 +3700,7 @@ go test ./... -count=1 -v -timeout 60s
 - No production or test code changed in this stage; avoid adding redundant watchdogs to finite tests. CI ignored.
 
 ```powershell
-go test . -run '^TestPageEvalDocumentMethodsRequireArguments$' -count=1 -v -timeout 15s
+go test . -run '^TestPageEvalDocumentMethodsRequireArguments -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3714,7 +3714,7 @@ go test ./... -count=1 -v -timeout 60s
 - No production change is justified by the truncated package-timeout stack. CI ignored.
 
 ```powershell
-go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=1 -v -timeout 15s
+go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3732,7 +3732,7 @@ Recommended PowerShell commands:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 15s
+go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3752,7 +3752,7 @@ Recommended PowerShell commands:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery$' -count=1 -v -timeout 15s
+go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3773,7 +3773,7 @@ Recommended PowerShell commands:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle$' -count=1 -v -timeout 15s
+go test . -run '^TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3797,7 +3797,7 @@ Recommended PowerShell commands:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3818,7 +3818,7 @@ Recommended PowerShell commands:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3839,7 +3839,7 @@ Recommended PowerShell commands:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageEvalDocumentMethodsRequireArguments$' -count=1 -v -timeout 15s
+go test . -run '^TestPageEvalDocumentMethodsRequireArguments -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3859,7 +3859,7 @@ Run locally:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 15s
+go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3870,7 +3870,7 @@ Re-audited `TestPageConcurrentCloseWaitsForCleanup` and the current `Page.Close`
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3889,7 +3889,7 @@ Recommended PowerShell commands:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch$' -count=1 -v -timeout 15s
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3910,7 +3910,7 @@ PowerShell verification:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageCallerCancellationInterruptsScriptExecution$' -count=1 -v -timeout 15s
+go test . -run '^TestPageCallerCancellationInterruptsScriptExecution -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3931,7 +3931,7 @@ PowerShell verification:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=1 -v -timeout 15s
+go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3963,7 +3963,7 @@ Recommended PowerShell commands:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -3982,7 +3982,7 @@ PowerShell verification:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch$' -count=1 -v -timeout 15s
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4002,7 +4002,7 @@ PowerShell verification:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageRedirectPolicyRejectionPreservesCommittedState$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRedirectPolicyRejectionPreservesCommittedState -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4022,7 +4022,7 @@ PowerShell verification:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4043,7 +4043,7 @@ PowerShell verification:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s
+go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4071,7 +4071,7 @@ PowerShell verification:
 
 ```powershell
 $env:GOTRACEBACK = "all"
-go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery$' -count=1 -v -timeout 15s
+go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4081,7 +4081,7 @@ go test ./... -count=1 -v -timeout 60s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reconcile the validation policy with recent timeout investigations | Complete | 100% | The plan's top-level validation policy still prescribed a 10s timeout for the entire package suite, while Stages 1619–1622 correctly required 60s for aggregate validation and 15s for isolated tests. This contradiction could repeatedly terminate the suite as it reached a later test and misattribute the package-wide alarm. |
-| Standardize full-suite and focused-test commands | Complete | 100% | Full suite: `go test ./... -count=1 -v -timeout 60s`. Focused regression: `go test . -run '^TestName$' -count=1 -v -timeout 15s`. The timeout applies to the package test binary; retain the test-local watchdogs for phase-specific evidence. |
+| Standardize full-suite and focused-test commands | Complete | 100% | Full suite: `go test ./... -count=1 -v -timeout 60s`. Focused regression: `go test . -run '^TestName -count=1 -v -timeout 15s`. The timeout applies to the package test binary; retain the test-local watchdogs for phase-specific evidence. |
 | Reassess Eval cancellation source before production changes | Complete | 100% source audit | `Page.Eval` passes the bounded context to `pageRuntimeOwner.doForGeneration`; the owner interrupts the Runtime, joins the watcher, clears interruption, and returns the context error before the caller can issue its next serialized Eval. The JS Runtime has an independent interrupt-and-reuse regression. No confirmed production defect is established by the truncated 10s package alarm. |
 | Obtain local focused and full-suite results | Awaiting user local run | 0% | Run the focused Eval cancellation test at 15s, then the full suite at 60s. If the focused test fails, retain the complete output and goroutine dump. CI is ignored completely. |
 | Keep test organization unchanged | Complete | 100% | No new test file; existing coverage remains in `page_test.go` and `js/runtime_interrupt_test.go`. No speculative production change. |
@@ -4099,8 +4099,8 @@ go test ./... -count=1 -v -timeout 60s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch$' -count=1 -v -timeout 15s
-go test . -run '^(TestPageEvalContextCancellationAndRuntimeRecovery|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch -count=1 -v -timeout 15s
+go test . -run '^(TestPageEvalContextCancellationAndRuntimeRecovery|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch) -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4118,8 +4118,8 @@ go test ./... -count=1 -v -timeout 60s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner$' -count=1 -v -timeout 15s
-go test . -run '^(TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch|TestPageEvalContextCancellationAndRuntimeRecovery)$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch|TestPageEvalContextCancellationAndRuntimeRecovery) -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4137,8 +4137,8 @@ go test ./... -count=1 -v -timeout 60s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestPageRuntimeOwnerRejectsRequestsDuringClose$' -count=1 -v -timeout 15s
-go test . -run '^(TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerRejectsRequestsDuringClose -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch) -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4156,8 +4156,8 @@ go test ./... -count=1 -v -timeout 60s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain$' -count=1 -v -timeout 15s
-go test . -run '^(TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch) -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4175,8 +4175,8 @@ go test ./... -count=1 -v -timeout 60s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs$' -count=1 -v -timeout 15s
-go test . -run '^(TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerRejectsRequestsDuringClose)$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerRejectsRequestsDuringClose) -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4194,8 +4194,8 @@ go test ./... -count=1 -v -timeout 60s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion$' -count=1 -v -timeout 15s
-go test . -run '^(TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain)$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain) -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4212,8 +4212,8 @@ go test ./... -count=1 -v -timeout 60s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy$' -count=1 -v -timeout 15s
-go test . -run '^(TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs)$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs) -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
@@ -4231,8 +4231,8 @@ go test ./... -count=1 -v -timeout 60s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents$' -count=1 -v -timeout 15s
-go test . -run '^(TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents|TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain)$' -count=1 -v -timeout 15s
+go test . -run '^TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents|TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain) -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
 
