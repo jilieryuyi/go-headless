@@ -9952,3 +9952,85 @@ func TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution(t *testing.T
 	if executions != 0 { t.Fatalf("script executions = %d, want 0 after observer cancellation", executions) }
 	if page.Document() != committed { t.Fatal("parser-blocking script cancellation replaced committed Document") }
 }
+
+
+func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+		fetchRelease: make(chan struct{}),
+		bodies: map[string][]byte{"/async.js": []byte("globalThis.asyncObserverCanceledScriptRan = true")},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var session *parserScriptExecutionSession
+	var observerCalls atomic.Int32
+	var asyncExecuted atomic.Bool
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External {
+				select {
+				case <-fetcher.fetchStarted:
+				case <-time.After(time.Second):
+					return errors.New("async fetch did not start")
+				}
+				close(fetcher.fetchRelease)
+				deadline := time.After(time.Second)
+				for len(session.owner.completions) == 0 {
+					select {
+					case <-deadline:
+						return errors.New("async host completion was not queued")
+					case <-time.After(time.Millisecond):
+					}
+				}
+				return nil
+			}
+			if execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/async.js" {
+				asyncExecuted.Store(true)
+			}
+			return nil
+		}),
+	}}
+	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/async.js" {
+			observerCalls.Add(1)
+			cancel()
+		}
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1017)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
+	}}
+	inline := newScriptTextNode("globalThis.inlineScriptRan = true")
+	async.NextSibling, inline.PrevSibling = inline, async
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: async, LastChild: inline}
+	async.Parent, inline.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	session, err = page.newParserScriptExecutionSession(doc, baseURL, 1017)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+
+	_, err = page.executeDocumentScripts(ctx, doc, baseURL, 1017, candidate, session)
+	if err == nil || !errors.Is(err, context.Canceled) {
+		t.Fatalf("execution error = %v, want context cancellation from async resource observer", err)
+	}
+	if got := observerCalls.Load(); got != 1 {
+		t.Fatalf("async resource observer calls = %d, want 1", got)
+	}
+	if asyncExecuted.Load() {
+		t.Fatal("async script executed after its resource observer canceled navigation")
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("canceled async resource was committed %d times", len(candidate.loadedResources))
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 { t.Fatalf("async fetch workers still active after cancellation: %d", active) }
+}
