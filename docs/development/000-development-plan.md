@@ -11982,5 +11982,5 @@ Status: regression committed; local validation pending.
 
 **Production commit:** 0f25d1d9f60c3bb73588347bfa2f9626dbf470bb.
 **Regression commit:** e51fe1f95a0a4d24bc20c899f226615bdd3dffc4.
-**Bugfix ledger commit:** pending.
+**Bugfix ledger commit:** 0110ca1555c3b68a99fe1477f0689b7604821a2b.
 **Validation note:** committed directly to `main`; local Go execution is unavailable through the GitHub connector, so these results remain unverified until run in the user's checkout.
