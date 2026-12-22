@@ -6011,6 +6011,16 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
 		},
 		{
+			name: "leading modern inline flow blocks top but not bottom collapse",
+			before: `<span class="inline-flow">inline flow</span>`,
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
+		},
+		{
+			name: "leading reversed modern inline flow blocks top but not bottom collapse",
+			before: `<span class="inline-flow-reversed">inline flow</span>`,
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
+		},
+		{
 			name: "leading inline-flex blocks top but not bottom collapse",
 			before: `<span class="inline-flex">inline-flex</span>`,
 			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
@@ -6033,6 +6043,16 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 		{
 			name: "trailing modern inline flow-root blocks last-child collapse",
 			after: `<span class="inline-flow-root">inline flow-root</span>`,
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
+		},
+		{
+			name: "trailing modern inline flow blocks last-child collapse",
+			after: `<span class="inline-flow">inline flow</span>`,
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
+		},
+		{
+			name: "trailing reversed modern inline flow blocks last-child collapse",
+			after: `<span class="inline-flow-reversed">inline flow</span>`,
 			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
 		},
 		{
@@ -6066,6 +6086,8 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 				.inline { display: inline; }
 		.inline-block { display: inline-block; }
 		.inline-flow-root { display: inline flow-root; }
+		.inline-flow { display: inline flow; }
+		.inline-flow-reversed { display: flow inline; }
 		.inline-flex { display: inline-flex; }
 		.inline-grid { display: inline-grid; }
 			</style></head><body><div class="parent">` + tc.before +
