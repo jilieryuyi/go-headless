@@ -3947,3 +3947,22 @@ Do not use the package-wide 10s deadline as the acceptance command for the compl
 | Verify source behavior and test compatibility | Pending local validation | 0% | Documentation-only change; run the focused existing JS/Runtime tests and the full local suite. Do not inspect or use CI results. |
 
 Tests remain grouped in the existing `js/*_test.go` and page-level test files; no test files were added. The next implementation increment should be based on the next isolated local failure or a clearly scoped runtime feature, not the package-wide 10s alarm alone.
+
+### Stage 1616 — Reassess repeated Runtime owner cleanup-handler timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recheck the exact test and shutdown implementation on current main | Complete | 100% | The existing grouped test in `page_test.go` uses `sync.Once` for both test channels, a deferred cleanup release, and bounded waits. `pageRuntimeOwner.close()` closes `stop` once and waits for `done`; `run()` invokes the cleanup handler before its finalizer closes `done`. |
+| Classify the newly reported 10s timeout | Source evidence insufficient; aggregate alarm remains plausible | 75% | The report again says `panic: test timed out after 10s` and lists this test as running for `(0s)`, while the actual goroutine stack is truncated. No test-local timeout message or blocked cleanup-handler stack is supplied. This does not establish a production deadlock. |
+| Make a production synchronization change | Deferred pending focused reproduction | 100% disposition | Do not change owner lifecycle ordering without an isolated failure; doing so risks violating the single-owner Runtime cleanup invariant. |
+| Validate focused test and full suite | Awaiting user local run | 0% | Run the named test with a 15s timeout, then run the full suite with 60s. Preserve complete output and `GOTRACEBACK=all` if the focused test fails. CI ignored. |
+
+No new test file was added. Keep this regression in the existing `page_test.go` Runtime-owner test group. A package-wide 10s timeout is not a reliable full-suite acceptance limit; CI results remain explicitly excluded from all decisions.
+
+Recommended PowerShell commands:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
