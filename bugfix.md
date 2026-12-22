@@ -1989,3 +1989,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Reported failure:** `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth` compared percentage-derived margins and auto width with exact floating-point equality. The observed values (`13.900000000000016`, `236.29999999999998`) differ from their decimal expectations only by floating-point rounding.
 - **Fix:** Added `math` and changed the geometry assertions in that test to use an absolute tolerance of `1e-9`; the expected layout values and production implementation are unchanged.
 - **Validation:** Fix committed; focused/full local test rerun pending user. CI ignored.
+
+
+## Stage 1266 — nested BFC negative percentage-margin coverage
+
+- **Coverage gap:** Stage 1265 covered negative horizontal percentage margins with width constraints, while nested BFC percentage-margin tests did not combine negative vertical percentages with auto-width resolution.
+- **Regression:** Added `TestLayoutNestedBFCNegativePercentageMarginsUseContentWidth` to the existing `layout_test.go`.
+- **Expected geometry:** The nested containing block is 400px wide. The target margins resolve to left -40px, right 20px, top -50px, and bottom -40px; auto content width is 420px and its content origin is offset by (-40px, -50px).
+- **Production code:** No change; this increment checks that all four percentage margins share the containing block's content-width reference and that signed margins remain in the auto-width equation.
+- **Commit:** `29796dc6a370b2288aee33554c57fbd95e00a72c`.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
