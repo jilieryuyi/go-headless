@@ -29,3 +29,11 @@ Make parent/child vertical margin-collapse boundaries sensitive to the position 
 ## Verification status
 
 Source, regression, and documentation changes are committed directly to `main`. Tests have not been executed in this environment. GitHub Actions/CI status is intentionally ignored.
+
+
+## Commits
+
+- Source: `b7437566c611de4eef0f43b9799ec589ec570236`.
+- Tests: `fd382c183023865f326886366f7468280a1a9b10`, `8c492273fa5233fffa207c57fdf8541855ac0769`, `7dbd4f15cdbb4b01fbfd9abb6fb8dfe6ea161417`, `3a97b971f9528bc4e436657a608fa7b6bf898d65`, `3e40aaa6205be722c12fe1abe6695f2dd482983e`.
+- Plan: `caff4ab3e5d247946f136531b78e502f663ecfc3`.
+- Bug ledger: `239ea31d84104b9573c048900b3d5dcf7033dbe4` and follow-up `58a06bb5ed6c67ea53e25cb2ce6ec7d9a9169b14`.
