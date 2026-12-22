@@ -4747,3 +4747,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production assessment:** The select loop has no strict priority, so the regression asserts eventual progress rather than an exact interleaving. Shutdown drain already detaches callbacks and invokes them outside `completionMu`; no production defect demonstrated and production code unchanged.
 - **Validation:** Test and docs committed; local focused and full-suite runs pending.
 - **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
+
+
+### BF-159 — Failed completion enqueue must not consume an auto-generated ID
+
+- **Target:** `pageRuntimeOwner.enqueueHostCompletionInternal`.
+- **Root cause:** Auto-ID allocation stored the incremented `completionSequence` before attempting the bounded non-blocking channel send. If the queue was full, publication returned `errPageRuntimeOwnerCompletionQueueFull` but the sequence had already advanced, leaving an ID gap for a completion that was never accepted.
+- **Fix:** Calculate the candidate ID while holding `completionMu`, but store it only in the successful channel-send branch. The same lock continues to serialize allocation, publication, and shutdown.
+- **Regression:** Added `TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID` to existing `page_test.go`; it fills the queue, checks overflow leaves the sequence unchanged, drains the queue, and checks the next accepted completion receives the next ID.
+- **Validation:** Local focused and full-suite Go runs pending. CI ignored completely.
+- **Organization:** No new test file.
