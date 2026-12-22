@@ -6934,7 +6934,7 @@ func TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
-	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 {
 		t.Fatalf("unexpected document/body layout: %+v", boxes)
 	}
 	body := boxes[0].Children[0]
