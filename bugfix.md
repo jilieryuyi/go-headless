@@ -2685,3 +2685,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Purpose:** Make the next local failure identify whether the issue is box eligibility/structure or the computed visual gap, rather than relying on a long struct dump.
 - **Runtime impact:** None; test diagnostics only. No new test file.
 - **Validation:** Focused local test pending; CI ignored.
+
+
+## Stage 1352 — align sibling-edge correction with semantic empty-block eligibility
+
+- **Change:** Replaced the correction's shallow checks (`Content.Height == 0` and no child boxes) with `isEmptyBlockForMarginCollapse` for both the previous and current flow boxes.
+- **Reason:** Zero content height and a leaf-shaped LayoutBox are not by themselves the CSS empty-block margin-collapse criteria. The shared predicate also checks descendant inline content, BFC boundaries, vertical edges, and min/max/definite-height constraints. This prevents the special correction from applying to boxes that merely happen to have zero height.
+- **Scope:** Geometry correction only; `advanceBlockFlow`, parent flow cursor, and content-height accounting remain unchanged. Existing grouped regression remains in `layout_test.go`; no new test file.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
