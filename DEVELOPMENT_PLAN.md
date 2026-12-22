@@ -532,5 +532,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Recognize the valid two-keyword `list-item flow-root` display form | Implemented; focused validation pending | 100% implementation | Extended `displayEstablishesBlockFormattingContext` to recognize both `list-item flow-root` and `flow-root list-item`. |
 | Recognize the valid three-keyword outer/inner/list-item form | Implemented; focused validation pending | 100% implementation | Recognizes `block list-item flow-root` and `inline list-item flow-root` in any keyword order. Duplicate or unknown keywords are rejected rather than being treated as a valid formatting-context declaration. |
-| Add grouped geometry regressions | Implemented; focused validation pending | 100% implementation | Added four positive BFC cases and two invalid-value negative controls to the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table in `layout_test.go`. No new test file. |
+| Add grouped geometry regressions | Implemented; focused validation pending | 100% implementation | Added six positive BFC cases (including keyword-order permutations) and three invalid-value negative controls to the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table in `layout_test.go`. No new test file. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Run the focused grouped BFC test first, then the full Go suite. The previously reported 4,797-pass suite predates this change and does not validate Stage 1070. CI ignored. |
+
+### Stage 1071 — CSS Display multi-keyword table BFC classification (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize `block table` and `inline table` multi-keyword display forms as BFC roots | Implemented; focused validation pending | 100% implementation | Extended `displayEstablishesBlockFormattingContext` to recognize the `table` inner display type alongside flow-root, flex, and grid. Legacy `table` and `inline-table` forms remain supported. |
+| Add grouped geometry regressions for both outer display types | Implemented; focused validation pending | 100% implementation | Added `block table` and `inline table` cases to the existing grouped BFC margin-collapse test in `layout_test.go`; no new test file. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stage 1070 and 1071 changes are newer than the previously reported 4,797-pass run. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
