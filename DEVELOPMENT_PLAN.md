@@ -1089,7 +1089,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 - [x] Cover a resolved percentage max-height ancestor, an intermediate auto-height BFC, and a grandchild content-box percentage min-height.
 - [x] Verify the wrapper's used auto height does not resolve the descendant percentage constraint.
-- [x] Verify inner content remains 40px with 30px vertical edges; incorrect resolution would raise content to 65px.
+- [x] Verify inner content remains 40px with 30px vertical edges; a 60px in-wrapper sibling establishes the wrapper's 130px auto height, while a separate 260px sibling triggers middle's 200px max-height clamp. Incorrect resolution would raise inner content to 65px.
 - [x] Reuse `layout_test.go`; no new test file or production layout change.
 - [ ] Run the focused regression and full local Go tests plus vet.
 - CI results ignored by project instruction.
