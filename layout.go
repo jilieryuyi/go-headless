@@ -1253,6 +1253,11 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 			return false
 		}
 		childBox := box.Children[boxIndex]
+		if childBox == nil || childBox.TagName != child.Data {
+			// The flattened DOM traversal and layout tree must remain aligned;
+			// never infer an empty subtree from an unrelated layout box.
+			return false
+		}
 		// Parent/first-child top margins are already collapsed by layoutBlock.
 		// Include each original margin in the subtree strut so it can continue
 		// through the empty chain to an adjoining in-flow sibling.
