@@ -1109,3 +1109,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1296 — paired content-box percentage min/max isolation](docs/development/1296-stage-paired-content-box-percentage-min-max-isolation.md)
+
+
+### Stage 1297 — nested BFC percentage min-height fixture corrections
+
+**Status: FIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Correct the percentage-min-height regression's wrapper expectation to 130px (70px inner outer height + 60px direct wrapper filler).
+- [x] Assert the content-box percentage-min-height fixture's 60px filler exists as a direct wrapper child.
+- [x] Keep both regressions in `layout_test.go`; no production layout change.
+- [ ] Run both reported tests, the full local Go suite, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1297 — nested BFC percentage min-height fixture corrections](docs/development/1297-stage-nested-bfc-min-height-fixture-corrections.md)
