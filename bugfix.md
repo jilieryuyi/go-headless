@@ -3156,3 +3156,8 @@ Fixed the table-driven regression case whose markup starts with a block, then ha
 ## Stage 1482 — inline boundaries through flattened display:contents
 
 Extended the existing inline-edge child-discovery regression to cover inline content nested inside one or more `display:contents` wrappers. This verifies the flattened child sequence—not just direct DOM siblings—determines whether the first or last block child is margin-adjacent to its parent. Leading and trailing promoted inline content block the respective edge; middle promoted inline content leaves a later block discoverable as the last block child. No production algorithm change. Local focused/full validation pending; CI ignored.
+
+
+## Stage 1483 — promoted text-node edge boundaries
+
+Extended the existing inline-edge discovery matrix with non-whitespace text nested in `display:contents` wrappers. The flattened text node must block first-child adjacency when leading and last-child adjacency when trailing, but text between two blocks must not hide the later final block. This exercises the text-node branch of `flattenedLayoutChildren` and both edge-discovery helpers. Production code unchanged; no new test file. Local focused/full validation pending; CI ignored.
