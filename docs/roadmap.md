@@ -13183,3 +13183,13 @@ Status: regression committed; local validation pending.
 - [x] Check separated margin gaps and outer height.
 - [ ] Run focused and broader tests with 10-second timeout.
 - [ ] Continue mixed block/BFC boundary coverage.
+
+
+### Stage 1155 — Minimum-height ordinary block
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add regression to existing layout_test.go for a positive minimum-height separator between BFC siblings.
+- [x] Assert 5px content height, independent 30px and 5px gaps, and 60px outer height.
+- [ ] Run focused regression with a 10-second timeout and record actual results.
+- [ ] Continue mixed block/BFC boundary coverage independently of CI results.
