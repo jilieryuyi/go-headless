@@ -2363,3 +2363,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct the inline-middle case to expect the first block child as `.first` while retaining `.last` as the last block child | Fixed in test | 100% | The markup has no leading inline content; no production layout change is required. Local test execution pending. |
+
+
+### Stage 1482 — inline edge boundaries through display:contents
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify first/last block-child discovery observes inline content promoted through nested `display:contents` wrappers | Regression committed; local validation pending | 100% test implementation | Extended the existing table-driven inline-edge test with leading, trailing, and middle inline content promoted through contents wrappers. Leading/trailing inline content blocks the matching edge; middle inline content does not hide a later final block. No production change or new test file. CI ignored. |
