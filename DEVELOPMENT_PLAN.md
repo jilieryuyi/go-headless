@@ -909,3 +909,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Correct bottom-gap expectation | Complete | 100% | `-10px` and `+15px` collapse to `+5px`; implementation output was correct. |
 | Correct enclosing BFC content-height expectation | Complete | 100% | Expected height is 55px: 10px content + 30px first gap + 5px second gap + 10px content. |
 | Local focused/full Go tests | Pending user execution | 0% validation | No production change; CI ignored. |
+
+
+### Stage 1155 — Keep empty BFC child margins inside a BFC parent's content edges (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover an empty flow-root as the only child of an overflow-hidden parent | Regression coverage added | 100% test implementation | Verifies that the empty BFC's top and bottom margins remain separate and contribute to the parent's content height. |
+| Cover positive and mixed-sign top/bottom margins | Regression coverage added | 100% test implementation | Checks 20px + 30px = 50px and 20px + (-10px) = 10px; the empty BFC must not collapse its own margins together. |
+| Keep related layout tests consolidated | Complete | 100% | Added to the existing `layout_test.go`; no new test file and no production change. |
+| Focused/full local Go tests | Pending user execution | 0% validation | CI ignored. |
