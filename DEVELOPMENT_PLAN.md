@@ -279,3 +279,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Recognize multi-keyword `block/inline flow-root`, `block/inline flex`, and `block/inline grid` as independent formatting contexts | Implemented; local validation pending | 85% | Extracted display classification into `displayEstablishesBlockFormattingContext`; retained legacy single-keyword values and added six grouped margin-collapse regression cases. This classifies the formatting boundary only; inline-level layout behavior remains outside the current layout subset. Commits: `7789499`, `ea2dfe3`. |
+
+
+### Async aggregate-budget fatal-path coordinator hang triage
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` global timeout | Instrumented; production root cause pending | 45% | The test had per-result timeouts but an unbounded receive from the coordinator `done` channel. Added a 2-second bound that reports active workers, queued Runtime-owner completions, owner shutdown state, and whether the owner is executing. This is diagnostic instrumentation, not a claimed production fix. Commit: `795764a`. Need the new focused test output to identify the missing handoff/ack. |
