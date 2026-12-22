@@ -12209,3 +12209,12 @@ Status: regression committed; local validation pending.
 - [x] Verify border-box edge deduction leaves 276px content width and the LTR equation adjusts the right margin to 140px.
 - [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1268 — nested RTL border-box min/max percentage margins
+
+- [x] Add `TestLayoutNestedBFCRTLBorderBoxMinMaxPercentageMargins` to `layout_test.go`.
+- [x] Verify nested 400px RTL containing-block references and 276px border-box content width.
+- [x] Verify RTL assigns the 120px over-constraint correction to the left margin (80px used) while preserving the 20px right margin.
+- [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
+- **Status:** regression committed; local validation pending. CI ignored.
