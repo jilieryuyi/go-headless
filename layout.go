@@ -650,14 +650,15 @@ func isInlineLevelDisplay(value string) bool {
 	if len(fields) < 2 || len(fields) > 3 || fields[0] != "inline" {
 		return false
 	}
-	var hasInner, hasListItem bool
+	var inner string
+	var hasListItem bool
 	for _, field := range fields[1:] {
 		switch field {
 		case "flow", "flow-root", "table", "flex", "grid", "ruby":
-			if hasInner {
+			if inner != "" {
 				return false
 			}
-			hasInner = true
+			inner = field
 		case "list-item":
 			if hasListItem {
 				return false
@@ -667,7 +668,13 @@ func isInlineLevelDisplay(value string) bool {
 			return false
 		}
 	}
-	return hasInner || hasListItem
+	// The display-listitem grammar only permits flow or flow-root as its
+	// optional inner display type; table/flex/grid/ruby cannot be combined
+	// with list-item.
+	if hasListItem && inner != "" && inner != "flow" && inner != "flow-root" {
+		return false
+	}
+	return inner != "" || hasListItem
 }
 
 func displayEstablishesBlockFormattingContext(value string) bool {
