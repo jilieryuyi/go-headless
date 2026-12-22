@@ -8101,6 +8101,15 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 }
 
 func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testing.T) {
+	watchdogDone := make(chan struct{})
+	defer close(watchdogDone)
+	go func() {
+		select {
+		case <-watchdogDone:
+		case <-time.After(6 * time.Second):
+			t.Errorf("TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch exceeded 6s; goroutines:\n%s", pageTestGoroutineDump())
+		}
+	}()
 	fetcher := &concurrentStatusScriptTestFetcher{
 		concurrentScriptTestFetcher: &concurrentScriptTestFetcher{
 			delays: map[string]time.Duration{
