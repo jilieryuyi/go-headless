@@ -3330,3 +3330,13 @@ No production code changed: current locking/sequence checks already implement th
 **Regression hardening:** `TestPageCloseInterruptsInFlightEval` now installs a Go callback on the Runtime and waits for JavaScript to invoke it before calling Close. This proves the script has entered JavaScript execution, rather than relying on the owner's `executing` flag which is set immediately before the callback starts.
 
 **Status:** production fix and deterministic test update committed to main; local focused/full validation pending. No additional test file. CI ignored.
+
+## Stage 1500 — TestBrowserCloseClosesPageRuntimeOwner assertion mismatch
+
+**Reported failure:** `page_test.go:4847: Eval after Browser.Close error = goheadless: page is closed, want no active context`.
+
+**Analysis:** `Browser.Close()` closes managed pages by calling `Page.Close()`. `Page.Close()` marks the page closed before stopping and detaching its Runtime owner. `Page.Eval()` checks the closed state first and correctly returns `goheadless: page is closed`; it does not reach the later missing-context check. `no active JavaScript context` is the expected error for an open page that has no active JavaScript Runtime, not for a closed page.
+
+**Fix:** updated `TestBrowserCloseClosesPageRuntimeOwner` to assert `page is closed` after `Browser.Close()`. No production code change was needed; changing the production guard to satisfy the old assertion would weaken the closed-page contract. Runtime owner termination and `Browser.NewPage()` rejection assertions remain intact.
+
+**Status:** test correction committed to main; local focused/full validation pending. CI ignored.
