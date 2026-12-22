@@ -14189,3 +14189,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1256 — constrained auto width and horizontal auto margins](development/1256-stage-constrained-auto-width-auto-margins.md)
+
+
+### Stage 1257 — min-width overflow and auto margins
+
+**Status: IMPLEMENTATION AND REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Fix min-width-constrained auto-width overflow so horizontal auto margins remain zero rather than becoming negative.
+- [x] Cover a promoted BFC with `min-width: 120%` and horizontal auto margins.
+- [x] Assert 960px used width, zero side margins, and X=0 overflow origin.
+- [x] Assert vertical percentage margins and descendant/ancestor geometry remain correct.
+- [x] Keep the regression in `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1257 — min-width overflow and auto margins](development/1257-stage-min-width-overflow-auto-margins.md)
