@@ -4746,3 +4746,14 @@ go test ./... -count=1 -v -timeout 300s
 | Keep the cancellation and no-commit assertions | Retained | 100% test implementation | The existing regression still asserts context cancellation, exactly one observer call, no async script execution, no candidate resource commit, and no remaining fetch workers. No new test file. |
 | Validate focused regression and full local suite | Pending user execution | 0% validation | After syncing `main`, run `go test ./... -run '^TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels$' -count=30 -timeout 300s`, then `go test ./... -count=1 -v -timeout 300s`. CI remains ignored. |
 | Keep work on main and group tests by module | Complete | 100% | Direct main-branch update; regression remains in `page_pipeline_test.go`. |
+
+
+### Stage 1664 — Correctly target the async observer-cancellation fixture (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recheck the Stage 1663 test-fixture update against current main | Completed | 100% review | The previous automated replacement matched an earlier identical Page literal elsewhere in `page_pipeline_test.go`; it did not change the Page created inside `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels`. Current-main inspection exposed that the target fixture still had a zero `navSeq`. |
+| Apply the navigation sequence to the exact regression fixture | Implemented | 100% implementation | Commit `2815587` edits the Page literal inside the named test function itself to set `navSeq: 1017`, matching its candidate and parser session. This is a narrowly scoped test-only correction; production filtering remains unchanged. |
+| Verify the observer now receives the async request | Pending user execution | 0% validation | The test already asserts exactly one observer call and cancellation propagation. Run the focused test repeatedly to confirm it reaches that assertion and returns `context.Canceled`. |
+| Run the full local test suite | Pending user execution | 0% validation | After focused success, run `go test ./... -count=1 -v -timeout 300s`. Ignore all CI results. |
+| Keep tests grouped in the existing module test file | Complete | 100% | Reuses `page_pipeline_test.go`; no new test file. |
