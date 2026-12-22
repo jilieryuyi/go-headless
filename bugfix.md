@@ -1124,3 +1124,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - The test now captures owner queue occupancy, owner execution state, and a goroutine dump when worker startup, queue saturation, result delivery, coordinator termination, owner request completion, or accepted-result delivery times out.
 - Commits: deterministic scheduling `0c003d2`; timeout diagnostics `02807b0`; newline formatting `cd002ef`; worker-start timeout dump `3675946`.
 - **Status:** deterministic regression and diagnostics are implemented; local focused repetition is still required. The source review has not established a production root cause for the reported timeout. Do not mark this issue fixed until the focused test passes and, if it fails, the new dump identifies the blocked goroutine.
+
+
+### BF-117 aggregate async script budget test determinism
+
+- Replaced the aggregate-budget regression's 100ms/150ms fetch delays with per-URL release gates.
+- Both budget contenders and both sibling workers are held until the bounded worker pool has started. The first 8-byte response is released and its successful terminal result is observed before the second 8-byte response is released against the 10-byte aggregate source limit.
+- The test then verifies exactly one aggregate-budget failure, four canceled terminal results, coordinator completion, and zero active fetch workers.
+- This changes regression scheduling only; no production fetch/coordinator behavior changed. Commits: `f666e21`, `c39347a`.
+- **Status:** implementation complete; focused repeated local execution remains pending. CI ignored.
