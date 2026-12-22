@@ -3665,3 +3665,29 @@ func TestLayoutHiddenBFCAutoHeightConflictingBoundsTrailingMarginStrut(t *testin
   })
  }
 }
+
+
+// Stage 1180: border-box height constraints include vertical padding and borders.
+func TestLayoutBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
+ source := `<html><head><style>
+  body { margin: 0; }
+  .box { box-sizing: border-box; height: 20px; padding-top: 2px; padding-bottom: 6px; border-top-width: 3px; border-bottom-width: 4px; }
+ </style></head><body><div class="box"></div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ if len(boxes) != 1 || len(boxes[0].Children) != 1 {
+  t.Fatalf("unexpected layout structure: %+v", boxes)
+ }
+ box := boxes[0].Children[0]
+ if box.Content.Height != 5 {
+  t.Errorf("border-box content height = %v, want 5 (20 - 2 - 6 - 3 - 4)", box.Content.Height)
+ }
+ if box.Content.Y != 5 {
+  t.Errorf("content y = %v, want 5 (top border + padding)", box.Content.Y)
+ }
+ if box.BorderTop != 3 || box.BorderBottom != 4 || box.PaddingTop != 2 || box.PaddingBottom != 6 {
+  t.Errorf("unexpected vertical edges: border=(%v,%v) padding=(%v,%v)", box.BorderTop, box.BorderBottom, box.PaddingTop, box.PaddingBottom)
+ }
+}
