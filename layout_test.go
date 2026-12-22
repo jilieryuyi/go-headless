@@ -12312,6 +12312,54 @@ func TestLayoutAdjacentAtomicInlineBoxesKeepTheirOwnMargins(t *testing.T) {
 	}
 }
 
+
+// TestLayoutAdjacentAtomicInlineBoxesKeepMixedSignMargins verifies that
+// negative margins remain independent across each atomic inline boundary.
+// The adjoining values add rather than collapsing into a positive/negative
+// margin strut, including the overlapping atomic-to-atomic case.
+func TestLayoutAdjacentAtomicInlineBoxesKeepMixedSignMargins(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.first { height: 10px; margin-bottom: 12px; }
+		.atomic { display: inline-block; width: 40px; height: 10px; margin-top: -8px; margin-bottom: -15px; }
+		.atomic.second { margin-top: 6px; margin-bottom: 7px; }
+		.last { height: 10px; margin-top: -20px; }
+	</style></head><body><div class="parent">
+		<div class="first"></div>
+		<div class="atomic"></div>
+		<div class="atomic second"></div>
+		<div class="last"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 4 {
+		t.Fatalf("parent child boxes = %d, want first block, two atomic inline-blocks, and last block", len(parent.Children))
+	}
+	first, atomicA, atomicB, last := parent.Children[0], parent.Children[1], parent.Children[2], parent.Children[3]
+	gaps := []struct {
+		name string
+		got  float64
+		want float64
+	}{
+		{name: "block to atomic", got: atomicA.Content.Y - (first.Content.Y + first.Content.Height), want: 4}, // 12px + -8px
+		{name: "atomic to atomic", got: atomicB.Content.Y - (atomicA.Content.Y + atomicA.Content.Height), want: -9}, // -15px + 6px
+		{name: "atomic to block", got: last.Content.Y - (atomicB.Content.Y + atomicB.Content.Height), want: -13}, // 7px + -20px
+	}
+	for _, gap := range gaps {
+		if gap.got != gap.want {
+			t.Errorf("%s content gap = %v, want %v; mixed-sign margins across atomic inline boundaries must remain separate", gap.name, gap.got, gap.want)
+		}
+	}
+}
+
 func TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing.T) {
 	source := `<html><head><style>
 		html, body { margin: 0; }
