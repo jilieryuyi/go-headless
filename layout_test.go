@@ -10949,7 +10949,11 @@ func TestLayoutNestedEmptyBottomMarginPercentageUsesContainingBlockWidth(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	parent := boxes[0].Children[0]
+	body := boxes[0].Children[0]
+	if len(body.Children) != 1 {
+		t.Fatalf("body children = %d, want parent", len(body.Children))
+	}
+	parent := body.Children[0]
 	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
 		t.Fatalf("unexpected nested empty block structure: parent=%+v", parent)
 	}
