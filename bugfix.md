@@ -3463,3 +3463,15 @@ The fixture's natural scroll-container content height is 130px (70px inner borde
 The test checks expected box ancestry, the 400px outer height, 130px scroll-container height, 30px inner vertical edges, and natural 40px descendant/content heights. No production change or new test file was indicated by source inspection.
 
 **Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
+
+## Stage 1511 — flow-root with overflow:clip and auto-height percentage definiteness
+
+Added `TestLayoutNestedBFCFlowRootOverflowClipAutoHeightDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`.
+
+This regression separates the BFC trigger from the overflow value: `overflow: clip` alone does not establish a BFC, but the explicit `display: flow-root` does. The flow-root clipper has auto height and contains a 70px inner border-box plus a 60px sibling filler, for 130px natural content height.
+
+The clipper's auto used height remains indefinite for percentage sizing. The inner content-box BFC's `min-height: 60%` and `max-height: 40%` therefore remain unresolved; its content height stays at 40px, and its descendant's `height: 50%` remains auto at 40px. This also confirms that adding clipping does not accidentally convert an auto height into a definite containing-block height.
+
+The test checks the expected box ancestry, 400px outer height, 130px clipper height, 30px inner vertical edges, 40px inner content, and 40px descendant/content heights. No production change or new test file was indicated by source inspection.
+
+**Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
