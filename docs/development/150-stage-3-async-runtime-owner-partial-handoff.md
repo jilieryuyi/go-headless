@@ -65,3 +65,15 @@ go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfter
 ```
 
 If it fails, retain the complete goroutine dump and repair the first blocked state. If it passes, run the adjacent async handoff/cancellation tests, then the full local suite and `go vet ./...`. CI remains ignored.
+## Stage 150 follow-up review — 2026-12-22 (result-channel and shutdown audit)
+
+A third review checked the remaining paths that could otherwise strand the coordinator after partial handoff:
+
+- Every script job has one terminal-result path: direct publication on enqueue rejection; publication from an accepted completion's apply or discard; publication by a worker that claims a job after cancellation; or publication by the coordinator for jobs left buffered after workers exit.
+- `results` and `delivered` are both buffered to `jobCount`. Since each job can be accounted for only once and accepted completions are a subset of all jobs, callbacks do not need the navigation goroutine to drain either channel before they can publish.
+- The coordinator waits for `workers.Wait()` before draining unclaimed jobs and reading the final accepted-handoff count. This avoids racing its drain against workers still claiming jobs.
+- Runtime-owner shutdown drains pending host completions through their discard callbacks; normal consumption invokes apply. The async callback publishes its terminal result before its acknowledgement in either path.
+
+No deterministic production deadlock was established by this audit. The remaining uncertainty is runtime reproduction of the queue-full/partial-acceptance interleaving, not a demonstrated source defect. Do not change queue semantics or mark BF-117 complete without the focused test result and, if failing, its complete goroutine dump.
+
+The current local validation blocker reported by the user was Windows linker temporary-output disk exhaustion. Redirecting `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` to a drive with sufficient free space is an environment workaround; it does not count as a test result.
