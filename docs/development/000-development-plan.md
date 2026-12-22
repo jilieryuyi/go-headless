@@ -11902,3 +11902,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 186eb22d5c15f0c1ac772018f2d95549c8e96e6b.
 **Validation note:** committed directly to `main`. The GitHub repository connector does not provide a local Go runtime; the regression matrix has not been execution-verified.
+
+### Stage 1223 — Overflow shorthand/longhand cascade integration
+
+**STATUS: INTEGRATION REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add an end-to-end layout regression proving overflow longhands override the shorthand before BFC classification.
+- [x] Verify `overflow:hidden; overflow-x:clip; overflow-y:visible` does not contain the child's top margin (computed clip/visible).
+- [x] Verify `overflow:clip; overflow-y:auto` establishes a BFC after the other axis computes from clip to hidden.
+- [x] Assert actual child-to-container offsets through `Document.Layout`, not only the internal classifier.
+- [x] Keep coverage in the existing `layout_test.go`; no new test file and no production-code change.
+- [ ] Run the focused overflow shorthand/longhand tests and related BFC margin-collapse tests.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** 2c086d89e9a4989016a063dd58c2d4f1c29ec385.
+**Validation note:** committed directly to `main`. Local Go execution is unavailable through the GitHub connector; expected child offsets have not been execution-verified.
