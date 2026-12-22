@@ -2528,6 +2528,11 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 			"/second.js": secondRelease,
 			"/cancelled-sibling.js": siblingRelease,
 			"/cancelled-sibling-2.js": siblingRelease,
+			// Keep jobs behind the initial four workers from racing ahead
+			// after /first.js frees a worker but before /second.js reports
+			// the aggregate-budget failure.
+			"/queued-5.js": siblingRelease,
+			"/queued-6.js": siblingRelease,
 		},
 		bodies: map[string][]byte{
 			"/first.js": []byte("12345678"),
