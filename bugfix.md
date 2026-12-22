@@ -2718,3 +2718,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected behavior:** Whitespace-only wrappers remain transparent, but they must not erase the non-whitespace text boundary. The two empty promoted block struts therefore remain separate (23px expected gap).
 - **Production code:** Unchanged pending local failure diagnostics; this stage expands coverage of flattened boundary propagation.
 - **Validation:** Local focused/full tests pending; GitHub connector cannot run Go tests. CI ignored.
+
+
+## Stage 1356 — nested inline element amid transparent contents siblings
+
+- **Regression:** Added an inline-element counterpart to Stage 1355. Whitespace-only `display:contents` siblings surround a nested inline `span`, with the complete sequence flattened into the parent flow.
+- **Expected behavior:** The whitespace wrappers remain transparent, but the inline element still separates the empty block margin struts (23px expected gap).
+- **Production code:** Unchanged; this expands coverage of the same boundary-propagation invariant.
+- **Validation:** Focused/full local tests pending. The GitHub connector cannot execute Go tests; CI ignored.
