@@ -59,6 +59,30 @@ func (p *Page) RenderConfig() RenderConfig {
 	return p.renderConfig
 }
 
+// navigationOwnerIsActive reports whether a committed navigation still owns
+// the live Page realm. A Page may be closed after commit while Navigate is
+// waiting for the previous Runtime owner to finish shutting down.
+func (p *Page) navigationOwnerIsActive(doc *Document, owner *pageRuntimeOwner, generation uint64) bool {
+	if p == nil {
+		return false
+	}
+	p.navMu.Lock()
+	closed := p.closed
+	p.navMu.Unlock()
+	if closed {
+		return false
+	}
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	if p.document != doc || p.jsGeneration != generation {
+		return false
+	}
+	p.ownerMu.Lock()
+	active := p.jsOwner == owner
+	p.ownerMu.Unlock()
+	return active
+}
+
 // Navigate requests a URL and replaces the page's document with the parsed HTML response.
 // Non-2xx HTTP responses are still parsed and exposed; callers can inspect StatusCode.
 // OnRequest runs after the response is received and before the candidate document
@@ -428,20 +452,23 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
 	// Publish parser-time DOM mutations only after the candidate becomes active.
 	parserExecution.commitChanges()
-	// OnChange callbacks may synchronously navigate and close this document's
-	// Runtime owner. A committed outer navigation remains successful, but must
-	// not dispatch lifecycle work or OnLoad for a document that is no longer active.
-	p.jsMu.Lock()
-	stillActive := p.document == doc
-	p.jsMu.Unlock()
-	if !stillActive {
+	// OnChange callbacks, Page.Close, or a newer navigation may retire this
+	// committed realm while the previous Runtime owner is shutting down. The
+	// commit remains successful, but retired realms must not receive load work.
+	if !p.navigationOwnerIsActive(doc, owner, navigationSeq) {
 		return nil
 	}
 	loadContext, cancelLoad := context.WithTimeout(context.Background(), scriptExecutionLimit)
 	loadErr := parserExecution.dispatchLifecycleEvent(loadContext, "window", "load", "complete")
 	cancelLoad()
 	if loadErr != nil {
+		if !p.navigationOwnerIsActive(doc, owner, navigationSeq) {
+			return nil
+		}
 		return fmt.Errorf("goheadless: dispatch window load: %w", loadErr)
+	}
+	if !p.navigationOwnerIsActive(doc, owner, navigationSeq) {
+		return nil
 	}
 	p.notifyLoad(doc)
 	return nil
