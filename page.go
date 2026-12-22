@@ -765,6 +765,11 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 		response.Request = request
 		p.notifyRequest(request, response, loaded.Body, navigationSeq)
+		// Request observers may synchronously close the Page/Browser. Do not
+		// parse or expand a response belonging to a canceled candidate.
+		if err := ctx.Err(); err != nil {
+			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+		}
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return "", fmt.Errorf("goheadless: load CSS import %s: unexpected HTTP status %d", resolved.Redacted(), loaded.StatusCode)
 		}
