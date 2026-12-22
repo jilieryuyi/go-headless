@@ -4329,3 +4329,12 @@ The deadline branch now uses a labeled break (`break waitForProgress`). In Go, a
 #### Stage 1639 follow-up — Make both optional callback slots explicit in the regression
 
 The initialization/shutdown panic test now supplies a non-nil no-op wake handler followed by the cleanup handler. This removes nil from the variadic callback setup and makes the expected slot ordering unambiguous. The production cleanup path also runs before the constructor receives an initialization error, with a single-use guard preventing duplicate cleanup during deferred unwinding.
+
+
+### Stage 1640 — Make pending-completion shutdown-discard test deterministic (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose intermittent/missing discard callback assertion | Complete | 100% | The test started `owner.close()` and immediately released the active request. Since `close()` signals `owner.stop` in its goroutine, the owner could finish the request and dequeue/apply the queued completion before shutdown was observable. In that valid ordering, the completion is not pending at shutdown and its discard callback must not run. |
+| Synchronize test on shutdown signal before releasing active request | Implemented; local validation pending | 100% implementation | The existing lifecycle test now waits for `owner.stop` to close before releasing the active request. This guarantees the queued completion is still pending when the owner resumes and exercises the shutdown drain/discard path. No production behavior changed. |
+| Keep lifecycle tests grouped and validate | Awaiting user local run | 0% validation | Re-run the focused initialization/shutdown callback panic test repeatedly, then Runtime-owner tests and the full suite. CI ignored. |
