@@ -4522,3 +4522,70 @@ func TestLayoutConstrainedHeightBlocksLastChildMarginCollapse(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1208: percentage heights only block empty-through margin collapse
+// when they resolve to a non-zero used height.
+func TestLayoutPercentageHeightEmptyBlockMarginCollapseDefiniteness(t *testing.T) {
+	tests := []struct {
+		name string
+		parentStyle string
+		emptyHeight string
+		wantEmptyHeight float64
+		wantFollowingGap float64
+	}{
+		{
+			name: "indefinite percentage height behaves as auto",
+			emptyHeight: "50%",
+			wantEmptyHeight: 0,
+			wantFollowingGap: 40,
+		},
+		{
+			name: "definite zero percentage height remains collapsible",
+			parentStyle: "height: 200px;",
+			emptyHeight: "0%",
+			wantEmptyHeight: 0,
+			wantFollowingGap: 40,
+		},
+		{
+			name: "definite nonzero percentage height prevents empty-through collapse",
+			parentStyle: "height: 200px;",
+			emptyHeight: "10%",
+			wantEmptyHeight: 20,
+			wantFollowingGap: 80,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { ` + tc.parentStyle + ` }
+				.before { height: 10px; margin-bottom: 10px; }
+				.empty { height: ` + tc.emptyHeight + `; margin-top: 20px; margin-bottom: 30px; }
+				.after { height: 10px; margin-top: 40px; }
+			</style></head><body><div class="parent">
+				<div class="before"></div><div class="empty"></div><div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 {
+				t.Fatalf("unexpected root layout: %+v", boxes)
+			}
+			children := boxes[0].Children[0].Children
+			if len(children) != 3 {
+				t.Fatalf("got %d parent children, want 3", len(children))
+			}
+			before, empty, after := children[0], children[1], children[2]
+			if got := empty.Content.Height; got != tc.wantEmptyHeight {
+				t.Errorf("empty candidate height = %v, want %v", got, tc.wantEmptyHeight)
+			}
+			gotGap := after.Content.Y - (before.Content.Y + before.Content.Height)
+			if gotGap != tc.wantFollowingGap {
+				t.Errorf("following-flow gap = %v, want %v; empty height declaration %q with parent %q",
+					gotGap, tc.wantFollowingGap, tc.emptyHeight, tc.parentStyle)
+			}
+		})
+	}
+}
