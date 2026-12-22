@@ -1811,3 +1811,20 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Promoted flow-root margin interaction through nested display: contents (2026-12-22)
+
+- **Review:** Existing promoted-BFC tests verified descendant-margin containment and zero external margins, but did not combine non-zero external flow-root margins with descendant margins after promotion through nested `display: contents`.
+- **Regression:** Added a case to the existing `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` table in `layout_test.go`; no new test file.
+- **Expected geometry:** Parent top position 10px; promoted flow-root top margin 20px plus descendant top margin 30px places the grandchild at 60px. The descendant's 30px/40px margins remain inside the flow-root, yielding 80px flow-root height; its own 20px top margin makes parent content height 100px. Parent bottom margin 15px collapses with the next sibling's 5px margin, placing that sibling at 125px.
+- **Production code:** No change; the new case guards both sides of the promoted BFC boundary.
+- **Commit:** `26594feb575de0bdcc5497ad9dd73f34de67b9ab`.
+- **Validation:** Not run locally in this session. CI ignored.
+- **PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutDisplayContentsPreservesPromotedBFCBoundaries$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
