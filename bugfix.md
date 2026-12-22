@@ -1179,3 +1179,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - The first diagnostic checkpoint had previously been captured too early. Commit `8fcb1a3` moved it until after the accepted completion occupies the final Runtime-owner queue slot, so the snapshot now represents the intended accepted-handoff state.
 - **Assessment:** the focused partial-handoff interleaving passed 20 consecutive local executions. This is meaningful targeted validation, not proof that all async handoff paths or the full repository test suite pass. No production scheduling change is justified by the current evidence; the coordinator's queue-full branch is behaving as expected in this repeated test.
 - **Next validation:** run the adjacent async fetch/handoff/cancellation regressions, then the full local Go suite and `go vet ./...`. CI ignored. Tests remain grouped in `page_pipeline_test.go`.
+
+
+## BF-117 — adjacent async handoff regression validation update (2026-12-22)
+
+- **User-reported result:** The supplied `bf117-adjacent.log` shows all selected adjacent async resource-fetch, Runtime-owner completion queue, shutdown, cancellation, aggregate-budget, and script-pipeline tests passing. The partial-handoff regression also completed with `PASS` on each occurrence shown.
+- **Diagnostic interpretation:** Goroutine stack snapshots appear in the verbose log even though the corresponding test subsequently passes. These are test diagnostics; the visible output contains no `FAIL`, panic, or timeout marker. Do not interpret a stack dump alone as a deadlock.
+- **Assessment:** BF-117's deterministic partial-handoff case and the adjacent focused regression set have passed in the user's local run. This is focused validation only; the full repository suite and `go vet ./...` remain unreported.
+- **Next:** Continue with broader local validation after the focused async regression set. CI remains intentionally ignored; tests remain grouped in `page_pipeline_test.go`.
