@@ -13841,3 +13841,54 @@ func TestLayoutNestedBFCAutoHeightBorderBoxMaxHeightDoesNotResolveDescendantPerc
 		t.Errorf("descendant percentage height incorrectly resolved: target/content = %v/%v, want natural 140/140", target.Content.Height, content.Content.Height)
 	}
 }
+
+// Stage 1508: natural content above conflicting border-box min/max constraints overflows without resolving descendant percentage height.
+func TestLayoutNestedBFCAutoHeightBorderBoxMinHeightOverridesMaxHeightAboveNaturalContent(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; height: 400px; }
+		.middle {
+			display: flow-root;
+			box-sizing: border-box;
+			min-height: 160px;
+			max-height: 100px;
+			padding: 10px 0;
+			border: 5px solid;
+		}
+		.target { display: flow-root; height: 50%; }
+		.content { height: 180px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested border-box min/max layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	content := target.Children[0]
+	verticalEdges := middle.PaddingTop + middle.PaddingBottom + middle.BorderTop + middle.BorderBottom
+	if outer.Content.Height != 400 || verticalEdges != 30 {
+		t.Errorf("outer height/vertical edges = %v/%v, want 400/30", outer.Content.Height, verticalEdges)
+	}
+	// min-height wins over max-height: the 160px border-box minimum leaves
+	// 130px content after vertical edges. Natural content is 180px, so it
+	// overflows the middle BFC; its specified height remains auto and must
+	// not resolve target's percentage height against the 130px used height.
+	if middle.Content.Height != 130 {
+		t.Errorf("middle content height = %v, want 130 from border-box min-height", middle.Content.Height)
+	}
+	if target.Content.Height != 180 || content.Content.Height != 180 {
+		t.Errorf("descendant percentage height incorrectly resolved: target/content = %v/%v, want natural 180/180", target.Content.Height, content.Content.Height)
+	}
+}
