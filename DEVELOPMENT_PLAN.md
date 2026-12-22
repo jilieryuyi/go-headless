@@ -5071,8 +5071,18 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Diagnose three subtest failures | Completed | 100% | All three display variants failed at the same layout-tree shape assertion. The fixture used a `span` containing a block `div`; HTML parsing repairs this invalid content nesting and therefore does not preserve the assumed atomic parent/child/sibling tree. |
-| Correct the test fixture | Completed | 100% | Updated `TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow` to use a `div` container with CSS display variants (`inline-block`, `inline flow-root`, `inline flow-root list-item`). Updated the expected tag name accordingly. |
-| Preserve production layout implementation | Complete | 100% | No production source change: the failure was in test markup, not in the atomic inline BFC algorithm. Retain geometry assertions for descendant margin containment and following block placement. |
+| Diagnose three subtest failures | Completed | 100% | All three display variants failed at the same layout-tree shape assertion. The fixture markup was valid after the prior correction; the test navigated only `html -> body` and mistakenly treated the body as `.host`, omitting the actual host wrapper from the traversal. |
+| Correct the test fixture | Completed | 100% | The prior Stage 1693 commit correctly changed the wrapper to `div`; this stage fixes the remaining tree navigation to `html -> body -> .host`, matching the nested `display:contents` regression's existing traversal. Added an explicit root/body/host shape guard. |
+| Preserve production layout implementation | Complete | 100% | No production source change: the failure was a test traversal bug, not invalid HTML or an atomic inline BFC defect. Retain geometry assertions for descendant margin containment and following block placement. |
 | Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat tests in this session. Ignore CI completely. |
 | Keep tests grouped and work on main | Complete | 100% | Updated existing `layout_test.go`; no new test file or branch. |
+
+### Stage 1694 — Correct document-tree traversal in atomic inline margin regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose repeated sibling-structure failure | Completed | 100% | The layout tree is `html -> body -> .host -> [atomic, next]`. The failing test assigned `boxes[0].Children[0]` (the body box) to `host`, then incorrectly expected the body's single host child to be two siblings. Stage 1692's nested-contents test already traverses the extra host level correctly. |
+| Correct test traversal | Completed | 100% | Updated the three-display regression to validate the html/body/host chain and then inspect `.host`'s two children. |
+| Keep production behavior unchanged | Complete | 100% | No layout implementation changes; the assertion was reading the wrong parent level. |
+| Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore CI completely. |
+| Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
