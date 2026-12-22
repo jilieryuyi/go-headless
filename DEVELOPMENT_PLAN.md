@@ -2990,3 +2990,11 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 |---|---|---:|---|
 | Verify mixed-sign adjacent sibling margins in actual layout geometry across a non-empty promoted `overflow:clip` | Implemented; local validation pending | 100% implementation | Added `TestLayoutPromotedOverflowClipSiblingMixedSignMarginGeometry` to existing `layout_test.go`. It asserts mixed-sign collapsed gaps of 5px (17 + -12) and 6px (25 + -19), plus the 41px ancestor BFC content height. This complements Stage 1542's positive-only geometry coverage. No new test file or production code changes. Test commit: `46ab03c8d574b6955267aecab0b10acc1e6f8ba2`; stage record: `b0f474770e34bae2a6200aa2be2d4eb047053234`. Focused and full local validation remain pending; CI ignored. |
 
+
+
+### Stage 1544 — consecutive promoted overflow:clip siblings (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover adjacent non-empty promoted `overflow:clip` siblings and their pairwise margin collapse in actual layout geometry | Implemented; local validation pending | 100% implementation | Added `TestLayoutConsecutivePromotedOverflowClipSiblingMarginGeometry` to existing `layout_test.go`. It checks 22px, 22px, and 9px sibling gaps, both clips' 10px children, and the 93px parent BFC content height. Aggregate height expectation was recalculated and corrected before finalizing the stage record. No new test file or production code changes. Test commits: `3258d077b0a97b5fe7b037ad0ccb4184e5b5dcf2`, `74f85c99a696ddbd4ea7672bdf476d146039995f`; stage record: `1020558db3a14d29eaca239b1dad03aa30649e52`. Focused and full local validation remain pending; CI ignored. |
+
