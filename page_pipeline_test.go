@@ -9377,9 +9377,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		case <-time.After(time.Millisecond):
 		}
 	}
-	t.Logf("%s", diagnosticDump("first completion accepted; second fetch still gated", results, done))
 	close(rejectedRelease)
-	t.Logf("%s", diagnosticDump("second completion released for queue-full rejection", results, done))
 
 	select {
 	case result := <-results:
