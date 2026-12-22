@@ -1776,3 +1776,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1345 — preserve inline formatting boundaries through nested display: contents](docs/development/1345-stage-inline-boundaries-display-contents.md)
+
+
+### Stage 1345 — empty-block struts across inline boundaries promoted by display: contents
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve complete empty-block struts in BFC sibling flow | Implemented; validation pending | 100% implementation | Updated BFC child-flow accounting to retain the complete prior empty-block strut. Adjacent empty blocks combine positive/negative extrema; inline text/elements preserve the two independently collapsed strut values; whitespace-only text remains transparent. Reuses Stage 1345's grouped regression in `layout_test.go`; no new test file. |
+| Validate Stage 1345 and adjacent layout regressions | Pending user-local execution | 0% validation | GitHub file operations cannot execute Go tests. Run the focused Stage 1345 test, adjacent empty-block/display-contents/BFC tests, then `go test ./... -count=1 -v -timeout 10s`. CI is ignored. |
