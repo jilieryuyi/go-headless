@@ -14520,11 +14520,15 @@ func TestLayoutOverflowClipUsesComputedOverflowAxes(t *testing.T) {
 		.clip { overflow: clip; }
 		.clip-x { overflow-x: clip; overflow-y: visible; }
 		.clip-with-hidden-axis { overflow: clip; overflow-y: hidden; }
+		.clip-auto { overflow: clip auto; }
+		.clip-scroll { overflow-x: clip; overflow-y: scroll; }
 		.longhand-overrides-shorthand { overflow: hidden; overflow-x: clip; overflow-y: visible; }
 	</style></head><body>
 		<div class="clip"></div>
 		<div class="clip-x"></div>
 		<div class="clip-with-hidden-axis"></div>
+		<div class="clip-auto"></div>
+		<div class="clip-scroll"></div>
 		<div class="longhand-overrides-shorthand"></div>
 	</body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
@@ -14538,6 +14542,8 @@ func TestLayoutOverflowClipUsesComputedOverflowAxes(t *testing.T) {
 		{".clip", "clip", "clip", true, false},
 		{".clip-x", "clip", "visible", true, false},
 		{".clip-with-hidden-axis", "hidden", "hidden", false, true},
+		{".clip-auto", "hidden", "auto", false, true},
+		{".clip-scroll", "hidden", "scroll", false, true},
 		{".longhand-overrides-shorthand", "clip", "visible", true, false},
 	}
 	for _, tc := range cases {
