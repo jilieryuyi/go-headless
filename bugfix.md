@@ -2244,3 +2244,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression coverage only.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1288](docs/development/1288-stage-content-box-descendant-min-height.md).
+
+
+## Stage 1289 — transitive definiteness isolation through nested auto-height BFCs
+
+- **Coverage gap:** Stages 1287–1288 tested a percentage min-height directly beneath an auto-height BFC whose used height was clamped by percentage max-height. They did not cover an additional auto-height BFC wrapper between the clamp and the constrained descendant.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPercentageMinHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/wrapper/inner content heights are 400px/200px/40px/40px; inner vertical padding and borders total 30px. The inner percentage min-height remains unresolved and preserves 40px natural content.
+- **Production code:** No change; regression coverage only.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1289](docs/development/1289-stage-transitive-bfc-percentage-definiteness.md).
