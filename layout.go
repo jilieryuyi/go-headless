@@ -1348,10 +1348,17 @@ func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) ve
 	}
 	topStrut := emptyBlockTopMarginStrut(node, box, rules)
 	bottomStrut := emptyBlockBottomMarginStrut(node, box, rules)
-	// Retain any extrema already accumulated while laying out earlier empty
-	// siblings; the explicit descendant walk supplements missing last-child
-	// margins and is idempotent for extrema already present in the box strut.
-	bottomStrut = bottomStrut.addStrut(box.bottomMarginStrut)
+	// overflow:clip does not establish a BFC, but with multiple in-flow
+	// children only the last child's bottom edge adjoins the clip's outer
+	// bottom edge. layoutBlock's accumulated strut also contains interior
+	// sibling margins, so do not union it back into this reconstructed edge.
+	first, last := firstInFlowBlockChild(node, rules), lastInFlowBlockChild(node, rules)
+	if !overflowClipAllowsEmptyThrough(computeNodeStyle(node, rules)) ||
+		first == nil || last == nil || first == last {
+		// Retain extrema already accumulated for ordinary empty chains and
+		// the single-child overflow:clip through-strut case.
+		bottomStrut = bottomStrut.addStrut(box.bottomMarginStrut)
+	}
 	return topStrut.addStrut(bottomStrut)
 }
 
@@ -1374,6 +1381,13 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 	strut := box.bottomMarginStrut.add(box.authoredBottomMargin)
 	if establishesBlockFormattingContext(style) {
 		return strut
+	}
+	first, last := firstInFlowBlockChild(node, rules), lastInFlowBlockChild(node, rules)
+	if overflowClipAllowsEmptyThrough(style) && first != nil && last != nil && first != last {
+		// The accumulated bottom strut includes margins between the clip's
+		// children. Those are internal sibling margins, not part of the
+		// clip's external bottom edge; rebuild it from the authored edge.
+		strut = newVerticalMarginStrut(box.authoredBottomMargin)
 	}
 	last := lastInFlowBlockChild(node, rules)
 	if last == nil || len(box.Children) == 0 {
