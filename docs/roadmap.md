@@ -13621,3 +13621,14 @@ Status: regression committed; local validation pending.
 - [x] Keep the existing nested signed-margin-strut regression matrix grouped in `layout_test.go`; no duplicate test file added.
 - [ ] Run focused margin-collapse tests, the full layout suite, full Go tests, and vet; record local results.
 - [ ] Defer `clear`/clearance behavior until float layout is implemented; do not approximate float-dependent positioning. Ignore CI results.
+
+
+### Stage 1217 — Expand signed first-child margin-collapse coverage
+
+**Status: REGRESSION MATRIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Expand the existing first-child/min-height integration test to cover positive and negative child top margins under both positive and zero min-height.
+- [x] Assert the child content origin remains adjoining to the parent's content origin in every case; min-height affects sizing, not this top-edge adjacency rule.
+- [x] Keep all cases in `layout_test.go`; no additional test file.
+- [ ] Run focused min-height/top-margin and complete margin-collapse tests, full Go tests, and vet; record actual local results.
+- [ ] Continue auditing nested empty-block struts. Keep float-dependent clearance deferred until float layout exists; ignore CI results.
