@@ -196,7 +196,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if child.Type != xhtml.ElementNode { continue }
 		childStyle := computeNodeStyle(child, rules)
 		if childStyle["display"] == "none" { continue }
-		if isInlineLevelDisplay(childStyle["display"]) && !shouldLayoutAtomicInlineBlock(child, childStyle["display"], rules) {
+		atomicInlineBoundary := isInlineLevelDisplay(childStyle["display"]) &&
+			shouldLayoutAtomicInlineBlock(child, childStyle["display"], rules)
+		if isInlineLevelDisplay(childStyle["display"]) && !atomicInlineBoundary {
 			// An inline-level box is a line-box boundary even though its own
 			// geometry is outside this block-only layout subset. Preserve the
 			// previous block's bottom margin and apply the next top margin
@@ -206,6 +208,14 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 				inlineBoundarySincePrevious = true
 			}
 			continue
+		}
+		if atomicInlineBoundary && previousFlowBox != nil {
+			// Atomic inline-level boxes retain their own layout box in this
+			// subset, but their margins do not collapse with block siblings.
+			// Treat the inline-level boundary like skipped inline content on
+			// its leading edge while still laying out the atomic box itself.
+			hasPreviousBlock = false
+			inlineBoundarySincePrevious = true
 		}
 		childTopStrut := blockTopMarginStrut(child, contentWidth, rules)
 		childY := cursor
@@ -249,8 +259,8 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			shiftLayoutBoxY(childBox, targetY-childBox.Content.Y)
 		}
 		previousFlowNode, previousFlowBox = child, childBox
-		inlineBoundarySincePrevious = false
-		hasPreviousBlock = true
+		inlineBoundarySincePrevious = atomicInlineBoundary
+		hasPreviousBlock = !atomicInlineBoundary
 	}
 	contentHeight := cursor - box.Content.Y
 	lastBlockChild := lastInFlowBlockChild(node, rules)
