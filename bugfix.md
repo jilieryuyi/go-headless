@@ -1623,3 +1623,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## BFC boundaries across `display: contents` promotion (2026-12-22)
+
+- **Regression:** Added `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` to the existing `layout_test.go`.
+- **Cases:** (1) `overflow:hidden`, margin and padding on a boxless contents wrapper must not create a BFC boundary; promoted ordinary block margins can still collapse through it. (2) A promoted `display:flow-root` descendant remains a real BFC box and contains its descendant's vertical margins.
+- **Geometry assertions:** The ordinary promoted block case expects the parent/descendant top at 30px and parent content height 10px. The flow-root case expects parent top 10px, grandchild top 40px, parent content height 80px, and following sibling top 105px.
+- **Commits:** `d5eacbcf5edf073d8d1622be969a17c7a8033d7f` (initial coverage), `ff6fb2090e427622b381845f8d4ec2edfb00991d` (fixture correction).
+- **Validation:** Not executed in this session; local validation pending. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestLayoutDisplayContentsPreservesPromotedBFCBoundaries|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse|TestDisplayContentsFlattensNestedLayoutBoxes)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
