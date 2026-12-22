@@ -3440,8 +3440,8 @@ func TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch(t *tes
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate)
-	if err == nil || !strings.Contains(err.Error(), "test resource budget exhausted") {
-		t.Fatalf("execution error = %v, want shared script source budget rejection", err)
+	if err == nil || !errors.Is(err, errResourceBudgetExceeded) {
+		t.Fatalf("execution error = %v, want aggregate script source budget rejection", err)
 	}
 	if len(candidate.loadedResources) != 4 {
 		t.Fatalf("committed resources = %d, want only four async resources", len(candidate.loadedResources))
