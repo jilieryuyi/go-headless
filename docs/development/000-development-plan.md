@@ -12688,3 +12688,15 @@ Implementation and regression tests committed directly to `main`; local validati
 - [x] Ignore CI results as requested.
 
 Implementation and regression tests committed directly to `main`; local validation remains pending.
+
+
+### Stage 1490 — strict CSS number-token validation for layout dimensions
+
+- [x] Add a shared validator for complete CSS number tokens before floating-point conversion.
+- [x] Apply the same number grammar to positive/negative pixel lengths and positive/signed percentages.
+- [x] Accept valid integers, fractions, and exponent notation; reject trailing decimal points, incomplete exponents, and sign-only values.
+- [x] Add grouped table-driven regressions to the existing `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests; execution has not been performed in this editing session.
+- [x] Ignore CI results as requested.
+
+Implementation and regression tests committed directly to `main`; local validation remains pending.
