@@ -2298,3 +2298,52 @@ func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1146: a visibility-hidden BFC keeps descendant margins contained while
+// its own margins continue to collapse with adjacent in-flow BFC siblings.
+func TestLayoutVisibilityHiddenBFCContainsChildMarginsAndCollapsesExternalMargins(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.first { overflow: hidden; margin-bottom: 30px; }
+		.first-child, .hidden-child, .last-child { height: 10px; }
+		.hidden-bfc {
+			visibility: hidden;
+			overflow: hidden;
+			margin-top: 25px;
+			margin-bottom: -10px;
+		}
+		.hidden-child { margin-top: 40px; margin-bottom: -5px; }
+		.last { display: flow-root; margin-top: 15px; }
+	</style></head><body>
+		<div class="first"><div class="first-child"></div></div>
+		<div class="hidden-bfc"><div class="hidden-child"></div></div>
+		<div class="last"><div class="last-child"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 3 || len(body.Children[0].Children) != 1 ||
+		len(body.Children[1].Children) != 1 || len(body.Children[2].Children) != 1 {
+		t.Fatalf("unexpected adjacent BFC layout structure: %+v", body.Children)
+	}
+	first, hidden, last := body.Children[0], body.Children[1], body.Children[2]
+	if got := hidden.Content.Y - (first.Content.Y + first.Content.Height); got != 30 {
+		t.Errorf("hidden BFC external top margin gap = %v, want 30; first=%+v hidden=%+v", got, first, hidden)
+	}
+	if got := hidden.Children[0].Content.Y - hidden.Content.Y; got != 40 {
+		t.Errorf("hidden BFC child top margin offset = %v, want 40; hidden=%+v child=%+v", got, hidden.Children[0])
+	}
+	if hidden.Content.Height != 45 {
+		t.Errorf("hidden BFC content height = %v, want 45 (contained child margins)", hidden.Content.Height)
+	}
+	if got := last.Content.Y - (hidden.Content.Y + hidden.Content.Height); got != 15 {
+		t.Errorf("hidden BFC external bottom margin gap = %v, want 15; hidden=%+v last=%+v", got, hidden, last)
+	}
+}
