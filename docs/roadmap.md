@@ -15334,3 +15334,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 #### Stage 1563 follow-up — compile error cleanup
 
 Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal`, keeping the pre-existing richer nested-`display:contents` test. This also removes the redundant copy containing the undefined `xhtml` type reference. Fix commit: `09e5b98df4cc873234494eef133d34696a2b2f34`. Local test execution remains pending.
+
+
+### Stage 1564 — nested wrapper preserves pairwise clip sibling margins
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify three visible clip children retain pairwise margin-collapse geometry through an empty wrapper and nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyWrapperPreservesThreeChildClipSiblingGaps` to existing `layout_test.go`. Checks source-node mapping, 13px/35px pairwise gaps, and 78px clip/wrapper heights with hidden extreme-margin nodes interleaved. No production change or new test file. Test commit: `12a3d18621fe26bde6347a90a421da294c148b94`. |
+
+- [Stage 1564 record](development/1564-stage-nested-clip-sibling-gaps.md)
