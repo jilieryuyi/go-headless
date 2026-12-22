@@ -4757,3 +4757,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Regression:** Added `TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID` to existing `page_test.go`; it fills the queue, checks overflow leaves the sequence unchanged, drains the queue, and checks the next accepted completion receives the next ID.
 - **Validation:** Local focused and full-suite Go runs pending. CI ignored completely.
 - **Organization:** No new test file.
+
+
+### BF-160 — Runtime-owner callback panics must not escape the owner goroutine
+
+- **Target:** Request, completion, wake, and job-checkpoint callback execution in `pageRuntimeOwner.run`.
+- **Root cause:** Host callbacks were invoked directly on the owner goroutine. An unexpected panic could escape the goroutine and terminate the process; callback bookkeeping and watcher completion would not run.
+- **Fix:** Added `invokePageRuntimeOwnerCallback` as a panic boundary. Request callback panics are returned as errors; completion callback panics invoke the completion discard callback and skip the subsequent job checkpoint; wake/job-checkpoint panics are contained so the owner loop remains available.
+- **Regression:** Added `TestPageRuntimeOwnerContainsCallbackPanics` to existing `page_test.go`, covering all three callback classes and a successful request after the panics.
+- **Validation:** Local focused and Runtime-owner test runs pending. CI ignored completely.
+- **Organization:** No new test file.
