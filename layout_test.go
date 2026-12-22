@@ -6039,10 +6039,11 @@ func TestLayoutHiddenBFCContainsOnlyEmptyBFCChildMargins(t *testing.T) {
   name string
   top string
   bottom string
+  wantTop float64
   wantHeight float64
  }{
-  {name: "positive margins remain separate", top: "20px", bottom: "30px", wantHeight: 50},
-  {name: "mixed-sign margins remain separate", top: "20px", bottom: "-10px", wantHeight: 10},
+  {name: "positive margins remain separate", top: "20px", bottom: "30px", wantTop: 20, wantHeight: 50},
+  {name: "mixed-sign margins remain separate", top: "20px", bottom: "-10px", wantTop: 20, wantHeight: 10},
  }
  for _, tt := range tests {
   t.Run(tt.name, func(t *testing.T) {
@@ -6063,12 +6064,8 @@ func TestLayoutHiddenBFCContainsOnlyEmptyBFCChildMargins(t *testing.T) {
    if empty.Content.Height != 0 {
     t.Errorf("empty flow-root content height = %v, want 0", empty.Content.Height)
    }
-   if got := empty.Content.Y - outer.Content.Y; got != 0 {
-    // The empty child's content origin is at the parent's content origin plus
-    // its top margin; assert this separately below to keep the margin visible.
-    if got != layoutTestMarginValue(tt.top) {
-     t.Errorf("empty flow-root top margin offset = %v, want %v", got, layoutTestMarginValue(tt.top))
-    }
+   if got := empty.Content.Y - outer.Content.Y; got != tt.wantTop {
+    t.Errorf("empty flow-root top margin offset = %v, want %v", got, tt.wantTop)
    }
    if outer.Content.Height != tt.wantHeight {
     t.Errorf("BFC parent content height = %v, want %v", outer.Content.Height, tt.wantHeight)
