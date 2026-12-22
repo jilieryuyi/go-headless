@@ -140,7 +140,29 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			containingBlockDirection = direction
 		}
 	}
-	contentWidth, marginLeft, marginRight := resolveBlockWidth(style, availableWidth, box, borderBox, horizontalInnerEdges, containingBlockDirection)
+	widthStyle := style
+	atomicInline := isAtomicInlineBlockDisplay(display)
+	if atomicInline && atomicInlineHasNoVisibleContent(node, rules) {
+		// For an empty atomic inline box, shrink-to-fit has zero preferred
+		// width. Preserve min-width constraints, but do not stretch it like
+		// an auto-width block box.
+		if strings.EqualFold(strings.TrimSpace(style["width"]), "auto") || strings.TrimSpace(style["width"]) == "" {
+			widthStyle = make(map[string]string, len(style)+1)
+			for key, value := range style {
+				widthStyle[key] = value
+			}
+			widthStyle["width"] = "0px"
+		}
+		// Auto margins on an inline-level atomic box resolve to zero; they
+		// do not center the box as auto margins do for block-level boxes.
+		if strings.EqualFold(strings.TrimSpace(style["margin-left"]), "auto") {
+			box.MarginLeft = 0
+		}
+		if strings.EqualFold(strings.TrimSpace(style["margin-right"]), "auto") {
+			box.MarginRight = 0
+		}
+	}
+	contentWidth, marginLeft, marginRight := resolveBlockWidth(widthStyle, availableWidth, box, borderBox, horizontalInnerEdges, containingBlockDirection)
 	box.MarginLeft, box.MarginRight = marginLeft, marginRight
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
@@ -880,6 +902,18 @@ func isAtomicInlineBlockDisplay(value string) bool {
 // this block-flow subset can represent: boxes with block-flow descendants, or
 // empty boxes with an explicit width/height. Text/inline-only content remains
 // a line-content boundary because inline formatting is not implemented yet.
+func atomicInlineHasNoVisibleContent(node *xhtml.Node, rules []cssRule) bool {
+	for _, child := range flattenedLayoutChildren(node, rules) {
+		if child.Type == xhtml.TextNode && strings.TrimSpace(child.Data) != "" {
+			return false
+		}
+		if child.Type == xhtml.ElementNode && computeNodeStyle(child, rules)["display"] != "none" {
+			return false
+		}
+	}
+	return true
+}
+
 func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []cssRule) bool {
 	if !isAtomicInlineBlockDisplay(display) || node == nil {
 		return false
@@ -894,31 +928,20 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []css
 			return true
 		}
 	}
-	// Empty atomic inline boxes with an explicit dimension have real geometry
-	// even when there are no block-flow descendants to promote. Keep this
-	// narrow: text/inline-only content still needs inline formatting, which
-	// this block-flow layout subset does not implement.
-	hasContent := false
-	for _, child := range children {
-		if child.Type == xhtml.TextNode && strings.TrimSpace(child.Data) != "" {
-			hasContent = true
-			break
-		}
-		if child.Type == xhtml.ElementNode {
-			childStyle := computeNodeStyle(child, rules)
-			if childStyle["display"] != "none" {
-				hasContent = true
-				break
-			}
-		}
-	}
-	if hasContent {
+	// Text/inline-only content requires inline formatting, which is not yet
+	// represented by this block-flow layout tree. Empty boxes are supported
+	// when an explicit size or a non-zero edge gives them observable geometry.
+	if !atomicInlineHasNoVisibleContent(node, rules) {
 		return false
 	}
 	style := computeNodeStyle(node, rules)
 	_, hasWidth := layoutLengthValue(style["width"])
 	_, hasHeight := layoutLengthValue(style["height"])
-	return hasWidth || hasHeight
+	edges := layoutLength(style["padding-left"]) + layoutLength(style["padding-right"]) +
+		layoutLength(style["padding-top"]) + layoutLength(style["padding-bottom"]) +
+		layoutLength(style["border-left-width"]) + layoutLength(style["border-right-width"]) +
+		layoutLength(style["border-top-width"]) + layoutLength(style["border-bottom-width"])
+	return hasWidth || hasHeight || edges > 0
 }
 
 // isInlineLevelDisplay reports whether a computed display value has an
