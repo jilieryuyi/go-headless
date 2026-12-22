@@ -1275,3 +1275,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Runner change:** Full mode in `scripts/test-windows-d-drive.ps1` now enumerates packages with `go list ./...` and runs each package in a separate `go test -p 1 <package> -count=1 -v -timeout 10s` process. It stops at the first failed package and appends all output to the selected log. This allows each process to clean its temporary `$WORK` tree before the next package is linked. Commit `69f7a60a2fa9c032e84a929210b5dc057ff577d3`.
 - **Limitation:** package isolation reduces peak scratch usage; it does not create free space. `WorkRoot` and `CacheRoot` must point to volumes with adequate free capacity, and the script reports mounted filesystem free space and effective Go paths.
 - **Validation:** script and Go test execution on the user's Windows host remain pending. Do not mark full tests or `go vet` passed based on this change. CI ignored.
+
+
+## Response-body over-limit regression timeout (2026-12-22)
+
+- **Reported failure:** `TestPageResponseBodyFailuresPreserveCommittedState/body_exceeds_navigation_limit` exceeded the package's 10-second test timeout. The supplied excerpt contains only the timeout alarm goroutine; the actual test goroutine stack and other blocked goroutines were truncated.
+- **Code path reviewed:** `Page.Navigate` delegates document response buffering to `HTTPResourceLoader.Fetch`. The loader reads in 32 KiB chunks, rejects a chunk that would exceed `maxDocumentBytes`, and defers closing the response body. The test's oversized fixture previously allocated `16 MiB + 1` bytes although the behavior under test is transactional state preservation, not throughput at the default limit.
+- **Change:** reduced the test's configured document limit to 256 bytes and its oversized candidate body to 257 bytes; the stable baseline response remains below the limit. This preserves the over-limit error path while avoiding an unnecessary 16 MiB allocation/read in a short-timeout regression. Commit `eff27f7fe7e4211edd947bde474fbfbbbe02963c`.
+- **Important qualification:** this change is a test-fixture cost reduction, not a confirmed fix for a deadlock. The focused test must be rerun. If it still times out, capture the complete goroutine dump, especially the goroutine running the named subtest, rather than only the alarm goroutine.
+- **Validation:** no Go tests were executed by the repository-editing session; focused rerun and full suite remain pending. CI ignored.
