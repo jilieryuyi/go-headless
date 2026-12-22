@@ -529,7 +529,7 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool,
 		// Include each original margin in the subtree strut so it can continue
 		// through the empty chain to an adjoining in-flow sibling.
 		childHasDefiniteHeight := false
-		if height, ok := layoutLengthValue(style["height"]); ok {
+		if _, ok := layoutLengthValue(style["height"]); ok {
 			childHasDefiniteHeight = true
 		} else if _, ok := layoutPercentValue(style["height"]); ok && hasDefiniteHeight {
 			childHasDefiniteHeight = true
