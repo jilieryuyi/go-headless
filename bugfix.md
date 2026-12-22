@@ -2510,3 +2510,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Files:** Existing `layout_test.go`; no additional test file.
 - **Validation:** User-local focused/full tests and vet pending. CI ignored.
 - **Plan:** [Stage 1310](docs/development/1310-stage-css-display-bfc-classification-matrix.md).
+
+
+## Stage 1311 — modern inline flow-root margin-boundary regressions
+
+- **Coverage gap:** Stage 1306/1309 exercised legacy inline-block and several inline outer display aliases, while the modern two-keyword `inline flow-root` representation was not directly checked as a margin-collapse boundary. The reverse keyword order also lacked a sibling-separator regression.
+- **Change:** Added both `inline flow-root` and `flow-root inline` cases to `TestLayoutInlineContentSeparatesBlockSiblingMargins`. Added leading and trailing `inline flow-root` cases to `TestLayoutInlineContentBlocksParentEdgeMarginCollapse`.
+- **Expected behavior:** Inline outer display remains a line-content boundary; adjacent block margins stay separate, and parent/child edge margins do not collapse across the inline content.
+- **Scope:** Test-only; existing `layout_test.go` reused, production code unchanged, no new test file.
+- **Validation:** User-local focused/full tests and vet pending. CI ignored.
+- **Plan:** [Stage 1311](docs/development/1311-stage-modern-inline-flow-root-margin-boundaries.md).
