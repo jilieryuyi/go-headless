@@ -15122,3 +15122,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Keep CSS dimension parsing token-accurate and consistent for signed and non-negative pixel lengths | Implementation and grouped regression coverage committed; local execution pending | 100% implementation | Shared length normalization now decodes escaped `px` units for positive and negative lengths, while rejecting whitespace between number and unit. Tests are grouped in `layout_test.go`; CI ignored. |
+
+
+### Stage 1490 — strict CSS number-token validation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate CSS numeric grammar before parsing layout lengths and percentages | Implementation and grouped regression coverage committed; local execution pending | 100% implementation | Added a shared complete-token validator for integer, fractional, and exponent numbers; rejects trailing decimal points and incomplete exponents. Tests remain in `layout_test.go`; CI ignored. |
