@@ -3755,3 +3755,16 @@ Corrected behavior: `leaveAbrupt()` again discards jobs belonging to the interru
 - [x] Preserve wrapped interruption propagation.
 - [ ] Run focused interruption tests and the full suite.
 - [x] CI ignored.
+
+
+## Stage 1546 — unwrap host errors without relying on the GoError prototype chain
+
+The same forbidden Promise callback panic recurred after Stage 1545. Inspection found that `Exception.Unwrap()` extracted the original Go error only when `obj.runtime.getGoError().self.hasInstance(obj)` succeeded. This makes uncatchable-error detection depend on a JavaScript prototype-chain check at the host/Callable boundary. If that check fails for the wrapped thrown object, `isUncatchableException(ex)` cannot see the embedded `InterruptedError`, and JavaScript catch handling may proceed.
+
+Changed `Exception.Unwrap()` to inspect the thrown object's `value` property and return it when its exported value is a Go `error`, without requiring the prototype check. The uncatchable marker is still required by `isUncatchableException`, so ordinary Go errors remain catchable. The change is deliberately narrow and preserves the top-level interrupted-turn job-queue discard behavior.
+
+- [x] Remove the prototype-chain dependency from Go error unwrapping.
+- [x] Preserve marker-based distinction between uncatchable and ordinary errors.
+- [x] Keep interrupted-turn Promise queue cleanup.
+- [ ] Run focused wrapped-interruption tests and the full suite.
+- [x] CI ignored.
