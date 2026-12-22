@@ -3040,9 +3040,10 @@ func TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs(t *testing.T) {
  .before, .after { overflow: hidden; height: 10px; }
  .before { margin-bottom: 20px; }
  .empty { margin-top: 30px; margin-bottom: -5px; }
+ .contents { display: contents; }
  .after { margin-top: 10px; }
  </style></head><body><div class="outer">
- <div class="before"></div><div class="empty"></div><div class="after"></div>
+ <div class="before"></div><div class="contents"><section class="contents"><div class="empty"></div></section></div><div class="after"></div>
  </div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
