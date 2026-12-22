@@ -3689,3 +3689,17 @@ Recommended commands:
 go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+#### Stage 1604 — Attribute `TestPageEvalDocumentMethodsRequireArguments` timeout
+
+- [x] Inspected the complete test body. It starts an `httptest` server, creates a browser/page, navigates once, performs two finite `Page.Eval` calls, and checks argument validation plus mutation notifications. There is no loop or blocking wait in the test body.
+- [x] The supplied panic again reports `(0s)` for the currently running test. This is consistent with the package-wide `-timeout 10s` deadline expiring just as the next test begins; it does not establish a test-local deadlock.
+- [ ] Verify the test alone with a 15-second timeout.
+- [ ] Verify all packages with a realistic 60-second timeout; only diagnose a specific test if it independently hangs or emits a local watchdog dump.
+- No production or test code changed in this stage; avoid adding redundant watchdogs to finite tests. CI ignored.
+
+```powershell
+go test . -run '^TestPageEvalDocumentMethodsRequireArguments$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
