@@ -4950,3 +4950,14 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production changes:** None. The existing active Document/generation/owner checks correctly handle this reviewed ordering.
 - **Validation:** The new regression has not yet been run locally.
 - **CI:** Ignored completely.
+
+
+### BF-178 — Malformed HTML string literal broke page_test.go compilation
+
+- **Symptom:** `go test ./... -count=1 -v -timeout 300s` failed during compilation with `page_test.go:8497:48: missing ',' in argument list`.
+- **Root cause:** The HTML fixture used a double-quoted Go string containing an unescaped `id="committed"` attribute, prematurely terminating the Go string.
+- **Fix:** Changed the fixture to a Go raw string literal in the existing `page_test.go`.
+- **Scope:** Test fixture only; no production code change and no new test file.
+- **Validation:** The malformed literal is corrected and verified in the current main file. No Go command was run in this editing session; await user validation.
+- **CI:** Ignored completely.
+- **Commit:** `1fbe5ea1d49fb874f4fceb8d7e5026f735e58202`.
