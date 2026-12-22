@@ -2737,3 +2737,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure redirect-policy callbacks unblock on request-context cancellation and canceled redirect candidates preserve the committed page | Regression corrected; local validation pending | 100% test implementation | Reworked `TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState` so its blocking `CheckRedirect` callback waits on `req.Context().Done()` and returns the context error. The previous fixture waited on a separate release channel, which did not exercise cancellation propagation through the callback and could strand the navigation goroutine when the test aborted. Added deterministic browser/context cleanup. Existing assertions continue to verify committed document, URL, title, status, headers, callbacks, and Runtime. No production change or new test file. CI ignored. |
+
+
+### Stage 1530 — trailing inline content blocks empty bottom-edge collapse
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that trailing non-whitespace text or inline elements stop an empty descendant's bottom margin from propagating through a parent after nested `display:contents` flattening, while trailing CSS whitespace remains transparent | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents` to the existing `layout_test.go`. The cases distinguish trailing text, an inline element, and whitespace-only text. No production change or new test file. Focused and full local Go validation pending; CI ignored. |
