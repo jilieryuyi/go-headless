@@ -1946,3 +1946,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Expected geometry:** In an 800→400→200px flow-root chain, a target's 75% min-width (150px) wins over 60% max-width (120px), both relative to 200px. Through nested `display:contents` wrappers, the promoted child's 75% min-width resolves against the actual 800px parent (600px); wrapper padding/margins contribute no box geometry.
 - **Production code:** No change made; existing layout traversal passes the parent content width into promoted descendants. Local validation is pending.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+### Stage 1261 follow-up — test fixture assertion failure
+
+- **Reported failure:** `TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins` failed at `layout_test.go:6938` with `unexpected document/body layout`.
+- **Root cause:** The test HTML creates two sibling body-level block containers (`.parent` and `.rtl-parent`), but the initial tree guard required `len(body.Children) == 1`. The assertion prevented all width/margin geometry checks from running.
+- **Fix:** Changed the structural guard to require one document root and one body box, then let the next assertion correctly require two body children (one LTR parent and one RTL parent).
+- **Production code:** No change; this was a test expectation defect.
+- **Validation:** Awaiting user's focused/full `go test` rerun. CI ignored.
