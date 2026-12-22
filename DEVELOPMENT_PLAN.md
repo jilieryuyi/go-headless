@@ -3019,3 +3019,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify independent first/last empty-child margin propagation through nested `display:contents` wrappers, with hidden descendants and an ancestor BFC boundary | Implemented; local validation pending | 100% implementation | Added `TestLayoutOverflowClipMultipleEmptyChildrenAcrossNestedDisplayContents` to existing `layout_test.go`. It asserts exact flattened DOM identity, clip top edge (+5px, -11px), bottom edge (+6px, -23px), combined through-strut (+6px, -23px), and zero ancestor BFC edge struts. Large interior margins (+100px/+90px) and hidden-node margins must not escape. No production changes or new test files. Test commit: `b378cd3e992286c758870319299288b11580d4b1`; stage record: `7561bd8dcd8a0007bd8751ab9b3ca47c345e7cd9`. Focused and full local validation remain pending; CI ignored. |
+
+
+### Stage 1548 — exclude interior sibling margins from multiple-child overflow:clip bottom edges (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reconstruct the external bottom edge of a multiple-child empty `overflow:clip` without reintroducing internal sibling margin extrema | Fixed in source; local validation pending | 100% implementation | The prior bottom-edge walk correctly selected the last in-flow child's bottom edge, but `emptyBlockMarginStrut` then unioned the full accumulated `box.bottomMarginStrut`, reintroducing the +100px interior sibling margin. The fix rebuilds the multiple-child clip bottom edge from its authored bottom margin and skips that contaminated union only for this case. Existing grouped regression remains in `layout_test.go`; no new test file. Focused and full local tests were not run in this environment. CI ignored. |
