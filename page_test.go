@@ -2717,6 +2717,106 @@ func TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain(t *testing.T) {
 	}
 }
 
+
+// TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs verifies
+// explicit completion IDs are applied once, allow bounded reordering, and
+// reject IDs that fall outside the deduplication window.
+func TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 17, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 17, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	type appliedCompletion struct {
+		id uint64
+	}
+	applied := make(chan appliedCompletion, 4)
+	discarded := make(chan error, 4)
+	enqueue := func(id uint64) {
+		t.Helper()
+		err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: 17,
+			id:         id,
+			kind:       "dedup-test",
+			apply: func(_ *headlessjs.Runtime, data any, _ error) {
+				applied <- appliedCompletion{id: data.(uint64)}
+			},
+			data: id,
+			discard: func(err error) {
+				discarded <- err
+			},
+		})
+		if err != nil {
+			t.Fatalf("enqueue completion id %d: %v", id, err)
+		}
+	}
+
+	// The second ID is out of order but still inside the 256-ID window.
+	// The third is too old; the fourth repeats an already applied ID.
+	enqueue(300)
+	enqueue(299)
+	enqueue(1)
+	enqueue(300)
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+
+	for _, wantID := range []uint64{300, 299} {
+		select {
+		case got := <-applied:
+			if got.id != wantID {
+				t.Fatalf("applied completion id = %d, want %d", got.id, wantID)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("completion id %d was not applied", wantID)
+		}
+	}
+	for i := 0; i < 2; i++ {
+		select {
+		case err := <-discarded:
+			if !errors.Is(err, errPageRuntimeOwnerInvalidCompletion) {
+				t.Fatalf("discard error = %v, want %v", err, errPageRuntimeOwnerInvalidCompletion)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("received only %d/2 invalid completion discards", i)
+		}
+	}
+	select {
+	case got := <-applied:
+		t.Fatalf("unexpected extra applied completion id %d", got.id)
+	default:
+	}
+}
+
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
