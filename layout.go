@@ -990,7 +990,7 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, availableHe
 // inline outer display type. Legacy single-keyword aliases and modern
 // multi-keyword forms share the same margin-collapse boundary behavior.
 func isInlineLevelDisplay(value string) bool {
-	value = strings.ToLower(strings.TrimSpace(value))
+	value = strings.ToLower(trimCSSWhitespace(value))
 	switch value {
 	case "inline", "inline-block", "inline-table", "inline-flex", "inline-grid":
 		return true
@@ -1000,7 +1000,7 @@ func isInlineLevelDisplay(value string) bool {
 	// keywords in either order. Parse the complete token set so a valid
 	// inline outer type is not mistaken for a block box merely because the
 	// inner keyword appears first.
-	fields := strings.Fields(value)
+	fields := splitCSSWhitespace(value)
 	if len(fields) < 2 || len(fields) > 3 {
 		return false
 	}
@@ -1039,7 +1039,7 @@ func isInlineLevelDisplay(value string) bool {
 }
 
 func displayEstablishesBlockFormattingContext(value string) bool {
-	value = strings.ToLower(strings.TrimSpace(value))
+	value = strings.ToLower(trimCSSWhitespace(value))
 	switch value {
 	case "flow-root", "inline-block", "table", "inline-table", "table-cell", "table-caption",
 		"flex", "inline-flex", "grid", "inline-grid":
@@ -1048,7 +1048,7 @@ func displayEstablishesBlockFormattingContext(value string) bool {
 	// CSS Display's multi-keyword syntax separates the outer display type
 	// from the inner formatting model. Flow-root, table, flex, and grid inner
 	// types establish independent formatting contexts in either keyword order.
-	fields := strings.Fields(value)
+	fields := splitCSSWhitespace(value)
 	if len(fields) == 2 {
 		// The outer and inner display keywords are order-independent.
 		// Accept a BFC-establishing inner type on either side of block/inline.
