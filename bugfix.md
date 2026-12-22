@@ -1744,3 +1744,20 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Empty flow-root margins incorrectly joined the surrounding empty-block strut (2026-12-22)
+
+- **Failure:** Three existing nested `display: contents` cases reported gaps +50px, -50px, and +10px instead of +90px, -90px, and 0px.
+- **Cause:** `emptyBlockSubtree` treated a BFC root as a non-collapsible boundary only when it had an in-flow child. A childless `display: flow-root` therefore fell through to `emptyBlockMarginStrut`, joining its top and bottom margins with the neighboring sibling margins.
+- **Fix:** Any element establishing a BFC now returns false from `emptyBlockSubtree`, regardless of whether it has children. This keeps an empty BFC root out of the empty-through margin strut and preserves the two sibling margin-collapse boundaries around it.
+- **Expected gaps:** positive +90px; negative -90px; mixed-sign 0px.
+- **Implementation commit:** `5265d23e67ed1c9c6423f778caade843273860be`.
+- **Validation:** Not run locally in this session; CI ignored. Re-run the focused regression and full package tests locally.
+- **PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
