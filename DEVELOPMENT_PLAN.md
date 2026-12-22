@@ -724,3 +724,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Keep inline guard in the BFC geometry test only | Fixed | 100% implementation | Inline display rows branch before block-only layout indexing in `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse`. |
 | Assert positive and negative inline BFC classification | Implemented | 100% implementation | The guard expects `!tc.nonBFC` from both BFC classifiers; added `display: inline list-item flow` as a negative control. |
 | Run focused and full local tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1091 — Validate inline list-item display grammar (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Restrict list-item inner display types | Implemented | 100% implementation | `isInlineLevelDisplay` now accepts only `flow` or `flow-root` as the optional inner type when `list-item` is present. |
+| Add malformed-value negative cases | Added | 100% implementation | Existing `TestIsInlineLevelDisplay` covers invalid `inline list-item grid`, `inline list-item table`, and reordered `inline grid list-item`. |
+| Preserve valid list-item combinations | Complete | 100% implementation | Positive coverage retains `inline list-item`, `inline list-item flow`, and `inline list-item flow-root`. |
+| Keep tests consolidated | Complete | 100% implementation | Only `layout.go` and the existing `layout_test.go` changed; no new test file. |
+| Run focused and full local tests | Pending user execution | 0% validation | Run commands in `bugfix.md`; CI ignored. |
