@@ -2670,3 +2670,10 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Regression placement:** Existing `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` in `layout_test.go`; no new test file.
 - **Commit:** `d29cea644581742e501e4d5b52330f312ab21d67`.
 - **Validation:** Pending user-local focused and full test output. CI ignored.
+
+
+## Stage 1350 — align empty-sibling correction scope comments
+
+- **Finding:** Stage 1349 removed the parent BFC classification gate, but two comments still described the correction as applying only inside a BFC. That wording no longer matched the guard or intended scope.
+- **Change:** Updated the `layoutBlock` correction comment and `shiftLayoutBoxY` helper comment to describe adjacent empty promoted block leaves, including inline content promoted through `display:contents` and transparent whitespace. No runtime behavior changed.
+- **Validation:** Documentation/comment-only change. The Stage 1349 focused regression and full Go suite remain pending user-local execution; CI ignored.
