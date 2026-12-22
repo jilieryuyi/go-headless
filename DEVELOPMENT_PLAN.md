@@ -2562,3 +2562,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify that `overflow:clip` alone does not establish a BFC, while scrollable overflow values do, including mixed-axis computed-value interactions | Regression committed; local validation pending | 100% test implementation | Added the grouped `TestEstablishesBlockFormattingContextOverflowAxisValues` table to the existing `layout_test.go`. It covers visible/clip non-BFC combinations, hidden/auto/scroll/overlay BFC triggers, and the rule that `clip` computes to `hidden` when the other axis is neither `visible` nor `clip`. No production change or new test file. Focused Stages 1511–1512 and full local validation pending. CI ignored. |
+
+### Stage 1513 — overflow:clip first-child margin collapse parity
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify `overflow:clip` does not establish a BFC and therefore allows the container's first-child top margin to collapse through, contrasted with `overflow:hidden` | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutOverflowClipPreservesFirstChildTopMarginCollapse` to the existing `layout_test.go`. The clip case expects the adjoining 12px, 8px, and 20px margins to collapse to a 20px external gap, with the child flush to the container and 10px content height. The hidden control expects a 12px external gap, 20px internal child offset, and 30px container height. No new test file. Focused Stages 1511–1513 and full local validation pending. CI ignored. |
