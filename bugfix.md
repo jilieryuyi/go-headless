@@ -1937,3 +1937,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Expected geometry:** With an 800px containing block and 24px horizontal edges, 50% border-box min-width (400px) overrides 25% max-width (200px), leaving 376px content width and 200px margins. In RTL, a 960px used width creates -160px free space: paired auto margins resolve to (-160px, 0); left-auto/right-fixed-10px resolves to (-170px, 10px).
 - **Production code:** No change pending local execution of the regression; implementation currently applies min-width after max-width and direction-aware negative-space allocation.
 - **Validation:** Local focused/full Go tests pending. CI ignored.
+
+
+### Stage 1262 — nested BFC and display:contents percentage width references
+
+- **Coverage gap:** Percentage min/max-width interactions were not yet asserted across multiple nested BFC containing blocks and flattened `display:contents` descendants.
+- **Regression:** Added `TestLayoutNestedBFCAndDisplayContentsPercentageWidthReference` to `layout_test.go`.
+- **Expected geometry:** In an 800→400→200px flow-root chain, a target's 75% min-width (150px) wins over 60% max-width (120px), both relative to 200px. Through nested `display:contents` wrappers, the promoted child's 75% min-width resolves against the actual 800px parent (600px); wrapper padding/margins contribute no box geometry.
+- **Production code:** No change made; existing layout traversal passes the parent content width into promoted descendants. Local validation is pending.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
