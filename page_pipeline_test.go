@@ -9680,3 +9680,61 @@ func TestBrowserCloseFromCSSImportObserverStopsCandidate(t *testing.T) {
 		t.Fatal("CSS import cancellation replaced the previously committed Document")
 	}
 }
+
+
+type recordingStylesheetProcessor struct {
+	delegate StylesheetProcessor
+	parsedURLs []string
+}
+
+func (p *recordingStylesheetProcessor) ParseStylesheet(ctx context.Context, source string, href *url.URL) (*StylesheetModel, error) {
+	if href != nil { p.parsedURLs = append(p.parsedURLs, href.Path) }
+	return p.delegate.ParseStylesheet(ctx, source, href)
+}
+
+// TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing ensures
+// a response observer that closes the Browser prevents parsing the now-canceled
+// imported stylesheet, not merely the eventual candidate commit.
+func TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial":
+			_, _ = io.WriteString(w, "<html><body>initial</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/main.css'></head><body>candidate</body></html>")
+		case "/main.css":
+			_, _ = io.WriteString(w, "@import '/theme.css'; .main { color: red; }")
+		case "/theme.css":
+			_, _ = io.WriteString(w, ".theme { color: blue; }")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	committed := page.Document()
+	processor := &recordingStylesheetProcessor{delegate: cssStylesheetProcessor{}}
+	page.pipeline.stylesheetProcessor = processor
+
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/theme.css" {
+			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in CSS OnRequest callback: %v", err) }
+		}
+	})
+
+	err = page.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil { t.Fatal("candidate Navigate succeeded after Browser.Close during CSS import") }
+	if len(processor.parsedURLs) != 1 || processor.parsedURLs[0] != "/main.css" {
+		t.Fatalf("stylesheet parse URLs = %v, want only [/main.css]; canceled /theme.css must not be parsed", processor.parsedURLs)
+	}
+	if got := page.Document(); got != committed {
+		t.Fatal("CSS import cancellation replaced the previously committed Document")
+	}
+}
