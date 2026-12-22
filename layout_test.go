@@ -7962,6 +7962,47 @@ func TestLayoutNestedBFCClampedBorderBoxHeightResolvesDescendantPercentageAgains
 
 
 
+
+func TestLayoutNestedBFCPercentageHeightConstraintsUseParentContentBox(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; box-sizing: border-box; height: 400px; padding: 10px 0; border: 5px solid; }
+		.middle { display: flow-root; box-sizing: border-box; height: 50%; min-height: 60%; max-height: 20%; padding: 10px 0; border: 5px solid; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 20px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested parent-content-box percentage-height layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	content := target.Children[0]
+	const epsilon = 1e-9
+	outerEdges := outer.PaddingTop + outer.PaddingBottom + outer.BorderTop + outer.BorderBottom
+	middleEdges := middle.PaddingTop + middle.PaddingBottom + middle.BorderTop + middle.BorderBottom
+	// The outer border-box is 400px, leaving 370px of content height.
+	// The middle's 60% min-height (222px border-box) overrides its 20%
+	// max-height (74px border-box), leaving 192px of content height.
+	if math.Abs(outer.Content.Height-370) > epsilon || math.Abs(outerEdges-30) > epsilon ||
+		math.Abs(middle.Content.Height-192) > epsilon || math.Abs(middleEdges-30) > epsilon {
+		t.Errorf("outer/middle content/edges = %v/%v/%v/%v, want 370/30/192/30",
+			outer.Content.Height, outerEdges, middle.Content.Height, middleEdges)
+	}
+	if math.Abs(target.Content.Height-96) > epsilon || math.Abs(content.Content.Height-20) > epsilon {
+		t.Errorf("descendant/natural content heights = %v/%v, want 96/20 from nested used content height",
+			target.Content.Height, content.Content.Height)
+	}
+}
+
 func TestLayoutNestedBFCContentBoxPercentageHeightConstraintBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		name, minHeight, maxHeight string
