@@ -4707,3 +4707,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production assessment:** Existing queue mutex, stop checks, and deferred drain appear to provide the required semantics. No production defect demonstrated; production code unchanged.
 - **Validation:** Implementation committed; local focused and full-suite runs pending. GitHub source operations cannot execute Go tests.
 - **Organization/policy:** Existing test file only. Focused tests use 15s; full suite uses 60s. CI ignored completely.
+
+
+### BF-155 — Completion ID deduplication, bounded reordering, and expiry
+
+- **Target:** `pageRuntimeOwner.run` completion ID tracking.
+- **Risk:** Repeated IDs must never apply twice; bounded out-of-order delivery must remain supported; IDs at least `pageRuntimeOwnerCompletionDedupWindow` behind the highest applied ID must be rejected.
+- **Regression:** Added `TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs` in existing `page_test.go`. It queues IDs 300, 299, 1, and 300 while the owner is occupied. Expected behavior: 300 and 299 apply once each; ID 1 is outside the 256-ID window; the repeated 300 is a duplicate. Both rejected completions must be discarded with `errPageRuntimeOwnerInvalidCompletion`.
+- **Production assessment:** Existing deduplication logic appears to implement these rules. No production defect demonstrated; production code unchanged.
+- **Validation:** Test and plan committed; local focused and full-suite runs pending.
+- **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
