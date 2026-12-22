@@ -2000,7 +2000,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		case <-watchdogDone:
 			return
 		case <-timer.C:
-			t.Errorf("Eval/navigation overlap regression stalled during %v\\n goroutines:\\n%s", phase.Load(), pageTestGoroutineDump())
+			t.Errorf("Eval/navigation overlap regression stalled during %v\n goroutines:\n%s", phase.Load(), pageTestGoroutineDump())
 		}
 	}()
 
@@ -2061,7 +2061,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	case <-requestStarted:
 	case <-time.After(2 * time.Second):
 		phase.Store("canceling Eval and waiting for Runtime interrupt")
-	evalCtx.cancel()
+		evalCtx.cancel()
 		t.Fatalf("replacement navigation did not reach the HTTP handler\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 
