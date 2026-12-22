@@ -3774,7 +3774,7 @@ func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T)
 		t.Fatalf("fetched resource = %#v, want external body", fetched)
 	}
 
-	source, sourceURL, err := page.commitFetchedScriptResource(fetched, 0, candidate)
+	source, sourceURL, err := page.commitFetchedScriptResource(context.Background(), fetched, 0, candidate)
 	if err != nil { t.Fatalf("commit fetched script resource: %v", err) }
 	if source != "external" { t.Fatalf("source = %q, want external", source) }
 	if sourceURL != scriptURL.String() { t.Fatalf("source URL = %q, want %q", sourceURL, scriptURL) }
@@ -9906,4 +9906,49 @@ func TestBrowserCloseFromParserBlockingStylesheetObserverSkipsParsing(t *testing
 	if first != 1 || second != 0 { t.Fatalf("stylesheet observers = (%d, %d), want (1, 0)", first, second) }
 	if len(processor.parsedURLs) != 0 { t.Fatalf("parsed stylesheets = %v, want none after observer cancellation", processor.parsedURLs) }
 	if page.Document() != committed { t.Fatal("parser-blocking stylesheet cancellation replaced committed Document") }
+}
+
+
+func TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial":
+			_, _ = io.WriteString(w, "<html><body>initial</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><script src='/blocking.js'></script></head><body>candidate</body></html>")
+		case "/blocking.js":
+			_, _ = io.WriteString(w, "window.parserBlockingScriptRan = true;")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	committed := page.Document()
+	executions := 0
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+		executions++
+		return nil
+	})
+	first, second := 0, 0
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/blocking.js" {
+			first++
+			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in parser-blocking script observer: %v", err) }
+		}
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/blocking.js" { second++ }
+	})
+	err = page.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil { t.Fatal("candidate navigation succeeded after Browser.Close from parser-blocking script observer") }
+	if first != 1 || second != 0 { t.Fatalf("script observers = (%d, %d), want (1, 0)", first, second) }
+	if executions != 0 { t.Fatalf("script executions = %d, want 0 after observer cancellation", executions) }
+	if page.Document() != committed { t.Fatal("parser-blocking script cancellation replaced committed Document") }
 }
