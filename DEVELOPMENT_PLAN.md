@@ -2574,3 +2574,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify `overflow:clip` allows the last in-flow child's bottom margin to collapse through the container and contrasts with BFC-establishing `overflow:hidden` | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutOverflowClipPreservesLastChildBottomMarginCollapse` to the existing `layout_test.go`. With 10px child content, 20px child bottom margin, 8px container bottom margin, and 12px following sibling top margin, `clip` expects a 10px container content height and 20px following gap; `hidden` expects a 30px container content height and 12px following gap. No new test file or production change. Focused Stages 1513–1514 and full local validation pending. CI ignored. |
+
+### Stage 1515 — mixed-sign margin struts through overflow:clip
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify positive, negative, and mixed-sign adjoining margins from preceding siblings, an `overflow:clip` wrapper, its first/last child, and following siblings collapse through the wrapper | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutOverflowClipMixedSignMarginsCollapseThrough` to `layout_test.go`. Four cases exercise positive/negative margin-strut extrema on both edges. The wrapper must remain 10px high, its child must begin at the wrapper content top, and external gaps must match the adjoining collapsed struts. No production change or new test file. Focused Stages 1513–1515 and full local validation pending. CI ignored. |
