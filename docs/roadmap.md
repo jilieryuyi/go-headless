@@ -13507,3 +13507,13 @@ Status: regression committed; local validation pending.
 - [x] Assert percentage resolution and vertical edge subtraction in `layout_test.go`.
 - [ ] Run focused and full local test/vet commands; repair failures and continue.
 - [ ] Ignore GitHub Actions results.
+
+
+### Stage 1191 — Conflicting min/max size constraint precedence
+
+**Status: grouped regression committed; local validation pending.**
+
+- [x] Add width and height regressions where min constraints exceed max constraints.
+- [x] Assert min constraints win after border-box edge accounting.
+- [ ] Run focused and full local test/vet commands; repair failures and continue.
+- [ ] Ignore GitHub Actions results.
