@@ -3119,3 +3119,15 @@ Added `TestLayoutEmptyBottomMarginStrutStopsAtBFCThroughDisplayContents` to the 
 - [ ] Run signed-extrema regression and full suite.
 
 **Validation:** pending user test output. CI ignored.
+
+### Stage 1478 — display:none siblings at margin-collapse edges
+
+Added `TestLayoutEmptyMarginStrutsIgnoreDisplayNoneSiblings` in the existing `layout_test.go`. A `display:none` leading sibling (even with a large authored top margin) must not block the visible empty child's top margin from being collected. A `display:none` trailing sibling (with a large bottom margin) must likewise not block bottom-edge collection. The visible child contributes top `(+25,0)` and bottom `(+30,0)`; hidden margins are excluded. The fixture also places the visible child behind a `display:contents` wrapper. No production change.
+
+- [x] Cover hidden leading sibling at top edge.
+- [x] Cover hidden trailing sibling at bottom edge.
+- [x] Verify hidden margins are excluded.
+- [ ] Run focused Stage 1477–1478 margin-edge tests.
+- [ ] Run signed-extrema regression and full suite.
+
+**Validation:** pending user test output. CI ignored.
