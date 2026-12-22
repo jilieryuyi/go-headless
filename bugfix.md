@@ -3683,3 +3683,12 @@ The VM's `runTryInner` recovered every panic and passed it to `handleThrow`. For
 Fix: detect uncatchable exceptions in `runTryInner` and re-panic them so `Runtime.RunProgram` handles them through its existing uncatchable-error path. Added `TestRuntimeInterruptEscapesJavaScriptTryCatch` to the existing `js/runtime_interrupt_test.go`; it verifies interruption cannot be swallowed by JS catch, returns promptly, and leaves the Runtime reusable.
 
 Focused and full local Go test execution remain pending. CI ignored.
+
+
+## Stage 1540 follow-up — revert incorrect interruption propagation change
+
+The initial Stage 1540 production change was incorrect. Existing `vm.handleThrow` already treats uncatchable engine errors specially: it skips JavaScript catch clauses, unwinds VM try frames, and re-panics at the outer panic marker. Bypassing this path changed nested/wrapped Go callback behavior and broke `TestInterruptInWrappedFunction2`. The direct re-panic change in `runTryInner` has therefore been reverted.
+
+The new regression test also initially contained literal backslash-n/backslash-t characters in its raw JavaScript source, so the script did not parse and its startup callback never ran. The source now contains actual line breaks and indentation.
+
+Stage 1540 is not considered a fix for the original Page cancellation timeout. The exact cause of that earlier timeout remains open pending fresh test output after these corrections. Local tests have not been run; CI ignored.
