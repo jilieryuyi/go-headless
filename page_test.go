@@ -2848,7 +2848,6 @@ func TestPageNewNavigationSupersedesPausedRedirectCallback(t *testing.T) {
 // must preserve the last committed page and suppress candidate callbacks.
 func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *testing.T) {
 	redirectPolicyEntered := make(chan struct{})
-	releaseRedirectPolicy := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/stable":
@@ -2870,7 +2869,11 @@ func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if req.URL.Path == "/redirect-final" {
 				close(redirectPolicyEntered)
-				<-releaseRedirectPolicy
+				// Redirect policy callbacks run synchronously inside Client.Do.
+				// Observe the request context so caller cancellation itself
+				// releases this callback instead of relying on a test-only channel.
+				<-req.Context().Done()
+				return req.Context().Err()
 			}
 			return nil
 		},
@@ -2879,6 +2882,7 @@ func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
@@ -2904,6 +2908,7 @@ func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *
 	page.OnLoad(func(*Page) { loadCalls++ })
 
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	result := make(chan error, 1)
 	go func() {
 		result <- page.Navigate(ctx, server.URL+"/redirect-start")
@@ -2911,20 +2916,17 @@ func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *
 	select {
 	case <-redirectPolicyEntered:
 	case <-time.After(2 * time.Second):
-		cancel()
-		close(releaseRedirectPolicy)
-		t.Fatal("navigation did not pause in CheckRedirect")
+		t.Fatal("navigation did not enter CheckRedirect")
 	}
 
 	cancel()
-	close(releaseRedirectPolicy)
 	select {
 	case navigateErr := <-result:
 		if !errors.Is(navigateErr, context.Canceled) {
 			t.Fatalf("Navigate error = %v, want context.Canceled", navigateErr)
 		}
 	case <-time.After(2 * time.Second):
-		t.Fatal("Navigate did not stop after caller cancellation")
+		t.Fatal("Navigate did not stop after caller cancellation while CheckRedirect was active")
 	}
 
 	if page.Document() != stableDocument {
@@ -2953,7 +2955,6 @@ func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *
 		t.Fatalf("committed Runtime after redirect cancellation = %v, err = %v", value, err)
 	}
 }
-
 // Stage 801: a caller-supplied redirect policy rejection must not replace
 // the committed page or dispatch callbacks for the rejected candidate.
 func TestPageRedirectPolicyRejectionPreservesCommittedState(t *testing.T) {
