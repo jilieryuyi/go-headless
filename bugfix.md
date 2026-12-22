@@ -4832,3 +4832,13 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production assessment:** The existing deferred drain handles both cancellation and explicit stop. No production change was justified by source inspection; the new test protects the shared exit invariant.
 - **Validation:** Test and docs committed; repeated focused and full local Go runs pending. CI ignored.
 - **Organization:** Existing `page_test.go`; no new test file.
+
+
+### BF-167 — A panicking shutdown discard callback must not skip later queued callbacks
+
+- **Target:** `pageRuntimeOwner.closePendingHostCompletions`.
+- **Invariant:** Every accepted pending completion must have its discard callback invoked exactly once during shutdown, even if an earlier completion's callback panics.
+- **Regression:** Extended `TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics` in `page_test.go` to queue two completions in order. The first discard callback records invocation and panics; the second records invocation without panicking. The test requires both callbacks in queue order and requires owner close to finish.
+- **Production assessment:** The drain invokes `invokePageRuntimeOwnerCallback` separately for each callback, so panic isolation is already correctly scoped. No production code change was necessary.
+- **Validation:** Test and docs committed; repeated focused and full local Go tests pending. CI ignored.
+- **Organization:** Reused existing `page_test.go`; no new test file.
