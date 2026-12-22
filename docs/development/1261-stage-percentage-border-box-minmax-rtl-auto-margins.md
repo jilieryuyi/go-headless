@@ -8,3 +8,6 @@
 - [x] Cover a single left auto margin with a fixed 10px right margin under the same RTL overflow; left margin resolves to -170px.
 - [x] Keep all cases in `layout_test.go`; no new test file.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+
+**Follow-up fix:** Corrected the initial document/body tree assertion in `TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins`. The fixture contains two sibling top-level block containers (`.parent` and `.rtl-parent`), so `body.Children` must contain two entries; the previous assertion incorrectly expected one. No layout production code change. The reported failure occurred before any geometry assertions.
