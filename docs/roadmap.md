@@ -15260,3 +15260,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Fix interrupted VM execution re-entering `runTry` indefinitely | Code and regression committed; local validation pending | 100% implementation | `runTryInner` now re-panics uncatchable engine exceptions so `Runtime.RunProgram` returns the interruption. Added `TestRuntimeInterruptEscapesJavaScriptTryCatch` to existing `js/runtime_interrupt_test.go`; covers catch bypass, prompt return, and Runtime reuse. CI ignored. |
 
 - [Stage 1540 record](development/1540-stage-vm-interrupt-propagation.md)
+
+
+### Stage 1540 correction / Stage 1541 — restore established VM interruption semantics
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove regression introduced by the attempted direct VM interrupt propagation | Reverted and test source corrected; local validation pending | 100% correction implementation | `vm.handleThrow` already skips JS catch clauses for uncatchable exceptions and re-panics at the outer marker. Direct re-panic from `runTryInner` bypassed established nested Go callback unwinding and broke `TestInterruptInWrappedFunction2`. Corrected the regression test's malformed raw JS source. The original Page cancellation timeout remains unresolved. CI ignored. |
