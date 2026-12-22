@@ -4271,3 +4271,13 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
   Get-Content D:\\async-defer-http-debug.log
   ```
 - Validation: awaiting complete local output. CI ignored completely.
+
+
+### BF-132 — Add phase-specific diagnostics to async HTTP failure during deferred fetch
+
+- Updated the existing `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch` in `page_pipeline_test.go`; no new test file.
+- `executeDocumentScripts` now runs behind a 3-second bound. A stall emits `pageTestGoroutineDump()` so the scheduler's blocked goroutines are visible before the package-wide 10-second timeout.
+- The post-execution Runtime-owner lifecycle read has a separate 3-second bound, distinguishing a scheduler stall from a later owner request stall.
+- This is diagnostic hardening, not a production fix. The source audit shows async HTTP status is committed and its `error` event dispatched on the navigation goroutine while the deferred fetch is pending, but the original report omitted the goroutine stack needed to prove the exact blocked edge.
+- Run: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`
+- Local verification is pending. CI ignored completely.
