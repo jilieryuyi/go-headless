@@ -10600,3 +10600,81 @@ func TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation(t *test
 		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
 	}
 }
+
+
+// TestPageRuntimeOwnerParentCancellationOverridesRequestError verifies parent
+// cancellation clears a partial request result and takes precedence over an
+// ordinary callback error after the in-flight callback returns.
+func TestPageRuntimeOwnerParentCancellationOverridesRequestError(t *testing.T) {
+	ownerCtx, cancelOwner := context.WithCancel(context.Background())
+	defer cancelOwner()
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ownerCtx,
+		76,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	callbackErr := errors.New("request callback error after parent cancellation")
+	type requestResult struct {
+		value any
+		err   error
+	}
+	requestDone := make(chan requestResult, 1)
+	go func() {
+		value, requestErr := owner.doForGeneration(context.Background(), 76, func(*headlessjs.Runtime) (any, error) {
+			close(callbackStarted)
+			<-releaseCallback
+			return "must-be-discarded", callbackErr
+		})
+		requestDone <- requestResult{value: value, err: requestErr}
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		owner.close()
+		t.Fatal("request callback did not start")
+	}
+
+	cancelOwner()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		owner.close()
+		t.Fatal("parent cancellation did not stop the owner")
+	}
+	close(releaseCallback)
+
+	select {
+	case got := <-requestDone:
+		if !errors.Is(got.err, context.Canceled) {
+			t.Fatalf("request error = %v, want parent context cancellation to take precedence", got.err)
+		}
+		if got.value != nil {
+			t.Fatalf("request value = %#v, want nil after parent cancellation", got.value)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("in-flight request did not return after parent cancellation")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not finish after parent cancellation")
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
+	}
+	owner.close()
+}
