@@ -168,7 +168,10 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		collapseLastChildBottom = layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight)
 	}
 	if collapseLastChildBottom {
-		collapseLastChildBottom = layoutMaxHeightAllowsMarginCollapse(style["max-height"], hasDefiniteHeight)
+		collapseLastChildBottom = !layoutMaxHeightConstrainsContent(
+			style["max-height"], hasDefiniteHeight, availableHeight, contentHeight,
+			borderBox, verticalInnerEdges,
+		)
 	}
 	if collapseLastChildBottom {
 		collapseLastChildBottom = zeroMinHeight
@@ -265,20 +268,25 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 	return false
 }
 
-// layoutMaxHeightAllowsMarginCollapse reports whether max-height is
-// effectively none for vertical margin-collapse purposes. CSS block margins
-// cannot collapse through a box with a specified max-height, even when that
-// maximum does not end up clamping its content. An indefinite percentage
-// resolves as none until its containing block has a definite height.
-func layoutMaxHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool {
-	value = strings.TrimSpace(value)
-	if value == "" || strings.EqualFold(value, "none") {
-		return true
+// layoutMaxHeightConstrainsContent reports whether the resolved max-height
+// actually clamps the natural content height. An unresolved percentage
+// max-height behaves as none until the containing block has a definite height.
+func layoutMaxHeightConstrainsContent(value string, hasDefiniteHeight bool, availableHeight, contentHeight float64, borderBox bool, verticalInnerEdges float64) bool {
+	maxHeight, ok := layoutLengthValue(value)
+	if !ok {
+		if !hasDefiniteHeight {
+			return false
+		}
+		percent, percentOK := layoutPercentValue(value)
+		if !percentOK {
+			return false
+		}
+		maxHeight = availableHeight * percent / 100
 	}
-	if _, ok := layoutPercentValue(value); ok {
-		return !hasDefiniteHeight
+	if borderBox {
+		maxHeight -= verticalInnerEdges
 	}
-	return false
+	return contentHeight > maxHeight
 }
 
 // layoutMinHeightAllowsMarginCollapse reports whether min-height contributes
