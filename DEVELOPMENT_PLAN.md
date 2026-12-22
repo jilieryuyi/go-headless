@@ -3063,3 +3063,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify hidden descendants before, between, and after visible children do not perturb sibling geometry inside a multi-child `overflow:clip` after nested `display:contents` flattening | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipMultipleChildrenIgnoreHiddenContentsGeometry` to the existing `layout_test.go`. It verifies source-node/LayoutBox identity, a 13px visible sibling gap from +25px/-12px margins, and 33px clip content height despite hidden +900px/-800px margins. No production change or new test file. Initial test commit: `c9e58890b429cf3a8965bba1aeaf4102e93d3e47`; test hardening commit: `5b92c00f910847859f051b289a844d863b777d5f`; stage record: `8f8940f29a27f809a7e2bd758034e1351a5b2d25`. Focused and full local validation pending; CI ignored. |
+
+
+### Stage 1554 — pairwise sibling margin collapse in multi-child overflow:clip (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify each consecutive visible block sibling pair inside a multi-child `overflow:clip` keeps an independent adjoining margin strut after nested `display:contents` flattening | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipThreeChildSiblingMarginsRemainPairwise` to the existing `layout_test.go`. It covers three non-empty visible blocks with hidden nodes before, between, and after them; asserts pairwise gaps +25/-12 => 13px and +40/-5 => 35px, total clip content height 78px, and source-node/LayoutBox identity. No production change or new test file. Test commit: `c63c0275146aaa749cfd1fbff11a20e08fe9e236`; stage record: `14cec4947f6fe8516222af2aaf4776d7a1f33f4e`. Focused and full local validation pending; CI ignored. |
