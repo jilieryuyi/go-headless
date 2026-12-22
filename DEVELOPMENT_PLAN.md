@@ -2874,3 +2874,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Remove references to the neighboring test's local `diagnosticPhase` from the async HTTP-failure regression | Fixed; local validation pending | 100% implementation | The callbacks were installed in `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`, while `diagnosticPhase` was declared only inside the following execution-failure/microtask regression. Removed the two unused diagnostic callback registrations; retained the actual `onerror` handler and its event-count assertion. Existing `page_pipeline_test.go` only; no new test file. Remaining `diagnosticPhase` references are confined to the test that declares it. CI ignored. |
+
+
+### Recheck: reported diagnosticPhase references at former async HTTP-failure test lines (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Re-audit the reported `page_pipeline_test.go:8416,8420` undefined identifier errors against current `main` | Source audit passed; local validation pending | 100% source audit | Current `main` no longer contains either reference in `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`. The two registrations were removed in commit `0c1bbffa24a94f33219b08fed8e0df00b8a030d7`. All remaining `diagnosticPhase` occurrences (declaration, stores, and load) are confined to `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`, where the local `atomic.Value` is declared. No further source edit is appropriate based on the current main contents; likely the reported run used a checkout predating that commit. CI ignored. |
