@@ -4568,9 +4568,8 @@ func TestLayoutIndefinitePercentageMinHeightAllowsTopMarginCollapse(t *testing.T
 	}
 }
 
-// Stage 1207: height constraints that establish a bottom margin-collapse
-// barrier keep the parent's own margin and following sibling flow independent
-// from positive or negative margins on an overflowing last child.
+// Stage 1207/1214: fixed height blocks bottom collapse; min-height only does
+// so when the parent's top edge also collapses, while max-height never blocks it.
 func TestLayoutConstrainedHeightBlocksLastChildMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
@@ -4589,20 +4588,28 @@ func TestLayoutConstrainedHeightBlocksLastChildMarginCollapse(t *testing.T) {
 			wantNextY: 70,
 		},
 		{
-			name: "max-height clamps tall child with positive margin",
+			name: "clamping max-height still allows positive child margin collapse",
 			parentStyle: "max-height: 50px;",
 			childStyle: "height: 80px; margin-bottom: 30px;",
 			wantParentHeight: 50,
-			wantParentMarginBottom: 20,
-			wantNextY: 70,
+			wantParentMarginBottom: 30,
+			wantNextY: 80,
 		},
 		{
-			name: "max-height clamps tall child with negative margin",
+			name: "clamping max-height still allows negative child margin collapse",
 			parentStyle: "max-height: 50px;",
 			childStyle: "height: 80px; margin-bottom: -15px;",
 			wantParentHeight: 50,
-			wantParentMarginBottom: 20,
-			wantNextY: 70,
+			wantParentMarginBottom: 5,
+			wantNextY: 60,
+		},
+		{
+			name: "positive min-height with top border allows bottom margin collapse",
+			parentStyle: "min-height: 50px; border-top-width: 1px;",
+			childStyle: "height: 10px; margin-bottom: 30px;",
+			wantParentHeight: 50,
+			wantParentMarginBottom: 30,
+			wantNextY: 81,
 		},
 	}
 	for _, tc := range tests {
