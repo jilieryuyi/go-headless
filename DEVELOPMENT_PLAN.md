@@ -2639,3 +2639,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Make the single-empty-descendant `overflow:clip` propagation path recognize shorthand declarations and longhand overrides | Implementation committed; local validation pending | 100% implementation | The prior guard inspected only `overflow-x` and `overflow-y`, while the regressions declare `overflow: clip`. When the cascade retains the shorthand without expanding those longhands, the guard incorrectly saw `visible/visible` and never ran. Resolve shorthand axes first, apply explicit longhand overrides, and apply the same cross-axis computed-value adjustment used by BFC detection. Preserve the non-BFC requirement. No test expectations changed and no new test file. Local validation pending; CI ignored. |
+
+
+### Stage 1517 follow-up — unify computed overflow-axis semantics
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure clip margin propagation and BFC detection share one computed overflow-axis implementation | Implementation committed; local validation pending | 100% implementation | Both paths now use `computedOverflowAxes`, which consumes the already-cascaded longhands produced by `computeNodeStyle` and applies the CSS cross-axis adjustment exactly once. Added grouped `layout_test.go` coverage for shorthand clip, single-axis clip, clip combined with hidden, and longhand overrides. No new test file. Local validation pending; CI ignored. |

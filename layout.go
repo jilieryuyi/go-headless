@@ -938,18 +938,7 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 	case "left", "right", "inline-start", "inline-end":
 		return true
 	}
-	// Use the cascaded axis values, not the shorthand declaration: a later
-	// longhand can override either side of overflow independently.
-	x := normalizedOverflowValue(style["overflow-x"])
-	y := normalizedOverflowValue(style["overflow-y"])
-	// Per CSS overflow computation, visible computes to auto when the other
-	// axis is neither visible nor clip; clip computes to hidden in that case.
-	if x != "visible" && x != "clip" {
-		if y == "visible" { y = "auto" } else if y == "clip" { y = "hidden" }
-	}
-	if y != "visible" && y != "clip" {
-		if x == "visible" { x = "auto" } else if x == "clip" { x = "hidden" }
-	}
+	x, y := computedOverflowAxes(style)
 	return overflowEstablishesBFC(x) || overflowEstablishesBFC(y)
 }
 
@@ -1286,31 +1275,30 @@ func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefinite
 // overflowClipAllowsEmptyThrough reports whether either computed overflow
 // axis clips without establishing a BFC. Resolve the shorthand first, then
 // apply longhands so overflow-x/overflow-y correctly override it.
-func overflowClipAllowsEmptyThrough(style map[string]string) bool {
-	x, y := "visible", "visible"
-	if shorthand := splitCSSWhitespace(style["overflow"]); len(shorthand) > 0 {
-		x, y = shorthand[0], shorthand[0]
-		if len(shorthand) > 1 {
-			y = shorthand[1]
-		}
-	}
-	if value := trimCSSWhitespace(style["overflow-x"]); value != "" {
-		x = value
-	}
-	if value := trimCSSWhitespace(style["overflow-y"]); value != "" {
-		y = value
-	}
-	x = normalizedOverflowValue(x)
-	y = normalizedOverflowValue(y)
-	// Match establishesBlockFormattingContext's computed-axis adjustment.
+// computedOverflowAxes returns the computed overflow values for both axes.
+// computeNodeStyle has already expanded the shorthand and resolved cascade
+// precedence, so only the longhands belong here. Keeping the cross-axis
+// adjustment shared prevents BFC detection and clip propagation from drifting.
+func computedOverflowAxes(style map[string]string) (string, string) {
+	x := normalizedOverflowValue(style["overflow-x"])
+	y := normalizedOverflowValue(style["overflow-y"])
+	// Per CSS overflow computation, visible computes to auto when the other
+	// axis is neither visible nor clip; clip computes to hidden in that case.
 	if x != "visible" && x != "clip" {
 		if y == "visible" { y = "auto" } else if y == "clip" { y = "hidden" }
 	}
 	if y != "visible" && y != "clip" {
 		if x == "visible" { x = "auto" } else if x == "clip" { x = "hidden" }
 	}
-	return (x == "clip" || y == "clip") &&
-		!overflowEstablishesBFC(x) && !overflowEstablishesBFC(y)
+	return x, y
+}
+
+func overflowClipAllowsEmptyThrough(style map[string]string) bool {
+	x, y := computedOverflowAxes(style)
+	// A remaining clip axis is non-BFC. If the other axis required a
+	// non-visible/non-clip value, computedOverflowAxes converted clip to
+	// hidden, which correctly rejects propagation here.
+	return x == "clip" || y == "clip"
 }
 
 func inFlowBlockChildren(node *xhtml.Node, rules []cssRule) []*xhtml.Node {

@@ -14511,3 +14511,50 @@ func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1517 regression coverage: clip propagation and BFC detection must
+// consume the same computed overflow axes after shorthand/longhand cascading.
+func TestLayoutOverflowClipUsesComputedOverflowAxes(t *testing.T) {
+	source := `<html><head><style>
+		.clip { overflow: clip; }
+		.clip-x { overflow-x: clip; overflow-y: visible; }
+		.clip-with-hidden-axis { overflow: clip; overflow-y: hidden; }
+		.longhand-overrides-shorthand { overflow: hidden; overflow-x: clip; overflow-y: visible; }
+	</style></head><body>
+		<div class="clip"></div>
+		<div class="clip-x"></div>
+		<div class="clip-with-hidden-axis"></div>
+		<div class="longhand-overrides-shorthand"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	rules := collectCSSRules(doc)
+	cases := []struct {
+		selector string
+		wantX, wantY string
+		wantClipThrough, wantBFC bool
+	}{
+		{".clip", "clip", "clip", true, false},
+		{".clip-x", "clip", "visible", true, false},
+		{".clip-with-hidden-axis", "hidden", "hidden", false, true},
+		{".longhand-overrides-shorthand", "clip", "visible", true, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			node := doc.QuerySelector(tc.selector).node
+			if node == nil { t.Fatalf("selector %q did not match", tc.selector) }
+			style := computeNodeStyle(node, rules)
+			x, y := computedOverflowAxes(style)
+			if x != tc.wantX || y != tc.wantY {
+				t.Fatalf("computed overflow axes = (%q,%q), want (%q,%q)", x, y, tc.wantX, tc.wantY)
+			}
+			if got := overflowClipAllowsEmptyThrough(style); got != tc.wantClipThrough {
+				t.Errorf("clip-through = %v, want %v", got, tc.wantClipThrough)
+			}
+			if got := establishesBlockFormattingContext(style); got != tc.wantBFC {
+				t.Errorf("establishes BFC = %v, want %v", got, tc.wantBFC)
+			}
+		})
+	}
+}

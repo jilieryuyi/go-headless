@@ -3604,3 +3604,10 @@ The repeated five failures showed that the previous single-descendant propagatio
 Fixed `overflowClipAllowsEmptyThrough` to resolve the one- or two-value shorthand, then apply explicit `overflow-x`/`overflow-y` overrides. It also mirrors the cross-axis computed-value adjustment used by `establishesBlockFormattingContext` and requires at least one clip axis with neither axis establishing a BFC. This preserves valid `clip/visible` cases while rejecting combinations that compute to hidden/auto.
 
 No test expectations changed and no new test file. Local focused/full Go validation remains pending; CI ignored.
+
+
+## Stage 1517 follow-up — share computed overflow-axis resolution
+
+The overflow shorthand is expanded by `computeNodeStyle` into `overflow-x` and `overflow-y` candidates before the computed style map is returned. Re-parsing the shorthand in the layout helper duplicated cascade logic and risked disagreeing with BFC detection.
+
+Extracted `computedOverflowAxes` and made both `establishesBlockFormattingContext` and `overflowClipAllowsEmptyThrough` use the same resolved axes and cross-axis adjustment. Added tests in the existing `layout_test.go` for `overflow:clip`, `overflow-x:clip; overflow-y:visible`, clip combined with hidden, and longhand overrides of a shorthand. Local test execution remains pending; CI ignored.
