@@ -2493,11 +2493,13 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 			"/first.js": 100 * time.Millisecond,
 			"/second.js": 150 * time.Millisecond,
 			"/cancelled-sibling.js": 5 * time.Second,
+			"/cancelled-sibling-2.js": 5 * time.Second,
 		},
 		bodies: map[string][]byte{
 			"/first.js": []byte("12345678"),
 			"/second.js": []byte("abcdefgh"),
 			"/cancelled-sibling.js": []byte("sibling!"),
+			"/cancelled-sibling-2.js": []byte("sibling2"),
 		},
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
@@ -2507,28 +2509,30 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
 		{src: "/first.js", order: 0}, {src: "/second.js", order: 1}, {src: "/cancelled-sibling.js", order: 2},
+		{src: "/cancelled-sibling-2.js", order: 3}, {src: "/queued-5.js", order: 4}, {src: "/queued-6.js", order: 5},
 	}, baseURL, NewResourceBudget(1024), 10)
 	if err != nil { t.Fatalf("start async fetches: %v", err) }
-	var budgetFailure, cancelledSibling bool
+	var budgetFailure bool
+	cancelledResults := 0
 	// The streaming results channel intentionally remains open while the
 	// navigation owner may still have queued completions. This batch has
-	// three started jobs, so consume their terminal results by count rather
-	// than ranging over a channel with no close contract.
-	for i := 0; i < 3; i++ {
+	// six jobs exceed the four-worker pool. The two queued jobs must also
+	// receive terminal cancellation results after the fatal budget failure.
+	for i := 0; i < 6; i++ {
 		select {
 		case result := <-results:
 			switch {
 			case errors.Is(result.err, errResourceBudgetExceeded):
 				budgetFailure = true
 			case errors.Is(result.err, context.Canceled):
-				cancelledSibling = true
+				cancelledResults++
 			}
 		case <-time.After(2 * time.Second):
-			t.Fatalf("timed out waiting for terminal async fetch result %d/3", i+1)
+			t.Fatalf("timed out waiting for terminal async fetch result %d/6", i+1)
 		}
 	}
 	if !budgetFailure { t.Fatal("async fetch batch did not report aggregate resource budget failure") }
-	if !cancelledSibling { t.Fatal("fatal budget failure did not cancel an in-flight sibling fetch") }
+	if cancelledResults < 4 { t.Fatalf("canceled terminal results = %d, want at least 4 (two in-flight and two queued jobs)", cancelledResults) }
 	// The fatal budget error is carried by its job result. Internal pool
 	// cancellation must not be confused with parent navigation cancellation.
 	if err := <-done; err != nil { t.Fatalf("fetch coordinator returned unexpected parent-context error: %v", err) }
