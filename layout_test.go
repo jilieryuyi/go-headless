@@ -7395,3 +7395,42 @@ func TestLayoutNestedBFCMinHeightDoesNotResolveDescendantPercentageHeight(t *tes
 			target.Content.Height, content.Content.Height)
 	}
 }
+
+
+func TestLayoutNestedBFCAutoHeightMaxHeightDoesNotResolveDescendantPercentageHeight(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		.outer { display: flow-root; height: 400px; }
+		.middle { display: flow-root; max-height: 100px; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 140px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested max-height percentage layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	content := target.Children[0]
+	// max-height constrains the auto-height middle BFC to 100px, but does
+	// not make that auto height definite for its descendant percentage.
+	// The target therefore remains auto-height and follows its 140px child,
+	// even though that content overflows the middle BFC's max-height.
+	const epsilon = 1e-9
+	if math.Abs(outer.Content.Height-400) > epsilon ||
+		math.Abs(middle.Content.Height-100) > epsilon {
+		t.Errorf("outer/middle heights = %v/%v, want 400/100", outer.Content.Height, middle.Content.Height)
+	}
+	if math.Abs(target.Content.Height-140) > epsilon ||
+		math.Abs(content.Content.Height-140) > epsilon {
+		t.Errorf("descendant percentage height incorrectly resolved: target/content heights = %v/%v, want 140/140",
+			target.Content.Height, content.Content.Height)
+	}
+}
