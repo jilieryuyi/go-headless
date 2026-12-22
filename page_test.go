@@ -2381,6 +2381,11 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 			t.Errorf("%s did not finish after the state lock was released", name)
 		}
 	}
+	select {
+	case <-owner.done:
+	default:
+		t.Fatal("Runtime owner was not stopped before Page.Close returned")
+	}
 }
 
 func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *testing.T) {
