@@ -13128,3 +13128,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Verify independent signed-margin collapse and zero-height containment.
 - [ ] Run focused and broader layout tests with 10-second timeouts; record actual results.
 - [ ] Continue with nested BFC margin-boundary cases; CI is not a development gate.
+
+ 
+### Stage 1149 — Mixed-sign margins around nested BFC siblings
+
+**Status: TABLE-DRIVEN REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover mixed-sign adjoining margins around a nested BFC inside a hidden outer BFC.
+- [x] Assert external signed gaps separately from contained child margins.
+- [ ] Run focused and broader layout tests with 10-second timeouts; record actual results.
+- [ ] Continue nested BFC margin-boundary coverage; CI is not a development gate.
