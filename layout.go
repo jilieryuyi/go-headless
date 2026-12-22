@@ -16,8 +16,23 @@ type Rect struct {
 
 // LayoutBox is the initial block-flow layout result for one element.
 // Coordinates describe the content box; edges are exposed separately.
+func layoutBoxMatchesNode(box *LayoutBox, node *xhtml.Node) bool {
+	if box == nil || node == nil {
+		return false
+	}
+	if box.sourceNode != nil {
+		return box.sourceNode == node
+	}
+	// Keep manually constructed boxes useful in focused helper tests.
+	return box.TagName == node.Data
+}
+
 type LayoutBox struct {
 	TagName string
+	// sourceNode preserves the exact DOM identity used to build this box.
+	// TagName alone cannot distinguish same-tag siblings during flattened
+	// display:contents traversal.
+	sourceNode *xhtml.Node
 	Content Rect
 	MarginTop, MarginRight, MarginBottom, MarginLeft float64
 	PaddingTop, PaddingRight, PaddingBottom, PaddingLeft float64
@@ -135,7 +150,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	if display == "none" || (isInlineLevelDisplay(display) && !shouldLayoutAtomicInlineBlock(node, display, availableHeight, hasDefiniteHeight, rules)) {
 		return nil
 	}
-	box := &LayoutBox{TagName: node.Data}
+	box := &LayoutBox{TagName: node.Data, sourceNode: node}
 	box.MarginTop = layoutMarginLength(style["margin-top"], availableWidth)
 	box.authoredTopMargin = box.MarginTop
 	box.MarginRight = layoutMarginLength(style["margin-right"], availableWidth)
@@ -326,7 +341,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		)
 	}
 	box.bottomMarginStrut = newVerticalMarginStrut(layoutMarginLength(style["margin-bottom"], availableWidth))
-	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
+	if collapseLastChildBottom && len(box.Children) > 0 && layoutBoxMatchesNode(box.Children[len(box.Children)-1], lastBlockChild) {
 		lastChildBox := box.Children[len(box.Children)-1]
 		contentHeight -= lastChildBox.bottomMarginStrut.value()
 		box.MarginBottom = collapseVerticalMargins(box.MarginBottom, lastChildBox.MarginBottom)
@@ -1253,7 +1268,7 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 			return false
 		}
 		childBox := box.Children[boxIndex]
-		if childBox == nil || childBox.TagName != child.Data {
+		if !layoutBoxMatchesNode(childBox, child) {
 			// The flattened DOM traversal and layout tree must remain aligned;
 			// never infer an empty subtree from an unrelated layout box.
 			return false
@@ -1365,7 +1380,7 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 		return strut
 	}
 	lastBox := box.Children[len(box.Children)-1]
-	if lastBox == nil || lastBox.TagName != last.Data {
+	if !layoutBoxMatchesNode(lastBox, last) {
 		return strut
 	}
 	lastStyle := computeNodeStyle(last, rules)
