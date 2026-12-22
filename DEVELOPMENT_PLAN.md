@@ -814,3 +814,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Nested promoted inline element blocks sibling margin collapse | Covered | 100% test coverage | Inline descendant passes through two contents wrappers. |
 | Hidden promoted subtree remains transparent | Covered | 100% test coverage | `display:none` descendant is omitted during flattening. |
 | Local focused/full validation | Pending user execution | 0% validation | Commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1099 — BFC behavior across `display: contents` promotion (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ignore wrapper-only BFC triggers on boxless contents | Covered | 100% test coverage | `overflow:hidden`, wrapper margin and padding must not create a box or contain promoted descendant margins. |
+| Preserve BFC on a promoted flow-root descendant | Covered | 100% test coverage | Promoted flow-root retains its own box and contains its child's top/bottom margins. |
+| Verify following sibling position | Covered | 100% test coverage | Regression checks parent height and following block Y after the promoted BFC. |
+| Local focused/full validation | Pending user execution | 0% validation | Commands in `bugfix.md`; CI ignored. |
