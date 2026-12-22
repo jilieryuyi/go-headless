@@ -614,6 +614,36 @@ func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *test
 }
 
 
+
+func TestResourceBudgetRejectsUsageOverflow(t *testing.T) {
+	unlimited := NewResourceBudget(0)
+	maxInt64 := int64(^uint64(0) >> 1)
+	if !unlimited.Reserve(maxInt64) {
+		t.Fatal("unlimited budget rejected the largest representable reservation")
+	}
+	if unlimited.Reserve(1) {
+		t.Fatal("unlimited budget accepted a reservation that would overflow int64 usage")
+	}
+	if got := unlimited.Used(); got != maxInt64 {
+		t.Fatalf("usage after rejected overflow = %d, want %d", got, maxInt64)
+	}
+
+	parent := NewResourceBudget(0)
+	child := newChildResourceBudget(0, parent)
+	if !child.Reserve(maxInt64) {
+		t.Fatal("nested unlimited budget rejected the largest representable reservation")
+	}
+	if child.Reserve(1) {
+		t.Fatal("nested unlimited budget accepted an overflowing reservation")
+	}
+	if got := child.Used(); got != maxInt64 {
+		t.Errorf("child usage after rejected overflow = %d, want %d", got, maxInt64)
+	}
+	if got := parent.Used(); got != maxInt64 {
+		t.Errorf("parent usage after rejected overflow = %d, want %d", got, maxInt64)
+	}
+}
+
 // TestNestedChildResourceBudgetsAccountForEveryAncestor verifies reservations
 // in a nested resource class are charged to every enclosing budget and that an
 // ancestor rejection does not partially update descendants.
