@@ -2991,3 +2991,8 @@ Expanded the existing nested empty-block signed-margin table with reversed edge 
 ### BF-064 follow-up — isolate strut aggregation from flow sizing
 
 Added direct assertions for the expected positive and negative extrema of the nested empty-block through-strut in each signed-margin permutation. If these assertions fail, the defect is in margin collection/propagation; if they pass while the parent height fails, investigation can focus on `advanceBlockFlow` and parent cursor sizing. Production algorithm unchanged pending local diagnostics.
+
+
+### BF-064 follow-up — split top and bottom edge diagnostics
+
+Extended the existing signed-margin regression matrix to assert the positive and negative extrema collected independently by `emptyBlockTopMarginStrut` and `emptyBlockBottomMarginStrut`. Combined with the through-strut assertion, failures now localize to top-chain collection, bottom-chain collection, strut union, or later parent-flow sizing. Production code remains unchanged pending local test evidence.
