@@ -13510,7 +13510,7 @@ func TestLayoutEmptyMarginStrutsKeepBFCBoundariesBesideDisplayNoneSiblings(t *te
 			name: "hidden leading sibling does not let top strut cross BFC",
 			markup: `<div class="outer top-case">
 				<div class="hidden"></div>
-				<div class="contents"><div class="isolated top-bfc"></div></div>
+				<div class="contents"><div class="contents"><div class="isolated top-bfc"></div></div></div>
 				<div class="later"></div>
 			</div>`,
 			selector: ".top-case",
@@ -13520,7 +13520,7 @@ func TestLayoutEmptyMarginStrutsKeepBFCBoundariesBesideDisplayNoneSiblings(t *te
 			name: "hidden trailing sibling does not let bottom strut cross BFC",
 			markup: `<div class="outer bottom-case">
 				<div class="earlier"></div>
-				<div class="contents"><div class="isolated bottom-bfc"></div></div>
+				<div class="contents"><div class="contents"><div class="isolated bottom-bfc"></div></div></div>
 				<div class="hidden"></div>
 			</div>`,
 			selector: ".bottom-case",
