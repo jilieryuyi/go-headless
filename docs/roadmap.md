@@ -14368,3 +14368,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests. CI ignored.
 
 - [Stage 1269 — descendant percentage margins after nested BFC min/max sizing](development/1269-stage-descendant-percentage-margins-after-nested-bfc-minmax.md)
+
+
+### Stage 1270 — nested BFC min-height and descendant percentage-height definiteness
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover percentage min-height on an auto-height nested BFC.
+- [x] Verify the min-height constrains the BFC to 200px without making its auto height definite.
+- [x] Verify the descendant's 50% height remains unresolved and its natural content height remains 40px.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1270 — nested BFC min-height and descendant percentage-height definiteness](development/1270-stage-nested-bfc-min-height-percentage-definiteness.md)
