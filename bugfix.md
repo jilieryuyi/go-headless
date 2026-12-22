@@ -1982,3 +1982,10 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Expected geometry:** LTR content-box: 600px width, -80px left margin, 280px adjusted right margin. Border-box: 576px content width after 24px edges, same margins, content X=-68px. RTL: 500px min width, -40px left margin and -60px right auto margin.
 - **Production code:** No change pending local execution. These tests are intended to verify the existing signed-margin and direction-aware constraint handling before altering production logic.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+### Stage 1264 follow-up — floating-point assertion correction
+
+- **Reported failure:** `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth` compared percentage-derived margins and auto width with exact floating-point equality. The observed values (`13.900000000000016`, `236.29999999999998`) differ from their decimal expectations only by floating-point rounding.
+- **Fix:** Added `math` and changed the geometry assertions in that test to use an absolute tolerance of `1e-9`; the expected layout values and production implementation are unchanged.
+- **Validation:** Fix committed; focused/full local test rerun pending user. CI ignored.
