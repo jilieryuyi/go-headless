@@ -37,3 +37,9 @@ No production code was changed and no new test file was added.
 - [x] Ignore CI results.
 
 **Local validation pending.** No test or vet success is claimed.
+
+## Follow-up
+
+- Corrected the regression's slice loop to discard the unused index before finalizing the test commit.
+- Test correction commit: `6e7936c3ba8d615daa8116a350d232e0b6065fd6`.
+- Local execution is still pending; the current environment cannot resolve `github.com` for a local clone. This is an environment limitation, not a CI result.
