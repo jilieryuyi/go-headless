@@ -5210,5 +5210,15 @@ go test ./... -count=1 -v -timeout 300s
 | Validate vertical auto-margin behavior | Passed (user-reported) | 100% | User reports the full local test suite passed after Stage 1704. |
 | Cover horizontal auto margins | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero` to `layout_test.go`; covers both modern display keyword orders and direct/nested `display:contents` layouts. |
 | Verify zero resolution and atomic content | Implemented; validation pending | 100% implementation | Uses non-empty atomic boxes with fixed 40px content width and asserts left/right auto margins resolve to zero while the 10px child remains laid out. |
-| Validate focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero$' -count=1 -v`. |
+| Validate focused regression | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1705. |
+| Preserve scope and test organization | Complete | 100% | Test-only addition to existing `layout_test.go`; no production changes or new test files; direct work on `main`. CI ignored. |
+
+### Stage 1706 — Verify horizontal auto margins in RTL modern atomic inline flow-root contexts (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate LTR horizontal auto-margin behavior | Passed (user-reported) | 100% | User reports the complete local test suite passed after Stage 1705. |
+| Cover RTL containing blocks | Implemented; validation pending | 100% implementation | Added `TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero` to the existing `layout_test.go`; covers both modern display keyword orders and direct/nested `display:contents` promotion. |
+| Verify direction-independent zero margins | Implemented; validation pending | 100% implementation | Uses an RTL flow-root containing block and asserts both horizontal auto margins remain zero while atomic content remains 40x10 with its child. |
+| Validate focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero$' -count=1 -v`. |
 | Preserve scope and test organization | Complete | 100% | Test-only addition to existing `layout_test.go`; no production changes or new test files; direct work on `main`. CI ignored. |
