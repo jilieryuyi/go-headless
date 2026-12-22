@@ -3216,3 +3216,10 @@ Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify leading non-whitespace inline content blocks descendant top-margin propagation through nested `display:contents`, while whitespace and `display:none` remain transparent | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyTopMarginStrutStopsAtLeadingInlineContentThroughDisplayContents` to existing `layout_test.go`. Four cases assert +12 for leading text/inline element and +90 for whitespace/display:none. Includes source DOM/layout mapping. No production change or new test file. Test commit: `f2d229fa3f796f8db54c37bc139fbe55c767b0ed`; stage record: `b472583e9eb8663b393c3fa15d320c47d0d70fca`. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1568 — validate top-edge margin-strut layout mapping (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent unrelated layout boxes from contributing margins to reconstructed top-edge struts | Fix and regression committed; local validation pending | 100% implementation | `layoutBoxTopMarginStrut` now checks `layoutBoxMatchesNode` before recursion, matching the safety guard in the authored-edge helper. Added `TestLayoutBoxTopMarginStrutRejectsMismatchedFirstChildBox` to existing `layout_test.go`, using an unrelated +900px child margin and expecting only +12px. No new test file. Production commit: `5a6d97f1fafd5204375d71170c221993f5d215e8`; test commit: `c9fc0455a9b8126526c34b5dd13287e63ad3df2f`; stage record: `docs/development/1568-stage-top-edge-strut-layout-mapping.md`. Focused/full local validation pending; CI ignored. |
