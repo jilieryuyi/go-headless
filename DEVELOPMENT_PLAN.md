@@ -244,3 +244,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify left/right/inline float values isolate child margins at the BFC boundary | Regression committed; local validation pending | 70% | Extended the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table with `float:left`, `float:right`, `float:inline-start`, and `float:inline-end`. Assertions cover child top/bottom margin containment, parent content height, and following-sibling flow. This tests BFC margin semantics only; float positioning remains out of scope. Commit: `5c34607`. |
+
+
+### Absolutely/fixed positioned BFC margin containment
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Treat absolute and fixed positioned boxes as BFC roots for descendant margin containment | Implemented; local validation pending | 85% | `establishesBlockFormattingContext` now recognizes `position:absolute` and `position:fixed`. The existing grouped BFC regression covers both values and verifies child margins stay inside the formatting context. Out-of-flow positioning remains unimplemented and is not claimed by this change. Commits: `166bbdf`, `461c533`. |
