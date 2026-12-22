@@ -4699,5 +4699,16 @@ go test ./... -count=1 -v -timeout 300s
 | Audit parser-blocking stylesheet observer boundary | Completed | 100% review | The parser checkpoint fetched a blocking stylesheet and called notifyLoadedResource, but did not re-check the navigation context before HTTP status handling and CSS parsing. An OnRequest observer could close the Page/Browser, yet the canceled stylesheet would still enter the processor. |
 | Stop processing immediately after stylesheet observers | Implemented; validation pending | 100% implementation | Added a context cancellation check immediately after notifyLoadedResource. Cancellation returns the navigation cancellation error before status processing, parsing, import expansion, or script execution. |
 | Add regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromParserBlockingStylesheetObserverSkipsParsing to existing page_pipeline_test.go. It checks that later observers and CSS parsing do not run and the prior committed Document remains. |
+| Validate focused regression and full local suite | Completed (user-reported) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1659 changes; no repeat run needed. CI remains ignored. |
+| Keep work on main and group tests by module | Complete | 100% | Existing test file reused; CI ignored. |
+
+
+### Stage 1660 — Stop parser-blocking script commit after observer cancellation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit parser-blocking external script observer boundary | Completed | 100% review | fetchScriptResource separates network I/O from commit-side callbacks. commitFetchedScriptResource notified observers, then immediately accepted HTTP status and returned source without checking whether an observer had synchronously canceled the navigation. The checkpoint could therefore proceed to execute a script after Browser/Page close. |
+| Check cancellation between script observers and commit effects | Implemented; validation pending | 100% implementation | Passed the navigation context into commitFetchedScriptResource and added a post-notify cancellation check before status handling, candidate resource registration, and returning source to the parser checkpoint. |
+| Add regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution in existing page_pipeline_test.go. It asserts later observers are skipped, the script executor is never called, and the previous committed Document remains. Updated the direct commit-boundary unit test for the context-aware signature. |
 | Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused regression repeatedly and the full local suite. CI remains ignored. |
 | Keep work on main and group tests by module | Complete | 100% | Existing test file reused; CI ignored. |
