@@ -3584,3 +3584,14 @@ Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$
 | Identify and fix the production scheduler/cleanup defect | Awaiting complete focused output | 0% | The supplied package timeout stack is truncated and does not identify whether the stall is in execution, lifecycle read, or deferred cleanup. No production behavior changed without that evidence. |
 
 Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
+
+
+### Stage 1599 — Identify the exact stalled phase in concurrent Browser.Close regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Add phase-aware whole-test watchdog | Implemented | 100% | The 4-second watchdog now reports the last completed test phase (browser/page setup, lock acquisition, first close publication, second close wait, lock release/close completion, final Eval, or deferred cleanup) together with a bounded goroutine dump. |
+| Preserve existing lock-release and close completion assertions | Implemented | 100% | Existing one-second checkpoints and cleanup ordering remain intact. |
+| Fix production deadlock | Awaiting phase-specific goroutine dump | 0% | Current supplied stack is truncated before the blocked test goroutine. Static lock-order audit still does not demonstrate a production lock cycle. No production behavior changed. |
+
+Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
