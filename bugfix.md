@@ -1793,3 +1793,21 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Same-sign nested BFC sibling margin regression coverage (2026-12-22)
+
+- **Review:** The nested BFC sibling-margin matrix covered mixed-sign pairs in both directions but did not explicitly pin the same-sign collapse rules at both external edges.
+- **Regression:** Extended the existing `TestLayoutVisibilityHiddenNestedBFCMixedSignSiblingMargins` table in `layout_test.go`; no new test file.
+- **Positive case:** +12px adjoining +8px collapses to +12px; +15px adjoining +20px collapses to +20px.
+- **Negative case:** -12px adjoining -8px collapses to -12px; -15px adjoining -20px collapses to -20px.
+- **Production code:** No change; this adds a focused regression guard for max-positive / most-negative margin-strut behavior across nested BFC siblings.
+- **Commit:** `ceed066c2a6830cf266bd8930df3241fd8e5ce49`.
+- **Validation:** Not run locally in this session. Do not infer success from the commit. CI ignored.
+- **PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutVisibilityHiddenNestedBFCMixedSignSiblingMargins$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
