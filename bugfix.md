@@ -659,3 +659,16 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Source-level scope correction committed. Local Go execution has not yet been reported. CI is ignored. |
 
 - **Code commit:** cf29a631616dfe07f1d3e49828391101f342dffd.
+
+## BF-082 — Inline content before the final block incorrectly blocked parent bottom-margin collapse
+
+| Field | Details |
+|---|---|
+| Symptom | A parent containing inline text or an inline-level element before its final block child treated the final child's bottom margin as separated from the parent bottom edge. |
+| Root cause | `lastInFlowBlockChild` returned nil for any non-whitespace inline content anywhere among the children. Content before the final block is above that block in normal flow and does not prevent its bottom margin from adjoining the parent's bottom edge; only inline content after the final block is a barrier. |
+| Fix | Track whether inline content appears after the most recent in-flow block child. A later block resets the pending barrier; only a barrier still pending at the end suppresses last-child bottom collapse. |
+| Regression | Added `TestLayoutInlineContentBlocksParentEdgeMarginCollapse` to the existing `layout_test.go`, covering leading/trailing text and inline elements, both edges, whitespace, and `display:none`. No new test file. |
+| Validation | Not run in this environment. Run the focused test and adjacent margin-collapse regressions, then `go test ./... -count=1 -v -timeout 10s`. CI is ignored. |
+
+- **Source commit:** b7437566c611de4eef0f43b9799ec589ec570236.
+- **Regression commits:** fd382c183023865f326886366f7468280a1a9b10, 8c492273fa5233fffa207c57fdf8541855ac0769, 7dbd4f15cdbb4b01fbfd9abb6fb8dfe6ea161417, 3a97b971f9528bc4e436657a608fa7b6bf898d65.
