@@ -13404,6 +13404,38 @@ func TestLayoutLengthParsingPreservesDimensionTokenBoundaries(t *testing.T) {
 	}
 }
 
+
+func TestLayoutCSSNumericTokensUseStrictNumberGrammar(t *testing.T) {
+	tests := []struct {
+		name string
+		value string
+		parse func(string) (float64, bool)
+		want float64
+		wantOK bool
+	}{
+		{name: "integer length", value: "1px", parse: layoutLengthValue, want: 1, wantOK: true},
+		{name: "fraction length", value: ".5px", parse: layoutLengthValue, want: .5, wantOK: true},
+		{name: "decimal length", value: "1.25px", parse: layoutLengthValue, want: 1.25, wantOK: true},
+		{name: "exponent length", value: "1e2px", parse: layoutLengthValue, want: 100, wantOK: true},
+		{name: "signed exponent length", value: "-1.5E+1px", parse: layoutSignedLengthValue, want: -15, wantOK: true},
+		{name: "trailing decimal point is invalid", value: "1.px", parse: layoutLengthValue},
+		{name: "exponent without digits is invalid", value: "1e+px", parse: layoutLengthValue},
+		{name: "sign without digits is invalid", value: "+px", parse: layoutLengthValue},
+		{name: "fraction percentage", value: ".5%", parse: layoutPercentValue, want: .5, wantOK: true},
+		{name: "exponent percentage", value: "2e2%", parse: layoutPercentValue, want: 200, wantOK: true},
+		{name: "trailing decimal percentage is invalid", value: "1.%", parse: layoutPercentValue},
+		{name: "signed negative percentage", value: "-2.5%", parse: layoutSignedPercentValue, want: -2.5, wantOK: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := tt.parse(tt.value)
+			if ok != tt.wantOK || (ok && got != tt.want) {
+				t.Errorf("parse(%q) = (%v, %v), want (%v, %v)", tt.value, got, ok, tt.want, tt.wantOK)
+			}
+		})
+	}
+}
+
 func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
 	tests := []struct {
 		name string
