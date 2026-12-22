@@ -2769,3 +2769,36 @@ func TestLayoutHiddenBFCFixedHeightOrdinaryBlockBetweenBFCs(t *testing.T) {
  }
  if outer.Content.Height != 63 { t.Errorf("outer height = %v, want 63", outer.Content.Height) }
 }
+
+
+// Stage 1157: a maximum height separates an ordinary block's margin struts.
+func TestLayoutHiddenBFCMaxHeightOrdinaryBlockBetweenBFCs(t *testing.T) {
+ source := `<html><head><style>
+ body { margin: 0; }
+ .outer { visibility: hidden; overflow: hidden; }
+ .before, .after { overflow: hidden; height: 10px; }
+ .before { margin-bottom: 20px; }
+ .middle { margin-top: 30px; margin-bottom: -5px; height: 8px; max-height: 4px; }
+ .after { margin-top: 10px; }
+ </style></head><body><div class="outer">
+ <div class="before"></div><div class="middle"></div><div class="after"></div>
+ </div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ body := boxes[0].Children[0]
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+  t.Fatalf("unexpected layout structure: %+v", body.Children)
+ }
+ outer := body.Children[0]
+ before, middle, after := outer.Children[0], outer.Children[1], outer.Children[2]
+ if middle.Content.Height != 4 { t.Errorf("middle content height = %v, want 4", middle.Content.Height) }
+ if got := middle.Content.Y - (before.Content.Y + before.Content.Height); got != 30 {
+  t.Errorf("before-to-middle gap = %v, want 30", got)
+ }
+ if got := after.Content.Y - (middle.Content.Y + middle.Content.Height); got != 5 {
+  t.Errorf("middle-to-after gap = %v, want 5", got)
+ }
+ if outer.Content.Height != 59 { t.Errorf("outer height = %v, want 59", outer.Content.Height) }
+}
