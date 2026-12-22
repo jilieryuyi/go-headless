@@ -272,3 +272,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Recognize `content-visibility:auto` and `hidden` as layout-containment BFC roots; retain `visible` as non-BFC | Implemented; local validation pending | 85% | Extended `establishesBlockFormattingContext` and the existing grouped margin-collapse regression with positive cases for `auto`/`hidden` and a negative control for `visible`. This covers the formatting-context boundary only, not skipped-content rendering or intrinsic-size behavior. Commits: `c14de45`, `6a2f87c`. |
+
+
+### CSS Display multi-keyword BFC classification
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize multi-keyword `block/inline flow-root`, `block/inline flex`, and `block/inline grid` as independent formatting contexts | Implemented; local validation pending | 85% | Extracted display classification into `displayEstablishesBlockFormattingContext`; retained legacy single-keyword values and added six grouped margin-collapse regression cases. This classifies the formatting boundary only; inline-level layout behavior remains outside the current layout subset. Commits: `7789499`, `ea2dfe3`. |
