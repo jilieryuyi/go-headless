@@ -773,6 +773,8 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "inline flex multi-keyword", bfc: "display: inline flex;"},
 		{name: "block grid multi-keyword", bfc: "display: block grid;"},
 		{name: "inline grid multi-keyword", bfc: "display: inline grid;"},
+		{name: "block table multi-keyword", bfc: "display: block table;"},
+		{name: "inline table multi-keyword", bfc: "display: inline table;"},
 		{name: "list-item flow-root", bfc: "display: list-item flow-root;"},
 		{name: "flow-root list-item", bfc: "display: flow-root list-item;"},
 		{name: "block list-item flow-root", bfc: "display: block list-item flow-root;"},
