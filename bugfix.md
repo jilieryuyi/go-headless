@@ -1692,3 +1692,20 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Promoted BFC boundary through nested `display: contents` (2026-12-22)
+
+- **Regression:** Extended existing `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in `layout_test.go`; no new test file.
+- **Added case:** A `display: flow-root` descendant is promoted through two additional nested `display: contents` ancestors.
+- **Expected behavior:** The promoted flow-root remains a real layout box and keeps its own BFC. Its grandchild's top/bottom margins remain contained; parent content height and following sibling Y must match the direct-promotion control case.
+- **Production code:** No change; this is a focused regression-coverage extension.
+- **Commit:** test `945b4851920e230bd6d73b39218623094ac7222a`.
+- **Validation:** Not executed in this session. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutDisplayContentsPreservesPromotedBFCBoundaries$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
