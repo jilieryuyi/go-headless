@@ -13456,3 +13456,13 @@ Status: regression committed; local validation pending.
 - [x] Assert the resulting 5px content height and content origin in layout_test.go.
 - [ ] Run `go test . -run '^TestLayoutBorderBoxMaxHeightIncludesVerticalEdges$' -count=1 -timeout 10s` and record actual results.
 - [ ] Continue layout sizing and block/BFC regression coverage independently of CI.
+
+
+### Stage 1186 — Border-box width constraints below horizontal edges
+
+**Status: grouped regression committed; local validation pending.**
+
+- [x] Cover fixed, minimum, and maximum border-box widths smaller than combined horizontal padding and borders.
+- [x] Assert zero-clamped content width and preserved horizontal edge geometry in `layout_test.go`.
+- [ ] Run the focused test and full local test/vet commands; repair failures and continue.
+- [ ] Ignore GitHub Actions results as requested.
