@@ -2195,3 +2195,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression coverage only.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1284](docs/development/1284-stage-resolved-percentage-max-height-definiteness.md).
+
+
+## Stage 1285 — resolved percentage min-height does not establish definiteness
+
+- **Coverage gap:** Stage 1284 covered a resolved percentage max-height clamp on an intermediate auto-height BFC. The corresponding percentage min-height path needed the same nested definiteness-boundary coverage.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotEstablishDefiniteness` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/inner content heights are 400px/200px/40px; inner border-box vertical padding and borders total 30px. The deeper percentage-height child remains auto at 40px.
+- **Production code:** No change; regression coverage only.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1285](docs/development/1285-stage-resolved-percentage-min-height-definiteness.md).
