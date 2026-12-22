@@ -13689,3 +13689,13 @@ Status: regression committed; local validation pending.
 - [x] Keep all cases in the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table; no new test file.
 - [ ] Run the focused BFC regression and full local Go validation; record actual outcomes. Ignore CI results.
 - [ ] Review other independent formatting-context triggers without claiming unsupported layout algorithms.
+
+
+### Stage 1223 — Correct non-BFC containment regression expectations
+
+**Status: TEST EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING.**
+
+- [x] Treat the reported parent/child Y=30 geometry as the expected top-margin collapse for size/style-only containment.
+- [x] Replace the incorrect negative-control Y=40 assertion with checks for margin collapse through the parent, including the bottom margin.
+- [x] Keep the correction in the existing grouped BFC test; no new test file.
+- [ ] Re-run the two reported subtests, then the focused grouped test and full local Go suite. Record actual results; ignore CI.
