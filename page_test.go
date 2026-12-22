@@ -2857,6 +2857,87 @@ func TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletio
 // TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce verifies an
 // in-flight apply panic during shutdown is reported through its discard
 // callback exactly once and never starts a post-shutdown checkpoint.
+
+// TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce
+// verifies parent cancellation during an in-flight apply does not strand the
+// owner and still routes a subsequent callback panic to discard exactly once.
+func TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce(t *testing.T) {
+	parent, cancelParent := context.WithCancel(context.Background())
+	defer cancelParent()
+
+	var applied atomic.Int32
+	var discarded atomic.Int32
+	var wakeCalls atomic.Int32
+	discardResult := make(chan error, 1)
+	owner, err := newPageRuntimeOwnerForGeneration(parent, 48, nil, func(*headlessjs.Runtime) {
+		wakeCalls.Add(1)
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	applyStarted := make(chan struct{})
+	releaseApply := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseApply) }) }
+	defer release()
+
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 48,
+		kind:       "parent-cancel-in-flight-panic",
+		apply: func(*headlessjs.Runtime, any, error) {
+			applied.Add(1)
+			close(applyStarted)
+			<-releaseApply
+			panic("completion panic after parent cancellation")
+		},
+		discard: func(err error) {
+			discarded.Add(1)
+			discardResult <- err
+		},
+	}); err != nil {
+		t.Fatalf("enqueue completion: %v", err)
+	}
+
+	select {
+	case <-applyStarted:
+	case <-time.After(time.Second):
+		t.Fatal("completion apply callback did not start")
+	}
+
+	cancelParent()
+	select {
+	case <-parent.Done():
+	case <-time.After(time.Second):
+		t.Fatal("parent context cancellation was not observable")
+	}
+
+	release()
+	select {
+	case err := <-discardResult:
+		if err == nil || !strings.Contains(err.Error(), "completion panic after parent cancellation") {
+			t.Fatalf("discard error = %v, want contained callback panic", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("in-flight callback panic was not delivered to discard")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not exit after parent cancellation and callback panic")
+	}
+
+	if got := applied.Load(); got != 1 {
+		t.Fatalf("in-flight apply count = %d, want 1", got)
+	}
+	if got := discarded.Load(); got != 1 {
+		t.Fatalf("in-flight discard count = %d, want exactly 1", got)
+	}
+	if got := wakeCalls.Load(); got != 0 {
+		t.Fatalf("post-cancellation wake checkpoint count = %d, want 0", got)
+	}
+}
+
 func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T) {
 	var applied atomic.Int32
 	var discarded atomic.Int32
