@@ -13366,15 +13366,15 @@ func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
 		},
 		{
 			name: "NBSP does not separate display keywords",
-			value: "inline\\u00a0flow-root",
+			value: "inline\u00a0flow-root",
 		},
 		{
 			name: "NBSP is not trimmed before display keyword",
-			value: "\\u00a0inline",
+			value: "\u00a0inline",
 		},
 		{
 			name: "NBSP does not separate containment keywords",
-			value: "layout\\u00a0paint",
+			value: "layout\u00a0paint",
 		},
 		{
 			name: "CSS whitespace separates containment keywords",
@@ -13383,7 +13383,7 @@ func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
 		},
 		{
 			name: "NBSP is not trimmed before containment keyword",
-			value: "\\u00a0strict",
+			value: "\u00a0strict",
 		},
 	}
 	for _, tt := range tests {
