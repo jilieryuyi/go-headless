@@ -4282,6 +4282,44 @@ func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
 	}
 }
 
+// An unresolved percentage min-height must also permit bottom-edge collapse.
+func TestLayoutIndefinitePercentageMinHeightAllowsBottomMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { min-height: 50%; }
+		.child { height: 10px; margin-bottom: 20px; }
+		.next { height: 5px; margin-top: 5px; }
+	</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+
+	var parent *LayoutBox
+	var findParent func([]*LayoutBox)
+	findParent = func(items []*LayoutBox) {
+		for _, item := range items {
+			if item.TagName == "div" && len(item.Children) == 1 &&
+				item.Children[0].TagName == "div" && item.Children[0].Content.Height == 10 {
+				parent = item
+				return
+			}
+			findParent(item.Children)
+			if parent != nil { return }
+		}
+	}
+	findParent(boxes)
+	if parent == nil {
+		t.Fatalf("could not find unresolved-percentage parent with its 10px child: %+v", boxes)
+	}
+	if got := parent.Content.Height; got != 10 {
+		t.Errorf("parent content height = %v, want 10 after bottom-margin collapse", got)
+	}
+	if got := parent.MarginBottom; got != 20 {
+		t.Errorf("parent bottom margin = %v, want collapsed 20px child margin", got)
+	}
+}
+
 func TestLayoutIndefinitePercentageMinHeightAllowsTopMarginCollapse(t *testing.T) {
 	source := `<html><head><style>
 		html, body { margin: 0; }
