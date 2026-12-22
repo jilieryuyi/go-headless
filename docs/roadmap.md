@@ -13665,3 +13665,15 @@ Status: regression committed; local validation pending.
 - [x] Keep tests grouped in `layout_test.go`; no new test file.
 - [ ] Run the focused BFC test and broader layout/full Go validation; record actual local results. Float positioning remains deferred; this stage covers only the formatting-context margin boundary. Ignore CI results.
 - [ ] Continue the outstanding Eval/navigation concurrency investigation separately; do not mark it complete without local reproduction and goroutine evidence.
+
+
+### Stage 1221 — Recognize absolute/fixed positioned BFC roots
+
+**Status: SOURCE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Recognize `position:absolute` and `position:fixed` as independent formatting contexts for in-flow descendants.
+- [x] Extend the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table with both positioned values.
+- [x] Verify descendant top/bottom margins remain contained and do not collapse through the formatting-context root.
+- [x] Keep regression coverage in `layout_test.go`; no new test file. Do not imply that absolute/fixed out-of-flow positioning is implemented.
+- [ ] Run focused BFC regressions and full local Go validation; record actual results. Ignore CI results.
+- [ ] Continue checking other BFC-establishing CSS conditions and the separate Eval/navigation timeout investigation.
