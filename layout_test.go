@@ -3040,27 +3040,33 @@ func TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs(t *testing.T) {
  .before, .after { overflow: hidden; height: 10px; }
  .before { margin-bottom: 20px; }
  .empty { margin-top: 30px; margin-bottom: -5px; }
+ .empty.second { margin-top: 35px; margin-bottom: -8px; }
  .contents { display: contents; }
  .after { margin-top: 10px; }
  </style></head><body><div class="outer">
- <div class="before"></div><div class="contents"><section class="contents"><div class="empty"></div></section></div><div class="after"></div>
+ <div class="before"></div>
+ <div class="contents"><section class="contents"><div class="empty"></div></section></div>
+ <div class="contents"><section class="contents"><div class="empty second"></div></section></div>
+ <div class="after"></div>
  </div></body></html>`
  doc, err := parseDocument(strings.NewReader(source))
  if err != nil { t.Fatal(err) }
  boxes, err := doc.Layout(800, 600)
  if err != nil { t.Fatal(err) }
  body := boxes[0].Children[0]
- if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 4 {
   t.Fatalf("unexpected mixed block structure: %+v", body.Children)
  }
  outer := body.Children[0]
- before, empty, after := outer.Children[0], outer.Children[1], outer.Children[2]
- if empty.Content.Height != 0 { t.Errorf("empty block height = %v, want 0", empty.Content.Height) }
- // The adjoining margins form one strut: max(20,30,10) - 5 = 25.
- if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 25 {
-  t.Errorf("BFC sibling gap through ordinary empty block = %v, want 25", got)
+ before, empty, second, after := outer.Children[0], outer.Children[1], outer.Children[2], outer.Children[3]
+ if empty.Content.Height != 0 || second.Content.Height != 0 {
+  t.Errorf("empty block heights = (%v,%v), want (0,0)", empty.Content.Height, second.Content.Height)
  }
- if outer.Content.Height != 45 { t.Errorf("outer height = %v, want 45", outer.Content.Height) }
+ // Both promoted empty blocks join the same strut: max(20,30,35,10) - 8 = 27.
+ if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 27 {
+  t.Errorf("BFC sibling gap through nested empty blocks = %v, want 27", got)
+ }
+ if outer.Content.Height != 47 { t.Errorf("outer height = %v, want 47", outer.Content.Height) }
 }
 
 
