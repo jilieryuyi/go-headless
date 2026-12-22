@@ -1833,3 +1833,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct separated empty-block strut positioning and nested top-edge origin | Implemented; local validation pending | 100% implementation | Re-evaluation of the Stage 1345 grouped regression showed that the inline-separated case must add both complete empty-block-through strut values: each empty block collapses its own top and bottom margins through itself, while the inline boundary prevents the two block struts from collapsing with each other. The expected 23px case is 18px + 5px; the whitespace-transparent case still combines the extrema into 10px. The previous box's complete resolved top-edge strut is now subtracted to reconstruct the shared flow origin, including eligible nested empty descendants. Existing layout_test.go coverage is reused; no new test file. Local Go test execution remains pending; CI ignored. |
+
+
+### Stage 1348 — anchor empty-leaf separation to the previous content edge
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct BFC empty-leaf visual gap origin for separated and transparent inline content | Implemented; local validation pending | 100% implementation | Stage 1347's attempted flow-origin reconstruction incorrectly subtracted the previous top-edge strut from a content edge that must remain the reference point for the visible gap. Position the next empty leaf relative to `previousFlowBox.Content.Y`: add the two independent through-strut values across a real inline boundary (18 + 5 = 23), or the combined extrema when whitespace is transparent (max positive 30 + min negative -20 = 10). Reuses the grouped regression in layout_test.go; no new test file. Local focused/full Go tests pending; CI ignored. |
