@@ -205,6 +205,7 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 	tests := []struct {
 		name string
 		before, emptyTop, emptyBottom, after string
+		parentStyle string
 		emptyStyle string
 		want float64
 	}{
@@ -212,11 +213,12 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 		{name: "negative", before: "-10px", emptyTop: "-20px", emptyBottom: "-30px", after: "-40px", want: -40},
 		{name: "mixed", before: "20px", emptyTop: "-10px", emptyBottom: "-5px", after: "5px", want: 10},
 		{name: "zero percent min-height", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", emptyStyle: "min-height: 0%;", want: 40},
+		{name: "indefinite nonzero percent min-height", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: auto;", emptyStyle: "min-height: 50%;", want: 40},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			source := `<html><head><style>
-				.parent { height: 0; }
+				.parent { ` + func() string { if tc.parentStyle != "" { return tc.parentStyle }; return "height: 0;" }() + ` }
 				.before { height: 10px; margin-bottom: ` + tc.before + `; }
 				.empty { ` + tc.emptyStyle + ` margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
 				.after { height: 10px; margin-top: ` + tc.after + `; }
