@@ -982,3 +982,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify a promoted empty-block chain preserves positive and negative extrema when adjacent to an ordinary block and a following BFC | Regression test added; local validation pending | 100% test implementation | Added `TestLayoutHiddenBFCOrdinaryBlockBeforeNestedEmptyBlockMixedSignStrut` to existing `layout_test.go`. Margins combine to max positive +25px and minimum negative -30px, yielding a -5px gap; following BFC remains 10px high. No production change or new test file. Commit: `d65b5846642c2742a54821dfeef45200b1f0a025`. |
+
+
+### Stage 1258 — individual auto margins under min-width overflow
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover one-auto/one-fixed margins when min-width forces auto-width overflow | Regression added; validation pending | 100% test implementation | Added a grouped case to the existing `layout_test.go`: left-auto/right-fixed, left-fixed/right-auto, and paired auto margins under RTL. Each case requires a 960px used width in an 800px containing block, zero auto margins, retained fixed margins, and the expected content X. No new test file or production change. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
