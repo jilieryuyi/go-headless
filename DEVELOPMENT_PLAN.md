@@ -2916,3 +2916,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Guard the runtime assertion against a typed-nil `*headlessjs.Runtime` | Source fix committed; local validation pending | 100% source change | A successful type assertion does not prove the resulting pointer is non-nil. The test now checks both `ok` and `runtime != nil` before calling `Get`. Commit: `61e4648f05d5541e9891f45ec723d419114309ed`. CI ignored. |
+
+
+### Correct `ScriptRecord` nil check (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove the invalid nil comparison against value-typed `ScriptExecution.Record` | Fixed in source; local validation pending | 100% source change | `ScriptExecution.Record` is a `ScriptRecord` value, not a pointer, so comparing it with `nil` fails compilation. The invalid guard was removed. The separate typed-nil runtime check remains. Commit: `a5a3f16f79fe3cb0c34bfaefaf459000c00550af`. CI ignored. |
