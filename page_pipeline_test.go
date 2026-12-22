@@ -2512,27 +2512,29 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 		{src: "/cancelled-sibling-2.js", order: 3}, {src: "/queued-5.js", order: 4}, {src: "/queued-6.js", order: 5},
 	}, baseURL, NewResourceBudget(1024), 10)
 	if err != nil { t.Fatalf("start async fetches: %v", err) }
-	var budgetFailure bool
-	cancelledResults := 0
+	budgetFailures, cancelledResults, successfulResults := 0, 0, 0
 	// The streaming results channel intentionally remains open while the
-	// navigation owner may still have queued completions. This batch has
-	// six jobs exceed the four-worker pool. The two queued jobs must also
-	// receive terminal cancellation results after the fatal budget failure.
+	// navigation owner may still have queued completions. This batch exceeds
+	// the four-worker pool limit; queued jobs must also receive terminal
+	// cancellation results after the fatal budget failure.
 	for i := 0; i < 6; i++ {
 		select {
 		case result := <-results:
 			switch {
 			case errors.Is(result.err, errResourceBudgetExceeded):
-				budgetFailure = true
+				budgetFailures++
 			case errors.Is(result.err, context.Canceled):
 				cancelledResults++
+			case result.err == nil:
+				successfulResults++
 			}
 		case <-time.After(2 * time.Second):
 			t.Fatalf("timed out waiting for terminal async fetch result %d/6", i+1)
 		}
 	}
-	if !budgetFailure { t.Fatal("async fetch batch did not report aggregate resource budget failure") }
-	if cancelledResults < 4 { t.Fatalf("canceled terminal results = %d, want at least 4 (two in-flight and two queued jobs)", cancelledResults) }
+	if budgetFailures != 1 { t.Fatalf("aggregate budget failures = %d, want 1", budgetFailures) }
+	if cancelledResults != 4 { t.Fatalf("canceled terminal results = %d, want 4", cancelledResults) }
+	if successfulResults != 1 { t.Fatalf("successful terminal results = %d, want 1", successfulResults) }
 	// The fatal budget error is carried by its job result. Internal pool
 	// cancellation must not be confused with parent navigation cancellation.
 	if err := <-done; err != nil { t.Fatalf("fetch coordinator returned unexpected parent-context error: %v", err) }
