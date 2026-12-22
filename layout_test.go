@@ -10256,7 +10256,7 @@ func TestLayoutParentBFCContainsEmptyChildSignedMarginStrut(t *testing.T) {
 	}{
 		{name: "overflow hidden mixed-sign", bfc: "overflow: hidden;", top: "20px", bottom: "-10px", wantHeight: 10},
 		{name: "flow-root mixed-sign", bfc: "display: flow-root;", top: "20px", bottom: "-10px", wantHeight: 10},
-		{name: "overflow hidden negative", bfc: "overflow: hidden;", top: "-20px", bottom: "-10px", wantHeight: -20},
+		{name: "overflow hidden negative clamps to zero", bfc: "overflow: hidden;", top: "-20px", bottom: "-10px", wantHeight: 0},
 		{name: "flow-root positive", bfc: "display: flow-root;", top: "20px", bottom: "10px", wantHeight: 20},
 	}
 	for _, tc := range tests {
