@@ -4216,3 +4216,22 @@ go test . -run '^TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy$' -count
 go test . -run '^(TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1631 — Runtime owner event-class progress under contention (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit owner select loop for completion, wake, and request progress | Reviewed | 100% review | The owner loop selects among completion, wake, and unbuffered request events. Go select does not promise strict priority; this regression checks bounded eventual service when all event classes are pending. |
+| Add mixed-event progress regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents` to existing `page_test.go`. While the owner is held in a request, it queues 64 completions, signals wake, and starts a competing request; after release it requires all completions, the independent wake checkpoint, and the request callback to complete within two seconds. |
+| Recheck close-time callback cleanup | Reviewed | 100% review | `closePendingHostCompletions` closes publication under `completionMu`, detaches queued completions, unlocks, then invokes discard callbacks; this avoids calling host callbacks under the producer mutex. Existing queue-drain test covers pending discard behavior. |
+| Validate mixed-event progress and related owner regressions | Awaiting user local run | 0% | Focused 15s and full-suite 60s commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents|TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
