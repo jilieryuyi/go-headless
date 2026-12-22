@@ -13971,7 +13971,7 @@ Status: regression committed; local validation pending.
 
 ### Stage 1165 — Promoted flow-root external/descendant margin interaction
 
-**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+**Status: REGRESSION AND TEST-GUARD FIX COMMITTED; LOCAL VALIDATION PENDING.**
 
 - [x] Cover a flow-root promoted through nested `display: contents` with non-zero top/bottom margins.
 - [x] Verify descendant margins remain contained within the promoted BFC.
