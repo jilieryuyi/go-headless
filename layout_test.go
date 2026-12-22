@@ -10559,3 +10559,57 @@ func TestLayoutParentBFCContainsNestedEmptyBlockStrutAcrossBFCTriggers(t *testin
 		})
 	}
 }
+
+
+// Stage 1341: display: contents wrappers do not create a box or interrupt
+// the adjoining empty-block margin chain. The promoted descendants' signed
+// extrema must still be contained by the ancestor BFC.
+func TestLayoutParentBFCContainsEmptyBlockStrutThroughDisplayContents(t *testing.T) {
+	tests := []struct {
+		name string
+		contents string
+		wantHeight float64
+	}{
+		{name: "contents between outer and middle", contents: `<div class="outer"><div class="contents"><div class="middle"><div class="inner"></div></div></div></div>`, wantHeight: 10},
+		{name: "contents around middle and inner", contents: `<div class="outer"><div class="middle"><div class="contents"><div class="inner"></div></div></div></div>`, wantHeight: 10},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; min-height: 50%; margin-bottom: 7px; }
+				.contents { display: contents; }
+				.outer { margin-top: 30px; margin-bottom: -12px; }
+				.middle { margin-top: 18px; margin-bottom: -8px; }
+				.inner { margin-top: 25px; margin-bottom: -20px; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body>
+				<div class="parent">` + tc.contents + `</div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if got := parent.Content.Height; got != tc.wantHeight {
+				t.Errorf("parent content height = %v, want %v through display: contents", got, tc.wantHeight)
+			}
+			if got := parent.MarginBottom; got != 7 {
+				t.Errorf("parent bottom margin = %v, want 7", got)
+			}
+			wantNextY := parent.Content.Y + parent.Content.Height + 7
+			if got := next.Content.Y; got != wantNextY {
+				t.Errorf("following sibling Y = %v, want %v; promoted descendant strut escaped parent BFC", got, wantNextY)
+			}
+		})
+	}
+}
