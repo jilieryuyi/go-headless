@@ -2328,3 +2328,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Add independent top/bottom margin-extrema assertions to BF-064 matrix | Added to existing test; local validation pending | 100% test implementation | Each nested empty-block case now checks `emptyBlockTopMarginStrut` and `emptyBlockBottomMarginStrut` separately, in addition to the combined through-strut and parent content height. This identifies whether the positive/negative extreme is lost at the top chain, bottom chain, or only during their combination/flow advancement. No production algorithm changes and no new test file. CI ignored. |
+
+
+### Stage 1476 — document empty-subtree strut reconstruction invariants
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Align `emptyBlockMarginStrut` and bottom-edge comments with current reconstruction behavior | Completed | 100% | Clarifies that top/bottom edges are reconstructed independently and the root `bottomMarginStrut` is unioned afterward to preserve extrema already accumulated by `layoutBlock`; `addStrut` is idempotent for those extrema. No behavior change. BF-064 runtime validation remains pending. |
