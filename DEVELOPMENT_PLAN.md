@@ -2046,3 +2046,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Fix min/max-height conflicts so a larger minimum suppresses the smaller maximum instead of clipping natural content | Production fix committed; local validation pending | 100% implementation | Corrected `constrainBlockContentHeight` to resolve both constraints (including definite percentages and border-box edge conversion) before applying them. When resolved `min-height` exceeds `max-height`, the maximum is ignored; natural content above the minimum is no longer reduced to the minimum. The existing Stage 1414 regression covers the reported 180px natural-content failure in both box-sizing modes; Stage 1415 covers natural content between the limits. No new test file. Local focused/full Go validation pending; CI ignored. |
+
+
+### Stage 1418 — restore CSS min/max-height clamping order and correct above-minimum regression
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Restore max-height clamping followed by min-height clamping, and align the natural-content-above-minimum test with the used-height algorithm | Production correction and regression update committed; local validation pending | 100% implementation | Stage 1417's interpretation was incorrect: when natural content is 180px, max-height resolves to 100px and min-height to 150px, the used content height is 150px (content-box) or 136px (border-box), not the original 180px. Applying min-height last correctly makes it win the conflict; it does not bypass max-height and preserve all natural content above the minimum. The temporary algorithm that skipped max-height caused unrelated nested-BFC and percentage-height regressions (including the reported 38 failures). Restored the original clamp order in `constrainBlockContentHeight`; corrected Stage 1414 expectations to 150/164px content-box and 136/150px border-box. Existing Stage 1412 and nested-BFC regression expectations remain intact. No new test file. Local focused/full Go validation pending; CI ignored. Stage 1417 is superseded by this correction. |
