@@ -9738,3 +9738,85 @@ func TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing(t *test
 		t.Fatal("CSS import cancellation replaced the previously committed Document")
 	}
 }
+
+
+// TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing
+// covers both top-level stylesheets and images: once an observer closes the
+// Browser, the candidate must stop before parsing or accepting more resources.
+func TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing(t *testing.T) {
+	t.Run("stylesheet is not parsed", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Path {
+			case "/initial":
+				_, _ = io.WriteString(w, "<html><body>initial</body></html>")
+			case "/candidate":
+				_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/main.css'></head><body>candidate</body></html>")
+			case "/main.css":
+				_, _ = io.WriteString(w, ".candidate { color: red; }")
+			default:
+				http.NotFound(w, r)
+			}
+		}))
+		defer server.Close()
+		browser, err := New()
+		if err != nil { t.Fatal(err) }
+		page, err := browser.NewPage()
+		if err != nil { t.Fatal(err) }
+		if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatalf("initial Navigate: %v", err) }
+		committed := page.Document()
+		processor := &recordingStylesheetProcessor{delegate: cssStylesheetProcessor{}}
+		page.pipeline.stylesheetProcessor = processor
+		first, second := 0, 0
+		page.OnRequest(func(request *http.Request, _ *http.Response) {
+			if request.URL.Path == "/main.css" {
+				first++
+				if err := browser.Close(); err != nil { t.Errorf("Browser.Close in stylesheet observer: %v", err) }
+			}
+		})
+		page.OnRequest(func(request *http.Request, _ *http.Response) {
+			if request.URL.Path == "/main.css" { second++ }
+		})
+		err = page.Navigate(context.Background(), server.URL+"/candidate")
+		if err == nil { t.Fatal("candidate navigation succeeded after Browser.Close from stylesheet observer") }
+		if first != 1 || second != 0 { t.Fatalf("stylesheet observers = (%d, %d), want (1, 0)", first, second) }
+		if len(processor.parsedURLs) != 0 { t.Fatalf("parsed stylesheets = %v, want none after observer cancellation", processor.parsedURLs) }
+		if page.Document() != committed { t.Fatal("stylesheet cancellation replaced committed Document") }
+	})
+
+	t.Run("image observer stops candidate", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Path {
+			case "/initial":
+				_, _ = io.WriteString(w, "<html><body>initial</body></html>")
+			case "/candidate":
+				_, _ = io.WriteString(w, "<html><body><img src='/pixel.png'></body></html>")
+			case "/pixel.png":
+				w.Header().Set("Content-Type", "image/png")
+				_, _ = w.Write([]byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a})
+			default:
+				http.NotFound(w, r)
+			}
+		}))
+		defer server.Close()
+		browser, err := New()
+		if err != nil { t.Fatal(err) }
+		page, err := browser.NewPage()
+		if err != nil { t.Fatal(err) }
+		if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatalf("initial Navigate: %v", err) }
+		committed := page.Document()
+		first, second := 0, 0
+		page.OnRequest(func(request *http.Request, _ *http.Response) {
+			if request.URL.Path == "/pixel.png" {
+				first++
+				if err := browser.Close(); err != nil { t.Errorf("Browser.Close in image observer: %v", err) }
+			}
+		})
+		page.OnRequest(func(request *http.Request, _ *http.Response) {
+			if request.URL.Path == "/pixel.png" { second++ }
+		})
+		err = page.Navigate(context.Background(), server.URL+"/candidate")
+		if err == nil { t.Fatal("candidate navigation succeeded after Browser.Close from image observer") }
+		if first != 1 || second != 0 { t.Fatalf("image observers = (%d, %d), want (1, 0)", first, second) }
+		if page.Document() != committed { t.Fatal("image cancellation replaced committed Document") }
+	})
+}
