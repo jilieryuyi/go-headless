@@ -3439,3 +3439,15 @@ The min-height must win over max-height, producing a 160px border-box used minim
 The regression checks the 400px outer containing block, 30px vertical edges, 130px middle content height, and 180px descendant/content heights. No production change or new test file was indicated by source inspection.
 
 **Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
+
+## Stage 1509 — overflow:auto scroll-container auto-height definiteness
+
+Added `TestLayoutNestedBFCOverflowAutoHeightScrollContainerDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`.
+
+The fixture uses an `overflow: auto` scroll container with auto height, an inner content-box BFC with percentage min/max heights, and a percentage-height descendant. The scroll container's natural content height is 130px, contributed by the inner 70px border-box and a 60px filler.
+
+The scroll container establishes a BFC, but its auto used height must not become a definite containing-block height for percentage sizing. Therefore the inner `min-height: 60%` and `max-height: 40%` remain unresolved (rather than resolving to 78px and 52px with min-height winning); the inner remains at 40px natural content height, and the descendant's `height: 50%` also remains auto at 40px.
+
+The test checks the expected ancestry, 400px outer height, 130px scroll-container height, 30px inner vertical edges, and natural 40px descendant/content heights. No production change or new test file was indicated by source inspection.
+
+**Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
