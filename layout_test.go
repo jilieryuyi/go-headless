@@ -17747,7 +17747,9 @@ func TestLayoutAdjacentModernInlineFlowRootsKeepMarginsAcrossBoxSizing(t *testin
 					computed, err := doc.ComputedStyle(".atomic")
 					if err != nil { t.Fatal(err) }
 					if direction == "rtl" {
-						if left, right := computed.Get("padding-left"), computed.Get("padding-right"); left != "3%" || right != "3%" {
+						left, _ := computed.Get("padding-left")
+						right, _ := computed.Get("padding-right")
+						if left != "3%" || right != "3%" {
 							t.Errorf("RTL computed horizontal padding = %q/%q, want 3%%/3%% before layout", left, right)
 						}
 					}
