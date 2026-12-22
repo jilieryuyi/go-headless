@@ -1353,3 +1353,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1314 — inline flow-root list-item atomic BFC parity](docs/development/1314-stage-inline-flow-root-list-item-atomic-bfc-parity.md)
+
+
+### Stage 1315 — inline flow-root list-item keyword permutation parity
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover all six permutations of the valid `inline` + `flow-root` + `list-item` token set in the nested atomic inline BFC percentage-height regression.
+- [x] Cover all six permutations in the BFC classification matrix and add direct positive/negative cases for `isAtomicInlineBlockDisplay`.
+- [x] Keep the existing `isInlineLevelDisplay` permutation coverage aligned; no production change or new test file required.
+- [ ] Run focused atomic-inline and CSS Display classification tests, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1315 — inline flow-root list-item keyword permutation parity](docs/development/1315-stage-inline-flow-root-list-item-permutation-parity.md)
