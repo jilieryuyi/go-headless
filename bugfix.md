@@ -3641,3 +3641,12 @@ No production change or new test file. Focused and full local Go validation rema
 Added a combined regression to the existing `layout_test.go`. It places leading text and trailing inline content around a nested `display:flow-root`, with that BFC's child carrying large top/bottom margins. The outer edge collectors must retain only the authored +11px top and +13px bottom margins. This checks that flattened inline boundaries and the nested BFC containment do not leak descendant margins into either external edge.
 
 No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
+
+
+## Stage 1533 — overflow:clip through-strut inline-boundary fix
+
+The clip-through optimization previously counted only block children. Inline content was omitted from that count, so a clip container with one empty block could incorrectly merge both of the block's vertical margins through both clip edges even when leading or trailing inline content interrupted one edge.
+
+Updated the top- and bottom-edge through-strut guards to require the candidate empty block to be both the first and last in-flow block child. Those helpers account for flattened inline content. Added a paired regression to the existing `layout_test.go` for leading text and trailing inline content nested through `display:contents`.
+
+Focused and full local Go validation remain pending. CI ignored.
