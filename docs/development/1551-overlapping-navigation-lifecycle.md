@@ -47,4 +47,4 @@ The user reported a compiler error at `page_test.go:8497:48`. The HTML fixture i
 
 The close-path review found no evidence of a lock-order cycle or a registry race in the current implementation. Browser.Close snapshots the page set and releases `browser.mu` before closing pages; Page.Close publishes its idempotent close state under `navMu`, releases it before waiting for the Runtime owner and `jsMu`, and only later removes itself from the registry. Added `TestBrowserCloseWaitsForConcurrentPageClose` to cover the previously missing overlap where Page.Close is paused in state cleanup while Browser.Close joins it.
 
-The user reported that the full suite passed before this new test was added. The new test has not yet been run locally. No production code was changed. Test commit: `4e85602a13ee16316309ad7038f1e9e36c3db512`.
+The user reported that the full suite passed before this new test was added. The new test has not yet been run locally. No production code was changed. Test commits: `4e85602a13ee16316309ad7038f1e9e36c3db512` (regression test), `196e730064af9b0204a81bfe971603edcd0a9103` (deferred Browser cleanup safeguard).
