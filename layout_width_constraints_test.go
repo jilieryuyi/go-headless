@@ -1,4 +1,4 @@
-package headless
+package goheadless
 
 import (
 	"fmt"
