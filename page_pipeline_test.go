@@ -8494,7 +8494,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 				executionOrder = append(executionOrder, "async")
 			}
 			executeErr := (headlessJSScriptExecutor{}).Execute(ctx, execution)
-			if execution.Record.SourceURL.Path == "/throw-async.js" {
+			if path == "/throw-async.js" {
 				diagnosticPhase.Store("async executor returned")
 			} else if path == "/slow-blocking.js" {
 				diagnosticPhase.Store("parser-blocking executor returned")
