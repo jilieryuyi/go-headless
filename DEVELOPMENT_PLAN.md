@@ -346,3 +346,9 @@ Update the status and progress when a work item is completed; keep tests grouped
 |---|---|---:|---|
 | Re-audit accepted-completion accounting, queue-full failure, and coordinator termination ordering | Source review complete; runtime validation pending | 100% review | Confirmed that the coordinator waits for all workers before snapshotting accepted/failure state; successful acknowledgements are buffered to the maximum job count; a queue-full handoff sets the failure flag and causes the coordinator to skip waiting for previously accepted completions. No production change is justified without a reproducible failing trace. |
 | Reproduce the focused partial-handoff regression locally | Blocked on local execution | 0% validation | This environment cannot resolve github.com to clone the repository, so no local Go test result is available. Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$' -count=20 -v -timeout 15s` in the local checkout. CI ignored. |
+### BF-120 — Aggregate-budget test queued-job race
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Gate queued jobs until the intended aggregate-budget contender fails | Implemented; local validation pending | 100% implementation | The failure was caused by the test fixture leaving `/queued-5.js` and `/queued-6.js` ungated. A worker freed by `/first.js` could fetch `/queued-5.js` before `/second.js` was released, producing an unintended second budget error. Both queued URLs now share the sibling gate and are canceled by the intended fatal `/second.js` failure. Test-only change in `page_pipeline_test.go`; commit `1b8babb`. |
+| Run focused aggregate-budget regression repeatedly and then full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$' -count=20 -v -timeout 15s`, then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
