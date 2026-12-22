@@ -157,7 +157,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			nextTopMargin := layoutMarginLength(childStyle["margin-top"], availableWidth)
 			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
 		} else if collapseFirstChildTop && child == firstBlockChild {
-			childY -= layoutMarginLength(childStyle["margin-top"])
+			childY -= layoutMarginLength(childStyle["margin-top"], availableWidth)
 		}
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
