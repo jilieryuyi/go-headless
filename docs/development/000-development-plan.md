@@ -11452,3 +11452,13 @@ Status: regression committed; local validation pending.
 
 **Code commit:** `93e13f2dd6da203f1a869dfc8a06fb9f73763883`.
 **Bug ledger:** BF-069.
+
+
+### Stage 1187 follow-up — Explicit parent cancellation signal
+
+- [x] Capture the parent context's `Done` channel separately before creating the internal worker-pool context.
+- [x] Return a coordinator error only if the parent cancellation signal has fired; internal pool cancellation remains private.
+- [ ] Re-run the exact reported test and parent-cancellation regression to confirm behavior.
+- [ ] Run adjacent async tests, full suite, and `go vet ./...`; record actual results.
+
+**Follow-up code commit:** `042395c387ce7c78fd398063d863871cb0d74676`.
