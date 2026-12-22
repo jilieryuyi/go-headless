@@ -8152,7 +8152,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		active := fetcher.concurrentScriptTestFetcher.active
 		maxActive := fetcher.concurrentScriptTestFetcher.maxActive
 		fetcher.concurrentScriptTestFetcher.mu.Unlock()
-		return fmt.Sprintf("phase=%s fetch_started=%v active_fetches=%d max_active_fetches=%d owner_completion_queue=%d/%d\\n%s",
+		return fmt.Sprintf("phase=%s fetch_started=%v active_fetches=%d max_active_fetches=%d owner_completion_queue=%d/%d\n%s",
 			phase, started, active, maxActive, len(session.owner.completions), cap(session.owner.completions), pageTestGoroutineDump())
 	}
 
