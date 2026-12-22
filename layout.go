@@ -61,7 +61,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules)
 		if box != nil {
 			boxes = append(boxes, box)
-			cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, box, true, rules)
+			cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, box, true, float64(viewportHeight), rules)
 			hasPreviousBlock = true
 		}
 	}
@@ -166,7 +166,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
-		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, childHasDefiniteHeight, rules)
+		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules)
 		hasPreviousBlock = true
 	}
 	contentHeight := cursor - box.Content.Y
@@ -564,8 +564,8 @@ func collapseVerticalMargins(a, b float64) float64 {
 // advanceBlockFlow updates the block cursor and the pending bottom-margin strut.
 // Empty blocks with no in-flow content, vertical padding, or border collapse
 // their own top and bottom margins through to adjacent block siblings.
-func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious bool, node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, rules []cssRule) (float64, verticalMarginStrut) {
-	if !isEmptyBlockForMarginCollapse(node, box, hasDefiniteHeight, rules) {
+func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious bool, node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, availableHeight float64, rules []cssRule) (float64, verticalMarginStrut) {
+	if !isEmptyBlockForMarginCollapse(node, box, hasDefiniteHeight, availableHeight, rules) {
 		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, newVerticalMarginStrut(box.MarginBottom)
 	}
 
@@ -707,8 +707,8 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 	return boxIndex == len(box.Children)
 }
 
-func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, rules []cssRule) bool {
-	return box != nil && box.Content.Height == 0 && emptyBlockSubtree(node, box, rules, hasDefiniteHeight, box.Content.Height)
+func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, availableHeight float64, rules []cssRule) bool {
+	return box != nil && box.Content.Height == 0 && emptyBlockSubtree(node, box, rules, hasDefiniteHeight, availableHeight)
 }
 
 // emptyBlockMarginStrut collects every vertical margin in an empty nested
