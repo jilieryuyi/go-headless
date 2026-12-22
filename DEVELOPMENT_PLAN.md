@@ -1261,3 +1261,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1307 — inline outer document root filtering](docs/development/1307-stage-inline-outer-document-root-filtering.md)
+
+
+### Stage 1308 — computed inline outer root regression matrix
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the existing document-root inline-display test to cover `inline flow-root` and the accepted reverse keyword order `flow-root inline`.
+- [x] Keep the regression cases grouped in `layout_test.go`; no new test file.
+- [x] Preserve Stage 1307's strict document-root filtering and Stage 1306's descendant-only atomic inline-block geometry.
+- [ ] Run the expanded root-display test, inline-content margin regressions, nested inline-block BFC regression, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1308 — computed inline outer root regression matrix](docs/development/1308-stage-computed-inline-root-regression-matrix.md)
