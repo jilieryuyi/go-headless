@@ -86,3 +86,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify min-width wins over max-width and invalid negative constraints are ignored when auto margins are resolved | Regression coverage added; validation pending | 100% implementation | Source review confirms max-width is applied before min-width and negative lengths are rejected by `layoutLengthValue`. Added four cases to the existing grouped horizontal auto-margin test, including border-box edges. No production change was needed. |
+
+
+### Percentage min/max width constraint combinations
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify percentage min/max width resolution and border-box edge conversion with auto margins | Regression coverage added; validation pending | 100% implementation | Added four cases to the existing grouped horizontal auto-margin test: percentage min-width, percentage max-width, and both under border-box sizing. Existing source resolves percentages against available containing-block width and subtracts horizontal edges for border-box constraints. No production change needed. |
