@@ -732,9 +732,10 @@ func TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins(t *testing.T
 				.outer { margin-top: ` + tc.outerTop + `; margin-bottom: ` + tc.outerBottom + `; }
 				.middle { margin-top: ` + tc.middleTop + `; margin-bottom: ` + tc.middleBottom + `; }
 				.inner { margin-top: ` + tc.innerTop + `; margin-bottom: ` + tc.innerBottom + `; }
+				.ignored { display: none; margin-top: 500px; margin-bottom: -700px; }
 				.after { height: 10px; margin-top: ` + tc.afterTop + `; }
 			</style></head><body><div class="flow">
-				<div class="before"></div><div class="outer"><div class="middle"><div class="inner"></div></div></div><div class="after"></div>
+				<div class="before"></div><div class="outer"><div class="middle"><div class="inner"></div><div class="ignored"></div></div></div><div class="after"></div>
 			</div></body></html>`
 			doc, err := parseDocument(strings.NewReader(source))
 			if err != nil { t.Fatal(err) }
