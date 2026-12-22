@@ -4618,6 +4618,15 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Record user-reported full-suite validation after Stage 1551 | Passed (user-reported) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed across the repository. Do not repeat the command. CI is explicitly ignored. |
-| Audit Browser.Close against in-flight navigation and concurrent page lifecycle operations | In progress | 50% review | Current implementation marks the browser closed under `Browser.mu`, snapshots and detaches its pages, then calls `Page.Close` outside the browser lock. `Page.Close` increments the navigation generation, cancels the active navigation context outside `navMu`, closes the Runtime owner, and waits for cleanup on concurrent calls. The preceding commits add coverage for Browser.Close canceling an in-flight navigation. Next inspect cancellation/commit races and multi-page/concurrent-close behavior; add any missing regressions to existing `page_test.go` / `page_pipeline_test.go`, not a new test file. |
+| Audit Browser.Close against in-flight navigation and concurrent page lifecycle operations | Reviewed; coverage present | 100% review | Confirmed existing grouped tests in `page_test.go` cover concurrent Browser.Close waiting for cleanup, cancellation of an in-flight navigation (including HTTP handler context cancellation and page-registry cleanup), Runtime-owner shutdown, and Browser.Close joining an already-running Page.Close. Source review confirms Browser.Close publishes its closed state and snapshots pages under `Browser.mu`, then performs Page.Close outside that lock; Page.Close invalidates the navigation generation and invokes cancellation outside `navMu`. No additional production change was justified by this review. |
 | Validate any lifecycle changes with focused and full local Go tests | Pending | 0% | Use user-provided local test results; do not inspect or run CI. |
 
+
+
+### Stage 1553 — Page.Close and navigation commit boundary
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Review close-vs-navigation commit and callback reentrancy guarantees | Pending | 0% | Build on the existing TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation and navigation callback reentrancy coverage. Inspect whether close from OnChange/OnLoad/OnRequest callbacks can leave stale callbacks, an orphaned Runtime owner, or a misleading Navigate result. Add only missing cases to existing page_test.go / page_pipeline_test.go; do not create a new test file. |
+| Implement any confirmed lifecycle defect and add a grouped regression | Pending | 0% | Do not change behavior based on speculation; preserve committed-navigation semantics and cancellation error identity. |
+| Validate focused regressions and full local suite | Pending | 0% | User has already supplied the Stage 1552 full-suite pass; do not repeat that run. CI remains ignored. |
