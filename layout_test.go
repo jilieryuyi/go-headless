@@ -18096,3 +18096,51 @@ func TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossPercentageWidthClampin
 		}
 	}
 }
+
+
+// Stage 1714: percentage border-box constraints must resolve before the
+// padding/border subtraction, while preserving atomic inline fixed margins.
+func TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossPercentageBorderBoxClamping(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			for _, sizing := range []struct {
+				name, width, minWidth, maxWidth string
+				wantContentWidth float64
+			}{
+				{name: "percentage-min-width", width: "40%", minWidth: "60%", maxWidth: "80%", wantContentWidth: 146},
+				{name: "percentage-max-width", width: "90%", minWidth: "20%", maxWidth: "70%", wantContentWidth: 172},
+			} {
+				t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_")+"/"+sizing.name, func(t *testing.T) {
+					source := fmt.Sprintf(`<html><head><style>
+						html, body { margin: 0; }
+						.parent { display: flow-root; width: 260px; direction: %s; }
+						.atomic { display: %s; box-sizing: border-box; width: %s; min-width: %s; max-width: %s; padding: 3px; border: 2px solid; margin-left: 13px; margin-right: 17px; }
+						.child { height: 10px; }
+					</style></head><body><div class="parent"><div class="atomic"><div class="child"></div></div></div></body></html>`,
+						direction, display, sizing.width, sizing.minWidth, sizing.maxWidth)
+					doc, err := parseDocument(strings.NewReader(source))
+					if err != nil { t.Fatal(err) }
+					boxes, err := doc.Layout(800, 600)
+					if err != nil { t.Fatal(err) }
+					parent := boxes[0].Children[0].Children[0]
+					if len(parent.Children) != 1 {
+						t.Fatalf("parent child boxes = %d, want one atomic inline flow-root", len(parent.Children))
+					}
+					atomic := parent.Children[0]
+					if atomic.Content.Width != sizing.wantContentWidth || len(atomic.Children) != 1 {
+						t.Errorf("atomic content width = %v with %d children, want %v with one child", atomic.Content.Width, len(atomic.Children), sizing.wantContentWidth)
+					}
+					if atomic.PaddingLeft != 3 || atomic.PaddingRight != 3 || atomic.BorderLeft != 2 || atomic.BorderRight != 2 {
+						t.Errorf("horizontal edges padding=%v/%v border=%v/%v, want 3/3 and 2/2", atomic.PaddingLeft, atomic.PaddingRight, atomic.BorderLeft, atomic.BorderRight)
+					}
+					if atomic.MarginLeft != 13 || atomic.MarginRight != 17 {
+						t.Errorf("fixed margins = %v/%v, want 13/17", atomic.MarginLeft, atomic.MarginRight)
+					}
+					if wantX := parent.Content.X + 13 + 2 + 3; atomic.Content.X != wantX {
+						t.Errorf("atomic content X = %v, want %v", atomic.Content.X, wantX)
+					}
+				})
+			}
+		}
+	}
+}
