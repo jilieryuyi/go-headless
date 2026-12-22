@@ -12200,3 +12200,12 @@ Status: regression committed; local validation pending.
 - [x] Assert the auto-width result (420px), horizontal origin, and vertical origin with a floating-point tolerance.
 - [ ] Run the focused test and `go test ./... -count=1 -v -timeout 10s` locally.
 - **Status:** test committed; local validation pending. CI ignored.
+
+
+### Stage 1267 — nested BFC border-box min/max width and percentage margins
+
+- [x] Add `TestLayoutNestedBFCPercentageMarginsWithBorderBoxMinMaxWidth` to `layout_test.go`.
+- [x] Verify the 400px nested containing block resolves min/max widths and percentage margins.
+- [x] Verify border-box edge deduction leaves 276px content width and the LTR equation adjusts the right margin to 140px.
+- [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
+- **Status:** regression committed; local validation pending. CI ignored.
