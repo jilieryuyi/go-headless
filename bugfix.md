@@ -3791,3 +3791,17 @@ Additional source trace: `Runtime.NewGoError` creates a GoError and stores the o
 - [x] Trace `Runtime.toValue` / reflection-backed `Export()` and confirm the original Go error is recoverable.
 - [ ] Obtain the focused panic stack from `go test ./js -run '^TestInterruptInWrappedFunction2Recover$' -count=1 -v`.
 - [ ] Inspect nested `RunProgram` cleanup and VM state at the exact panic site before changing runtime code.
+
+
+### Stage 1547 fix — clear nested VM stack on wrapped interruption
+
+The failure path was in `Runtime.runWrapped`, used by the `Callable` returned from `AssertFunction`. Its normal path called `vm.clearStack()` whenever a VM call stack remained, but the deferred recovery path for an uncatchable interruption returned the `InterruptedError` without running that cleanup. In the regression scenario, the Go callback then clears the interrupt and returns an ordinary Go error, so JavaScript continues while temporary values from the interrupted nested call are still present on the VM stack.
+
+Updated the deferred uncatchable-interruption path to mirror the normal cleanup: call `leaveAbrupt()` only when the VM call stack is empty; otherwise call `vm.clearStack()` before returning the interruption to the host callback. This does not clear the interrupt for a nested call (the host callback owns that decision), and it does not discard Promise jobs prematurely. Top-level abrupt completion retains its existing queue-discard behavior.
+
+- [x] Identify the skipped cleanup in the deferred `runWrapped` interruption path.
+- [x] Clear nested temporary VM stack values before returning the interruption to a Go `Callable` caller.
+- [x] Keep top-level `leaveAbrupt()` behavior and nested interrupt ownership unchanged.
+- [x] Reuse existing `TestInterruptInWrappedFunction2Recover`; no new test file.
+- [ ] Run the focused interruption regression and full local Go suite.
+- [x] CI ignored.
