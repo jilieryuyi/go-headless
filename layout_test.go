@@ -4267,37 +4267,44 @@ func TestLayoutPercentageMinMaxHeightUsesBorderBoxParentContentHeight(t *testing
 
 // Stage 1195: a non-zero min-height prevents first-child top-margin collapse.
 func TestLayoutMinHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
-	source := `<html><head><style>
-		html, body { margin: 0; }
-		.parent { min-height: 100px; }
-		.child { height: 10px; margin-top: 20px; }
-	</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
-	doc, err := parseDocument(strings.NewReader(source))
-	if err != nil {
-		t.Fatal(err)
+	tests := []struct {
+		name string
+		minHeight string
+		childMarginTop string
+		wantParentHeight float64
+	}{
+		{name: "positive min-height with positive child margin", minHeight: "100px", childMarginTop: "20px", wantParentHeight: 100},
+		{name: "positive min-height with negative child margin", minHeight: "100px", childMarginTop: "-20px", wantParentHeight: 100},
+		{name: "zero min-height with positive child margin", minHeight: "0", childMarginTop: "20px", wantParentHeight: 0},
+		{name: "zero min-height with negative child margin", minHeight: "0", childMarginTop: "-20px", wantParentHeight: 0},
 	}
-	boxes, err := doc.Layout(800, 600)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
-		t.Fatalf("unexpected layout structure: %+v", boxes)
-	}
-	parent := boxes[0].Children[0].Children[0]
-	if got := parent.Content.Height; got != 100 {
-		t.Errorf("parent content height = %v, want 100 from min-height", got)
-	}
-	if len(parent.Children) != 1 {
-		t.Fatalf("got %d parent children, want 1", len(parent.Children))
-	}
-	child := parent.Children[0]
-	wantY := parent.Content.Y + child.BorderTop + child.PaddingTop
-	if child.Content.Y != wantY {
-		t.Errorf("child content y = %v, want %v; non-zero parent min-height must still allow top-margin collapse",
-			child.Content.Y, wantY)
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { min-height: ` + tc.minHeight + `; }
+				.child { height: 10px; margin-top: ` + tc.childMarginTop + `; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected layout structure: %+v", boxes)
+			}
+			parent := boxes[0].Children[0].Children[0]
+			if got := parent.Content.Height; got != tc.wantParentHeight {
+				t.Errorf("parent content height = %v, want %v", got, tc.wantParentHeight)
+			}
+			if len(parent.Children) != 1 { t.Fatalf("got %d parent children, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			wantY := parent.Content.Y + child.BorderTop + child.PaddingTop
+			if child.Content.Y != wantY {
+				t.Errorf("child content y = %v, want %v; min-height must not prevent first-child top-margin collapse", child.Content.Y, wantY)
+			}
+		})
 	}
 }
-
 // Stage 1212: a specified max-height does not prevent first-child
 // parent/child margin collapse, whether or not it clamps content.
 func TestLayoutMaxHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
