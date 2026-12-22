@@ -2982,3 +2982,11 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 |---|---|---:|---|
 | Validate actual layout geometry for a non-empty promoted `overflow:clip` between block siblings under nested `display:contents` wrappers | Implemented; local validation pending | 100% implementation | Added `TestLayoutPromotedOverflowClipSiblingMarginCollapseUsesClipEdges` to existing `layout_test.go`. It checks the 30px leading gap, 25px trailing gap, 10px clip child, and 85px parent BFC content height. This complements Stage 1541's internal strut-extrema assertions with rendered layout positions. No new test file or production code changes. Test commit: `6f5c39a7c50fffd1931bc5f73b649af3b51037ba`; stage record: `e7b42c1eb0f08bb1b78ed5233195f59d37b10c35`. Focused and full local validation remain pending; CI ignored. |
 
+
+
+### Stage 1543 — promoted overflow:clip mixed-sign sibling geometry (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify mixed-sign adjacent sibling margins in actual layout geometry across a non-empty promoted `overflow:clip` | Implemented; local validation pending | 100% implementation | Added `TestLayoutPromotedOverflowClipSiblingMixedSignMarginGeometry` to existing `layout_test.go`. It asserts mixed-sign collapsed gaps of 5px (17 + -12) and 6px (25 + -19), plus the 41px ancestor BFC content height. This complements Stage 1542's positive-only geometry coverage. No new test file or production code changes. Test commit: `46ab03c8d574b6955267aecab0b10acc1e6f8ba2`; stage record: `b0f474770e34bae2a6200aa2be2d4eb047053234`. Focused and full local validation remain pending; CI ignored. |
+
