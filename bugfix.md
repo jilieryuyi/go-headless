@@ -3996,3 +3996,13 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Fix:** removed the invalid nil comparison. Kept the independent `execution.Runtime` assertion check for a typed-nil `*headlessjs.Runtime`.
 - **Commit:** `a5a3f16f79fe3cb0c34bfaefaf459000c00550af`.
 - **Validation:** source correction committed; local `go test ./... -count=1 -v -timeout 10s` remains pending. CI ignored.
+
+
+## 2026-12-23 — Nil `Value` panic when checking async error-listener microtask
+
+- **Failing test:** `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`.
+- **Root cause:** the test executor called `runtime.Get("asyncErrorMicrotask").ToBoolean()` without checking the result. The project's `js.Runtime.Get` contract explicitly returns a Go `nil` `Value` when the global binding is absent. Calling a method on that nil interface caused the reported nil-pointer panic.
+- **Fix:** store the result of `Runtime.Get`, check it for nil, and only then call `ToBoolean`. An absent value now produces the intended script-order assertion error rather than panicking. This corrects the diagnosis: the earlier SourceURL and typed-nil Runtime guards were not the remaining panic site.
+- **Changed file:** `page_pipeline_test.go` (kept in the existing module test file).
+- **Commit:** `5bf00f48b274783577f3b4b91c39815177652aa3`.
+- **Validation:** source edit committed; local `go test ./... -count=1 -v -timeout 10s` remains pending. CI ignored.
