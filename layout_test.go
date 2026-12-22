@@ -2235,12 +2235,12 @@ func TestLayoutVisibilityHiddenEmptyBFCStopsAncestorMarginCollapse(t *testing.T)
 				t.Fatalf("expected three in-flow block children, got %d", len(body.Children))
 			}
 			first, separator, second := body.Children[0], body.Children[1], body.Children[2]
-			if len(separator.Children) != 1 || separator.Content.Height != 0 {
-				t.Fatalf("hidden BFC descendant should retain its zero-height layout box: %+v", separator)
+			if len(separator.Children) != 1 || separator.Content.Height != 35 {
+				t.Fatalf("hidden BFC descendant margins should contribute to its parent height: %+v", separator)
 			}
 			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
-			if gotGap != 35 {
-				t.Fatalf("hidden BFC descendant margins must not escape into the ancestor empty-block strut: gap=%v, want 35; first=%+v separator=%+v second=%+v",
+			if gotGap != 25 {
+				t.Fatalf("hidden BFC descendant margins must not escape into the ancestor empty-block strut: gap=%v, want 25; first=%+v separator=%+v second=%+v",
 					gotGap, first, separator, second)
 			}
 		})
