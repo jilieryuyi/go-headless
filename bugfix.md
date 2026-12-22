@@ -3427,3 +3427,15 @@ The descendant's `height: 50%` consequently remains unresolved and the descendan
 The test checks the outer 400px height, 30px vertical edges, 70px middle content height, and 140px descendant/content heights. No production change or new test file was indicated by source inspection.
 
 **Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
+
+## Stage 1508 — nested BFC border-box min/max constraints with natural overflow
+
+Added `TestLayoutNestedBFCAutoHeightBorderBoxMinHeightOverridesMaxHeightAboveNaturalContent` to the existing `layout_test.go`.
+
+The middle flow-root has auto specified height, border-box sizing, a 160px min-height, a conflicting 100px max-height, and 30px of vertical padding/border. Its natural descendant content is 180px.
+
+The min-height must win over max-height, producing a 160px border-box used minimum and a 130px content box. The 180px natural descendant content then overflows that used content height. The middle BFC's specified height remains auto, so the descendant's `height: 50%` must remain unresolved and its own content stays 180px.
+
+The regression checks the 400px outer containing block, 30px vertical edges, 130px middle content height, and 180px descendant/content heights. No production change or new test file was indicated by source inspection.
+
+**Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
