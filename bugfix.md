@@ -963,3 +963,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Converted the existing test into a compact table covering positive and negative child top margins with positive and zero min-height. The assertions verify the child content origin remains adjoining to the parent content origin. No production behavior change. |
 | Regression | Extended `TestLayoutMinHeightAllowsFirstChildTopMarginCollapse` in `layout_test.go`; no new test file. |
 | Validation | Regression committed directly on `main`; local focused/full Go tests and vet pending. CI ignored. |
+
+
+## BF-108 — Missing regression for display:none descendants inside empty margin chains
+
+| Field | Details |
+|---|---|
+| Symptom | The nested signed-margin-strut matrix did not explicitly prove that a `display:none` descendant with large margins is excluded from the adjoining strut. |
+| Root cause | Existing nested-chain cases exercised visible empty boxes and BFC boundaries, but not a hidden descendant embedded within the same chain. |
+| Fix | Extended the existing three-level mixed-sign regression with a hidden descendant carrying +500px/-700px margins. Expected gaps remain unchanged. No production behavior change. |
+| Regression | Extended `TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins` in `layout_test.go`; no new test file. |
+| Validation | Test and tracking committed directly on `main`; local Go tests/vet pending. CI ignored. |
