@@ -648,16 +648,22 @@ func displayEstablishesBlockFormattingContext(value string) bool {
 	// establish independent formatting contexts in either outer form.
 	fields := strings.Fields(value)
 	if len(fields) == 2 {
-		switch fields[0] {
+		// The outer and inner display keywords are order-independent.
+		// Accept a BFC-establishing inner type on either side of block/inline.
+		outer, inner := fields[0], fields[1]
+		if outer == "flow-root" || outer == "table" || outer == "flex" || outer == "grid" {
+			outer, inner = inner, outer
+		}
+		switch outer {
 		case "block", "inline":
-			switch fields[1] {
+			switch inner {
 			case "flow-root", "table", "flex", "grid":
 				return true
 			}
-		case "list-item":
-			if fields[1] == "flow-root" { return true }
-		case "flow-root":
-			if fields[1] == "list-item" { return true }
+		}
+		if (fields[0] == "list-item" && fields[1] == "flow-root") ||
+			(fields[0] == "flow-root" && fields[1] == "list-item") {
+			return true
 		}
 	}
 	// The list-item display form can combine an optional outside type with
