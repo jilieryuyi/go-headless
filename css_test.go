@@ -14199,28 +14199,28 @@ func TestCSSFourNodeCycleGraphMatchesOracleWithDuplicateAndMissingEdges(t *testi
 		}
 
 		got := findCSSCustomPropertyCycles(custom)
-		for node := 0; node < nodeCount; node++ {
-			want := false
-			for _, first := range adjacency[node] {
-				visited := make([]bool, nodeCount)
-				queue := []int{first}
-				for len(queue) > 0 {
-					current := queue[0]
-					queue = queue[1:]
-					if current == node {
-						want = true
-						break
-					}
-					if visited[current] {
-						continue
-					}
-					visited[current] = true
-					queue = append(queue, adjacency[current]...)
-				}
-				if want {
-					break
+
+		// Compute transitive reachability once per graph. Re-running a BFS
+		// from every outgoing edge allocated several hundred thousand queues
+		// across the exhaustive 65,536-graph matrix, obscuring the production
+		// algorithm's runtime with redundant oracle work.
+		var reachable [nodeCount]uint8
+		for from := 0; from < nodeCount; from++ {
+			for _, to := range adjacency[from] {
+				reachable[from] |= 1 << uint(to)
+			}
+		}
+		for via := 0; via < nodeCount; via++ {
+			viaBit := uint8(1 << uint(via))
+			for from := 0; from < nodeCount; from++ {
+				if reachable[from]&viaBit != 0 {
+					reachable[from] |= reachable[via]
 				}
 			}
+		}
+
+		for node := 0; node < nodeCount; node++ {
+			want := reachable[node]&(1<<uint(node)) != 0
 			if cycle := got[names[node]]; cycle != want {
 				t.Errorf("four-node graph mask %#x: cycle membership for %s = %v, want %v; edges=%v",
 					mask, names[node], cycle, want, adjacency)
