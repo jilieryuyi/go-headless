@@ -34,6 +34,7 @@ type Page struct {
 	jsOwner      *pageRuntimeOwner
 	jsGeneration uint64
 	jsMu         sync.Mutex
+	ownerMu      sync.Mutex
 	navMu        sync.Mutex
 	navSeq       uint64
 	navCancel    context.CancelFunc
@@ -408,9 +409,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 	}
 	p.jsMu.Lock()
+	p.ownerMu.Lock()
 	previousOwner := p.jsOwner
-	p.document = doc
 	p.jsOwner = owner
+	p.ownerMu.Unlock()
+	p.document = doc
 	p.jsGeneration = navigationSeq
 	p.current = finalURL
 	p.status = resource.StatusCode
@@ -857,21 +860,22 @@ func (p *Page) Close() error {
 	if cancelNavigation != nil {
 		cancelNavigation()
 	}
-	// Snapshot the owner, then stop it without holding jsMu. Eval holds jsMu
-	// while waiting for its Runtime request; closing the owner first interrupts
-	// an executing script and lets Eval release jsMu instead of waiting for its
-	// per-script timeout. Reacquire jsMu only to detach the same owner.
-	p.jsMu.Lock()
+	// Snapshot the owner through ownerMu, not jsMu: Eval deliberately holds
+	// jsMu while waiting for its Runtime request, and must be interruptible by
+	// Close before it can release that lock.
+	p.ownerMu.Lock()
 	owner := p.jsOwner
-	p.jsMu.Unlock()
+	p.ownerMu.Unlock()
 	if owner != nil {
 		owner.close()
 	}
 	p.jsMu.Lock()
+	p.ownerMu.Lock()
 	if p.jsOwner == owner {
 		p.jsOwner = nil
 		p.jsGeneration = 0
 	}
+	p.ownerMu.Unlock()
 	p.jsMu.Unlock()
 	if p.browser != nil {
 		p.browser.mu.Lock()
