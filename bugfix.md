@@ -1284,3 +1284,17 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Change:** reduced the test's configured document limit to 256 bytes and its oversized candidate body to 257 bytes; the stable baseline response remains below the limit. This preserves the over-limit error path while avoiding an unnecessary 16 MiB allocation/read in a short-timeout regression. Commit `eff27f7fe7e4211edd947bde474fbfbbbe02963c`.
 - **Important qualification:** this change is a test-fixture cost reduction, not a confirmed fix for a deadlock. The focused test must be rerun. If it still times out, capture the complete goroutine dump, especially the goroutine running the named subtest, rather than only the alarm goroutine.
 - **Validation:** no Go tests were executed by the repository-editing session; focused rerun and full suite remain pending. CI ignored.
+
+## Response-body over-limit timeout — second-stage source review (2026-12-22)
+
+- Re-read the exact HTTPResourceLoader.Fetch implementation and Page.Navigate failure/cleanup path after the fixture was reduced to 257 bytes with a 256-byte limit.
+- The loader reads into a 32 KiB buffer, checks len(body)+n > maxBytes before appending or reserving budget, and returns the limit error immediately when the first chunk exceeds the limit. With the current strings.Reader fixture, the over-limit path should complete on its first read.
+- Page.Navigate returns from the fetch error before OnRequest, parsing, scripts, or commit. navigationCandidate.close cancels the candidate; at this point no candidate Runtime owner has been created. Source review therefore does not currently support attributing the timeout to the response read loop or candidate Runtime shutdown.
+- Root cause remains unconfirmed. The previous report omitted the test goroutine stack. Do not change production code based only on the timeout alarm goroutine.
+- Next exact diagnostic command (PowerShell):
+  ```powershell
+  go test . -run '^TestPageResponseBodyFailuresPreserveCommittedState$/^body_exceeds_navigation_limit$' -count=1 -v -timeout 30s *> D:\response-body-limit.log
+  Select-String -Path D:\response-body-limit.log -Pattern 'RUN   Test|PASS|FAIL|panic:|goroutine [0-9]+ \[|body_exceeds_navigation_limit'
+  ```
+- If it times out, provide the complete D:\response-body-limit.log, including all goroutine stacks. The focused command avoids unrelated package builds and gives the runtime more time to emit a complete dump.
+- CI remains ignored; no Go test result is claimed by this source review.
