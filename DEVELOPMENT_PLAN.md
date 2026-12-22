@@ -663,3 +663,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Add root-level regression coverage | Added | 100% implementation | Existing `layout_test.go` covers all supported inline outer aliases and modern inline table/flex/grid forms; no new test file. |
 | Preserve the current block-only layout boundary | Complete | 100% implementation | Inline-level root boxes remain intentionally omitted; this change does not claim inline formatting geometry support. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1085 — Separate inline-level BFC classification from block geometry tests (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix inline-table BFC geometry test panic | Fixed | 100% implementation | Removed inline-table from the block-only parent/child geometry matrix; the inline-level box is intentionally omitted by `layoutBlock`, so indexing it as a second block child was invalid. |
+| Audit sibling inline outer BFC cases | Fixed | 100% implementation | Also moved inline-flex/grid, inline flow-root/flex/grid/table, reversed inline outer forms, and inline list-item/flow-root combinations out of block geometry tests. |
+| Preserve BFC semantic coverage | Added | 100% implementation | Added `TestInlineOuterDisplayEstablishesBlockFormattingContext` to assert both direct and style-map BFC classification for inline-level BFC displays. |
+| Keep tests grouped | Complete | 100% implementation | All changes are in the existing `layout_test.go`; no new test file and no production-code change. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
