@@ -13541,3 +13541,15 @@ Status: regression committed; local validation pending.
 - [x] Cover indefinite percentage, definite zero/nonzero percentage, and explicit none in the existing layout_test.go suite.
 - [ ] Run the focused regression, full layout tests, full Go tests, and vet with 10-second timeouts; record actual local results.
 - Continue to Stage 1210 after validation; ignore CI results.
+
+
+### Stage 1210 — Percentage max-height and parent/last-child bottom-margin adjacency
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Audit the parent last-child collapse gate against percentage max-height resolution in layoutBlock.
+- [x] Allow bottom-margin collapse when percentage max-height is unresolved due to an indefinite containing block.
+- [x] Keep the barrier for resolved percentages, fixed lengths, and invalid conservative constraints.
+- [x] Extend the existing grouped bottom-margin-collapse table with indefinite and definite percentage cases.
+- [ ] Run focused layout regressions, the complete layout suite, full Go tests, and vet with 10-second timeouts; record actual local results.
+- Continue with Stage 1211 after validation; ignore CI results.
