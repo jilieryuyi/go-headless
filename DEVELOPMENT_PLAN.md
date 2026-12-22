@@ -4666,5 +4666,16 @@ go test ./... -count=1 -v -timeout 300s
 | Audit post-observer work in recursive CSS import loading | Completed | 100% review | Recursive CSS import loading invoked notifyRequest and then proceeded to status handling and StylesheetProcessor.ParseStylesheet without checking whether a synchronous observer had canceled the navigation. The recursive call checked context only later, allowing avoidable parsing of a response after Browser.Close. |
 | Stop canceled import processing at the observer boundary | Implemented; validation pending | 100% implementation | Added a context check immediately after notifyRequest; cancellation now returns the navigation cancellation error before status handling, parsing, or recursive expansion. |
 | Add regression for suppressed parser invocation | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing to existing page_pipeline_test.go. A recording processor proves /main.css is parsed but the imported /theme.css is not parsed after its observer closes Browser. It also verifies the previously committed Document is preserved. No new test file. |
-| Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused test repeatedly and the full local suite. CI remains ignored. |
+| Validate focused regression and full local suite | Completed (user-reported) | 100% validation | User reports the full suite passed after Stage 1656 changes; no repeat run needed. CI remains ignored. |
+| Keep work on main and group tests by module | Complete | 100% | No new test file; CI ignored. |
+
+
+### Stage 1657 — Stop top-level resource processing after observer-triggered cancellation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit top-level stylesheet and image observer boundaries | Completed | 100% review | Unlike recursive CSS imports, top-level stylesheet loading proceeded to status handling and stylesheet parsing after notifyRequest. Image loading similarly continued through response handling before cancellation was noticed later in the pipeline. |
+| Stop stylesheet and image processing immediately after observers | Implemented; validation pending | 100% implementation | Added navigation-context checks immediately after notifyRequest for top-level stylesheet and image responses. A synchronous Page/Browser close now returns the navigation cancellation error at the resource boundary. |
+| Add grouped regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing with stylesheet and image subtests in existing page_pipeline_test.go. The stylesheet case asserts the parser is never called; both cases assert later observers are skipped and the previously committed Document remains. No new test file. |
+| Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused regression repeatedly and the full local suite. CI remains ignored. |
 | Keep work on main and group tests by module | Complete | 100% | No new test file; CI ignored. |
