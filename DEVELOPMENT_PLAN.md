@@ -5134,3 +5134,12 @@ go test ./... -count=1 -v -timeout 300s
 | Align the mixed-sign promoted-sibling regression with atomic inline outer-margin boundaries | Corrected; validation pending | 100% test correction | The atomic box's measured content height is 110px. Its 5px bottom margin and the following block's 15px top margin remain separate across the inline-level boundary, so the following block starts at Y=140, not Y=135. Updated the existing assertion and documented the arithmetic; no production layout behavior changed. |
 | Validate the corrected focused regression and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBFCFlattensMixedSignSiblingMarginsThroughContents$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore all CI results. |
 | Preserve main-only workflow and grouped tests | Complete | 100% | Direct change on `main`; reused `layout_test.go`; no new test file or feature branch. |
+
+### Atomic inline margin regression expectations (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reconcile adjacent atomic inline margin-gap expectations | Corrected; validation pending | 100% test correction | The measured content-edge gaps are sums of the two separate margins across each inline-level boundary: block-to-atomic = 12px + 18px = 30px; atomic-to-atomic = 15px + 18px = 33px; atomic-to-block = 15px + 25px = 40px. Updated the assertions in the existing layout test file; no production layout code changed. |
+| Keep the mixed-sign promoted-descendant assertion aligned with the committed source | Corrected in main; local synchronization to confirm | 100% source correction | The committed mixed-sign regression expects Y=140. A report still showing “want 135” was produced from an older local copy; synchronize main before rerunning. |
+| Validate focused regressions and complete local suite | Pending user execution | 0% validation | Run the two focused tests, then `go test ./... -count=1 -v -timeout 300s`. Ignore CI results. |
+| Preserve main-only workflow and grouped tests | Complete | 100% | Direct commits on main; no new test files or feature branches. |
