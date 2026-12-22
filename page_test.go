@@ -2476,14 +2476,25 @@ func TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner(t *testing.
 
 	canceledCallbackCalled := make(chan struct{}, 1)
 	queuedCtx, cancelQueued := context.WithCancel(context.Background())
+	queuedCallStarted := make(chan struct{})
 	queuedResult := make(chan error, 1)
 	go func() {
+		close(queuedCallStarted)
 		_, err := owner.doForGeneration(queuedCtx, 9, func(*headlessjs.Runtime) (any, error) {
 			canceledCallbackCalled <- struct{}{}
 			return "unexpected", nil
 		})
 		queuedResult <- err
 	}()
+	select {
+	case <-queuedCallStarted:
+	case <-time.After(time.Second):
+		close(releaseActive)
+		t.Fatal("queued request goroutine did not start")
+	}
+	// Give the caller time to reach the unbuffered owner handoff while the
+	// active callback keeps the owner unavailable.
+	time.Sleep(25 * time.Millisecond)
 	cancelQueued()
 
 	select {
