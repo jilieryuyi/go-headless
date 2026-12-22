@@ -2460,3 +2460,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression:** Reuses Stage 1302's fixture in `layout_test.go`; no additional test file.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
 - **Plan:** [Stage 1305](docs/development/1305-stage-computed-inline-flow-root-box-recognition.md).
+
+
+## Stage 1306 — inline-block line-boundary and atomic geometry separation
+
+- **Regression:** Treating every inline-block as a block-flow child fixed nested descendant layout but broke existing inline-content margin tests: text-only inline-blocks were counted as extra block boxes, and first/last-child margin-collapse discovery treated them as block children.
+- **Root cause:** One predicate was serving two distinct roles: inline formatting boundary classification and whether this block-only engine can materialize a useful atomic box.
+- **Fix:** Added `shouldLayoutAtomicInlineBlock(node, display, rules)`. It permits geometry only for inline-blocks with representable block-flow descendants. Text-only/inline-only inline-blocks remain non-box inline boundaries. First/last in-flow block-child discovery now consistently treats all inline-level content as a boundary, including inline-block.
+- **Regression coverage:** Reuses the existing `TestLayoutInlineContentSeparatesBlockSiblingMargins`, `TestLayoutInlineContentBlocksParentEdgeMarginCollapse`, and nested inline-block BFC percentage-height regression in `layout_test.go`; no new test file.
+- **Validation:** User-local focused and full tests pending. CI ignored.
+- **Plan:** [Stage 1306](docs/development/1306-stage-inline-block-line-boundary-atomic-geometry.md).
