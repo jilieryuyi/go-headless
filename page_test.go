@@ -358,7 +358,16 @@ func TestPageJavaScriptExecutionHonorsContextCancellation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 	started := time.Now()
-	err = page.Navigate(ctx, server.URL)
+	navigateDone := make(chan error, 1)
+	go func() {
+		navigateDone <- page.Navigate(ctx, server.URL)
+	}()
+	select {
+	case err = <-navigateDone:
+	case <-time.After(3 * time.Second):
+		t.Fatalf("Navigate did not return after JavaScript context cancellation; elapsed=%s\\n%s",
+			time.Since(started), pageTestGoroutineDump())
+	}
 	if err == nil { t.Fatal("Navigate succeeded after JavaScript context cancellation") }
 	if elapsed := time.Since(started); elapsed > 2*time.Second {
 		t.Fatalf("JavaScript cancellation took %s, want under 2s", elapsed)
