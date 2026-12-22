@@ -1422,6 +1422,12 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 			return strut
 		}
 		childBox := box.Children[0]
+		// The flattened DOM walk skips display:none and unwraps
+		// display:contents. Guard the DOM-to-layout association before
+		// descending, matching the corresponding bottom-edge helper.
+		if childBox == nil || childBox.TagName != child.Data {
+			return strut
+		}
 		childStrut := emptyBlockTopMarginStrut(child, childBox, rules)
 		// A single empty descendant under overflow:clip has one adjoining
 		// through-strut: both of its own vertical margins reach the clip's
