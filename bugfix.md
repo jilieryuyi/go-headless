@@ -4552,3 +4552,21 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 - If the isolated test fails, use its full goroutine dump to identify whether the VM instruction loop, Runtime-owner watcher, request result handoff, or navigation cleanup is blocked. Fix the demonstrated cause without weakening cancellation assertions or creating another test file. CI ignored completely.
+
+
+#### BF-145 — Eval Runtime recovery cancellation reported under package-wide 10s timeout (2026-12-23)
+
+- **Target test:** `TestPageEvalRuntimeRecoversAfterContextCancellation` in the existing `page_test.go`.
+- **Coverage inspected:** Runs an Eval that mutates the DOM and enters an infinite loop, cancels its context, expects `context.Canceled`, verifies the pre-interrupt mutation and one change notification, then runs another Eval and verifies the persistent Runtime is reusable and the expected document mutations/change notifications occur.
+- **Test-local bounds:** The interrupted Eval must return within 2s; the recovery Eval must complete within 2s; browser cleanup has a separate 2s bound and goroutine dump.
+- **Current evidence:** The report is `panic: test timed out after 10s`, with the test listed at `(0s)`; there is no failing assertion or complete test-local goroutine dump. The Go `-timeout` applies to the entire package test binary. Recent reports have repeatedly shifted among unrelated tests while retaining the same 10s alarm and `(0s)` indication, which strongly favors aggregate package duration over a defect unique to this Eval test.
+- **State:** No confirmed production defect; focused reproduction pending. Do not change VM interruption or Runtime-owner synchronization based only on the truncated package timeout.
+- **Next commands (PowerShell):**
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+- If isolated execution fails, use the complete goroutine dump to identify the blocked VM, owner watcher, result handoff, or browser cleanup. Keep the test in `page_test.go`; no new test file. CI ignored completely.
