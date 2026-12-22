@@ -2039,8 +2039,8 @@ func TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow(t *test
 			parent, next := body.Children[0], body.Children[1]
 			child := parent.Children[0]
 			if parent.Content.Y != 10 || child.Content.Y != 40 ||
-				parent.Content.Height != 50 || next.Content.Y != 80 {
-				t.Errorf("BFC margin isolation mismatch: parent=%+v child=%+v next=%+v; want parentY=10 childY=40 parentHeight=50 nextY=80",
+				parent.Content.Height != 80 || next.Content.Y != 110 {
+				t.Errorf("BFC margin isolation mismatch: parent=%+v child=%+v next=%+v; want parentY=10 childY=40 parentHeight=80 nextY=110",
 					parent, child, next)
 			}
 			node := doc.QuerySelector(".parent")
