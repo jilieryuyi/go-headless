@@ -3989,6 +3989,6 @@ func TestLayoutPercentageBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
 				i, child.BorderTop, child.BorderBottom,
 				child.PaddingTop, child.PaddingBottom)
 		}
-		wantY += tc.borderBoxHeight
+		wantY += tc.borderBoxHeight + 8 // next content origin includes its own top border and padding
 	}
 }
