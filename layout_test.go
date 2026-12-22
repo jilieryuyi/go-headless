@@ -10871,6 +10871,55 @@ func TestLayoutExplicitlySizedEmptyInlineFlowRootRetainsGeometry(t *testing.T) {
 
 // Stage 1369: negative margins on both sides of a modern atomic inline
 // flow-root remain independent across block-flow boundaries.
+// Empty atomic inline flow-root boxes use their intrinsic zero width when
+// width is auto; unlike block boxes, they must not stretch or center via auto margins.
+func TestLayoutEmptyInlineFlowRootAutoWidthShrinkToFit(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		for _, promoted := range []bool{false, true} {
+			name := "direct"
+			atomicMarkup := `<div class="atomic"></div>`
+			if promoted {
+				name = "nested display contents"
+				atomicMarkup = `<div class="contents"><div class="contents">` + atomicMarkup + `</div></div>`
+			}
+			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.parent { display: flow-root; width: 240px; }
+					.contents { display: contents; }
+					.atomic { display: %s; width: auto; margin-left: auto; margin-right: auto;
+						padding: 3px; border: 2px solid; }
+				</style></head><body><div class="parent">%s</div></body></html>`, display, atomicMarkup)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil {
+					t.Fatal(err)
+				}
+				boxes, err := doc.Layout(800, 600)
+				if err != nil {
+					t.Fatal(err)
+				}
+				parent := boxes[0].Children[0].Children[0]
+				if len(parent.Children) != 1 {
+					t.Fatalf("parent child boxes = %d, want one empty atomic inline flow-root", len(parent.Children))
+				}
+				atomic := parent.Children[0]
+				if atomic.Content.Width != 0 {
+					t.Errorf("auto-width empty atomic content width = %v, want intrinsic zero", atomic.Content.Width)
+				}
+				if atomic.MarginLeft != 0 || atomic.MarginRight != 0 {
+					t.Errorf("inline auto margins = %v/%v, want 0/0", atomic.MarginLeft, atomic.MarginRight)
+				}
+				if atomic.PaddingLeft != 3 || atomic.PaddingRight != 3 || atomic.BorderLeft != 2 || atomic.BorderRight != 2 {
+					t.Errorf("horizontal edges = padding %v/%v, border %v/%v; want 3px/3px and 2px/2px", atomic.PaddingLeft, atomic.PaddingRight, atomic.BorderLeft, atomic.BorderRight)
+				}
+				if got := atomic.Content.X - parent.Content.X; got != 5 {
+					t.Errorf("atomic content left offset = %v, want 5", got)
+				}
+			})
+		}
+	}
+}
+
 func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *testing.T) {
 	// The list-item flag must not change the inline outer boundary. Exercise
 	// every accepted ordering alongside the two-keyword forms.
