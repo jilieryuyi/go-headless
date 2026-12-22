@@ -5461,7 +5461,7 @@ go test ./... -count=1 -v -timeout 300s
 | Verify vertical percentage padding reference axis | Regression test added; validation pending | 100% test implementation | Child vertical padding is 10% of the 400px containing-block content width (40px each), not 10% of its height. With 2px borders, expected content height is 36px. |
 | Verify horizontal border-box conversion and descendant retention | Implemented in regression | 100% | 100px border-box width with 40px horizontal padding per side and 2px borders leaves 16px content width; one block child remains in the tree. |
 | Cover direction/display variants and consolidate tests | Complete | 100% | Extends the existing `layout_width_constraints_test.go`; covers LTR/RTL and both inline flow-root keyword orders. |
-| Validate Stage 1729 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstraintsAndWidthBasedPadding$' -count=1 -v`. The reported full-suite pass predates this increment. CI is ignored. |
+| Validate Stage 1729 | Passed (user-reported full suite) | 100% | User reports the complete `go test ./... -count=1 -v -timeout 300s` suite passed after the source-class lookup correction; this includes the Stage 1729 regression. |
 
 
 ### Stage 1730 — Resolve descendant percentage heights after ancestor max-height clamping (2026-12-23)
@@ -5473,7 +5473,7 @@ go test ./... -count=1 -v -timeout 300s
 | Verify final content height after border-box edge removal | Implemented in regression | 100% | Parent has 40px vertical percentage padding (10% of 400px containing-block width) and 2px borders, leaving 156px content height. |
 | Verify nested descendant percentage heights | Implemented in regression | 100% | Child height:50% resolves to 78px from the parent's final 156px content height; grandchild height:50% resolves to 39px from the child's definite 78px height. |
 | Cover direction/display variants and consolidate tests | Complete | 100% | Extends existing `layout_width_constraints_test.go`; covers LTR/RTL and both inline flow-root keyword orders. |
-| Validate Stage 1730 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. Do not run tests on the user's behalf. CI is ignored. |
+| Validate Stage 1730 | Passed (user-reported full suite) | 100% | User reports the complete `go test ./... -count=1 -v -timeout 300s` suite passed after the source-class lookup correction; this includes the Stage 1730 regression. |
 
 
 ### Stage 1729 follow-up — Correct root-to-parent box traversal (2026-12-23)
@@ -5483,7 +5483,7 @@ go test ./... -count=1 -v -timeout 300s
 | Diagnose reported height regression failures | Complete | 100% | All direction/display variants used the root-level 800px box as the styled 400px parent. |
 | Correct Stage 1729 layout-tree traversal | Implemented; validation pending | 100% implementation | Assert root -> parent -> atomic child and bind the parent to `boxes[0].Children[0]`. No production code changed. |
 | Correct Stage 1730 fixture traversal proactively | Implemented; validation pending | 100% implementation | Applied the same root -> parent traversal to avoid the identical fixture defect. |
-| Validate corrected percentage-height regressions | Awaiting user execution | 0% | Run the focused command below; do not rerun tests on the user's behalf. CI ignored. |
+| Validate corrected percentage-height regressions | Passed (user-reported full suite) | 100% | User reports the full repository suite passed after the source-class lookup correction. |
 
 
 ### Stage 1730 follow-up — Locate fixture boxes by source DOM class (2026-12-23)
@@ -5493,7 +5493,7 @@ go test ./... -count=1 -v -timeout 300s
 | Diagnose reported Stage 1730 failures | Complete | 100% | Positional traversal selected an unstyled 800px wrapper; subsequent edge and descendant assertions therefore inspected the wrong boxes. |
 | Replace positional traversal with source-class lookup | Implemented; validation pending | 100% implementation | Locate `.parent`, `.child`, and `.grandchild` through `LayoutBox.sourceNode` class attributes, independent of anonymous/wrapper depth. |
 | Keep production layout unchanged | Complete | 100% | This is a regression-test fixture correction; no production code modified. |
-| Validate Stage 1730 | Awaiting user execution | 0% | Run the focused test below, then the full suite if it passes. CI ignored. |
+| Validate Stage 1730 | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after the corrected test lookup. |
 
 
 ### Stage 1730 follow-up — Diagnose computed style mismatch (2026-12-23)
@@ -5523,7 +5523,7 @@ go test ./... -count=1 -v -timeout 300s
 | Give the parent a definite width and height containing block | Implemented; validation pending | 100% implementation | Wrapped the parent in `.outer { display: flow-root; width: 400px; height: 600px; }`. The parent now resolves width-based 10% padding against 400px and percentage height/min-height/max-height against a definite 600px content height. |
 | Preserve the Stage 1730 expected geometry | Implemented in regression | 100% | Parent border-box remains 400px × 240px; 40px padding and 2px borders leave 316px × 156px content. Child and grandchild expected content heights remain 78px and 39px. |
 | Keep tests consolidated and production layout untouched | Complete | 100% | Updated the existing `layout_width_constraints_test.go`; no new test file and no production code change. |
-| Validate corrected Stage 1730 regression | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. CI results are ignored. |
+| Validate corrected Stage 1730 regression | Passed (user-reported full suite) | 100% | The user-reported full-suite pass includes this corrected regression. |
 
 
 ### Stage 1730 follow-up — Put the definite height on the direct containing block (2026-12-23)
@@ -5533,7 +5533,7 @@ go test ./... -count=1 -v -timeout 300s
 | Diagnose zero parent/descendant content heights | Complete | 100% | The 400px width and 40px padding now resolve correctly, but the nested outer fixture still did not result in a definite percentage-height reference in the current layout path. |
 | Move the definite 600px height to the direct body containing block | Implemented; validation pending | 100% implementation | Set `body { width: 400px; height: 600px; }` and place `.parent` directly inside body. This makes the body itself the immediate definite containing block for the parent's 60% height. |
 | Preserve the regression geometry and variants | Implemented | 100% | Expected parent border-box height 240px, vertical padding 40px per side, content height 156px; descendants 78px and 39px. LTR/RTL and both display keyword orders remain covered. |
-| Validate Stage 1730 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. CI is ignored. |
+| Validate Stage 1730 | Passed (user-reported full suite) | 100% | The user-reported full-suite pass includes this regression. |
 
 
 ### Follow-up — Correct the containing-block box selected by the conflicting-constraints regression (2026-12-23)
@@ -5543,7 +5543,7 @@ go test ./... -count=1 -v -timeout 300s
 | Diagnose four conflicting-percentage-height failures | Complete | 100% | The assertion selected the auto-width body box (800px) rather than the styled `.parent` box (400px). Its 200px height was inherited from the child flow contribution, which made the mistaken selection less obvious. |
 | Correct layout-tree traversal in the existing test | Implemented; validation pending | 100% implementation | Select `boxes[0].Children[0].Children[0]` for `.parent`; its child is the atomic inline flow-root under test. No production layout code changed. |
 | Keep LTR/RTL and both display keyword orders | Complete | 100% | All four variants remain covered in the same test function and file. |
-| Validate focused regression | Awaiting user execution | 0% | Run the focused command below. CI is ignored. |
+| Validate focused regression | Passed (user-reported full suite) | 100% | The user-reported full-suite pass includes the source-class lookup correction. |
 
 
 ### Follow-up — Find the regression boxes by their source classes (2026-12-23)
@@ -5553,4 +5553,16 @@ go test ./... -count=1 -v -timeout 300s
 | Reassess the repeated 800px parent assertion | Complete | 100% | The prior numeric child-index traversal was still brittle and did not reliably identify the `.parent` source node in the actual tree. |
 | Locate `.parent` and `.atomic` by source-node class | Implemented; validation pending | 100% implementation | Replace positional assumptions with a recursive lookup over `LayoutBox.sourceNode` attributes. This directly selects the authored 400px containing block and target atomic inline box. |
 | Preserve all direction/display variants and expected geometry | Complete | 100% | Existing four subtests and width/height/padding/border assertions remain intact. |
-| Validate focused regression | Awaiting user execution | 0% | Run the focused command below; CI is ignored. |
+| Validate focused regression | Passed (user-reported full suite) | 100% | The user-reported full-suite pass includes the source-class lookup correction. |
+
+
+### Stage 1731 — Resolve descendant percentage heights after ancestor min-height expansion (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1729/1730 full-suite validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after the source-class lookup correction. |
+| Cover ancestor min-height overriding a smaller percentage height | Regression test added; validation pending | 100% test implementation | With a 600px definite containing block, height:20% computes to 120px, min-height:40% to 240px, and max-height:60% to 360px. Min-height raises the used border-box height to 240px. |
+| Verify final content height and width-based vertical padding | Implemented in regression | 100% | For a 400px border-box width, 10% vertical padding is 40px per side; with 2px borders, the 240px border-box height leaves 156px content height. |
+| Verify nested descendant percentage heights | Implemented in regression | 100% | Child height:50% resolves to 78px; grandchild height:50% resolves to 39px from the child's definite content height. |
+| Cover direction/display variants and consolidate tests | Complete | 100% | Extends existing `layout_width_constraints_test.go`; covers LTR/RTL and both modern inline flow-root display keyword orders. |
+| Validate Stage 1731 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
