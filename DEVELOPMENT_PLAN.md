@@ -1808,3 +1808,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - [x] Keep the existing BFC flow cursor and parent content-height accounting unchanged; shift only the current empty block's layout subtree.
 - [x] Reuse the existing grouped Stage 1345 regression in `layout_test.go`; no new test file.
 - [ ] User-local focused Stage 1345 tests and full `go test ./... -count=1 -v -timeout 10s` pending. The GitHub connector cannot execute Go tests. CI ignored.
+
+
+### Stage 1345 follow-up — narrow empty-leaf eligibility
+
+- The previous content-edge correction was gated by the recursive `isEmptyBlockForMarginCollapse` predicate. The user's unchanged three-case output shows that gate did not activate for the promoted empty leaves in this fixture.
+- Narrowed the correction to adjacent laid-out leaf boxes with zero content height and no child boxes, inside a BFC. This keeps the adjustment away from nested/non-empty block subtrees and leaves shared cursor accounting unchanged.
+- Commit: `657483fff0800dc6770c075f631c0c0bbad2c26e`.
+- Focused and full local Go tests are pending; GitHub file operations cannot execute them. CI is ignored.
