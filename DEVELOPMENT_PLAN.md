@@ -5613,4 +5613,16 @@ go test ./... -count=1 -v -timeout 300s
 | Verify final content height and percentage padding | Implemented in regression | 100% | 400px border-box width gives 40px vertical padding per side; 2px borders leave 276px content height. |
 | Verify intrinsic child remains unchanged | Implemented in regression | 100% | The child's intrinsic 20px height remains 20px; parent min/max constraints determine the parent's used height. |
 | Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four variants added to existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
-| Validate Stage 1735 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
+| Validate Stage 1735 | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1735 was added; no repeat run needed. |
+
+
+### Stage 1736 — Keep child percentage heights auto under an auto-height parent with min-height (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1735 full-suite validation | Passed (user-reported) | 100% | User reports the complete local suite passed after Stage 1735; no duplicate run. |
+| Cover percentage-height child of auto-height parent with min-height | Regression test added; validation pending | 100% test implementation | Parent has height:auto and min-height:40% (240px border-box). Its used minimum height must not make its specified auto height definite for the child's height:50%. |
+| Verify child percentage height falls back to intrinsic content | Implemented in regression | 100% | Child contains a 30px grandchild; its percentage height should behave as auto and resolve to 30px rather than 50% of the parent's 156px content box. |
+| Verify parent border-box and content geometry | Implemented in regression | 100% | With 400px border-box width, 10% padding (40px vertical) and 2px borders, the min-height yields 156px content height. |
+| Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four variants added to existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
+| Validate Stage 1736 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
