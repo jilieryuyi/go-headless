@@ -709,3 +709,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Test source committed; local focused and full test execution remain pending. CI is ignored. |
 
 - **Test commit:** c7de216313c437f9d49e11319cf6e1337a23c151.
+
+
+## BF-086 — Cover auto-margin centering after width constraint resolution
+
+| Field | Details |
+|---|---|
+| Scope | Horizontal LTR block sizing when one or both horizontal margins are `auto`. |
+| Coverage | Extended the existing grouped `TestLayoutHorizontalAutoMarginsAndOverconstraint` with min-width, max-width, percentage-width, and border-box centering cases. The tests assert that centering uses the final constrained content width and accounts for border-box padding. |
+| Production change | None; this iteration expands regression coverage around the existing `resolveBlockWidth` constraint order. |
+| Validation | Test source committed; local focused and full test execution remain pending. CI is ignored. |
+
+- **Test commit:** 98e8e7342649b70509ee914a9109903436ed90b9.
