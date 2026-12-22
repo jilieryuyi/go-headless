@@ -12654,3 +12654,14 @@ Implementation and test are committed together; see `docs/development/1486-stage
 - [x] Ignore CI results as requested.
 
 Implementation commits: `b4c6044`, `3ce1940`, `87de460`, `bdff3ad`, `118c7f1`.
+
+
+### Stage 1487 follow-up — remove duplicate CSS whitespace helpers
+
+- [x] Remove the duplicate `trimCSSWhitespace` and `splitCSSWhitespace` declarations from `layout.go`.
+- [x] Reuse the shared package-level implementations already defined in `css.go`.
+- [x] Keep the layout-specific text-node predicate and Stage 1487 regression cases.
+- [ ] Rerun `go test ./... -count=1 -v -timeout 10s` locally and report the actual result.
+- [x] Ignore CI results as requested.
+
+Fix commit: `ec1ef20a1e7c6085140e90f241b78b2c71b17383`.
