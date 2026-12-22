@@ -3274,3 +3274,11 @@ Cause: an intermediate edit placed `defer release()` in `TestPageOnChangeObserve
 Correction: commit `d855b8e` removes that out-of-scope call and places `defer release()` within `TestPageAccessorsConcurrentWithNavigation`, immediately after registering `defer server.Close()`. The release closure is declared in that same test. Current main source confirms the declaration and defer are scoped together. The later `e8fd1bf` commit retains that correction.
 
 **Status:** corrected on main; user's local checkout needs to pull latest main. No production code changed. CI ignored.
+
+## Stage 1494 — accessor snapshot must remain stable before navigation commit
+
+Extended `TestPageAccessorsConcurrentWithNavigation` to assert the observable contract during the controlled in-flight window. The test captures the initial `Document` identity, pauses the first replacement response before commit, and checks that `Document`, `Title`, `URL`, `StatusCode`, `ResponseHeaders`, `HTML`, and `Layout` still report the `/0` committed page. The test then continues its concurrent accessor sweep and lets the eight-navigation sequence complete.
+
+This strengthens regression coverage from “accessors do not hang/panic” to “accessors expose a coherent committed snapshot while a candidate navigation is pending.” No production code was changed. No new test file was created. Imports were normalized.
+
+**Status:** committed on main; focused repeated test and full local test suite pending user execution. CI ignored.
