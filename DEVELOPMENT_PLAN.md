@@ -2723,3 +2723,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Distinguish same-tag DOM siblings when matching flattened DOM traversal to layout children | Production fix and regression committed; local validation pending | 100% implementation | TagName guards in Stages 1525–1526 still could not detect a layout box belonging to a different DOM node with the same tag. `LayoutBox` now retains an internal `sourceNode` pointer set by `layoutBlock`; a shared matcher checks pointer identity for real layout boxes and retains TagName fallback for manually constructed helper-test boxes. Top/bottom strut traversal, empty-subtree traversal, and last-child bottom-collapse association use the matcher. Added a same-tag sibling mismatch regression in the existing `layout_test.go`. No new test file. Run focused and full local Go tests; CI ignored. |
+
+
+### Stage 1528 — exact DOM identity across repeated-tag empty siblings
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify margin-strut traversal keeps exact DOM-to-layout associations when same-tag empty siblings are promoted through nested `display:contents` and a same-tag `display:none` sibling is filtered out | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyMarginStrutsMatchRepeatedTagNodesAcrossDisplayContents` to the existing `layout_test.go`. The test checks exact source-node identity for both visible sibling boxes and verifies the first-edge, last-edge, and combined signed margin extrema. It also ensures the hidden sibling's extreme margins do not enter the chain. No production change or new test file. Focused and full local Go validation pending; CI ignored. |
