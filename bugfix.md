@@ -1196,3 +1196,21 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - This is test-output cleanup only; no production scheduling or completion-queue behavior changed.
 - Commit: `9bdb3577a0ac1f7578ccf5dd409170036618223d`.
 - **Validation pending:** rerun the focused BF-117 test and adjacent async regression set locally. CI ignored.
+
+
+## Build environment — Windows linker temporary disk exhaustion (2026-12-22)
+
+- **Reported command:** `go test ./... -count=1 -v -timeout 10s`.
+- **Observed failure:** `link.exe: resize output file failed: truncate $WORK\\...test.exe: There is not enough space on the disk` for `js/ftoa.test`, `js.test`, and the root `go-headless.test` packages.
+- **Classification:** local environment/storage failure during executable linking. No Go compiler diagnostic, source error, failed assertion, panic, or timeout was reported. This is not evidence of a product-code regression.
+- **Action:** keep source and test behavior unchanged. Move `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` to a drive with sufficient free space, then rerun the same full local command. Confirm free space on both the destination drive and system drive first; the linker may still use system-managed resources.
+- **PowerShell setup:**
+  ```powershell
+  New-Item -ItemType Directory -Force D:\\go-headless-tmp, D:\\go-headless-cache | Out-Null
+  $env:TEMP = "D:\\go-headless-tmp"
+  $env:TMP = "D:\\go-headless-tmp"
+  $env:GOTMPDIR = "D:\\go-headless-tmp"
+  $env:GOCACHE = "D:\\go-headless-cache"
+  go test ./... -count=1 -v -timeout 10s *> D:\\go-headless-full.log
+  ```
+- **Status:** blocked pending user rerun after freeing/relocating disk usage. Do not mark full-suite validation passed or create a source-code bugfix for this infrastructure error. CI remains ignored.
