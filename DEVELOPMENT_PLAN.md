@@ -2342,3 +2342,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify first/last in-flow block child discovery skips hidden siblings across nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added Stage 1479 to the existing `layout_test.go`; no extra test file and no production behavior change. Focused and full local tests remain pending. CI ignored. |
+
+
+### Inline-content boundaries for first/last in-flow block-child discovery
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify inline content at the leading/trailing edge blocks margin adjacency, while whitespace and inline content before a later block are handled correctly | Regression committed; local validation pending | 100% test implementation | Stage 1480 adds table-driven cases to `layout_test.go`; production code unchanged. Local test execution pending. CI ignored. |
