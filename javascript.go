@@ -1374,20 +1374,19 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
 	var workers sync.WaitGroup
-	// A queued completion remains owned by the Runtime owner after the fetch
-	// worker exits. On normal completion, join those delivery handoffs so callers
-	// never observe coordinator completion before accepted results are applied.
-	// On cancellation, do not join them: the caller must be able to return and
-	// close the candidate owner, which terminates any handoff still queued there.
-	var acceptedDeliveries atomic.Int64
-	deliveryDone := make(chan struct{}, jobCount)
+	// Results are buffered for every async script. The Runtime owner publishes
+	// each result only after applying its host completion; the navigation
+	// goroutine consumes those results and owns all subsequent side effects.
+	// The coordinator therefore joins fetch workers only, not a second layer
+	// of per-result delivery goroutines.
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
 		go func() {
 			defer workers.Done()
 			for {
 				select {
-				case <-fetchCtx.Done(): return
+				case <-fetchCtx.Done():
+					return
 				case job, open := <-jobs:
 					if !open { return }
 					var fetched *fetchedScriptResource
@@ -1402,51 +1401,23 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 						sourceBudgetMu.Unlock()
 					}
 					completed := completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
-					// A completion accepted by the owner can still be discarded if
-					// shutdown wins before the owner applies it. Deliver exactly one
-					// terminal result in either case so callers never wait forever.
-					delivered := make(chan struct{})
-					var deliverOnce sync.Once
-					deliver := func(result completedScriptFetch) {
-						deliverOnce.Do(func() {
-							results <- result
-							close(delivered)
-						})
-					}
 					completion := pageRuntimeHostCompletion{
 						generation: owner.generation, kind: "async-script-resource",
 						apply: func(_ *headlessjs.Runtime, _ any, completionErr error) {
 							result := completed
 							if completionErr != nil { result.err = completionErr }
-							deliver(result)
+							results <- result
 						},
 					}
 					if enqueueErr := owner.enqueueNextHostCompletion(completion); enqueueErr != nil {
-						result := completed
-						result.err = enqueueErr
-						deliver(result)
+						completed.err = enqueueErr
+						results <- completed
 						cancel()
 						return
 					}
-					acceptedDeliveries.Add(1)
-					go func() {
-						defer func() { deliveryDone <- struct{}{} }()
-						select {
-						case <-owner.done:
-							result := completed
-							result.err = errPageRuntimeOwnerClosed
-							deliver(result)
-							cancel()
-						case <-delivered:
-						}
-					}()
-
 					// Ordinary resource failures belong to this script only. Keep
 					// fetching siblings; cancel the pool only for fatal conditions.
 					if err != nil && !isRecoverableClassicScriptFailure(err) {
-						// The fatal task error is delivered with its result above.
-						// Cancel sibling work, but do not duplicate that task error
-						// as a coordinator/parent-context error on done.
 						cancel()
 						return
 					}
@@ -1468,19 +1439,6 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 			}
 			results <- completedScriptFetch{
 				script: job.script, completedAt: time.Now(), err: terminalErr,
-			}
-		}
-		// Join accepted Runtime handoffs on normal completion, but make the
-		// join cancellation-aware. Checking fetchCtx.Err() only once before a
-		// WaitGroup.Wait leaves a race: cancellation immediately after the check
-		// can strand the coordinator behind an owner that is deliberately blocked.
-		accepted := int(acceptedDeliveries.Load())
-	waitForDeliveries:
-		for i := 0; i < accepted; i++ {
-			select {
-			case <-deliveryDone:
-			case <-fetchCtx.Done():
-				break waitForDeliveries
 			}
 		}
 		cancel()
