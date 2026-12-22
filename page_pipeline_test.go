@@ -8688,7 +8688,7 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	defer cancel()
 	var session *parserScriptExecutionSession
 	var asyncExecuted atomic.Bool
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{navSeq: 1017, pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
