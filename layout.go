@@ -60,7 +60,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules)
 		if box != nil {
 			boxes = append(boxes, box)
-			cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, box, rules)
+			cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, box, true, rules)
 			hasPreviousBlock = true
 		}
 	}
@@ -144,7 +144,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
-		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, rules)
+		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, childHasDefiniteHeight, rules)
 		hasPreviousBlock = true
 	}
 	contentHeight := cursor - box.Content.Y
@@ -187,7 +187,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	if contentHeight < 0 { contentHeight = 0 }
-	if emptyBlockSubtree(node, box, rules) {
+	if emptyBlockSubtree(node, box, rules, hasDefiniteHeight) {
 		contentHeight = 0
 	}
 	box.Content.Height = contentHeight
@@ -410,8 +410,8 @@ func collapseVerticalMargins(a, b float64) float64 {
 // advanceBlockFlow updates the block cursor and the pending bottom-margin strut.
 // Empty blocks with no in-flow content, vertical padding, or border collapse
 // their own top and bottom margins through to adjacent block siblings.
-func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious bool, node *xhtml.Node, box *LayoutBox, rules []cssRule) (float64, verticalMarginStrut) {
-	if !isEmptyBlockForMarginCollapse(node, box, rules) {
+func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious bool, node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, rules []cssRule) (float64, verticalMarginStrut) {
+	if !isEmptyBlockForMarginCollapse(node, box, hasDefiniteHeight, rules) {
 		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, newVerticalMarginStrut(box.MarginBottom)
 	}
 
@@ -488,7 +488,7 @@ func overflowEstablishesBFC(value string) bool {
 	}
 }
 
-func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
+func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, rules []cssRule) bool {
 	if node == nil || box == nil || box.PaddingTop != 0 || box.PaddingBottom != 0 ||
 		box.BorderTop != 0 || box.BorderBottom != 0 {
 		return false
@@ -504,12 +504,8 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
 	if height := strings.TrimSpace(style["height"]); height != "" && !strings.EqualFold(height, "auto") {
 		if value, ok := layoutLengthValue(height); !ok || value != 0 { return false }
 	}
-	if minHeight := strings.TrimSpace(style["min-height"]); minHeight != "" {
-		if value, ok := layoutLengthValue(minHeight); ok {
-			if value != 0 { return false }
-		} else if percent, ok := layoutPercentValue(minHeight); !ok || percent != 0 {
-			return false
-		}
+	if !layoutMinHeightAllowsMarginCollapse(style["min-height"], hasDefiniteHeight) {
+		return false
 	}
 	if strings.TrimSpace(style["max-height"]) != "" { return false }
 
@@ -532,14 +528,20 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
 		// Parent/first-child top margins are already collapsed by layoutBlock.
 		// Include each original margin in the subtree strut so it can continue
 		// through the empty chain to an adjoining in-flow sibling.
-		if !emptyBlockSubtree(child, childBox, rules) { return false }
+		childHasDefiniteHeight := false
+		if height, ok := layoutLengthValue(style["height"]); ok {
+			childHasDefiniteHeight = true
+		} else if _, ok := layoutPercentValue(style["height"]); ok && hasDefiniteHeight {
+			childHasDefiniteHeight = true
+		}
+		if !emptyBlockSubtree(child, childBox, childHasDefiniteHeight, rules) { return false }
 		boxIndex++
 	}
 	return boxIndex == len(box.Children)
 }
 
-func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
-	return box != nil && box.Content.Height == 0 && emptyBlockSubtree(node, box, rules)
+func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, rules []cssRule) bool {
+	return box != nil && box.Content.Height == 0 && emptyBlockSubtree(node, box, hasDefiniteHeight, rules)
 }
 
 // emptyBlockMarginStrut collects every vertical margin in an empty nested
