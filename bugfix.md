@@ -3524,8 +3524,8 @@ No production code change was made in this stage. The new regression must be run
 
 Added table-driven `TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough` to the existing `layout_test.go`.
 
-The test places an empty block inside an `overflow:clip` wrapper between BFC-isolated siblings. It checks that the empty descendant's top and bottom margins, together with the wrapper's own margins, collapse through the wrapper and join the adjacent sibling struts. Three cases cover all-positive, mixed-sign, and all-negative values. Assertions check both external gaps and confirm that the wrapper and empty descendant retain zero content height.
+The test places an empty block inside an `overflow:clip` wrapper between BFC-isolated siblings. It checks the empty descendant's top and bottom margins together with the wrapper's own margins. Three cases cover all-positive, mixed-sign, and all-negative values. The original external content-edge gap expectations were incorrect for zero-height empty boxes: their content origin already incorporates the top-edge margin strut. The regression now directly asserts the collected top-edge, bottom-edge, and through-strut positive/negative extrema, and confirms that wrapper and descendant content heights remain zero.
 
-No production code change was made. Local execution is required to verify whether the existing layout engine computes these empty-block margin struts correctly. Tests remain grouped in `layout_test.go`.
+No production code change was made. Local execution is still required to validate the revised assertions. Tests remain grouped in `layout_test.go`.
 
 **Status:** regression and documentation committed to `main`; focused and full local Go validation pending user execution. CI ignored.
