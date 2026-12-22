@@ -16558,3 +16558,73 @@ func TestLayoutNestedOverflowClipInternalSiblingMarginsAcrossDisplayContents(t *
 		}
 	}
 }
+
+
+// Stage 1563: three empty siblings keep both interior margin boundaries out of clip outer-edge struts.
+func TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.clip { overflow: clip; margin-top: 5px; margin-bottom: 6px; }
+		.contents { display: contents; }
+		.first { height: 0; margin-top: -11px; margin-bottom: 100px; }
+		.middle { height: 0; margin-top: 900px; margin-bottom: -800px; }
+		.last { height: 0; margin-top: 700px; margin-bottom: -23px; }
+		.hidden { display: none; margin-top: 5000px; margin-bottom: -5000px; }
+	</style></head><body>
+		<div class="parent"><div class="clip">
+			<div class="contents"><div class="first"></div></div>
+			<div class="contents"><div class="hidden"></div><div class="middle"></div></div>
+			<div class="contents"><div class="last"></div><div class="hidden"></div></div>
+		</div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(roots) != 1 || len(roots[0].Children) != 1 || len(roots[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent structure: %+v", roots)
+	}
+	parent := roots[0].Children[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 3 {
+		t.Fatalf("clip children = %+v, want three flattened empty blocks", parent.Children)
+	}
+	parentNode := doc.QuerySelector(".parent").node
+	clipNode := doc.QuerySelector(".clip").node
+	firstNode := doc.QuerySelector(".first").node
+	middleNode := doc.QuerySelector(".middle").node
+	lastNode := doc.QuerySelector(".last").node
+	if parentNode == nil || clipNode == nil || firstNode == nil || middleNode == nil || lastNode == nil {
+		t.Fatal("expected parent, clip, and all three source nodes")
+	}
+	clipBox := parent.Children[0]
+	for i, node := range []*xhtml.Node{firstNode, middleNode, lastNode} {
+		if !layoutBoxMatchesNode(clipBox.Children[i], node) {
+			t.Errorf("flattened child %d does not match its source DOM node", i)
+		}
+	}
+	rules := collectCSSRules(doc)
+	top := emptyBlockTopMarginStrut(clipNode, clipBox, rules)
+	bottom := emptyBlockBottomMarginStrut(clipNode, clipBox, rules)
+	through := emptyBlockMarginStrut(clipNode, clipBox, rules)
+	if top.positive != 5 || top.negative != -11 {
+		t.Errorf("three-child clip top edge = (+%v,%v), want (+5,-11); middle/last margins are internal", top.positive, top.negative)
+	}
+	if bottom.positive != 6 || bottom.negative != -23 {
+		t.Errorf("three-child clip bottom edge = (+%v,%v), want (+6,-23); first/middle margins are internal", bottom.positive, bottom.negative)
+	}
+	if through.positive != 6 || through.negative != -23 {
+		t.Errorf("three-child clip combined outer strut = (+%v,%v), want (+6,-23)", through.positive, through.negative)
+	}
+	parentTop := emptyBlockTopMarginStrut(parentNode, parent, rules)
+	parentBottom := emptyBlockBottomMarginStrut(parentNode, parent, rules)
+	if parentTop.positive != 0 || parentTop.negative != 0 ||
+		parentBottom.positive != 0 || parentBottom.negative != 0 {
+		t.Errorf("parent BFC edge struts = top(+%v,%v) bottom(+%v,%v), want all zero",
+			parentTop.positive, parentTop.negative, parentBottom.positive, parentBottom.negative)
+	}
+}
