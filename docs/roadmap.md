@@ -15018,3 +15018,11 @@ Status: regression committed; local validation pending.
 | Verify bottom-edge reconstruction stops at a final flattened BFC and does not treat a preceding BFC as last-child-adjacent when trailing inline content follows | Regression test committed; local validation pending | 100% implementation | Added `TestLayoutEmptyBottomMarginStrutStopsAtBFCThroughDisplayContents` with two subcases: a nested `display:contents` chain ending in a `flow-root`, and the same chain followed by inline text. In both cases the outer bottom-edge strut must remain `(+12, 0)`, excluding the nested BFC's +90px and its child's -40px. No production change or new test file. CI ignored. |
 
 - [Stage 1477 record](development/1477-stage-display-contents-bfc-bottom-strut.md)
+
+### Stage 1478 — ignore display:none siblings at both collapse edges
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify hidden siblings do not interrupt first/last in-flow child discovery across `display:contents` | Regression test committed; local validation pending | 100% implementation | Added `TestLayoutEmptyMarginStrutsIgnoreDisplayNoneSiblings` to the existing `layout_test.go`. A hidden leading sibling must not block top-edge collapse; a hidden trailing sibling must not block bottom-edge collapse. The visible empty child contributes +25px top and +30px bottom extrema, while hidden +500px/+600px margins are ignored. No production change or new test file. CI ignored. |
+
+- [Stage 1478 record](development/1478-stage-display-none-margin-edge.md)
