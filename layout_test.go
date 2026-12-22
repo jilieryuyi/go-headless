@@ -4289,10 +4289,11 @@ func TestLayoutZeroPercentageMinHeightAllowsMarginCollapse(t *testing.T) {
 		name string
 		childStyle string
 		wantOffset float64
+		wantParentHeight float64
 		wantParentMarginBottom float64
 	}{
-		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 0},
-		{name: "bottom edge", childStyle: "height: 10px; margin-bottom: 20px;", wantOffset: 0, wantParentMarginBottom: 20},
+		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 0, wantParentHeight: 10},
+		{name: "bottom edge", childStyle: "height: 10px; margin-bottom: 20px;", wantOffset: 0, wantParentHeight: 10, wantParentMarginBottom: 20},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -4327,6 +4328,9 @@ func TestLayoutZeroPercentageMinHeightAllowsMarginCollapse(t *testing.T) {
 			child := parent.Children[0]
 			if got := child.Content.Y - parent.Content.Y; got != tc.wantOffset {
 				t.Errorf("child-to-parent content offset = %v, want %v", got, tc.wantOffset)
+			}
+			if got := parent.Content.Height; got != tc.wantParentHeight {
+				t.Errorf("parent content height = %v, want %v after zero-percent min-height margin collapse", got, tc.wantParentHeight)
 			}
 			if got := parent.MarginBottom; got != tc.wantParentMarginBottom {
 				t.Errorf("parent bottom margin = %v, want %v", got, tc.wantParentMarginBottom)
