@@ -4160,3 +4160,12 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - Re-reviewed the owner request cancellation path: it interrupts the active Runtime, waits for the request callback to finish, clears the interrupt, and publishes the request result. `Page.Eval` releases `jsMu` before calling `notifyChangeSync` for pending mutations.
 - No production synchronization change was made because the original timeout report omitted the blocked goroutine stacks. Local validation remains pending.
 - Test commit: `2dc941d3339918772a203c954c7c3d8aea29cab2`.
+
+
+## BF-128 — TestPageEvalContextCancellationAndRuntimeRecovery timeout
+
+**Observed:** User reports `go test ./... -count=1 -v -timeout 10s` timing out in `TestPageEvalContextCancellationAndRuntimeRecovery`. The supplied stack is truncated after the test runner's goroutine 1, so it does not identify whether Eval, Runtime interruption, recovery Eval, or deferred Browser.Close is blocked.
+
+**Change:** Hardened the existing test in `page_test.go` (no new test file): run the infinite-loop Eval in a goroutine, fail after 2 seconds with `pageTestGoroutineDump()`, require `context.DeadlineExceeded`, bound deferred Browser.Close to 2 seconds, and retain the post-cancellation `40 + 2` recovery assertion.
+
+**Status:** Diagnostic hardening committed; root cause is not yet established. Do not treat this as a production fix. Next step is to run the focused test repeatedly and use the newly emitted complete goroutine dump if it fails.
