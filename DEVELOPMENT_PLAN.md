@@ -3941,7 +3941,7 @@ Do not use the package-wide 10s deadline as the acceptance command for the compl
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Audit current README and architecture descriptions for stale external-runtime claims | Complete | 100% | Confirmed `go.mod` has no external Goja dependency and the active Runtime owner imports the repository's `js` package. README and architecture documentation still described the old external-runtime implementation. |
+| Audit current README and architecture descriptions for stale external-runtime claims | Complete | 100% | Confirmed `go.mod` has no external JavaScript-engine dependency and the active Runtime owner imports the repository's `js` package. README and architecture documentation still described the old external-runtime implementation. |
 | Update README runtime and Eval descriptions | Complete | 100% | Describe the in-tree pure-Go `js` package and its Go-value export behavior; remove obsolete external-runtime references from the README. |
 | Update architecture runtime ownership and adapter descriptions | Complete | 100% | Describe the in-tree runtime, page-owned execution goroutine, and Go-value export boundary; remove obsolete external-runtime references from `docs/architecture.md`. |
 | Verify source behavior and test compatibility | Pending local validation | 0% | Documentation-only change; run the focused existing JS/Runtime tests and the full local suite. Do not inspect or use CI results. |
