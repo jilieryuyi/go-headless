@@ -2370,3 +2370,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify first/last block-child discovery observes inline content promoted through nested `display:contents` wrappers | Regression committed; local validation pending | 100% test implementation | Extended the existing table-driven inline-edge test with leading, trailing, and middle inline content promoted through contents wrappers. Leading/trailing inline content blocks the matching edge; middle inline content does not hide a later final block. No production change or new test file. CI ignored. |
+
+
+### Stage 1483 — text-node boundaries through display:contents
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify non-whitespace text promoted through contents wrappers blocks only the matching first/last margin-adjacency edge | Regression committed; local validation pending | 100% test implementation | Extended the existing inline-edge table with leading, trailing, and middle promoted text-node cases. Leading/trailing text blocks the corresponding edge; middle text does not hide a later final block. No production change or new test file. CI ignored. |
