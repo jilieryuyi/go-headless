@@ -1836,9 +1836,11 @@ func TestInterruptInWrappedFunctionExpectInteruptError(t *testing.T) {
 
 func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 	rt := New()
-	rt.Set("interrupt", rt.ToValue(func() {
+	if err := rt.Set("interrupt", rt.ToValue(func() {
 		rt.Interrupt("uncatchable control-flow test")
-	}))
+	})); err != nil {
+		t.Fatalf("set interrupt callback: %v", err)
+	})
 
 	_, err := rt.RunString(`
 		try {
@@ -1866,9 +1868,11 @@ func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 
 func TestUncatchableInterruptUnwindsActiveFinally(t *testing.T) {
 	rt := New()
-	rt.Set("interrupt", rt.ToValue(func() {
+	if err := rt.Set("interrupt", rt.ToValue(func() {
 		rt.Interrupt("interrupt while finally is active")
-	}))
+	})); err != nil {
+		t.Fatalf("set interrupt callback: %v", err)
+	})
 
 	_, err := rt.RunString(`
 		try {
