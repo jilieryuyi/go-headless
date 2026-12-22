@@ -697,3 +697,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Source committed; local focused and full test execution remain pending. CI is ignored. |
 
 - **Code commit:** 936bc27f3aa5b057745813db91fc6713b5c563a3.
+
+
+## BF-085 — Expand horizontal auto-margin and over-constraint regression coverage
+
+| Field | Details |
+|---|---|
+| Scope | CSS 2.1 horizontal block-width constraint equations in LTR normal flow. |
+| Coverage | Added one grouped test in the existing `layout_test.go` for two auto margins centering a fixed-width block, one auto margin absorbing remaining space, LTR over-constraint adjusting the right margin, and auto width forcing auto margins to zero. |
+| Production change | None; this is regression coverage for the existing `resolveBlockWidth` behavior. |
+| Validation | Test source committed; local focused and full test execution remain pending. CI is ignored. |
+
+- **Test commit:** c7de216313c437f9d49e11319cf6e1337a23c151.
