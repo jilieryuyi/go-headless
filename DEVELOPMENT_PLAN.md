@@ -6245,3 +6245,26 @@ go test . -run '^TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAnd
 go test . -run '^(TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive|TestPageRuntimeOwnerContainsRequestCallbackPanic|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1655:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Close waited for the in-flight panicking request, the caller received the recovered panic, and cleanup ran once; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1656 — Preserve ordinary in-flight request errors during close (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit in-flight request result semantics during shutdown | Complete | 100% | Existing tests cover successful in-flight close and the panicking-request close boundary. Add the complementary ordinary-error case, including preservation of partial values and error identity. |
+| Add grouped close/error regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp` to existing `page_test.go`. It blocks an in-flight request, begins close, then returns a partial value plus a sentinel error; it verifies close waits, the caller receives the exact error and partial value, and cleanup runs once. No production change or new test file. |
+| Validate close/error request interaction | Pending user local run | 0% validation | Run the focused regression repeatedly, adjacent in-flight close, request-error/panic and cleanup tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp|TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
