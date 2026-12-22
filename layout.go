@@ -936,6 +936,7 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []css
 	_, hasWidth := layoutLengthValue(style["width"])
 	_, hasHeight := layoutLengthValue(style["height"])
 	minWidth, hasPositiveMinWidth := layoutLengthValue(style["min-width"])
+	minWidthPercent, hasPositiveMinWidthPercent := layoutPercentValue(style["min-width"])
 	minHeight, hasPositiveMinHeight := layoutLengthValue(style["min-height"])
 	edges := layoutLength(style["padding-left"]) + layoutLength(style["padding-right"]) +
 		layoutLength(style["padding-top"]) + layoutLength(style["padding-bottom"]) +
@@ -943,6 +944,7 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []css
 		layoutLength(style["border-top-width"]) + layoutLength(style["border-bottom-width"])
 	return hasWidth || hasHeight ||
 		(hasPositiveMinWidth && minWidth > 0) ||
+		(hasPositiveMinWidthPercent && minWidthPercent > 0) ||
 		(hasPositiveMinHeight && minHeight > 0) ||
 		edges > 0
 }
