@@ -4179,3 +4179,20 @@ Review of the hardened test found that only the initial infinite-loop Eval had a
 ### BF-129 — TestPageConcurrentCloseWaitsForCleanup package timeout
 
 The reported panic only retained the testing alarm and goroutine 1; the blocked test goroutine stack was truncated, so the precise lock/wait site is not yet established. Inspection found unbounded operations in the regression test itself: initial state-lock acquisition, navigation-lock observation, and deferred Browser.Close cleanup. Hardened the existing `page_test.go` test by using bounded TryLock polling for the lock observations and a 2-second bounded Browser.Close cleanup with goroutine dump. Existing first/second Close and Runtime-owner assertions remain. No production Page.Close or owner synchronization was changed without a complete stack identifying a production defect.
+
+
+### BF-009 — Concurrent Page.Close cleanup timeout
+
+- [x] Reproduce the reported failure identity from the user's local output: `go test ./... -count=1 -v -timeout 10s` reports `TestPageConcurrentCloseWaitsForCleanup` timing out.
+- [x] Re-read the current `Page.Close`, `Browser.Close`, Runtime-owner shutdown path, and grouped regression in existing `page_test.go`.
+- [ ] Obtain the complete isolated goroutine dump and identify the exact blocked synchronization boundary.
+- [ ] Apply the smallest root-cause fix; retain the regression in existing `page_test.go`.
+- [ ] Pass the focused repeated test and full local suite before marking fixed.
+- Current assessment: production deadlock is **not yet proven**. The test intentionally holds `page.jsMu`; the first Close should stop the Runtime owner before waiting for that lock, and concurrent Close callers wait for the first cleanup. The supplied timeout summary does not show which step is blocked.
+- Diagnostic command (PowerShell):
+  ```powershell
+  $env:GOTRACEBACK = "all"
+  go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s *> D:\\page-close-debug.log
+  Get-Content D:\\page-close-debug.log
+  ```
+- CI: ignored completely; no CI results inspected or recorded.
