@@ -11159,6 +11159,47 @@ func TestLayoutEmptyBottomMarginStrutStopsAtBFCThroughDisplayContents(t *testing
 	}
 }
 
+ 
+// Stage 1478: display:none siblings are absent from both margin-collapse edges.
+func TestLayoutEmptyMarginStrutsIgnoreDisplayNoneSiblings(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 12px; margin-bottom: 12px; }
+		.contents { display: contents; }
+		.hidden { display: none; margin-top: 500px; margin-bottom: 600px; }
+		.empty { height: 0; margin-top: 25px; margin-bottom: 30px; }
+	</style></head><body>
+		<div class="outer">
+			<div class="hidden"></div>
+			<div class="contents"><div class="empty"></div></div>
+			<div class="hidden"></div>
+		</div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 1 || len(body.Children[0].Children) != 1 {
+		t.Fatalf("unexpected display:none/contents layout structure: body=%+v", body)
+	}
+	outer := body.Children[0]
+	rules := collectCSSRules(doc)
+	node := doc.QuerySelector(".outer").node
+	top := emptyBlockTopMarginStrut(node, outer, rules)
+	if top.positive != 25 || top.negative != 0 {
+		t.Fatalf("top-edge extrema with display:none siblings = (+%v,%v), want (+25,0)", top.positive, top.negative)
+	}
+	bottom := emptyBlockBottomMarginStrut(node, outer, rules)
+	if bottom.positive != 30 || bottom.negative != 0 {
+		t.Fatalf("bottom-edge extrema with display:none siblings = (+%v,%v), want (+30,0)", bottom.positive, bottom.negative)
+	}
+}
+
 // Stage 1337: changing an empty descendant's signed margin inside a nested
 // flow-root must change only the containing BFC flow height, not its
 // external sibling margin gaps.
