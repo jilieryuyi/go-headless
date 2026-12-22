@@ -1883,6 +1883,46 @@ func TestLayoutFlowRootContainsChildMarginsAndPreservesSiblingFlow(t *testing.T)
 	}
 }
 
+func TestLayoutListItemFlowRootContainsDescendantMargins(t *testing.T) {
+	displays := []string{
+		"block flow-root list-item",
+		"block list-item flow-root",
+		"flow-root block list-item",
+		"flow-root list-item block",
+		"list-item block flow-root",
+		"list-item flow-root block",
+	}
+	for _, display := range displays {
+		t.Run(display, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { display: DISPLAY; margin-top: 10px; margin-bottom: 0; }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+				.next { height: 10px; margin-top: 20px; }
+			</style></head><body>
+				<div class="parent"><div class="child"></div></div>
+				<div class="next"></div>
+			</body></html>`
+			source = strings.ReplaceAll(source, "DISPLAY", display)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 || len(body.Children[0].Children) != 1 {
+				t.Fatalf("unexpected list-item flow-root structure: %+v", body.Children)
+			}
+			parent, next := body.Children[0], body.Children[1]
+			child := parent.Children[0]
+			if parent.Content.Y != 10 || child.Content.Y != 40 ||
+				parent.Content.Height != 40 || next.Content.Y != 70 {
+				t.Fatalf("%q did not contain child margin while preserving following flow: parent=%+v child=%+v next=%+v; want parentY=10 childY=40 parentHeight=40 nextY=70",
+					display, parent, child, next)
+			}
+		})
+	}
+}
+
 func TestLayoutFlowRootPreservesExternalSiblingMarginCollapse(t *testing.T) {
 	source := `<html><head><style>
 		body { margin: 0; }
