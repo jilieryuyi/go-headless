@@ -9537,3 +9537,47 @@ func TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation(t *testing.T) {
 		t.Fatal("request did not finish after cancellation and callback panic")
 	}
 }
+
+
+// TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCalls verifies
+// constructor arguments and nil-owner API calls fail safely without starting
+// callbacks or panicking.
+func TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCalls(t *testing.T) {
+	initializeCalls := 0
+	initialize := func(*headlessjs.Runtime) error {
+		initializeCalls++
+		return nil
+	}
+
+	if owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 0, initialize); err == nil || owner != nil {
+		t.Fatalf("zero-generation constructor = (%v, %v), want (nil, error)", owner, err)
+	}
+	if owner, err := newPageRuntimeOwnerForGeneration(nil, 60, initialize); err == nil || owner != nil {
+		t.Fatalf("nil-context constructor = (%v, %v), want (nil, error)", owner, err)
+	}
+	if initializeCalls != 0 {
+		t.Fatalf("invalid constructors invoked initialization %d times, want 0", initializeCalls)
+	}
+
+	var owner *pageRuntimeOwner
+	if _, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+		t.Fatal("nil-owner request callback must not run")
+		return nil, nil
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("nil-owner do error = %v, want %v", err, errPageRuntimeOwnerClosed)
+	}
+	if _, err := owner.doForGeneration(context.Background(), 60, func(*headlessjs.Runtime) (any, error) {
+		t.Fatal("nil-owner generation request callback must not run")
+		return nil, nil
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("nil-owner doForGeneration error = %v, want %v", err, errPageRuntimeOwnerClosed)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("nil-owner enqueue error = %v, want %v", err, errPageRuntimeOwnerClosed)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("nil-owner enqueue-next error = %v, want %v", err, errPageRuntimeOwnerClosed)
+	}
+	owner.notify()
+	owner.close()
+}
