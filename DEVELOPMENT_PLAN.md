@@ -2793,3 +2793,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify that nested `flow-root` descendants promoted through `display:contents` stop only the adjacent external margin edge and do not block unrelated outer edges | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipPromotedBFCStopsOnlyItsAdjacentOuterEdge` to the existing `layout_test.go`. Three cases cover a leading BFC, trailing BFC, and an interior BFC between empty siblings; large signed BFC margins must not leak through its boundary. No production change. CI ignored. |
+
+
+### Stage 1547 — isolate wrapped-interruption recovery after host callback clears the interrupt
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reproduce and isolate `TestInterruptInWrappedFunction2Recover` after Stage 1546 host-error unwrapping | Investigation in progress; local reproduction/stack required | 25% | The test deliberately catches an `InterruptedError` returned by a recursively invoked `Callable`, calls `ClearInterrupt`, and returns a new ordinary Go error so JavaScript can catch it and continue. The expected callback counts are `vCalled == 2` and `kCalled == 2`; the pending Promise callback must not run as part of the interrupted turn. Stage 1546 changed `Exception.Unwrap` to remove the GoError prototype-chain dependency, but the user-reported panic still needs a fresh focused reproduction to identify whether the remaining defect is in GoError value extraction, abrupt-turn cleanup, or recursive Callable recovery. Do not make another speculative VM unwind change. Keep any regression additions in the existing `js/runtime_test.go`; no new test file. Local focused/full test execution remains pending user run. CI ignored. |
