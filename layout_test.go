@@ -4600,3 +4600,80 @@ func TestLayoutPercentageHeightEmptyBlockMarginCollapseDefiniteness(t *testing.T
 		})
 	}
 }
+
+// Stage 1209: unresolved percentage max-height computes as none for
+// empty-through margin collapse, while a resolved max-height remains a barrier.
+func TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness(t *testing.T) {
+	tests := []struct {
+		name string
+		parentStyle string
+		maxHeight string
+		wantFollowingGap float64
+	}{
+		{
+			name: "indefinite percentage max-height behaves as none",
+			maxHeight: "50%",
+			wantFollowingGap: 40,
+		},
+		{
+			name: "definite zero percentage max-height remains a barrier",
+			parentStyle: "height: 200px;",
+			maxHeight: "0%",
+			wantFollowingGap: 60,
+		},
+		{
+			name: "definite nonzero percentage max-height remains a barrier",
+			parentStyle: "height: 200px;",
+			maxHeight: "10%",
+			wantFollowingGap: 60,
+		},
+		{
+			name: "explicit none max-height allows collapse",
+			maxHeight: "none",
+			wantFollowingGap: 40,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { ` + tc.parentStyle + ` }
+				.before { height: 10px; margin-bottom: 10px; }
+				.empty { max-height: ` + tc.maxHeight + `; margin-top: 20px; margin-bottom: 30px; }
+				.after { height: 10px; margin-top: 40px; }
+			</style></head><body><div class="parent">
+				<div class="before"></div><div class="empty"></div><div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+
+			var children []*LayoutBox
+			var findParent func([]*LayoutBox)
+			findParent = func(nodes []*LayoutBox) {
+				for _, candidate := range nodes {
+					if len(candidate.Children) == 3 {
+						children = candidate.Children
+						return
+					}
+					findParent(candidate.Children)
+					if children != nil { return }
+				}
+			}
+			findParent(boxes)
+			if len(children) != 3 {
+				t.Fatalf("could not find parent with three block children: %+v", boxes)
+			}
+			before, empty, after := children[0], children[1], children[2]
+			if got := empty.Content.Height; got != 0 {
+				t.Errorf("empty candidate height = %v, want 0", got)
+			}
+			gotGap := after.Content.Y - (before.Content.Y + before.Content.Height)
+			if gotGap != tc.wantFollowingGap {
+				t.Errorf("following-flow gap = %v, want %v for max-height %q with parent %q",
+					gotGap, tc.wantFollowingGap, tc.maxHeight, tc.parentStyle)
+			}
+		})
+	}
+}
