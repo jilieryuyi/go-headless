@@ -11598,3 +11598,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** `ed3a548e5a0a988d207ce5a6b8eed53b6f2451cd`.
 **Scope:** regression coverage for percentage constraint reference sizing in nested border-box layout; no production algorithm change.
+
+### Stage 1195 — Non-zero min-height and first-child margin collapse
+
+**STATUS: REGRESSION AND FIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a grouped regression where an auto-height parent has `min-height: 100px` and its first child has `margin-top: 20px`.
+- [x] Confirm from the layout conditions that first-child top-margin collapse was allowed without checking the parent's min-height.
+- [x] Require the parent's min-height to be absent or zero before allowing first-child top-margin collapse, matching the existing last-child collapse guard.
+- [x] Keep the regression in existing `layout_test.go`; no new test file.
+- [ ] Run `TestLayoutMinHeightPreventsFirstChildTopMarginCollapse` and focused min/max-height and margin-collapse tests with a 10-second timeout.
+- [ ] Run the full `go test ./... -count=1 -timeout 10s` and `go vet ./...`; fix failures and continue.
+- [ ] Record actual local verification; ignore CI results.
+
+**Test commit:** `e268c2306a9f708643937e50fe8b2e31899bd840`.
+**Fix commit:** `a19d1f118ded0a20323cdbad45d4dd5bd13b00cc`.
+**Behavior:** a non-zero parent min-height prevents first-child top-margin collapse; absent/zero min-height retains the prior collapse behavior.
