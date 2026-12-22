@@ -9759,3 +9759,85 @@ func TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation(t
 		t.Fatalf("closed publication queued %d completions, want 0", got)
 	}
 }
+
+
+func TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 63, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 63, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	for i := 0; i < cap(owner.completions); i++ {
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: 63,
+			kind:       "fill-before-explicit",
+			apply:      func(*headlessjs.Runtime, any, error) {},
+		}); err != nil {
+			t.Fatalf("fill completion queue at %d: %v", i, err)
+		}
+	}
+	before := owner.completionSequence.Load()
+	if before != uint64(cap(owner.completions)) {
+		t.Fatalf("sequence after filling queue = %d, want %d", before, cap(owner.completions))
+	}
+
+	err = owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 63,
+		id:         ^uint64(0),
+		kind:       "explicit-overflow",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	})
+	if !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) {
+		t.Fatalf("full-queue explicit enqueue error = %v, want %v", err, errPageRuntimeOwnerCompletionQueueFull)
+	}
+	if got := owner.completionSequence.Load(); got != before {
+		t.Fatalf("rejected explicit ID changed sequence: got %d, want %d", got, before)
+	}
+
+	// Free exactly one slot without allowing the owner goroutine to consume
+	// the queue, then prove the automatic path can still allocate the next ID.
+	<-owner.completions
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 63,
+		kind:       "generated-after-explicit-overflow",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); err != nil {
+		t.Fatalf("generated enqueue after rejected explicit ID: %v", err)
+	}
+	want := before + 1
+	if got := owner.completionSequence.Load(); got != want {
+		t.Fatalf("sequence after generated retry = %d, want %d", got, want)
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish")
+	}
+}
