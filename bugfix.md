@@ -2976,3 +2976,8 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 ## BF-064 — withdraw cursor compensation hypothesis
 
 The Stage 1471 cursor adjustment was reverted. It only changed the local cursor used to derive an empty box's content height; `layoutBlock` then resets that height to zero for an empty subtree, so the adjustment cannot explain or fix the containing BFC's reported 15px. No validated production fix is currently claimed. Keep the failure-only diagnostics in the existing test and use the next local run to inspect outer/inner geometry and their bottom struts before changing margin-collapse behavior again.
+
+
+## BF-064 — expand margin strut diagnostics
+
+The existing `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs` failure now reports parent/outer/inner geometry and scalar margins, both empty-block classifications, the outer reconstructed top-edge strut, both through-struts, and both stored bottom struts. These values are derived from the exact DOM nodes and CSS rules used by the failing layout. This should identify which stage loses the signed margin extrema without another speculative algorithm change. Production layout code unchanged; local validation pending.
