@@ -4885,3 +4885,14 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production assessment:** Existing completion watcher, panic containment, and owner loop cancellation path appear to implement this behavior; no production code change made.
 - **Validation:** Repeated focused test and full local suite pending. CI ignored.
 - **Organization:** Existing `page_test.go`; no new test file.
+
+
+### BF-172 — Parent cancellation must terminally handle in-flight and queued Completions
+
+- **Target:** `pageRuntimeOwner.run` completion dispatch and deferred pending-queue drain.
+- **Scenario:** One Completion is already executing when the parent context is canceled; two additional Completions remain queued; the active host callback then panics.
+- **Required invariant:** The in-flight callback's panic is contained and sent to its discard callback exactly once. Each queued item is discarded exactly once with the owner-closed error. Queued apply callbacks and post-cancellation wake/checkpoint callbacks do not run.
+- **Regression:** Added `TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions` to existing `page_test.go`.
+- **Production assessment:** Existing in-flight callback error handling and deferred queue drain provide separate terminal paths; no production code change made.
+- **Validation:** Focused repeated test and full local suite pending. CI ignored.
+- **Organization:** Reused existing `page_test.go`; no new test file.
