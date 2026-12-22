@@ -2520,3 +2520,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify a positive border-box `min-height` still prevents empty-through margin collapse when the minimum is smaller than the vertical padding/border edges and the used content height floors at zero | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutBorderBoxMinHeightBelowVerticalEdgesBlocksEmptyThroughMarginCollapse` to the existing `layout_test.go`. The 8px min-height and 4px max-height are both below 15px of vertical edges, so content height is zero but the box still occupies 15px and remains a margin-collapse boundary. With adjoining margins, the expected sibling gap is 75px and parent content height is 95px. No production change or new test file. Focused Stages 1502–1505 tests and full local suite pending. CI ignored. |
+
+### Stage 1506 — nested BFC border-box constraints do not establish descendant percentage-height definiteness
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify an auto-height nested flow-root remains indefinite for descendant percentage heights when conflicting border-box min/max constraints both fall below its vertical edges | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCBorderBoxMinMaxBelowVerticalEdgesDoesNotResolveDescendantPercentageHeight` to the existing `layout_test.go`. The middle flow-root has 15px of vertical edges, `min-height: 8px`, and `max-height: 4px`; the used content height floors at zero, but these constraints must not turn its specified auto height into a definite containing-block height. Its 50% child therefore remains auto-sized by 40px natural content. No production change or new test file. Focused Stages 1502–1506 and full local validation pending. CI ignored. |
