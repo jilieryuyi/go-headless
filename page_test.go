@@ -2908,6 +2908,91 @@ func TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion(t
 }
 
 
+// TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID verifies that
+// failed auto-ID publications leave the sequence unchanged and the next
+// accepted completion receives the immediately following identifier.
+func TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 31, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 31, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	for i := 0; i < cap(owner.completions); i++ {
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: 31,
+			kind:       "queue-capacity",
+			apply:      func(*headlessjs.Runtime, any, error) {},
+		}); err != nil {
+			t.Fatalf("enqueue completion %d: %v", i+1, err)
+		}
+	}
+	if got := owner.completionSequence.Load(); got != uint64(cap(owner.completions)) {
+		t.Fatalf("sequence after filling queue = %d, want %d", got, cap(owner.completions))
+	}
+	err = owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 31,
+		kind:       "queue-overflow",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	})
+	if !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) {
+		t.Fatalf("overflow enqueue error = %v, want %v", err, errPageRuntimeOwnerCompletionQueueFull)
+	}
+	if got := owner.completionSequence.Load(); got != uint64(cap(owner.completions)) {
+		t.Fatalf("failed enqueue consumed completion ID: sequence = %d, want %d", got, cap(owner.completions))
+	}
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	deadline := time.After(2 * time.Second)
+	for len(owner.completions) != 0 {
+		select {
+		case <-deadline:
+			t.Fatal("owner did not drain the completion queue")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 31,
+		kind:       "after-drain",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); err != nil {
+		t.Fatalf("enqueue after queue drain: %v", err)
+	}
+	if got := owner.completionSequence.Load(); got != uint64(cap(owner.completions))+1 {
+		t.Fatalf("sequence after accepted retry = %d, want %d", got, cap(owner.completions)+1)
+	}
+}
+
 func TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy(t *testing.T) {
 	wakeHandled := make(chan struct{}, 4)
 	var wakeCount atomic.Int32
