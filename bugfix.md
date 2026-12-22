@@ -3537,3 +3537,11 @@ Added `TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents` to the ex
 The regression covers an empty descendant promoted through two nested `display:contents` wrappers inside an `overflow:clip` box. It checks positive and mixed-sign top/bottom margins and the combined through-strut. A third case promotes a `display:flow-root` descendant through the same wrappers and verifies that its BFC boundary prevents its margins from leaking into either edge strut.
 
 No production code change was made; the stage exercises the existing flattened-child and empty-margin-strut collection paths. Local test execution remains pending. Tests stay grouped in `layout_test.go`; CI is ignored.
+
+## Stage 1518 — promoted empty sibling margin struts under overflow modes
+
+Added `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` to the existing `layout_test.go`.
+
+The test promotes two empty block siblings through two nested `display:contents` wrappers. It verifies that `overflow:clip` keeps the adjoining signed margin extrema available to the wrapper edge/through struts, while `overflow:hidden` establishes a BFC and exposes only the wrapper's own margins. The assertions use the strut helpers directly rather than relying on uncertain empty-box coordinate gaps.
+
+No production code change or new test file was needed. Local test execution remains pending; CI is ignored.
