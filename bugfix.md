@@ -4006,3 +4006,13 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Changed file:** `page_pipeline_test.go` (kept in the existing module test file).
 - **Commit:** `5bf00f48b274783577f3b4b91c39815177652aa3`.
 - **Validation:** source edit committed; local `go test ./... -count=1 -v -timeout 10s` remains pending. CI ignored.
+
+
+## 2026-12-23 — Async script error test used an unsupported `onerror` property
+
+- **Related test:** `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`.
+- **Finding:** after identifying the nil `Value` panic, review of the test setup showed that it assigned the callback with `target.Set("onerror", handler)`. The current DOM EventTarget bridge implements `addEventListener` and `dispatchEvent`, but does not currently wire the `onerror` event-handler IDL property into listener registration. Consequently the intended callback could remain unregistered, leaving `asyncErrorMicrotask` unset.
+- **Fix:** register the callback through the supported `addEventListener("error", handler)` API. This aligns the test with `dispatchScriptError`, which dispatches an `error` Event on the script element, and ensures the microtask assertion observes the actual event listener.
+- **Changed file:** `page_pipeline_test.go`.
+- **Commit:** `0f0f634a3b701c3852466bdc42ce289c7c7c8a91`.
+- **Validation:** source edit committed; local full-suite test remains pending. CI ignored.
