@@ -3477,3 +3477,5 @@ Focused PowerShell command:
 ```powershell
 go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=30 -v -timeout 30s
 ```
+
+Stage 1590 follow-up: hardened both test synchronization signals with sync.Once. This addresses the test's `close of closed channel` panic path; repeated local verification is still pending.
