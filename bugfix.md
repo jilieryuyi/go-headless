@@ -4981,3 +4981,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** User reported the full suite passed before this test was added. New regression test is pending local execution.
 - **CI:** Ignored completely.
 - **Commits:** `4e85602a13ee16316309ad7038f1e9e36c3db512` (regression test), `196e730064af9b0204a81bfe971603edcd0a9103` (deferred Browser cleanup safeguard).
+
+
+### BF-180 — Browser.Close cancellation of in-flight navigation
+
+- **Review:** Navigate registers a cancel function under `navMu`; Page.Close marks the page closed, advances the navigation sequence, clears the active cancel function, and invokes cancellation outside the mutex. A navigation candidate owns its uncommitted Runtime owner and closes it in the candidate's deferred cleanup. Commit is guarded by the navigation sequence and context state.
+- **Finding:** No production defect was established in the inspected cancellation/ownership path. Browser.Close closes its snapshotted pages, which delegates cancellation to Page.Close.
+- **Regression coverage:** Added `TestBrowserCloseCancelsInFlightNavigation` to `page_test.go`; it waits for an HTTP response body to begin, closes the Browser, and asserts the navigation returns an error, the HTTP handler observes context cancellation, the Browser page registry is empty, and repeated Page.Close is safe.
+- **Validation:** User reported the full suite passed before this test was added. New test is pending local execution.
+- **CI:** Ignored completely.
+- **Commit:** `51fce2ad87425c8d419c5df3a0d76dfd11975099`.
