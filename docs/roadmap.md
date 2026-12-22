@@ -13746,3 +13746,13 @@ Status: regression committed; local validation pending.
 - [x] The regression was included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, 2 expected SKIP across six packages. No failure or timeout recurred in that run; CI ignored.
 - [ ] Production root cause of the earlier intermittent timeout remains unconfirmed. Do not change coordinator or Runtime-owner scheduling speculatively; reopen only if the regression recurs with its bounded diagnostics and complete goroutine dump. The current regression and related tests passed in the user-reported full suite. Ignore CI.
 
+### Stage 1228 — CSS Display list-item flow-root BFC boundaries
+
+**Status: IMPLEMENTED; FOCUSED VALIDATION PENDING.**
+
+- [x] Recognize `list-item flow-root` and the reversed `flow-root list-item` two-keyword forms as BFC-establishing display values.
+- [x] Recognize the valid three-keyword `block/inline list-item flow-root` form.
+- [x] Reject duplicate outer/list-item keywords and unknown three-keyword combinations rather than classifying malformed values as BFC roots.
+- [x] Add positive and negative geometry cases to the existing grouped `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` test in `layout_test.go`; no new test file.
+- [ ] Run the focused grouped BFC regression, then the full local Go suite. The previous 4,797-pass run predates these changes and is not validation for this stage. CI ignored.
+
