@@ -128,3 +128,12 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct expected used margin for RTL fixed-margin over-constraint cases | Regression corrected; validation pending | 100% implementation | The containing block is 400px wide; the child has width 450px and specified margins 20px/30px. The equation leaves -100px free space, which is applied to the specified left margin in RTL: 20px - 100px = -80px. Updated both RTL-containing-block expectations in the existing grouped test; production layout code is unchanged. Local focused/full Go execution pending; CI ignored. |
+
+
+### Layout regression test child-count and hierarchy assertions
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Align empty-block sibling test child count with its three-element fixture | Corrected; validation pending | 100% implementation | The fixture contains before, empty, and after blocks, so the existing three-child index calculations are retained and the incorrect expected count of four is corrected to three. |
+| Validate RTL fixture hierarchy at each level | Corrected; validation pending | 100% implementation | Assert one html root, one body child, two body children (RTL and LTR wrappers), and four children inside the RTL wrapper. This replaces the incorrect assertion that the RTL wrapper had one child. Margin-value expectations are unchanged. |
+| Keep regression coverage grouped in layout_test.go | Complete | 100% | No new test file and no production layout changes. Local focused/full Go execution pending; CI ignored. |
