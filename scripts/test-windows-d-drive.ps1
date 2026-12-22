@@ -33,7 +33,10 @@ $env:GOCACHE = $cacheFull
 
 switch ($TestMode) {
     "Full" {
-        $testArgs = @("test", "-p", "1", "./...", "-count=1", "-v", "-timeout", "10s")
+        # Full-suite mode is executed package-by-package below. Separate go
+        # processes let each package's temporary $WORK tree be cleaned before
+        # the next test binary is linked, reducing peak scratch-disk usage.
+        $testArgs = $null
     }
     "BF117" {
         $testArgs = @("test", "-p", "1", ".", "-run", "^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$", "-count=20", "-v", "-timeout", "60s")
@@ -59,10 +62,44 @@ Write-Host "GOCACHE=$env:GOCACHE"
 go env GOENV GOTMPDIR GOCACHE
 
 Write-Host "=== Running $TestMode test mode ==="
-Write-Host ("Command: go " + ($testArgs -join " "))
 Write-Host "Log: $logFull"
-& go @testArgs *> $logFull
-$testExitCode = $LASTEXITCODE
+
+if ($TestMode -eq "Full") {
+    "Full test run started: $(Get-Date -Format o)" | Set-Content -Path $logFull
+    "Discovering packages with: go list ./..." | Add-Content -Path $logFull
+    $packages = @(& go list ./... 2>&1)
+    $listExitCode = $LASTEXITCODE
+    if ($listExitCode -ne 0) {
+        $packages | Out-File -FilePath $logFull -Append -Encoding utf8
+        $testExitCode = $listExitCode
+    }
+    else {
+        $testExitCode = 0
+        $packageIndex = 0
+        foreach ($package in $packages) {
+            if ([string]::IsNullOrWhiteSpace([string]$package)) {
+                continue
+            }
+            $packageIndex++
+            $packageHeader = "===== [$packageIndex/$($packages.Count)] go test $package -count=1 -v -timeout 10s ====="
+            Write-Host $packageHeader
+            $packageHeader | Add-Content -Path $logFull
+            & go test -p 1 $package -count=1 -v -timeout 10s *>> $logFull
+            $packageExitCode = $LASTEXITCODE
+            if ($packageExitCode -ne 0) {
+                $testExitCode = $packageExitCode
+                "Package failed with exit code $packageExitCode : $package" | Add-Content -Path $logFull
+                Write-Host "Stopping after first failed package: $package"
+                break
+            }
+        }
+    }
+}
+else {
+    Write-Host ("Command: go " + ($testArgs -join " "))
+    & go @testArgs *> $logFull
+    $testExitCode = $LASTEXITCODE
+}
 
 Write-Host "go test exit code: $testExitCode"
 Write-Host "Log saved to: $logFull"
