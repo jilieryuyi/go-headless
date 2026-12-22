@@ -4400,3 +4400,23 @@ go test . -run '^(TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1644 — Ensure one discard callback panic cannot abort the remaining shutdown drain (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit per-callback panic isolation in pending queue drain | Complete | 100% | `closePendingHostCompletions` wraps each discard callback independently with `invokePageRuntimeOwnerCallback`, so a panic should not prevent later callbacks from running. |
+| Strengthen grouped shutdown panic regression | Implemented; local validation pending | 100% implementation | Extended the existing initialization/shutdown panic test to queue two pending completions: the first discard callback records execution then panics; the second must still run afterward. The test asserts callback order and owner close completion. |
+| Preserve production callback isolation | Complete | 100% | No production change required; per-callback recovery is already implemented. |
+| Validate repeated panic/drain regression and lifecycle group | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Extended existing `page_test.go`; no new file. CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner)$' -count=20 -v -timeout 120s
+go test ./... -count=1 -v -timeout 300s
+```
+
