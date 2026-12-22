@@ -2380,7 +2380,18 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer browser.Close()
+	defer func() {
+		closed := make(chan struct{})
+		go func() {
+			_ = browser.Close()
+			close(closed)
+		}()
+		select {
+		case <-closed:
+		case <-time.After(2 * time.Second):
+			t.Errorf("Browser.Close cleanup did not finish; goroutines:\\n%s", pageTestGoroutineDump())
+		}
+	}()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
