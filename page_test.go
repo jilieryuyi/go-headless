@@ -8424,3 +8424,66 @@ func TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch(t *testing.T) {
 		t.Fatalf("valid request callback calls = %d, want 1", callbackCalls)
 	}
 }
+
+// TestNavigationCandidateCloseReleasesUncommittedRuntimeOwner verifies that
+// failed or otherwise uncommitted navigation candidates release their private
+// JavaScript Runtime when deferred candidate cleanup runs.
+func TestNavigationCandidateCloseReleasesUncommittedRuntimeOwner(t *testing.T) {
+	candidate, err := newNavigationCandidate(context.Background(), 901)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), candidate.sequence, nil)
+	if err != nil {
+		t.Fatalf("create candidate Runtime owner: %v", err)
+	}
+	candidate.runtimeOwner = owner
+	if err := candidate.progress.advance(NavigationPhaseFailed); err != nil {
+		t.Fatalf("mark candidate failed: %v", err)
+	}
+
+	candidate.close()
+	candidate.close() // Deferred cleanup must remain safe if reached more than once.
+
+	if _, err := owner.doForGeneration(context.Background(), candidate.sequence, func(*headlessjs.Runtime) (any, error) {
+		t.Error("uncommitted candidate Runtime callback ran after candidate cleanup")
+		return nil, nil
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("request after failed candidate cleanup error = %v, want %v", err, errPageRuntimeOwnerClosed)
+	}
+}
+
+// TestNavigationCandidateClosePreservesCommittedRuntimeOwner verifies that
+// candidate cleanup does not close the Runtime after ownership transfers to
+// the active Page at the navigation commit boundary.
+func TestNavigationCandidateClosePreservesCommittedRuntimeOwner(t *testing.T) {
+	candidate, err := newNavigationCandidate(context.Background(), 902)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), candidate.sequence, nil)
+	if err != nil {
+		t.Fatalf("create candidate Runtime owner: %v", err)
+	}
+	candidate.runtimeOwner = owner
+	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil {
+		t.Fatalf("advance candidate to ready-to-commit: %v", err)
+	}
+	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil {
+		t.Fatalf("mark candidate committed: %v", err)
+	}
+
+	candidate.close()
+
+	var calls atomic.Int32
+	if _, err := owner.doForGeneration(context.Background(), candidate.sequence, func(*headlessjs.Runtime) (any, error) {
+		calls.Add(1)
+		return nil, nil
+	}); err != nil {
+		t.Fatalf("committed candidate Runtime was closed by candidate cleanup: %v", err)
+	}
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("committed candidate Runtime callback calls = %d, want 1", got)
+	}
+	owner.close()
+}
