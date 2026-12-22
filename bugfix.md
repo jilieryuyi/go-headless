@@ -2650,3 +2650,13 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Regression placement:** Reuses `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` in `layout_test.go`; no new test file.
 - **Commit:** `7b291df2b8a9d931fc2a3579644bd73596403853`.
 - **Validation:** Local focused and full Go tests pending. Do not mark passed until user-local output confirms the regression and full suite. CI ignored.
+
+
+## Stage 1348 — correct the empty-leaf gap reference edge
+
+- **Observed failures:** The grouped regression reported 13px instead of 23px for both real inline separators, and -20px instead of 10px for whitespace-only separation.
+- **Root cause:** The prior correction subtracted a top-edge margin strut from `previousFlowBox.Content.Y`, then applied the through-strut gap from the reconstructed origin. This lost the previous content edge as the gap reference. The intended gap is measured from the previous empty block's content edge.
+- **Fix:** For a real inline boundary, set the next content edge to `previousFlowBox.Content.Y + previousStrut.value() + currentStrut.value()`; for transparent whitespace, use `previousFlowBox.Content.Y + previousStrut.addStrut(currentStrut).value()`. With the fixture values these yield 23px and 10px gaps respectively.
+- **Regression placement:** Reuses `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` in `layout_test.go`; no new test file.
+- **Commit:** `4d4226fcb8e4e251931e8edaacf39b2a881e04b6`.
+- **Validation:** Awaiting user-local focused and full Go test output. CI ignored.
