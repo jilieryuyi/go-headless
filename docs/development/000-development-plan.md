@@ -11646,3 +11646,18 @@ Status: regression committed; local validation pending.
 **Test commit:** `2e012267a8b64a067e1859711524c6611a555891`.
 **Fix commit:** `0441e851d88af616b1d3da235064f1a9c3cfe86f`.
 **Behavior:** unresolved percentage min-height does not create a used minimum and therefore does not independently prevent first/last child margin collapse.
+
+### Stage 1198 — Restore max-height bottom-margin-collapse barrier
+
+**STATUS: USER-REPORTED REGRESSION FIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Reproduce the reported failure in `TestLayoutParentLastChildBottomMarginCollapseBarriers/max_height_constraint`: expected parent content height 40px, observed 10px.
+- [x] Restore the `max-height` exclusion in the parent's last-child bottom-margin-collapse condition. The earlier Stage 1196 assumption that max-height never acts as a barrier was incorrect for this layout model and contradicted the established regression contract.
+- [x] Remove the newly introduced Stage 1196 test whose expected behavior conflicted with the existing barrier test; retain the established `TestLayoutParentLastChildBottomMarginCollapseBarriers/max_height_constraint` coverage.
+- [ ] Run the reported test and all parent/child bottom-margin-collapse cases with a 10-second timeout.
+- [ ] Run related BFC/overflow/empty-block layout tests, then full `go test ./... -count=1 -v -timeout 10s` and `go vet ./...`; fix failures and continue.
+- [ ] Record actual local verification; ignore CI results.
+
+**Test cleanup commit:** `d3c5262974a7616b70c2d4c5472560c113a713ad`.
+**Fix commit:** `60ed9f65202ebbb4b22a96b34d61a3485b9d5728`.
+**Correction:** supersedes the Stage 1196 claim that max-height alone should allow parent/last-child bottom-margin collapse. The existing barrier regression is authoritative for this implementation's supported behavior.
