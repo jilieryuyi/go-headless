@@ -84,6 +84,20 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 // descendants directly; display: none subtrees contribute nothing. Text nodes
 // are retained because non-whitespace inline content is a margin-collapse
 // boundary even though inline geometry is not implemented yet.
+// isLayoutWhitespaceText reports whether text consists only of CSS whitespace.
+// CSS whitespace is limited to TAB, LF, FF, CR, and SPACE; Go's Unicode-aware
+// strings.TrimSpace would incorrectly classify NBSP and other Unicode spaces.
+func isLayoutWhitespaceText(value string) bool {
+	for i := 0; i < len(value); i++ {
+		switch value[i] {
+		case '\t', '\n', '\f', '\r', ' ':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 func flattenedLayoutChildren(parent *xhtml.Node, rules []cssRule) []*xhtml.Node {
 	if parent == nil {
 		return nil
@@ -211,7 +225,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			// Non-whitespace text creates inline content between block siblings.
 			// Inline formatting is not laid out yet, but it still prevents the
 			// adjoining block margins on either side from collapsing together.
-			if strings.TrimSpace(child.Data) != "" && previousFlowBox != nil {
+			if !isLayoutWhitespaceText(child.Data) && previousFlowBox != nil {
 				hasPreviousBlock = false
 				inlineBoundarySincePrevious = true
 			}
@@ -365,7 +379,7 @@ func firstInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 	if node == nil { return nil }
 	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type == xhtml.TextNode {
-			if strings.TrimSpace(child.Data) != "" { return nil }
+			if !isLayoutWhitespaceText(child.Data) { return nil }
 			continue
 		}
 		if child.Type != xhtml.ElementNode { continue }
@@ -391,7 +405,7 @@ func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 			// Inline content before the final block is above it in normal flow
 			// and does not affect bottom-edge adjacency. Only content after the
 			// final block prevents its bottom margin from collapsing with parent.
-			if strings.TrimSpace(child.Data) != "" && last != nil {
+			if !isLayoutWhitespaceText(child.Data) && last != nil {
 				inlineAfterLastBlock = true
 			}
 			continue
@@ -902,7 +916,7 @@ func isAtomicInlineBlockDisplay(value string) bool {
 // a line-content boundary because inline formatting is not implemented yet.
 func atomicInlineHasNoVisibleContent(node *xhtml.Node, rules []cssRule) bool {
 	for _, child := range flattenedLayoutChildren(node, rules) {
-		if child.Type == xhtml.TextNode && strings.TrimSpace(child.Data) != "" {
+		if child.Type == xhtml.TextNode && !isLayoutWhitespaceText(child.Data) {
 			return false
 		}
 		if child.Type == xhtml.ElementNode && computeNodeStyle(child, rules)["display"] != "none" {
@@ -1158,7 +1172,7 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 	boxIndex := 0
 	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type == xhtml.TextNode {
-			if strings.TrimSpace(child.Data) != "" { return false }
+			if !isLayoutWhitespaceText(child.Data) { return false }
 			continue
 		}
 		if child.Type != xhtml.ElementNode { continue }
