@@ -165,3 +165,12 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Keep the 4 MiB per-script limit classified as `errScriptSourceBudgetExceeded` | Implemented; local validation pending | 100% implementation | A single external or inline script exceeding its own limit remains a script-source budget failure. |
 | Classify cumulative 16 MiB script-source exhaustion as `errResourceBudgetExceeded` | Implemented; local validation pending | 100% implementation | When the next script fits the per-script limit but does not fit the remaining navigation-wide script-source allowance, the execution path now returns the aggregate resource-budget sentinel. This keeps required-fetch-wins and async-first ordering tests consistent. |
 | Verify existing race regressions | Pending user execution | 0% validation | Existing `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` and `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` assert aggregate resource-budget errors and resource commit ordering. |
+
+
+## Script source budget follow-up — BF-099
+
+- [x] Count committed-but-not-yet-executed external classic-script bodies in the aggregate source budget.
+- [x] Validate aggregate capacity before publishing async and concurrently fetched required script resources.
+- [x] Keep aggregate exhaustion fatal instead of downgrading it to a recoverable async script error.
+- [ ] Run the focused script-budget regression and full Go test suite locally; CI results are intentionally ignored.
+- Test coverage remains grouped in `page_pipeline_test.go`; no additional test file is planned.
