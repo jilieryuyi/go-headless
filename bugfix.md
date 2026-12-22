@@ -1401,3 +1401,18 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestDocumentLayoutSkipsAllInlineOuterDisplayRoots|TestIsInlineLevelDisplay|TestLayoutInlineContentSeparatesBlockSiblingMargins|TestLayoutInlineContentBlocksParentEdgeMarginCollapse)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Inline-table BFC geometry test indexed an omitted inline-level box (2026-12-22)
+
+- **Reported failure:** `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse/inline-table_legacy_display` panicked with `index out of range [1] with length 1`.
+- **Root cause:** The test placed `display: inline-table` in a block-flow geometry matrix and unconditionally indexed both `body.Children[0]` and `body.Children[1]`. The current layout engine intentionally omits inline-level outer display boxes in `layoutBlock`; therefore the fixture did not contain the assumed second block child. This is a test-fixture mismatch, not evidence that inline-table BFC classification is false.
+- **Fix:** Removed inline-level outer display values from the block-only parent/child geometry matrix, including inline-table, inline-flex/grid, inline flow-root/flex/grid/table, reversed inline outer forms, and inline list-item/flow-root combinations. Added `TestInlineOuterDisplayEstablishesBlockFormattingContext` to check both `displayEstablishesBlockFormattingContext` and `establishesBlockFormattingContext` directly for those values.
+- **Tests:** Existing `layout_test.go` only; no new test file. No production code changed.
+- **Commits:** `a4b155ebcbd2f22905a1f8183cccd78a64f70d76`; follow-up audit `09c8dc5b3d5610cec8f0776c1173c42847c5904d`.
+- **Validation:** committed; local tests not run here. CI ignored.
+- **Next commands (PowerShell):**
+  ```powershell
+  go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse|TestDisplayEstablishesBlockFormattingContextLegacyInlineBlock)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
