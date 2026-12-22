@@ -14203,3 +14203,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1257 — min-width overflow and auto margins](development/1257-stage-min-width-overflow-auto-margins.md)
+
+
+### Stage 1258 — individual auto margins under min-width overflow
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover left-auto/right-fixed and left-fixed/right-auto margin combinations after min-width overflow.
+- [x] Cover paired auto margins in RTL to ensure the auto-width overflow rule is direction-independent.
+- [x] Assert used width, zero auto margins, preserved fixed margins, and content X.
+- [x] Reuse the existing `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1258 — individual auto margins under min-width overflow](development/1258-stage-individual-auto-margins-min-width-overflow.md)
