@@ -3053,3 +3053,12 @@ Stage 1470 recovered the authored margin from computed style, but resolved perce
 
 **Commit:** `9caae3fb0a698795679247974d7e8883cd61eaa3`  
 **Validation:** pending. CI ignored.
+
+### Stage 1472 — percentage bottom-margin reference width
+
+Added a regression to the existing `layout_test.go` verifying that a nested empty block with `width:200px` and `margin-bottom:10%` inside an 800px containing block preserves an 80px resolved authored margin in `emptyBlockBottomMarginStrut`. This protects Stage 1471's key invariant: percentage resolution happens once in `layoutBlock` against `availableWidth`, then the resolved value is carried with the box. No production change and no new test file.
+
+- [x] Add the containing-block-vs-child-width regression.
+- [ ] Run focused regression and full test suite locally.
+
+**Validation:** pending user test output. CI ignored.
