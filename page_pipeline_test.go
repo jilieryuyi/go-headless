@@ -8162,7 +8162,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		owner = result.owner
 		if result.err != nil { t.Fatalf("execute document scripts: %v", result.err) }
 	case <-time.After(3 * time.Second):
-		t.Fatalf("executeDocumentScripts stalled while pumping async HTTP failure during deferred fetch\\n%s", pageTestGoroutineDump())
+		t.Fatalf("executeDocumentScripts stalled while pumping async HTTP failure during deferred fetch\n%s", pageTestGoroutineDump())
 	}
 	if badErrorEvents != 1 { t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents) }
 	type lifecycleResult struct {
@@ -8184,7 +8184,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		value = result.value
 		if result.err != nil { t.Fatalf("read lifecycle order: %v", result.err) }
 	case <-time.After(3 * time.Second):
-		t.Fatalf("Runtime owner stalled while reading lifecycle order after deferred fetch\\n%s", pageTestGoroutineDump())
+		t.Fatalf("Runtime owner stalled while reading lifecycle order after deferred fetch\n%s", pageTestGoroutineDump())
 	}
 	if got, want := value.(string), "DOMContentLoaded"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
