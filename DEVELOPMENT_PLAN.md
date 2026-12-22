@@ -3562,3 +3562,14 @@ Validation pending user-run focused test. CI ignored completely.
 | Identify the blocked cancellation edge and fix production behavior | Awaiting focused local dump | 0% | Source audit confirms the request watcher calls Runtime.Interrupt and joins before ClearInterrupt; the exact stuck goroutine is not available in the truncated report. No production synchronization was changed without evidence. |
 
 Focused validation: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
+
+
+### Stage 1597 — Add an outer watchdog to concurrent Browser.Close regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit Browser.Close and Page.Close lock ordering | Reviewed | 100% | Browser.Close snapshots pages and releases Browser.mu before calling Page.Close; Page.Close releases navMu/ownerMu before waiting for jsMu and only reacquires Browser.mu after releasing jsMu. The test's deliberately held jsMu should therefore be released by the test before either Close call can finish. |
+| Capture a dump if the entire regression stalls outside its existing checkpoints | Implemented | 100% | Added a 5-second watchdog around the existing test, complementing its per-stage one-second bounds and goroutine dumps. |
+| Establish the actual production deadlock and apply a behavior fix | Awaiting watchdog output | 0% | The user-provided package timeout stack is truncated and does not identify the blocked test frame. No production lock changes were made without a demonstrated cycle. |
+
+Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
