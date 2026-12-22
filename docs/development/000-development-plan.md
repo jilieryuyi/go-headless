@@ -12736,3 +12736,16 @@ The existing sizing implementation passed source-level audit; this stage adds in
 - [x] Ignore CI results as requested.
 
 Development record: `docs/development/1538-stage-nested-bfc-descendant-margin-isolation.md`.
+
+
+### Stage 1539 — parent BFC contains nested overflow:clip through-struts
+
+- [x] Add an integration regression where an empty descendant's margins collapse through a nested `overflow:clip` box inside a parent `flow-root`.
+- [x] Verify the clip retains its internal signed through-strut (+30px,-20px), while the parent BFC exposes only its authored +11px/+13px outer margins.
+- [x] Assert the following sibling position to detect accidental escape of the nested through-strut.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [x] Commit directly to `main` (`7a1d035b23baa34bf19daf87bf1b3b0951fd8b3d`).
+- [ ] Run focused and full local Go tests; no execution result is claimed.
+- [x] Ignore CI results as requested.
+
+Development record: `docs/development/1539-stage-parent-bfc-contains-overflow-clip-strut.md`.
