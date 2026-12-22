@@ -1305,3 +1305,10 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - Both changes are diagnostic/test-runner-only. No production code was changed, no new test file was added, and no test pass is claimed.
 - Run: `powershell -ExecutionPolicy Bypass -File .\scripts\test-windows-d-drive.ps1 -TestMode ResponseBody`.
 - Next: inspect the final checkpoint printed before timeout and the complete goroutine dump. CI ignored.
+## BF-Observer-Body-Ownership — interface equality can panic for custom readers (2026-12-22)
+
+- **Risk:** `notifyRequest` compared `io.ReadCloser` interface values to decide whether a request-body snapshot was independently owned. An interface comparison panics when its dynamic type is non-comparable (for example, a value-type custom reader containing a slice).
+- **Fix:** introduced `cloneRequestSnapshotWithOwnership`, which reports whether `GetBody` produced an independent reader. Observer cleanup now uses the boolean ownership flag and never compares Body interface values. Removed the redundant `errorRequestBase.Body != request.Body` check after assigning `errorRequestBase.Body = request.Body`.
+- **Regression:** `TestPageOnRequestSupportsNonComparableRequestBodyReaders` covers normal OnRequest dispatch and OnRequest panic followed by OnRequestError dispatch. It verifies independent clones close and the original body remains open. Tests are colocated in `page_test.go`.
+- **Commits:** `89775b1` production fix; `28014c5` regression coverage.
+- **Validation:** not executed in this repository-editing session. Focused and race tests remain pending; CI ignored.
