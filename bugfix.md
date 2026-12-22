@@ -1999,3 +1999,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this increment checks that all four percentage margins share the containing block's content-width reference and that signed margins remain in the auto-width equation.
 - **Commit:** `29796dc6a370b2288aee33554c57fbd95e00a72c`.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+## Stage 1267 — nested BFC border-box min/max percentage sizing
+
+- **Coverage gap:** Existing tests covered negative percentage margins with min/max constraints and nested percentage references separately, but did not combine nested BFC reference sizing, border-box edge deductions, and the fixed-margin over-constraint equation.
+- **Regression:** Added `TestLayoutNestedBFCPercentageMarginsWithBorderBoxMinMaxWidth` to `layout_test.go`.
+- **Expected geometry:** A 400px nested containing block resolves the target's border-box min-width to 300px; after 24px of padding/border the content width is 276px. Margins resolve to -40px and 20px, with the LTR constraint equation adjusting the right margin to 140px and content X to containing-block X minus 28px.
+- **Production code:** No change; this increment adds targeted regression coverage before changing layout equations.
+- **Commit:** `b59ed6cf5e8fc9f99d41bef8ee4d936f968968cd`.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
