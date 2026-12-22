@@ -100,3 +100,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify fixed, percentage, and auto widths with padding edges and signed horizontal margins | Regression coverage added; validation pending | 100% implementation | Added three cases to the existing grouped horizontal auto-margin test: padding-induced overflow, percentage width with a negative left margin, and auto width with a negative fixed margin. No production change was made. |
+
+
+### Percentage margin resolution
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Resolve percentage margins against containing-block width on all four sides | Implemented; validation pending | 100% implementation | layoutMarginLength now resolves positive and negative percentage margins against the containing block's available width. Added one grouped regression to the existing layout_test.go covering all four sides, auto-width interaction, and a negative percentage left margin. No new test file. Local focused/full Go execution remains pending; CI is ignored. |
