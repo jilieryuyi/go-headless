@@ -854,3 +854,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Runtime-owner root cause | A caller could enter the unbuffered request handoff while the owner parent context was already canceled, leaving release dependent on owner shutdown scheduling. |
 | Runtime-owner fix | Store the owner parent context and check it before request handoff and in the enqueue select. Requests already dispatched continue to wait for their terminal result or owner shutdown, preserving the rule that callers do not race owner-shared state. |
 | Validation | Direct commits to main. Focused and full local Go tests pending; CI ignored. |
+
+
+## BF-098 — Aggregate script source exhaustion reported as a per-script limit
+
+| Field | Details |
+|---|---|
+| Symptoms | `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` received `errScriptSourceBudgetExceeded` although each individual script fit the 4 MiB limit and only the cumulative 16 MiB budget was exceeded. |
+| Root cause | The execution closure combined `len(source) > maxScriptBytes` and `len(source) > maxTotalScriptBytes-totalBytes` in one condition and returned the per-script sentinel for both cases. |
+| Fix | Split the checks. A single source exceeding 4 MiB returns `errScriptSourceBudgetExceeded`; a source that individually fits but exceeds the remaining aggregate 16 MiB allowance returns `errResourceBudgetExceeded` with an aggregate-budget message. |
+| Related ordering regression | `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` continues to expect the aggregate resource-budget sentinel when async scripts consume the available allowance before defer commit. Current remote test source already uses this expectation; local output's older wording should be refreshed by syncing `main`. |
+| Validation | Fix committed directly to main. Local focused/full Go tests pending; CI ignored. |
