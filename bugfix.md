@@ -3972,3 +3972,11 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Fix:** the test executor now returns an explicit error when an external record has no source URL, allowing the async script failure path to handle it without invoking the executor with invalid input.
 - **Commit:** `5cb5830e0e81bfbc42c446723f00db543d35ffe8`.
 - **Validation:** source change committed; local full-suite test remains pending. CI ignored.
+
+
+## 2026-12-23 — Nil ScriptExecution.Record panic in async failure test
+
+- **Finding:** the custom executor still accessed `execution.Record.External` as its first operation. Earlier guards only protected `SourceURL`, so they could not prevent a panic when the `Record` pointer itself was nil.
+- **Fix:** added an early `execution.Record == nil` check returning `script execution has no record` before reading `External` or `SourceURL`.
+- **Commit:** `a76767378e3065e524745ad7e01edbba1cdad10e`.
+- **Validation:** source edit committed; local full-suite test remains pending. CI ignored.
