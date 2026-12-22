@@ -5059,19 +5059,31 @@ func TestPageEvalDrainsPromiseJobsBeforeReturning(t *testing.T) {
 
 
 func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
+	var stageMu sync.Mutex
+	stage := "starting"
+	setStage := func(next string) {
+		stageMu.Lock()
+		stage = next
+		stageMu.Unlock()
+	}
 	watchdogDone := make(chan struct{})
 	defer close(watchdogDone)
 	go func() {
 		select {
 		case <-watchdogDone:
-		case <-time.After(5 * time.Second):
-			t.Errorf("TestBrowserConcurrentCloseWaitsForCleanup exceeded 5s; goroutines:\n%s", pageTestGoroutineDump())
+		case <-time.After(4 * time.Second):
+			stageMu.Lock()
+			stalledAt := stage
+			stageMu.Unlock()
+			t.Errorf("TestBrowserConcurrentCloseWaitsForCleanup exceeded 4s at stage %q; goroutines:\n%s", stalledAt, pageTestGoroutineDump())
 		}
 	}()
+	setStage("create browser")
 	browser, err := New()
 	if err != nil {
 		t.Fatal(err)
 	}
+	setStage("create page")
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
@@ -5091,6 +5103,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		})
 	}
 	defer func() {
+		setStage("deferred Browser.Close cleanup")
 		closed := make(chan struct{})
 		go func() {
 			_ = browser.Close()
@@ -5106,6 +5119,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 
 	// Hold the page lock so Browser.Close can publish its closed state but
 	// cannot finish closing its managed Page.
+	setStage("acquire page.jsMu")
 	lockDeadline := time.Now().Add(time.Second)
 	for !page.jsMu.TryLock() {
 		if time.Now().After(lockDeadline) {
@@ -5114,9 +5128,11 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 	pageLockHeld = true
+	setStage("start first Browser.Close")
 	firstClose := make(chan error, 1)
 	go func() { firstClose <- browser.Close() }()
 
+	setStage("wait for Browser.closed publication")
 	deadline := time.Now().Add(time.Second)
 	for {
 		if !browser.mu.TryLock() {
@@ -5139,6 +5155,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 
+	setStage("start and verify second Browser.Close waits")
 	secondClose := make(chan error, 1)
 	go func() { secondClose <- browser.Close() }()
 	select {
@@ -5148,6 +5165,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	case <-time.After(50 * time.Millisecond):
 	}
 
+	setStage("release page.jsMu and wait for both Browser.Close calls")
 	unlockPage()
 	for name, result := range map[string]<-chan error{
 		"first Browser.Close": firstClose,
@@ -5163,9 +5181,11 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}
 	}
 
+	setStage("verify Eval rejects closed page")
 	if _, err := page.Eval(context.Background(), "1 + 1"); err == nil || !strings.Contains(err.Error(), "page is closed") {
 		t.Fatalf("Eval after Browser.Close error = %v, want page closed", err)
 	}
+	setStage("finished")
 }
 
 func TestBrowserCloseClosesPageRuntimeOwner(t *testing.T) {
