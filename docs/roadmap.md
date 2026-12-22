@@ -14458,8 +14458,8 @@ Status: regression committed; local validation pending.
 **Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
 
 - [x] Add one grouped regression to the existing `layout_test.go`.
-- [ ] Cover an auto-height outer BFC with a nonzero min-height and a nested BFC with percentage min-height.
-- [ ] Verify the outer min-height does not make its auto height definite for the nested percentage min-height or descendant percentage height.
+- [x] Cover an auto-height outer BFC with a nonzero min-height and a nested BFC with percentage min-height.
+- [x] Verify the outer min-height does not make its auto height definite for the nested percentage min-height or descendant percentage height.
 - [ ] Run focused and full local Go tests plus vet.
 - CI results ignored by project instruction.
 
