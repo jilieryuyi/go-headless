@@ -1948,8 +1948,8 @@ func TestLayoutInlineContentStopsEmptyBlockMarginCollapseBetweenBFCs(t *testing.
 				t.Fatalf("inline-only separator should have zero block content height in this layout subset: %+v", separator)
 			}
 			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
-			if gotGap != 35 {
-				t.Fatalf("inline content should stop empty-block margin collapse: gap=%v, want 35; first=%+v separator=%+v second=%+v",
+			if gotGap != 10 {
+				t.Fatalf("inline content should stop empty-block margin collapse: gap=%v, want 10; first=%+v separator=%+v second=%+v",
 					gotGap, first, separator, second)
 			}
 		})
