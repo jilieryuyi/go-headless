@@ -13436,6 +13436,60 @@ func TestLayoutCSSNumericTokensUseStrictNumberGrammar(t *testing.T) {
 	}
 }
 
+
+func TestLayoutInvalidDimensionTokensDoNotCreateSizingOrMarginBarriers(t *testing.T) {
+	invalid := []string{"1.px", "1e+px", "1 px", "1.%", "1 %", "NaNpx", "1px\u00a0"}
+	for _, value := range invalid {
+		t.Run(value, func(t *testing.T) {
+			if _, ok := layoutLengthValue(value); ok {
+				t.Errorf("layoutLengthValue(%q) accepted invalid token", value)
+			}
+			if _, ok := layoutPercentValue(value); ok {
+				t.Errorf("layoutPercentValue(%q) accepted invalid token", value)
+			}
+			if _, ok := layoutSignedLengthValue(value); ok && value != "1px\u00a0" {
+				t.Errorf("layoutSignedLengthValue(%q) accepted invalid token", value)
+			}
+			if _, ok := layoutSignedPercentValue(value); ok {
+				t.Errorf("layoutSignedPercentValue(%q) accepted invalid token", value)
+			}
+			if !layoutHeightAllowsMarginCollapse(value, true) {
+				t.Errorf("invalid height %q created a margin-collapse barrier", value)
+			}
+			if !layoutMinHeightAllowsMarginCollapse(value, true) {
+				t.Errorf("invalid min-height %q created a margin-collapse barrier", value)
+			}
+			if !layoutMaxHeightAllowsEmptyBlockCollapse(value, true, 100) {
+				t.Errorf("invalid max-height %q created a margin-collapse barrier", value)
+			}
+			if got := layoutMarginLength(value, 100); got != 0 {
+				t.Errorf("invalid margin dimension %q resolved to %v, want 0", value, got)
+			}
+		})
+	}
+}
+
+func TestLayoutValidDimensionTokensRetainSizingAndMarginBarriers(t *testing.T) {
+	if !layoutHeightAllowsMarginCollapse("auto", true) {
+		t.Fatal("auto height should allow margin collapse")
+	}
+	if layoutHeightAllowsMarginCollapse("10px", true) {
+		t.Fatal("valid fixed height should block margin collapse")
+	}
+	if layoutMinHeightAllowsMarginCollapse("10px", true) {
+		t.Fatal("valid positive min-height should block margin collapse")
+	}
+	if layoutMaxHeightAllowsEmptyBlockCollapse("10px", true, 100) {
+		t.Fatal("valid positive max-height should block empty-through collapse")
+	}
+	if got := layoutMarginLength("-2.5px", 100); got != -2.5 {
+		t.Fatalf("valid negative margin = %v, want -2.5", got)
+	}
+	if got := layoutMarginLength("-2.5%", 100); got != -2.5 {
+		t.Fatalf("valid negative percentage margin = %v, want -2.5", got)
+	}
+}
+
 func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
 	tests := []struct {
 		name string
