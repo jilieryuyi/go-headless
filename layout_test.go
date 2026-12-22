@@ -762,6 +762,7 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 	tests := []struct {
 		name string
 		bfc string
+		nonBFC bool
 	}{
 		{name: "overflow hidden", bfc: "overflow: hidden;"},
 		{name: "overflow auto", bfc: "overflow: auto;"},
@@ -780,8 +781,8 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "contain paint", bfc: "contain: paint;"},
 		{name: "contain content", bfc: "contain: content;"},
 		{name: "contain strict", bfc: "contain: strict;"},
-		{name: "contain size alone is not BFC", bfc: "contain: size;", wantBFC: false},
-		{name: "contain style alone is not BFC", bfc: "contain: style;", wantBFC: false},
+		{name: "contain size alone is not BFC", bfc: "contain: size;", nonBFC: true},
+		{name: "contain style alone is not BFC", bfc: "contain: style;", nonBFC: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -799,7 +800,7 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 			parent, next := body.Children[0], body.Children[1]
 			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
 			child := parent.Children[0]
-			if tc.wantBFC == false {
+			if tc.nonBFC {
 				if parent.Content.Height != 0 || child.Content.Y != 40 {
 					t.Fatalf("non-BFC containment case geometry = parent:%+v child:%+v", parent, child)
 				}
