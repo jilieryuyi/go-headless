@@ -703,12 +703,26 @@ func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 	if elapsed := time.Since(started); elapsed > 2*time.Second {
 		t.Fatalf("Eval cancellation took %s, want under 2s", elapsed)
 	}
-	value, err := page.Eval(context.Background(), "40 + 2")
-	if err != nil {
-		t.Fatalf("Eval after cancellation: %v", err)
+	type recoveryResult struct {
+		value any
+		err   error
 	}
-	if got := fmt.Sprint(value); got != "42" {
-		t.Fatalf("Eval after cancellation = %v, want 42", value)
+	recovery := make(chan recoveryResult, 1)
+	go func() {
+		value, evalErr := page.Eval(context.Background(), "40 + 2")
+		recovery <- recoveryResult{value: value, err: evalErr}
+	}()
+	var recovered recoveryResult
+	select {
+	case recovered = <-recovery:
+	case <-time.After(2 * time.Second):
+		t.Fatalf("Eval after cancellation did not recover within 2s; goroutines:\\n%s", pageTestGoroutineDump())
+	}
+	if recovered.err != nil {
+		t.Fatalf("Eval after cancellation: %v", recovered.err)
+	}
+	if got := fmt.Sprint(recovered.value); got != "42" {
+		t.Fatalf("Eval after cancellation = %v, want 42", recovered.value)
 	}
 }
 
