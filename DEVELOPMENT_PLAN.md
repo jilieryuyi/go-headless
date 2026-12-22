@@ -2958,3 +2958,11 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Trace the async fetch completion from worker publication through Runtime-owner application and navigation result delivery | Source audit complete; root cause unconfirmed | 100% audit | Confirmed workers publish async fetch results only from the Runtime-owner completion's `apply`/`discard` callback. The owner loop currently selects between `o.completions` and `o.requests` in one Go `select`; if both are ready, Go may choose either. Therefore a parser-blocking script request could theoretically be serviced before an already-queued async completion is applied. This is a concrete scheduling hypothesis, not yet proven to be the observed failure. Do not change owner-wide scheduling until the focused test reports its new `error events`/`microtask` diagnostic. CI ignored. |
+
+
+### Stage 1540 — promoted overflow:clip through-strut inside an ancestor BFC (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover a nested `overflow:clip` empty through-strut promoted through nested `display:contents` wrappers inside an ancestor `display:flow-root` | Implemented; local validation pending | 100% implementation | Added `TestLayoutParentBFCContainsPromotedNestedOverflowClipThroughStrut` to the existing `layout_test.go`. It checks exact DOM-node identity, ancestor BFC top/bottom extrema (+11px, +13px), and the nested clip's independent mixed-sign through-strut (+30px, -20px). No new test file. Test commit: `ce235f48d4cc4a8b93fdab5b49c736cbe807d446`; stage record: `90b0494db318c046f150d0226a8308ac13558242`. Focused and full local validation remain pending; CI ignored. |
+
