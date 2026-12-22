@@ -2895,3 +2895,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure every URL comparison in the async execution-failure test uses the nil-checked local path | Source fix committed; local validation pending | 100% source change | A prior nil-safety change left one post-execution comparison dereferencing `execution.Record.SourceURL.Path` directly. Replaced it with the already checked `path` local. Commit: `b225fce8082196d7a8f3f772ae1fdecee2cc226f`. CI ignored. |
+
+
+### Async execution-failure regression: reject external records without a source URL (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent the test executor from passing an external script record with no URL into the production JS executor | Source fix committed; local validation pending | 100% source change | Nil-safe path extraction alone was insufficient: an empty path still fell through to `headlessJSScriptExecutor.Execute`, whose external-script path requires a resolved source URL. The regression executor now returns a clear error for an external record with no source URL. Commit: `5cb5830e0e81bfbc42c446723f00db543d35ffe8`. CI ignored. |
