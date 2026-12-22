@@ -30,3 +30,12 @@ go test ./... -count=1 -v -timeout 10s
 
 - **Current status:** Implementation and regression committed; local validation pending. No test result is claimed.
 - CI results are intentionally ignored per project instruction.
+
+## Follow-up regression: box-sizing
+
+Stage 1404 adds `TestLayoutEmptyInlineFlowRootPercentageMinimumHeightBoxSizing` in the existing `layout_test.go`:
+
+- With a 200px definite containing height and `min-height: 25%`, content-box produces 50px content height plus 14px padding/border (64px outer height).
+- Border-box keeps the 50px minimum outer height and produces 36px content height after subtracting the same 14px edges.
+- This verifies the existing `constrainBlockContentHeight` border-box conversion for the newly supported percentage-min-height promotion path.
+- No new test file; local validation pending.
