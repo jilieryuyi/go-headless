@@ -1702,3 +1702,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1340 — preserve nested empty-block struts across BFC establishment modes](docs/development/1340-stage-nested-empty-struts-bfc-modes.md)
+
+
+### Stage 1341 — preserve empty-block margin struts through display: contents
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a three-level signed empty-block chain with a `display: contents` wrapper at two different DOM depths.
+- [x] Verify promoted descendants still contribute the +30px/-20px extrema (10px collapsed content height) inside the parent `flow-root` BFC.
+- [x] Verify the parent's own +7px bottom margin and following sibling position remain independent of descendant margins.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1338–1341 focused tests, display-contents/BFC margin regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1341 — preserve empty-block margin struts through display: contents](docs/development/1341-stage-empty-struts-display-contents.md)
