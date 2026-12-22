@@ -2979,12 +2979,9 @@ func TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy(t *testing.T) {
 func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.T) {
 	const completionCount = 64
 	var applied atomic.Int32
-	wakeHandled := make(chan struct{}, 1)
+	var wakeCalls atomic.Int32
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 29, nil, func(*headlessjs.Runtime) {
-		select {
-		case wakeHandled <- struct{}{}:
-		default:
-		}
+		wakeCalls.Add(1)
 	})
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -3052,17 +3049,15 @@ func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.
 	defer deadline.Stop()
 	requestDone := false
 	wakeDone := false
-	for !requestDone || !wakeDone || applied.Load() != completionCount {
+	for !requestDone || wakeCalls.Load() < completionCount+1 || applied.Load() != completionCount {
 		select {
 		case err := <-requestResult:
 			if err != nil {
 				t.Fatalf("competing request returned error: %v", err)
 			}
 			requestDone = true
-		case <-wakeHandled:
-			wakeDone = true
 		case <-deadline.C:
-			t.Fatalf("owner did not service all ready event classes: request=%v wake=%v completions=%d/%d", requestDone, wakeDone, applied.Load(), completionCount)
+			t.Fatalf("owner did not service all ready event classes: request=%v wake-calls=%d/%d completions=%d/%d", requestDone, wakeCalls.Load(), completionCount+1, applied.Load(), completionCount)
 		}
 	}
 	select {
