@@ -1063,7 +1063,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		p.navMu.Unlock()
 		if !current { return }
 
-		requestSnapshot := cloneRequestSnapshot(request)
+		requestSnapshot, requestSnapshotOwnsBody := cloneRequestSnapshotWithOwnership(request)
 		// Keep a pristine copy for panic reporting. The callback may lazily
 		// populate Form metadata, but its mutations to URL, headers, and other
 		// request fields must not leak into error observers.
@@ -1113,7 +1113,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				if responseSnapshot.Body != nil {
 					_ = responseSnapshot.Body.Close()
 				}
-				if requestSnapshot.Body != nil && requestSnapshot.Body != request.Body {
+				if requestSnapshotOwnsBody && requestSnapshot.Body != nil {
 					_ = requestSnapshot.Body.Close()
 				}
 				if recovered := recover(); recovered != nil {
@@ -1149,13 +1149,6 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 		dispatchSuperseded := false
 		func() {
-			// The pristine source may own a replayable body reader. Release it
-			// after error dispatch (also when an error observer itself panics).
-			defer func() {
-				if errorRequestBase.Body != nil && errorRequestBase.Body != request.Body {
-					_ = errorRequestBase.Body.Close()
-				}
-			}()
 			if !panicked {
 				return
 			}
@@ -1171,10 +1164,10 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 					dispatchSuperseded = true
 					return
 				}
-				errorRequestSnapshot := cloneRequestSnapshot(errorRequestBase)
+				errorRequestSnapshot, errorRequestSnapshotOwnsBody := cloneRequestSnapshotWithOwnership(errorRequestBase)
 				func() {
 					defer func() {
-						if errorRequestSnapshot.Body != nil && errorRequestSnapshot.Body != errorRequestBase.Body {
+						if errorRequestSnapshotOwnsBody && errorRequestSnapshot.Body != nil {
 							_ = errorRequestSnapshot.Body.Close()
 						}
 					}()
@@ -1190,9 +1183,17 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 
 // cloneRequestSnapshot copies mutable request metadata for one observer.
 func cloneRequestSnapshot(request *http.Request) *http.Request {
+	snapshot, _ := cloneRequestSnapshotWithOwnership(request)
+	return snapshot
+}
+
+// cloneRequestSnapshotWithOwnership reports whether Body is an independent
+// reader created by GetBody. Ownership is explicit: comparing io.ReadCloser
+// interface values can panic when a custom reader's dynamic type is not comparable.
+func cloneRequestSnapshotWithOwnership(request *http.Request) (*http.Request, bool) {
 	snapshot := cloneRequestMetadataSnapshot(request)
 	if snapshot == nil {
-		return nil
+		return nil, false
 	}
 	// GetBody is the only safe way to create an independent reader without
 	// consuming the source stream. If it is unavailable (or fails), retain
@@ -1200,9 +1201,10 @@ func cloneRequestSnapshot(request *http.Request) *http.Request {
 	if request.Body != nil && request.GetBody != nil {
 		if body, err := request.GetBody(); err == nil && body != nil {
 			snapshot.Body = body
+			return snapshot, true
 		}
 	}
-	return snapshot
+	return snapshot, false
 }
 
 // cloneRequestMetadataSnapshot deep-copies mutable request metadata without
