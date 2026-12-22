@@ -406,7 +406,11 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 	base := box.Content.Y - localTopEdge
 	if hasPrevious {
 		collapsed = previous.addStrut(collapsed)
-		base = box.Content.Y - previous.addStrut(topEdge).value()
+		// The sibling position was computed from the box's own top margin,
+		// before the first child's margin was collapsed into Content.Y.
+		// Keep the original strut extrema rather than collapsing the local
+		// top edge to a single number before combining it with the sibling.
+		base = box.Content.Y - topEdge.value() - (previous.add(box.MarginTop).value() - box.MarginTop)
 	}
 	return base + collapsed.value(), collapsed
 }
