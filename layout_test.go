@@ -86,7 +86,7 @@ func TestDisplayContentsFlattensNestedLayoutBoxes(t *testing.T) {
 func TestDocumentLayoutSkipsAllInlineOuterDisplayRoots(t *testing.T) {
 	displays := []string{
 		"inline", "inline-block", "inline-table", "inline-flex", "inline-grid",
-		"inline flow", "inline flow-root", "flow-root inline", "inline table", "inline flex", "inline grid",
+		"inline flow", "inline flow-root", "flow-root inline", "inline table", "inline flex", "inline grid", "inline ruby", "ruby inline", "inline list-item", "list-item inline",
 	}
 	for _, display := range displays {
 		t.Run(display, func(t *testing.T) {
@@ -9411,3 +9411,27 @@ func TestLayoutNestedBFCFloatAutoHeightWrapperDoesNotResolveGrandchildContentBox
 
 
 
+
+
+func TestDocumentLayoutKeepsBlockOuterDisplayRoots(t *testing.T) {
+	displays := []string{
+		"block", "flow-root", "block flow-root", "flow-root block",
+		"block flex", "flex block", "block grid", "grid block",
+	}
+	for _, display := range displays {
+		t.Run(display, func(t *testing.T) {
+			source := fmt.Sprintf("<html style='display: %s'><body><div style='height: 20px'></div></body></html>", display)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(640, 480)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(boxes) != 1 || boxes[0].TagName != "html" {
+				t.Fatalf("Document.Layout returned %#v for block outer display %q; want one html root box", boxes, display)
+			}
+		})
+	}
+}
