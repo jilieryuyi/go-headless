@@ -16412,11 +16412,12 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 	if flowBase.Content.Height != 10 || flowBoxFlow.Content.Height != 10 || flowBoxInner.Content.Height != 10 {
 		t.Errorf("promoted flow-root heights = %v/%v/%v, want 10px", flowBase.Content.Height, flowBoxFlow.Content.Height, flowBoxInner.Content.Height)
 	}
-	if flowBase.MarginTop != 4 || flowBase.MarginBottom != -3 ||
-		flowBoxFlow.MarginTop != 400 || flowBoxFlow.MarginBottom != -500 ||
-		flowBoxInner.MarginTop != 4 || flowBoxInner.MarginBottom != -3 {
-		t.Errorf("promoted flow-root margins = (%v,%v)/(%v,%v)/(%v,%v), want (4,-3)/(400,-500)/(4,-3)",
-			flowBase.MarginTop, flowBase.MarginBottom, flowBoxFlow.MarginTop, flowBoxFlow.MarginBottom,
-			flowBoxInner.MarginTop, flowBoxInner.MarginBottom)
+	if flowBase.authoredTopMargin != 4 || flowBase.authoredBottomMargin != -3 ||
+		flowBoxFlow.authoredTopMargin != 400 || flowBoxFlow.authoredBottomMargin != -500 ||
+		flowBoxInner.authoredTopMargin != 4 || flowBoxInner.authoredBottomMargin != -3 {
+		t.Errorf("promoted flow-root authored margins = (%v,%v)/(%v,%v)/(%v,%v), want (4,-3)/(400,-500)/(4,-3)",
+			flowBase.authoredTopMargin, flowBase.authoredBottomMargin,
+			flowBoxFlow.authoredTopMargin, flowBoxFlow.authoredBottomMargin,
+			flowBoxInner.authoredTopMargin, flowBoxInner.authoredBottomMargin)
 	}
 }
