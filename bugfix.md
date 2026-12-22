@@ -897,3 +897,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Root cause | `emptyBlockSubtree` used the containing-block height to resolve percentage `max-height`, but its function signature did not receive that value. |
 | Fix | Added the containing-height parameter to `emptyBlockSubtree`; pass `layoutBlock`'s `availableHeight` for the current node and the parent's natural content height for descendants. Set the natural `box.Content.Height` before subtree inspection so nested percentage constraints resolve against the correct parent height. |
 | Validation | Source fix committed on `main`; focused and full local Go tests pending. CI ignored. |
+
+
+## BF-102 — Empty-block sibling flow resolved percentage max-height against zero
+
+| Field | Details |
+|---|---|
+| Symptom | A definite positive percentage `max-height` could be treated as zero during empty-block-through classification, allowing margins to collapse when the max-height should be a barrier. |
+| Root cause | `advanceBlockFlow` called `isEmptyBlockForMarginCollapse` without the containing-block height. The helper substituted the empty box's own `Content.Height` (zero) when resolving percentage `max-height`. |
+| Fix | Thread the actual containing height through `advanceBlockFlow` and `isEmptyBlockForMarginCollapse`. Top-level flow passes viewport height; nested flow passes the same `contentHeightForChildren` used to lay out that child. |
+| Regression | Existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` covers indefinite `50%`, definite `0%`, definite positive `10%`, and `none`. It remains in `layout_test.go`; no new test file. |
+| Validation | Fix committed directly to `main`; local focused and full Go tests pending. CI ignored. |
