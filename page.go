@@ -191,6 +191,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if requestSuperseded {
 		return errors.New("goheadless: navigation superseded by a newer navigation")
 	}
+	// An observer may cancel the caller's context without starting a newer
+	// navigation. Stop before entering a parser that may perform substantial work.
+	if err := navigationCtx.Err(); err != nil {
+		return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+	}
 
 	documentParser := p.pipeline.documentParser
 	if documentParser == nil { documentParser = html5DocumentParser{} }
