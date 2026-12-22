@@ -86,7 +86,8 @@ func TestRuntimeInterruptEscapesJavaScriptTryCatch(t *testing.T) {
 	}
 	result := make(chan error, 1)
 	go func() {
-		_, err := runtime.RunString(`globalThis.interruptionWasCaught = false;\n\t\ttry {
+		_, err := runtime.RunString(`globalThis.interruptionWasCaught = false;
+		try {
 			signalStarted();
 			for (;;) {}
 		} catch (err) {
