@@ -15591,3 +15591,49 @@ func TestLayoutConsecutivePromotedOverflowClipSiblingMarginGeometry(t *testing.T
 		t.Errorf("parent BFC content height = %v, want 93px including all sibling gaps", got)
 	}
 }
+
+
+// Stage 1545: a clip containing multiple empty siblings exposes only its
+// first/last outer-edge margins; interior sibling margins stay internal.
+func TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.contents { display: contents; }
+		.clip { overflow: clip; margin-top: 5px; margin-bottom: 6px; }
+		.first { height: 0; margin-top: -11px; margin-bottom: 100px; }
+		.second { height: 0; margin-top: 90px; margin-bottom: -23px; }
+	</style></head><body>
+		<div class="parent"><div class="contents">
+			<div class="clip"><div class="first"></div><div class="second"></div></div>
+		</div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 2 {
+		t.Fatalf("parent/clip child structure = %+v, want one clip with two empty children", parent.Children)
+	}
+	parentNode := doc.QuerySelector(".parent").node
+	clipNode := doc.QuerySelector(".clip").node
+	if parentNode == nil || clipNode == nil {
+		t.Fatal("expected parent and clip source nodes")
+	}
+	if !layoutBoxMatchesNode(parent.Children[0], clipNode) {
+		t.Fatal("clip layout box does not match its source DOM node")
+	}
+	rules := collectCSSRules(doc)
+	through := emptyBlockMarginStrut(clipNode, parent.Children[0], rules)
+	if through.positive != 6 || through.negative != -23 {
+		t.Errorf("clip outer-edge strut = (+%v,%v), want (+6,-23); interior +100/+90 margins must not escape", through.positive, through.negative)
+	}
+	parentBottom := emptyBlockBottomMarginStrut(parentNode, parent, rules)
+	if parentBottom.positive != 6 || parentBottom.negative != -23 {
+		t.Errorf("parent bottom-edge strut = (+%v,%v), want (+6,-23)", parentBottom.positive, parentBottom.negative)
+	}
+}
