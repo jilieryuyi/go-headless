@@ -337,14 +337,23 @@ func (o *pageRuntimeOwner) closePendingHostCompletions() {
 	if o == nil {
 		return
 	}
+	// Stop accepting completions and detach the pending queue while holding
+	// the mutex. Discard callbacks are host code: invoke them only after
+	// releasing the lock so callbacks can safely re-enter owner APIs.
 	o.completionMu.Lock()
-	defer o.completionMu.Unlock()
 	o.completionsClosed = true
+	pending := make([]pageRuntimeHostCompletion, 0, len(o.completions))
 	for {
 		select {
 		case completion := <-o.completions:
-			if completion.discard != nil { completion.discard(errPageRuntimeOwnerClosed) }
+			pending = append(pending, completion)
 		default:
+			o.completionMu.Unlock()
+			for _, completion := range pending {
+				if completion.discard != nil {
+					completion.discard(errPageRuntimeOwnerClosed)
+				}
+			}
 			return
 		}
 	}
