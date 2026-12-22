@@ -2205,3 +2205,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression coverage only.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1285](docs/development/1285-stage-resolved-percentage-min-height-definiteness.md).
+
+
+## Stage 1286 — resolved percentage min-height does not resolve descendant percentage max-height
+
+- **Coverage gap:** Stage 1285 verified that an unresolved nested percentage min-height remains indefinite beneath a resolved percentage min-height ancestor. The complementary nested percentage max-height constraint needed a geometry that would visibly fail if incorrectly resolved.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotResolveDescendantPercentageMaxHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/inner content heights are 400px/200px/100px; inner border-box vertical padding and borders total 30px. If the inner 50% max-height were incorrectly resolved against 200px, its 100px border-box cap would reduce content height to 70px. Correct behavior leaves the percentage max-height unresolved and preserves 100px natural content.
+- **Production code:** No change; regression coverage only.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1286](docs/development/1286-stage-resolved-percentage-min-height-descendant-max-height.md).
