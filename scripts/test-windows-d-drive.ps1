@@ -6,13 +6,13 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-if (-not (Test-Path "D:\")) {
-    throw "D: drive is not available. Choose a writable drive and pass -WorkRoot and -CacheRoot."
-}
-
 $workFull = [System.IO.Path]::GetFullPath($WorkRoot)
 $cacheFull = [System.IO.Path]::GetFullPath($CacheRoot)
 $logFull = [System.IO.Path]::GetFullPath($LogPath)
+$workDriveRoot = [System.IO.Path]::GetPathRoot($workFull)
+if (-not (Test-Path $workDriveRoot)) {
+    throw "Work drive $workDriveRoot is not available. Pass a writable path with -WorkRoot."
+}
 
 New-Item -ItemType Directory -Force -Path $workFull, $cacheFull | Out-Null
 $logDir = Split-Path -Parent $logFull
