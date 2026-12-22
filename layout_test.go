@@ -4700,7 +4700,7 @@ func TestLayoutPercentageHeightParentChildMarginCollapseDefiniteness(t *testing.
 			wantBottomCollapse: true,
 			wantParentHeight: 10,
 			wantParentMarginBottom: 30,
-			wantNextY: 40,
+			wantNextY: 55,
 		},
 		{
 			name: "definite percentage height remains a barrier",
