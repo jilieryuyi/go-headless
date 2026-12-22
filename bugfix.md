@@ -4570,3 +4570,13 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 - If isolated execution fails, use the complete goroutine dump to identify the blocked VM, owner watcher, result handoff, or browser cleanup. Keep the test in `page_test.go`; no new test file. CI ignored completely.
+
+### BF-019 — Repeated aggregate timeout reported at Runtime owner cleanup-handler test
+
+- **Affected test:** `TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler` in the existing `page_test.go`.
+- **Reported symptom:** `panic: test timed out after 10s`; test listed as running for `(0s)`; the supplied goroutine stack is truncated before identifying the blocked synchronization point.
+- **Current source audit:** both test channels are protected by `sync.Once`; cleanup release is deferred; individual waits are bounded. `pageRuntimeOwner.close()` closes `stop` once and waits for `done`. The Runtime owner's cleanup handler executes before `done` is closed.
+- **Assessment:** no production deadlock is established. The `(0s)` duration makes an aggregate package timeout plausible, but only the isolated test can distinguish it from a deterministic lifecycle defect.
+- **Action:** no speculative production patch. Run the focused test with `-timeout 15s` and the complete local suite with `-timeout 60s`, both with `GOTRACEBACK=all`. If the focused run fails, preserve its complete output and goroutine dump.
+- **Test organization:** retain coverage in `page_test.go`; do not create a separate test file.
+- **CI:** ignored completely.
