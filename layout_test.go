@@ -335,6 +335,7 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 		{name: "indefinite nonzero percent min-height", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: auto;", emptyStyle: "min-height: 50%;", want: 40},
 		{name: "definite nonzero percent min-height prevents empty-through collapse", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: 200px;", emptyStyle: "min-height: 50%;", want: 160, wantEmptyContentHeight: 100},
 		{name: "definite percentage min-height border-box subtracts vertical edges", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: 200px;", emptyStyle: "box-sizing: border-box; min-height: 50%; padding-top: 5px; padding-bottom: 5px; border-top-width: 2px; border-bottom-width: 2px;", want: 160, wantEmptyContentHeight: 86},
+		{name: "definite percentage max-height border-box retains edges and blocks empty-through collapse", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", parentStyle: "height: 200px;", emptyStyle: "box-sizing: border-box; max-height: 50%; padding-top: 5px; padding-bottom: 5px; border-top-width: 2px; border-bottom-width: 2px;", want: 74},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
