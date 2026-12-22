@@ -3125,3 +3125,16 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 - [x] Work directly on `main`; ignore CI results.
 
 Test commits: `6d66dde2473cd28010ca37d78775f5288cb4b688` (initial regression), `956407c7cf7e8eab2d8713e918ee4137843b4d51` (corrected multi-return fixture bindings). Stage record: `docs/development/1561-stage-nested-clip-interior-margin-isolation.md`. Focused and full local validation pending.
+
+
+### Stage 1562 — nested overflow:clip interior margins through display:contents
+
+- [x] Extend the Stage 1561 differential regression to nested `display:contents` wrappers around the visible clip children.
+- [x] Place hidden extreme-margin descendants before, between, and after the visible children.
+- [x] Vary only the middle visible child's positive and negative margins while keeping first/last margins fixed.
+- [x] Verify the parent BFC, adjacent siblings, ordinary ancestor, and clip geometry remain invariant.
+- [x] Keep the regression in the existing root `layout_test.go`; add no test file.
+- [ ] Run the focused regression, related layout tests, full local Go suite, and vet; record actual results before marking validation complete.
+- [x] Work directly on `main`; ignore CI results.
+
+Test commit: `ed5e0129b6c9dc43eb5f01baa617efa1d77abc0c`. Local validation pending.
