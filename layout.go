@@ -314,6 +314,14 @@ func layoutLength(value string) float64 {
 }
 
 func layoutLengthValue(value string) (float64, bool) {
+	// Preserve the numeric token boundary while decoding an escaped unit.
+	if i := strings.IndexByte(value, '\\'); i >= 0 {
+		unitStart := i
+		for unitStart > 0 && (value[unitStart-1] >= 'a' && value[unitStart-1] <= 'z' || value[unitStart-1] >= 'A' && value[unitStart-1] <= 'Z') { unitStart-- }
+		if unit, ok := decodeCSSIdentifier(value[unitStart:]); ok {
+			value = value[:unitStart] + unit
+		}
+	}
 	value = strings.TrimSpace(strings.ToLower(value))
 	if value == "" || value == "auto" {
 		return 0, false
