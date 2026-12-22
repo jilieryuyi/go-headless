@@ -13490,6 +13490,43 @@ func TestLayoutValidDimensionTokensRetainSizingAndMarginBarriers(t *testing.T) {
 	}
 }
 
+
+func TestLayoutBorderBoxIgnoresMalformedMinMaxDimensions(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.box {
+			box-sizing: border-box; overflow: hidden;
+			width: 100px; min-width: 1.px; max-width: 1e+px;
+			height: 80px; min-height: 1.% ; max-height: 1e+%;
+			padding: 5px; border: 5px solid;
+		}
+	</style></head><body><div class="box"></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	box := boxes[0].Children[0].Children[0]
+	if box.Content.Width != 80 {
+		t.Errorf("content width = %v, want 80; malformed min/max-width must be ignored", box.Content.Width)
+	}
+	if box.Content.Height != 60 {
+		t.Errorf("content height = %v, want 60; malformed min/max-height must be ignored", box.Content.Height)
+	}
+	if outer := box.Content.Width + box.PaddingLeft + box.PaddingRight + box.BorderLeft + box.BorderRight; outer != 100 {
+		t.Errorf("border-box outer width = %v, want 100", outer)
+	}
+	if outer := box.Content.Height + box.PaddingTop + box.PaddingBottom + box.BorderTop + box.BorderBottom; outer != 80 {
+		t.Errorf("border-box outer height = %v, want 80", outer)
+	}
+}
+
 func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
 	tests := []struct {
 		name string
