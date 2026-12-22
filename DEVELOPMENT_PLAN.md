@@ -4420,3 +4420,24 @@ go test . -run '^(TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackP
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1645 — Verify exactly-once drain while concurrent producers race with Close (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit publication-vs-shutdown serialization | Complete | 100% | `enqueueHostCompletionInternal` and `closePendingHostCompletions` share `completionMu`; accepted sends occur before queue closure, while later sends must return closed. |
+| Add concurrent producer/Close regression | Implemented; local validation pending | 100% implementation | Holds an active owner request, preloads one guaranteed accepted completion, races 128 explicit-ID producers against `close()`, then checks every accepted publication is discarded exactly once and every rejected publication reports only closed or queue-full. |
+| Verify callbacks are not applied after shutdown | Implemented | 100% implementation | The test tracks accepted IDs and per-ID discard counts; the owner remains blocked until stop is observable, ensuring the queue cannot be applied during the race. |
+| Preserve production behavior | Complete | 100% | Existing mutex serialization and deferred drain appear to satisfy the invariant; no production change made. |
+| Validate repeated concurrency regression and lifecycle group | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Added to existing `page_test.go`; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner|TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
