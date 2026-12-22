@@ -12749,3 +12749,18 @@ Development record: `docs/development/1538-stage-nested-bfc-descendant-margin-is
 - [x] Ignore CI results as requested.
 
 Development record: `docs/development/1539-stage-parent-bfc-contains-overflow-clip-strut.md`.
+
+
+### Stage 1540 — propagate uncatchable VM interruption
+
+- [x] Trace cancellation from Page script execution into Runtime interruption and VM exception handling.
+- [x] Fix `runTryInner` to re-propagate uncatchable engine exceptions instead of converting them to a nil ordinary exception.
+- [x] Add regression coverage for interruption inside JavaScript `try/catch`, prompt return, and Runtime reuse in existing `js/runtime_interrupt_test.go`.
+- [x] Keep tests grouped in the existing JS interruption test file; no new test file.
+- [x] Update `bugfix.md` with the root cause and repair.
+- [x] Commit directly to `main`.
+- [ ] Run focused interruption and Page cancellation tests locally.
+- [ ] Run full local Go test suite.
+- [x] Ignore CI results as requested.
+
+Development record: `docs/development/1540-stage-vm-interrupt-propagation.md`.
