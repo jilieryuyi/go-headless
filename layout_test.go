@@ -448,6 +448,7 @@ func TestLayoutParentLastChildBottomMarginCollapsing(t *testing.T) {
 func TestLayoutParentLastChildBottomMarginCollapseBarriers(t *testing.T) {
 	tests := []struct {
 		name string
+		rootStyle string
 		parentStyle string
 		wantHeight float64
 		wantMargin float64
@@ -458,10 +459,13 @@ func TestLayoutParentLastChildBottomMarginCollapseBarriers(t *testing.T) {
 		{name: "fixed height", parentStyle: "height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 70},
 		{name: "nonzero min height", parentStyle: "min-height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 70},
 		{name: "max height constraint", parentStyle: "max-height: 50px;", wantHeight: 40, wantMargin: 20, wantNextY: 60},
+		{name: "indefinite percentage max height behaves as none", parentStyle: "max-height: 50%;", wantHeight: 10, wantMargin: 30, wantNextY: 40},
+		{name: "definite percentage max height remains a barrier", rootStyle: "html, body { height: 200px; margin: 0; }", parentStyle: "max-height: 50%;", wantHeight: 40, wantMargin: 20, wantNextY: 60},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			source := `<html><head><style>
+				` + tc.rootStyle + `
 				body { margin: 0; }
 				.parent { margin-bottom: 20px; ` + tc.parentStyle + ` }
 				.child { height: 10px; margin-bottom: 30px; }
