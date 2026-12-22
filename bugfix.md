@@ -5052,3 +5052,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Removed the earlier, narrower duplicate and retained the later test, which covers trailing text, inline elements, transparent whitespace, and `display:none` through nested `display:contents` wrappers.
 - **Validation:** User subsequently reported `go test ./... -count=1 -v -timeout 300s` passed completely after synchronizing the current `main` revision. This confirms the duplicate declaration is resolved in the tested checkout.
 - **Status:** Closed by user-reported full-suite pass. CI ignored completely.
+
+
+### BF-185 — Non-empty modern atomic inline flow-root boxes incorrectly center auto margins
+
+- **Reported failures:** Four cases in TestLayoutAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero: both accepted keyword orders (inline flow-root and flow-root inline), both direct and nested display:contents promotion. The test observed 100/100 instead of 0/0.
+- **Root cause:** layoutBlock identified atomic inline boxes, but the post-resolveBlockWidth zero-margin override was gated by emptyAtomicInline. A non-empty atomic inline box with a block child therefore retained the block-level equation's equal distribution of 200px free space.
+- **Fix:** For every atomicInline box, restore authored fixed left/right margins from the initially parsed LayoutBox values and set only authored auto sides to zero. This avoids block-level balancing for atomic inline margins while preserving explicit margins. Ordinary block boxes continue through the existing resolveBlockWidth behavior.
+- **Files:** layout.go; plan/progress in DEVELOPMENT_PLAN.md. Regression remains grouped in existing layout_test.go; no new test file.
+- **Commit:** d3721c7184d5847b9ce2b0a97d98882f9a49e19d.
+- **Validation:** Implementation is committed. Focused and full local Go test results are pending user execution; do not claim this regression is validated yet.
+- **CI:** Ignored completely.
