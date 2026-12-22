@@ -708,10 +708,10 @@ func containmentEstablishesBlockFormattingContext(value string) bool {
 	for _, token := range fields {
 		switch token {
 		case "size":
-			if size || inlineSize { return false }
+			if size { return false }
 			size = true
 		case "inline-size":
-			if size || inlineSize { return false }
+			if inlineSize { return false }
 			inlineSize = true
 		case "layout":
 			if layout { return false }
