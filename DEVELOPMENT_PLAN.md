@@ -6107,3 +6107,26 @@ go test . -run '^TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCom
 go test . -run '^(TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion|TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic|TestPageRuntimeOwnerContainsWakeAndCleanupPanics|TestPageRuntimeOwnerContainsCompletionApplyPanic)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1649:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. The completion wake-handler panic did not block subsequent queued completions; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1650 — Keep Runtime-owner requests available after an ordinary wake-handler panic (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit ordinary wake-checkpoint panic isolation | Complete | 100% | Completion-triggered wake panics were covered, but the independent notifier/job-queue wake path also needs an explicit regression proving the owner remains usable. |
+| Add grouped ordinary wake-panic regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests` to existing `page_test.go`. It triggers an ordinary notification, makes the wake handler panic, then verifies a subsequent generation-scoped request still executes and returns its value. No production change or new test file. |
+| Validate ordinary wake-panic isolation and Runtime-owner lifecycle group | Pending user local run | 0% validation | Run the focused regression repeatedly, the related wake/completion panic group, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests|TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion|TestPageRuntimeOwnerContainsWakeAndCleanupPanics|TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
