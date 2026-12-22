@@ -174,6 +174,17 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 	appliedCompletions := make(map[uint64]struct{})
 	var highestCompletionID uint64
 	for {
+		// Give shutdown priority over every queued event. A plain select may
+		// choose a ready completion even when stop is already closed; checking
+		// shutdown first guarantees queued completions are drained through the
+		// shutdown discard path once the current owner callback returns.
+		select {
+		case <-o.stop:
+			return
+		case <-ctx.Done():
+			return
+		default:
+		}
 		select {
 		case completion := <-o.completions:
 			discard := func(err error) {
