@@ -9091,3 +9091,82 @@ func TestPageRuntimeOwnerDiscardsCompletionsOutsideLock(t *testing.T) {
 		t.Fatal("pending completion discard callback was not invoked")
 	}
 }
+
+
+// TestPageRuntimeOwnerContainsCompletionApplyPanic verifies a panicking
+// completion callback is reported through discard and does not kill the owner.
+func TestPageRuntimeOwnerContainsCompletionApplyPanic(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 41, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 41, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	discarded := make(chan error, 1)
+	applied := make(chan struct{}, 1)
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 41,
+		id:         1,
+		kind:       "panicking-apply",
+		apply: func(*headlessjs.Runtime, any, error) {
+			panic("completion apply sentinel")
+		},
+		discard: func(err error) { discarded <- err },
+	}); err != nil {
+		t.Fatalf("enqueue panicking completion: %v", err)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 41,
+		id:         2,
+		kind:       "after-panic",
+		apply: func(*headlessjs.Runtime, any, error) {
+			applied <- struct{}{}
+		},
+	}); err != nil {
+		t.Fatalf("enqueue follow-up completion: %v", err)
+	}
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active owner request: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not finish")
+	}
+	select {
+	case err := <-discarded:
+		if err == nil || !strings.Contains(err.Error(), "completion apply sentinel") {
+			t.Fatalf("discard error = %v, want recovered completion panic", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("panicking completion was not reported through discard")
+	}
+	select {
+	case <-applied:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not apply completion after recovered panic")
+	}
+}
