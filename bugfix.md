@@ -3062,3 +3062,13 @@ Added a regression to the existing `layout_test.go` verifying that a nested empt
 - [ ] Run focused regression and full test suite locally.
 
 **Validation:** pending user test output. CI ignored.
+
+### Stage 1473 — nested BFC bottom-edge isolation coverage
+
+Added a regression in the existing `layout_test.go` for an outer empty block containing a `display:flow-root` descendant. The outer block contributes +12px; the nested BFC contributes +90px and contains a -40px empty child. The outer bottom-edge strut must remain (+12, 0), proving recursive collection stops at the descendant BFC boundary.
+
+- [x] Add the BFC-boundary regression without creating a new test file.
+- [ ] Run focused test and the existing signed-strut regression locally.
+- [ ] Run the full test suite.
+
+**Validation:** pending local test output. CI ignored.
