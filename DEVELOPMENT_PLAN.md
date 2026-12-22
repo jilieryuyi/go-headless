@@ -4441,3 +4441,23 @@ go test . -run '^(TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcce
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1646 — Define shutdown semantics for an in-flight Completion callback (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect dequeue/apply/shutdown boundary | Complete | 100% | The owner loop dequeues a completion before running host `apply`; shutdown interrupts the Runtime and suppresses the subsequent jobs checkpoint, but cannot forcibly stop arbitrary host Go callback code. |
+| Add deterministic in-flight callback regression | Implemented; local validation pending | 100% implementation | The test blocks inside `apply`, closes the owner, then releases the callback and asserts apply=1, discard=0, and no wake/checkpoint callback after shutdown. |
+| Clarify exactly-once terminal outcome | Complete | 100% | A completion already dequeued and executing is in-flight: it completes its apply path once; only completions still in the queue at shutdown are discarded. A callback panic/error follows the existing apply-error discard behavior. |
+| Validate repeated shutdown race and lifecycle group | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Added to existing `page_test.go`; no new test file and no production code change. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerContainsCallbackPanics|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
