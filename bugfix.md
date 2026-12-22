@@ -1446,3 +1446,18 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Exact inline list-item flow-root case added to the guarded BFC regression matrix (2026-12-22)
+
+- **Regression input:** Added `display: inline list-item flow-root;` to `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse`, matching the reported failing display combination.
+- **Expected path:** The subtest's inline guard verifies both BFC classifiers and returns before block-only layout geometry assertions, avoiding access to a non-existent second block child.
+- **Guard implementation:** `testDisplayValue` extracts the `display` declaration; `isInlineLevelDisplay` determines whether the case uses inline outer display.
+- **Commits:** guard placement `c1637a489f9cb873e0e704d81c262eba8854c46c`; exact regression row `4c5f6c53fe58ca0090576d07a055e36650dcbb60`.
+- **Validation:** committed; local Go tests not run here. CI ignored.
+- **Next commands (PowerShell):**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
