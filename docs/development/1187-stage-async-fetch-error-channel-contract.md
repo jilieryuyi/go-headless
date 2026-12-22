@@ -25,3 +25,11 @@ The aggregate script source-budget failure is already delivered as the correspon
 `93e13f2dd6da203f1a869dfc8a06fb9f73763883` — fix async coordinator error-channel contract.
 
 Validation has not been executed in this environment. CI results are explicitly excluded from the workflow.
+
+## Follow-up hardening
+
+The same failure report was supplied after the initial fix. The coordinator now snapshots the parent context's `Done` channel before creating the child worker-pool context. It only reads/returns `ctx.Err()` when the parent signal is closed. This explicitly prevents an internal pool cancellation from being interpreted as a parent cancellation.
+
+- [x] Follow-up code committed: `042395c387ce7c78fd398063d863871cb0d74676`.
+- [ ] Re-run focused aggregate-budget test and parent-cancellation test.
+- [ ] Full suite and vet pending.
