@@ -4639,3 +4639,12 @@ go test ./... -count=1 -v -timeout 300s
 | Review Browser.Close invoked from OnLoad and OnChange callbacks | Completed | 100% | Browser.Close snapshots pages and calls Page.Close outside Browser.mu; Page.Close removes itself from the registry after cleanup. The lifecycle dispatcher must then stop the remaining callback batch because the owning page is closed. |
 | Add grouped reentrancy regressions | Implemented; validation pending | 100% implementation | Added TestBrowserCloseStopsRemainingPageLifecycleCallbacks with OnLoad and OnChange subtests in existing page_test.go. Each verifies Browser.Close returns without deadlock, remaining callbacks are suppressed, and the committed Navigate result remains successful. No production change required; Stage 1553 close-state guard supplies the behavior. |
 | Validate focused regressions and full local suite | Pending user execution | 0% validation | Run the new regression and full local suite. CI remains ignored. |
+
+
+### Stage 1555 — Browser.Close from pre-commit OnRequest callbacks
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit Browser.Close reentrancy from OnRequest | Completed | 100% | Confirmed OnRequest dispatch checks the navigation sequence before each observer. Page.Close increments that sequence and cancels the in-flight navigation, so a reentrant Browser.Close must stop the remaining observer batch and leave the previously committed document intact. |
+| Add regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromOnRequestStopsNavigationDispatch in existing page_test.go. It verifies Browser.Close does not deadlock, the next observer is skipped, Navigate reports pre-commit supersession, and the previous Document remains committed. No new test file or production change required. |
+| Validate focused regression and full local suite | Pending user execution | 0% validation | Run the new regression and full suite. CI remains ignored. |
