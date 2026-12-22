@@ -36,14 +36,14 @@ switch ($TestMode) {
         $testArgs = @("test", "-p", "1", "./...", "-count=1", "-v", "-timeout", "10s")
     }
     "BF117" {
-        $testArgs = @("test", "-p", "1", "./...", "-run", "^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$", "-count=20", "-v", "-timeout", "60s")
+        $testArgs = @("test", "-p", "1", ".", "-run", "^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$", "-count=20", "-v", "-timeout", "60s")
     }
     "BF121" {
-        $testArgs = @("test", "-p", "1", "./...", "-run", "^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$", "-count=20", "-v", "-timeout", "15s")
+        $testArgs = @("test", "-p", "1", ".", "-run", "^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$", "-count=20", "-v", "-timeout", "15s")
     }
     "Adjacent" {
         $pattern = "^(TestStartAsyncScriptResourceFetches|TestExecuteDocumentScripts|TestFetchAsyncScriptResources|TestPageRuntimeOwner.*(HostCompletion|PendingHostCompletions|QueuedHostCompletions))"
-        $testArgs = @("test", "-p", "1", "./...", "-run", $pattern, "-count=3", "-v", "-timeout", "90s")
+        $testArgs = @("test", "-p", "1", ".", "-run", $pattern, "-count=3", "-v", "-timeout", "90s")
     }
 }
 
