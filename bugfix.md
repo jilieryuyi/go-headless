@@ -2451,3 +2451,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression:** Reuses the existing Stage 1302 test in `layout_test.go`; no new test file.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored per project instruction.
 - **Plan:** [Stage 1304](docs/development/1304-stage-inline-block-atomic-box-layout-participation.md).
+
+
+## Stage 1305 — computed inline flow-root box recognition
+
+- **Follow-up failure:** Stage 1304's exact-keyword exception did not cover the modern two-keyword computed display representation of an inline-block: `inline flow-root` (and its order-independent equivalent).
+- **Fix:** Expanded `isAtomicInlineBlockDisplay` to recognize both `inline-block` and the two-keyword inline/flow-root pair. The existing layout traversal gates now consistently admit the atomic BFC box.
+- **Regression:** Reuses Stage 1302's fixture in `layout_test.go`; no additional test file.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
+- **Plan:** [Stage 1305](docs/development/1305-stage-computed-inline-flow-root-box-recognition.md).
