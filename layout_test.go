@@ -16422,3 +16422,70 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 			flowBoxInner.authoredTopMargin, flowBoxInner.authoredBottomMargin)
 	}
 }
+
+
+func TestLayoutNestedOverflowClipInternalSiblingMarginsDoNotMoveOuterFlow(t *testing.T) {
+	layout := func(secondTop, secondBottom string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.parent { display: flow-root; height: 300px; }
+			.before { height: 10px; margin-bottom: 7px; }
+			.outer { height: 100px; margin-top: 13px; margin-bottom: -17px; }
+			.clip { overflow: clip; height: 80px; margin-top: 5px; margin-bottom: 6px; }
+			.first { height: 10px; margin-top: 4px; margin-bottom: 8px; }
+			.second { height: 10px; margin-top: SECOND_TOP; margin-bottom: SECOND_BOTTOM; }
+			.third { height: 10px; margin-top: 9px; margin-bottom: 3px; }
+			.after { height: 10px; margin-top: 9px; }
+			.hidden { display: none; margin-top: 900px; margin-bottom: -800px; }
+		</style></head><body>
+			<div class="parent">
+				<div class="before"></div>
+				<div class="outer"><div class="clip">
+					<div class="hidden"></div><div class="first"></div>
+					<div class="second"></div><div class="third"></div>
+				</div></div>
+				<div class="after"></div>
+			</div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "SECOND_TOP", secondTop)
+		source = strings.ReplaceAll(source, "SECOND_BOTTOM", secondBottom)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		roots, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(roots) != 1 || len(roots[0].Children) != 1 || len(roots[0].Children[0].Children) != 1 {
+			t.Fatalf("unexpected root/body/parent structure: %+v", roots)
+		}
+		parent := roots[0].Children[0].Children[0]
+		if len(parent.Children) != 3 || len(parent.Children[1].Children) != 1 ||
+			len(parent.Children[1].Children[0].Children) != 3 {
+			t.Fatalf("unexpected nested overflow:clip structure: %+v", parent.Children)
+		}
+		return parent, parent.Children[0], parent.Children[1], parent.Children[1].Children[0], parent.Children[2]
+	}
+
+	base := layout("12px", "-5px")
+	largePositive := layout("700px", "600px")
+	largeNegative := layout("-800px", "-900px")
+	for name, boxes := range map[string][3]*LayoutBox{
+		"parent BFC": {base[0], largePositive[0], largeNegative[0]},
+		"preceding sibling": {base[1], largePositive[1], largeNegative[1]},
+		"outer ancestor": {base[2], largePositive[2], largeNegative[2]},
+		"overflow clip": {base[3], largePositive[3], largeNegative[3]},
+		"following sibling": {base[4], largePositive[4], largeNegative[4]},
+	} {
+		for variant := 1; variant < len(boxes); variant++ {
+			if boxes[0].Content.Y != boxes[variant].Content.Y ||
+				boxes[0].Content.Height != boxes[variant].Content.Height {
+				t.Errorf("%s geometry changed when only an interior sibling margin changed (variant %d): base=(y:%v,h:%v), variant=(y:%v,h:%v)",
+					name, variant, boxes[0].Content.Y, boxes[0].Content.Height,
+					boxes[variant].Content.Y, boxes[variant].Content.Height)
+			}
+		}
+	}
+}
