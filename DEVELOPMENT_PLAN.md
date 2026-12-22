@@ -4757,3 +4757,14 @@ go test ./... -count=1 -v -timeout 300s
 | Verify the observer now receives the async request | Pending user execution | 0% validation | The test already asserts exactly one observer call and cancellation propagation. Run the focused test repeatedly to confirm it reaches that assertion and returns `context.Canceled`. |
 | Run the full local test suite | Pending user execution | 0% validation | After focused success, run `go test ./... -count=1 -v -timeout 300s`. Ignore all CI results. |
 | Keep tests grouped in the existing module test file | Complete | 100% | Reuses `page_pipeline_test.go`; no new test file. |
+
+
+### Stage 1665 — Use a coherent inactive-navigation identity in the standalone cancellation test (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reassess repeated observer-cancellation failure | Completed | 100% | Stage 1664 set a synthetic nonzero Page navigation sequence, but this standalone unit test does not establish an active Page navigation. That fixture coupled an isolated script-execution test to Page navigation state and continued to exercise the observer's stale-navigation filter rather than a real active navigation. |
+| Align the standalone fixture with the no-navigation state | Implemented | 100% | Commit `4a4ae18` removes the synthetic Page `navSeq` and uses generation/navigation sequence `0` consistently for its candidate, parser session, and `executeDocumentScripts` call. Since the Page's initial `navSeq` is also zero, `notifyRequest` treats the request as current and invokes the observer. Production navigation filtering is unchanged. |
+| Verify observer cancellation propagation and no commit/no execution | Pending user execution | 0% | Run the focused regression repeatedly; it must return an error matching `context.Canceled`, invoke the observer exactly once, and leave the async script unexecuted and uncommitted. |
+| Run the full local test suite | Pending user execution | 0% | After focused success, run `go test ./... -count=1 -v -timeout 300s`. Ignore CI results. |
+| Keep regression coverage grouped | Complete | 100% | Continue using `page_pipeline_test.go`; no new test file. |
