@@ -13156,3 +13156,12 @@ Status: regression committed; local validation pending.
 - [x] Check 25px sibling gap and 45px outer content height.
 - [ ] Run focused and broader tests with 10-second timeout.
 - [ ] Continue mixed ordinary-block and BFC boundary coverage.
+
+### Stage 1152 — Contained child margins
+
+Status: regression committed; local validation pending.
+
+- [x] Add nested BFC child-margin isolation regression in layout_test.go.
+- [x] Assert sibling strut and contained child geometry.
+- [ ] Run focused and broader tests with 10-second timeout.
+- [ ] Continue mixed block/BFC boundary coverage.
