@@ -11422,3 +11422,17 @@ Status: regression committed; local validation pending.
 
 **Code/test commit:** `bdcea11b9fa906200dabc672a2a9203c2bc94ddd`.
 **Bug ledger commit:** recorded in the subsequent `bugfix.md` update.
+
+
+### Stage 1186 — Border-box width constraints below horizontal edges
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add fixed-width, min-width, and max-width cases where border/padding edges exceed the border-box constraint.
+- [x] Assert content width clamps to zero without losing the content origin or horizontal edge values.
+- [x] Reuse root `layout_test.go`; no new test file and no production change.
+- [ ] Run the focused test with a 10-second timeout.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; repair failures and continue.
+- [ ] Record actual local verification; ignore all CI results.
+
+**Detailed record:** [1186-stage-3-border-box-width-edge-clamping.md](1186-stage-3-border-box-width-edge-clamping.md).
