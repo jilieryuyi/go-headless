@@ -2598,3 +2598,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify multiple empty siblings promoted through nested `display:contents` wrappers: `overflow:clip` propagates signed edge extrema while `overflow:hidden` contains them as a BFC | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` to `layout_test.go`. Covers mixed-sign sibling margins and compares clip propagation with hidden containment. No production code change or new test file. |
+
+### Stage 1518 follow-up — preserve both sides of empty sibling margin chains
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix missing first-child bottom margin in the top edge strut and missing last-child top margin in the bottom edge strut | Implemented; local validation pending | 100% code/test update | Empty first/last children now contribute their adjoining opposite-edge margin when the subtree is collapsible. This preserves the full signed chain across promoted empty siblings while BFC boundaries still stop propagation. Updated Stage 1516/1517 expected edge extrema to reflect the complete collapsed chain. |
