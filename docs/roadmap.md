@@ -14705,3 +14705,13 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1316 record](development/1316-stage-list-item-display-classifier-consistency.md)
+
+
+### Stage 1317 — block list-item flow-root keyword-order parity
+
+- [x] Cover all six valid permutations of block outer, flow-root inner, and list-item in the real parent/child margin-collapse BFC layout test.
+- [x] Align cross-classifier coverage with all six permutations.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1317 record](development/1317-stage-block-list-item-flow-root-keyword-order-parity.md)
