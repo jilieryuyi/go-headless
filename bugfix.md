@@ -3373,3 +3373,17 @@ Added `TestLayoutBorderBoxMinHeightOverrideSetsDescendantPercentageHeight` to th
 This protects the distinction between the specified pre-clamp height and the final used height passed to descendant percentage sizing. No production change or new test file.
 
 **Status:** regression and plan entry committed on `main`; focused and full local validation pending. CI ignored.
+
+## Stage 1504 — conflicting border-box constraints below vertical edges
+
+Added `TestLayoutBorderBoxConflictingMinMaxBelowVerticalEdges` to the existing `layout_test.go`.
+
+The fixture has 15px of vertical padding and border, while the border-box constraints are `min-height: 8px` and `max-height: 4px`. Both convert to negative content-box values. The expected behavior is:
+
+- `min-height` continues to override the smaller `max-height`.
+- The resulting content height is clamped to zero, never negative.
+- The used outer height is 15px, consisting of the vertical edges alone.
+
+Source inspection confirms `constrainBlockContentHeight` applies max before min and floors the final content height at zero. No production change or new test file was needed.
+
+**Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
