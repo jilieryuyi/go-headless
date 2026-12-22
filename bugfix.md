@@ -3238,3 +3238,16 @@ This keeps the layout accessor covered under contention without allowing repeate
 - [ ] Run full local suite with the configured timeout.
 
 **Validation:** pending local test output. CI ignored.
+
+
+## Stage 1491 — deterministic overlap in accessor/navigation regression
+
+Stage 1490 started navigation and accessor goroutines concurrently but did not guarantee that accessor calls ran while a navigation was actually in flight; the accessor goroutine could finish first depending on scheduling. The test server now blocks the first replacement navigation (`/1`) after receiving it. The accessor goroutine waits for that request-start signal, executes its 40 sweeps (including four layout calculations), and then releases the response. This creates a deterministic overlap window without sleeps or production synchronization changes.
+
+- [x] Signal when the first replacement request reaches the test server.
+- [x] Hold that response until the accessor sweep completes.
+- [x] Preserve the remaining sequential navigations and final committed-state assertions.
+- [ ] Run the focused test with a 30-second timeout.
+- [ ] Run the full local suite.
+
+**Validation:** pending local test output. CI ignored.
