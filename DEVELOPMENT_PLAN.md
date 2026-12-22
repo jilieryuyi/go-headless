@@ -4122,3 +4122,22 @@ go test . -run '^TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner
 go test . -run '^(TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch|TestPageEvalContextCancellationAndRuntimeRecovery)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1626 — Reject Runtime-owner requests during shutdown (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit close publication versus active request cleanup | Complete | 100% | `close` publishes `stop` before waiting for `done`; request submission selects on `stop` and must reject new work while an active callback finishes cleanup. |
+| Add grouped shutdown/request regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerRejectsRequestsDuringClose` to existing `page_test.go`. It holds an active callback, starts close, waits until the stop channel is closed, verifies a newly submitted request returns `errPageRuntimeOwnerClosed` without executing, then releases the active callback and verifies both request and close complete. |
+| Keep shutdown completion observable and serialized | Complete | 100% | No production synchronization changes; test checks the public owner methods and the stop signal boundary. |
+| Validate shutdown, queued cancellation, rejected request, and full suite | Awaiting user local run | 0% | Focused 15s and full-suite 60s commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerRejectsRequestsDuringClose$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
