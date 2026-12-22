@@ -4360,3 +4360,20 @@ Get-Content D:\css-comment-fuzz-debug.log
 ```
 
 Current status: source inspected; no production code changed because the truncated package timeout does not prove a CSS scanner defect. CI ignored completely.
+## 2026-12-23 — Eval/navigation overlap timeout (Stage 1601)
+
+- [x] Inspect `TestPageEvalOverlapsNavigationAndUsesCommittedDocument`, `Page.Eval`, `Page.Navigate`, and `pageRuntimeOwner.doForGeneration`.
+- [x] Add a 6-second phase-aware whole-test watchdog in the existing `page_test.go` file. It reports the current operation phase and goroutine stacks, including deferred cleanup.
+- [ ] Reproduce the focused regression locally and inspect the phase-specific dump.
+- [ ] Fix the production synchronization edge only after the blocked goroutine is identified; preserve Runtime ownership and atomic Document/Runtime commit.
+- [ ] Run the focused test and then the full suite. CI ignored completely.
+
+Focused diagnostic:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout 10s *> D:\eval-navigation-overlap.log
+Get-Content D:\eval-navigation-overlap.log
+```
+
+Current status: test instrumentation committed; production root cause remains unproven because the provided stack is truncated before the blocked test goroutine. No production behavior changed.
