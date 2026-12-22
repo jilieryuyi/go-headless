@@ -3044,6 +3044,76 @@ func TestPageRuntimeOwnerContainsCallbackPanics(t *testing.T) {
 	}
 }
 
+// TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics verifies
+// initialization, cleanup, and pending-completion discard panics cannot strand
+// construction or shutdown.
+func TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics(t *testing.T) {
+	cleanupCalled := make(chan struct{}, 1)
+	_, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		41,
+		func(*headlessjs.Runtime) error { panic("initialization callback failure") },
+		func(*headlessjs.Runtime) { cleanupCalled <- struct{}{}; panic("cleanup callback failure") },
+	)
+	if err == nil || !strings.Contains(err.Error(), "initialization callback failure") {
+		t.Fatalf("initialization panic error = %v, want contained initialization panic", err)
+	}
+	select {
+	case <-cleanupCalled:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup callback was not invoked after initialization panic")
+	}
+
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 42, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	started := make(chan struct{})
+	release := make(chan struct{})
+	requestResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 42, func(*headlessjs.Runtime) (any, error) {
+			close(started)
+			<-release
+			return nil, nil
+		})
+		requestResult <- err
+	}()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("blocking request did not start")
+	}
+
+	discardCalled := make(chan struct{}, 1)
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 42,
+		kind:       "shutdown-discard-panic",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard:    func(error) { discardCalled <- struct{}{}; panic("discard callback failure") },
+	}); err != nil {
+		t.Fatalf("enqueue pending completion: %v", err)
+	}
+	closed := make(chan struct{})
+	go func() { owner.close(); close(closed) }()
+	close(release)
+	select {
+	case <-requestResult:
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish during shutdown")
+	}
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		t.Fatal("owner close was stranded by discard callback panic")
+	}
+	select {
+	case <-discardCalled:
+	default:
+		t.Fatal("pending completion discard callback was not invoked")
+	}
+}
+
 func TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy(t *testing.T) {
 	wakeHandled := make(chan struct{}, 4)
 	var wakeCount atomic.Int32
