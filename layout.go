@@ -598,9 +598,7 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 	// These display modes establish an independent formatting context. Their
 	// complete formatting models are not implemented, but child margins must
 	// not collapse through the container.
-	switch strings.ToLower(strings.TrimSpace(style["display"])) {
-	case "flow-root", "inline-block", "table", "inline-table", "table-cell", "table-caption",
-		"flex", "inline-flex", "grid", "inline-grid":
+	if displayEstablishesBlockFormattingContext(style["display"]) {
 		return true
 	}
 	// Absolutely and fixed positioned boxes establish an independent
@@ -629,6 +627,29 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 		if x == "visible" { x = "auto" } else if x == "clip" { x = "hidden" }
 	}
 	return overflowEstablishesBFC(x) || overflowEstablishesBFC(y)
+}
+
+func displayEstablishesBlockFormattingContext(value string) bool {
+	value = strings.ToLower(strings.TrimSpace(value))
+	switch value {
+	case "flow-root", "inline-block", "table", "inline-table", "table-cell", "table-caption",
+		"flex", "inline-flex", "grid", "inline-grid":
+		return true
+	}
+	// CSS Display's multi-keyword syntax separates the outer display type
+	// from the inner formatting model. Flow-root, flex, and grid inner types
+	// establish independent formatting contexts in either outer form.
+	fields := strings.Fields(value)
+	if len(fields) == 2 {
+		switch fields[0] {
+		case "block", "inline":
+			switch fields[1] {
+			case "flow-root", "flex", "grid":
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func containmentEstablishesBlockFormattingContext(value string) bool {
