@@ -3768,3 +3768,16 @@ Changed `Exception.Unwrap()` to inspect the thrown object's `value` property and
 - [x] Keep interrupted-turn Promise queue cleanup.
 - [ ] Run focused wrapped-interruption tests and the full suite.
 - [x] CI ignored.
+
+
+## Stage 1547 — investigate wrapped-interruption recovery after ClearInterrupt
+
+The outstanding user-reported failure is `js.TestInterruptInWrappedFunction2Recover`. Its host callback intentionally receives an `InterruptedError` from a recursive `Callable`, clears the Runtime interrupt flag, and returns a fresh ordinary Go error. JavaScript is expected to catch that ordinary error and continue the loop; the test then checks that the interrupt callback ran twice, the JS catch callback ran twice, and the interrupted-turn Promise callback did not leak into a later turn.
+
+Stage 1546 removed the GoError prototype-chain requirement from `Exception.Unwrap`, but that change has not yet been locally validated and the reported panic remains unresolved. Next step is to obtain a fresh focused test result/stack and trace the exact GoError value exported by the recursive Callable boundary before changing VM recovery or Promise queue cleanup. Keep regression coverage in the existing `js/runtime_test.go`; do not add a separate test file.
+
+- [x] Preserve the user's requirement to ignore all CI results.
+- [x] Record the exact expected callback counts and recovery semantics.
+- [ ] Reproduce `go test ./js -run '^TestInterruptInWrappedFunction2Recover$' -count=1 -v` locally.
+- [ ] Identify and fix the demonstrated failure without weakening uncatchable interruption semantics.
+- [ ] Run the focused interruption group and full local Go suite.
