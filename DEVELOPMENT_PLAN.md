@@ -433,3 +433,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Run BF117, BF121, and Adjacent modes against the root package only | Implemented; script validation pending | 100% implementation | These regressions are declared in root `page_pipeline_test.go`; focused modes now pass package `.` rather than `./...`, avoiding unnecessary `js` and other package test-binary links. `Full` mode still targets `./...`. This reduces temporary disk usage and isolates the intended tests. Commit `ce697c5`. |
+
+
+### Windows full-suite runner — package-isolated builds (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reduce peak Go linker scratch usage when running all packages | Implemented; Windows validation pending | 100% implementation | Full mode now runs `go list ./...`, then starts a separate `go test -p 1 <package> -count=1 -v -timeout 10s` process for each package, stopping at the first failure. Each process can release its `$WORK` directory before the next package is linked. Focused modes are unchanged. This reduces accumulated temporary artifacts but cannot compensate for a work/cache volume that is itself full. Commit `69f7a60`. |
