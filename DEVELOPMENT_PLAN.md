@@ -257,4 +257,11 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Recognize layout/paint/content/strict containment as BFC roots and preserve size/style-only non-BFC behavior | Implemented; local validation pending | 85% | Added `containmentEstablishesBlockFormattingContext` and wired it into the existing BFC classifier. Extended the grouped layout regression with positive cases for `layout`, `paint`, `content`, `strict`, and negative controls for `size` and `style`. No new test file. Commits: `0c82ff1`, `6d61789`, `853555b`, `3565e46`. |
+| Recognize layout/paint/content/strict containment as BFC roots and preserve size/style-only non-BFC behavior | Assertion corrected; local validation pending | 90% | The user's test run exposed an incorrect negative-control expectation, not a production classifier regression: size/style-only containment correctly allows the child's top margin to collapse through the parent (observed parent/child Y=30). Updated the existing test to assert the non-BFC top and bottom margin behavior. Commit: `f61afae`. Focused/full rerun still pending. |
+
+
+### Non-BFC containment regression expectation correction
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct size/style-only containment negative-control assertions | Implemented; local validation pending | 90% | The reported geometry (parent and child Y=30) is the expected top-margin collapse when no BFC is established. Replaced the incorrect Y=40 expectation with explicit top- and bottom-margin collapse assertions. Commit: `f61afae`. |
