@@ -1931,3 +1931,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify valid modern inline flow-root list-item keyword permutations retain atomic inline layout and sibling margin boundaries | Regression added; local validation pending | 100% test authoring | Added coverage in the existing `layout_test.go` for `inline flow-root list-item`, `flow-root inline list-item`, and `list-item inline flow-root`, both directly and through nested `display:contents` promotion. Confirms each box and its block child remain in the layout tree and leading/trailing gaps remain 30px/40px. No production changes or new test file. CI ignored. |
+
+
+### Stage 1371 — complete inline flow-root list-item keyword permutations
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover all six orderings of the modern inline + flow-root + list-item display keywords | Regression expanded; local validation pending | 100% test authoring | Expanded the existing Stage 1370 table-driven test from three representative arrangements to all six permutations of `inline`, `flow-root`, and `list-item`. Each permutation remains covered directly and after nested `display:contents` promotion, with 30px/40px sibling gaps. No production changes or new test file. CI ignored. |
