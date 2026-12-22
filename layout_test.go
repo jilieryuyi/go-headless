@@ -13210,6 +13210,8 @@ func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
   </div><div class="block first"></div>`, wantFirst: "first", wantLast: "first"},
 		{name: "trailing whitespace promoted through nested contents does not block last edge", children: `<div class="block first"></div><div class="contents"><div class="contents"> 
   </div></div>`, wantFirst: "first", wantLast: "first"},
+		{name: "leading NBSP promoted through contents blocks first edge", children: `<div class="contents">&nbsp;</div><div class="block first"></div>`, wantLast: "first"},
+		{name: "trailing NBSP promoted through nested contents blocks last edge", children: `<div class="block first"></div><div class="contents"><div class="contents">&nbsp;</div></div>`, wantFirst: "first"},
 		{name: "hidden inline before first block does not block first edge", children: `<span class="hidden-inline">ignored</span><div class="block first"></div>`, wantFirst: "first", wantLast: "first"},
 		{name: "hidden inline after last block does not block last edge", children: `<div class="block first"></div><span class="hidden-inline">ignored</span>`, wantFirst: "first", wantLast: "first"},
 		{name: "hidden inline inside nested contents does not create an edge boundary", children: `<div class="contents"><div class="contents"><span class="hidden-inline">ignored</span></div></div><div class="block first"></div>`, wantFirst: "first", wantLast: "first"},
