@@ -3351,3 +3351,12 @@ No production code changed: current locking/sequence checks already implement th
 **Regression coverage:** Added `TestBrowserConcurrentCloseWaitsForCleanup` to the existing `page_test.go`. It holds a managed Page's `jsMu` to pause the first Browser.Close during page cleanup, starts a second Browser.Close, verifies the second call does not return early, releases the lock, and checks both calls finish and Eval is rejected. No new test file.
 
 **Status:** Production and test commits pushed to main; local focused/full validation pending. CI ignored.
+
+
+## Stage 1502 — fixed border-box min-height precedence
+
+Added `TestLayoutBorderBoxMinHeightOverridesMaxHeight` to the existing `layout_test.go`. The fixture uses a 100px specified height, a 120px minimum, an 80px maximum, and 14px of vertical padding/border. CSS min-height must override max-height, producing a 120px outer border-box and 106px content height. This protects the ordering of constraint clamping and ensures border-box edges are converted exactly once.
+
+No production change was needed by source inspection: `constrainBlockContentHeight` applies max-height before min-height and converts both constraints to content-box values before clamping.
+
+**Status:** regression and plan entry committed on `main`; focused/full local Go validation pending. CI ignored.
