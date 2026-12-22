@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -3310,3 +3311,49 @@ func TestLayoutHiddenBFCMinHeightOverrideZeroLeadingMarginPaddedBorderedOrdinary
 
 
 
+
+
+// Stage 1173: leading margins collapse with the preceding BFC's trailing margin,
+// even when the ordinary separator has constrained height, padding and borders.
+func TestLayoutHiddenBFCMinHeightOverrideLeadingMarginStrut(t *testing.T) {
+ for _, tc := range []struct {
+  name string
+  margin int
+  gap, height float64
+ }{
+  {"smaller positive", 10, 22, 49},
+  {"larger positive", 25, 27, 54},
+  {"negative", -5, 17, 44},
+ } {
+  t.Run(tc.name, func(t *testing.T) {
+   source := fmt.Sprintf(`<html><head><style>
+    body { margin: 0; }
+    .outer { visibility: hidden; overflow: hidden; }
+    .before, .after { overflow: hidden; height: 10px; }
+    .before { margin-bottom: 20px; }
+    .middle { margin-top: %dpx; margin-bottom: -5px; height: 8px; max-height: 0px; min-height: 2px; border-top-width: 3px; border-bottom-width: 4px; padding-top: 2px; padding-bottom: 6px; }
+    .after { margin-top: 0px; }
+   </style></head><body><div class="outer">
+    <div class="before"></div><div class="middle"></div><div class="after"></div>
+   </div></body></html>`, tc.margin)
+   doc, err := parseDocument(strings.NewReader(source))
+   if err != nil { t.Fatal(err) }
+   boxes, err := doc.Layout(800, 600)
+   if err != nil { t.Fatal(err) }
+   body := boxes[0].Children[0]
+   if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+    t.Fatalf("unexpected layout structure: %+v", body.Children)
+   }
+   outer := body.Children[0]
+   before, middle, after := outer.Children[0], outer.Children[1], outer.Children[2]
+   if middle.Content.Height != 2 { t.Errorf("middle content height = %v, want 2", middle.Content.Height) }
+   if got := middle.Content.Y - (before.Content.Y + before.Content.Height); got != tc.gap {
+    t.Errorf("before-to-middle content gap = %v, want %v", got, tc.gap)
+   }
+   if got := after.Content.Y - (middle.Content.Y + middle.Content.Height); got != 5 {
+    t.Errorf("middle-to-after content gap = %v, want 5", got)
+   }
+   if outer.Content.Height != tc.height { t.Errorf("outer height = %v, want %v", outer.Content.Height, tc.height) }
+  })
+ }
+}
