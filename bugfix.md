@@ -3161,3 +3161,8 @@ Extended the existing inline-edge child-discovery regression to cover inline con
 ## Stage 1483 — promoted text-node edge boundaries
 
 Extended the existing inline-edge discovery matrix with non-whitespace text nested in `display:contents` wrappers. The flattened text node must block first-child adjacency when leading and last-child adjacency when trailing, but text between two blocks must not hide the later final block. This exercises the text-node branch of `flattenedLayoutChildren` and both edge-discovery helpers. Production code unchanged; no new test file. Local focused/full validation pending; CI ignored.
+
+
+## Stage 1484 — whitespace-only text and empty display:contents wrappers
+
+Extended the existing first/last in-flow block-child discovery table with whitespace-only text promoted from `display:contents` wrappers at the leading and trailing edges, plus empty contents wrappers surrounding first/last blocks. Whitespace-only text and wrappers that contribute no flattened children must not create false inline boundaries. No production code change; no new test file. Local focused/full validation pending; CI ignored.
