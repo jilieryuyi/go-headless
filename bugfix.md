@@ -3001,3 +3001,28 @@ Extended the existing signed-margin regression matrix to assert the positive and
 ### BF-064 follow-up — clarify the bottom-edge reconstruction invariant
 
 Updated comments in `layout.go` that had become contradictory: the implementation explicitly walks the empty descendant bottom edge and then unions the root `bottomMarginStrut`; it does not rely on the root strut alone. The root union preserves previously accumulated extrema and is idempotent under max-positive/min-negative aggregation. This is documentation-only; no production behavior changed. Local test output is still required before selecting an algorithm fix.
+
+## Latest failure inventory — nested empty-block BFC bottom-edge extrema
+
+### BF-NEW — preserve signed bottom-edge extrema in nested empty blocks
+
+**Reported failures**
+- `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs`: got `(+15,0)`, want `(+15,-10)`.
+- `.../mixed_signs_reversed_edges`: got `(+15,-5)`, want `(+20,-5)`.
+- `.../mixed_signs_negative_bottom_extreme`: got `(+10,-10)`, want `(+10,-20)`.
+
+**Root cause**
+- `layoutBlock` accumulates the original signed bottom-edge extrema in `LayoutBox.bottomMarginStrut`.
+- During parent/child margin collapse, `LayoutBox.MarginBottom` is rewritten to the used collapsed margin. It is therefore not a reliable source for reconstructing the original edge extrema.
+- `emptyBlockBottomMarginStrut` incorrectly initialized its recursive collection from that mutable used field, dropping the original positive or negative extreme at an intermediate level.
+
+**Change**
+- [x] Initialize bottom-edge collection from `box.bottomMarginStrut`, which preserves the accumulated original extrema.
+- [x] Keep the existing recursive descendant walk and BFC stop condition.
+- [x] Reuse existing `layout_test.go` coverage; no new test file.
+- [x] Update `docs/roadmap.md` with Stage 1469.
+- [ ] Focused regression and full-suite validation on the user's local checkout.
+
+**Code commit:** `30a2be0739de982b7abf24462d8f36fc700eae9f`  
+**Roadmap commit:** `4a50c66f20f4615c4571fcc9fbc4c7b4e65ad979`  
+**Validation:** not run in this environment. CI results intentionally ignored per current project instruction.
