@@ -41,3 +41,16 @@ The regression test now uses `time.AfterFunc` to interrupt a synchronous infinit
 Commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a94305461a21b47ad004927a95a5197101e7`.
 
 Validation remains pending; run focused tests for `TestRuntimeInterruptEscapesJavaScriptTryCatch` and `TestInterruptInWrappedFunction2`, then the full suite. CI ignored.
+
+
+## Stage 1543 — Page context-cancellation audit
+
+The earlier Page cancellation timeout remains open. Code inspection confirms both parser script execution and `Page.Eval` pass their derived contexts into `doForGeneration`. The owner watcher calls `Runtime.Interrupt` on request cancellation and is joined before `ClearInterrupt`; the VM bytecode loop polls the interrupt flag. `runPageJavaScriptValue` intentionally has no independent watcher because that would create a second interrupt/clear race.
+
+This audit does not establish that the complete lifecycle is correct under every interleaving, and no production change is claimed. The next step is to use a fresh focused stack trace to identify whether the hang is in VM execution, owner result publication, navigation cleanup, or post-Eval notification. Avoid speculative changes to interrupt ownership.
+
+- [x] Trace navigation and Eval context propagation.
+- [x] Trace owner watcher lifecycle and VM polling.
+- [ ] Isolate exact blocking point from fresh test output.
+- [ ] Implement targeted fix and regression coverage in existing test files.
+- Local test execution pending; CI ignored.
