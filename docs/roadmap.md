@@ -14919,3 +14919,12 @@ Status: regression committed; local validation pending.
 | Cover negative-only and mixed-sign adjoining margins on a zero-height child | Regression cases added; local validation pending | 100% implementation | Added -7px/-11px (collapsed negative strut, used BFC content height 0px) and +11px/-7px (collapsed strut +4px) to the existing table-driven regression. Both display keyword orders and external sibling-gap assertions remain. No production change or new test file. CI ignored. |
 
 - [Stage 1465 record](development/1465-stage-hidden-inline-flow-root-empty-child-signed-margins.md)
+
+
+### Stage 1466 — combined internal and external empty-child margin signs
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify atomic BFC internal empty-child sizing independently from external sibling margin collapse | Regression cases added; local validation pending | 100% implementation | Added +11/-7 internal child margins with external 12/-18/-15/25 margins (height 4, gaps -6/+10), and -7/-11 internal margins with external -12/+18/+15/-25 margins (height 0, gaps +6/-10). Both display orders and nested contents promotion remain covered. No production change or new test file. CI ignored. |
+
+- [Stage 1466 record](development/1466-stage-hidden-inline-flow-root-internal-external-margin-interaction.md)

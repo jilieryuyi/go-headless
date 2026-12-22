@@ -2228,3 +2228,15 @@ Record: docs/development/1464-stage-hidden-promoted-inline-flow-root-fixture-arg
 - [x] Ignore CI results as a development gate.
 
 Record: docs/development/1465-stage-hidden-inline-flow-root-empty-child-signed-margins.md.
+
+
+### Stage 1466 — combined internal and external empty-child margin signs
+
+- [x] Add a mixed-sign case proving internal +11px/-7px margins yield 4px atomic content height while external margins yield -6px/+10px gaps.
+- [x] Add a negative-internal case proving -7px/-11px margins yield 0px atomic content height while external margins yield +6px/-10px gaps.
+- [x] Preserve both display keyword orders, nested display:contents promotion, and independent geometry assertions.
+- [x] Keep tests in layout_test.go; no production change or new test file.
+- [ ] Run focused regression and full local Go test suite; validation pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1466-stage-hidden-inline-flow-root-internal-external-margin-interaction.md.
