@@ -5601,4 +5601,16 @@ go test ./... -count=1 -v -timeout 300s
 | Cover max-height clamping of an auto-height box | Regression test added; validation pending | 100% test implementation | max-height:40% clamps a 500px intrinsic auto-height box to a 240px border-box; child overflow remains independently measurable. |
 | Verify percentage padding and border-box geometry | Implemented in regression | 100% | A 400px border-box width gives 40px vertical padding per side; 2px borders leave 156px content height after either clamp. |
 | Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four direction/display combinations per scenario, consolidated in `layout_width_constraints_test.go`; no new test file and no production code changes. |
-| Validate Stage 1734 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
+| Validate Stage 1734 | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1734 was added; no repeat run needed. |
+
+
+### Stage 1735 — Preserve min-height precedence over max-height for auto-height inline flow-roots (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1734 full-suite validation | Passed (user-reported) | 100% | User reports the complete local suite passed after Stage 1734; no duplicate run. |
+| Cover min-height greater than max-height with auto height | Regression test added; validation pending | 100% test implementation | Against a 600px definite containing block, min-height:60% is 360px and max-height:40% is 240px. With 20px intrinsic content, the minimum must win and set the border-box height to 360px. |
+| Verify final content height and percentage padding | Implemented in regression | 100% | 400px border-box width gives 40px vertical padding per side; 2px borders leave 276px content height. |
+| Verify intrinsic child remains unchanged | Implemented in regression | 100% | The child's intrinsic 20px height remains 20px; parent min/max constraints determine the parent's used height. |
+| Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four variants added to existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
+| Validate Stage 1735 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
