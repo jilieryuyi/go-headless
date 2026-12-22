@@ -635,3 +635,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Not run in this environment. Run the focused inline-content regression and adjacent-sibling margin tests, then the full Go suite. CI is ignored. |
 
 - **Code commit:** 664f63fcced8bddfa54ed79e11c4b9775b465e90.
+
+## BF-080 — Inline separator left the following block top margin double-counted
+
+| Field | Details |
+|---|---|
+| Symptom | The focused inline-content regressions reported gaps of 80px, -80px, and -40px where 50px, -50px, and -10px were expected. |
+| Root cause | Clearing sibling adjacency alone left the following block's top-edge contribution represented in the parent flow origin while the child layout also applied its own `margin-top`. |
+| Fix | Track a pending separated-margin boundary when non-whitespace text or an inline-level child interrupts a block sibling pair. Before laying out the next block, offset its input origin by that block's top margin; its own layout then applies the margin once. |
+| Regression | Reuse `TestLayoutInlineContentSeparatesBlockSiblingMargins`, including inline-block and positive, negative, and mixed-sign cases. |
+| Validation | The user-provided full-suite output exposed the failure. The correction is committed but not yet locally re-run. CI is ignored. |
+
+- **Code commit:** f56e9ae23912f5a8c1b305f299b0322f7bc7a9ed.
