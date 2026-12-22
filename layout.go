@@ -884,7 +884,8 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []css
 	if !isAtomicInlineBlockDisplay(display) || node == nil {
 		return false
 	}
-	for _, child := range flattenedLayoutChildren(node, rules) {
+	children := flattenedLayoutChildren(node, rules)
+	for _, child := range children {
 		if child.Type != xhtml.ElementNode {
 			continue
 		}
@@ -893,7 +894,31 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []css
 			return true
 		}
 	}
-	return false
+	// Empty atomic inline boxes with an explicit dimension have real geometry
+	// even when there are no block-flow descendants to promote. Keep this
+	// narrow: text/inline-only content still needs inline formatting, which
+	// this block-flow layout subset does not implement.
+	hasContent := false
+	for _, child := range children {
+		if child.Type == xhtml.TextNode && strings.TrimSpace(child.Data) != "" {
+			hasContent = true
+			break
+		}
+		if child.Type == xhtml.ElementNode {
+			childStyle := computeNodeStyle(child, rules)
+			if childStyle["display"] != "none" {
+				hasContent = true
+				break
+			}
+		}
+	}
+	if hasContent {
+		return false
+	}
+	style := computeNodeStyle(node, rules)
+	_, hasWidth := layoutLengthValue(style["width"])
+	_, hasHeight := layoutLengthValue(style["height"])
+	return hasWidth || hasHeight
 }
 
 // isInlineLevelDisplay reports whether a computed display value has an
