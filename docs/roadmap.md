@@ -14715,3 +14715,13 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1317 record](development/1317-stage-block-list-item-flow-root-keyword-order-parity.md)
+
+
+### Stage 1318 — list-item flow-root descendant margin containment
+
+- [x] Add layout-level coverage for all six block/list-item/flow-root keyword permutations.
+- [x] Assert child-margin containment and unchanged following-sibling flow geometry.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1318 record](development/1318-stage-list-item-flow-root-descendant-margin-containment.md)
