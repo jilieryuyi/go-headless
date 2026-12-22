@@ -12902,3 +12902,15 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 **Implementation commit:** `c8b190d92177e3219763af2cfc4190b95d7a827e`.
 **Validation:** Stage 1551's new regression test has not yet been run locally.
+
+
+### Stage 1552 — Repair malformed HTML fixture in navigation regression test
+
+- [x] Locate the compiler error at `page_test.go:8497`.
+- [x] Replace the malformed double-quoted Go string with a raw string literal so the HTML `id="committed"` attribute is valid Go syntax.
+- [x] Keep the correction isolated to the existing `page_test.go`; no new test file and no production-code change.
+- [ ] Await the user's next local test result; this editing session did not run Go tests.
+- [x] Ignore CI completely.
+
+**Commit:** `1fbe5ea1d49fb874f4fceb8d7e5026f735e58202`.
+**Validation:** Source inspection confirms the reported malformed literal is corrected. Compilation and tests have not been executed in this editing session.
