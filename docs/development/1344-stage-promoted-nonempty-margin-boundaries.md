@@ -8,11 +8,15 @@ Ensure a non-empty block promoted through nested `display: contents` wrappers re
 
 The parent establishes a `flow-root` BFC and receives an empty/non-empty/empty sequence through recursively nested `display: contents` wrappers.
 
-- First empty block bottom margin -12px and middle block top margin +18px produce a 6px gap.
+- The first empty block's top +30px and bottom -12px margins collapse through to the middle block's top +18px margin. The resulting adjoining strut is +30px/-12px (=18px) from the parent's flow origin. The empty block's own `Content.Y` already includes its +30px top margin, so the measured offset from that content edge to the middle block is -12px.
 - Middle block has 10px of content, so its top and bottom margin struts cannot join across the block.
 - Middle block bottom margin -20px and last empty block top margin +25px produce a separate 5px gap.
 
 The test also verifies that exactly three block layout boxes are promoted and that the outer blocks remain empty.
+
+## Failure analysis and correction
+
+The initial assertion expected a 6px content-edge gap, but that incorrectly ignored the first empty block's +30px top margin, which is already reflected in its `Content.Y`. The actual -12px content-edge offset is consistent with the collapsed +30px/-12px strut from the parent's flow origin. The middle-to-last 5px gap remains the independent check that the non-empty block stops the strut from crossing its content.
 
 ## Implementation
 
