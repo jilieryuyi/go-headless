@@ -10827,6 +10827,17 @@ func TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts(
 			separator: `   `,
 			wantGap: 10,
 		},
+		{
+			name: "whitespace around text through nested contents remains a boundary",
+			separator: `   inline text   `,
+			wantGap: 23,
+		},
+		{
+			name: "whitespace around inline element through nested contents remains a boundary",
+			separator: `  <span class="inline">x</span>  `,
+			separatorStyle: `.inline { display: inline; }`,
+			wantGap: 23,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
