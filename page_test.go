@@ -9483,3 +9483,57 @@ func TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextError(t *testing
 		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
 	}
 }
+
+
+// TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation verifies that
+// request-context cancellation remains the primary result when the in-flight
+// host callback also panics before returning to the Runtime owner.
+func TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation(t *testing.T) {
+	ownerCtx, cancelOwner := context.WithCancel(context.Background())
+	defer cancelOwner()
+	owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, 59, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	requestCtx, cancelRequest := context.WithCancel(context.Background())
+	defer cancelRequest()
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	type requestResult struct {
+		value any
+		err   error
+	}
+	result := make(chan requestResult, 1)
+	go func() {
+		value, requestErr := owner.doForGeneration(requestCtx, 59, func(*headlessjs.Runtime) (any, error) {
+			close(callbackStarted)
+			<-releaseCallback
+			panic("canceled request callback sentinel")
+		})
+		result <- requestResult{value: value, err: requestErr}
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		t.Fatal("request callback did not start")
+	}
+	cancelRequest()
+	cancelOwner()
+	close(releaseCallback)
+
+	select {
+	case got := <-result:
+		if !errors.Is(got.err, context.Canceled) {
+			t.Fatalf("request error = %v, want context.Canceled to take precedence over callback panic", got.err)
+		}
+		if got.value != nil {
+			t.Fatalf("request value = %v, want nil after cancellation", got.value)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("request did not finish after cancellation and callback panic")
+	}
+}
