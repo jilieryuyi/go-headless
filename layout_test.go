@@ -2957,6 +2957,11 @@ func TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut(t *testing.
 			hidden: `<div class="hidden-parent"><div class="hidden-empty"></div></div>`,
 			wantGap: 20,
 		},
+		{
+			name: "inherited hidden empty block through nested contents wrappers",
+			hidden: `<div class="hidden-contents"><div class="contents"><div class="inherited-empty"></div></div></div>`,
+			wantGap: 20,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -2967,6 +2972,9 @@ func TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut(t *testing.
 				.empty { margin-top: -20px; margin-bottom: 15px; }
 				.hidden-parent { visibility: hidden; margin-top: 40px; margin-bottom: -5px; }
 				.hidden-empty { visibility: hidden; margin-top: 40px; margin-bottom: -5px; }
+				.hidden-contents { display: contents; visibility: hidden; }
+				.contents { display: contents; }
+				.inherited-empty { margin-top: 40px; margin-bottom: -5px; }
 				.second { display: flow-root; margin-top: 25px; }
 			</style></head><body>
 				<div class="first"><div class="first-child"></div></div>
