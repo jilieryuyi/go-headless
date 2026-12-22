@@ -1036,3 +1036,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Root cause | The regression incorrectly expected non-BFC containment to isolate the child's top margin. Size/style containment alone does not establish a BFC, so the child's 30px top margin correctly collapses with the parent's 10px top margin. |
 | Fix | Updated the existing grouped regression to assert parent/child Y=30 and content height 10, plus bottom-margin escape to the following sibling. Production BFC classification was not changed. |
 | Validation | Correction committed directly to `main` as `f61afae`. User-reported pre-fix failures are documented; rerun after correction is pending. CI ignored. |
+
+
+## BF-115 — Content visibility modes were missing layout-containment BFC boundaries
+
+| Field | Details |
+|---|---|
+| Symptom | Blocks using `content-visibility:auto` or `hidden` were not recognized as independent formatting-context roots by the BFC classifier. |
+| Root cause | The classifier inspected `contain` but not the layout-containment behavior implied by content visibility modes. |
+| Fix | Recognize `content-visibility:auto` and `hidden` as BFC roots; preserve `visible` as a non-BFC value. Add all three cases to the existing grouped margin-collapse regression. |
+| Scope | Formatting-context margin boundary only. Skipped subtree rendering, intrinsic-size placeholders, and full content-visibility behavior remain unimplemented. No new test file. |
+| Validation | Source and regression committed directly to `main` as `c14de45` and `6a2f87c`; local tests pending. CI ignored. |
