@@ -2026,3 +2026,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify percentage min/max-height in a nested BFC uses a border-box parent's content height, then resolves descendant percentage height against the constrained used content height | Regression coverage committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCPercentageHeightConstraintsUseParentContentBox` to existing `layout_test.go`. Parent border-box 400px with 30px vertical edges yields 370px content; child 60% min-height overrides 20% max-height, producing 222px border-box / 192px content; descendant 50% resolves to 96px. No production change/new test file. CI ignored. |
+
+### Stage 1452 — chained descendant percentage heights after nested BFC constraint resolution
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a constrained nested BFC establishes the correct percentage-height basis through multiple definite-height descendant BFC levels | Regression coverage committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCPercentageHeightPropagatesThroughDescendantChain` to existing `layout_test.go`. Expected content heights are 370px (outer), 192px (constrained middle), 96px (50% child), and 48px (50% grandchild), with a 20px natural leaf. No production change/new test file. CI ignored. |
