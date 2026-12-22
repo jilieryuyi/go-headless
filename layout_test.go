@@ -9887,3 +9887,66 @@ func TestDisplayEstablishesBlockFormattingContextMultiKeywordForms(t *testing.T)
 		})
 	}
 }
+
+
+
+func TestLayoutNonEmptyListItemDescendantMarginsCollapseAcrossAdjacentBFCs(t *testing.T) {
+	displays := []string{
+		"block flow list-item", "block list-item flow", "flow block list-item",
+		"flow list-item block", "list-item block flow", "list-item flow block",
+	}
+	tests := []struct {
+		name string
+		firstBottom, itemTop, childTop, childBottom, itemBottom, secondTop string
+		wantGap float64
+	}{
+		{name: "mixed-sign margins", firstBottom: "30px", itemTop: "-20px", childTop: "15px", childBottom: "25px", itemBottom: "-10px", secondTop: "20px", wantGap: 35},
+		{name: "negative margin struts", firstBottom: "-20px", itemTop: "25px", childTop: "-35px", childBottom: "-10px", itemBottom: "-35px", secondTop: "-15px", wantGap: -35},
+		{name: "positive margins", firstBottom: "12px", itemTop: "8px", childTop: "15px", childBottom: "10px", itemBottom: "15px", secondTop: "20px", wantGap: 45},
+	}
+	for _, display := range displays {
+		for _, tc := range tests {
+			t.Run(display+"/"+tc.name, func(t *testing.T) {
+				source := `<html><head><style>
+					body { margin: 0; }
+					.first { display: flow-root; margin-bottom: FIRST_BOTTOM; }
+					.item { display: DISPLAY; margin-top: ITEM_TOP; margin-bottom: ITEM_BOTTOM; }
+					.item-content { height: 10px; margin-top: CHILD_TOP; margin-bottom: CHILD_BOTTOM; }
+					.second { display: flow-root; margin-top: SECOND_TOP; }
+					.bfc-content { height: 10px; }
+				</style></head><body>
+					<div class="first"><div class="bfc-content"></div></div>
+					<div class="item"><div class="item-content"></div></div>
+					<div class="second"><div class="bfc-content"></div></div>
+				</body></html>`
+				for old, value := range map[string]string{
+					"DISPLAY": display, "FIRST_BOTTOM": tc.firstBottom,
+					"ITEM_TOP": tc.itemTop, "CHILD_TOP": tc.childTop,
+					"CHILD_BOTTOM": tc.childBottom, "ITEM_BOTTOM": tc.itemBottom,
+					"SECOND_TOP": tc.secondTop,
+				} {
+					source = strings.ReplaceAll(source, old, value)
+				}
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				body := boxes[0].Children[0]
+				if len(body.Children) != 3 || len(body.Children[0].Children) != 1 ||
+					len(body.Children[1].Children) != 1 || len(body.Children[2].Children) != 1 {
+					t.Fatalf("unexpected adjacent-BFC/list-item structure: %+v", body.Children)
+				}
+				first, item, second := body.Children[0], body.Children[1], body.Children[2]
+				content := item.Children[0]
+				if item.Content.Height != 10 || content.Content.Height != 10 {
+					t.Fatalf("list-item and its content heights = %v/%v, want 10/10", item.Content.Height, content.Content.Height)
+				}
+				got := second.Content.Y - (first.Content.Y + first.Content.Height)
+				if got != tc.wantGap {
+					t.Fatalf("descendant/list-item/BFC margin gap = %v, want %v; display=%q first=%+v item=%+v content=%+v second=%+v",
+						got, tc.wantGap, display, first, item, content, second)
+				}
+			})
+		}
+	}
+}
