@@ -591,6 +591,13 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 		"flex", "inline-flex", "grid", "inline-grid":
 		return true
 	}
+	// Absolutely and fixed positioned boxes establish an independent
+	// formatting context for their in-flow descendants. Their out-of-flow
+	// positioning is not yet implemented, but child margins must not escape.
+	switch value := strings.ToLower(strings.TrimSpace(style["position"])); value {
+	case "absolute", "fixed":
+		return true
+	}
 	// Floats establish an independent block formatting context even though
 	// float positioning itself is not yet implemented by this layout engine.
 	switch value := strings.ToLower(strings.TrimSpace(style["float"])); value {
