@@ -1716,3 +1716,18 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1341 — preserve empty-block margin struts through display: contents](docs/development/1341-stage-empty-struts-display-contents.md)
+
+
+### Stage 1342 — preserve promoted empty-sibling margin struts through display: contents
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover multiple empty block siblings promoted through one `display: contents` wrapper, rather than only a single nested descendant chain.
+- [x] Verify sibling positive/negative margin extrema collapse to 10px inside the parent `flow-root` BFC.
+- [x] Add a variant with whitespace, a comment, and a `display: none` subtree between promoted siblings; hidden descendant margins must not participate.
+- [x] Assert two visible promoted child boxes, parent content height, parent bottom margin, and following sibling position.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1338–1342 focused tests, display-contents/empty-sibling/BFC margin regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1342 — preserve promoted empty-sibling margin struts through display: contents](docs/development/1342-stage-display-contents-empty-sibling-struts.md)
