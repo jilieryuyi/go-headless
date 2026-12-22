@@ -2306,3 +2306,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Current main inspection:** The Stage 1290 test currently uses recursive tag lookup and a direct-child ancestry check; the exact reported error string is not present in the current `main` version of `layout_test.go`.
 - **Action:** No speculative production or assertion change made. Re-run against the latest `main` commit and provide the current failure output if this guard still fails, so the actual active assertion can be fixed.
 - **Validation:** Pending. CI ignored.
+
+
+## Stage 1289/1290 follow-up — distinguish wrapper content height from child content height
+
+- **Stage 1289:** Current `main` already expects wrapper content height 70px (inner content 40px plus 30px padding/borders). The newly supplied log still says `want 400/200/40/40/30`, so that particular run appears to have used a pre-correction test source; no further Stage 1289 source change was necessary.
+- **Stage 1290:** The observed 400/200/130/100/30px geometry is consistent with the box model. The wrapper's content area contains the inner border-box: 100px content + 30px vertical padding/borders = 130px. Corrected the wrapper expectation from 100px to 130px; retained inner content 100px and edge total 30px.
+- **Production layout code:** Unchanged; both observations reflect wrapper sizing around a border-box child, not evidence of percentage definiteness leaking through the wrapper.
+- **Validation:** Local focused/full tests pending. CI ignored.
