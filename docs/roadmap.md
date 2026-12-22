@@ -14051,3 +14051,18 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual output.
 - **Commit:** `b5e26f430413705dae674dd378c6cd7f9c4ff9c7`.
 - CI ignored.
+
+
+### Stage 1171 — Mixed-sign nested empty-block margin strut
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a negative-dominant mixed-sign margin combination around nested promoted empty blocks.
+- [x] Preserve two nested `display: contents` wrappers around each empty block.
+- [x] Assert both empty blocks remain zero-height.
+- [x] Assert positive/negative extrema collapse to a -5px gap.
+- [x] Assert the following BFC remains 10px high.
+- [x] Keep the regression in the existing `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual output.
+- **Commit:** `d65b5846642c2742a54821dfeef45200b1f0a025`.
+- CI ignored.
