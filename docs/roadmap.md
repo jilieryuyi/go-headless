@@ -14757,3 +14757,14 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1321 record](development/1321-stage-empty-list-item-margin-struts-across-bfc-boundaries.md)
+
+
+### Stage 1322 — non-empty list-item margins against adjacent BFCs
+
+- [x] Cover a non-empty list-item flow box between two flow-root BFC siblings.
+- [x] Exercise six display keyword orders and positive, negative, mixed-sign margins.
+- [x] Assert the real inter-BFC gap, including list-item content height.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1322 record](development/1322-stage-non-empty-list-item-margins-adjacent-bfcs.md)
