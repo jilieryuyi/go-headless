@@ -788,6 +788,14 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	if len(source) > maxScriptBytes {
 		return nil, errors.New("goheadless: JavaScript source exceeds the configured size limit")
 	}
+	// Closed is protected by navMu. Do not hold navMu while waiting for jsMu:
+	// navigation commit takes those locks in that order.
+	p.navMu.Lock()
+	closed := p.closed
+	p.navMu.Unlock()
+	if closed {
+		return nil, errors.New("goheadless: page is closed")
+	}
 
 	p.jsMu.Lock()
 	if p.document == nil || p.jsOwner == nil || p.jsGeneration == 0 {
@@ -842,14 +850,22 @@ func (p *Page) Close() error {
 	if cancelNavigation != nil {
 		cancelNavigation()
 	}
+	// Snapshot the owner, then stop it without holding jsMu. Eval holds jsMu
+	// while waiting for its Runtime request; closing the owner first interrupts
+	// an executing script and lets Eval release jsMu instead of waiting for its
+	// per-script timeout. Reacquire jsMu only to detach the same owner.
 	p.jsMu.Lock()
 	owner := p.jsOwner
-	p.jsOwner = nil
-	p.jsGeneration = 0
 	p.jsMu.Unlock()
 	if owner != nil {
 		owner.close()
 	}
+	p.jsMu.Lock()
+	if p.jsOwner == owner {
+		p.jsOwner = nil
+		p.jsGeneration = 0
+	}
+	p.jsMu.Unlock()
 	if p.browser != nil {
 		p.browser.mu.Lock()
 		delete(p.browser.pages, p)
