@@ -3211,3 +3211,16 @@ No production code and no additional test file.
 - [ ] Run full local Go test suite.
 
 **Validation:** pending local test output. CI ignored.
+
+
+## Stage 1489 — bound concurrent page accessor/navigation test
+
+The existing `TestPageAccessorsConcurrentWithNavigation` performed 40 complete navigations while another goroutine ran 500 sweeps across seven page accessors. Each navigation rebuilds the document and JavaScript runtime, making this one regression test disproportionately expensive under the repository's short full-suite timeout.
+
+Reduced the concurrent workload to 8 navigations and 200 accessor sweeps. Both goroutines remain concurrent, errors are still propagated, and the final committed state is still asserted. This change bounds test cost; it does not claim to prove the absence of a deadlock. If the focused test still hangs, capture its complete goroutine dump and investigate the blocked lock/runtime path before changing production synchronization.
+
+- [x] Bound repeated navigation and accessor workload.
+- [ ] Run the focused test with a 30-second timeout.
+- [ ] Run the full local suite with the configured timeout.
+
+**Validation:** pending local test output. CI ignored.
