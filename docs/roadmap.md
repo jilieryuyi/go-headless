@@ -13517,3 +13517,15 @@ Status: regression committed; local validation pending.
 - [x] Assert min constraints win after border-box edge accounting.
 - [ ] Run focused and full local test/vet commands; repair failures and continue.
 - [ ] Ignore GitHub Actions results.
+
+
+### Stage 1208 — Percentage height definiteness in empty-block margin collapse
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING**
+
+- [x] Audit emptyBlockSubtree against the percentage-height resolution rules used by layoutBlock.
+- [x] Treat unresolved percentage heights as auto for empty-through margin collapsing.
+- [x] Preserve collapse for a definite 0% height and retain the barrier for a definite non-zero percentage height.
+- [x] Add one table-driven regression to the existing layout_test.go layout suite; no new test file.
+- [ ] Run the focused regression, complete layout suite, full Go tests, and vet with 10-second timeouts.
+- Continue to Stage 1209 after recording exact local results; GitHub CI status is informational only.
