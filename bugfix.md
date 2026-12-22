@@ -3674,3 +3674,12 @@ Added `TestLayoutOverflowClipEdgeDiscoverySkipsHiddenAndWhitespaceButHonorsInlin
 ## Stage 1537 — promoted BFC roots and clip edge collapse
 
 Added `TestLayoutOverflowClipPromotedBFCStopsOnlyItsAdjacentOuterEdge` to the existing `layout_test.go`. It covers leading, trailing, and interior nested `flow-root` descendants promoted through `display:contents`, using large signed margins to detect leakage across BFC boundaries. No production change or new test file. Local Go validation remains pending. CI ignored.
+
+
+## Stage 1540 — interrupted VM loop re-entered try execution indefinitely
+
+The VM's `runTryInner` recovered every panic and passed it to `handleThrow`. For uncatchable engine errors such as `InterruptedError`, `exceptionFromValue` returns nil. The outer `runTry` loop then interpreted that nil as a completed ordinary execution and resumed at the same program counter while the interrupt flag remained set. This prevented cancellation from returning to the Runtime owner and caused navigation/Eval cancellation tests to time out.
+
+Fix: detect uncatchable exceptions in `runTryInner` and re-panic them so `Runtime.RunProgram` handles them through its existing uncatchable-error path. Added `TestRuntimeInterruptEscapesJavaScriptTryCatch` to the existing `js/runtime_interrupt_test.go`; it verifies interruption cannot be swallowed by JS catch, returns promptly, and leaves the Runtime reusable.
+
+Focused and full local Go test execution remain pending. CI ignored.
