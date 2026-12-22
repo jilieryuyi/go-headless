@@ -5722,7 +5722,9 @@ func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
 		{name: "modern inline grid element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline grid;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "modern inline table element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline table;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "negative margins remain separate", separator: "inline text", firstBottom: "-20px", secondTop: "-30px", wantGap: -50},
+		{name: "negative margins remain separate through nested contents", separator: `<div style="display: contents"><section style="display: contents">inline text</section></div>`, firstBottom: "-20px", secondTop: "-30px", wantGap: -50},
 		{name: "mixed-sign margins remain separate", separator: "inline text", firstBottom: "20px", secondTop: "-30px", wantGap: -10},
+		{name: "mixed-sign margins remain separate through nested contents", separator: `<div style="display: contents"><section style="display: contents">inline text</section></div>`, firstBottom: "20px", secondTop: "-30px", wantGap: -10},
 		{name: "whitespace text preserves block adjacency", separator: "   ", firstBottom: "20px", secondTop: "30px", wantGap: 30},
 		{name: "display none preserves block adjacency", separator: `<span class="separator">x</span>`, separatorStyle: "display: none;", firstBottom: "20px", secondTop: "30px", wantGap: 30},
 	}
