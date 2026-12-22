@@ -16469,15 +16469,15 @@ func TestLayoutNestedOverflowClipInternalSiblingMarginsDoNotMoveOuterFlow(t *tes
 		return parent, parent.Children[0], parent.Children[1], parent.Children[1].Children[0], parent.Children[2]
 	}
 
-	base := layout("12px", "-5px")
-	largePositive := layout("700px", "600px")
-	largeNegative := layout("-800px", "-900px")
+	baseParent, baseBefore, baseOuter, baseClip, baseAfter := layout("12px", "-5px")
+	positiveParent, positiveBefore, positiveOuter, positiveClip, positiveAfter := layout("700px", "600px")
+	negativeParent, negativeBefore, negativeOuter, negativeClip, negativeAfter := layout("-800px", "-900px")
 	for name, boxes := range map[string][3]*LayoutBox{
-		"parent BFC": {base[0], largePositive[0], largeNegative[0]},
-		"preceding sibling": {base[1], largePositive[1], largeNegative[1]},
-		"outer ancestor": {base[2], largePositive[2], largeNegative[2]},
-		"overflow clip": {base[3], largePositive[3], largeNegative[3]},
-		"following sibling": {base[4], largePositive[4], largeNegative[4]},
+		"parent BFC": {baseParent, positiveParent, negativeParent},
+		"preceding sibling": {baseBefore, positiveBefore, negativeBefore},
+		"outer ancestor": {baseOuter, positiveOuter, negativeOuter},
+		"overflow clip": {baseClip, positiveClip, negativeClip},
+		"following sibling": {baseAfter, positiveAfter, negativeAfter},
 	} {
 		for variant := 1; variant < len(boxes); variant++ {
 			if boxes[0].Content.Y != boxes[variant].Content.Y ||
