@@ -3811,3 +3811,42 @@ func TestLayoutBorderBoxMaxWidthIncludesHorizontalEdges(t *testing.T) {
   t.Errorf("content x = %v, want 5", box.Content.X)
  }
 }
+
+
+// Stage 1186: border-box width constraints clamp negative content width after edges.
+func TestLayoutBorderBoxWidthClampsBelowHorizontalEdges(t *testing.T) {
+ for _, tc := range []struct {
+  name, constraints string
+ }{
+  {"fixed width", "width: 10px;"},
+  {"max width", "width: 20px; max-width: 10px;"},
+  {"min width", "width: 10px; min-width: 12px;"},
+ } {
+  t.Run(tc.name, func(t *testing.T) {
+   source := fmt.Sprintf(`<html><head><style>
+    body { margin: 0; }
+    .box { box-sizing: border-box; border-style: solid;
+     border-left-width: 2px; border-right-width: 3px;
+     padding-left: 6px; padding-right: 6px; %s }
+   </style></head><body><div class="box"></div></body></html>`, tc.constraints)
+   doc, err := parseDocument(strings.NewReader(source))
+   if err != nil { t.Fatal(err) }
+   boxes, err := doc.Layout(800, 600)
+   if err != nil { t.Fatal(err) }
+   if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+    t.Fatalf("unexpected layout structure: %+v", boxes)
+   }
+   box := boxes[0].Children[0].Children[0]
+   if box.Content.Width != 0 {
+    t.Errorf("border-box content width = %v, want 0 when horizontal edges exceed constraint", box.Content.Width)
+   }
+   if box.Content.X != 8 {
+    t.Errorf("content x = %v, want 8 (left border + padding)", box.Content.X)
+   }
+   if box.BorderLeft != 2 || box.BorderRight != 3 || box.PaddingLeft != 6 || box.PaddingRight != 6 {
+    t.Errorf("horizontal edges changed while clamping content: border=(%v,%v) padding=(%v,%v)",
+     box.BorderLeft, box.BorderRight, box.PaddingLeft, box.PaddingRight)
+   }
+  })
+ }
+}
