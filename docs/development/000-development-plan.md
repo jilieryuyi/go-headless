@@ -12789,3 +12789,13 @@ Correction commits: `69ac77dc5558a0fb3282a5a765a347114cbc1771`, `f7f9da5173cf94b
 - [x] CI ignored.
 
 Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a94305461a21b47ad004927a95a5197101e7`.
+
+
+### Stage 1543 — Page context-cancellation investigation
+
+- [x] Audit navigation script and Eval cancellation context propagation through `pageRuntimeOwner.doForGeneration`.
+- [x] Confirm the owner is the sole interrupt watcher and joins it before clearing Runtime interrupt state.
+- [x] Confirm VM bytecode loop polls the interrupt flag.
+- [ ] Isolate the exact Page cancellation timeout from a fresh focused stack trace before changing synchronization.
+- [ ] Add regression coverage alongside existing Page/owner tests; avoid a new test file.
+- [x] CI ignored; local test execution remains user-run.
