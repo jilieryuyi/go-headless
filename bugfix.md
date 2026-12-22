@@ -4580,3 +4580,19 @@ go test ./... -count=1 -v -timeout 60s
 - **Action:** no speculative production patch. Run the focused test with `-timeout 15s` and the complete local suite with `-timeout 60s`, both with `GOTRACEBACK=all`. If the focused run fails, preserve its complete output and goroutine dump.
 - **Test organization:** retain coverage in `page_test.go`; do not create a separate test file.
 - **CI:** ignored completely.
+
+### BF-146 — Parser-blocking fetch async-error test reported at package-wide 10s deadline
+
+- **Target:** `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch` in the existing `page_pipeline_test.go`.
+- **Observed report:** `panic: test timed out after 10s`; the target is listed as running for `(0s)`; the supplied goroutine output is truncated.
+- **Existing regression behavior:** a short async external script throws; its script-element error listener queues a microtask; a slower parser-blocking external script must not begin until that error event and microtask checkpoint have run. The test then verifies script order and `DOMContentLoaded` lifecycle order.
+- **Diagnostics already in source:** a test-local 7s watchdog logs the current phase, Runtime-owner execution/queue/completion state, fetcher activity, and all goroutine stacks. No such watchdog output or complete target-test stack was included in the supplied excerpt.
+- **Assessment:** the Go `-timeout 10s` deadline covers the whole package test binary, not only this test. Since the target is shown at `(0s)` and no local watchdog report is present, aggregate package runtime is the leading explanation; an isolated scheduler defect is not established.
+- **Action:** no speculative production change to script scheduling, async completion delivery, or microtask pumping. Run the target alone with `-timeout 15s`, then run `go test ./... -timeout 60s`. If the focused test fails, retain the full watchdog output and goroutine dump and fix the exact blocked handoff.
+- **Organization/policy:** retain the test in `page_pipeline_test.go`; no new test file. CI ignored completely.
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
