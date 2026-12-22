@@ -5264,4 +5264,15 @@ go test ./... -count=1 -v -timeout 300s
 | Record Stage 1709 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Mixed fixed/auto and fully fixed margin cases are validated. |
 | Verify horizontal placement follows used margins | Regression assertion added; validation pending | 100% test implementation | Extended `TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins` to assert `atomic.Content.X == parent.Content.X + used margin-left` for every LTR/RTL, display-order, and display:contents case. This catches a mismatch where reported margin fields are correct but the actual content box is still shifted incorrectly. |
 | Keep regression tests grouped | Complete | 100% | Extends the existing `layout_test.go` test; no new test file. |
-| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. CI ignored. |
+| Validate focused and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1710. Do not rerun the already-passed suite. |
+
+
+### Stage 1711 — Preserve fixed atomic inline margins when min/max width clamps the content (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1710 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed, including the actual content-X positioning assertion for fixed and auto margin combinations. |
+| Cover min-width and max-width clamping | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossWidthClamping` to `layout_test.go`. It verifies min-width expands a 60px specified width to 80px and max-width contracts 120px to 90px. |
+| Preserve fixed margins, placement, and child layout | Implemented in regression | 100% | Both LTR and RTL containing blocks and both modern display keyword orders assert 13px/17px used margins, content X at parent X + 13px, and a retained 10px child. |
+| Keep test organization | Complete | 100% | Adds coverage to existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossWidthClamping$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
