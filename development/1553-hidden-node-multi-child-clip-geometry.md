@@ -15,7 +15,7 @@ Verify that `display:none` descendants nested before, between, and after visible
 
 ## Status
 
-Regression test committed on `main` in `c9e58890b429cf3a8965bba1aeaf4102e93d3e47`. Focused and full local validation pending. CI ignored.
+Regression test committed on `main` in `c9e58890b429cf3a8965bba1aeaf4102e93d3e47`; nil-safe source-node lookup and gofmt-style formatting hardened in `5b92c00f910847859f051b289a844d863b777d5f`. Focused and full local validation pending. CI ignored.
 
 ## Validation
 
