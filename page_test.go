@@ -8980,3 +8980,41 @@ func TestBrowserCloseStopsRemainingPageLifecycleCallbacks(t *testing.T) {
 		if first != 1 || second != 0 { t.Fatalf("OnChange callbacks = (%d, %d), want (1, 0)", first, second) }
 	})
 }
+
+
+// TestBrowserCloseFromOnRequestStopsNavigationDispatch verifies that closing
+// the Browser from a pre-commit request observer cancels that candidate and
+// prevents later observers from receiving the same response.
+func TestBrowserCloseFromOnRequestStopsNavigationDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><body><p id='candidate'>candidate</p></body></html>")
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	committed := page.Document()
+	if committed == nil { t.Fatal("initial navigation did not commit a Document") }
+
+	first, second := 0, 0
+	page.OnRequest(func(*http.Request, *http.Response) {
+		first++
+		if err := browser.Close(); err != nil { t.Errorf("Browser.Close in OnRequest callback: %v", err) }
+	})
+	page.OnRequest(func(*http.Request, *http.Response) { second++ })
+
+	err = page.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil || !strings.Contains(err.Error(), "navigation superseded by a newer navigation") {
+		t.Fatalf("Navigate error = %v, want superseded navigation error", err)
+	}
+	if first != 1 || second != 0 {
+		t.Fatalf("OnRequest callbacks = (%d, %d), want (1, 0)", first, second)
+	}
+	if got := page.Document(); got != committed {
+		t.Fatal("pre-commit Browser.Close replaced the previously committed Document")
+	}
+}
