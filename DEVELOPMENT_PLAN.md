@@ -1394,3 +1394,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1317 — block list-item flow-root keyword-order parity](docs/development/1317-stage-block-list-item-flow-root-keyword-order-parity.md)
+
+
+### Stage 1318 — list-item flow-root descendant margin containment
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a real layout regression for all six valid permutations of block-outer `flow-root` + `list-item` display.
+- [x] Verify the list-item BFC contains its first child's top margin while preserving the following sibling's external margin flow.
+- [x] Reuse `layout_test.go`; no production change and no new test file.
+- [ ] Run focused list-item margin/BFC tests, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1318 — list-item flow-root descendant margin containment](docs/development/1318-stage-list-item-flow-root-descendant-margin-containment.md)
