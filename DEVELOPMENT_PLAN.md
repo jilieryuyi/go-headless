@@ -704,3 +704,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Ensure it takes the semantic-only path | Implemented | 100% implementation | The target loop recognizes the inline outer display, asserts BFC classification, and returns before block geometry child indexing. |
 | Preserve grouped test layout | Complete | 100% implementation | Existing `layout_test.go` only; no production change or additional test file. |
 | Run focused and full local tests | Pending user execution | 0% validation | Commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1089 — Guard inline BFC regression rows against block-only geometry assumptions (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Detect inline outer display rows before block geometry indexing | Implemented | 100% implementation | The existing grouped BFC test now asserts both display-level and style-map BFC classification, then returns before indexing layout children omitted by the block-only engine. |
+| Preserve the exact reported regression input | Added | 100% implementation | `display: inline list-item flow-root` remains in the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table. |
+| Keep tests consolidated | Complete | 100% implementation | Only `layout_test.go` is used; no new test file and no production behavior change. |
+| Run focused and full local tests | Pending user execution | 0% validation | Run the commands recorded in `bugfix.md`; record actual local results. CI ignored. |
