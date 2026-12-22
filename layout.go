@@ -1340,8 +1340,9 @@ func inFlowBlockChildren(node *xhtml.Node, rules []cssRule) []*xhtml.Node {
 // internal to an empty block subtree. Top and bottom edges are reconstructed
 // independently from laid-out descendants because a zero-height specified
 // box may not have folded its last child's bottom strut into its own box.
-// The root bottomMarginStrut is then unioned as well: it preserves extrema
-// already accumulated by layoutBlock, and addStrut is idempotent for them.
+// The root bottomMarginStrut is normally unioned as well to preserve extrema
+// already accumulated by layoutBlock; multiple-child overflow:clip is the
+// exception because that strut also contains internal sibling margins.
 func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
 	if node == nil || box == nil {
 		return verticalMarginStrut{}
@@ -1367,8 +1368,8 @@ func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) ve
 // bottomMarginStrut: a zero-height specified box can be empty for sibling-flow
 // accounting while still preventing layoutBlock from folding its last child's
 // bottom strut into that box. The descendant walk recovers that edge; the
-// caller unions the root strut to retain extrema already accumulated during
-// layout without changing either extreme.
+// caller normally unions the root strut to retain extrema already accumulated
+// during layout, except when those extrema include internal clip sibling margins.
 func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
 	if node == nil || box == nil {
 		return verticalMarginStrut{}
@@ -1382,8 +1383,8 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 	if establishesBlockFormattingContext(style) {
 		return strut
 	}
-	first, last := firstInFlowBlockChild(node, rules), lastInFlowBlockChild(node, rules)
-	if overflowClipAllowsEmptyThrough(style) && first != nil && last != nil && first != last {
+	firstChild, lastChild := firstInFlowBlockChild(node, rules), lastInFlowBlockChild(node, rules)
+	if overflowClipAllowsEmptyThrough(style) && firstChild != nil && lastChild != nil && firstChild != lastChild {
 		// The accumulated bottom strut includes margins between the clip's
 		// children. Those are internal sibling margins, not part of the
 		// clip's external bottom edge; rebuild it from the authored edge.
