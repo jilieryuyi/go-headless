@@ -15115,3 +15115,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure layout value normalization trims only CSS whitespace and preserves NBSP in authored values | Implementation and grouped regression coverage committed; local execution pending | 100% implementation | Replaced layout-side Unicode-aware trimming with the shared `trimCSSWhitespace` helper. Added tests for CSS whitespace and NBSP in lengths, percentages, and signed values, reusing `layout_test.go`. CI ignored as requested. |
+
+
+### Stage 1489 — CSS dimension token boundaries and escaped units
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep CSS dimension parsing token-accurate and consistent for signed and non-negative pixel lengths | Implementation and grouped regression coverage committed; local execution pending | 100% implementation | Shared length normalization now decodes escaped `px` units for positive and negative lengths, while rejecting whitespace between number and unit. Tests are grouped in `layout_test.go`; CI ignored. |
