@@ -3650,3 +3650,10 @@ The clip-through optimization previously counted only block children. Inline con
 Updated the top- and bottom-edge through-strut guards to require the candidate empty block to be both the first and last in-flow block child. Those helpers account for flattened inline content. Added a paired regression to the existing `layout_test.go` for leading text and trailing inline content nested through `display:contents`.
 
 Focused and full local Go validation remain pending. CI ignored.
+
+
+## Stage 1534 — signed extrema at clip inline boundaries
+
+Added four table-driven regression cases to the existing `layout_test.go`. They verify that leading/trailing inline content promoted through `display:contents` blocks the corresponding `overflow:clip` edge while the opposite edge retains both positive and negative margin extrema. Cases include mixed-sign margins and reversed signs with negative clip margins.
+
+No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
