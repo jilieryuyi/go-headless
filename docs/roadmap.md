@@ -15129,3 +15129,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Validate CSS numeric grammar before parsing layout lengths and percentages | Implementation and grouped regression coverage committed; local execution pending | 100% implementation | Added a shared complete-token validator for integer, fractional, and exponent numbers; rejects trailing decimal points and incomplete exponents. Tests remain in `layout_test.go`; CI ignored. |
+
+
+### Stage 1491 — invalid dimension handling across sizing and margin collapse
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify malformed dimensions are ignored consistently by sizing, margins, and collapse classification | Regression coverage committed; local execution pending | 100% audit and coverage | Added grouped checks for malformed lengths/percentages, margin fallback, and valid sizing barriers in the existing `layout_test.go`. No implementation defect found in the audited paths. CI ignored. |
