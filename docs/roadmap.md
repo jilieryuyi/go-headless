@@ -14986,3 +14986,11 @@ Status: regression committed; local validation pending.
 | Verify that a descendant `flow-root` terminates bottom-edge margin-strut collection and prevents its own descendants' signed margins from leaking outward | Regression test committed; local validation pending | 100% implementation | Added `TestLayoutNestedEmptyBottomMarginStrutStopsAtDescendantBFC` to the existing `layout_test.go`. The outer empty block contributes +12px; the nested BFC has +90px and its child -40px, neither of which may enter the outer bottom-edge strut. No production change or new test file. CI ignored. |
 
 - [Stage 1473 record](development/1473-stage-nested-empty-bottom-strut-bfc-boundary.md)
+
+### Stage 1474 — stop nested empty top-strut traversal at BFC boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent a descendant BFC's top margin from leaking into an ancestor's empty top-edge margin strut | Implementation and regression committed; local validation pending | 100% implementation | Code review found the top-edge walker recursed into descendant BFCs and included their own top margin, unlike the bottom-edge walker. `emptyBlockTopMarginStrut` now treats a descendant BFC as a boundary while keeping its layout-box index aligned. Added `TestLayoutNestedEmptyTopMarginStrutStopsAtDescendantBFC` to the existing `layout_test.go`. CI ignored. |
+
+- [Stage 1474 record](development/1474-stage-nested-empty-top-strut-bfc-boundary.md)
