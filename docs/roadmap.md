@@ -15075,3 +15075,8 @@ The case with a block child, then inline content, then another block now asserts
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure whitespace-only flattened text and empty contents wrappers do not block first/last block-child discovery | Regression committed; local validation pending | 100% implementation | Extended `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` with leading/trailing whitespace and empty-wrapper cases. Production code unchanged; existing test file reused. CI ignored. |
+
+
+### Stage 1485 — correct raw-string whitespace fixtures
+
+Fixed the two Stage 1484 test cases: actual newline characters now appear in the Go raw-string HTML fixtures instead of literal \n. This restores the intended whitespace-only input; no production algorithm change. Local validation pending; CI ignored.
