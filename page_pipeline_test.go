@@ -2951,16 +2951,6 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	// Expose whether the Runtime owner is blocked while pumping jobs after a
-	// host completion. This wrapper is test-only and preserves the real handler.
-	wakeHandler := session.owner.wakeHandler
-	if wakeHandler != nil {
-		session.owner.wakeHandler = func(runtime *headlessjs.Runtime) {
-			diagnosticPhase.Store("owner wake handler entered")
-			wakeHandler(runtime)
-			diagnosticPhase.Store("owner wake handler returned")
-		}
-	}
 	var errorEvents int
 	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() })
 
