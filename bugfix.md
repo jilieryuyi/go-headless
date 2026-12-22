@@ -3988,3 +3988,11 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Fix:** the test executor now rejects both a failed assertion and a nil asserted pointer before dereferencing it.
 - **Commit:** `61e4648f05d5541e9891f45ec723d419114309ed`.
 - **Validation:** source edit committed; local full-suite test remains pending. CI ignored.
+
+
+## 2026-12-23 — Build failure: `ScriptRecord` is a value, not a pointer
+
+- **Error:** `execution.Record == nil` did not compile because `ScriptExecution.Record` has type `ScriptRecord` (a value type).
+- **Fix:** removed the invalid nil comparison. Kept the independent `execution.Runtime` assertion check for a typed-nil `*headlessjs.Runtime`.
+- **Commit:** `a5a3f16f79fe3cb0c34bfaefaf459000c00550af`.
+- **Validation:** source correction committed; local `go test ./... -count=1 -v -timeout 10s` remains pending. CI ignored.
