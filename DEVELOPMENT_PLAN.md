@@ -1122,3 +1122,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1297 — nested BFC percentage min-height fixture corrections](docs/development/1297-stage-nested-bfc-min-height-fixture-corrections.md)
+
+
+### Stage 1298 — paired ancestor percentage min/max isolation
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover paired percentage `min-height: 25%` and `max-height: 50%` on an intermediate auto-height BFC, with paired percentage min/max constraints on the grandchild content-box BFC.
+- [x] Verify the middle clamps to 200px while its specified height remains auto, and wrapper remains 130px.
+- [x] Verify the inner natural content remains 40px; its paired percentage constraints must not resolve through the wrapper.
+- [x] Reuse `layout_test.go`; no new test file or production layout change.
+- [ ] Run focused regressions, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1298 — paired ancestor percentage min/max isolation](docs/development/1298-stage-paired-ancestor-percentage-min-max-isolation.md)
