@@ -1491,3 +1491,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Inline list-item display classifier accepted invalid inner types (2026-12-22)
+
+- **Finding:** `isInlineLevelDisplay` previously accepted any recognized inner display token alongside `list-item`. That incorrectly classified invalid values such as `inline list-item grid` and `inline list-item table` as valid inline outer display forms. The CSS display-listitem grammar permits only `flow` or `flow-root` as its optional inner type.
+- **Fix:** Track the parsed inner type and reject combinations where `list-item` is paired with anything other than `flow` or `flow-root`. Valid forms without an inner type and valid flow/flow-root forms remain supported.
+- **Tests:** Extended the existing `TestIsInlineLevelDisplay` table with valid and invalid list-item combinations. No new test file.
+- **Commits:** production `ea8df2cadbccbf084e2ef7dafbed24b6c599b308`; tests `a616dc9e90d43397d982e6d539d299318ca6094c`.
+- **Validation:** Source changes committed; Go test execution remains pending in the user's local environment. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestIsInlineLevelDisplay|TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
