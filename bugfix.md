@@ -2539,3 +2539,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged in this stage; adjust only if local regression results expose a concrete layout defect.
 - **Validation:** User-local focused and full tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1323](docs/development/1323-stage-non-empty-list-item-descendant-margin-struts-adjacent-bfcs.md).
+
+
+## Stage 1324 — list-item padding contains descendant margin struts
+
+- **Coverage gap:** Stage 1323 verifies child margins propagate through an unpadded non-empty list-item; it does not verify the padding barrier that must contain those margins.
+- **Regression:** Added `TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs` to `layout_test.go`, covering six block/flow/list-item display permutations.
+- **Expected behavior:** 1px top/bottom padding contains the child's large vertical margins; list-item height remains 12px, child content height remains 10px, and only the list-item's own margins participate in adjacent BFC sibling collapse.
+- **Production code:** Unchanged pending local regression results.
+- **Validation:** Focused/full tests and vet pending. CI ignored.
+- **Plan:** [Stage 1324](docs/development/1324-stage-list-item-padding-contains-descendant-margin-struts.md).
