@@ -2185,3 +2185,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Test commit:** `d48908913d93799478240142e9a3fe1ab62001f6`.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1283](docs/development/1283-stage-multilevel-bfc-percentage-max-height-definiteness.md).
+
+
+## Stage 1284 — resolved percentage max-height does not establish definiteness
+
+- **Coverage gap:** Stage 1283 covers unresolved percentage max-height through auto-height ancestors. The complementary case was missing: a percentage max-height that successfully resolves against a definite containing block, clamps an intermediate auto-height BFC, but must not make that intermediate specified height definite for deeper percentage constraints.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotEstablishDefiniteness` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/inner content heights are 400px/200px/260px; inner border-box vertical padding and borders total 30px. The deeper percentage-height child remains auto at 260px.
+- **Production code:** No change; regression coverage only.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1284](docs/development/1284-stage-resolved-percentage-max-height-definiteness.md).
