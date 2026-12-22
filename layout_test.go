@@ -9250,6 +9250,14 @@ func TestLayoutNestedBFCOverflowAutoHeightWrapperDoesNotResolveGrandchildContent
 
 
 func TestLayoutNestedBFCInlineBlockAutoHeightWrapperDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight(t *testing.T) {
+	for _, display := range []string{"inline-block", "inline flow-root", "flow-root inline"} {
+		t.Run(display, func(t *testing.T) {
+			testLayoutNestedBFCInlineBlockAutoHeightWrapperDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight(t, display)
+		})
+	}
+}
+
+func testLayoutNestedBFCInlineBlockAutoHeightWrapperDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight(t *testing.T, display string) {
 	source := `<!doctype html><html><head><style>
 		html, body { margin: 0; }
 		.outer { display: flow-root; height: 400px; }
@@ -9262,6 +9270,7 @@ func TestLayoutNestedBFCInlineBlockAutoHeightWrapperDoesNotResolveGrandchildCont
 		.wrapper-filler { height: 60px; }
 		.filler { height: 260px; }
 	</style></head><body><main class="outer"><section class="middle"><article class="wrapper"><header class="nested"><aside class="inner"><nav class="target"><p class="content"></p></nav></aside><div class="wrapper-filler"></div></header></article><footer class="filler"></footer></section></main></body></html>`
+	source = strings.Replace(source, "display: inline-block; width: 100%;", "display: "+display+"; width: 100%;", 1)
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil {
 		t.Fatal(err)
