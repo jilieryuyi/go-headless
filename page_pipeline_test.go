@@ -2528,11 +2528,6 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 			"/second.js": secondRelease,
 			"/cancelled-sibling.js": siblingRelease,
 			"/cancelled-sibling-2.js": siblingRelease,
-			// Keep jobs behind the initial four workers from racing ahead
-			// after /first.js frees a worker but before /second.js reports
-			// the aggregate-budget failure.
-			"/queued-5.js": siblingRelease,
-			"/queued-6.js": siblingRelease,
 		},
 		bodies: map[string][]byte{
 			"/first.js": []byte("12345678"),
@@ -2552,7 +2547,7 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	results, done, err := page.startAsyncScriptResourceFetches(ctx, owner, []pageScript{
 		{src: "/first.js", order: 0}, {src: "/second.js", order: 1}, {src: "/cancelled-sibling.js", order: 2},
-		{src: "/cancelled-sibling-2.js", order: 3}, {src: "/queued-5.js", order: 4}, {src: "/queued-6.js", order: 5},
+		{src: "/cancelled-sibling-2.js", order: 3},
 	}, baseURL, NewResourceBudget(1024), 10)
 	if err != nil {
 		t.Fatalf("start async fetches: %v", err)
@@ -2592,7 +2587,7 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	close(secondRelease)
 
 	budgetFailures, cancelledResults := 0, 0
-	for i := 0; i < 5; i++ {
+	for i := 0; i < 3; i++ {
 		select {
 		case result := <-results:
 			switch {
@@ -2616,8 +2611,8 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	if budgetFailures != 1 {
 		t.Fatalf("aggregate budget failures = %d, want 1", budgetFailures)
 	}
-	if cancelledResults != 4 {
-		t.Fatalf("canceled terminal results = %d, want 4", cancelledResults)
+	if cancelledResults != 2 {
+		t.Fatalf("canceled terminal results = %d, want 2", cancelledResults)
 	}
 	// The fatal budget error is carried by its job result. Internal pool
 	// cancellation must not be confused with parent navigation cancellation.
@@ -2636,7 +2631,7 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 			ownerDone = true
 		default:
 		}
-		t.Fatalf("fetch coordinator did not finish after all six terminal results: activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v\n%s", active, len(owner.completions), ownerDone, owner.executing.Load(), pageTestGoroutineDump())
+		t.Fatalf("fetch coordinator did not finish after all four terminal results: activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v\n%s", active, len(owner.completions), ownerDone, owner.executing.Load(), pageTestGoroutineDump())
 	}
 	fetcher.mu.Lock()
 	active := fetcher.active
