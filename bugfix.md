@@ -3781,3 +3781,13 @@ Stage 1546 removed the GoError prototype-chain requirement from `Exception.Unwra
 - [ ] Reproduce `go test ./js -run '^TestInterruptInWrappedFunction2Recover$' -count=1 -v` locally.
 - [ ] Identify and fix the demonstrated failure without weakening uncatchable interruption semantics.
 - [ ] Run the focused interruption group and full local Go suite.
+
+
+### Stage 1547 investigation update — GoError storage/export path
+
+Additional source trace: `Runtime.NewGoError` creates a GoError and stores the original error in its `value` property; `Runtime.toValue` wraps concrete Go error values as reflection-backed host values whose `Export()` returns the original Go value. Thus `Exception.Unwrap()`'s `value.Export().(error)` path is structurally valid for a GoError created by `NewGoError`. The remaining uncertainty is the exact panic site and VM state after nested `RunProgram` returns from the first interruption. The current report does not include a stack trace, and this environment cannot execute the user's local Go test command. No speculative runtime change is justified until the focused panic stack is available.
+
+- [x] Trace `Runtime.NewGoError` and confirm it stores the original error in `value`.
+- [x] Trace `Runtime.toValue` / reflection-backed `Export()` and confirm the original Go error is recoverable.
+- [ ] Obtain the focused panic stack from `go test ./js -run '^TestInterruptInWrappedFunction2Recover$' -count=1 -v`.
+- [ ] Inspect nested `RunProgram` cleanup and VM state at the exact panic site before changing runtime code.
