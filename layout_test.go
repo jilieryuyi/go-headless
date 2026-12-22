@@ -13320,3 +13320,27 @@ func TestLayoutEmptyMarginStrutsKeepBFCBoundariesBesideDisplayNoneSiblings(t *te
 		})
 	}
 }
+
+
+// Stage 1486: layout inline-boundary detection follows CSS whitespace, not
+// Go's broader Unicode whitespace classification. NBSP is visible inline text.
+func TestLayoutWhitespaceClassificationUsesCSSCharacters(t *testing.T) {
+	tests := []struct {
+		name string
+		value string
+		wantWhitespace bool
+	}{
+		{name: "empty", value: "", wantWhitespace: true},
+		{name: "css spaces", value: " \\t\\n\\f\\r", wantWhitespace: true},
+		{name: "non-breaking space", value: "\\u00a0"},
+		{name: "em space", value: "\\u2003"},
+		{name: "mixed css whitespace and nbsp", value: " \\n\\u00a0\\t"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isLayoutWhitespaceText(tc.value); got != tc.wantWhitespace {
+				t.Errorf("isLayoutWhitespaceText(%q) = %v, want %v", tc.value, got, tc.wantWhitespace)
+			}
+		})
+	}
+}
