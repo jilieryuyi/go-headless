@@ -1292,7 +1292,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				// those reservations a second time when validating this required fetch.
 				remainingAggregateBytes := maxTotalScriptBytes - aggregateSourceBytes()
 				if len(result.fetched.resource.Body) > remainingAggregateBytes {
-					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded (including %d bytes reserved by completed or queued async fetches)", errResourceBudgetExceeded, pendingAsyncSourceBytes)
+					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded (including outstanding async reservations)", errResourceBudgetExceeded)
 				}
 				source, sourceURL, commitErr := p.commitFetchedScriptResource(execCtx, result.fetched, navigationSeq, candidate)
 				return source, sourceURL, resolved, commitErr
