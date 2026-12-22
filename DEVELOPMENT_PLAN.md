@@ -4314,3 +4314,13 @@ The deadline branch now uses a labeled break (`break waitForProgress`). In Go, a
 | Correct the regression setup | Implemented; local validation pending | 100% implementation | Pass an explicit nil wake-handler slot before the cleanup callback. This makes the test exercise the intended cleanup-on-initialization-failure path without changing production behavior. |
 | Keep lifecycle panic tests grouped | Complete | 100% | Updated the existing TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics in page_test.go; no new test file. |
 | Validate initialization/shutdown panic regression and Runtime-owner group | Awaiting user local run | 0% validation | Run the focused test repeatedly and then the Runtime-owner group/full suite. CI is ignored. |
+
+
+### Stage 1639 — Run Runtime cleanup before reporting initialization failure (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose repeated cleanup-not-invoked regression | Complete | 100% | Although cleanup was registered as the second handler, the constructor's error handoff made cleanup timing an implicit consequence of the owner goroutine unwinding. Make the failure lifecycle explicit and deterministic. |
+| Execute cleanup synchronously on initialization failure | Implemented; local validation pending | 100% implementation | Added a single-use owner-goroutine cleanup closure. It is deferred for normal shutdown, but explicitly invoked before sending an initialization error to the constructor. The closure clears its handler before invocation, so a panicking cleanup is contained and cannot be invoked twice by the deferred path. |
+| Preserve cleanup on normal owner exit and panic containment | Implemented; local validation pending | 100% implementation | All exit paths retain the deferred cleanup fallback; callback panics remain contained by the shared callback boundary. |
+| Validate initialization and shutdown panic regression | Awaiting user local run | 0% validation | Repeat the focused test, then run the Runtime-owner test group and full suite. CI ignored. |
