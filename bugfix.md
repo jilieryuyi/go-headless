@@ -4240,3 +4240,5 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - [ ] Re-run the relevant package tests and full local suite after focused verification.
 - Current assessment: source ordering is internally consistent; the regression locks in the lifecycle guarantee and does not itself establish the root cause of the previously reported Page/Browser/CSS timeout.
 - CI: ignored completely.
+
+- Follow-up: the first test helper revision still had direct channel-close call sites; these were consolidated behind sync.Once. Both cleanup-start and cleanup-release signals are now idempotent, including repeated cleanup callback invocation. Local verification remains pending.
