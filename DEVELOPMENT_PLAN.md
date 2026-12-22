@@ -542,3 +542,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Recognize `block table` and `inline table` multi-keyword display forms as BFC roots | Implemented; focused validation pending | 100% implementation | Extended `displayEstablishesBlockFormattingContext` to recognize the `table` inner display type alongside flow-root, flex, and grid. Legacy `table` and `inline-table` forms remain supported. |
 | Add grouped geometry regressions for both outer display types | Implemented; focused validation pending | 100% implementation | Added `block table` and `inline table` cases to the existing grouped BFC margin-collapse test in `layout_test.go`; no new test file. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stage 1070 and 1071 changes are newer than the previously reported 4,797-pass run. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+
+### Stage 1072 — CSS Display order-independent outer/inner keyword parsing (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize BFC-establishing two-keyword display values when outer and inner keywords appear in either order | Implemented; focused validation pending | 100% implementation | Refactored `displayEstablishesBlockFormattingContext` to normalize the pair before classifying `block/inline` with `flow-root/table/flex/grid`. This closes the reverse-order gap left by Stages 1070–1071. |
+| Preserve list-item flow-root pair handling | Implemented; focused validation pending | 100% implementation | Both `list-item flow-root` and `flow-root list-item` remain recognized. |
+| Add grouped geometry regressions for reversed forms | Implemented; focused validation pending | 100% implementation | Added `flow-root block`, `flex block`, `grid inline`, and `table inline` cases to the existing BFC test table in `layout_test.go`; no new test file. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1072 are newer than the last reported full-suite run. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
