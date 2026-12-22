@@ -9307,7 +9307,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		case <-deadline:
 			close(rejectedRelease)
 			close(release)
-			t.Fatal("first async completion did not occupy the final queue slot")
+			t.Fatalf("first async completion did not occupy the final queue slot: queued=%d capacity=%d ownerExecuting=%v\\n%s", len(owner.completions), cap(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
 		case <-time.After(time.Millisecond):
 		}
 	}
@@ -9325,7 +9325,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	case <-time.After(2 * time.Second):
 		close(release)
-		t.Fatal("queue-full result was not delivered")
+		t.Fatalf("queue-full result was not delivered: queued=%d ownerExecuting=%v\\n%s", len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
 	}
 
 	// A prior accepted completion is still queued, but a later rejected
@@ -9338,7 +9338,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	case <-time.After(time.Second):
 		close(release)
-		t.Fatal("coordinator waited for the previously accepted completion after a handoff failure")
+		t.Fatalf("coordinator waited for the previously accepted completion after a handoff failure: queued=%d ownerExecuting=%v\\n%s", len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
 	}
 
 	close(release)
@@ -9348,7 +9348,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 			t.Fatalf("blocking Runtime owner request: %v", requestErr)
 		}
 	case <-time.After(time.Second):
-		t.Fatal("Runtime owner did not finish after release")
+		t.Fatalf("Runtime owner did not finish after release: queued=%d ownerExecuting=%v\\n%s", len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
 	}
 	select {
 	case result := <-results:
@@ -9359,6 +9359,6 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 			t.Fatalf("accepted result error = %v, want nil", result.err)
 		}
 	case <-time.After(time.Second):
-		t.Fatal("previously accepted completion was lost")
+		t.Fatalf("previously accepted completion was lost: queued=%d ownerExecuting=%v\\n%s", len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
 	}
 }
