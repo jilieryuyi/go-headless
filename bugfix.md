@@ -2119,3 +2119,14 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Test commit:** `bc70f36e95a86d07f1a3dd34425ac789f87b820d`.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1277](docs/development/1277-stage-nested-bfc-indefinite-percentage-max-height.md).
+
+
+## Stage 1278 — border-box nested BFC with indefinite percentage max-height
+
+- **Coverage gap:** Stage 1277 covered unresolved percentage max-height on a content-box nested BFC. It did not cover the same indefinite containing-block behavior with border-box sizing and nonzero vertical padding/borders.
+- **Regression:** Added `TestLayoutNestedBFCBorderBoxPercentageMaxHeightIgnoresAncestorMinHeightDefiniteness` to existing `layout_test.go`.
+- **Expected geometry:** Outer content height 400px; nested content height 140px with 30px vertical padding/border; descendant percentage height remains unresolved at 140px.
+- **Production code:** No change; regression coverage only.
+- **Test commit:** `b93ab48586b9a39d512610e86e45ab7fe66e5dcc`.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1278](docs/development/1278-stage-border-box-nested-bfc-indefinite-percentage-max-height.md).
