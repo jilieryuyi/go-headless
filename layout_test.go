@@ -2174,6 +2174,57 @@ func TestLayoutInlineDisplayClassification(t *testing.T) {
 	}
 }
 
+// TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow
+// verifies that supported atomic inline BFC forms contain their block child's
+// vertical margins and remain an inline-level boundary for following blocks.
+func TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFlow(t *testing.T) {
+	displays := []string{"inline-block", "inline flow-root", "inline flow-root list-item"}
+	for _, display := range displays {
+		t.Run(display, func(t *testing.T) {
+			source := "<html><head><style>" +
+				"html, body, .host { margin: 0; } " +
+				".atomic { display: " + display + "; width: 100px; margin-top: 10px; margin-bottom: 5px; } " +
+				".child { height: 10px; margin-top: 30px; margin-bottom: 40px; } " +
+				".next { height: 10px; margin-top: 15px; }" +
+				"</style></head><body><div class='host'>" +
+				"<span class='atomic'><div class='child'></div></span>" +
+				"<div class='next'></div></div></body></html>"
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 {
+				t.Fatalf("unexpected document layout: %+v", boxes)
+			}
+			host := boxes[0].Children[0]
+			if len(host.Children) != 2 || len(host.Children[0].Children) != 1 {
+				t.Fatalf("unexpected atomic inline/block sibling structure: %+v", host.Children)
+			}
+			atomic, next := host.Children[0], host.Children[1]
+			child := atomic.Children[0]
+			if atomic.TagName != "span" || atomic.Content.Y != 10 ||
+				child.Content.Y != 40 || child.Content.Height != 10 ||
+				atomic.Content.Height != 80 {
+				t.Errorf("atomic inline BFC geometry: atomic=%+v child=%+v; want atomicY=10 height=80 and childY=40 height=10",
+					atomic, child)
+			}
+			if next.Content.Y != 110 {
+				t.Errorf("following block Y = %v, want 110 after atomic margins and its own top margin", next.Content.Y)
+			}
+			style := computeNodeStyle(doc.QuerySelector(".atomic").node, collectCSSRules(doc))
+			if !isInlineLevelDisplay(style["display"]) ||
+				!isAtomicInlineBlockDisplay(style["display"]) ||
+				!establishesBlockFormattingContext(style) {
+				t.Errorf("atomic display %q did not retain inline/BFC classification", style["display"])
+			}
+		})
+	}
+}
+
 func TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow(t *testing.T) {
 	tests := []struct {
 		name, declaration string
