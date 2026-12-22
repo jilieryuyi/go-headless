@@ -14557,7 +14557,7 @@ Status: regression committed; local validation pending.
 - [x] Cover two successive auto-height BFC ancestors with max-height constraints.
 - [x] Verify the outer used max-height clamp does not make its auto specified height definite.
 - [x] Verify the intermediate percentage max-height remains unresolved and does not establish definiteness for a deeper percentage max-height.
-- [x] Verify the deeper border-box BFC and descendant retain natural 140px content height and 30px vertical edges.
+- [x] Verify middle expands to 170px to contain the inner 140px content plus 30px vertical edges; inner percentage max-height remains unresolved.
 - [x] Reuse `layout_test.go`; no new test file.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
