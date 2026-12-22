@@ -16,7 +16,7 @@ Verify that a resolved percentage max-height clamp cannot make a grandchild perc
 ## Acceptance
 
 - [x] Add `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPercentageMinHeight` to existing `layout_test.go`.
-- [x] Assert outer/middle/wrapper/inner content heights and inner vertical edges are 400px/200px/40px/40px/30px.
+- [x] Assert outer/middle/wrapper/inner content heights and inner vertical edges are 400px/200px/70px/40px/30px.
 - [x] Assert grandchild percentage height remains unresolved at 40px.
 - [ ] Run focused regression, full local Go tests, and vet.
 - CI results ignored.
