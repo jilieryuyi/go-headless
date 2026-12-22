@@ -3992,3 +3992,53 @@ func TestLayoutPercentageBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
 		wantY += tc.borderBoxHeight + 8 // next content origin includes its own top border and padding
 	}
 }
+
+
+// Stage 1191: min-size constraints override conflicting max-size constraints.
+func TestLayoutMinConstraintsOverrideMaxConstraints(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { width: 200px; height: 400px; }
+		.box { box-sizing: border-box; border-style: solid;
+			border-left-width: 3px; border-right-width: 4px;
+			padding-left: 5px; padding-right: 8px;
+			border-top-width: 2px; border-bottom-width: 3px;
+			padding-top: 6px; padding-bottom: 4px; }
+		.width-conflict { width: 150px; max-width: 40%; min-width: 60%; }
+		.height-conflict { height: 300px; max-height: 30%; min-height: 50%; }
+	</style></head><body><div class="parent">
+		<div class="box width-conflict"></div>
+		<div class="box height-conflict"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	if len(children) != 2 {
+		t.Fatalf("got %d constrained children, want 2", len(children))
+	}
+	// Width: max 40% (80px) is applied first, then min 60% (120px);
+	// subtracting 20px horizontal edges leaves 100px of content.
+	if got := children[0].Content.Width; got != 100 {
+		t.Errorf("conflicting width constraints produced content width %v, want 100", got)
+	}
+	// Height: max 30% (120px) is applied first, then min 50% (200px);
+	// subtracting 15px vertical edges leaves 185px of content.
+	if got := children[1].Content.Height; got != 185 {
+		t.Errorf("conflicting height constraints produced content height %v, want 185", got)
+	}
+	if children[0].Content.X != 8 || children[1].Content.X != 8 {
+		t.Errorf("content x positions = %v, %v; want 8px left border and padding", children[0].Content.X, children[1].Content.X)
+	}
+	if children[1].Content.Y != children[1].MarginTop+8 {
+		t.Errorf("height-conflict content y = %v, want margin-top + 8px", children[1].Content.Y)
+	}
+}
