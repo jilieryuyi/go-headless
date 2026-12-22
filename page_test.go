@@ -2911,6 +2911,82 @@ func TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion(t
 // TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID verifies that
 // failed auto-ID publications leave the sequence unchanged and the next
 // accepted completion receives the immediately following identifier.
+func TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 37, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 37, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	for _, id := range []uint64{7, 5} {
+		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: 37,
+			id:         id,
+			kind:       "explicit-id",
+			apply:      func(*headlessjs.Runtime, any, error) {},
+		}); err != nil {
+			t.Fatalf("enqueue explicit completion %d: %v", id, err)
+		}
+	}
+	if got := owner.completionSequence.Load(); got != 7 {
+		t.Fatalf("high-water sequence after explicit IDs = %d, want 7", got)
+	}
+
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 37,
+		kind:       "generated-id",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); err != nil {
+		t.Fatalf("enqueue generated completion after explicit IDs: %v", err)
+	}
+	if got := owner.completionSequence.Load(); got != 8 {
+		t.Fatalf("sequence after generated completion = %d, want 8", got)
+	}
+
+	ids := make([]uint64, 0, 3)
+	for i := 0; i < 3; i++ {
+		completion := <-owner.completions
+		ids = append(ids, completion.id)
+	}
+	want := []uint64{7, 5, 8}
+	for i := range want {
+		if ids[i] != want[i] {
+			t.Fatalf("queued completion IDs = %v, want %v", ids, want)
+		}
+	}
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+}
+
 func TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 31, nil)
 	if err != nil {
