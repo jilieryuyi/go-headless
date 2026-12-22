@@ -2653,3 +2653,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify `overflow: clip auto` and `overflow-x: clip; overflow-y: scroll` compute the clip axis to `hidden`, establish a BFC, and do not propagate empty margin struts | Regression committed; local validation pending | 100% test implementation | Extended the existing `TestLayoutOverflowClipUsesComputedOverflowAxes` table in `layout_test.go` with shorthand and longhand cross-axis cases. Both must compute to `hidden/auto` or `hidden/scroll`, respectively; clip propagation must be disabled and BFC detection enabled. No new test file or production change. Run the focused overflow-axis and margin-collapse regressions, then the full local suite. CI results are intentionally ignored. |
+
+
+### Stage 1520 — integration coverage for overflow-axis margin propagation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify computed overflow axes change real promoted-empty-sibling margin-strut layout: `clip` and `clip/visible` propagate, while `clip/auto` and `clip/scroll` compute to BFC-establishing values and contain | Regression committed; local validation pending | 100% test implementation | Expanded the existing `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` table in `layout_test.go`. The cases now exercise full document layout and inspect top, bottom, and through signed extrema for shorthand clip, single-axis clip, `clip auto`, `clip/scroll`, and hidden control. No new test file or production code change. Focused and full local Go tests remain to be run by the developer; CI results are ignored as requested. |
