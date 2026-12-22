@@ -4842,3 +4842,13 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production assessment:** The drain invokes `invokePageRuntimeOwnerCallback` separately for each callback, so panic isolation is already correctly scoped. No production code change was necessary.
 - **Validation:** Test and docs committed; repeated focused and full local Go tests pending. CI ignored.
 - **Organization:** Reused existing `page_test.go`; no new test file.
+
+
+### BF-168 — Concurrent completion publication and Close must preserve exactly-once discard
+
+- **Target:** `pageRuntimeOwner.enqueueHostCompletionInternal`, `closePendingHostCompletions`, and shutdown regression coverage.
+- **Invariant:** A completion publication racing with shutdown must have one of two outcomes: accepted before queue closure and discarded exactly once if still pending, or rejected with the closed/queue-full error. It must never be silently accepted and omitted from drain, discarded twice, or applied after shutdown.
+- **Regression:** Added `TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion` to existing `page_test.go`. It holds the owner in an active callback, preloads one completion, races 128 producers against Close, and checks all accepted IDs receive exactly one discard callback while rejected sends return only the expected errors.
+- **Production assessment:** The publication and drain paths use the same mutex and non-blocking channel send; no production defect was demonstrated by source inspection. No production code changed.
+- **Validation:** Test and docs committed; repeated focused and full local Go tests pending. CI ignored.
+- **Organization:** Existing `page_test.go`; no new test file.
