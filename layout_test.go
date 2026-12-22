@@ -2339,7 +2339,7 @@ func TestLayoutVisibilityHiddenBFCContainsChildMarginsAndCollapsesExternalMargin
 		t.Errorf("hidden BFC external top margin gap = %v, want 30; first=%+v hidden=%+v", got, first, hidden)
 	}
 	if got := hidden.Children[0].Content.Y - hidden.Content.Y; got != 40 {
-		t.Errorf("hidden BFC child top margin offset = %v, want 40; hidden=%+v child=%+v", got, hidden.Children[0])
+		t.Errorf("hidden BFC child top margin offset = %v, want 40; hidden=%+v child=%+v", got, hidden, hidden.Children[0])
 	}
 	if hidden.Content.Height != 45 {
 		t.Errorf("hidden BFC content height = %v, want 45 (contained child margins)", hidden.Content.Height)
