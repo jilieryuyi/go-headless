@@ -1847,3 +1847,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure empty sibling edge correction runs for eligible adjacent empty boxes regardless of parent formatting-context classification | Implemented; local validation pending | 100% implementation | Stage 1348 still produced the uncorrected `advanceBlockFlow` positions in all three reported cases. The correction was gated on the parent's BFC classification even though the empty-sibling margin edge rule is not exclusive to BFC parents. Removed that extra gate while retaining the empty-box and leaf checks, plus the separate inline-boundary versus transparent-whitespace strut calculations. Existing grouped regression in layout_test.go remains the validation target; no new test file. Local tests pending; CI ignored. |
+
+
+### Stage 1350 — align empty-sibling correction documentation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove stale BFC-only wording from the empty-sibling correction comments and keep the recorded scope consistent with Stage 1349 | Implemented; local validation pending | 100% documentation/code-comment cleanup | Stage 1349 removed the parent-BFC gate, but the implementation comments still described the correction as BFC-only. Updated the comments to describe the actual scope: adjacent empty promoted block leaves with either inline separation or transparent whitespace. No runtime behavior changed. Stage 1349's focused regression remains pending user-local validation; CI ignored. |
