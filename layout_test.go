@@ -10880,9 +10880,9 @@ func TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts(
 			wantGap: 23,
 		},
 		{
-			name: "visibility-hidden text still separates empty struts",
-			separator: `<span class="invisible">hidden text</span>`,
-			separatorStyle: `.invisible { visibility: hidden; }`,
+			name: "visibility-hidden inline through nested contents still separates empty struts",
+			separator: `<div class="contents"><div class="contents"><span class="invisible">hidden text</span></div></div>`,
+			separatorStyle: `.invisible { display: inline; visibility: hidden; }`,
 			wantGap: 23,
 		},
 	}
