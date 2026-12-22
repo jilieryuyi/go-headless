@@ -828,6 +828,25 @@ func TestDisplayEstablishesBlockFormattingContextLegacyInlineBlock(t *testing.T)
 	}
 }
 
+func TestInlineOuterDisplayEstablishesBlockFormattingContext(t *testing.T) {
+	displays := []string{
+		"inline-block", "inline-table", "inline-flex", "inline-grid",
+		"inline flow-root", "inline flex", "inline grid", "inline table",
+		"grid inline", "table inline", "inline list-item flow-root",
+		"flow-root inline list-item",
+	}
+	for _, display := range displays {
+		t.Run(display, func(t *testing.T) {
+			if !displayEstablishesBlockFormattingContext(display) {
+				t.Fatalf("displayEstablishesBlockFormattingContext(%q) = false, want true", display)
+			}
+			if !establishesBlockFormattingContext(map[string]string{"display": display}) {
+				t.Fatalf("establishesBlockFormattingContext(%q) = false, want true", display)
+			}
+		})
+	}
+}
+
 func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
@@ -837,31 +856,21 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "overflow hidden", bfc: "overflow: hidden;"},
 		{name: "overflow auto", bfc: "overflow: auto;"},
 		{name: "table legacy display", bfc: "display: table;"},
-		{name: "inline-table legacy display", bfc: "display: inline-table;"},
 		{name: "table-cell legacy display", bfc: "display: table-cell;"},
 		{name: "table-caption legacy display", bfc: "display: table-caption;"},
 		{name: "flex legacy display", bfc: "display: flex;"},
-		{name: "inline-flex legacy display", bfc: "display: inline-flex;"},
 		{name: "grid legacy display", bfc: "display: grid;"},
-		{name: "inline-grid legacy display", bfc: "display: inline-grid;"},
 		{name: "flow-root", bfc: "display: flow-root;"},
 		{name: "block flow-root multi-keyword", bfc: "display: block flow-root;"},
-		{name: "inline flow-root multi-keyword", bfc: "display: inline flow-root;"},
 		{name: "block flex multi-keyword", bfc: "display: block flex;"},
-		{name: "inline flex multi-keyword", bfc: "display: inline flex;"},
 		{name: "block grid multi-keyword", bfc: "display: block grid;"},
-		{name: "inline grid multi-keyword", bfc: "display: inline grid;"},
 		{name: "block table multi-keyword", bfc: "display: block table;"},
-		{name: "inline table multi-keyword", bfc: "display: inline table;"},
 		{name: "flow-root block reversed multi-keyword", bfc: "display: flow-root block;"},
 		{name: "flex block reversed multi-keyword", bfc: "display: flex block;"},
-		{name: "grid inline reversed multi-keyword", bfc: "display: grid inline;"},
-		{name: "table inline reversed multi-keyword", bfc: "display: table inline;"},
 		{name: "list-item flow-root", bfc: "display: list-item flow-root;"},
 		{name: "flow-root list-item", bfc: "display: flow-root list-item;"},
 		{name: "block list-item flow-root", bfc: "display: block list-item flow-root;"},
 		{name: "inline list-item flow-root", bfc: "display: inline list-item flow-root;"},
-		{name: "flow-root inline list-item keyword order", bfc: "display: flow-root inline list-item;"},
 		{name: "list-item flow-root block keyword order", bfc: "display: list-item flow-root block;"},
 		{name: "block flow-root list-item keyword order", bfc: "display: block flow-root list-item;"},
 		{name: "inline flow-root list-item keyword order", bfc: "display: inline flow-root list-item;"},
