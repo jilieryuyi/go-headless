@@ -2765,3 +2765,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent an empty descendant's top and bottom margins from being merged through both `overflow:clip` edges when leading or trailing inline content interrupts the flattened child sequence | Production fix and regression committed; local validation pending | 100% implementation | Updated both top- and bottom-edge clip-through checks to require the empty descendant to be both the first and last in-flow block child. This prevents inline content, which is excluded from the block-child count, from being overlooked. Added `TestLayoutOverflowClipEmptyThroughStrutStopsAtPromotedInlineEdges` to existing `layout_test.go`, covering leading text and trailing inline content through nested `display:contents`. CI ignored. |
+
+
+### Stage 1534 — signed margin extrema at overflow:clip inline boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that leading/trailing promoted inline content blocks only its corresponding clip edge while the opposite edge preserves both positive and negative margin extrema | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipInlineEdgesPreserveMixedSignedMarginExtrema` to the existing `layout_test.go`. Four cases cover mixed-sign and inverted-sign margins at leading/trailing inline boundaries through nested `display:contents`. No production change. CI ignored. |
