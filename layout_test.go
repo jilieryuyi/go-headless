@@ -2135,7 +2135,6 @@ func TestLayoutNestedVisibilityHiddenInlineAndDisplayNoneMarginBoundaries(t *tes
 	}
 }
 
-
 func TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut(t *testing.T) {
 	tests := []struct {
 		name    string
