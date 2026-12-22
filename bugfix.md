@@ -3830,3 +3830,15 @@ Added `TestUncatchableInterruptSkipsCatchAndFinally` to the existing `js/runtime
 - [x] Assert VM try/call stack cleanup.
 - [ ] Run focused and full local Go tests.
 - [x] CI ignored.
+
+
+### Stage 1549 — active-finally interruption unwind edge case
+
+A further review of handleThrow found that the early-pop optimization for frames with both catchPos == -1 and finallyPos == -1 ran before saved VM state was restored. Those positions can also describe a frame whose finally handler is currently executing. An interruption from inside that finally block therefore needed the full uncatchable unwind path, not the ordinary fast pop.
+
+Changed the fast-pop condition so it is used only for catchable exceptions. Uncatchable interruptions now restore the saved call context, stack pointer, lexical/private environments, and iterator/reference stack boundaries for these frames before continuing outward. Added TestUncatchableInterruptUnwindsActiveFinally to the existing js/runtime_test.go to exercise interruption from an active inner finally and verify that outer catch/finally handlers are bypassed and VM stacks are empty.
+
+- [x] Restrict the handler-free fast-pop path to catchable exceptions.
+- [x] Add active-finally interruption regression in the existing test file.
+- [ ] Run focused and full local Go tests.
+- [x] CI ignored.
