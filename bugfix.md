@@ -2971,3 +2971,8 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 | ID | Failing test / symptom | Root cause / corrective change | Status |
 |---|---|---|---|
 | BF-064 | `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs`: parent content height 15px, expected 10px. | The nested `.outer` block collapses its top margin with its first empty `.inner` child. Its `Content.Y` already contains the combined top-edge strut, but empty-child cursor advancement removes that edge to reconstruct the full through-strut. The parent cursor then counted the same first-child edge again. Added a narrowly guarded cursor compensation for the first empty child when `collapseFirstChildTop` is active. Positive-only and negative-only cases retain their existing paths. | Production fix committed; local focused/full validation pending |
+
+
+## BF-064 — withdraw cursor compensation hypothesis
+
+The Stage 1471 cursor adjustment was reverted. It only changed the local cursor used to derive an empty box's content height; `layoutBlock` then resets that height to zero for an empty subtree, so the adjustment cannot explain or fix the containing BFC's reported 15px. No validated production fix is currently claimed. Keep the failure-only diagnostics in the existing test and use the next local run to inspect outer/inner geometry and their bottom struts before changing margin-collapse behavior again.
