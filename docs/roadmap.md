@@ -15428,3 +15428,5 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Audit Runtime owner shutdown order | Complete | 100% | Cleanup handler executes before the owner done channel is closed. |
 | Add grouped regression for two concurrent close callers | Implemented; local verification pending | 100% | Added TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler to existing page_test.go; both callers must wait until the deliberately blocked cleanup handler completes. |
 | Verify repeated focused test and package suite | Awaiting local output | 0% | Run the Stage 1590 command in DEVELOPMENT_PLAN.md. CI is ignored. |
+
+Stage 1590 follow-up: hardened both test synchronization signals with sync.Once. This addresses the test's `close of closed channel` panic path; repeated local verification is still pending.
