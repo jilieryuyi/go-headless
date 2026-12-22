@@ -12244,3 +12244,12 @@ Status: regression committed; local validation pending.
 - [x] Keep production layout code unchanged; the reported 400/400/200 values came from checking the wrong ancestor levels.
 - [ ] Rerun focused and full local Go tests.
 - **Status:** test correction committed; validation pending. CI ignored.
+
+
+### Stage 1271 — nested BFC max-height and descendant percentage-height definiteness
+
+- [x] Add `TestLayoutNestedBFCAutoHeightMaxHeightDoesNotResolveDescendantPercentageHeight` to the existing `layout_test.go`.
+- [x] Verify auto-height nested BFC max-height clamp (100px) does not make its height definite for a descendant's 50% height.
+- [x] Verify the target remains 140px from natural content despite the ancestor's 100px max-height.
+- [ ] Run focused local regression and `go test ./... -count=1 -v -timeout 10s`.
+- **Status:** regression committed; local validation pending. CI ignored.
