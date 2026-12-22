@@ -189,6 +189,7 @@ func TestPageOnChangeObservesDOMMutations(t *testing.T) {
 		_, _ = w.Write([]byte("<html><body><div id='target'>before</div></body></html>"))
 	}))
 	defer server.Close()
+	defer release()
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
 	defer browser.Close()
@@ -899,8 +900,6 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	releaseRequest := make(chan struct{})
 	var releaseOnce sync.Once
 	release := func() { releaseOnce.Do(func() { close(releaseRequest) }) }
-	defer release()
-
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/1" {
 			close(requestStarted)
