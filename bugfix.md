@@ -395,3 +395,14 @@ The complete 38,671-line uploaded Windows test log contains **no failing test en
 ### Vet follow-up — user run on 2026-12-22
 
 The user reports that `go vet ./...` produced no output. This indicates no vet diagnostics were emitted in that run; the command was executed by the user, not in this environment. The full-suite evidence remains the supplied Windows `debug(20261221-214900).log` described above. GitHub Actions for the current `main` head is tracked separately and was still queued at the latest status check.
+
+
+## Latest failure inventory — border-box vertical edge regressions
+
+| ID | Failing test / symptom | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-062 | `TestLayoutBorderBoxHeightIncludesVerticalEdges` and `TestLayoutBorderBoxMinHeightIncludesVerticalEdges`: computed border and padding edges were all zero; expected content height 5 and content Y 5. | The fixtures specified border widths but omitted `border-style`. CSS initial border style is `none`, so specified widths do not produce used border edges. Add `border-style: solid` to the border-box height, min-height, and matching max-height fixtures. Production layout logic remains unchanged. | Test fixtures corrected and committed; focused and full validation pending |
+
+**Change committed directly to main:** `897345b` — add explicit solid border styles to the vertical border-box constraint fixtures.
+
+**Verification:** no tests were executed in this environment. Run the three focused border-box height tests, then the full suite with the 10-second timeout. Do not mark BF-062 validated until the user-provided test results are reviewed.
