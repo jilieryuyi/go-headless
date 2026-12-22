@@ -3894,3 +3894,24 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 The 60s full-suite timeout is diagnostic only; it is not a code fix. CI ignored completely.
+
+
+### Stage 1613 — Caller cancellation while executing an infinite page script (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `TestPageCallerCancellationInterruptsScriptExecution` | Complete | 100% | Existing test is in `page_test.go`; it starts from a committed stable page, navigates to a candidate containing a non-terminating inline script, cancels the caller context, and checks prompt return, preservation of the stable page, and absence of candidate lifecycle callbacks. |
+| Audit navigation-to-Runtime cancellation propagation | Source audit complete | 100% | `Navigate` derives `navigationCtx` from the caller context. Script execution derives `execCtx` and per-script `scriptCtx`; `pageRuntimeOwner.doForGeneration` watches request context cancellation and calls `Runtime.Interrupt`. The owner waits for the callback to finish, clears the interrupt, and publishes the canceled result. The custom JS VM instruction loop checks its atomic interrupt flag. |
+| Attribute the supplied package timeout | Package-wide timeout likely; focused result pending | 75% | The supplied `-timeout 10s` is the Go test-binary-wide deadline and the test is reported at `(0s)`, indicating it was active when the accumulated package deadline expired. The test itself has bounded 2s waits around request observation and JS cancellation. The truncated package stack does not establish a cancellation deadlock. |
+| Reproduce in isolation and obtain full diagnostics | Awaiting user local run | 0% | Run the exact test alone with `GOTRACEBACK=all` and a 15s timeout, then run the package with a 60s timeout to distinguish test-local failure from aggregate suite duration. |
+| Avoid speculative runtime changes and keep tests grouped | Complete | 100% | No production change until an isolated failure identifies a broken wait/interruption path. Keep the test in `page_test.go`; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageCallerCancellationInterruptsScriptExecution$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+CI ignored completely.
