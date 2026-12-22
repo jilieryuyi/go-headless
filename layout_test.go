@@ -12468,6 +12468,70 @@ func TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing.T) {
 
 
 
+ 
+// Stage 1702: padding and borders contribute to content-edge measurements,
+// but must not change the independent outer-margin gaps at atomic boundaries.
+func TestLayoutAdjacentModernInlineFlowRootsKeepMarginsWithPaddingAndBorders(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		for _, promoted := range []bool{false, true} {
+			name := "direct"
+			atomicMarkup := `<div class="atomic"></div><div class="atomic second"></div>`
+			if promoted {
+				name = "nested display contents"
+				atomicMarkup = `<div class="contents"><div class="contents"><div class="atomic"></div></div></div><div class="contents"><div class="atomic second"></div></div>`
+			}
+			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.parent { display: flow-root; }
+					.contents { display: contents; }
+					.first { height: 10px; margin-bottom: 12px; }
+					.atomic { display: %s; box-sizing: content-box; width: 40px; height: 10px;
+						padding: 3px; border: 2px solid; margin-top: -8px; margin-bottom: -15px; }
+					.atomic.second { margin-top: 6px; margin-bottom: 7px; }
+					.last { height: 10px; margin-top: -20px; }
+				</style></head><body><div class="parent">
+					<div class="first"></div>
+					%s
+					<div class="last"></div>
+				</div></body></html>`, display, atomicMarkup)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				parent := boxes[0].Children[0].Children[0]
+				if len(parent.Children) != 4 {
+					t.Fatalf("parent child boxes = %d, want first block, two atomic inline flow-roots, and last block", len(parent.Children))
+				}
+				first, atomicA, atomicB, last := parent.Children[0], parent.Children[1], parent.Children[2], parent.Children[3]
+				for i, atomic := range []*LayoutBox{atomicA, atomicB} {
+					if atomic.Content.Width != 40 || atomic.Content.Height != 10 {
+						t.Errorf("atomic box %d content size = %vx%v, want 40x10", i, atomic.Content.Width, atomic.Content.Height)
+					}
+					if atomic.PaddingTop != 3 || atomic.PaddingBottom != 3 || atomic.BorderTop != 2 || atomic.BorderBottom != 2 {
+						t.Errorf("atomic box %d vertical edges = padding %v/%v border %v/%v, want padding 3/3 and border 2/2", i, atomic.PaddingTop, atomic.PaddingBottom, atomic.BorderTop, atomic.BorderBottom)
+					}
+				}
+				// Content-edge gaps include the adjacent box's 5px padding+border
+				// while preserving the separate margins on each side.
+				gaps := []struct {
+					name string
+					got, want float64
+				}{
+					{name: "block to atomic", got: atomicA.Content.Y - (first.Content.Y + first.Content.Height), want: 9},
+					{name: "atomic to atomic", got: atomicB.Content.Y - (atomicA.Content.Y + atomicA.Content.Height), want: 1},
+					{name: "atomic to block", got: last.Content.Y - (atomicB.Content.Y + atomicB.Content.Height), want: -8},
+				}
+				for _, gap := range gaps {
+					if gap.got != gap.want {
+						t.Errorf("%s content gap = %v, want %v for display %q (%s)", gap.name, gap.got, gap.want, display, name)
+					}
+				}
+			})
+		}
+	}
+}
+
 // Stage 1372: explicitly sized empty inline flow-root boxes retain atomic geometry.
 func TestLayoutExplicitlySizedEmptyInlineFlowRootRetainsGeometry(t *testing.T) {
 	for _, boxSizing := range []struct {
