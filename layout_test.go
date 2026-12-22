@@ -11078,6 +11078,29 @@ func TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC(t *testing.T) {
 
  
 
+// Stage 1526: an empty-subtree walk must reject mismatched child boxes.
+func TestLayoutEmptyBlockSubtreeRejectsMismatchedChildBox(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 12px; }
+		.first { height: 0; margin-top: 90px; }
+	</style></head><body>
+		<div class="outer"><div class="first"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := doc.QuerySelector(".outer").node
+	box := &LayoutBox{
+		TagName: "div",
+		Children: []*LayoutBox{{TagName: "unrelated"}},
+	}
+	if emptyBlockSubtree(node, box, collectCSSRules(doc), false, 600) {
+		t.Fatal("empty subtree accepted a layout child unrelated to the first flattened DOM child")
+	}
+}
+
 // Stage 1525: do not recurse through a layout box that does not represent
 // the first flattened in-flow DOM child.
 func TestLayoutEmptyTopMarginStrutRejectsMismatchedFirstChildBox(t *testing.T) {
