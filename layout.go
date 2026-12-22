@@ -450,34 +450,39 @@ func layoutMaxHeightAllowsEmptyBlockCollapse(value string, hasDefiniteHeight boo
 
 
 
- // constrainBlockContentHeight applies max-height before min-height, including
- // border-box edge conversion. Percentage constraints are ignored unless the
- // containing block has a definite height.
+ // constrainBlockContentHeight applies CSS min/max-height constraints,
+// including border-box edge conversion. When the resolved minimum exceeds
+// the maximum, min-height wins and max-height must not clamp natural content.
 func constrainBlockContentHeight(height, availableHeight float64, style map[string]string, hasDefiniteHeight, borderBox bool, verticalInnerEdges float64) float64 {
-	if maxHeight, ok := layoutLengthValue(style["max-height"]); ok && maxHeight >= 0 {
-		if borderBox { maxHeight -= verticalInnerEdges }
-		if height > maxHeight { height = maxHeight }
-	} else if hasDefiniteHeight {
-		if percent, ok := layoutPercentValue(style["max-height"]); ok && percent >= 0 {
-			maxHeight := availableHeight * percent / 100
-			if borderBox { maxHeight -= verticalInnerEdges }
-			if height > maxHeight { height = maxHeight }
+	resolveConstraint := func(property string) (float64, bool) {
+		if value, ok := layoutLengthValue(style[property]); ok {
+			if borderBox { value -= verticalInnerEdges }
+			return value, true
 		}
+		if hasDefiniteHeight {
+			if percent, ok := layoutPercentValue(style[property]); ok {
+				value := availableHeight * percent / 100
+				if borderBox { value -= verticalInnerEdges }
+				return value, true
+			}
+		}
+		return 0, false
 	}
-	if minHeight, ok := layoutLengthValue(style["min-height"]); ok {
-		if borderBox { minHeight -= verticalInnerEdges }
-		if height < minHeight { height = minHeight }
-	} else if hasDefiniteHeight {
-		if percent, ok := layoutPercentValue(style["min-height"]); ok {
-			minHeight := availableHeight * percent / 100
-			if borderBox { minHeight -= verticalInnerEdges }
-			if height < minHeight { height = minHeight }
-		}
+	maxHeight, hasMaxHeight := resolveConstraint("max-height")
+	minHeight, hasMinHeight := resolveConstraint("min-height")
+	// CSS sizing resolves a min/max conflict in favor of min-height. Ignoring
+	// max-height also preserves natural content that already exceeds min-height.
+	maxApplies := hasMaxHeight && maxHeight >= 0 &&
+		!(hasMinHeight && minHeight > maxHeight)
+	if maxApplies && height > maxHeight {
+		height = maxHeight
+	}
+	if hasMinHeight && height < minHeight {
+		height = minHeight
 	}
 	if height < 0 { return 0 }
 	return height
 }
-
 
 // layoutMinHeightAllowsBottomMarginCollapse applies the CSS 2.1/2.2 special
 // min-height rule: a non-zero min-height on an auto-height block prevents its
