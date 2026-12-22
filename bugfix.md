@@ -2569,3 +2569,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression placement:** Updated the existing layout_test.go test; no new test file.
 - **Validation:** Focused/full tests and vet pending. CI ignored.
 - **Plan:** [Stage 1326](docs/development/1326-stage-correct-padded-list-item-margin-expectations.md).
+
+
+## Stage 1327 — nested percentage margins use the immediate containing-block width
+
+- **Failure:** `TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth` reported a content origin of (40,40) instead of (40,20) for a 5% top margin inside a 400px-wide wrapper.
+- **Root cause:** Recursive `blockTopMarginStrut` collection reused the ancestor's available width at every depth. A descendant's percentage margin was therefore resolved against 800px instead of its immediate 400px containing block.
+- **Fix:** Added `blockContentWidthForMarginStrut`, which uses the existing `resolveBlockWidth` solver to determine each node's content width before recursively collecting its first-child margin strut.
+- **Validation:** Committed; local focused/full tests pending. The separately reported visibility-hidden empty-strut and indefinite-percentage-min-height failures remain under investigation; no expected values changed. CI ignored.
+- **Plan:** Stage 1327 in `DEVELOPMENT_PLAN.md`.
