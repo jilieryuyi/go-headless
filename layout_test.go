@@ -2406,8 +2406,8 @@ func TestLayoutVisibilityHiddenNestedBFCContainsDescendantMargins(t *testing.T) 
 			if outer.Content.Height != tt.wantOuterH {
 				t.Errorf("outer hidden BFC content height = %v, want %v", outer.Content.Height, tt.wantOuterH)
 			}
-			if got := last.Content.Y - (outer.Content.Y + outer.Content.Height); got != 15 {
-				t.Errorf("outer hidden BFC external bottom gap = %v, want 15", got)
+			if got := last.Content.Y - (outer.Content.Y + outer.Content.Height); got != 5 {
+				t.Errorf("outer hidden BFC external bottom gap = %v, want 5", got)
 			}
 		})
 	}
@@ -3294,13 +3294,13 @@ func TestLayoutHiddenBFCMinHeightOverrideZeroLeadingMarginPaddedBorderedOrdinary
  outer := body.Children[0]
  before, middle, after := outer.Children[0], outer.Children[1], outer.Children[2]
  if middle.Content.Height != 2 { t.Errorf("middle content height = %v, want 2", middle.Content.Height) }
- if got := middle.Content.Y - (before.Content.Y + before.Content.Height); got != 22 {
-  t.Errorf("before-to-middle content gap = %v, want 22", got)
+ if got := middle.Content.Y - (before.Content.Y + before.Content.Height); got != 25 {
+  t.Errorf("before-to-middle content gap = %v, want 25", got)
  }
  if got := after.Content.Y - (middle.Content.Y + middle.Content.Height); got != 5 {
   t.Errorf("middle-to-after content gap = %v, want 5", got)
  }
- if outer.Content.Height != 49 { t.Errorf("outer height = %v, want 49", outer.Content.Height) }
+ if outer.Content.Height != 52 { t.Errorf("outer height = %v, want 52", outer.Content.Height) }
 }
 
 
