@@ -135,10 +135,10 @@ func TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstraint
 				if err != nil {
 					t.Fatal(err)
 				}
-				if len(boxes) != 1 || len(boxes[0].Children) != 1 {
-					t.Fatalf("layout tree = %#v, want one parent and one atomic inline flow-root child", boxes)
+				if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+					t.Fatalf("layout tree = %#v, want root -> one 400px parent -> one atomic inline flow-root child", boxes)
 				}
-				parent := boxes[0]
+				parent := boxes[0].Children[0]
 				if parent.Content.Width != 400 || parent.Content.Height != 200 {
 					t.Fatalf("parent content size = %v x %v, want 400 x 200 definite containing block", parent.Content.Width, parent.Content.Height)
 				}
@@ -184,10 +184,10 @@ func TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAnces
 				if err != nil {
 					t.Fatal(err)
 				}
-				if len(boxes) != 1 || len(boxes[0].Children) != 1 {
-					t.Fatalf("layout tree = %#v, want one parent and one atomic inline flow-root child", boxes)
+				if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+					t.Fatalf("layout tree = %#v, want root -> one 400px parent -> one inline flow-root child", boxes)
 				}
-				parent := boxes[0]
+				parent := boxes[0].Children[0]
 				if parent.Content.Width != 400 || parent.Content.Height != 156 {
 					t.Errorf("parent content size = %v x %v, want 400 x 156 after max-height:40%% clamps 360px specified border-box height to 240px, then 84px vertical edges are removed", parent.Content.Width, parent.Content.Height)
 				}
