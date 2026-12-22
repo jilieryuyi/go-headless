@@ -14785,3 +14785,11 @@ Status: regression committed; local validation pending.
 - [x] Reuse `layout_test.go`; no production change or new test file.
 - [ ] Run focused and full local Go tests; validation pending.
 - CI results ignored.
+
+### Stage 1418 — signed margins around percentage min-height barrier
+
+- [x] Cover negative leading and trailing margins around a definite `min-height:50%` / `max-height:0` empty block.
+- [x] Cover mixed-sign leading and trailing margins and assert actual sibling gaps (145px, 145px, 90px).
+- [x] Reuse `layout_test.go`; no production code or new test file.
+- [ ] Run focused and full local Go tests; validation pending.
+- CI results ignored.
