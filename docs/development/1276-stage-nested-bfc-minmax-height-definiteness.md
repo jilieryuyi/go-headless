@@ -16,8 +16,8 @@ Add one focused test to the existing `layout_test.go`:
 ## Acceptance
 
 - [x] Add `TestLayoutNestedBFCPercentageMinHeightIgnoresAncestorMinHeightDefiniteness` to the existing `layout_test.go`; no new test file.
-- [ ] Assert the outer and nested BFC natural/used heights.
-- [ ] Assert the descendant percentage height remains auto and follows its natural content.
+- [x] Assert the outer and nested BFC natural/used heights.
+- [x] Assert the descendant percentage height remains auto and follows its natural content.
 - [ ] Run the focused regression, full local Go tests, and vet.
 - CI results are ignored.
 
