@@ -14037,3 +14037,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual output.
 - **Commits:** `b96d9e98b9fdf47cced369fc55d524ed4a9f8b55`, `e3b93ae2d8f6c7b023224b64df85946168e21b98`.
 - CI ignored.
+
+
+### Stage 1170 — Ordinary block before nested empty-block strut
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Add the reverse sibling order: ordinary block, nested promoted empty blocks, BFC root.
+- [x] Keep two nested `display: contents` layers around each empty block.
+- [x] Assert both empty blocks remain zero-height.
+- [x] Assert the collapsed gap is 27px and outer BFC height is 47px.
+- [x] Keep the regression in the existing `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual output.
+- **Commit:** `b5e26f430413705dae674dd378c6cd7f9c4ff9c7`.
+- CI ignored.
