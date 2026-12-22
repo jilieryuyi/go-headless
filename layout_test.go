@@ -14288,3 +14288,70 @@ func TestLayoutOverflowClipMixedSignMarginsCollapseThrough(t *testing.T) {
 		})
 	}
 }
+
+// Stage 1516: empty descendants and their signed vertical margins collapse through overflow:clip.
+func TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough(t *testing.T) {
+	tests := []struct {
+		name string
+		beforeBottom, clipTop, emptyTop string
+		emptyBottom, clipBottom, afterTop string
+		wantBeforeGap, wantAfterGap float64
+	}{
+		{
+			name: "positive margins select largest value",
+				beforeBottom: "12px", clipTop: "8px", emptyTop: "20px",
+				emptyBottom: "15px", clipBottom: "10px", afterTop: "25px",
+				wantBeforeGap: 20, wantAfterGap: 25,
+		},
+		{
+			name: "mixed signs select positive maximum and negative minimum",
+				beforeBottom: "-12px", clipTop: "8px", emptyTop: "-5px",
+				emptyBottom: "-15px", clipBottom: "10px", afterTop: "-20px",
+				wantBeforeGap: -4, wantAfterGap: -5,
+			},
+		{
+			name: "all negative margins select most negative value",
+				beforeBottom: "-12px", clipTop: "-8px", emptyTop: "-5px",
+				emptyBottom: "-15px", clipBottom: "-10px", afterTop: "-20px",
+				wantBeforeGap: -5, wantAfterGap: -20,
+			},
+		}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.outer { display: flow-root; }
+				.before, .after { overflow: hidden; }
+				.before { margin-bottom: ` + tt.beforeBottom + `; }
+				.clip { overflow: clip; margin-top: ` + tt.clipTop + `; margin-bottom: ` + tt.clipBottom + `; }
+				.empty { margin-top: ` + tt.emptyTop + `; margin-bottom: ` + tt.emptyBottom + `; }
+				.after { margin-top: ` + tt.afterTop + `; }
+				.edge { height: 10px; }
+			</style></head><body><div class="outer">
+				<div class="before"><div class="edge"></div></div>
+				<div class="clip"><div class="empty"></div></div>
+				<div class="after"><div class="edge"></div></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+				t.Fatalf("unexpected outer/before/clip/after structure: %+v", body.Children)
+			}
+			outer := body.Children[0]
+			before, clip, after := outer.Children[0], outer.Children[1], outer.Children[2]
+			if len(clip.Children) != 1 { t.Fatalf("clip wrapper should contain empty block: %+v", clip) }
+			if got := clip.Content.Y - (before.Content.Y + before.Content.Height); got != tt.wantBeforeGap {
+				t.Errorf("preceding-to-empty-clip gap = %v, want %v", got, tt.wantBeforeGap)
+			}
+			if got := after.Content.Y - (clip.Content.Y + clip.Content.Height); got != tt.wantAfterGap {
+				t.Errorf("empty-clip-to-following gap = %v, want %v", got, tt.wantAfterGap)
+			}
+			if clip.Content.Height != 0 || clip.Children[0].Content.Height != 0 {
+				t.Errorf("empty clip/descendant heights = %v/%v, want 0/0", clip.Content.Height, clip.Children[0].Content.Height)
+			}
+		})
+	}
+}
