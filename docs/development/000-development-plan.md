@@ -11850,6 +11850,6 @@ Status: regression committed; local validation pending.
 - [ ] Run go vet ./... and record actual local results.
 - [ ] Ignore all GitHub Actions/CI results.
 
-**Layout test commit:** fbF8363ccb3c88b7cf3c69882ec5fc88eda5ee64.
+**Layout test commit:** fbf8363ccb3c88b7cf3c69882ec5fc88eda5ee64.
 **Async test commits:** 26a992e5b2839f6c0ef8863094981fdb8f8b1ab9 and a88a70f813718289cab560c435337a94632cd604.
 **Validation note:** committed directly to main. The current GitHub connector does not provide a local Go runtime; these fixes have not been execution-verified.
