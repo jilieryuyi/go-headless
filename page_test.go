@@ -2387,7 +2387,9 @@ func TestPageCloseInterruptsInFlightEval(t *testing.T) {
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
+	var cleanupStartedOnce sync.Once
 	var releaseCleanupOnce sync.Once
+	markCleanupStarted := func() { cleanupStartedOnce.Do(func() { close(cleanupStarted) }) }
 	releaseCleanupHandler := func() { releaseCleanupOnce.Do(func() { close(releaseCleanup) }) }
 	defer releaseCleanupHandler()
 	owner, err := newPageRuntimeOwnerForGeneration(
@@ -2396,7 +2398,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 		nil,
 		nil,
 		func(*headlessjs.Runtime) {
-			close(cleanupStarted)
+			markCleanupStarted()
 			<-releaseCleanup
 		},
 	)
