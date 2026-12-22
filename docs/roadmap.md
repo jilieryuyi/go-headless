@@ -13051,3 +13051,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused Stage 1136–1141 regressions with a 10-second timeout.
 - [ ] Run broader layout tests and record actual results.
 - [ ] Continue with visibility-hidden inline descendants and verify their layout participation; CI status is not a development gate.
+
+
+### Stage 1142 — visibility:hidden inline content remains a margin boundary
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add coverage for an inline descendant with visibility:hidden inside a zero-height separator between BFC roots.
+- [x] Verify hidden visibility does not make inline content disappear from the layout/margin-collapse model.
+- [ ] Run focused Stage 1136–1142 regressions with a 10-second timeout.
+- [ ] Run broader layout tests and record actual results.
+- [ ] Continue with nested hidden descendants and additional empty-block formatting boundaries; CI status is not a development gate.
