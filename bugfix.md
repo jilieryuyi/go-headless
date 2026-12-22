@@ -2108,3 +2108,14 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **State:** Regression added to `layout_test.go`; focused and full local validation pending.
 - **Test commit:** `bae514bd2ab6729be3a915e1bfb9e625d55b9871`.
 - **Plan:** [Stage 1276](docs/development/1276-stage-nested-bfc-minmax-height-definiteness.md)
+
+
+## Stage 1277 — nested BFC indefinite percentage max-height
+
+- **Coverage gap:** Stage 1276 covers percentage min-height under an auto-height ancestor constrained by min-height. The complementary percentage max-height case was not covered in this nested BFC scenario.
+- **Regression:** Added `TestLayoutNestedBFCPercentageMaxHeightIgnoresAncestorMinHeightDefiniteness` to the existing `layout_test.go`.
+- **Expected geometry:** Outer min-height constrains used height to 400px; nested percentage max-height remains unresolved and behaves as none; nested content and descendant percentage-height target remain 140px.
+- **Production code:** No change; regression coverage only.
+- **Test commit:** `bc70f36e95a86d07f1a3dd34425ac789f87b820d`.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1277](docs/development/1277-stage-nested-bfc-indefinite-percentage-max-height.md).
