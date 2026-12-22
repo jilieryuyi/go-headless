@@ -1060,3 +1060,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify negative percentage margin with content-box min-width overriding max-width | Regression added; validation pending | 100% test implementation | Added `TestLayoutNegativePercentageMarginsWithMinOverMaxWidth`; 75% min-width wins over 60% max-width and the LTR end-side margin absorbs remaining free space. |
 | Verify border-box edge deductions and RTL auto-margin allocation under negative free space | Regression added; validation pending | 100% test implementation | The same test covers 24px border-box edges; `TestLayoutRTLNegativePercentageMarginWithMinWidthAndAutoMargin` checks direction-aware allocation. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1264 follow-up — floating-point assertion correction
+
+- **Reported failure:** `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth` compared percentage-derived margins and auto width with exact floating-point equality. The observed values (`13.900000000000016`, `236.29999999999998`) differ from their decimal expectations only by floating-point rounding.
+- **Fix:** Added `math` and changed the geometry assertions in that test to use an absolute tolerance of `1e-9`; the expected layout values and production implementation are unchanged.
+- **Validation:** Fix committed; focused/full local test rerun pending user. CI ignored.
