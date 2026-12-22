@@ -3077,3 +3077,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Extend multi-child clip margin isolation to three empty visible children with hidden nodes and nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal` to existing `layout_test.go`. Checks outer top (+5px,-11px), bottom (+6px,-23px), combined (+6px,-23px) extrema, and source-node/LayoutBox identity; interior +100/+90/-130/+80px margins and hidden +700/-700px margins must not leak to outer edges. No production change or new test file. Test commit: `9348fa6bc9e282019e17e7545827424e5dc99672`; stage record: `2fd4e32ac44f5e7da1a0bc03c02f6642da2380fa`. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1556 — nested empty wrapper preserves multi-child clip edge extrema (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a regular empty ancestor wrapper inherits only the first/last external margin extrema from a multi-child `overflow:clip` descendant | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyWrapperPreservesThreeChildClipOuterEdges` to existing `layout_test.go`. Checks wrapper top (+13px,-11px), bottom (+6px,-23px), through (+13px,-23px) while internal sibling margins remain isolated; includes nested `display:contents`, hidden extreme-margin nodes, and source-node/LayoutBox identity. No production change or new test file. Test commit: `8a0a47e3b126077087b0937dc9627b86643dd8bf`; stage record: `f0655e009493aaded31c82c6d6ff231854ce3888`. Focused/full local validation pending; CI ignored. |
