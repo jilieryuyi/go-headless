@@ -6232,6 +6232,21 @@ func TestParseCSSDeclarationsRejectsStructurallyMalformedValues(t *testing.T) {
 	}
 }
 
+func TestCSSDeclarationStructuralInvariantMalformedNestedValueRecoversFollowingDeclaration(t *testing.T) {
+	const source = "color: fn([broken}); background: blue"
+	declarations := parseCSSDeclarations(source)
+	if _, exists := declarations["color"]; exists {
+		t.Fatalf("malformed nested value must be discarded, got color declaration: %#v", declarations["color"])
+	}
+	background, exists := declarations["background"]
+	if !exists {
+		t.Fatalf("parser failed to recover following declaration; got %#v", declarations)
+	}
+	if background.value != "blue" {
+		t.Errorf("recovered background = %q, want blue", background.value)
+	}
+}
+
 func FuzzCSSDeclarationStructuralInvariants(f *testing.F) {
 	for _, seed := range []string{
 		"color: red; width: calc(100% - 2px)",
