@@ -676,28 +676,38 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 	}
 
 	collapsed := emptyBlockMarginStrut(node, box, rules)
-	// layoutBlock positions this box using only its own top margin collapsed
-	// with the immediate first child's margin. Deeper descendants have already
-	// been accounted for by their own layout calls; subtracting the entire
-	// recursive top-edge strut here would move the flow origin too far.
-	localTopEdge := box.MarginTop
-	if first := firstInFlowBlockChild(node, rules); first != nil && len(box.Children) > 0 &&
-		!establishesBlockFormattingContext(computeNodeStyle(node, rules)) &&
-		!establishesBlockFormattingContext(computeNodeStyle(first, rules)) &&
-		box.BorderTop == 0 && box.PaddingTop == 0 {
-		localTopEdge = collapseVerticalMargins(box.MarginTop, box.Children[0].MarginTop)
-	}
-	topEdge := newVerticalMarginStrut(localTopEdge)
-	base := box.Content.Y - localTopEdge
+	// Content.Y already includes the complete first-child top-margin chain.
+	// Reconstruct that chain from the laid-out boxes (whose percentage margins
+	// are already resolved against the correct containing-block widths) before
+	// removing the margins that were included in the original sibling position.
+	topEdge := layoutBoxTopMarginStrut(node, box, rules)
+	base := box.Content.Y - topEdge.value()
 	if hasPrevious {
 		collapsed = previous.addStrut(collapsed)
-		// The sibling position was computed from the box's own top margin,
-		// before the first child's margin was collapsed into Content.Y.
-		// Keep the original strut extrema rather than collapsing the local
-		// top edge to a single number before combining it with the sibling.
-		base = box.Content.Y - topEdge.value() - (previous.add(box.MarginTop).value() - box.MarginTop)
+		base -= previous.addStrut(topEdge).value() - topEdge.value()
 	}
 	return base + collapsed.value(), collapsed
+}
+
+// layoutBoxTopMarginStrut mirrors blockTopMarginStrut using resolved layout
+// boxes. This is used when advancing an empty block, where the complete
+// descendant top-edge chain must be subtracted from Content.Y before the
+// full empty-subtree strut is combined with adjacent sibling margins.
+func layoutBoxTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
+	if node == nil || box == nil {
+		return verticalMarginStrut{}
+	}
+	strut := newVerticalMarginStrut(box.MarginTop)
+	style := computeNodeStyle(node, rules)
+	if box.BorderTop != 0 || box.PaddingTop != 0 || establishesBlockFormattingContext(style) {
+		return strut
+	}
+	first := firstInFlowBlockChild(node, rules)
+	if first == nil || len(box.Children) == 0 ||
+		establishesBlockFormattingContext(computeNodeStyle(first, rules)) {
+		return strut
+	}
+	return strut.addStrut(layoutBoxTopMarginStrut(first, box.Children[0], rules))
 }
 
 // emptyBlockSubtree reports whether a block and all of its descendants form
