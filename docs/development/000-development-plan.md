@@ -11550,3 +11550,19 @@ Status: regression committed; local validation pending.
 - [ ] If the synchronized test still fails, capture the exact current assertion and source revision before changing layout behavior.
 - **Code change:** none; current `main` already contains the corrected regression assertion. Do not change production layout code based on the stale expected value.
 - **Validation:** pending user execution; no local Go runtime is available through the GitHub repository connector.
+
+### Stage 1192 — Auto-height min/max height precedence and sibling flow
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add auto-height cases where content exceeds max-height and min-height is larger than max-height.
+- [x] Cover both border-box and content-box sizing with vertical padding and borders.
+- [x] Assert min-height wins after border-box edge conversion.
+- [x] Assert following sibling content origins advance by the preceding constrained border box.
+- [x] Keep all cases in existing `layout_test.go`; no new test file and no production change.
+- [ ] Run `TestLayoutAutoHeightMinConstraintsOverrideMaxConstraints` and `TestLayoutMinConstraintsOverrideMaxConstraints` with a 10-second timeout.
+- [ ] Run related height/percentage/border-box layout tests, then `go test ./... -count=1 -timeout 10s` and `go vet ./...`; repair failures and continue.
+- [ ] Record actual local verification; ignore all CI results.
+
+**Test commit:** `96cf01e806d9480c3c89efca39934e74a86eb721`.
+**Scope:** regression coverage for auto-height min/max precedence and sibling-flow accounting; no new layout feature or production algorithm change.
