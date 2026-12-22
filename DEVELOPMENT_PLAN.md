@@ -4179,3 +4179,22 @@ go test . -run '^TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs$
 go test . -run '^(TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerRejectsRequestsDuringClose)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1629 — Concurrent completion ID allocation and sequence exhaustion (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit ID allocation and queue publication serialization | Complete | 100% | `completionMu` encloses sequence read/increment and channel publication, so concurrent producers cannot publish IDs in an order different from the serialized allocation order. |
+| Add concurrent producer and overflow-safe sequence regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion` to existing `page_test.go`. It launches 64 producers against the 64-slot queue while the owner is occupied, requires all enqueues to succeed and the sequence to reach exactly 64, then forces max uint64 and verifies the next auto-ID enqueue returns `errPageRuntimeOwnerCompletionSequenceExhausted` without wrapping. |
+| Keep producer assertions race-safe | Complete | 100% | WaitGroup joins producers; atomic counters and sequence reads are used for cross-goroutine observations. |
+| Validate concurrent ID allocation and related completion regressions | Awaiting user local run | 0% | Focused 15s and full-suite 60s commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
