@@ -781,6 +781,9 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "contain paint", bfc: "contain: paint;"},
 		{name: "contain content", bfc: "contain: content;"},
 		{name: "contain strict", bfc: "contain: strict;"},
+		{name: "content-visibility auto", bfc: "content-visibility: auto;"},
+		{name: "content-visibility hidden", bfc: "content-visibility: hidden;"},
+		{name: "content-visibility visible is not BFC", bfc: "content-visibility: visible;", nonBFC: true},
 		{name: "contain size alone is not BFC", bfc: "contain: size;", nonBFC: true},
 		{name: "contain style alone is not BFC", bfc: "contain: style;", nonBFC: true},
 	}
