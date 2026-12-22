@@ -13138,3 +13138,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Assert external signed gaps separately from contained child margins.
 - [ ] Run focused and broader layout tests with 10-second timeouts; record actual results.
 - [ ] Continue nested BFC margin-boundary coverage; CI is not a development gate.
+
+### Stage 1150 — Padded empty nested BFC
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover padding separating sibling margin collapse around an empty nested BFC.
+- [x] Assert content geometry and outer height.
+- [ ] Run focused and broader layout tests; record actual results.
+- [ ] Continue mixed ordinary-block and BFC boundary coverage.
