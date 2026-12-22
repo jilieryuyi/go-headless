@@ -1799,3 +1799,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - The reported 22 failures were reproduced in the user's local run after commit `6e2fa84` had already restored the pre-Stage-1345 `layoutBlock` child-flow loop. Therefore the previous note attributing all 22 failures solely to the broad Stage 1345 patch was premature. The rollback removed the introduced repositioning code, but it did not establish that the Stage 1342–1344 cases pass.
 - Current `main` `layout.go` matches the pre-Stage-1345 child-flow loop; the only diff against `07c0679` in that file is a blank line before `advanceBlockFlow`.
 - Do not add another generic BFC cursor adjustment. First confirm the user's local `HEAD` matches current remote `main` (`7f0c29f` at the time of this note), then isolate the actual baseline defect with the full 22-test failure details. The GitHub connector cannot run Go tests.
+
+
+### Stage 1345 — narrow promoted-empty-block content-edge correction
+
+- [x] Track the previous laid-out flow node/box and whether non-whitespace inline content interrupted adjacency, including content recursively promoted through `display: contents`.
+- [x] For consecutive empty promoted blocks inside a BFC, compute the visible content-edge offset from their complete empty-subtree margin struts: combine extrema for whitespace-transparent adjacency; add the two independently collapsed strut values across an inline boundary.
+- [x] Keep the existing BFC flow cursor and parent content-height accounting unchanged; shift only the current empty block's layout subtree.
+- [x] Reuse the existing grouped Stage 1345 regression in `layout_test.go`; no new test file.
+- [ ] User-local focused Stage 1345 tests and full `go test ./... -count=1 -v -timeout 10s` pending. The GitHub connector cannot execute Go tests. CI ignored.
