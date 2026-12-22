@@ -14685,3 +14685,13 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1314 record](development/1314-stage-inline-flow-root-list-item-atomic-bfc-parity.md)
+
+
+### Stage 1315 — inline flow-root list-item keyword permutation parity
+
+- [x] Extend nested inline BFC layout and BFC classification coverage to all six valid token permutations.
+- [x] Add direct atomic-inline classifier positive and negative cases.
+- [x] Reuse `layout_test.go`; no production change and no new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1315 record](development/1315-stage-inline-flow-root-list-item-permutation-parity.md)
