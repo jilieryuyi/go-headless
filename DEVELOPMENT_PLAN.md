@@ -3237,3 +3237,10 @@ Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Guarantee the held Page state lock is released on every test exit path in `TestPageConcurrentCloseWaitsForCleanup` | Test-harness fix committed; local validation pending | 100% implementation | Added a `sync.Once`-guarded unlock closure and deferred it immediately after locking `page.jsMu`. The normal path and explicit early-failure paths use the same closure. This ensures the earlier deferred `Browser.Close` cannot block forever if the test exits unexpectedly while holding the Page lock. No production close logic changed and no new test file was created. Commit: `9ab103c82499edd3af8b39ec761f480515435624`. CI ignored. |
+
+
+### Stage 1571 — redirect final-response cancellation test cleanup (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure the blocked final-response HTTP handler cannot strand test teardown | Test-harness fix committed; local validation pending | 100% implementation | The existing `TestPageRedirectFinalResponseCancellationPreservesCommittedState` now has an idempotent release channel for its deliberately blocked handler, and defers cancellation plus handler release before Browser/server teardown. This prevents cleanup from masking an earlier assertion or a cancellation regression as a package timeout. No production navigation code changed and no new test file was created. Commits: `905da7d1`, `10c6ce4d`. CI ignored. |
