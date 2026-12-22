@@ -15417,4 +15417,5 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Inspect `FuzzCSSDeclarationStructuralInvariants` and seed #1 | Source audit complete | 60% | Existing `css_test.go` fuzz target parses twice and checks deterministic declaration output and structural invariants. Seed #1 is `color: fn([broken}); background: blue`; source review shows a bounded declaration-recovery lookahead, not a proven infinite loop. |
+| Add direct semantic recovery regression in grouped CSS tests | Implemented; local verification pending | 100% | Existing `css_test.go` now asserts malformed nested `color` is rejected while following `background: blue` is recovered. |
 | Isolate seed execution and obtain full stacks if it hangs | Awaiting local output | 0% | Run `go test . -run '^FuzzCSSDeclarationStructuralInvariants$' -count=1 -v -timeout 30s`; see Stage 1589 in [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md#stage-1589--css-declaration-structural-fuzz-seed-timeout). Do not skip the seed or weaken invariants. CI ignored. |
