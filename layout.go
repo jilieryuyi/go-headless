@@ -265,18 +265,29 @@ func firstInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 	if node == nil { return nil }
 	var last *xhtml.Node
+	inlineAfterLastBlock := false
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == xhtml.TextNode {
-			if strings.TrimSpace(child.Data) != "" { return nil }
+			// Inline content before the final block is above it in normal flow
+			// and does not affect bottom-edge adjacency. Only content after the
+			// final block prevents its bottom margin from collapsing with parent.
+			if strings.TrimSpace(child.Data) != "" && last != nil {
+				inlineAfterLastBlock = true
+			}
 			continue
 		}
 		if child.Type != xhtml.ElementNode { continue }
 		style := computeNodeStyle(child, rules)
 		display := style["display"]
 		if display == "none" { continue }
-		if display == "inline" || display == "inline-block" { return nil }
+		if display == "inline" || display == "inline-block" {
+			if last != nil { inlineAfterLastBlock = true }
+			continue
+		}
 		last = child
+		inlineAfterLastBlock = false
 	}
+	if inlineAfterLastBlock { return nil }
 	return last
 }
 
