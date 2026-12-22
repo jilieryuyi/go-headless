@@ -2819,3 +2819,13 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production changes:** None; the existing flattened-child traversal and atomic-inline classification appear to preserve the boundary.
 - **Commit:** `b5a5cbb`.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+
+## Stage 1368 — incorrect expected margin gap in modern inline flow-root tests
+
+- **Reported failures:** `TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins/inline_flow-root` and `/flow-root_inline` expected an 18px leading gap but observed 30px.
+- **Root cause:** The test fixture's preceding empty block has `margin-bottom:12px` and the atomic inline flow-root has `margin-top:18px`. The inline-level boundary prevents margin collapse, so these margins remain separate and add to 30px. The test incorrectly expected only the atomic box's top margin.
+- **Fix:** Updated the expected leading gap from 18px to 30px in both the direct modern syntax test and the nested `display:contents` counterpart. Added an explanation of the margin arithmetic. Trailing expectation remains 40px.
+- **Production code:** Unchanged; no layout defect was demonstrated by these failures.
+- **Commits:** `7868e2c`, `e41a230`, `1c5e4a2`.
+- **Validation:** User-reported failure is addressed in the test expectations; local rerun pending. CI ignored.
