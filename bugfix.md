@@ -1591,3 +1591,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 
 - **Additional regression coverage:** Extended the same test to verify inherited `direction: rtl` is resolved through the original DOM parent and that margins of promoted siblings collapse across nested `display: contents` wrappers.
 - **Additional test commit:** `8d174199c5632d37d07bd74c8622e9c4e777dc13`.
+
+
+## Empty-block margin collapse through `display: contents` (2026-12-22)
+
+- **Regression:** Added `TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse` to existing `layout_test.go`.
+- **Cases:** (1) an empty contents wrapper between two block siblings contributes no wrapper margin/padding and creates no layout box; (2) an empty block promoted from a contents wrapper contributes its own margins to the parent's sibling margin strut.
+- **Expected geometry:** The test checks the resulting sibling gap and exact generated child-box count in both cases.
+- **Commit:** `cf3af56aa5754a4826b46c36ca42a7a12be3ca29`.
+- **Validation:** Not executed in this session; local validation pending. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestDisplayContentsFlattensNestedLayoutBoxes|TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse|TestLayoutEmptyBlockMarginCollapsingBetweenSiblings|TestLayoutConsecutiveEmptyBlocksPreserveMarginStrut)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
