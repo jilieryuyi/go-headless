@@ -5207,7 +5207,7 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 		wantParentY, wantChildOffset, wantParentHeight, wantParentBottomMargin float64
 	}{
 		{
-			name: "leading text blocks first-child collapse",
+			name: "leading text blocks top but not bottom collapse",
 			before: "inline text",
 			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 10, wantParentBottomMargin: 30,
 		},
