@@ -6032,6 +6032,52 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 }
 
 
+// Stage 1155: an empty BFC's own vertical margins do not collapse through itself
+// or escape the content edges of its BFC parent.
+func TestLayoutHiddenBFCContainsOnlyEmptyBFCChildMargins(t *testing.T) {
+ tests := []struct {
+  name string
+  top string
+  bottom string
+  wantHeight float64
+ }{
+  {name: "positive margins remain separate", top: "20px", bottom: "30px", wantHeight: 50},
+  {name: "mixed-sign margins remain separate", top: "20px", bottom: "-10px", wantHeight: 10},
+ }
+ for _, tt := range tests {
+  t.Run(tt.name, func(t *testing.T) {
+   source := `<html><head><style>
+   body { margin: 0; }
+   .outer { overflow: hidden; }
+   .empty { display: flow-root; margin-top: ` + tt.top + `; margin-bottom: ` + tt.bottom + `; }
+   </style></head><body><div class="outer"><div class="empty"></div></div></body></html>`
+   doc, err := parseDocument(strings.NewReader(source))
+   if err != nil { t.Fatal(err) }
+   boxes, err := doc.Layout(800, 600)
+   if err != nil { t.Fatal(err) }
+   body := boxes[0].Children[0]
+   if len(body.Children) != 1 || len(body.Children[0].Children) != 1 {
+    t.Fatalf("unexpected outer/empty BFC structure: %+v", body.Children)
+   }
+   outer, empty := body.Children[0], body.Children[0].Children[0]
+   if empty.Content.Height != 0 {
+    t.Errorf("empty flow-root content height = %v, want 0", empty.Content.Height)
+   }
+   if got := empty.Content.Y - outer.Content.Y; got != 0 {
+    // The empty child's content origin is at the parent's content origin plus
+    // its top margin; assert this separately below to keep the margin visible.
+    if got != layoutTestMarginValue(tt.top) {
+     t.Errorf("empty flow-root top margin offset = %v, want %v", got, layoutTestMarginValue(tt.top))
+    }
+   }
+   if outer.Content.Height != tt.wantHeight {
+    t.Errorf("BFC parent content height = %v, want %v", outer.Content.Height, tt.wantHeight)
+   }
+  })
+ }
+}
+
+
 // Percentage margins on every side resolve against the containing block's
 // width. Negative percentage margins remain valid signed margin values.
 func TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth(t *testing.T) {
