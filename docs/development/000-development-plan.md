@@ -11524,3 +11524,10 @@ Status: regression committed; local validation pending.
 - [ ] Run the focused regression and related width/height constraint tests.
 - [ ] Run the full local Go test suite and `go vet ./...`; repair failures and continue.
 - [ ] Ignore CI results.
+
+
+**Stage 1190 follow-up — test expectation correction**
+
+- [x] Correct the sibling-flow assertion: each `Content.Y` already includes that box's own top border and padding, so the next content origin advances by the preceding border-box height only. Do not add another 8px.
+- [x] Confirm the reported offsets (208 vs 216; 448 vs 464) are consistent with the extra 8px being added once per sibling in the test expectation, not evidence of a production layout defect.
+- [ ] Re-run `TestLayoutPercentageBorderBoxHeightIncludesVerticalEdges` locally to confirm.
