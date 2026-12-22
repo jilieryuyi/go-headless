@@ -2899,3 +2899,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; this stage adds focused regression coverage for existing constraint ordering and child-sizing propagation.
 - **Files:** Reused `layout_test.go`; no new files.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+## Stage 1434 — nested BFC percentage height constraint boundary values
+
+- **Coverage gap:** Existing nested-BFC coverage exercised percentage constraints around common 40–75% values, but lacked explicit zero-percent, 100-percent, and greater-than-100-percent boundaries together with border-box edges and descendant percentage sizing.
+- **Regression coverage:** Added `TestLayoutNestedBFCPercentageHeightConstraintBoundaryValues` to existing `layout_test.go`, with three cases: zero-percent max-height; 100% min-height overriding 50% max-height; and 150% max-height that does not clamp.
+- **Expected geometry:** With a 200px definite containing block and a 50% border-box height with 30px vertical edges, final middle content heights are 0px, 170px, and 70px; the descendant's 50% heights are 0px, 85px, and 35px respectively.
+- **Production code:** Unchanged; this stage adds boundary regression coverage.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
