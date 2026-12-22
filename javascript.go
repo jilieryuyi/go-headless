@@ -1060,7 +1060,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		resolved := baseURL.ResolveReference(reference)
 		fetched, err := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remainingSourceBytes))
 		if err != nil { return "", "", nil, err }
-		source, finalURL, err := p.commitFetchedScriptResource(fetched, navigationSeq, candidate)
+		source, finalURL, err := p.commitFetchedScriptResource(execCtx, fetched, navigationSeq, candidate)
 		return source, finalURL, resolved, err
 	}
 
@@ -1143,7 +1143,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if !candidate.budget.Reserve(int64(bodyBytes)) {
 			return fmt.Errorf("%w: navigation resource budget exhausted while committing async script", errResourceBudgetExceeded)
 		}
-		source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
+		source, sourceURL, err := p.commitFetchedScriptResource(execCtx, completed.fetched, navigationSeq, candidate)
 		if err != nil {
 			// HTTP status failures are navigation-fatal for parser-blocking
 			// scripts, but an async script reports its own error event and does
@@ -1262,7 +1262,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				if len(result.fetched.resource.Body) > maxTotalScriptBytes-aggregateSourceBytes() {
 					return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 				}
-				source, sourceURL, commitErr := p.commitFetchedScriptResource(result.fetched, navigationSeq, candidate)
+				source, sourceURL, commitErr := p.commitFetchedScriptResource(execCtx, result.fetched, navigationSeq, candidate)
 				return source, sourceURL, resolved, commitErr
 			case completed := <-asyncResults:
 				if err := processAsyncCompletion(completed); err != nil {
