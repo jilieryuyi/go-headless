@@ -13413,6 +13413,48 @@ func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
 // from the first/last edge margin-strut collectors.
 // Stage 1531: leading and trailing inline content promoted through nested
 // display:contents wrappers independently block the corresponding parent edge.
+// Stage 1532: inline boundaries and a nested BFC remain independent
+// barriers for the two external empty-block margin edges.
+func TestLayoutEmptyMarginStrutsRespectInlineAndBFCBoundariesTogether(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 11px; margin-bottom: 13px; }
+		.contents { display: contents; }
+		.isolated { display: flow-root; margin-top: 90px; margin-bottom: 80px; }
+		.inner { height: 0; margin-top: 700px; margin-bottom: 800px; }
+		.inline { display: inline; }
+	</style></head><body>
+		<div class="outer">
+			<div class="contents"><div class="contents">leading inline text</div></div>
+			<div class="contents"><div class="contents"><div class="isolated"><div class="inner"></div></div></div></div>
+			<div class="contents"><div class="contents"><span class="inline">trailing inline</span></div></div>
+		</div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 1 {
+		t.Fatalf("body children = %d, want one outer box", len(body.Children))
+	}
+	outer := body.Children[0]
+	node := doc.QuerySelector(".outer").node
+	rules := collectCSSRules(doc)
+	top := emptyBlockTopMarginStrut(node, outer, rules)
+	if top.positive != 11 || top.negative != 0 {
+		t.Errorf("top-edge extrema with leading inline before nested BFC = (+%v,%v), want (+11,0)", top.positive, top.negative)
+	}
+	bottom := emptyBlockBottomMarginStrut(node, outer, rules)
+	if bottom.positive != 13 || bottom.negative != 0 {
+		t.Errorf("bottom-edge extrema with trailing inline after nested BFC = (+%v,%v), want (+13,0)", bottom.positive, bottom.negative)
+	}
+}
+
 func TestLayoutEmptyMarginStrutsStopAtBothPromotedInlineEdges(t *testing.T) {
 	source := `<html><head><style>
 		html, body { margin: 0; }
