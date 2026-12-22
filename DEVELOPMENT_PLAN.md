@@ -2836,3 +2836,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Replace JS-thrown sentinel errors with Go callback markers in interruption regressions | Regression instrumentation committed; local validation pending | 90% | The previous sentinel approach could replace the interruption with a secondary JS throw if a handler unexpectedly ran, obscuring the original VM failure. Tests now register host callbacks that only set Go booleans; assertions inspect those booleans after RunString. This avoids Runtime.Get nil-value hazards and does not introduce secondary JS exceptions. CI ignored. |
+
+
+### Stage 1553 — fix Go syntax in interruption regression callback setup
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Simplify nested callback expressions in interruption tests to explicit Value variables before Runtime.Set | Source correction committed; local validation pending | 95% | The reported parser error points at the closing expression of an inline `rt.Set(..., rt.ToValue(func(){...}))` initializer. Split callback construction from registration for all markers in both tests, removing the nested closure expression from the `if` initializer. CI ignored. |
