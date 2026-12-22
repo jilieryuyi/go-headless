@@ -5646,4 +5646,14 @@ go test ./... -count=1 -v -timeout 300s
 | Cover an auto-height parent with min/max constraints and a percentage-height flow-root child | Regression test added; validation pending | 100% test implementation | Parent height is auto with min-height:40% and max-height:60%; its child is a modern inline flow-root with height:50%. |
 | Verify nested percentage-height definiteness | Implemented in regression | 100% | The child's percentage height must behave as auto because the parent's specified height is auto; a 300px grandchild therefore establishes the child's intrinsic 300px content height. |
 | Cover parent/child display keyword order and writing direction | Complete | 100% | Both modern inline flow-root keyword orders are tested independently for parent and child, in LTR and RTL (8 combinations), in the existing `layout_width_constraints_test.go`. |
-| Validate Stage 1738 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsAutoHeightKeepsNestedFlowRootPercentageAuto$' -count=1 -v`; if it passes, include it in the next full-suite run. CI is ignored. |
+| Validate Stage 1738 | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1738; no repeat run needed. |
+
+
+### Stage 1739 — Keep child percentage min/max-height unresolved under an auto-height inline flow-root (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover percentage height, min-height, and max-height on a child of an auto-height parent | Regression test added; validation pending | 100% test implementation | Parent has height:auto with min-height:40% and max-height:60%; child specifies height:50%, min-height:60%, and max-height:80%. |
+| Verify all child percentage constraints remain auto-like | Implemented in regression | 100% | Since the parent's specified height is auto, its used min/max bounds must not make the containing-block height definite; the child's 300px intrinsic descendant should remain 300px rather than being clamped by percentage constraints. |
+| Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four combinations are added to the existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
+| Validate Stage 1739 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsAutoHeightKeepsChildPercentageMinMaxAuto$' -count=1 -v`; if it passes, include it in the next full-suite run. CI is ignored. |
