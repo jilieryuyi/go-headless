@@ -8552,7 +8552,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		}
 		buf := make([]byte, 1<<20)
 		n := runtime.Stack(buf, true)
-		t.Logf("\\n--- async script failure diagnostic ---\\nowner{generation=%d executing=%t done=%t queue=%d/%d completionSequence=%d requests=%d}\\nfetcher{active=%d maxActive=%d started=%v}\\n--- all goroutines ---\\n%s\\n--- end goroutines ---",
+		t.Logf("\n--- async script failure diagnostic ---\nowner{generation=%d executing=%t done=%t queue=%d/%d completionSequence=%d requests=%d}\nfetcher{active=%d maxActive=%d started=%v}\n--- all goroutines ---\n%s\n--- end goroutines ---",
 			session.owner.generation, session.owner.executing.Load(), ownerDone,
 			len(session.owner.completions), cap(session.owner.completions), session.owner.completionSequence.Load(), len(session.owner.requests),
 			active, maxActive, started, buf[:n])
