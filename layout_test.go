@@ -11918,3 +11918,43 @@ func TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts(
 		})
 	}
 }
+
+
+// Stage 1405: a percentage min-height larger than max-height wins for an
+// empty atomic inline flow-root, with both box-sizing edge conversions.
+func TestLayoutEmptyInlineFlowRootPercentageMinHeightOverridesMaxHeight(t *testing.T) {
+	for _, tc := range []struct {
+		name, boxSizing string
+		wantContentHeight, wantOuterHeight float64
+	}{
+		{name: "content-box", boxSizing: "content-box", wantContentHeight: 50, wantOuterHeight: 64},
+		{name: "border-box", boxSizing: "border-box", wantContentHeight: 36, wantOuterHeight: 50},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; height: 200px; }
+				.atomic { display: inline flow-root; width: auto; height: auto;
+					min-height: 25%%; max-height: 20%%; box-sizing: %s;
+					padding-top: 5px; padding-bottom: 5px;
+					border-top: 2px solid; border-bottom: 2px solid; }
+			</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`, tc.boxSizing)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 {
+				t.Fatalf("parent child boxes = %d, want one constrained atomic inline flow-root", len(parent.Children))
+			}
+			atomic := parent.Children[0]
+			if got := atomic.Content.Height; got != tc.wantContentHeight {
+				t.Errorf("content height = %v, want %v (min-height:25%% must override max-height:20%%)", got, tc.wantContentHeight)
+			}
+			outerHeight := atomic.Content.Height + atomic.PaddingTop + atomic.PaddingBottom + atomic.BorderTop + atomic.BorderBottom
+			if outerHeight != tc.wantOuterHeight {
+				t.Errorf("outer height = %v, want %v", outerHeight, tc.wantOuterHeight)
+			}
+		})
+	}
+}
