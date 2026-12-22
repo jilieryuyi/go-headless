@@ -3244,3 +3244,10 @@ Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure the blocked final-response HTTP handler cannot strand test teardown | Test-harness fix committed; local validation pending | 100% implementation | The existing `TestPageRedirectFinalResponseCancellationPreservesCommittedState` now has an idempotent release channel for its deliberately blocked handler, and defers cancellation plus handler release before Browser/server teardown. This prevents cleanup from masking an earlier assertion or a cancellation regression as a package timeout. No production navigation code changed and no new test file was created. Commits: `905da7d1`, `10c6ce4d`. CI ignored. |
+
+
+### Stage 1572 — concurrent Browser.Close test cleanup (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Make the concurrent Browser.Close regression test safe on every exit path | Test-harness fix committed; local validation pending | 100% implementation | The existing test now registers Browser cleanup and a `sync.Once`-guarded page-lock release so a failed assertion cannot strand Browser.Close behind the deliberately held `page.jsMu`. Every explicit release uses the same idempotent helper. No production code changed; no new test file. Commits: `1bed0aaa`, `3dcb93a4`. CI ignored. |
