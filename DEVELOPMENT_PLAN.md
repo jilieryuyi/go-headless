@@ -286,3 +286,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Diagnose `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` global timeout | Instrumented; production root cause pending | 45% | The test had per-result timeouts but an unbounded receive from the coordinator `done` channel. Added a 2-second bound that reports active workers, queued Runtime-owner completions, owner shutdown state, and whether the owner is executing. This is diagnostic instrumentation, not a claimed production fix. Commit: `795764a`. Need the new focused test output to identify the missing handoff/ack. |
+
+
+### Async aggregate-budget fatal-path result timeout diagnostics
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Capture the first missing async terminal result state | Instrumented; production root cause pending | 55% | Extended the focused regression's per-result timeout to report result counters, active Fetch workers, queued Runtime-owner completions, owner shutdown/execution state, and the goroutine profile. This distinguishes a stalled fetch, a missing owner handoff, and a coordinator acknowledgement wait. Commit: `761adc3`. Local focused-test output is still required before changing production scheduling. |
