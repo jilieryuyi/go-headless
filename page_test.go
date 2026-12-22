@@ -2908,9 +2908,11 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 			page.pipeline.maxDocumentBytes = maxDocumentBytes
 
 			const baseURL = "http://page-body-failure.test"
+			t.Log("checkpoint: stable navigation begin")
 			if err := page.Navigate(context.Background(), baseURL+"/stable"); err != nil {
 				t.Fatalf("Navigate(stable): %v", err)
 			}
+			t.Log("checkpoint: stable navigation complete")
 			stableDocument := page.Document()
 			stableURL := page.URL()
 			stableTitle, err := page.Title()
@@ -2919,16 +2921,20 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 			}
 			stableStatus := page.StatusCode()
 			stableHeaders := page.ResponseHeaders()
+			t.Log("checkpoint: seed committed Runtime begin")
 			if _, err := page.Eval(context.Background(), `globalThis.bodyFailureBaseline = "still usable"`); err != nil {
 				t.Fatalf("seed Runtime: %v", err)
 			}
 
+			t.Log("checkpoint: seed committed Runtime complete")
 			requestCalls, changeCalls, loadCalls := 0, 0, 0
 			page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
 			page.OnChange(func(*Document) { changeCalls++ })
 			page.OnLoad(func(*Page) { loadCalls++ })
 
+			t.Log("checkpoint: candidate navigation begin")
 			err = page.Navigate(context.Background(), baseURL+"/candidate")
+			t.Logf("checkpoint: candidate navigation returned (err=%v)", err)
 			if err == nil {
 				t.Fatal("Navigate(candidate) succeeded, want response body failure")
 			}
@@ -2953,7 +2959,9 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 			if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
 				t.Fatalf("callbacks for failed response body: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
 			}
+			t.Log("checkpoint: verify committed Runtime begin")
 			value, evalErr := page.Eval(context.Background(), "bodyFailureBaseline")
+			t.Log("checkpoint: verify committed Runtime complete")
 			if evalErr != nil || fmt.Sprint(value) != "still usable" {
 				t.Fatalf("committed Runtime after response body failure = %v, err = %v", value, evalErr)
 			}
