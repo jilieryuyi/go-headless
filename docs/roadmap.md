@@ -13865,3 +13865,14 @@ Status: regression committed; local validation pending.
 - [x] Preserve valid `inline list-item`, `inline list-item flow`, and `inline list-item flow-root` classifications.
 - [x] Extend the existing `TestIsInlineLevelDisplay` table in `layout_test.go`; no new test file.
 - [ ] Run focused display/BFC tests and the full local Go suite; record actual results. CI ignored.
+
+
+### Stage 1240 — Recognize reordered inline outer display keywords
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Parse multi-keyword display tokens independent of whether `inline` appears before or after the inner display keyword.
+- [x] Correctly recognize valid forms including `flow-root inline`, `flex inline`, `grid inline`, `table inline`, and reordered inline list-item forms.
+- [x] Preserve duplicate-token, malformed-token, and list-item inner-type rejection.
+- [x] Add cases to the existing `TestIsInlineLevelDisplay` table; no new test file.
+- [ ] Run focused display/BFC tests and full local Go suite; record actual results. CI ignored.
