@@ -415,22 +415,16 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 	if value == "" || strings.EqualFold(value, "auto") {
 		return true
 	}
-	if percent, ok := layoutPercentValue(value); ok {
-		// An unresolved percentage computes as auto. A specified zero
-		// percentage also has a zero used height and does not block the
-		// empty-block margin-collapse rule.
-		return !hasDefiniteHeight || percent == 0
-	}
-	// A zero used height is compatible with an empty collapsing block;
-	// only a positive specified height establishes this barrier.
-	if length, ok := layoutLengthValue(value); ok {
-		return length == 0
+	if _, ok := layoutPercentValue(value); ok {
+		return !hasDefiniteHeight
 	}
 	// Invalid or unsupported declarations are ignored by layoutBlock, so
 	// they cannot establish a fixed-height margin-collapse barrier.
-	return true
+	if _, ok := layoutLengthValue(value); !ok {
+		return true
+	}
+	return false
 }
-
 // layoutMaxHeightAllowsEmptyBlockCollapse implements the max-height part of
 // the CSS empty-block margin-collapse test: the computed value must be none or
 // zero. An unresolved percentage computes as none; a resolved zero percentage
@@ -1203,7 +1197,34 @@ func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) ve
 		return verticalMarginStrut{}
 	}
 	topStrut := emptyBlockTopMarginStrut(node, box, rules)
-	return topStrut.addStrut(box.bottomMarginStrut)
+	bottomStrut := emptyBlockBottomMarginStrut(node, box, rules)
+	return topStrut.addStrut(bottomStrut)
+}
+
+// emptyBlockBottomMarginStrut collects the bottom-edge margins of an empty
+// descendant chain from the laid-out boxes. Do not rely only on the root's
+// bottomMarginStrut: a zero-height specified box can be empty for sibling-flow
+// accounting while still preventing layoutBlock from folding its last child's
+// bottom strut into that box. The margins remain part of the containing BFC's
+// child geometry and must be retained when the empty chain is advanced.
+func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
+	strut := newVerticalMarginStrut(box.MarginBottom)
+	if node == nil || box == nil || establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
+		return strut
+	}
+	last := lastInFlowBlockChild(node, rules)
+	if last == nil || len(box.Children) == 0 {
+		return strut
+	}
+	lastBox := box.Children[len(box.Children)-1]
+	if lastBox == nil || lastBox.TagName != last.Data {
+		return strut
+	}
+	lastStyle := computeNodeStyle(last, rules)
+	if establishesBlockFormattingContext(lastStyle) {
+		return strut
+	}
+	return strut.addStrut(emptyBlockBottomMarginStrut(last, lastBox, rules))
 }
 
 // emptyBlockTopMarginStrut collects the top margins along an empty block
