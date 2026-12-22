@@ -3415,3 +3415,15 @@ Crucially, the middle BFC's specified height remains `auto`. Its min/max constra
 The regression test checks the 400px definite outer BFC, 15px vertical edges, zero middle content height, and 40px descendant/content heights. No production change or new test file was indicated by source inspection.
 
 **Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
+
+## Stage 1507 — border-box max-height and nested BFC percentage-height definiteness
+
+Added `TestLayoutNestedBFCAutoHeightBorderBoxMaxHeightDoesNotResolveDescendantPercentageHeight` to the existing `layout_test.go`.
+
+The middle flow-root has an auto specified height, `box-sizing: border-box`, a 100px max-height, and 30px of vertical padding/border. Its used content height is therefore clamped to 70px. That used-size clamp must not turn the specified auto height into a definite containing-block height.
+
+The descendant's `height: 50%` consequently remains unresolved and the descendant follows its 140px natural content. This extends the existing content-box max-height definiteness regression to the border-box conversion path.
+
+The test checks the outer 400px height, 30px vertical edges, 70px middle content height, and 140px descendant/content heights. No production change or new test file was indicated by source inspection.
+
+**Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
