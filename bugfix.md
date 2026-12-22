@@ -2225,3 +2225,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression coverage only.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1287](docs/development/1287-stage-resolved-percentage-max-height-descendant-min-height.md).
+
+
+### Stage 1287 follow-up — correct the nested box-tree shape guard
+
+- **Reported failure:** The regression failed at its initial tree-shape guard (line 8182), before any geometry assertions.
+- **Cause:** The fixture puts both `.inner` and `.filler` under `.middle`. The guard incorrectly expected two children under `.outer` and only one under `.middle`.
+- **Fix:** Corrected the expected child counts to one child under outer (middle), two under middle (inner and filler), and one child in each inner/target level. Geometry assertions are unchanged.
+- **Production code:** No change; this was a regression-test fixture assertion bug.
+- **Validation:** Focused and full local Go tests plus vet remain pending. CI ignored.
