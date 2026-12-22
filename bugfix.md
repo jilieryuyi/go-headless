@@ -4109,3 +4109,15 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Scope:** Test-only hardening in existing `page_test.go`. Production `Browser.Close` and `Page.Close` were inspected; no production change is justified by the truncated stack. No new test file.
 - **Commits:** `1bed0aaaa62fb491150ca30e31a43dc77260e0e8`, `3dcb93a4233c2d64c0c0ce9d18f768eb115809e8`.
 - **Validation:** Focused and full local Go test reruns pending. CI ignored.
+
+
+
+## BF-125 — TestPageConcurrentCloseWaitsForCleanup timeout (diagnosis in progress)
+
+- **Reported failure:** `go test ./... -count=1 -v -timeout 10s` times out while running `TestPageConcurrentCloseWaitsForCleanup`.
+- **Current source audit:** `Page.Close` serializes concurrent callers with `closed` and `closeDone` under `navMu`. The first caller cancels navigation, snapshots the Runtime owner under `ownerMu`, waits for owner shutdown, acquires `jsMu`, clears the matching owner/generation, removes the Page from `Browser.pages`, and closes `closeDone`. Later callers wait on `closeDone`.
+- **Existing test cleanup:** the regression already protects its deliberately held `page.jsMu` with a `sync.Once`-guarded unlock deferred after the lock is acquired; this runs before the earlier deferred `Browser.Close`.
+- **Owner/Browser audit:** Runtime owner shutdown closes `stop` once and waits for `done`; active requests, wake handlers, and host completions have interruption watchers. Browser shutdown waits for managed pages and publishes its own completion afterward.
+- **Conclusion:** the supplied stack is truncated before the blocked goroutine stacks. It does not identify whether the wait is in Runtime-owner termination, `jsMu`, `ownerMu`, Browser deregistration, or test teardown. No production locking change is justified yet; avoid a speculative patch that could introduce lock inversion.
+- **Next evidence needed:** complete timeout dump, particularly every goroutine stack containing `Page.Close`, `pageRuntimeOwner.run`, `pageRuntimeOwner.close`, `Browser.Close`, and mutex/channel waits.
+- **Scope:** diagnosis only; no new test file and no production source change. Continue directly on `main`; CI ignored.
