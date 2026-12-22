@@ -12539,3 +12539,14 @@ Implementation commit: `affac58cfad8a65129061c85fff7cd5c3d756b0e`.
 - [x] Ignore CI results as a development gate.
 
 Implementation commit: `b7f2cb43490fb9f0661da6f49ab14c2e865de1e5`.
+
+
+### Stage 1408 — Percentage min-height uses containing block content height
+
+- [x] Add grouped regression coverage for an empty atomic inline `flow-root` with `min-height: 25%`.
+- [x] Give the definite containing block vertical padding and borders, and assert its content height remains the percentage basis (200px).
+- [x] Cover child `content-box` and `border-box` conversions with vertical padding/borders.
+- [ ] Run focused and full local Go tests; record actual output before marking validation complete.
+- [x] Ignore CI results as a development gate.
+
+Implementation commit: `f76ba97eb6ed2ccb34fca7177e76c20cdf6268f8`.
