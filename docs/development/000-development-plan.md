@@ -11724,3 +11724,18 @@ Status: regression committed; local validation pending.
 
 **Test commit:** `bc4496a154d9740ac223db6adf0b83624e69eea2`.
 **Scope:** regression coverage only; no production change until a failing local test demonstrates a behavior defect.
+
+
+### Stage 1204 — Zero-percent min-height content extent
+
+**STATUS: GROUPED REGRESSION STRENGTHENED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the existing TestLayoutZeroPercentageMinHeightAllowsMarginCollapse table to assert parent content height for both top- and bottom-edge collapse.
+- [x] Require the 10px child to remain the parent's full content height after its 20px adjoining margin collapses; retain the bottom-edge assertion that the margin transfers to the parent.
+- [x] Keep the coverage in existing layout_test.go; no new test file and no production-code change.
+- [ ] Run the zero-percent, definite non-zero percentage, unresolved percentage, and max-height barrier regressions together.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** 247146d0bda29c869813264f2cc406ca7d880a3d.
+**Validation note:** the GitHub repository connector can update/read source but does not provide a local Go execution environment; do not mark tests passed without a real local run.
