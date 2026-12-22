@@ -8422,6 +8422,14 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	_, err = session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+		if setErr := runtime.Set("markAsyncErrorHandlerEntered", func(headlessjs.FunctionCall) headlessjs.Value {
+			diagnosticPhase.Store("async error handler entered")
+			return headlessjs.Undefined()
+		}); setErr != nil { return nil, setErr }
+		if setErr := runtime.Set("markAsyncErrorMicrotaskEntered", func(headlessjs.FunctionCall) headlessjs.Value {
+			diagnosticPhase.Store("async error microtask entered")
+			return headlessjs.Undefined()
+		}); setErr != nil { return nil, setErr }
 		target, ok := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
 		if !ok {
 			return nil, errors.New("async script element did not resolve to an EventTarget")
@@ -8534,7 +8542,11 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		}
 		handler, runErr := runtime.RunString(`(function() {
 			globalThis.asyncErrorEvents = (globalThis.asyncErrorEvents || 0) + 1;
-			queueMicrotask(function() { globalThis.asyncErrorMicrotask = true; });
+			markAsyncErrorHandlerEntered();
+			queueMicrotask(function() {
+				markAsyncErrorMicrotaskEntered();
+				globalThis.asyncErrorMicrotask = true;
+			});
 		})`)
 		if runErr != nil {
 			return nil, runErr
