@@ -12191,3 +12191,12 @@ Status: regression committed; local validation pending.
 - [ ] Run full local tests and vet; update BF-117 with exact evidence.
 - Detailed record: [150-stage-3-async-runtime-owner-partial-handoff.md](150-stage-3-async-runtime-owner-partial-handoff.md).
 - **Status:** source audit complete; root cause and local validation pending. CI ignored.
+
+
+### Stage 1266 — nested BFC negative percentage margins
+
+- [x] Add `TestLayoutNestedBFCNegativePercentageMarginsUseContentWidth` to the existing `layout_test.go`.
+- [x] Cover a 400px nested BFC containing block with left/right margins of -10%/5% and top/bottom margins of -12.5%/-10%.
+- [x] Assert the auto-width result (420px), horizontal origin, and vertical origin with a floating-point tolerance.
+- [ ] Run the focused test and `go test ./... -count=1 -v -timeout 10s` locally.
+- **Status:** test committed; local validation pending. CI ignored.
