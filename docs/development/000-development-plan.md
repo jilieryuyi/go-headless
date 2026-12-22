@@ -11361,3 +11361,12 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Continue nested BFC boundary coverage without treating CI as a gate.
 
 **Scope:** regression coverage only; no production layout change.
+
+### Stage 1150 — Padded empty nested BFC
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add padded empty nested BFC regression to layout_test.go.
+- [x] Assert independent sibling gaps and outer content height.
+- [ ] Run focused and broader layout tests with 10-second timeouts.
+- [ ] Continue mixed ordinary-block and BFC boundary coverage; CI is not a development gate.
