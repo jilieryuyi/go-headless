@@ -15049,3 +15049,8 @@ Status: regression committed; local validation pending.
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover hidden leading/trailing siblings adjacent to BFC children promoted through `display:contents` | Regression committed; local validation pending | 100% test implementation | Tests assert top/bottom empty margin-strut collection stops at the flattened BFC boundary. Existing `layout_test.go` reused; CI ignored. |
+
+
+### Stage 1480 follow-up — corrected inline-middle expectation
+
+The case with a block child, then inline content, then another block now asserts the first block as the first in-flow block child and the later block as the last. The markup has no leading inline content; this corrects the regression expectation without changing layout behavior. Local validation pending; CI ignored.
