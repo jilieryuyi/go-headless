@@ -4964,7 +4964,16 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	// Keep cleanup bounded. Register cleanup before the lock-release defer so
 	// LIFO defer order releases the deliberately held page lock first.
 	var unlockPageOnce sync.Once
-	unlockPage := func() { unlockPageOnce.Do(page.jsMu.Unlock) }
+	pageLockHeld := false
+	unlockPage := func() {
+		if !pageLockHeld {
+			return
+		}
+		unlockPageOnce.Do(func() {
+			pageLockHeld = false
+			page.jsMu.Unlock()
+		})
+	}
 	defer func() {
 		closed := make(chan struct{})
 		go func() {
@@ -4988,6 +4997,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}
 		time.Sleep(time.Millisecond)
 	}
+	pageLockHeld = true
 	firstClose := make(chan error, 1)
 	go func() { firstClose <- browser.Close() }()
 
