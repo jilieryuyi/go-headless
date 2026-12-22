@@ -1834,6 +1834,42 @@ func TestInterruptInWrappedFunctionExpectInteruptError(t *testing.T) {
 	}
 }
 
+func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
+	rt := New()
+	rt.Set("interrupt", rt.ToValue(func() {
+		rt.Interrupt("uncatchable control-flow test")
+	}))
+
+	_, err := rt.RunString(`
+		try {
+			interrupt();
+		} catch (e) {
+			globalThis.interruptCatchRan = true;
+		} finally {
+			globalThis.interruptFinallyRan = true;
+		}
+	`)
+	if err == nil {
+		t.Fatal("expected an interruption error")
+	}
+	var interruptErr *InterruptedError
+	if !errors.As(err, &interruptErr) {
+		t.Fatalf("expected InterruptedError, got %T: %v", err, err)
+	}
+	if rt.Get("interruptCatchRan").ToBoolean() {
+		t.Fatal("JavaScript catch handler ran for an uncatchable interruption")
+	}
+	if rt.Get("interruptFinallyRan").ToBoolean() {
+		t.Fatal("JavaScript finally handler ran for an uncatchable interruption")
+	}
+	if got := len(rt.vm.tryStack); got != 0 {
+		t.Fatalf("VM try stack was not unwound: %d frames remain", got)
+	}
+	if got := len(rt.vm.callStack); got != 0 {
+		t.Fatalf("VM call stack was not unwound: %d frames remain", got)
+	}
+}
+
 func TestInterruptInWrappedFunctionExpectStackOverflowError(t *testing.T) {
 	rt := New()
 	rt.SetMaxCallStackSize(5)
