@@ -121,3 +121,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Select the RTL/LTR over-constraint side using the containing block's computed direction, not the child element's own direction | Implemented; validation pending | 100% implementation | layoutBlock now reads direction from the parent element's computed style before calling resolveBlockWidth. Added opposite-direction parent/child regressions to the existing RTL layout test. This corrects the direction source required by CSS 2.1 §10.3.3. Focused and full local Go execution remain pending; CI is ignored. |
+
+
+### RTL over-constraint regression arithmetic
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct expected used margin for RTL fixed-margin over-constraint cases | Regression corrected; validation pending | 100% implementation | The containing block is 400px wide; the child has width 450px and specified margins 20px/30px. The equation leaves -100px free space, which is applied to the specified left margin in RTL: 20px - 100px = -80px. Updated both RTL-containing-block expectations in the existing grouped test; production layout code is unchanged. Local focused/full Go execution pending; CI ignored. |
