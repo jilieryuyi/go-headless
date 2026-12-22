@@ -3146,3 +3146,8 @@ Added table-driven regression coverage for leading inline content (first-child a
 ## Stage 1481 — hidden siblings beside flattened BFC boundaries
 
 Added top- and bottom-edge regression cases combining `display:none` siblings, `display:contents` promotion, and a flow-root BFC. The assertions ensure hidden siblings are ignored without allowing the margin-strut collector to cross the first/last flattened BFC boundary. Tests remain in `layout_test.go`; production code unchanged. Local focused/full validation pending; CI ignored.
+
+
+## Follow-up — Stage 1480 inline-before-later-block expectation
+
+Fixed the table-driven regression case whose markup starts with a block, then has inline content, then another block. The first in-flow block child is correctly the initial `.first` block; inline content only prevents first-child adjacency when it occurs before that block. The case now asserts both `wantFirst: "first"` and `wantLast: "last"`. This was a test expectation error, not a production layout defect. Local test execution pending; CI ignored.
