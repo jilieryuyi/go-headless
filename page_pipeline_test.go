@@ -3382,11 +3382,12 @@ func TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins(t *testin
 	if !deferCommitted {
 		t.Fatal("fast required defer resource was not committed before slower async siblings")
 	}
-	if committedBytes > maxTotalScriptBytes {
-		t.Fatalf("committed script bytes = %d, exceed aggregate limit %d", committedBytes, maxTotalScriptBytes)
+	expectedCommittedBytes := 3*maxScriptBytes + len(fetcher.bodies["/defer.js"])
+	if committedBytes != expectedCommittedBytes {
+		t.Fatalf("committed script bytes = %d, want exactly %d (defer plus three async scripts, within aggregate limit %d)", committedBytes, expectedCommittedBytes, maxTotalScriptBytes)
 	}
-	if len(candidate.loadedResources) >= 5 {
-		t.Fatalf("all async resources were committed despite the defer reservation: %d resources", len(candidate.loadedResources))
+	if len(candidate.loadedResources) != 4 {
+		t.Fatalf("committed script resources = %d, want defer plus exactly three async resources", len(candidate.loadedResources))
 	}
 	fetcher.mu.Lock()
 	active := fetcher.active
