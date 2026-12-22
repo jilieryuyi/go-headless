@@ -12938,3 +12938,17 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 **Test commits:** `4e85602a13ee16316309ad7038f1e9e36c3db512` (regression test), `196e730064af9b0204a81bfe971603edcd0a9103` (ensure deferred Browser cleanup on early test failure).
 **Validation:** The user-reported full suite passed before this new test was added. The Stage 1554 test itself is pending local validation.
+
+
+### Stage 1555 — Browser.Close cancels active navigation work
+
+- [x] Record the user's latest full-suite pass; do not rerun the suite.
+- [x] Review Navigate candidate ownership and commit guards against Page.Close / Browser.Close.
+- [x] Confirm candidate Runtime owners are attached to the navigation candidate and released by candidate cleanup when navigation exits; no production ownership defect was established.
+- [x] Add `TestBrowserCloseCancelsInFlightNavigation` to the existing `page_test.go`.
+- [x] Verify the test asserts navigation cancellation, HTTP request-context cancellation, empty Browser page registry, and idempotent repeated Page.Close.
+- [ ] Await local validation of the new regression test; no Go command was run in this editing session.
+- [x] Ignore CI completely.
+
+**Commit:** `51fce2ad87425c8d419c5df3a0d76dfd11975099`.
+**Validation:** The user-reported full-suite pass predates this test. Stage 1555 remains pending local execution.
