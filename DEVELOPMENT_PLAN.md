@@ -1792,3 +1792,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Remove the broad empty-block BFC repositioning regression | Reverted | 100% | User-local full-suite output showed 22 regressions in existing Stage 1342–1344 cases after the first Stage 1345 implementation. Reverted the generic `previousBlockBox`/cursor override and subtree-shift path in `layout.go`, restoring the pre-Stage-1345 block-flow algorithm. The original three Stage 1345 failures remain to be solved with a narrower change. |
 | Implement a Stage 1345-only margin-strut correction | Pending investigation | 0% | Must preserve Stage 1342 promoted empty siblings, Stage 1343 nested promoted siblings, and Stage 1344 non-empty separators. Do not alter shared BFC cursor accounting without focused validation. |
+
+
+### Stage 1342–1345 validation discrepancy — 22 failures persist after rollback
+
+- The reported 22 failures were reproduced in the user's local run after commit `6e2fa84` had already restored the pre-Stage-1345 `layoutBlock` child-flow loop. Therefore the previous note attributing all 22 failures solely to the broad Stage 1345 patch was premature. The rollback removed the introduced repositioning code, but it did not establish that the Stage 1342–1344 cases pass.
+- Current `main` `layout.go` matches the pre-Stage-1345 child-flow loop; the only diff against `07c0679` in that file is a blank line before `advanceBlockFlow`.
+- Do not add another generic BFC cursor adjustment. First confirm the user's local `HEAD` matches current remote `main` (`7f0c29f` at the time of this note), then isolate the actual baseline defect with the full 22-test failure details. The GitHub connector cannot run Go tests.
