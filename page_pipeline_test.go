@@ -2519,13 +2519,12 @@ func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *te
 }
 
 func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.T) {
+	firstRelease := make(chan struct{})
+	secondRelease := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{
-			"/first.js": 100 * time.Millisecond,
-			"/second.js": 150 * time.Millisecond,
-			"/cancelled-sibling.js": 5 * time.Second,
-			"/cancelled-sibling-2.js": 5 * time.Second,
-			"/queued-5.js": 5 * time.Second,
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/first.js": firstRelease,
+			"/second.js": secondRelease,
 		},
 		bodies: map[string][]byte{
 			"/first.js": []byte("12345678"),
@@ -2536,46 +2535,80 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1008, nil)
-	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
 	defer owner.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
 		{src: "/first.js", order: 0}, {src: "/second.js", order: 1}, {src: "/cancelled-sibling.js", order: 2},
 		{src: "/cancelled-sibling-2.js", order: 3}, {src: "/queued-5.js", order: 4}, {src: "/queued-6.js", order: 5},
 	}, baseURL, NewResourceBudget(1024), 10)
-	if err != nil { t.Fatalf("start async fetches: %v", err) }
-	budgetFailures, cancelledResults, successfulResults := 0, 0, 0
-	// The streaming results channel intentionally remains open while the
-	// navigation owner may still have queued completions. This batch exceeds
-	// the four-worker pool limit; queued jobs must also receive terminal
-	// cancellation results after the fatal budget failure.
-	for i := 0; i < 6; i++ {
+	if err != nil {
+		t.Fatalf("start async fetches: %v", err)
+	}
+
+	// Hold the two budget contenders until all four bounded workers are
+	// active. Release the first successful reservation before allowing the
+	// second fetch to complete, making the aggregate-budget failure deterministic.
+	startedDeadline := time.After(2 * time.Second)
+	for {
+		fetcher.mu.Lock()
+		started := append([]string(nil), fetcher.fetchStartedPaths...)
+		fetcher.mu.Unlock()
+		if len(started) == maxConcurrentScriptFetches {
+			break
+		}
+		select {
+		case <-startedDeadline:
+			close(firstRelease)
+			close(secondRelease)
+			t.Fatalf("async fetch workers did not all start: started=%v active=%d\n%s", started, len(started), pageTestGoroutineDump())
+		case <-time.After(time.Millisecond):
+		}
+	}
+	close(firstRelease)
+
+	select {
+	case result := <-results:
+		if result.script.src != "/first.js" || result.err != nil {
+			close(secondRelease)
+			t.Fatalf("first aggregate-budget result = (%q, %v), want successful /first.js", result.script.src, result.err)
+		}
+	case <-time.After(2 * time.Second):
+		close(secondRelease)
+		t.Fatalf("first successful aggregate-budget result was not delivered\n%s", pageTestGoroutineDump())
+	}
+	close(secondRelease)
+
+	budgetFailures, cancelledResults := 0, 0
+	for i := 0; i < 5; i++ {
 		select {
 		case result := <-results:
 			switch {
 			case errors.Is(result.err, errResourceBudgetExceeded):
 				budgetFailures++
+				if result.script.src != "/second.js" {
+					t.Errorf("aggregate budget failure came from %q, want /second.js", result.script.src)
+				}
 			case errors.Is(result.err, context.Canceled):
 				cancelledResults++
-			case result.err == nil:
-				successfulResults++
+			default:
+				t.Errorf("unexpected terminal result for %q: %v", result.script.src, result.err)
 			}
 		case <-time.After(2 * time.Second):
 			fetcher.mu.Lock()
 			active := fetcher.active
 			fetcher.mu.Unlock()
-			ownerDone := false
-			select {
-			case <-owner.done:
-				ownerDone = true
-			default:
-			}
-			t.Fatalf("timed out waiting for terminal async fetch result %d/6: budgetFailures=%d canceled=%d successful=%d activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v\n%s", i+1, budgetFailures, cancelledResults, successfulResults, active, len(owner.completions), ownerDone, owner.executing.Load(), pageTestGoroutineDump())
+			t.Fatalf("timed out waiting for remaining terminal async fetch results %d/5: budgetFailures=%d canceled=%d activeWorkers=%d queuedCompletions=%d ownerExecuting=%v\n%s", i+1, budgetFailures, cancelledResults, active, len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
 		}
 	}
-	if budgetFailures != 1 { t.Fatalf("aggregate budget failures = %d, want 1", budgetFailures) }
-	if cancelledResults != 4 { t.Fatalf("canceled terminal results = %d, want 4", cancelledResults) }
-	if successfulResults != 1 { t.Fatalf("successful terminal results = %d, want 1", successfulResults) }
+	if budgetFailures != 1 {
+		t.Fatalf("aggregate budget failures = %d, want 1", budgetFailures)
+	}
+	if cancelledResults != 4 {
+		t.Fatalf("canceled terminal results = %d, want 4", cancelledResults)
+	}
 	// The fatal budget error is carried by its job result. Internal pool
 	// cancellation must not be confused with parent navigation cancellation.
 	select {
@@ -2598,7 +2631,9 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Fatalf("fetch workers still active after fatal budget failure returned: %d", active) }
+	if active != 0 {
+		t.Fatalf("fetch workers still active after fatal budget failure returned: %d", active)
+	}
 }
 
 func TestStartAsyncScriptResourceFetchesReturnsQueuedJobsAfterParentCancellation(t *testing.T) {
