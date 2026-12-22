@@ -2242,6 +2242,71 @@ func TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle(t *
 
 
 
+func TestPageCloseInterruptsInFlightEval(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+
+	page.jsMu.Lock()
+	owner := page.jsOwner
+	page.jsMu.Unlock()
+	if owner == nil {
+		t.Fatal("navigation did not install a Runtime owner")
+	}
+
+	evalResult := make(chan error, 1)
+	go func() {
+		_, evalErr := page.Eval(context.Background(), "while (true) {}")
+		evalResult <- evalErr
+	}()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for !owner.executing.Load() && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if !owner.executing.Load() {
+		t.Fatal("Eval did not enter the Runtime before the deadline")
+	}
+
+	closeStarted := time.Now()
+	if err := page.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if elapsed := time.Since(closeStarted); elapsed > 2*time.Second {
+		t.Fatalf("Page.Close took %s while Eval was executing; want under 2s", elapsed)
+	}
+	select {
+	case evalErr := <-evalResult:
+		if evalErr == nil {
+			t.Fatal("Eval succeeded after Page.Close interrupted its Runtime")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Eval did not return after Page.Close")
+	}
+	select {
+	case <-owner.done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Runtime owner did not stop after Page.Close")
+	}
+	if _, err := page.Eval(context.Background(), "1 + 1"); err == nil {
+		t.Fatal("Eval succeeded after Page.Close")
+	}
+}
+
 func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *testing.T) {
 	bodyStarted := make(chan struct{})
 	handlerCanceled := make(chan struct{})
