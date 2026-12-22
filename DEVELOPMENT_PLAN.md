@@ -2580,3 +2580,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify positive, negative, and mixed-sign adjoining margins from preceding siblings, an `overflow:clip` wrapper, its first/last child, and following siblings collapse through the wrapper | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutOverflowClipMixedSignMarginsCollapseThrough` to `layout_test.go`. Four cases exercise positive/negative margin-strut extrema on both edges. The wrapper must remain 10px high, its child must begin at the wrapper content top, and external gaps must match the adjoining collapsed struts. No production change or new test file. Focused Stages 1513–1515 and full local validation pending. CI ignored. |
+
+### Stage 1516 — empty descendant margin struts through overflow:clip
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify empty descendant top/bottom margins collapse through an `overflow:clip` wrapper and join adjacent sibling margin struts, including mixed and all-negative values | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough` to `layout_test.go`. Three cases cover all-positive, mixed-sign, and all-negative margins across preceding sibling, clip wrapper, empty descendant, and following sibling. It asserts both external gaps and zero content heights. No production change or new test file. Focused Stages 1513–1516 and full local validation pending. CI ignored. |
