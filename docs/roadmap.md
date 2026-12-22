@@ -15361,3 +15361,12 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Cover leading inline/text boundaries for empty top-edge strut collection through nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added four cases to existing `layout_test.go`: text/inline element stop propagation (+12), whitespace/display:none remain transparent (+90). No production change or new test file. Test commit: `f2d229fa3f796f8db54c37bc139fbe55c767b0ed`. CI ignored. |
 
 - [Stage 1567 record](development/1567-stage-leading-inline-top-edge-margin-boundary.md)
+
+
+### Stage 1568 — validate top-edge margin-strut layout mapping
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Guard top-edge margin-strut reconstruction against unrelated layout children | Fix and regression committed; local validation pending | 100% implementation | `layoutBoxTopMarginStrut` validates the first flattened in-flow DOM child against the first layout child before recursion. Regression proves a mismatched +900px layout margin cannot leak into the ancestor's +12px strut. Added to existing `layout_test.go`; no new test file. Production commit: `5a6d97f1fafd5204375d71170c221993f5d215e8`; test commit: `c9fc0455a9b8126526c34b5dd13287e63ad3df2f`. CI ignored. |
+
+- [Stage 1568 record](development/1568-stage-top-edge-strut-layout-mapping.md)
