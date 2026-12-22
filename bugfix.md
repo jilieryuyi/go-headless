@@ -1026,3 +1026,13 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Added `containmentEstablishesBlockFormattingContext`, recognizing `layout`, `paint`, `content`, and `strict`. Added positive regression cases for each and negative controls for `size` and `style` alone. |
 | Scope | This is BFC/margin-boundary classification only; it does not implement paint clipping, layout containment sizing, intrinsic-size containment, or other containment algorithms. No new test file. |
 | Validation | Source and regression committed directly to `main`; local focused/full tests and vet pending. CI ignored. |
+
+
+## BF-114 — Incorrect expectations for size/style-only containment negative controls
+
+| Field | Details |
+|---|---|
+| Symptom | The two negative-control cases `contain:size` and `contain:style` failed because the test expected child Y=40. The user's run showed parent and child Y=30. |
+| Root cause | The regression incorrectly expected non-BFC containment to isolate the child's top margin. Size/style containment alone does not establish a BFC, so the child's 30px top margin correctly collapses with the parent's 10px top margin. |
+| Fix | Updated the existing grouped regression to assert parent/child Y=30 and content height 10, plus bottom-margin escape to the following sibling. Production BFC classification was not changed. |
+| Validation | Correction committed directly to `main` as `f61afae`. User-reported pre-fix failures are documented; rerun after correction is pending. CI ignored. |
