@@ -3475,3 +3475,17 @@ The clipper's auto used height remains indefinite for percentage sizing. The inn
 The test checks the expected box ancestry, 400px outer height, 130px clipper height, 30px inner vertical edges, 40px inner content, and 40px descendant/content heights. No production change or new test file was indicated by source inspection.
 
 **Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
+
+## Stage 1512 — overflow axis values and BFC classification
+
+Added the grouped `TestEstablishesBlockFormattingContextOverflowAxisValues` regression to the existing `layout_test.go`.
+
+The table verifies:
+- `visible` and `clip` combinations do not establish a BFC.
+- `hidden`, `auto`, `scroll`, and `overlay` establish a BFC.
+- When one axis is scrollable, `clip` on the other axis computes to `hidden` and therefore establishes a BFC.
+- Both axes are evaluated after the computed-value interaction rather than treating the shorthand or either raw axis in isolation.
+
+No production code change was indicated: `establishesBlockFormattingContext` already implements the expected overflow-axis computation and classification. No new test file was created.
+
+**Status:** regression and plan entry committed to `main`; focused and full local Go validation pending user execution. CI ignored.
