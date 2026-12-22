@@ -1131,5 +1131,5 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - Replaced the aggregate-budget regression's 100ms/150ms fetch delays with per-URL release gates.
 - Both budget contenders and both sibling workers are held until the bounded worker pool has started. The first 8-byte response is released and its successful terminal result is observed before the second 8-byte response is released against the 10-byte aggregate source limit.
 - The test then verifies exactly one aggregate-budget failure, four canceled terminal results, coordinator completion, and zero active fetch workers.
-- This changes regression scheduling only; no production fetch/coordinator behavior changed. Commits: `f666e21`, `c39347a`.
+- This changes regression scheduling only; no production fetch/coordinator behavior changed. Commits: `f666e21`, `c39347a`, `2bc3fa1` (test context cancellation on failure).
 - **Status:** implementation complete; focused repeated local execution remains pending. CI ignored.
