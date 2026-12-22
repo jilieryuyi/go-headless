@@ -474,3 +474,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Corrective code commit:** `cdef3e47b4626539cee65521cf3275e24e339d4b`.
 - **Ledger commit:** `08e1496ad43dc3fc23aff882e92e754220200a59`.
 - **Validation:** Not executed in this environment. Run both focused regressions with the 10-second timeout, then the full suite. Keep BF-065 pending until the user reports the result.
+
+
+## BF-066 — Cancellation can race the async handoff join decision
+
+| ID | Symptom / risk | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-066 | The async fetch coordinator can still wait indefinitely for a queued Runtime-owner completion if navigation cancellation arrives immediately after its one-time cancellation check. | A one-time `fetchCtx.Err()` check followed by an unconditional `deliveries.Wait()` is not cancellation-safe: cancellation can occur between the check and the wait. Replace the WaitGroup join with per-handoff completion notifications and a select that waits for either each accepted handoff or pool cancellation. Keep normal-completion joining and preserve queued result delivery when the owner resumes. | Implemented; focused and full validation pending |
+
+- **Code:** `javascript.go`.
+- **Regression:** Strengthened the existing `TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation` in `page_pipeline_test.go`. It now asserts that the coordinator returns with `context.Canceled` while the Runtime owner is still deliberately blocked, then releases the owner and verifies the already-accepted result is delivered exactly once.
+- **Commits:** `68fe4fd818b012cf59a39b3753d30ab10d044a30` (cancellation-aware join), `a446a026e6e5551e053c38d0bb9c7dca93da3d6e` (clarify loop exit), `eda39da3884ce40aaa7e45819b46be78c88dba15` (regression assertion).
+- **Validation:** Not executed in this environment. Run focused async cancellation/owner-race tests, repeated cancellation regression, then `go test ./... -count=1 -v -timeout 10s`. Keep BF-066 pending until results are supplied.
