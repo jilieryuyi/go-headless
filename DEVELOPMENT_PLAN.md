@@ -381,3 +381,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Run the adjacent async-fetch, completion-queue, Runtime-owner shutdown, cancellation, budget, and script-pipeline regressions | User-reported adjacent validation passed | 100% focused adjacent validation | The supplied `bf117-adjacent.log` filtered output shows every listed adjacent test passing, including the queue-full fatal paths, owner close/apply races, parser/deferred-fetch completion pumping, cancellation, and budget revalidation. The BF-117 partial-handoff regression also passed on each occurrence shown in the log. No `FAIL`, panic, or timeout marker was present. Diagnostic goroutine snapshots were emitted but their corresponding test invocations completed with `PASS`; treat those snapshots as instrumentation, not failures. |
 | Run the full local repository test suite and vet | Pending user execution | 0% | Adjacent coverage is not equivalent to full-suite validation. CI remains intentionally ignored. |
+
+
+### BF-117 — keep successful regression output concise (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Restrict full goroutine/owner diagnostic snapshots to timeout failures | Implemented; local rerun pending | 100% implementation | Removed the two unconditional `t.Logf` snapshots from the successful path. The diagnostic helper and all timeout-path dumps remain, preserving failure triage while preventing successful `-v` repetitions from emitting large goroutine stacks. Commit: `9bdb357`. Re-run the focused BF-117 case and adjacent async set locally to validate this test-only cleanup. |
