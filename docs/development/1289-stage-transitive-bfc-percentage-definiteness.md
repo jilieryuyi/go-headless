@@ -48,3 +48,10 @@ Verify that a resolved percentage max-height clamp cannot make a grandchild perc
 - Production layout code and all expected geometry remain unchanged.
 - **Validation:** Focused and full local tests plus vet pending; CI ignored.
 - **Status:** Test-guard robustness update committed; behavioral validation pending.
+
+
+## Geometry correction
+
+- Wrapper content height is 70px, not 40px: it contains the inner border-box (40px content + 30px vertical padding/borders). Inner content remains 40px, so its percentage min-height is still unresolved.
+- Updated the existing regression assertion accordingly. Production layout code unchanged.
+- Local focused/full test validation pending; CI ignored.
