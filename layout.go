@@ -1390,23 +1390,27 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 	if establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
 		return strut
 	}
-	boxIndex := 0
+	// Only the first in-flow block child can adjoin the parent's top edge.
+	// Later siblings participate in the internal sibling strut, not this
+	// external edge; including them here incorrectly lets a later, larger
+	// margin move the ancestor's top edge.
 	for _, child := range flattenedLayoutChildren(node, rules) {
-		if child.Type != xhtml.ElementNode || computeNodeStyle(child, rules)["display"] == "none" {
+		if child.Type != xhtml.ElementNode {
 			continue
 		}
 		childStyle := computeNodeStyle(child, rules)
-		// A descendant BFC is a margin-collapse boundary: its own top
-		// margin must not be folded into this ancestor's external top strut.
-		if establishesBlockFormattingContext(childStyle) {
-			// The first in-flow child establishes a collapse boundary.
-			// Later siblings cannot become top-edge-adjacent through it.
+		if childStyle["display"] == "none" {
+			continue
+		}
+		// Inline-level content and descendant BFCs stop top-edge collapse.
+		if isInlineLevelDisplay(childStyle["display"]) ||
+			establishesBlockFormattingContext(childStyle) {
 			return strut
 		}
-		if boxIndex >= len(box.Children) {
-			break
+		if len(box.Children) == 0 {
+			return strut
 		}
-		childBox := box.Children[boxIndex]
+		childBox := box.Children[0]
 		childStrut := emptyBlockTopMarginStrut(child, childBox, rules)
 		// A single empty descendant under overflow:clip has one adjoining
 		// through-strut: both of its own vertical margins reach the clip's
@@ -1416,8 +1420,7 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 			emptyBlockSubtree(child, childBox, rules, false, box.Content.Height) {
 			childStrut = childStrut.addStrut(emptyBlockBottomMarginStrut(child, childBox, rules))
 		}
-		strut = strut.addStrut(childStrut)
-		boxIndex++
+		return strut.addStrut(childStrut)
 	}
 	return strut
 }
