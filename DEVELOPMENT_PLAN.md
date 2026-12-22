@@ -4735,3 +4735,14 @@ go test ./... -count=1 -v -timeout 300s
 | Add/retain grouped regression coverage | Existing regressions retained | 100% test implementation | Reuses `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` and `TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels` in `page_pipeline_test.go`; no new test file. |
 | Validate focused regressions and full local suite | Pending user execution | 0% validation | Run both named tests repeatedly, then `go test ./... -count=1 -v -timeout 300s`. Ignore all CI results. |
 | Keep work on main and group tests by module | Complete | 100% | Direct main-branch commits only; tests remain grouped in the existing page-pipeline test file. |
+
+
+### Stage 1663 — Make async observer-cancellation regression exercise the active navigation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Trace why the observer-cancellation regression returned nil | Completed | 100% review | `Page.notifyRequest` deliberately suppresses callbacks for a navigation sequence that is not the page's current `navSeq`. The direct `executeDocumentScripts` test created candidate sequence 1017 but left the page sequence at its zero value, so its OnRequest callback was skipped and the test never exercised cancellation. |
+| Align the test fixture with a live navigation | Implemented | 100% implementation | Initialize the test Page with `navSeq: 1017`, matching the candidate and parser session sequence. This lets the async resource reach the registered observer, which cancels the supplied context; production observer filtering remains unchanged. |
+| Keep the cancellation and no-commit assertions | Retained | 100% test implementation | The existing regression still asserts context cancellation, exactly one observer call, no async script execution, no candidate resource commit, and no remaining fetch workers. No new test file. |
+| Validate focused regression and full local suite | Pending user execution | 0% validation | After syncing `main`, run `go test ./... -run '^TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels$' -count=30 -timeout 300s`, then `go test ./... -count=1 -v -timeout 300s`. CI remains ignored. |
+| Keep work on main and group tests by module | Complete | 100% | Direct main-branch update; regression remains in `page_pipeline_test.go`. |
