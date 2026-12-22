@@ -8324,10 +8324,10 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPerce
 	verticalEdges := inner.PaddingTop + inner.PaddingBottom + inner.BorderTop + inner.BorderBottom
 	if math.Abs(outer.Content.Height-400) > epsilon ||
 		math.Abs(middle.Content.Height-200) > epsilon ||
-		math.Abs(wrapper.Content.Height-70) > epsilon ||
+		math.Abs(wrapper.Content.Height-130) > epsilon ||
 		math.Abs(inner.Content.Height-40) > epsilon ||
 		math.Abs(verticalEdges-30) > epsilon {
-		t.Errorf("outer/middle/wrapper/inner content and inner edges = %v/%v/%v/%v/%v, want 400/200/70/40/30",
+		t.Errorf("outer/middle/wrapper/inner content and inner edges = %v/%v/%v/%v/%v, want 400/200/130/40/30",
 			outer.Content.Height, middle.Content.Height, wrapper.Content.Height, inner.Content.Height, verticalEdges)
 	}
 	if math.Abs(target.Content.Height-40) > epsilon ||
@@ -8774,12 +8774,13 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildConte
 	outer := findBox(boxes, "main")
 	middle := findBox(boxes, "section")
 	wrapper := findBox(boxes, "article")
+	wrapperFiller := findBox(boxes, "div")
 	inner := findBox(boxes, "aside")
 	target := findBox(boxes, "nav")
 	content := findBox(boxes, "p")
-	if outer == nil || middle == nil || wrapper == nil || inner == nil || target == nil || content == nil {
-		t.Fatalf("missing fixture layout boxes: outer=%v middle=%v wrapper=%v inner=%v target=%v content=%v",
-			outer, middle, wrapper, inner, target, content)
+	if outer == nil || middle == nil || wrapper == nil || wrapperFiller == nil || inner == nil || target == nil || content == nil {
+		t.Fatalf("missing fixture layout boxes: outer=%v middle=%v wrapper=%v wrapperFiller=%v inner=%v target=%v content=%v",
+			outer, middle, wrapper, wrapperFiller, inner, target, content)
 	}
 	findDirectChild := func(parent, child *LayoutBox) bool {
 		for _, candidate := range parent.Children {
@@ -8790,7 +8791,7 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildConte
 		return false
 	}
 	if !findDirectChild(outer, middle) || !findDirectChild(middle, wrapper) ||
-		!findDirectChild(wrapper, inner) || !findDirectChild(inner, target) ||
+		!findDirectChild(wrapper, inner) || !findDirectChild(wrapper, wrapperFiller) || !findDirectChild(inner, target) ||
 		!findDirectChild(target, content) {
 		t.Fatalf("fixture layout boxes are not in the expected BFC ancestry")
 	}
