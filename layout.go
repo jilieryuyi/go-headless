@@ -191,10 +191,18 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	contentWidth, marginLeft, marginRight := resolveBlockWidth(widthStyle, availableWidth, box, borderBox, horizontalInnerEdges, containingBlockDirection)
-	if emptyAtomicInline {
-		// resolveBlockWidth implements block-level constraint balancing;
-		// inline-level auto margins remain zero even when free space exists.
-		marginLeft, marginRight = 0, 0
+	if atomicInline {
+		// resolveBlockWidth applies block-level free-space balancing. Atomic
+		// inline-level boxes do not participate in that equation: preserve
+		// authored fixed margins and resolve each auto margin to zero.
+		marginLeft = box.MarginLeft
+		marginRight = box.MarginRight
+		if strings.EqualFold(trimCSSWhitespace(style["margin-left"]), "auto") {
+			marginLeft = 0
+		}
+		if strings.EqualFold(trimCSSWhitespace(style["margin-right"]), "auto") {
+			marginRight = 0
+		}
 	}
 	box.MarginLeft, box.MarginRight = marginLeft, marginRight
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
