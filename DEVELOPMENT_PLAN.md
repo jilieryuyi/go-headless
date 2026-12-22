@@ -5327,7 +5327,7 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Record Stage 1715 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed, including auto margins staying zero with percentage border-box clamping. |
-| Cover percentage padding with min/max border-box constraints | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping` to existing `layout_test.go`. Uses 3% horizontal padding against a 260px containing block (7.8px per side), 2px borders, and percentage min/max widths. |
+| Cover percentage padding with min/max border-box constraints | Regression test added; passed (user-reported) | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping` to existing `layout_test.go`. Uses 3% horizontal padding against a 260px containing block (7.8px per side), 2px borders, and percentage min/max widths. |
 | Verify content width, edge resolution, margins, and placement | Implemented in regression | 100% | Both directions and both modern display keyword orders assert 136.4px/162.4px content widths, 7.8px padding, fixed 13px/17px margins, and content X including left border and percentage padding. |
 | Keep test organization | Complete | 100% | Extends `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
 | Validate focused and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Do not rerun. |
