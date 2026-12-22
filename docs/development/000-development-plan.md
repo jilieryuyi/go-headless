@@ -11582,3 +11582,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** `6b1ebdb8866c3c3f3ca86f219e296be130ade9b2`.
 **Scope:** regression coverage for percentage min/max precedence in auto-height children; no production layout algorithm change.
+
+### Stage 1194 — Percentage child constraints in a border-box parent
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a definite 400px border-box parent with 20px vertical border/padding edges (380px content box).
+- [x] Verify child percentage min/max heights resolve against the parent's 380px content height, not its 400px border-box height.
+- [x] Cover a border-box child with 15px vertical edges and conflicting 50% min-height / 20% max-height; expected content height is 175px.
+- [x] Assert the child content origin includes the parent's content origin and the child's own top edges.
+- [x] Keep coverage in existing `layout_test.go`; no new test file and no production change.
+- [ ] Run `TestLayoutPercentageMinMaxHeightUsesBorderBoxParentContentHeight` plus Stage 1191–1193 focused tests with a 10-second timeout.
+- [ ] Run related percentage-height/border-box tests, full `go test ./... -count=1 -timeout 10s`, and `go vet ./...`; repair failures and continue.
+- [ ] Record actual local verification; ignore CI results.
+
+**Test commit:** `ed3a548e5a0a988d207ce5a6b8eed53b6f2451cd`.
+**Scope:** regression coverage for percentage constraint reference sizing in nested border-box layout; no production algorithm change.
