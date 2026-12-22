@@ -1367,6 +1367,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	if jobCount == 0 { close(results); done <- nil; close(done); return results, done, nil }
 	workerCount := jobCount
 	if workerCount > maxConcurrentScriptFetches { workerCount = maxConcurrentScriptFetches }
+	// Keep the caller's cancellation signal separate from the internal worker
+	// pool context. A fatal task cancels fetchCtx, but must not affect done.
+	parentDone := ctx.Done()
 	fetchCtx, cancel := context.WithCancel(ctx)
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
@@ -1481,9 +1484,18 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 			}
 		}
 		cancel()
-		// done reports only the caller's context outcome. Fatal fetch errors
-		// are carried by their individual results and consumed by navigation.
-		done <- ctx.Err()
+		// Report a parent-context error only when the parent cancellation
+		// signal actually fired. Internal worker-pool cancellation is private
+		// to fetchCtx and fatal task errors travel through results.
+		var coordinatorErr error
+		if parentDone != nil {
+			select {
+			case <-parentDone:
+				coordinatorErr = ctx.Err()
+			default:
+			}
+		}
+		done <- coordinatorErr
 		close(done)
 	}()
 	return results, done, nil
