@@ -1283,11 +1283,34 @@ func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefinite
 		emptyBlockSubtree(node, box, rules, hasResolvedContainingHeight, availableHeight)
 }
 
-// overflowClipAllowsEmptyThrough reports the non-BFC overflow mode whose
-// empty descendant margins may continue through the clipping box.
+// overflowClipAllowsEmptyThrough reports whether either computed overflow
+// axis clips without establishing a BFC. Resolve the shorthand first, then
+// apply longhands so overflow-x/overflow-y correctly override it.
 func overflowClipAllowsEmptyThrough(style map[string]string) bool {
-	return normalizedOverflowValue(style["overflow-x"]) == "clip" &&
-		normalizedOverflowValue(style["overflow-y"]) == "clip"
+	x, y := "visible", "visible"
+	if shorthand := splitCSSWhitespace(style["overflow"]); len(shorthand) > 0 {
+		x, y = shorthand[0], shorthand[0]
+		if len(shorthand) > 1 {
+			y = shorthand[1]
+		}
+	}
+	if value := trimCSSWhitespace(style["overflow-x"]); value != "" {
+		x = value
+	}
+	if value := trimCSSWhitespace(style["overflow-y"]); value != "" {
+		y = value
+	}
+	x = normalizedOverflowValue(x)
+	y = normalizedOverflowValue(y)
+	// Match establishesBlockFormattingContext's computed-axis adjustment.
+	if x != "visible" && x != "clip" {
+		if y == "visible" { y = "auto" } else if y == "clip" { y = "hidden" }
+	}
+	if y != "visible" && y != "clip" {
+		if x == "visible" { x = "auto" } else if x == "clip" { x = "hidden" }
+	}
+	return (x == "clip" || y == "clip") &&
+		!overflowEstablishesBFC(x) && !overflowEstablishesBFC(y)
 }
 
 func inFlowBlockChildren(node *xhtml.Node, rules []cssRule) []*xhtml.Node {

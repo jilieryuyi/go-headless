@@ -2632,3 +2632,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Preserve both extrema of a single empty descendant's collapsed top/bottom margin chain at an `overflow:clip` wrapper's external edges, including nested `display:contents` promotion | Implementation committed; local validation pending | 100% implementation | The edge walkers previously collected only the first descendant's top margin and last descendant's bottom margin. For a single empty descendant, its own top and bottom margins collapse together; because `overflow:clip` does not establish a BFC, that through-strut reaches both wrapper edges. Added a guarded path for exactly one in-flow block descendant whose subtree is empty, and retained independent edge handling for multiple siblings and BFC descendants. Existing tests remain grouped in `layout_test.go`; no new test file. Local validation pending; CI ignored. |
+
+
+### Stage 1517 follow-up — honor the overflow shorthand when detecting clip propagation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Make the single-empty-descendant `overflow:clip` propagation path recognize shorthand declarations and longhand overrides | Implementation committed; local validation pending | 100% implementation | The prior guard inspected only `overflow-x` and `overflow-y`, while the regressions declare `overflow: clip`. When the cascade retains the shorthand without expanding those longhands, the guard incorrectly saw `visible/visible` and never ran. Resolve shorthand axes first, apply explicit longhand overrides, and apply the same cross-axis computed-value adjustment used by BFC detection. Preserve the non-BFC requirement. No test expectations changed and no new test file. Local validation pending; CI ignored. |

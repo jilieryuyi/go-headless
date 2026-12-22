@@ -3595,3 +3595,12 @@ The five reported failures share one missing case: a single empty descendant's o
 Added a narrowly guarded path for `overflow:clip` wrappers with exactly one in-flow block descendant whose subtree is empty. Both wrapper edges now include that descendant's through-strut. The guard deliberately excludes multiple sibling descendants, where interior sibling margins must remain internal, and excludes BFC descendants via `emptyBlockSubtree`.
 
 Added shared helpers to identify the exact overflow mode and count flattened in-flow block children. No new test file and no changed expected values. Focused and full local Go validation remain pending; CI ignored.
+
+
+## Stage 1517 follow-up — overflow shorthand was not considered by the clip guard
+
+The repeated five failures showed that the previous single-descendant propagation branch remained inactive. Its predicate read only `overflow-x` and `overflow-y`, but the regression CSS uses `overflow: clip`. When computed style retained the shorthand rather than expanding it into both longhands, both axis lookups defaulted to `visible`.
+
+Fixed `overflowClipAllowsEmptyThrough` to resolve the one- or two-value shorthand, then apply explicit `overflow-x`/`overflow-y` overrides. It also mirrors the cross-axis computed-value adjustment used by `establishesBlockFormattingContext` and requires at least one clip axis with neither axis establishing a BFC. This preserves valid `clip/visible` cases while rejecting combinations that compute to hidden/auto.
+
+No test expectations changed and no new test file. Local focused/full Go validation remains pending; CI ignored.
