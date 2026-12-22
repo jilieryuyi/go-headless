@@ -41,3 +41,10 @@ The Stage 1550 full-suite pass was reported by the user and recorded in Stage 15
 ## Follow-up — Stage 1552 compile-error repair
 
 The user reported a compiler error at `page_test.go:8497:48`. The HTML fixture in Stage 1550 had an unescaped quoted attribute inside a Go double-quoted string. It is now a raw string literal. No production code changed. Commit: `1fbe5ea1d49fb874f4fceb8d7e5026f735e58202`. Compilation was not run in this editing session; await the next user-run result.
+
+
+## Stage 1554 — Browser.Close / Page.Close cross-cleanup review
+
+The close-path review found no evidence of a lock-order cycle or a registry race in the current implementation. Browser.Close snapshots the page set and releases `browser.mu` before closing pages; Page.Close publishes its idempotent close state under `navMu`, releases it before waiting for the Runtime owner and `jsMu`, and only later removes itself from the registry. Added `TestBrowserCloseWaitsForConcurrentPageClose` to cover the previously missing overlap where Page.Close is paused in state cleanup while Browser.Close joins it.
+
+The user reported that the full suite passed before this new test was added. The new test has not yet been run locally. No production code was changed. Test commit: `4e85602a13ee16316309ad7038f1e9e36c3db512`.
