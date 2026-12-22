@@ -495,5 +495,5 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 
 - **Code:** `javascript.go`, async fetch coordinator drains unclaimed jobs after `workers.Wait()`.
 - **Regression:** Expanded `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` in `page_pipeline_test.go` to six jobs with a four-worker limit. It verifies that a fatal aggregate source-budget error cancels in-flight siblings and that both queued jobs also receive terminal cancellation results.
-- **Commits:** `d1464fe5c2fa1ef02e6061e53fd9b730e2ae41af` (terminal results for queued jobs), `e02876e8cd48dddb1af68a91c8fe8762888e90cc` (regression coverage).
+- **Commits:** `d1464fe5c2fa1ef02e6061e53fd9b730e2ae41af` (terminal results for queued jobs), `e02876e8cd48dddb1af68a91c8fe8762888e90cc` (regression coverage), `ef01a756cbedfbb4d1f9577d51cf94470c82903d` and `71995cacce638cd9b1a60fa5ef456a690c3af131` (assert one result per job and make the fatal-budget race deterministic).
 - **Validation:** Not executed in this environment. Run the focused fatal-budget test repeatedly, async cancellation/owner-race tests, then the full suite and `go vet ./...`.
