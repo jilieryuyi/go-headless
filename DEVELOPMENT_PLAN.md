@@ -3047,3 +3047,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify nested `display:contents` flattening ignores `display:none` descendants and their extreme signed margins when collecting overflow:clip empty-block edge/through struts | Implemented; local validation pending | 100% implementation | Added table-driven `TestLayoutOverflowClipNestedContentsIgnoreDisplayNoneMarginExtrema` to existing `layout_test.go`. Covers hidden nodes before/after the empty descendant and hidden nodes interleaved inside nested contents wrappers; asserts (+40px,0), (0,-30px), and through-strut (+40px,-30px), with zero clip content height. Test commit: `49b9e0f159e389493adf39728217dedf7f4021b5`. No production changes or new test files. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1552 — hidden-node transparency in promoted clip sibling geometry (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify `display:none` nodes inside nested `display:contents` wrappers do not perturb actual sibling positions or collapsed margins around a promoted `overflow:clip` box | Implemented; local validation pending | 100% implementation | Added `TestLayoutPromotedOverflowClipSiblingGeometryIgnoresHiddenContents` to existing `layout_test.go`. It checks source-node/LayoutBox mapping, +17/-12 => 5px and +25/-19 => 6px sibling gaps, and 41px parent BFC content height despite hidden nodes carrying +900/-800px margins. Test commit: `15d08ec6ffebbc36d495b1be7caa7a9ceb9c2fd2`. No production changes or new test files. Focused/full local validation pending; CI ignored. |
