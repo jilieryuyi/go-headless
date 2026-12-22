@@ -759,6 +759,36 @@ func TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins(t *testing.T
 
 
 
+func TestIsInlineLevelDisplay(t *testing.T) {
+	tests := []struct {
+		value string
+		want bool
+	}{
+		{value: "inline", want: true},
+		{value: "inline-block", want: true},
+		{value: "inline-table", want: true},
+		{value: "inline-flex", want: true},
+		{value: "inline-grid", want: true},
+		{value: "inline flow-root", want: true},
+		{value: "inline flex", want: true},
+		{value: "inline grid", want: true},
+		{value: "inline table", want: true},
+		{value: "block", want: false},
+		{value: "flow-root", want: false},
+		{value: "flex", want: false},
+		{value: "grid", want: false},
+		{value: "block flex", want: false},
+		{value: "none", want: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.value, func(t *testing.T) {
+			if got := isInlineLevelDisplay(tc.value); got != tc.want {
+				t.Fatalf("isInlineLevelDisplay(%q) = %v, want %v", tc.value, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestDisplayEstablishesBlockFormattingContextLegacyInlineBlock(t *testing.T) {
 	// inline-block is an inline-level outer display type. The current block
 	// layout tree intentionally omits inline-level boxes, so test its BFC
@@ -5351,6 +5381,12 @@ func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
 		{name: "non-whitespace text", separator: "inline text", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "inline element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "inline-block element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-block;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "inline-table element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-table;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "inline-flex element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-flex;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "inline-grid element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-grid;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "modern inline flex element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline flex;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "modern inline grid element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline grid;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "modern inline table element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline table;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
 		{name: "negative margins remain separate", separator: "inline text", firstBottom: "-20px", secondTop: "-30px", wantGap: -50},
 		{name: "mixed-sign margins remain separate", separator: "inline text", firstBottom: "20px", secondTop: "-30px", wantGap: -10},
 		{name: "whitespace text preserves block adjacency", separator: "   ", firstBottom: "20px", secondTop: "30px", wantGap: 30},
@@ -5410,6 +5446,11 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
 		},
 		{
+			name: "leading inline-flex blocks top but not bottom collapse",
+			before: `<span class="inline-flex">inline-flex</span>`,
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
+		},
+		{
 			name: "trailing text blocks last-child collapse",
 			after: "inline text",
 			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
@@ -5422,6 +5463,11 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 		{
 			name: "trailing inline-block blocks last-child collapse",
 			after: `<span class="inline-block">inline-block</span>`,
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
+		},
+		{
+			name: "trailing inline-grid blocks last-child collapse",
+			after: `<span class="inline-grid">inline-grid</span>`,
 			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
 		},
 		{
@@ -5449,6 +5495,8 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 				.hidden { display: none; }
 				.inline { display: inline; }
 		.inline-block { display: inline-block; }
+		.inline-flex { display: inline-flex; }
+		.inline-grid { display: inline-grid; }
 			</style></head><body><div class="parent">` + tc.before +
 				`<div class="child"></div>` + tc.after + `</div></body></html>`
 			doc, err := parseDocument(strings.NewReader(source))
