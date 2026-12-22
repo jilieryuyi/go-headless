@@ -1566,3 +1566,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1330 — preserve unresolved percentage min-height bottom struts when top collapse is blocked](docs/development/1330-stage-preserve-unresolved-percentage-min-height-bottom-struts.md)
+
+### Stage 1331 — preserve bottom struts when a first-child BFC blocks top collapse
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a real-layout case where the first child establishes a BFC via `overflow: hidden`, independently blocking parent/first-child top-margin collapse.
+- [x] Keep a separate last in-flow block child whose negative bottom margin adjoins the parent's positive bottom margin and the following sibling's positive top margin.
+- [x] Assert parent content height, pairwise parent bottom margin, and the final sibling position from the complete +7/-15/+5 margin strut.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1329–1331 regressions and adjacent BFC/strut tests, then full local tests and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1331 — preserve bottom struts when a first-child BFC blocks top collapse](docs/development/1331-stage-preserve-bottom-struts-first-child-bfc.md)
