@@ -11077,6 +11077,37 @@ func TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC(t *testing.T) {
 }
 
  
+
+// Stage 1524: non-whitespace inline content before the first block prevents
+// its top margin from collapsing through the parent's top edge.
+func TestLayoutEmptyTopMarginStrutStopsAtLeadingInlineText(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 12px; }
+		.first { height: 0; margin-top: 90px; }
+	</style></head><body>
+		<div class="outer">leading inline text<div class="first"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 1 {
+		t.Fatalf("body children = %d, want outer", len(body.Children))
+	}
+	outer := body.Children[0]
+	rules := collectCSSRules(doc)
+	got := emptyBlockTopMarginStrut(doc.QuerySelector(".outer").node, outer, rules)
+	if got.positive != 12 || got.negative != 0 {
+		t.Fatalf("outer top-edge extrema before leading inline text = (+%v,%v), want (+12,0); first block margin must not cross inline content", got.positive, got.negative)
+	}
+}
+
 // Stage 1476: display:contents wrappers preserve first-child BFC top-edge boundaries.
 func TestLayoutEmptyTopMarginStrutStopsAtBFCThroughDisplayContents(t *testing.T) {
 	source := `<html><head><style>
