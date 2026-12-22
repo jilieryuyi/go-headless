@@ -2102,8 +2102,8 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 
 ## Layout follow-up — Stage 1276
 
-- [ ] Add a grouped regression in `layout_test.go` for percentage min-height and max-height together on an auto-height nested BFC.
-- [ ] Confirm min-over-max affects the BFC's used height but does not establish definite specified height for descendant percentage resolution.
+- [ ] Add a grouped `layout_test.go` regression for a nested BFC percentage min-height whose containing block has auto height and only a min-height constraint.
+- [ ] Verify an ancestor min-height does not establish definite height for nested percentage min-height or descendant percentage height.
 - [ ] Run focused and full local Go tests plus vet; CI ignored.
-- **State:** Planned; no production-code change made.
+- **State:** Planned; source review found related empty-block coverage but not this nested BFC interaction.
 - **Plan:** [Stage 1276](docs/development/1276-stage-nested-bfc-minmax-height-definiteness.md)
