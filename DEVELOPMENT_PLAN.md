@@ -2998,3 +2998,11 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 |---|---|---:|---|
 | Cover adjacent non-empty promoted `overflow:clip` siblings and their pairwise margin collapse in actual layout geometry | Implemented; local validation pending | 100% implementation | Added `TestLayoutConsecutivePromotedOverflowClipSiblingMarginGeometry` to existing `layout_test.go`. It checks 22px, 22px, and 9px sibling gaps, both clips' 10px children, and the 93px parent BFC content height. Aggregate height expectation was recalculated and corrected before finalizing the stage record. No new test file or production code changes. Test commits: `3258d077b0a97b5fe7b037ad0ccb4184e5b5dcf2`, `74f85c99a696ddbd4ea7672bdf476d146039995f`; stage record: `1020558db3a14d29eaca239b1dad03aa30649e52`. Focused and full local validation remain pending; CI ignored. |
 
+
+
+### Stage 1545 — overflow:clip with multiple empty children (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure multiple empty in-flow children keep their interior sibling margins internal while only first/last outer-edge margins propagate through an empty `overflow:clip` | Implemented; local validation pending | 100% implementation | Added `TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal` to existing `layout_test.go`. It checks the clip and parent bottom-edge extrema are (+6px, -23px), despite large +100px/+90px interior sibling margins. No new test file or production code changes. Test commit: `9a685ad6d7b5cbf03cdfce89088eda889fc9040f`; stage record: `093342ef33bf24223a15c0170f165036516a10d5`. Focused and full local validation remain pending; CI ignored. |
+
