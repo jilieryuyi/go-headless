@@ -45,3 +45,23 @@ The source review has not yet isolated a production defect that explains the rep
 ## Constraints
 
 Work directly on `main`; no new test file. Ignore CI results as a development gate. Never mark this stage complete without local verification.
+
+## Stage 150 follow-up review — 2026-12-22
+
+A second control-flow review traced the complete worker-to-coordinator path:
+
+1. A successful `enqueueNextHostCompletion` is followed by incrementing `acceptedCompletions` before that worker can exit.
+2. A rejected enqueue publishes its own terminal result, records `handoffFailed`, and cancels the worker pool.
+3. The coordinator waits for all workers before snapshotting `acceptedCompletions` and `handoffFailed`, so the snapshot cannot omit a successful handoff from a worker that is still running.
+4. The accepted-completion acknowledgement channel is buffered to `jobCount`; both apply and discard callbacks publish one acknowledgement. The number of accepted completions cannot exceed that capacity.
+5. When `handoffFailed` is true, the coordinator intentionally skips acknowledgements and closes `done`; the already accepted completion remains in the owner queue for later apply/discard.
+
+This review did not expose a source-level defect that justifies changing production scheduling. Changing acknowledgement ordering or queue semantics without a failing focused reproduction could break the accepted-completion delivery contract.
+
+**Execution limitation:** this environment cannot resolve github.com for a local clone, so the Go test binary cannot be run here. The repository has not been marked validated. The required local reproduction remains:
+
+```sh
+go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$' -count=20 -v -timeout 15s
+```
+
+If it fails, retain the complete goroutine dump and repair the first blocked state. If it passes, run the adjacent async handoff/cancellation tests, then the full local suite and `go vet ./...`. CI remains ignored.
