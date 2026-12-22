@@ -5544,3 +5544,13 @@ go test ./... -count=1 -v -timeout 300s
 | Correct layout-tree traversal in the existing test | Implemented; validation pending | 100% implementation | Select `boxes[0].Children[0].Children[0]` for `.parent`; its child is the atomic inline flow-root under test. No production layout code changed. |
 | Keep LTR/RTL and both display keyword orders | Complete | 100% | All four variants remain covered in the same test function and file. |
 | Validate focused regression | Awaiting user execution | 0% | Run the focused command below. CI is ignored. |
+
+
+### Follow-up — Find the regression boxes by their source classes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reassess the repeated 800px parent assertion | Complete | 100% | The prior numeric child-index traversal was still brittle and did not reliably identify the `.parent` source node in the actual tree. |
+| Locate `.parent` and `.atomic` by source-node class | Implemented; validation pending | 100% implementation | Replace positional assumptions with a recursive lookup over `LayoutBox.sourceNode` attributes. This directly selects the authored 400px containing block and target atomic inline box. |
+| Preserve all direction/display variants and expected geometry | Complete | 100% | Existing four subtests and width/height/padding/border assertions remain intact. |
+| Validate focused regression | Awaiting user execution | 0% | Run the focused command below; CI is ignored. |
