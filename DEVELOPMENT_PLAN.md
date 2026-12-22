@@ -3190,3 +3190,15 @@ Test commit: `12a3d18621fe26bde6347a90a421da294c148b94`. Local validation pendin
 - [x] Work directly on `main`; ignore all CI results.
 
 Test commits: `884fb3e5646521debd91f54493d4bbd05e45cb2a` (initial regression), `73c93a47ab56164770c4681b9760160d621b4379` (fixed-dimension assertions and wording). Local validation pending.
+
+
+### Stage 1565 follow-up — correct margin-collapse expectations
+
+- [x] Investigate the reported baseline and negative-extreme sibling-gap mismatches.
+- [x] Confirm the implementation's observed values follow CSS vertical margin collapse: opposite-sign margins add; positive margins collapse to their maximum; negative margins combine by addition.
+- [x] Correct the differential fixture's expected first gaps to `12px / 700px / -792px` and second gaps to `4px / 600px / -891px`.
+- [x] Keep this as a test-only correction; no production layout behavior was changed.
+- [ ] Re-run the focused regression, adjacent layout tests, full local suite, and `go vet ./...`; only then mark validation complete.
+- [x] Direct `main`; CI ignored.
+
+Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation pending.
