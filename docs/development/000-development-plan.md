@@ -11964,5 +11964,5 @@ Status: regression committed; local validation pending.
 
 **Production commit:** c0f65c7d9726a576bcc2b4da83415d76786df1cb.
 **Regression commit:** f4f25d6fe9848d844fd82f78e93cb7f0ecdf4704.
-**Bugfix ledger commit:** pending.
+**Bugfix ledger commit:** a06c555166ed1523811f8cc4df578f94bb458566.
 **Validation note:** committed directly to `main`. The GitHub repository connector does not provide a local Go runtime; the new regression and surrounding layout tests have not been execution-verified.
