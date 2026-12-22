@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"net/textproto"
 	"net/url"
+	"runtime"
 	"reflect"
 	"strconv"
 	"strings"
@@ -9270,6 +9271,31 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 	}
 	defer owner.close()
 
+	diagnosticDump := func(stage string, results <-chan completedScriptFetch, done <-chan error) string {
+		fetcher.mu.Lock()
+		started := append([]string(nil), fetcher.fetchStartedPaths...)
+		active, maxActive := fetcher.active, fetcher.maxActive
+		fetcher.mu.Unlock()
+		ownerDone := false
+		select {
+		case <-owner.done:
+			ownerDone = true
+		default:
+		}
+		buf := make([]byte, 1<<20)
+		n := runtime.Stack(buf, true)
+		return fmt.Sprintf(
+			"\n--- BF-117 diagnostic: %s ---\n"+
+				"owner{generation=%d executing=%t done=%t queue=%d/%d completionSequence=%d requests=%d}\n"+
+				"fetcher{active=%d maxActive=%d started=%v}\n"+
+				"channels{results=%d/%d coordinatorDoneBuffered=%d}\n"+
+				"--- all goroutines ---\n%s\n--- end goroutines ---",
+			stage, owner.generation, owner.executing.Load(), ownerDone,
+			len(owner.completions), cap(owner.completions), owner.completionSequence.Load(), len(owner.requests),
+			active, maxActive, started, len(results), cap(results), len(done), buf[:n],
+		)
+	}
+
 	entered := make(chan struct{})
 	release := make(chan struct{})
 	requestDone := make(chan error, 1)
@@ -9314,7 +9340,9 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 	)
 	if err != nil {
 		close(acceptedRelease)
+	t.Logf("%s", diagnosticDump("first completion accepted; second fetch still gated", results, done))
 		close(rejectedRelease)
+	t.Logf("%s", diagnosticDump("second completion released for queue-full rejection", results, done))
 		close(release)
 		t.Fatalf("start async fetches: %v", err)
 	}
@@ -9335,7 +9363,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 			close(acceptedRelease)
 			close(rejectedRelease)
 			close(release)
-			t.Fatalf("async fetch workers did not both start: started=%v queued=%d ownerExecuting=%v\n%s", started, len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
+			t.Fatalf("async fetch workers did not both start: started=%v queued=%d ownerExecuting=%v\n%s", started, len(owner.completions), owner.executing.Load(), diagnosticDump("timeout", results, done))
 		case <-time.After(time.Millisecond):
 		}
 	}
