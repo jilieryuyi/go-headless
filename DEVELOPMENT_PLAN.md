@@ -5412,7 +5412,18 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Record Stage 1723 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Do not repeat the full suite. |
-| Cover percentage padding in a border-box containing block | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolveDescendantPaddingAfterParentPercentagePadding` to existing `layout_test.go`. The parent is 50% of a 400px containing block (200px border-box), with 10% padding resolving to 40px per side and 2px borders, leaving 116px content width. |
+| Cover percentage padding in a border-box containing block | Regression test added; passed (user-reported) | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolveDescendantPaddingAfterParentPercentagePadding` to existing `layout_test.go`. The parent is 50% of a 400px containing block (200px border-box), with 10% padding resolving to 40px per side and 2px borders, leaving 116px content width. |
 | Verify descendants use the parent's final content width | Implemented in regression | 100% | Child 10% padding must resolve to 11.6px on all sides (10% of 116px); its 100px border-box leaves 72.8px × 72.8px content. Covers LTR/RTL, both display keyword orders, both boxes' borders and child retention. |
 | Keep module tests grouped | Complete | 100% | Extends existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
-| Validate Stage 1724 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPaddingAfterParentPercentagePadding$' -count=1 -v`. Do not rerun the full suite already reported passing. |
+| Validate Stage 1724 | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed, including Stage 1724. Do not rerun. |
+
+
+### Stage 1725 — Resolve descendant percentages after min-width clamping with parent percentage padding (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1724 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Do not repeat the full suite. |
+| Cover combined min-width clamp and percentage parent padding | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolveDescendantPaddingAfterMinWidthAndParentPadding` to existing `layout_test.go`. Parent's 50% width is raised by `min-width:60%` to a 240px border-box; 10% padding resolves to 40px per side and 2px borders leave 156px content width. |
+| Verify descendant padding uses final parent content width | Implemented in regression | 100% | Child 10% padding must resolve to 15.6px on all sides (10% of 156px); its 100px border-box leaves 64.8px × 64.8px content. Covers LTR/RTL, both display keyword orders, parent/child borders and child retention. |
+| Keep module tests grouped | Complete | 100% | Extends existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate Stage 1725 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPaddingAfterMinWidthAndParentPadding$' -count=1 -v`. Do not rerun the full suite already reported passing. |
