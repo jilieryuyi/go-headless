@@ -796,12 +796,16 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	}
 	doc, owner, generation := p.document, p.jsOwner, p.jsGeneration
 	pendingChanges := 0
-	value, err := owner.doForGeneration(ctx, generation, func(runtime *headlessjs.Runtime) (any, error) {
+	// Apply the same per-script execution limit used by navigation scripts.
+	// The owner request watcher is responsible for interrupting the Runtime.
+	evalCtx, cancelEval := context.WithTimeout(ctx, scriptExecutionLimit)
+	defer cancelEval()
+	value, err := owner.doForGeneration(evalCtx, generation, func(runtime *headlessjs.Runtime) (any, error) {
 		previousHook := doc.onChange
 		doc.onChange = func() { pendingChanges++ }
 		defer func() { doc.onChange = previousHook }()
 
-		value, err := runPageJavaScriptValue(ctx, runtime, source)
+		value, err := runPageJavaScriptValue(evalCtx, runtime, source)
 		if value == nil {
 			return nil, err
 		}
