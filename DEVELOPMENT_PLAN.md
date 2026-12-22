@@ -3379,3 +3379,13 @@ The longer timeout is only for the isolated diagnostic run so the test's own bou
 | Confirm production Browser/Page close deadlock root cause and validate locally | Awaiting focused test output | 0% | Source audit shows Browser.Close releases browser.mu before calling Page.Close; Page.Close may wait on Runtime shutdown and jsMu. The supplied stack is truncated before blocked goroutines, so no production synchronization change is justified yet. Run focused test repeatedly, then full local suite. CI ignored. |
 
 Changes stay in existing page_test.go; no new test file and no increase to the normal test timeout.
+
+### Stage 1584 — Keep concurrent Page.Close regression within the package test deadline (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Bound every wait in TestPageConcurrentCloseWaitsForCleanup below the 10-second package timeout | Implemented | 100% implementation | Reduced the 2-second polling/owner/completion/deferred-cleanup windows to 1 second each. The test can now reach its own diagnostics and cleanup instead of allowing several sequential waits to consume the full package deadline. |
+| Include goroutine dumps at each blocking boundary | Implemented | 100% implementation | Lock acquisition, close-state observation, owner shutdown, post-unlock Close completion, and deferred Browser cleanup now report pageTestGoroutineDump() on timeout. |
+| Confirm production close-path behavior with repeated focused and full local tests | Awaiting user run | 0% | The provided full-suite stack is truncated before the blocked goroutine details. This change addresses the test's cumulative diagnostic budget; it does not claim a production deadlock is fixed. No production code or normal test timeout changed. CI ignored. |
+
+All changes remain in existing page_test.go; no new test file.
