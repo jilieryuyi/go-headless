@@ -14371,3 +14371,75 @@ func TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough(t *testing
 		})
 	}
 }
+
+// Stage 1517: nested display:contents wrappers preserve empty margin chains
+// through overflow:clip, while promoted BFC descendants remain boundaries.
+func TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents(t *testing.T) {
+	tests := []struct {
+		name string
+		contents string
+		clipTop, clipBottom string
+		wantTopPositive, wantTopNegative float64
+		wantBottomPositive, wantBottomNegative float64
+		wantThroughPositive, wantThroughNegative float64
+	}{
+		{
+			name: "nested contents preserve positive extrema",
+			contents: `<div class="contents-one"><div class="contents-two"><div class="empty"></div></div></div>`,
+			clipTop: "8px", clipBottom: "10px",
+			wantTopPositive: 20, wantBottomPositive: 15, wantThroughPositive: 20,
+		},
+		{
+			name: "nested contents preserve mixed signed extrema",
+			contents: `<div class="contents-one"><div class="contents-two"><div class="empty"></div></div></div>`,
+			clipTop: "8px", clipBottom: "10px",
+			wantTopPositive: 8, wantTopNegative: -5,
+			wantBottomPositive: 10, wantBottomNegative: -15,
+			wantThroughPositive: 10, wantThroughNegative: -15,
+		},
+		{
+			name: "promoted BFC stops both edge chains",
+			contents: `<div class="contents-one"><div class="contents-two"><div class="isolated"></div></div></div>`,
+			clipTop: "8px", clipBottom: "10px",
+			wantTopPositive: 8, wantBottomPositive: 10, wantThroughPositive: 10,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			emptyMargins := ".empty { margin-top: 20px; margin-bottom: 15px; }"
+			if strings.Contains(tc.name, "mixed") {
+				emptyMargins = ".empty { margin-top: -5px; margin-bottom: -15px; }"
+			}
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.clip { overflow: clip; margin-top: ` + tc.clipTop + `; margin-bottom: ` + tc.clipBottom + `; }
+				.contents-one, .contents-two { display: contents; }
+				.isolated { display: flow-root; margin-top: 90px; margin-bottom: -90px; }
+				` + emptyMargins + `
+			</style></head><body><div class="clip">` + tc.contents + `</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 1 {
+				t.Fatalf("unexpected clip/descendant layout structure: %+v", body)
+			}
+			clip := body.Children[0]
+			rules := collectCSSRules(doc)
+			clipNode := doc.QuerySelector(".clip").node
+			top := emptyBlockTopMarginStrut(clipNode, clip, rules)
+			bottom := emptyBlockBottomMarginStrut(clipNode, clip, rules)
+			through := emptyBlockMarginStrut(clipNode, clip, rules)
+			if top.positive != tc.wantTopPositive || top.negative != tc.wantTopNegative {
+				t.Errorf("nested-contents top extrema = (+%v,%v), want (+%v,%v)", top.positive, top.negative, tc.wantTopPositive, tc.wantTopNegative)
+			}
+			if bottom.positive != tc.wantBottomPositive || bottom.negative != tc.wantBottomNegative {
+				t.Errorf("nested-contents bottom extrema = (+%v,%v), want (+%v,%v)", bottom.positive, bottom.negative, tc.wantBottomPositive, tc.wantBottomNegative)
+			}
+			if through.positive != tc.wantThroughPositive || through.negative != tc.wantThroughNegative {
+				t.Errorf("nested-contents through extrema = (+%v,%v), want (+%v,%v)", through.positive, through.negative, tc.wantThroughPositive, tc.wantThroughNegative)
+			}
+		})
+	}
+}
