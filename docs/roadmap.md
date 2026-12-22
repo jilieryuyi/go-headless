@@ -13944,3 +13944,13 @@ Status: regression committed; local validation pending.
 - [x] Verify an inline element promoted through multiple nested contents wrappers remains an inline-flow boundary.
 - [x] Verify a promoted `display: none` subtree does not create an inline boundary.
 - [ ] Run focused and full local tests; record actual results. CI ignored.
+
+
+### Stage 1247 — Preserve BFC boundaries for promoted descendants
+
+**Status: REGRESSION COVERAGE ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Verify BFC-triggering declarations on a `display: contents` wrapper do not create an anonymous formatting boundary or prevent descendant margin propagation.
+- [x] Verify a promoted `display: flow-root` box retains its own BFC boundary and contains its descendant margins.
+- [x] Keep coverage in the existing `layout_test.go` layout regression suite.
+- [ ] Run focused BFC/contents tests and the full local suite; record actual results. CI ignored.
