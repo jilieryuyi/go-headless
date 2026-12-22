@@ -3669,3 +3669,8 @@ No production change or new test file. Focused and full local Go validation rema
 ## Stage 1536 — hidden and whitespace nodes in clip edge discovery
 
 Added `TestLayoutOverflowClipEdgeDiscoverySkipsHiddenAndWhitespaceButHonorsInline` to the existing `layout_test.go`. It checks hidden siblings around and between empty blocks, whitespace-only separators, and leading/trailing promoted inline barriers. Hidden margins are deliberately large to detect accidental inclusion. No production change or new test file. Local Go validation remains pending. CI ignored.
+
+
+## Stage 1537 — promoted BFC roots and clip edge collapse
+
+Added `TestLayoutOverflowClipPromotedBFCStopsOnlyItsAdjacentOuterEdge` to the existing `layout_test.go`. It covers leading, trailing, and interior nested `flow-root` descendants promoted through `display:contents`, using large signed margins to detect leakage across BFC boundaries. No production change or new test file. Local Go validation remains pending. CI ignored.
