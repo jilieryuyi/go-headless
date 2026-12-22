@@ -12712,3 +12712,15 @@ Implementation and regression tests committed directly to `main`; local validati
 - [x] Ignore CI results as requested.
 
 No implementation change was required after the call-path audit; the stage adds cross-helper regression coverage. Changes committed directly to `main`.
+
+
+### Stage 1492 — border-box sizing integration for malformed constraints
+
+- [x] Add an end-to-end layout regression using `box-sizing: border-box` with malformed min/max width and height declarations.
+- [x] Verify invalid constraints are ignored without changing the specified outer border-box dimensions.
+- [x] Verify padding and border edges are subtracted exactly once from content dimensions.
+- [x] Keep coverage in the existing `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests; execution has not been performed in this editing session.
+- [x] Ignore CI results as requested.
+
+The existing sizing implementation passed source-level audit; this stage adds integration protection for malformed CSS declarations. Committed directly to `main`.
