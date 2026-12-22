@@ -28,9 +28,10 @@ type LayoutBox struct {
 	// through this box's first/last in-flow descendants. A single summed
 	// MarginTop/MarginBottom cannot represent a multi-box collapse chain.
 	bottomMarginStrut verticalMarginStrut
-	// Preserve the margin-bottom resolved against this box's containing-block
-	// width; MarginBottom may later be rewritten by parent/child collapse.
-	authoredBottomMargin float64
+	// Preserve authored vertical margins resolved against this box's
+	// containing-block width; the public MarginTop/MarginBottom fields may
+	// later be rewritten by parent/child collapse.
+	authoredTopMargin, authoredBottomMargin float64
 }
 
 // Layout calculates the supported block-flow subset for the given CSS-pixel viewport.
@@ -136,6 +137,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	}
 	box := &LayoutBox{TagName: node.Data}
 	box.MarginTop = layoutMarginLength(style["margin-top"], availableWidth)
+	box.authoredTopMargin = box.MarginTop
 	box.MarginRight = layoutMarginLength(style["margin-right"], availableWidth)
 	box.MarginBottom = layoutMarginLength(style["margin-bottom"], availableWidth)
 	box.authoredBottomMargin = box.MarginBottom
@@ -1342,7 +1344,9 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 // chain. Bottom margins are collected independently by
 // emptyBlockBottomMarginStrut so both edge extrema survive intermediate boxes.
 func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
-	strut := newVerticalMarginStrut(box.MarginTop)
+	// MarginTop can be rewritten after first-child collapse. Rebuild this
+	// edge from the authored value, just as the bottom-edge helper does.
+	strut := newVerticalMarginStrut(box.authoredTopMargin)
 	if establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
 		return strut
 	}

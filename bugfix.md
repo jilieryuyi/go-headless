@@ -3577,3 +3577,12 @@ The three reported failures exposed an overcorrection in the previous Stage 1518
 Corrected the model: top-edge collection follows only the first descendant's top-edge chain; bottom-edge collection follows only the last descendant's bottom-edge chain. Margins that adjoin between empty siblings remain internal. `emptyBlockMarginStrut` still unions the independent top and bottom extrema, so the through strut retains the complete signed collapse range.
 
 Updated the Stage 1518 clip case to expect top (+30,0), bottom (+9,-20), and through (+30,-20). This aligns with all three user-reported expected values. No new test file. Focused and full local Go validation remain pending user execution; CI is ignored.
+
+
+## Stage 1518 follow-up — preserve authored top margins
+
+After separating internal sibling margins from external edge struts, the remaining Stage 1336 and Stage 1478 failures still reported +30. The top-edge helper was reading `box.MarginTop`, which is a mutable, normalized layout field and may already contain the collapsed descendant margin. Recomputing the edge from that field therefore reintroduced the same contamination even after removing the explicit bottom-to-top union.
+
+Added `authoredTopMargin` to `LayoutBox`, captured from the computed `margin-top` resolved against the containing-block width when the box is created. `emptyBlockTopMarginStrut` now starts from this authored value. This mirrors `authoredBottomMargin` and makes top-edge reconstruction independent of later layout normalization.
+
+No new test file or expectation changes. Local focused and full Go validation remain pending; CI is ignored.

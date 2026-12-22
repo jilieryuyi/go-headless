@@ -2618,3 +2618,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Keep first-child bottom margins and last-child top margins inside the adjoining empty-sibling chain instead of leaking them into the parent's external top/bottom edge struts | Production fix and grouped regression correction committed; local validation pending | 100% implementation | The previous follow-up incorrectly merged the first empty child's bottom strut into the parent's top-edge strut and the last empty child's top strut into its bottom-edge strut. Those margins adjoin sibling margins internally; they are not external edge margins. Removed both cross-edge unions from `emptyBlockTopMarginStrut` and `emptyBlockBottomMarginStrut`. The through-strut still unions top and bottom extrema, preserving the complete signed chain. Corrected Stage 1518 expected top (+30,0), bottom (+9,-20), through (+30,-20). This also restores the Stage 1336 all-positive top edge (+10,0) and Stage 1478 display:none top edge (+25,0). Tests remain in `layout_test.go`; no new test file. Local focused/full tests pending; CI ignored.
+
+
+### Stage 1518 follow-up — preserve authored top margins for edge reconstruction
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent normalized/collapsed `LayoutBox.MarginTop` from contaminating recomputed top-edge extrema | Implementation committed; local validation pending | 100% implementation | The remaining Stage 1336 and Stage 1478 failures came from initializing `emptyBlockTopMarginStrut` with `box.MarginTop`, a mutable layout result that can already contain a descendant's collapsed margin. Added `authoredTopMargin`, resolved once against the containing-block width in `layoutBlock`, and use it when reconstructing the top-edge strut. Mirrors the existing authored bottom-margin preservation. No new test file; local focused/full validation pending. CI ignored. |
