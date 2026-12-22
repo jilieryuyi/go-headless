@@ -11471,3 +11471,17 @@ Status: regression committed; local validation pending.
 - [x] Confirm commit `042395c` only sends a parent error when that parent signal closes.
 - [ ] Confirm the failing local checkout includes `042395c387ce7c78fd398063d863871cb0d74676`.
 - [ ] Re-run the focused test after synchronizing; if it still fails, capture the current `javascript.go` coordinator tail and actual `done` sender before changing code.
+
+
+### Stage 1188 — Border-box height constraints below vertical edges
+
+**STATUS: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add fixed-height, min-height, and max-height cases where vertical padding and borders exceed the border-box constraint.
+- [x] Assert content height clamps to zero while content origin and all vertical edge values remain intact.
+- [x] Reuse root `layout_test.go`; no new test file.
+- [ ] Run the focused regression with a 10-second timeout.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; repair failures and continue.
+- [ ] Ignore all CI results.
+
+**Scope:** vertical border-box edge clamping only; does not expand layout support for floats, inline formatting, tables, Flexbox, or Grid.
