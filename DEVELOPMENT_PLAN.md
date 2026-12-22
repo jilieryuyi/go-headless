@@ -3299,3 +3299,13 @@ No source change in this stage: current evidence is insufficient to safely chang
 | Remove the remaining signal-before-loop race | Implemented; local validation pending | 100% implementation | The host signal now fires from inside the non-terminating JavaScript loop, after the DOM mutation. A sync.Once guard keeps repeated loop callbacks safe. Cancellation therefore cannot be triggered merely between the pre-loop signal and loop entry. |
 | Re-review Runtime interruption and notification order | Reviewed; local validation pending | 100% review | The owner request watcher interrupts the Runtime on request-context cancellation, waits for the active callback to finish, clears the interrupt, and publishes the request result. Page.Eval releases jsMu before dispatching pending OnChange notifications. No production change is justified without a complete failing goroutine dump. |
 | Verify focused and full test suite locally | Awaiting user output | 0% | Run the focused test repeatedly, then the full test suite. CI ignored. |
+
+
+## Stage 1578 — Eval cancellation recovery timeout diagnostics
+
+- [x] Harden `TestPageEvalContextCancellationAndRuntimeRecovery` so an Eval cancellation stall fails with a bounded 2-second deadline and a complete goroutine dump instead of waiting for the package-wide 10-second test timeout.
+- [x] Bound deferred Browser cleanup to 2 seconds so cleanup cannot indefinitely hide the primary failure.
+- [x] Assert the canceled Eval returns `context.DeadlineExceeded`, then verify the same Runtime owner remains usable with a subsequent `40 + 2` Eval.
+- [ ] Run the focused test repeatedly and the full local test command; pending user execution. No production synchronization change is made until a complete goroutine dump identifies the blocked path.
+
+Progress: diagnostic/test hardening committed; underlying intermittent timeout remains unverified.
