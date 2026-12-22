@@ -643,3 +643,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Apply consistent classification to block child layout and margin-collapse edges | Implemented | 100% implementation | Updated `layoutBlock`, `firstInFlowBlockChild`, and `lastInFlowBlockChild` so inline-flex/grid/table are not accidentally treated as block-flow children or margin-collapse partners. |
 | Add grouped classifier and geometry regressions | Added | 100% implementation | Tests remain in `layout_test.go`; covers legacy inline outer types, modern inline flex/grid/table, and leading/trailing inline formatting boundaries. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1083 — Validate inline multi-keyword display combinations (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Restrict inline outer display recognition to supported CSS display grammar combinations | Implemented | 100% implementation | Replaced the broad `fields[0] == "inline"` check with bounded token validation; accepts supported inner types and optional `list-item`, rejects duplicate or unknown components. |
+| Add invalid-value controls | Added | 100% implementation | Existing `TestIsInlineLevelDisplay` now checks malformed combinations such as unknown inner types, duplicate inner types, and duplicate `list-item`. |
+| Keep implementation and tests grouped | Complete | 100% implementation | Updated `layout.go` and existing `layout_test.go`; no new test file. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
