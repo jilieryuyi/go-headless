@@ -16397,20 +16397,21 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 	}
 	for _, tc := range []struct {
 		name string
-		box *LayoutBox
+		boxes [3]*LayoutBox
 		want float64
 	}{
-		{"parent BFC", parentBase, 200},
-		{"outer ancestor", outerBase, 60},
-		{"middle ancestor", middleBase, 50},
-		{"overflow clip", clipBase, 40},
+		{"parent BFC", [3]*LayoutBox{parentBase, parentFlow, parentInner}, 200},
+		{"outer ancestor", [3]*LayoutBox{outerBase, outerFlow, outerInner}, 60},
+		{"middle ancestor", [3]*LayoutBox{middleBase, middleFlow, middleInner}, 50},
+		{"overflow clip", [3]*LayoutBox{clipBase, clipFlow, clipInner}, 40},
+		{"promoted flow-root", [3]*LayoutBox{flowBase, flowBoxFlow, flowBoxInner}, 10},
 	} {
-		if tc.box.Content.Height != tc.want {
-			t.Errorf("%s content height = %v, want fixed CSS height %vpx", tc.name, tc.box.Content.Height, tc.want)
+		for variant, box := range tc.boxes {
+			if box.Content.Height != tc.want {
+				t.Errorf("%s content height in variant %d = %v, want fixed CSS height %vpx",
+					tc.name, variant, box.Content.Height, tc.want)
+			}
 		}
-	}
-	if flowBase.Content.Height != 10 || flowBoxFlow.Content.Height != 10 || flowBoxInner.Content.Height != 10 {
-		t.Errorf("promoted flow-root heights = %v/%v/%v, want 10px", flowBase.Content.Height, flowBoxFlow.Content.Height, flowBoxInner.Content.Height)
 	}
 	if flowBase.authoredTopMargin != 4 || flowBase.authoredBottomMargin != -3 ||
 		flowBoxFlow.authoredTopMargin != 400 || flowBoxFlow.authoredBottomMargin != -500 ||
