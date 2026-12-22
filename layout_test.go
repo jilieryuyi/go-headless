@@ -13198,7 +13198,7 @@ func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
 		{name: "leading inline blocks first-child adjacency", children: `<span class="inline">lead</span><div class="block first"></div>`, wantLast: "first"},
 		{name: "trailing inline blocks last-child adjacency", children: `<div class="block first"></div><span class="inline">tail</span>`, wantFirst: "first"},
 		{name: "whitespace does not block either edge", children: "\n  <div class=\"block first\"></div> \n", wantFirst: "first", wantLast: "first"},
-		{name: "inline before later block does not hide last block", children: `<div class="block first"></div><span class="inline">middle</span><div class="block last"></div>`, wantLast: "last"},
+		{name: "inline before later block does not hide last block", children: `<div class="block first"></div><span class="inline">middle</span><div class="block last"></div>`, wantFirst: "first", wantLast: "last"},
 		{name: "inline at both edges blocks both edges", children: `<span class="inline">lead</span><div class="block first"></div><span class="inline">tail</span>`},
 	}
 	for _, tc := range tests {
