@@ -3340,3 +3340,14 @@ No production code changed: current locking/sequence checks already implement th
 **Fix:** updated `TestBrowserCloseClosesPageRuntimeOwner` to assert `page is closed` after `Browser.Close()`. No production code change was needed; changing the production guard to satisfy the old assertion would weaken the closed-page contract. Runtime owner termination and `Browser.NewPage()` rejection assertions remain intact.
 
 **Status:** test correction committed to main; local focused/full validation pending. CI ignored.
+
+
+## Stage 1501 — concurrent Browser.Close returned before shutdown completed
+
+**Finding:** Source review found `Browser.Close()` returned immediately for every caller that observed `b.closed == true`, even when the first caller was still executing `Page.Close()` for managed pages or closing idle transport connections. This mirrored the already-fixed `Page.Close()` idempotency race.
+
+**Fix:** Added `Browser.closeDone`, protected by `Browser.mu`. The first caller marks the Browser closed, snapshots and detaches its pages, closes each page, closes idle connections, then closes `closeDone`. Later callers release `Browser.mu` and wait on the same completion channel. `NewPage()` continues to reject calls as soon as `closed` is set.
+
+**Regression coverage:** Added `TestBrowserConcurrentCloseWaitsForCleanup` to the existing `page_test.go`. It holds a managed Page's `jsMu` to pause the first Browser.Close during page cleanup, starts a second Browser.Close, verifies the second call does not return early, releases the lock, and checks both calls finish and Eval is rejected. No new test file.
+
+**Status:** Production and test commits pushed to main; local focused/full validation pending. CI ignored.
