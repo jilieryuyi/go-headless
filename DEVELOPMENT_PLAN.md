@@ -1490,3 +1490,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1324 — list-item padding contains descendant margin struts](docs/development/1324-stage-list-item-padding-contains-descendant-margin-struts.md)
+
+
+### Stage 1325 — preserve full margin struts across non-empty block descendants
+
+**Status: IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Fix non-associative pairwise margin collapse when first/last descendant margins adjoin a non-empty ancestor's own margins and neighboring siblings.
+- [x] Preserve positive/negative extrema for the full first-child top-margin chain when positioning block siblings.
+- [x] Preserve the full last-child bottom-margin strut when advancing block flow, rather than reducing it to a pairwise-collapsed scalar.
+- [x] Reuse Stage 1323's 18 real-layout permutations as the regression oracle; no new test file.
+- [ ] Run focused Stage 1322–1324 list-item/BFC regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1325 — preserve full margin struts across non-empty block descendants](docs/development/1325-stage-preserve-full-margin-struts-non-empty-descendants.md)
