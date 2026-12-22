@@ -2901,11 +2901,16 @@ func TestLayoutVisibilityHiddenBFCContainsEmptyNestedBFCMargins(t *testing.T) {
 	if got := empty.Content.Y - (before.Content.Y + before.Content.Height); got != 30 {
 		t.Errorf("nested empty BFC top sibling gap = %v, want 30", got)
 	}
-	if got := after.Content.Y - (empty.Content.Y + empty.Content.Height); got != -10 {
-		t.Errorf("nested empty BFC bottom sibling gap = %v, want -10", got)
+	// The empty BFC's -10px bottom margin remains its own margin, but
+	// it still collapses with the following sibling's +15px top margin:
+	// the adjoining sibling strut is therefore +5px.
+	if got := after.Content.Y - (empty.Content.Y + empty.Content.Height); got != 5 {
+		t.Errorf("nested empty BFC bottom sibling gap = %v, want 5", got)
 	}
-	if outer.Content.Height != 40 {
-		t.Errorf("hidden outer BFC content height = %v, want 40", outer.Content.Height)
+	// 10px preceding content + 30px collapsed first gap + 5px collapsed
+	// second gap + 10px following content.
+	if outer.Content.Height != 55 {
+		t.Errorf("hidden outer BFC content height = %v, want 55", outer.Content.Height)
 	}
 }
 
