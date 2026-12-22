@@ -426,3 +426,12 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Files:** `css_test.go`; this ledger.
 - **Status:** Optimization committed; focused and full test validation pending. Do not mark verified until the user reruns the commands.
 - **Commit:** pending ledger update.
+
+
+## BF-064 — Border-box regression tests inspected the body node
+
+- **Failure:** `TestLayoutBorderBoxHeightIncludesVerticalEdges`, `TestLayoutBorderBoxMinHeightIncludesVerticalEdges`, and `TestLayoutBorderBoxMaxHeightIncludesVerticalEdges` reported zero border/padding and unchanged content heights despite `.box` computed styles containing the expected values.
+- **Root cause:** The tests selected `boxes[0].Children[0]`, which is the `body` layout box. The document layout tree is `html -> body -> .box`; the assertions were inspecting `body`, not the styled `.box` element.
+- **Change:** Updated all three tests to select `boxes[0].Children[0].Children[0]` and assert the expected tree shape. Removed temporary computed-style logging. Production layout code is unchanged.
+- **Status:** Test correction committed; focused and full-suite validation pending.
+- **Commit:** pending ledger update.
