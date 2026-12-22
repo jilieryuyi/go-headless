@@ -25,9 +25,9 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 ## Validation policy
 
-- Run focused layout tests while iterating, then `go test ./... -count=1 -v -timeout 10s`.
-- Treat local Go test output as the validation source; CI status does not block development.
-- Do not mark an item complete until its relevant tests have been run successfully.
+- Run focused layout tests while iterating, then `go test ./... -count=1 -v -timeout 10s` when a local execution environment is available.
+- Ignore all CI runs and results completely: do not inspect, monitor, record, or use CI status to make development decisions.
+- Use local Go test output as the validation source. Do not mark an implementation item validated until its relevant local tests have passed.
 
 
 ### Signed CSS margin parsing
@@ -2391,3 +2391,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct the two Stage 1484 whitespace fixtures that used literal \n inside Go raw strings | Committed; local validation pending | 100% fixture correction | In Go raw strings, \n is literal backslash+n, not a newline. Replaced it with actual newline characters so the test exercises whitespace-only text. Production layout logic remains unchanged. |
+
+
+### Stage 1486 — CI-independent development workflow
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Make local source/test evidence the only validation signal and exclude CI results from the workflow | Recorded | 100% process update | Per the project instruction, CI runs and results are ignored completely: they are not inspected, monitored, recorded, or used as a completion gate. Focused and full local Go tests remain the validation source when executable locally. Existing pending layout regressions, including Stages 1471–1485, remain pending until local test evidence is available. No production code or test files changed. |
