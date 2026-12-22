@@ -14616,3 +14616,16 @@ Status: regression committed; local validation pending.
 - CI results ignored by project instruction.
 
 - [Stage 1287 — resolved percentage max-height and descendant percentage min-height](development/1287-stage-resolved-percentage-max-height-descendant-min-height.md)
+
+
+### Stage 1288 — content-box descendant percentage min-height
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover content-box sizing under a resolved percentage max-height ancestor.
+- [x] Verify descendant percentage min-height remains unresolved and natural content stays 40px.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1288 — content-box descendant percentage min-height](development/1288-stage-content-box-descendant-min-height.md)
