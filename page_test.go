@@ -10248,3 +10248,50 @@ func TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive(t *test
 		t.Fatalf("request result after ordinary callback error = %#v, want request-after-error", value)
 	}
 }
+
+
+// TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce stresses
+// idempotent shutdown and verifies concurrent callers share one cleanup.
+func TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce(t *testing.T) {
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		71,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	const closers = 32
+	start := make(chan struct{})
+	done := make(chan struct{}, closers)
+	for i := 0; i < closers; i++ {
+		go func() {
+			<-start
+			owner.close()
+			done <- struct{}{}
+		}()
+	}
+	close(start)
+
+	for i := 0; i < closers; i++ {
+		select {
+		case <-done:
+		case <-time.After(time.Second):
+			t.Fatalf("concurrent close caller %d did not return", i+1)
+		}
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
+	}
+	select {
+	case <-owner.done:
+	default:
+		t.Fatal("owner done channel was not closed after concurrent close calls")
+	}
+}
