@@ -1042,3 +1042,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify final content width propagation through constrained border-box flow-root ancestors | Regression added; validation pending | 100% test implementation | Added `TestLayoutNestedBorderBoxBFCUsesFinalContentWidthForPercentages`; outer max-width resolves to 600px border-box/556px content, middle to 278px border-box/254px content, target min-width to 190.5px border-box/166.5px content. |
 | Verify overflow BFC descendant percentage min/max-width reference | Regression added; validation pending | 100% test implementation | Added `TestLayoutOverflowBFCPercentageMinMaxUsesContentWidth`; 400px scroller border-box yields 376px content, target 75% min-width yields 282px border-box/258px content. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1264 — percentage margins across nested BFC and display:contents
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify horizontal and vertical percentage margins against nested BFC containing-block content width | Regression added; validation pending | 100% test implementation | Added `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth`; 278px containing block yields 27.8px/13.9px margins on both axes. |
+| Verify percentage margins on a promoted display:contents descendant use the real parent width | Regression added; validation pending | 100% test implementation | Added `TestLayoutDisplayContentsPromotedPercentageMarginsUseRealContainingBlock`; 800px parent yields 80px/40px margins and 680px auto content width. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
