@@ -1161,7 +1161,7 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 | Analysis | The regression was mixing two independent behaviors: which concurrent response crosses the aggregate source-byte limit, and how queued jobs are drained after fatal worker-pool cancellation. The former does not require queued jobs; their presence makes this test sensitive to worker scheduling and obscures the single fatal contender being asserted. |
 | Fix | Reduced `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` to exactly four scripts for its four active workers: the two gated budget contenders and two gated siblings. It now expects one budget failure (`/second.js`) and two canceled sibling results. Queued-job cancellation remains covered by the dedicated parent-cancellation regression. Corrected timeout diagnostics to report 3 remaining results. |
 | Scope | Test isolation only; no production code changes and no new test file. |
-| Validation | Commits `2af804a` and `bff4f19` directly on `main`. Focused repeated and full local Go tests remain pending. CI ignored. |
+| Validation | Commits `2af804a` and `bff4f19` directly on `main`. The user-supplied adjacent async regression log includes the `TestStartAsyncScriptResourceFetches*` group and records the selected adjacent cases passing with `-count=3`; this provides initial coverage of this test. Dedicated `-count=20` focused repetition and full local Go tests remain pending. CI ignored. |
 ## BF-117 follow-up — Async partial handoff result-channel and shutdown audit
 
 | Field | Details |
