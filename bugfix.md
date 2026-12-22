@@ -518,3 +518,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - The regression continues to assert that the original `errResourceBudgetExceeded` remains the navigation error, no async script executes or resource commits, and all workers have stopped before return.
 - **Test commit:** `bdcea11b9fa906200dabc672a2a9203c2bc94ddd`.
 - **Validation:** not executed in this environment; focused and full local test runs remain pending. CI is intentionally ignored per the current development instruction.
+
+
+## BF-069 — Fatal async fetch task error duplicated as coordinator context error
+
+| ID | Symptom | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-069 | `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` receives the aggregate script source budget error from the coordinator's `done` channel, although that fatal error already belongs to the corresponding task result. | Keep fatal task failures exclusively on the per-script `results` channel. The worker pool still cancels sibling fetches, while `done` reports only the caller/parent context outcome (`ctx.Err()`). | Fix committed; local validation pending |
+
+- **Code:** `javascript.go`; removed the duplicate fatal-error aggregation from the coordinator completion channel. Fatal worker errors still cancel the pool and remain attached to their own completed result.
+- **Regression:** Existing `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` already asserts exactly one aggregate-budget result, cancellation results for siblings/queued jobs, one successful result, and a nil coordinator result when the parent context remains active.
+- **Commit:** `93e13f2dd6da203f1a869dfc8a06fb9f73763883`.
+- **Validation:** Not executed in this environment. Run the reported test repeatedly, BF-068 navigation-fatal regression, parent cancellation and owner shutdown tests, then `go test ./... -count=1 -v -timeout 10s` and `go vet ./...`. Ignore all CI results.
