@@ -5644,9 +5644,9 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover an auto-height block flow-root parent with min/max constraints and a percentage-height inline flow-root child | Regression test corrected; validation pending | 100% test implementation | Keep the containing block block-level so the layout tree exposes its principal box; vary the child's two modern inline flow-root keyword orders. |
-| Verify nested percentage-height definiteness | Implemented in regression | 100% | The child's percentage height must behave as auto because the parent's specified height is auto; a 300px grandchild therefore establishes the child's intrinsic 300px content height. |
+| Verify nested percentage-height definiteness | Implemented in regression | 100% | The child's percentage height must behave as auto because the parent's specified height is auto; a 300px grandchild therefore establishes the child's intrinsic 300px content height. The parent's own max-height:60% independently clamps its content box to 276px (360px border-box less padding and borders), not 156px. |
 | Cover child display keyword order and writing direction | Complete | 100% | Both modern inline flow-root keyword orders are tested for the child in LTR and RTL (4 combinations), with a block-level parent to avoid testing a missing principal-box representation. |
-| Validate Stage 1738 | Regression harness corrected; awaiting user execution | 100% test implementation | The prior 8 failures came from querying source-node boxes beneath an inline-level root flow-root; the root was changed to block-level flow-root while retaining an inline flow-root child. Re-run the focused test before marking validated. |
+| Validate Stage 1738 | Awaiting user execution | 100% test implementation | Corrected the parent content-height expectation to 276px: max-height:60% resolves against the 600px containing block to a 360px border-box, less 80px vertical padding and 4px borders. |
 
 
 ### Stage 1739 — Keep child percentage min/max-height unresolved under an auto-height inline flow-root (2026-12-23)
@@ -5654,6 +5654,6 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover percentage height, min-height, and max-height on a child of an auto-height parent | Regression test added; validation pending | 100% test implementation | Parent has height:auto with min-height:40% and max-height:60%; child specifies height:50%, min-height:60%, and max-height:80%. |
-| Verify all child percentage constraints remain auto-like | Implemented in regression | 100% | Since the parent's specified height is auto, its used min/max bounds must not make the containing-block height definite; the child's 300px intrinsic descendant should remain 300px rather than being clamped by percentage constraints. |
+| Verify all child percentage constraints remain auto-like | Implemented in regression | 100% | Since the parent's specified height is auto, its used min/max bounds must not make the containing-block height definite; the child's 300px intrinsic descendant remains 300px rather than being clamped by percentage constraints. The parent's own max-height:60% clamps the parent content box to 276px, so the earlier 156px expectation was incorrect. |
 | Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four combinations are added to the existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
 | Validate Stage 1739 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsAutoHeightKeepsChildPercentageMinMaxAuto$' -count=1 -v`; if it passes, include it in the next full-suite run. CI is ignored. |
