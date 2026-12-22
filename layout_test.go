@@ -2528,3 +2528,39 @@ func TestLayoutVisibilityHiddenNestedBFCMixedSignSiblingMargins(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1150: padding separates sibling margins at an empty nested BFC.
+func TestLayoutVisibilityHiddenPaddedEmptyNestedBFC(t *testing.T) {
+ source := `<html><head><style>
+ body { margin: 0; }
+ .outer { visibility: hidden; overflow: hidden; }
+ .before, .separator, .after { overflow: hidden; }
+ .before { margin-bottom: 20px; }
+ .separator { margin-top: 10px; margin-bottom: 15px; padding-top: 3px; padding-bottom: 4px; }
+ .after { margin-top: 25px; }
+ .child { height: 10px; }
+ </style></head><body><div class="outer">
+ <div class="before"><div class="child"></div></div>
+ <div class="separator"></div>
+ <div class="after"><div class="child"></div></div>
+ </div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ body := boxes[0].Children[0]
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+  t.Fatalf("unexpected padded nested BFC structure: %+v", body.Children)
+ }
+ outer := body.Children[0]
+ before, separator, after := outer.Children[0], outer.Children[1], outer.Children[2]
+ if separator.Content.Height != 0 { t.Errorf("separator content height = %v, want 0", separator.Content.Height) }
+ if got := separator.Content.Y - (before.Content.Y + before.Content.Height); got != 23 {
+  t.Errorf("before-to-separator content gap = %v, want 23", got)
+ }
+ if got := after.Content.Y - separator.Content.Y; got != 29 {
+  t.Errorf("separator-to-after content gap = %v, want 29", got)
+ }
+ if outer.Content.Height != 72 { t.Errorf("outer content height = %v, want 72", outer.Content.Height) }
+}
