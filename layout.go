@@ -146,16 +146,6 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		hasPreviousBlock = true
 	}
 	contentHeight := cursor - box.Content.Y
-	// A formatting context must enclose its in-flow children's border boxes
-	// even when a negative bottom margin pulls the flow cursor upwards.
-	if establishesBlockFormattingContext(style) {
-		for _, child := range box.Children {
-			bottom := child.Content.Y + child.Content.Height + child.PaddingBottom + child.BorderBottom
-			if bottom-box.Content.Y > contentHeight {
-				contentHeight = bottom - box.Content.Y
-			}
-		}
-	}
 	lastBlockChild := lastInFlowBlockChild(node, rules)
 	minHeight := strings.TrimSpace(style["min-height"])
 	minHeightValue, minHeightIsLength := layoutLengthValue(minHeight)
