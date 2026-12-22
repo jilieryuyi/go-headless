@@ -868,3 +868,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify following sibling placement | Regression coverage added | 100% test implementation | The nested promoted flow-root must preserve the same following-sibling Y coordinate as the direct promoted flow-root case. |
 | Keep tests consolidated | Complete | 100% | Extended `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in `layout_test.go`; no new test file and no production change. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1104 — Keep empty flow-root margins isolated through nested contents (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover positive margins around a promoted empty flow-root | Regression coverage added | 100% test implementation | Three nested boxless contents wrappers surround an empty `flow-root`; adjacent sibling margins collapse independently on each side, yielding a 90px total gap. |
+| Cover negative margins around a promoted empty flow-root | Regression coverage added | 100% test implementation | Negative sibling/flow-root margins collapse independently on each side, yielding -90px total gap. |
+| Cover mixed-sign margins around a promoted empty flow-root | Regression coverage added | 100% test implementation | Each side retains its own signed margin strut; the two resolved gaps sum to 0px. |
+| Keep tests consolidated | Complete | 100% | Extended `TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse`; no new test file and no production change. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
