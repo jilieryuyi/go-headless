@@ -779,3 +779,15 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve distinction between classification and box generation | Documented | 100% | `display: none` is skipped in block layout; `display: contents` still needs box-tree flattening. |
 | Implement boxless `display: contents` child promotion | Pending | 0% | Must avoid emitting a wrapper box and preserve child flow/margins. |
 | Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1096 — Implement boxless `display: contents` promotion (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Flatten contents descendants in shared traversal | Implemented | 100% implementation | Added `flattenedLayoutChildren`; recursively promotes descendants and excludes `display: none` subtrees. |
+| Preserve inline text boundaries | Implemented | 100% implementation | Text nodes survive flattening and continue to block margin adjacency. |
+| Integrate with layout and margin analysis | Implemented | 100% implementation | Document roots, block children, first/last child discovery, and empty-block analysis use flattened children. |
+| Cover nested contents and wrapper style isolation | Added | 100% implementation | Existing `layout_test.go` verifies no wrapper box, child order/size, hidden subtree omission, and no wrapper margin/padding leakage. |
+| Add margin-collapse and inherited-style edge cases | Pending | 0% | Follow-up regression work. |
+| Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
