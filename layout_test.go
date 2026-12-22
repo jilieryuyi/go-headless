@@ -6808,23 +6808,26 @@ func TestLayoutMinWidthOverflowKeepsIndividualAutoMarginsZero(t *testing.T) {
 	source := `<html><head><style>
 		html, body { margin: 0; }
 		.parent { width: 800px; }
+		.rtl-parent { width: 800px; direction: rtl; }
 		.left-auto { display: flow-root; min-width: 120%; margin-left: auto; margin-right: 12px; height: 10px; }
 		.right-auto { display: flow-root; min-width: 120%; margin-left: 12px; margin-right: auto; height: 10px; }
-		.both-auto-rtl { display: flow-root; direction: rtl; min-width: 120%; margin-left: auto; margin-right: auto; height: 10px; }
+		.both-auto-rtl { display: flow-root; min-width: 120%; margin-left: auto; margin-right: auto; height: 10px; }
 	</style></head><body><div class="parent">
 		<div class="left-auto"></div>
 		<div class="right-auto"></div>
-		<div class="both-auto-rtl"></div>
-	</div></body></html>`
+		</div><div class="rtl-parent"><div class="both-auto-rtl"></div></div></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
-	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
-		t.Fatalf("unexpected layout tree: %+v", boxes)
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 {
+		t.Fatalf("unexpected document/body layout tree: %+v", boxes)
 	}
-	children := boxes[0].Children[0].Children[0].Children
-	if len(children) != 3 { t.Fatalf("child count = %d, want 3", len(children)) }
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 || len(body.Children[0].Children) != 2 || len(body.Children[1].Children) != 1 {
+		t.Fatalf("unexpected LTR/RTL parent layout tree: %+v", body.Children)
+	}
+	children := []*LayoutBox{body.Children[0].Children[0], body.Children[0].Children[1], body.Children[1].Children[0]}
 	cases := []struct {
 		name string
 		left, right, x float64
