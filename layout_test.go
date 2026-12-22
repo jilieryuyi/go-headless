@@ -17949,6 +17949,9 @@ func TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins(t *testing.T)
 						if atomic.MarginLeft != margins.wantLeft || atomic.MarginRight != margins.wantRight {
 							t.Errorf("horizontal margins = %v/%v, want %v/%v (%s)", atomic.MarginLeft, atomic.MarginRight, margins.wantLeft, margins.wantRight, margins.name)
 						}
+						if wantX := parent.Content.X + margins.wantLeft; atomic.Content.X != wantX {
+							t.Errorf("atomic content X = %v, want %v from containing block and used left margin (%s)", atomic.Content.X, wantX, margins.name)
+						}
 					})
 				}
 			}
