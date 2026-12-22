@@ -47,3 +47,10 @@ Complement Stage 1289 by checking the descendant percentage max-height path thro
 - User-reported failure refers to an `unexpected nested BFC grandchild percentage max-height layout` guard at line 8338.
 - Current `main` source uses recursive tag lookup plus direct-child ancestry assertions and does not contain that exact error string. Avoid speculative changes; re-run latest main and capture the active assertion if it persists.
 - Local focused/full test validation pending; CI ignored.
+
+
+## Follow-up: wrapper box-model assertion
+
+- Observed wrapper/inner content heights are 130px/100px. The wrapper contains the inner border-box, so its content height is 100px + 30px vertical padding/borders = 130px.
+- Updated the existing test expectation to 130px; inner content and percentage-max-height assertions remain unchanged. Production layout code unchanged.
+- Focused/full local validation pending; CI ignored.
