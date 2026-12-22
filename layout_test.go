@@ -9990,7 +9990,7 @@ func TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs(t *tes
 			}
 			got := second.Content.Y - (first.Content.Y + first.Content.Height)
 			if got != 132 {
-				t.Fatalf("padding-contained descendant margins changed adjacent BFC gap: got %v, want 32; display=%q first=%+v item=%+v second=%+v",
+				t.Fatalf("padding-contained descendant margins changed adjacent BFC gap: got %v, want 132; display=%q first=%+v item=%+v second=%+v",
 					got, display, first, item, second)
 			}
 		})
