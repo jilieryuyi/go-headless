@@ -9224,3 +9224,34 @@ func TestPageRuntimeOwnerContainsWakeAndCleanupPanics(t *testing.T) {
 		t.Fatal("cleanup panic prevented Runtime owner shutdown")
 	}
 }
+
+
+// TestPageRuntimeOwnerContainsRequestCallbackPanic verifies a panicking
+// serialized request is returned as an error and does not terminate the owner.
+func TestPageRuntimeOwnerContainsRequestCallbackPanic(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 47, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	value, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+		panic("request callback sentinel")
+	})
+	if err == nil || !strings.Contains(err.Error(), "request callback sentinel") {
+		t.Fatalf("panicking request error = %v, want recovered panic", err)
+	}
+	if value != nil {
+		t.Fatalf("panicking request value = %v, want nil", value)
+	}
+
+	value, err = owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+		return "still-running", nil
+	})
+	if err != nil {
+		t.Fatalf("request after recovered panic: %v", err)
+	}
+	if value != "still-running" {
+		t.Fatalf("request after panic value = %v, want still-running", value)
+	}
+}
