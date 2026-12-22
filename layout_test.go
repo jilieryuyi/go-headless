@@ -6069,6 +6069,52 @@ func TestLayoutDisplayContentsPromotedPercentageMinHeightBlocksMarginCollapse(t 
 	}
 }
 
+// Stage 1454: a promoted border-box percentage min-height resolves
+// after subtracting padding and borders, while retaining its outer margin barrier.
+func TestLayoutDisplayContentsPromotedBorderBoxPercentageMinHeightMarginBarrier(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { height: 200px; }
+		.contents-one, .contents-two { display: contents; }
+		.before { height: 10px; margin-bottom: 10px; }
+		.empty { box-sizing: border-box; min-height: 50%; max-height: 0;
+			padding-top: 5px; padding-bottom: 5px;
+			border-top: 2px solid; border-bottom: 2px solid;
+			margin-top: 20px; margin-bottom: 30px; }
+		.after { height: 10px; margin-top: 40px; }
+	</style></head><body><div class="parent">
+		<div class="before"></div>
+		<div class="contents-one"><div class="contents-two"><div class="empty"></div></div></div>
+		<div class="after"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 3 {
+		t.Fatalf("parent promoted children = %d, want 3", len(parent.Children))
+	}
+	before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
+	if got := empty.Content.Height; got != 86 {
+		t.Errorf("promoted border-box content height = %v, want 86 (100px min-height minus 14px vertical padding and borders)", got)
+	}
+	outerHeight := empty.Content.Height + empty.PaddingTop + empty.PaddingBottom + empty.BorderTop + empty.BorderBottom
+	if outerHeight != 100 {
+		t.Errorf("promoted border-box outer height = %v, want 100", outerHeight)
+	}
+	if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 160 {
+		t.Errorf("gap across display:contents-promoted border-box percentage-min-height block = %v, want 160", got)
+	}
+	if got := parent.Content.Height; got != 200 {
+		t.Errorf("parent content height = %v, want 200", got)
+	}
+}
+
 func TestLayoutEmptyBlockMaxHeightControlsMarginCollapse(t *testing.T) {
 	for _, maxHeight := range []string{"0px", "10px"} {
 		t.Run(maxHeight, func(t *testing.T) {
