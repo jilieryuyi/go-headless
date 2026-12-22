@@ -4697,3 +4697,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production assessment:** Existing stop-channel select and owner drain behavior appear to provide the required rejection semantics. No production defect demonstrated; production code unchanged.
 - **Validation:** Implementation committed; local focused and full-suite test runs pending.
 - **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
+
+
+### BF-154 — Completion queue overflow and shutdown drain
+
+- **Target:** `pageRuntimeOwner.enqueueHostCompletionInternal` and `closePendingHostCompletions`.
+- **Risk:** Producers must receive a bounded-queue error when all 64 completion slots are occupied; after shutdown begins, new completions must be rejected and accepted pending completions must be discarded rather than applied to a closing Runtime.
+- **Regression:** Added `TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain` in existing `page_test.go`. It blocks the owner in an active request, fills the queue, verifies overflow rejection, begins shutdown, verifies post-stop rejection, then verifies all 64 accepted discard callbacks receive `errPageRuntimeOwnerClosed` and no apply callback runs.
+- **Production assessment:** Existing queue mutex, stop checks, and deferred drain appear to provide the required semantics. No production defect demonstrated; production code unchanged.
+- **Validation:** Implementation committed; local focused and full-suite runs pending. GitHub source operations cannot execute Go tests.
+- **Organization/policy:** Existing test file only. Focused tests use 15s; full suite uses 60s. CI ignored completely.
