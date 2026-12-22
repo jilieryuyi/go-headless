@@ -10848,6 +10848,8 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 		wantHeight float64
 	}{
 		{name: "mixed signs", outerTop: "20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "15px", wantHeight: 10},
+		{name: "mixed signs reversed edges", outerTop: "-10px", outerBottom: "20px", innerTop: "15px", innerBottom: "-5px", wantHeight: 10},
+		{name: "mixed signs negative bottom extreme", outerTop: "15px", outerBottom: "-20px", innerTop: "-5px", innerBottom: "10px", wantHeight: -5},
 		{name: "all positive", outerTop: "10px", outerBottom: "20px", innerTop: "5px", innerBottom: "30px", wantHeight: 30},
 		{name: "all negative clamps", outerTop: "-20px", outerBottom: "-10px", innerTop: "-5px", innerBottom: "-15px", wantHeight: 0},
 	}
