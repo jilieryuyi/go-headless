@@ -5074,3 +5074,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** 200af209addd529b850b440d3220becd74582bf9.
 - **Validation:** Closed by user-reported full-suite pass: `go test ./... -count=1 -v -timeout 300s` passed after this correction, including all RTL atomic-inline auto-margin cases.
 - **CI:** Ignored completely.
+
+
+### BF-187 — Stage 1730 percentage heights used an implicit body containing block
+
+- **Reported failures:** Eight LTR/RTL and display-keyword variants of `TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight`; the parent resolved 80px vertical padding instead of 40px and descendant percentage heights remained zero.
+- **Diagnosis:** The fixture used `body { width: 400px; }` as the intended percentage-padding reference. In this layout pipeline the body's width did not establish the intended 400px containing block; the 10% padding still resolved against the 800px viewport. The fixture therefore did not isolate the intended percentage-height behavior.
+- **Fix:** Added an explicit `.outer` flow-root with `width: 400px; height: 600px` around the parent. The parent's 60% height, 20% min-height, and 40% max-height now reference a definite 600px containing-block height; its 10% padding references the 400px containing-block width.
+- **Expected geometry:** Parent border-box 400px × 240px; content box 316px × 156px after 40px padding and 2px borders on each edge. Child and grandchild content heights remain 78px and 39px.
+- **Files:** Existing `layout_width_constraints_test.go`, `DEVELOPMENT_PLAN.md`, and this tracker. No new test file and no production layout change.
+- **Validation:** Focused Stage 1730 test is pending user execution. Do not claim the regression passes until the user reports the result.
+- **CI:** Ignored completely.
+- **Commits:** Test fixture `d8e0554704ce692f419dc43e291fadc2f36ddd39`; plan `19573621ef7d279ae5b313031d40fd87364c288e`.
