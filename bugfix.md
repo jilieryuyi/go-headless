@@ -4649,3 +4649,22 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 - **Organization/policy:** Keep the regression in `page_test.go`; no new test file. CI ignored completely.
+
+
+### BF-150 — Resolve contradictory package-wide Go test timeout guidance (2026-12-23)
+
+- **Finding:** The development plan's global validation section prescribed `go test ./... -count=1 -v -timeout 10s`, while the recent timeout investigations (BF-143 through BF-149 and Stage 1622) correctly requested a 60s full-suite deadline and 15s focused-test deadlines.
+- **Why it matters:** Go's `-timeout` is the deadline for the package test binary. It is not a per-test limit. When a 10s package deadline expires as a later test begins, the panic can list that test at `(0s)` even though the accumulated package runtime caused the alarm.
+- **Change:** Updated the top-level development-plan validation policy to use `go test ./... -count=1 -v -timeout 60s`; retained focused runs with `-run '^TestName$' -timeout 15s`.
+- **Eval source audit:** `Page.Eval` uses a bounded caller context and the Runtime-owner request path. The owner watcher interrupts active JavaScript, waits for the watcher to finish, clears the Runtime interrupt, and publishes the cancellation result before the serialized next Eval can run. The JS package independently tests interruption and Runtime reuse.
+- **Assessment:** The supplied truncated package-wide 10s alarm does not prove a defect in `TestPageEvalContextCancellationAndRuntimeRecovery`. No production code or regression assertion was changed without an isolated failure.
+- **Validation:** Documentation update only; local Go execution is not available through the GitHub repository editing connection. User local verification remains pending.
+- **Commands (PowerShell):**
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+- **Organization/policy:** No new test file. CI ignored completely.
