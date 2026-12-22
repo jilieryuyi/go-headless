@@ -4398,3 +4398,19 @@ Current status: diagnostic instrumentation committed; no production code changed
 - [x] Reworked phase tracking in `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` and `TestPageConcurrentCloseWaitsForCleanup` to use `sync.Mutex` rather than `atomic.Value`; removed the atomic import.
 - [ ] Await local build/test confirmation and the phase-specific timeout dump.
 - No production code changed; CI ignored.
+
+
+## 2026-12-23 — OnRequest request metadata snapshot timeout (Stage 1603)
+
+- [x] Reviewed the request metadata regression, `Navigate` dispatch, `notifyRequest`, and deep-copy helpers for URL values and multipart metadata.
+- [x] Added a 6-second phase-aware watchdog to the existing test in `page_test.go`; it reports the last stage and goroutine stacks.
+- [ ] Reproduce the focused test and identify the blocked operation from the diagnostic dump.
+- [ ] Apply a production fix only after confirming the synchronization or callback cause; then run focused and full tests. CI ignored.
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated$' -count=1 -v -timeout 10s *> D:\\onrequest-metadata-snapshot.log
+Get-Content D:\\onrequest-metadata-snapshot.log
+```
+
+Current status: diagnostic instrumentation committed; production cause remains unconfirmed because the supplied stack is truncated.
