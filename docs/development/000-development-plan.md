@@ -12422,3 +12422,14 @@ Status: regression committed; local validation pending.
 - [ ] Make the smallest production correction in `layout.go` only after the failing geometry is confirmed; keep parent cursor/content-height accounting separate from visual-edge correction.
 - [ ] Re-run the focused grouped regression and full local Go tests; update `bugfix.md` with exact results.
 - **Status:** source audit complete; failure-value confirmation and implementation/validation pending. CI ignored.
+
+
+### Stage 1354 — whitespace adjacency around promoted inline boundaries
+
+- [x] Extend the existing Stage 1345 grouped regression in `layout_test.go` with whitespace surrounding a text-node inline separator.
+- [x] Add the equivalent whitespace-surrounded inline-element case through nested `display:contents` wrappers.
+- [x] Assert both remain real inline boundaries (23px expected gap), while the whitespace-only case remains transparent (10px).
+- [x] Keep all cases in the existing test function and file; no new test file.
+- [ ] Run the focused grouped regression and full local Go test suite; confirm the new cases and all existing subtests.
+- [ ] If any case fails, use its exact geometry diagnostics to isolate boundary propagation versus margin-strut calculation before changing production code.
+- **Status:** regression coverage committed; local validation pending. Production code unchanged. CI ignored.
