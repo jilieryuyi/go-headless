@@ -71,7 +71,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64, hasDefiniteHeight bool, rules []cssRule) *LayoutBox {
 	style := computeNodeStyle(node, rules)
 	display := style["display"]
-	if display == "none" || display == "inline" || display == "inline-block" {
+	if display == "none" || isInlineLevelDisplay(display) {
 		return nil
 	}
 	box := &LayoutBox{TagName: node.Data}
@@ -145,7 +145,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if child.Type != xhtml.ElementNode { continue }
 		childStyle := computeNodeStyle(child, rules)
 		if childStyle["display"] == "none" { continue }
-		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" {
+		if isInlineLevelDisplay(childStyle["display"]) {
 			// An inline-level box is a line-box boundary even though its own
 			// geometry is outside this block-only layout subset. Preserve the
 			// previous block's bottom margin and apply the next top margin
@@ -246,7 +246,7 @@ func firstInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 		if display == "none" { continue }
 		// Inline content can establish a line box and prevents parent/child
 		// margin adjacency. Inline layout is not implemented, so be conservative.
-		if display == "inline" || display == "inline-block" { return nil }
+		if isInlineLevelDisplay(display) { return nil }
 		return child
 	}
 	return nil
@@ -272,7 +272,7 @@ func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 		style := computeNodeStyle(child, rules)
 		display := style["display"]
 		if display == "none" { continue }
-		if display == "inline" || display == "inline-block" {
+		if isInlineLevelDisplay(display) {
 			if last != nil { inlineAfterLastBlock = true }
 			continue
 		}
@@ -634,6 +634,19 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 		if x == "visible" { x = "auto" } else if x == "clip" { x = "hidden" }
 	}
 	return overflowEstablishesBFC(x) || overflowEstablishesBFC(y)
+}
+
+// isInlineLevelDisplay reports whether a computed display value has an
+// inline outer display type. Legacy single-keyword aliases and modern
+// multi-keyword forms share the same margin-collapse boundary behavior.
+func isInlineLevelDisplay(value string) bool {
+	value = strings.ToLower(strings.TrimSpace(value))
+	switch value {
+	case "inline", "inline-block", "inline-table", "inline-flex", "inline-grid":
+		return true
+	}
+	fields := strings.Fields(value)
+	return len(fields) >= 2 && fields[0] == "inline"
 }
 
 func displayEstablishesBlockFormattingContext(value string) bool {
