@@ -644,8 +644,8 @@ func displayEstablishesBlockFormattingContext(value string) bool {
 		return true
 	}
 	// CSS Display's multi-keyword syntax separates the outer display type
-	// from the inner formatting model. Flow-root, flex, and grid inner types
-	// establish independent formatting contexts in either outer form.
+	// from the inner formatting model. Flow-root, table, flex, and grid inner
+	// types establish independent formatting contexts in either keyword order.
 	fields := strings.Fields(value)
 	if len(fields) == 2 {
 		// The outer and inner display keywords are order-independent.
