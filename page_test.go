@@ -919,6 +919,8 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL+"/0"); err != nil { t.Fatal(err) }
+	initialDocument := page.Document()
+	if initialDocument == nil { t.Fatal("initial navigation did not install a document") }
 
 	var group sync.WaitGroup
 	errCh := make(chan error, 2)
@@ -944,6 +946,43 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 			return
 		case <-time.After(5 * time.Second):
 			errCh <- errors.New("first replacement navigation did not reach the test server")
+			return
+		}
+		// The replacement request is paused before commit, so all accessors
+		// must continue to expose one coherent last-committed page snapshot.
+		if got := page.Document(); got != initialDocument {
+			errCh <- errors.New("Document changed before replacement navigation committed")
+			release()
+			return
+		}
+		if got, err := page.Title(); err != nil || got != "/0" {
+			errCh <- fmt.Errorf("Title during pending navigation = %q, err = %v; want /0", got, err)
+			release()
+			return
+		}
+		if got := page.URL(); got != server.URL+"/0" {
+			errCh <- fmt.Errorf("URL during pending navigation = %q; want %q", got, server.URL+"/0")
+			release()
+			return
+		}
+		if got := page.StatusCode(); got != http.StatusOK {
+			errCh <- fmt.Errorf("StatusCode during pending navigation = %d; want %d", got, http.StatusOK)
+			release()
+			return
+		}
+		if got := page.ResponseHeaders().Get("X-Page-Path"); got != "/0" {
+			errCh <- fmt.Errorf("response header during pending navigation = %q; want /0", got)
+			release()
+			return
+		}
+		if got, err := page.HTML(); err != nil || !strings.Contains(got, "<title>/0</title>") {
+			errCh <- fmt.Errorf("HTML during pending navigation does not contain the committed /0 title (err = %v)", err)
+			release()
+			return
+		}
+		if boxes, err := page.Layout(); err != nil || len(boxes) == 0 {
+			errCh <- fmt.Errorf("Layout during pending navigation returned %d boxes, err = %v", len(boxes), err)
+			release()
 			return
 		}
 		for i := 0; i < 40; i++ {
