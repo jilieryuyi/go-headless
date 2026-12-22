@@ -58,3 +58,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Clarify inline parent-edge test table declarations | Implemented; validation pending | 100% implementation | Expanded grouped struct field declarations in the existing `layout_test.go` regression table into explicit individual fields. All case entries remain keyed; no test files added and no layout behavior changed. Local Go validation remains pending. |
+
+
+### Horizontal block-width equation coverage
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover CSS 2.1 horizontal auto-margin and LTR over-constraint cases | Regression tests added; validation pending | 100% test implementation | Added grouped cases to the existing `layout_test.go` for centered fixed width, one auto margin, over-constrained right-margin adjustment, and auto-width behavior. No new test file. Local execution is pending. |
