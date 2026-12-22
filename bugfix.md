@@ -509,3 +509,12 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Regression:** Existing `TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal` covers the reported ordering and asserts that no async resource is committed or executed after the fatal error.
 - **Commits:** `0f78065c9f49dce61a761f979ee8e98ff55fec9f` (ignore secondary sibling cancellation), `ffb849f4cf50e9b478a456bd9e70a0d07563bf44` (propagate first fatal worker error).
 - **Validation:** Not executed in this environment. Run the reported test repeatedly, adjacent async failure/cancellation tests, then the full suite and `go vet ./...`.
+
+
+### BF-068 follow-up — multi-sibling cancellation and queued-job regression
+
+- Expanded the existing `TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal` in `page_pipeline_test.go` from one slow sibling to five slow siblings (six async scripts total).
+- The batch exceeds the four-worker limit, covering both in-flight sibling cancellation and jobs still queued when the fatal budget error stops the pool.
+- The regression continues to assert that the original `errResourceBudgetExceeded` remains the navigation error, no async script executes or resource commits, and all workers have stopped before return.
+- **Test commit:** `bdcea11b9fa906200dabc672a2a9203c2bc94ddd`.
+- **Validation:** not executed in this environment; focused and full local test runs remain pending. CI is intentionally ignored per the current development instruction.
