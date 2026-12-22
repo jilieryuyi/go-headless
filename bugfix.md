@@ -1004,3 +1004,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Added left, right, inline-start, and inline-end float cases to the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table. The cases assert child margins remain inside the parent, parent content height includes them, and following-sibling flow remains consistent. |
 | Scope | BFC margin semantics only. Float positioning and float exclusion geometry remain unimplemented and are not asserted. No new test file. |
 | Validation | Regression committed directly to `main` in `5c34607`; focused/full local tests and vet pending. CI ignored. |
+
+
+## BF-112 — Absolute/fixed positioned boxes did not establish BFC margin boundaries
+
+| Field | Details |
+|---|---|
+| Symptom | Descendant margins of `position:absolute` and `position:fixed` boxes could be treated as adjoining with the parent because the BFC classifier did not recognize positioned roots. |
+| Root cause | `establishesBlockFormattingContext` covered display modes, floats, and overflow, but omitted absolute and fixed positioning. |
+| Fix | Recognize computed `position:absolute` and `position:fixed` as BFC roots. Extend the existing grouped BFC margin regression with both declarations. |
+| Scope | This change covers formatting-context margin containment only. Absolute/fixed out-of-flow placement, containing-block resolution, and stacking behavior remain outside this change. No new test file. |
+| Validation | Source and regression committed directly to `main` in `166bbdf` and `461c533`; local focused/full tests and vet pending. CI ignored. |
