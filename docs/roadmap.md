@@ -15242,3 +15242,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Verify descendant positive/negative margins inside a BFC promoted through nested `display:contents` wrappers do not leak into an `overflow:clip` ancestor's outer edge struts | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipNestedBFCContainsDescendantMarginExtrema` to the existing `layout_test.go`; covers both signed-extrema directions and preserves only the clip ancestor's authored outer margins. No production change or new test file. CI ignored. |
 
 - [Stage 1538 record](development/1538-stage-nested-bfc-descendant-margin-isolation.md)
+
+
+### Stage 1539 — parent BFC contains nested overflow:clip through-struts
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify an `overflow:clip` descendant's internally merged empty-block through-strut cannot escape an ancestor BFC | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutParentBFCContainsNestedOverflowClipThroughStrut` to `layout_test.go`; checks internal (+30px,-20px) clip strut, parent-authored (+11px,0)/(+13px,0) outer edges, and following-sibling position. No production change or new test file. CI ignored. |
+
+- [Stage 1539 record](development/1539-stage-parent-bfc-contains-overflow-clip-strut.md)
