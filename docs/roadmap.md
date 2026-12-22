@@ -13996,3 +13996,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual output.
 - **Commit:** `c2503592d45f35b0a7093413b6154516d27fafe0`.
 - CI ignored.
+
+
+### Stage 1167 — Empty-block margin strut through nested display: contents
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Wrap the ordinary empty sibling block in two `display: contents` layers.
+- [x] Preserve the existing mixed-sign adjoining margin result (25px gap).
+- [x] Preserve the enclosing BFC auto height expectation (45px).
+- [x] Keep the regression in the existing `layout_test.go` test.
+- [ ] Run focused and full local Go tests; record actual output.
+- **Commit:** `a9ebf0598d9ea51fda12ebe4bd6765681b69a1ff`.
+- CI ignored.
