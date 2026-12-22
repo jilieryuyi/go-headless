@@ -1639,3 +1639,20 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Boxless `display: contents` BFC trigger matrix (2026-12-22)
+
+- **Regression:** Expanded `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in the existing `layout_test.go`.
+- **Added wrapper cases:** `contain: layout`, `content-visibility: auto`, `container-type: inline-size`, `position: absolute`, and `float: left`, each combined with `display: contents`.
+- **Expected behavior:** These wrapper-only properties must not create a generated box or a margin-collapse boundary. The promoted ordinary block retains its 30px top-margin collapse through the wrapper, and the parent content height remains 10px.
+- **Retained positive control:** A promoted `display: flow-root` child remains a real BFC and contains descendant margins; its parent height and following sibling position remain asserted.
+- **Commits:** test `2afbda942830709ea206a2071dfb3bd39d32b420`; plan `08264b4a19485749087f692fc603d63b2c4c7635`.
+- **Validation:** Not executed in this session. Do not infer test success from the commit. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutDisplayContentsPreservesPromotedBFCBoundaries$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
