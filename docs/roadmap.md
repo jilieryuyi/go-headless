@@ -14288,3 +14288,15 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests. CI ignored.
 
 - [Stage 1263 — nested border-box BFC percentage width propagation](development/1263-stage-nested-border-box-bfc-percentage-width.md)
+
+
+### Stage 1264 — percentage margins across nested BFC and display:contents
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover percentage margins on both axes through nested BFCs.
+- [x] Cover promoted descendants through nested `display:contents` wrappers.
+- [x] Keep tests in `layout_test.go`.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1264 — percentage margins across nested BFC and display:contents](development/1264-stage-percentage-margins-nested-bfc-display-contents.md)
