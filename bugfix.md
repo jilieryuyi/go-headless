@@ -2039,3 +2039,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this stage locks down percentage-height definiteness propagation at the min-height boundary.
 - **Commit:** `6474f3ef55443aefd099f227db41dcc358486d7f`.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+## Stage 1270 follow-up — incorrect fixture box traversal
+
+- **Reported failure:** `TestLayoutNestedBFCMinHeightDoesNotResolveDescendantPercentageHeight` expected outer/middle heights 400/200 and target/content heights 40/40, but observed 400/400 and 200/40.
+- **Root cause:** The test treated `boxes[0].Children[0]` (the body box) as the outer fixture div. All subsequent box references were one level too high.
+- **Fix:** Updated `layout_test.go` to traverse html → body → outer div → middle div → target div → content div before making geometry assertions.
+- **Production code:** No change; observed values already matched the intended fixture nodes when indexed correctly.
+- **Commit:** `5b681fd9ad7827c50ebedf1cf7d049668127d507`.
+- **Validation:** Focused and full local tests pending; CI ignored.
