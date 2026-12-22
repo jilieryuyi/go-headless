@@ -14312,3 +14312,10 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests. CI ignored.
 
 - [Stage 1265 — negative percentage margins with min/max-width constraints](development/1265-stage-negative-percentage-margins-minmax-width.md)
+
+
+### Stage 1264 follow-up — floating-point assertion correction
+
+- **Reported failure:** `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth` compared percentage-derived margins and auto width with exact floating-point equality. The observed values (`13.900000000000016`, `236.29999999999998`) differ from their decimal expectations only by floating-point rounding.
+- **Fix:** Added `math` and changed the geometry assertions in that test to use an absolute tolerance of `1e-9`; the expected layout values and production implementation are unchanged.
+- **Validation:** Fix committed; focused/full local test rerun pending user. CI ignored.
