@@ -1033,3 +1033,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Correct expected body child count in `TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins` | Fixed | 100% | The fixture has two sibling top-level block containers (`.parent` and `.rtl-parent`); the prior structural assertion incorrectly expected one body child and failed before geometry checks. Updated assertion to require two. Production layout unchanged. |
 | Re-run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1263 — nested border-box BFC percentage width propagation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify final content width propagation through constrained border-box flow-root ancestors | Regression added; validation pending | 100% test implementation | Added `TestLayoutNestedBorderBoxBFCUsesFinalContentWidthForPercentages`; outer max-width resolves to 600px border-box/556px content, middle to 278px border-box/254px content, target min-width to 190.5px border-box/166.5px content. |
+| Verify overflow BFC descendant percentage min/max-width reference | Regression added; validation pending | 100% test implementation | Added `TestLayoutOverflowBFCPercentageMinMaxUsesContentWidth`; 400px scroller border-box yields 376px content, target 75% min-width yields 282px border-box/258px content. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
