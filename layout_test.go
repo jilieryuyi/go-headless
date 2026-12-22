@@ -9435,3 +9435,52 @@ func TestDocumentLayoutKeepsBlockOuterDisplayRoots(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDisplayEstablishesBlockFormattingContextMultiKeywordForms(t *testing.T) {
+	tests := []struct {
+		display string
+		want    bool
+	}{
+		{"flow-root", true},
+		{"inline-block", true},
+		{"inline flow-root", true},
+		{"flow-root inline", true},
+		{"block flow-root", true},
+		{"flow-root block", true},
+		{"inline table", true},
+		{"table inline", true},
+		{"block table", true},
+		{"table block", true},
+		{"inline flex", true},
+		{"flex inline", true},
+		{"block flex", true},
+		{"flex block", true},
+		{"inline grid", true},
+		{"grid inline", true},
+		{"block grid", true},
+		{"grid block", true},
+		{"inline list-item flow-root", true},
+		{"list-item inline flow-root", true},
+		{"block list-item flow-root", true},
+		{"list-item block flow-root", true},
+		{"inline flow", false},
+		{"flow inline", false},
+		{"block flow", false},
+		{"inline list-item", false},
+		{"list-item inline", false},
+		{"inline ruby", false},
+		{"ruby inline", false},
+		{"block list-item", false},
+		{"list-item block", false},
+		{"inline flow-root list-item", true},
+		{"inline table flex", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.display, func(t *testing.T) {
+			if got := displayEstablishesBlockFormattingContext(tt.display); got != tt.want {
+				t.Fatalf("displayEstablishesBlockFormattingContext(%q) = %v, want %v", tt.display, got, tt.want)
+			}
+		})
+	}
+}
