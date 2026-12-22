@@ -2908,3 +2908,13 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; this stage adds boundary regression coverage.
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+## Stage 1440 — nested BFC content-box percentage height constraint boundaries
+
+- **Coverage gap:** Stage 1434 covered zero, 100%, and greater-than-100% percentage height constraints with `border-box`, but did not mirror the same boundary matrix for `content-box` sizing.
+- **Regression coverage:** Added `TestLayoutNestedBFCContentBoxPercentageHeightConstraintBoundaries` to the existing `layout_test.go`.
+- **Cases:** Zero-percent max-height; 100% min-height overriding 50% max-height; and 150% max-height that does not clamp.
+- **Expected geometry:** With a 200px definite containing block, content-box middle content heights are 0px, 200px, and 100px; its 30px vertical padding/border remains outside those values; descendant 50% heights are 0px, 100px, and 50px.
+- **Production code:** Unchanged; this stage adds complementary regression coverage.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
