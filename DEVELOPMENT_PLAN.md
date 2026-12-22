@@ -3369,3 +3369,13 @@ Get-Content D:\\page-close-debug.log
 ```
 
 The longer timeout is only for the isolated diagnostic run so the test's own bounded failure diagnostics can print; it is not a proposed test-suite timeout change. Include the complete file from the first timeout line through the final goroutine stack. If the isolated test passes, repeat it in a loop to expose the intermittent case.
+
+### Stage 1583 — Bound concurrent Browser.Close regression diagnostics (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove unbounded waits from TestBrowserConcurrentCloseWaitsForCleanup | Implemented | 100% implementation | The regression now uses bounded TryLock polling for the deliberately held page.jsMu and for observing browser.closed; every wait reports a full goroutine dump. |
+| Prevent deferred cleanup from masking the primary failure | Implemented | 100% implementation | Replaced unbounded deferred browser.Close() with a 2-second bounded cleanup goroutine. Deferred order releases the test-held page lock before cleanup begins. Completion timeout includes the goroutine dump. |
+| Confirm production Browser/Page close deadlock root cause and validate locally | Awaiting focused test output | 0% | Source audit shows Browser.Close releases browser.mu before calling Page.Close; Page.Close may wait on Runtime shutdown and jsMu. The supplied stack is truncated before blocked goroutines, so no production synchronization change is justified yet. Run focused test repeatedly, then full local suite. CI ignored. |
+
+Changes stay in existing page_test.go; no new test file and no increase to the normal test timeout.
