@@ -14910,3 +14910,12 @@ Status: regression committed; local validation pending.
 | Fix reported geometry failures caused by misordered CSS template arguments | Fixture correction committed; local validation pending | 100% implementation | Corrected fmt.Sprintf order so `.atomic-child` receives childHeight and child margins, and `.last` receives lastTop. The old order passed lastTop into child height and shifted all following values. All scenario and geometry assertions remain. No production change or new test file. CI ignored. |
 
 - [Stage 1464 record](development/1464-stage-hidden-promoted-inline-flow-root-fixture-arguments.md)
+
+
+### Stage 1465 — negative and mixed empty-child margins in hidden inline flow-root
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover negative-only and mixed-sign adjoining margins on a zero-height child | Regression cases added; local validation pending | 100% implementation | Added -7px/-11px (collapsed negative strut, used BFC content height 0px) and +11px/-7px (collapsed strut +4px) to the existing table-driven regression. Both display keyword orders and external sibling-gap assertions remain. No production change or new test file. CI ignored. |
+
+- [Stage 1465 record](development/1465-stage-hidden-inline-flow-root-empty-child-signed-margins.md)

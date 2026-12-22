@@ -2216,3 +2216,15 @@ Record: docs/development/1463-stage-hidden-promoted-inline-flow-root-height-expe
 - [x] Ignore CI results as a development gate.
 
 Record: docs/development/1464-stage-hidden-promoted-inline-flow-root-fixture-arguments.md.
+
+
+### Stage 1465 — negative and mixed empty-child margins in hidden inline flow-root
+
+- [x] Add negative-only margins (-7px/-11px) to an empty child and expect the atomic BFC content height to clamp to 0px.
+- [x] Add mixed margins (+11px/-7px) and expect the collapsed internal contribution to be 4px.
+- [x] Preserve both display keyword orders, nested display:contents promotion, and external sibling-gap assertions.
+- [x] Keep tests in layout_test.go; no production change or new test file.
+- [ ] Run focused regression and full local Go test suite; validation pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1465-stage-hidden-inline-flow-root-empty-child-signed-margins.md.

@@ -12052,6 +12052,8 @@ func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t
 		{name: "mixed margins with positive leading gap", firstBottom: -12, atomicTop: 18, atomicBottom: 15, lastTop: -25, childHeight: 10, wantAtomicHeight: 10, wantLeading: 6, wantTrailing: -10},
 		{name: "empty atomic child", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, wantAtomicHeight: 0, wantLeading: 30, wantTrailing: 40},
 		{name: "empty child positive margins collapse internally", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, childMarginTop: 7, childMarginBottom: 11, wantAtomicHeight: 11, wantLeading: 30, wantTrailing: 40},
+		{name: "empty child negative margins collapse internally", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, childMarginTop: -7, childMarginBottom: -11, wantAtomicHeight: 0, wantLeading: 30, wantTrailing: 40},
+		{name: "empty child mixed margins collapse internally", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, childMarginTop: 11, childMarginBottom: -7, wantAtomicHeight: 4, wantLeading: 30, wantTrailing: 40},
 	}
 	for _, display := range []string{"inline flow-root", "flow-root inline"} {
 		for _, margins := range marginCases {
