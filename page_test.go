@@ -1854,7 +1854,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	select {
 	case <-evalCtx.started:
 	case <-time.After(2 * time.Second):
-		t.Fatalf("Eval did not install its cancellation watcher\\n goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("Eval did not install its cancellation watcher\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	// Let the now-subscribed execution enter RunString and complete the
 	// synchronous mutation before the cancellation/navigation race is arranged.
@@ -1868,7 +1868,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	case <-requestStarted:
 	case <-time.After(2 * time.Second):
 		evalCtx.cancel()
-		t.Fatalf("replacement navigation did not reach the HTTP handler\\n goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("replacement navigation did not reach the HTTP handler\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 
 	// Deliver the complete replacement response while Eval still owns jsMu.
@@ -1879,7 +1879,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	case <-responseWritten:
 	case <-time.After(2 * time.Second):
 		evalCtx.cancel()
-		t.Fatalf("replacement response was not written while Eval was active\\n goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("replacement response was not written while Eval was active\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	// Allow the navigation goroutine to consume the response and reach commit.
 	time.Sleep(25 * time.Millisecond)
@@ -1890,7 +1890,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 			t.Fatalf("overlapped Eval error = %v, want context.Canceled", evalErr)
 		}
 	case <-time.After(2 * time.Second):
-		t.Fatalf("Eval did not release the Runtime after cancellation\\n goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("Eval did not release the Runtime after cancellation\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	if got, ok := oldDocument.GetElementByID("old").GetAttribute("data-before-navigation"); !ok || got != "kept" {
 		t.Fatalf("old Document pre-navigation mutation = %q, %v; want kept, true", got, ok)
@@ -1899,7 +1899,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	case navigateErr := <-navigateResult:
 		if navigateErr != nil { t.Fatalf("replacement Navigate: %v", navigateErr) }
 	case <-time.After(2 * time.Second):
-		t.Fatalf("replacement navigation did not commit after Eval released the Runtime\\n goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("replacement navigation did not commit after Eval released the Runtime\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 
 	newDocument := page.Document()
