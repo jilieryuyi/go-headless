@@ -581,3 +581,11 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Fix:** Added the shared `installScriptOnErrorHandler` test helper. It resolves the EventTarget and installs the handler inside `session.owner.do`. Replaced seven direct setup blocks across parser-blocking, async, deferred, invalid-URL, and HTTP-status regressions. Audited remaining `session.bridge.elementValue` references; the only direct references left are inside explicit owner callbacks or the helper itself.
 - **Files:** Existing `page_pipeline_test.go`; no new test file.
 - **Status:** Test ownership correction committed; focused and full local validation pending. CI is ignored.
+
+
+## BF-075 — Runtime completion deduplication boundary test has a malformed owner barrier
+
+- **Failure:** `go test ./... -count=1 -v -timeout 10s` failed during parsing at `page_pipeline_test.go:8760` with `expected operand, found 'if'`.
+- **Root cause:** The `owner.do(...)` barrier call in `TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary` ended with a bare closing parenthesis. Its error clause and assertion were missing, leaving the following `if got := applied.Load()` syntactically invalid.
+- **Fix:** Restored the `}); err != nil` clause and an explicit `t.Fatalf` for a failed owner barrier. Kept the test in the existing `page_pipeline_test.go`.
+- **Status:** Fix committed; local Go validation pending. CI ignored.
