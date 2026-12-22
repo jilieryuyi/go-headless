@@ -5064,3 +5064,48 @@ func TestLayoutOverflowLonghandOverridesShorthandForBFC(t *testing.T) {
 		})
 	}
 }
+
+// The overflow shorthand resets both axis longhands at its position in the
+// declaration cascade. Exercise both declaration orders through layout so a
+// stale longhand cannot accidentally keep (or suppress) a BFC.
+func TestLayoutOverflowShorthandResetsAxisLonghandsInCascadeOrder(t *testing.T) {
+	tests := []struct {
+		name string
+		style string
+		wantChildOffset float64
+	}{
+		{
+			name: "later shorthand replaces earlier axis longhands",
+			style: "overflow-x: clip; overflow-y: visible; overflow: hidden;",
+			wantChildOffset: 20,
+		},
+		{
+			name: "later shorthand clip replaces earlier hidden",
+			style: "overflow: hidden; overflow: clip;",
+			wantChildOffset: 0,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.box { ` + tc.style + ` }
+				.child { height: 10px; margin-top: 20px; }
+			</style></head><body><div class="box"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+				len(boxes[0].Children[0].Children) != 1 ||
+				len(boxes[0].Children[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected layout structure: %+v", boxes)
+			}
+			box := boxes[0].Children[0].Children[0]
+			child := box.Children[0]
+			if got := child.Content.Y - box.Content.Y; got != tc.wantChildOffset {
+				t.Errorf("child top offset = %v, want %v; box=%+v child=%+v", got, tc.wantChildOffset, box, child)
+			}
+		})
+	}
+}
