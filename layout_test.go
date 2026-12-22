@@ -2595,3 +2595,45 @@ func TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs(t *testing.T) {
  }
  if outer.Content.Height != 45 { t.Errorf("outer height = %v, want 45", outer.Content.Height) }
 }
+
+
+// Stage 1152: a nested BFC's child margins must not join an adjacent empty-block strut.
+func TestLayoutHiddenBFCChildMarginsIsolatedFromEmptySibling(t *testing.T) {
+ source := `<html><head><style>
+ body { margin: 0; }
+ .outer { visibility: hidden; overflow: hidden; }
+ .before, .inner, .after { overflow: hidden; }
+ .before, .after { height: 10px; }
+ .before { margin-bottom: 20px; }
+ .empty { margin-top: 30px; margin-bottom: -5px; }
+ .inner { margin-top: 10px; margin-bottom: 12px; }
+ .child { height: 10px; margin-top: 40px; margin-bottom: 8px; }
+ .after { margin-top: 15px; }
+ </style></head><body><div class="outer">
+ <div class="before"></div><div class="empty"></div>
+ <div class="inner"><div class="child"></div></div><div class="after"></div>
+ </div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ body := boxes[0].Children[0]
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 4 {
+  t.Fatalf("unexpected layout structure: %+v", body.Children)
+ }
+ outer := body.Children[0]
+ before, empty, inner, after := outer.Children[0], outer.Children[1], outer.Children[2], outer.Children[3]
+ if len(inner.Children) != 1 { t.Fatalf("expected one inner child: %+v", inner) }
+ if empty.Content.Height != 0 { t.Errorf("empty height = %v, want 0", empty.Content.Height) }
+ if got := inner.Content.Y - (before.Content.Y + before.Content.Height); got != 25 {
+  t.Errorf("gap across empty block = %v, want 25", got)
+ }
+ if got := inner.Children[0].Content.Y - inner.Content.Y; got != 40 {
+  t.Errorf("contained child top margin = %v, want 40", got)
+ }
+ if inner.Content.Height != 58 { t.Errorf("inner height = %v, want 58", inner.Content.Height) }
+ if got := after.Content.Y - (inner.Content.Y + inner.Content.Height); got != 15 {
+  t.Errorf("inner-to-after gap = %v, want 15", got)
+ }
+ if outer.Content.Height != 118 { t.Errorf("outer height = %v, want 118", outer.Content.Height) }
+}
