@@ -1753,7 +1753,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 **Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
 
 - [x] Add an empty/non-empty/empty block sequence promoted through nested `display: contents` wrappers into a parent `flow-root`.
-- [x] Verify the first adjoining pair collapses to a 6px gap (+18px/-12px).
+- [x] Verify the first empty block's +30px/-12px strut joins the middle block's +18px top margin; because the empty block's content Y already includes its +30px top margin, the measured content-edge offset is -12px (the collapsed strut from the parent's flow origin is +18px).
 - [x] Verify the non-empty middle block's 10px content height prevents its top and bottom margin struts from joining across it.
 - [x] Verify the second adjoining pair independently collapses to a 5px gap (+25px/-20px).
 - [x] Reuse `layout_test.go`; no new test file and no production change.
