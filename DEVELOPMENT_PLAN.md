@@ -5946,3 +5946,26 @@ go test . -run '^TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch$' -cou
 go test . -run '^(TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch|TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCalls|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerContainsRequestCallbackPanic)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1642:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. The nil-request-context regression was present before that run; no duplicate execution was performed.
+- CI remains completely ignored.
+
+### Stage 1643 — Reject invalid host completions without consuming sequence IDs (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit host-completion validation side effects | Complete | 100% | Publication validates shape and generation before allocating or publishing IDs. Add regression coverage that rejected payloads cannot move the shared sequence or occupy queue capacity. |
+| Add grouped invalid-completion publication regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs` to existing `page_test.go`. It covers zero generation, empty kind, missing apply callback, zero explicit ID, and stale generation; then proves the first valid generated ID remains 1. |
+| Validate rejected-publication invariants and Runtime-owner completion group | Pending user local run | 0% validation | Run the focused test repeatedly, the completion-related group, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; no production change or new test file; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs|TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence|TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
