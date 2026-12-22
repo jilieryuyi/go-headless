@@ -1234,3 +1234,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1305 — computed inline flow-root box recognition](docs/development/1305-stage-computed-inline-flow-root-box-recognition.md)
+
+
+### Stage 1306 — inline-block line-boundary and atomic geometry separation
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Preserve inline-block as inline content for sibling and parent-edge margin-collapse boundaries.
+- [x] Materialize an inline-block LayoutBox only when it contains block-flow descendants that this layout subset can represent; text-only/inline-only inline-blocks do not inflate block child counts.
+- [x] Keep inline-block out of first/last in-flow block-child discovery so its inline boundary prevents parent-edge margin collapse.
+- [x] Reuse existing `layout_test.go` regressions; no new test file.
+- [ ] Run the reported inline-content regressions and the Stage 1302 inline-block descendant regression, then full tests and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1306 — inline-block line-boundary and atomic geometry separation](docs/development/1306-stage-inline-block-line-boundary-atomic-geometry.md)
