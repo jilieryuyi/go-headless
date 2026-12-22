@@ -1368,7 +1368,8 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	// never observe coordinator completion before accepted results are applied.
 	// On cancellation, do not join them: the caller must be able to return and
 	// close the candidate owner, which terminates any handoff still queued there.
-	var deliveries sync.WaitGroup
+	var acceptedDeliveries atomic.Int64
+	deliveryDone := make(chan struct{}, jobCount)
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
 		go func() {
@@ -1416,9 +1417,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 						cancel()
 						return
 					}
-					deliveries.Add(1)
+					acceptedDeliveries.Add(1)
 					go func() {
-						defer deliveries.Done()
+						defer func() { deliveryDone <- struct{}{} }()
 						select {
 						case <-owner.done:
 							result := completed
@@ -1438,12 +1439,17 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	}
 	go func() {
 		workers.Wait()
-		// Wait for accepted Runtime handoffs only on normal completion. On
-		// cancellation or fatal pool shutdown, the caller must not be forced to
-		// wait for an owner that may be deliberately blocked; closing that owner
-		// will terminate any handoff that has not yet been applied.
-		if fetchCtx.Err() == nil {
-			deliveries.Wait()
+		// Join accepted Runtime handoffs on normal completion, but make the
+		// join cancellation-aware. Checking fetchCtx.Err() only once before a
+		// WaitGroup.Wait leaves a race: cancellation immediately after the check
+		// can strand the coordinator behind an owner that is deliberately blocked.
+		accepted := int(acceptedDeliveries.Load())
+		for i := 0; i < accepted; i++ {
+			select {
+			case <-deliveryDone:
+			case <-fetchCtx.Done():
+				i = accepted
+			}
 		}
 		cancel()
 		done <- ctx.Err()
