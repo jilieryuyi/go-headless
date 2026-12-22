@@ -1015,3 +1015,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Recognize computed `position:absolute` and `position:fixed` as BFC roots. Extend the existing grouped BFC margin regression with both declarations. |
 | Scope | This change covers formatting-context margin containment only. Absolute/fixed out-of-flow placement, containing-block resolution, and stacking behavior remain outside this change. No new test file. |
 | Validation | Source and regression committed directly to `main` in `166bbdf` and `461c533`; local focused/full tests and vet pending. CI ignored. |
+
+
+## BF-113 — CSS containment modes were missing from BFC classification
+
+| Field | Details |
+|---|---|
+| Symptom | Blocks using layout/paint containment could allow descendant margins to participate in ancestor margin collapsing because the BFC classifier ignored the `contain` property. |
+| Root cause | `establishesBlockFormattingContext` handled display, positioning, floats, and overflow but did not inspect CSS containment tokens. |
+| Fix | Added `containmentEstablishesBlockFormattingContext`, recognizing `layout`, `paint`, `content`, and `strict`. Added positive regression cases for each and negative controls for `size` and `style` alone. |
+| Scope | This is BFC/margin-boundary classification only; it does not implement paint clipping, layout containment sizing, intrinsic-size containment, or other containment algorithms. No new test file. |
+| Validation | Source and regression committed directly to `main`; local focused/full tests and vet pending. CI ignored. |
