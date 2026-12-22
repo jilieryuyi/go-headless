@@ -5065,7 +5065,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		select {
 		case <-watchdogDone:
 		case <-time.After(5 * time.Second):
-			t.Errorf("TestBrowserConcurrentCloseWaitsForCleanup exceeded 5s; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Errorf("TestBrowserConcurrentCloseWaitsForCleanup exceeded 5s; goroutines:\n%s", pageTestGoroutineDump())
 		}
 	}()
 	browser, err := New()
