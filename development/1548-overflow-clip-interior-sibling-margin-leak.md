@@ -17,7 +17,7 @@ For an `overflow: clip` box with multiple in-flow children, the first child's to
 
 ## Status
 
-Production fix committed; focused and full local validation pending. CI is ignored.
+Production fix committed (`592edab84d3737bcd694e3aa2eead9eee45db4d7`, followed by scope correction `54e7a3a06c55392bb0571fbf6b69cc4a3e8527c7`); focused and full local validation pending. CI is ignored.
 
 ## Validation
 
