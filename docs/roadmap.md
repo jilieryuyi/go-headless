@@ -14994,3 +14994,11 @@ Status: regression committed; local validation pending.
 | Prevent a descendant BFC's top margin from leaking into an ancestor's empty top-edge margin strut | Implementation and regression committed; local validation pending | 100% implementation | Code review found the top-edge walker recursed into descendant BFCs and included their own top margin, unlike the bottom-edge walker. `emptyBlockTopMarginStrut` now treats a descendant BFC as a boundary while keeping its layout-box index aligned. Added `TestLayoutNestedEmptyTopMarginStrutStopsAtDescendantBFC` to the existing `layout_test.go`. CI ignored. |
 
 - [Stage 1474 record](development/1474-stage-nested-empty-top-strut-bfc-boundary.md)
+
+### Stage 1475 — stop top-edge propagation at the first child BFC
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure a first in-flow child BFC blocks the outer top-edge strut from reaching later siblings | Implementation and regression committed; local validation pending | 100% implementation | Follow-up review found Stage 1474 skipped a child BFC but continued scanning later siblings. That could incorrectly include a later sibling's top margin despite the first-child collapse boundary. `emptyBlockTopMarginStrut` now returns the accumulated strut immediately when it encounters the first descendant BFC. Added `TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC` to the existing layout test file. CI ignored. |
+
+- [Stage 1475 record](development/1475-stage-top-strut-first-child-bfc-stop.md)
