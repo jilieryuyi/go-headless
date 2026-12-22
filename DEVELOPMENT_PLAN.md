@@ -5494,3 +5494,12 @@ go test ./... -count=1 -v -timeout 300s
 | Replace positional traversal with source-class lookup | Implemented; validation pending | 100% implementation | Locate `.parent`, `.child`, and `.grandchild` through `LayoutBox.sourceNode` class attributes, independent of anonymous/wrapper depth. |
 | Keep production layout unchanged | Complete | 100% | This is a regression-test fixture correction; no production code modified. |
 | Validate Stage 1730 | Awaiting user execution | 0% | Run the focused test below, then the full suite if it passes. CI ignored. |
+
+
+### Stage 1730 follow-up — Diagnose computed style mismatch (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reassess latest Stage 1730 failures | Investigation required | 50% | Class lookup still yields 800px width and zero edges; descendant heights are zero. These values point to a fixture selector/cascade mismatch or wrong source node, not enough evidence for a production layout fix. |
+| Add computed-style and source-node diagnostics | Implemented | 100% | Failure now prints selected node tag, attributes, and computed style. |
+| Determine exact cause and apply final correction | Pending next diagnostic output | 0% | Avoid guessing at production layout changes. |
