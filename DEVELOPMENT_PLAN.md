@@ -1484,7 +1484,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 - [x] Add a real-layout regression proving top/bottom padding contains large first/last child margins inside a list-item.
 - [x] Cover all six block/flow/list-item display keyword permutations.
-- [x] Assert 100px list-item content height (40px + 10px + 50px), 10px child content height, and 132px sibling gap between adjacent flow-root BFCs.
+- [x] Assert 100px list-item content height (40px + 10px + 50px), 10px child content height, and 122px measured gap between adjacent flow-root BFCs (second Y=132 minus first bottom Y=10).
 - [x] Reuse `layout_test.go`; no new test file.
 - [ ] Run focused Stage 1322–1324 list-item/BFC tests, full local tests, and vet; record actual results. Synchronize local `main` first: the reported `want 12` failure text is absent from the current committed test, which expects 100px.
 - CI results ignored by project instruction.
@@ -1511,7 +1511,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 **Status: TEST EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING.**
 
 - [x] Correct Stage 1324's padded list-item content-height expectation: child top margin + content height + bottom margin are contained inside the parent's content box (40 + 10 + 50 = 100px).
-- [x] Correct the adjacent-BFC gap expectation to 132px, including the first sibling's collapsed margin, list-item padding/content, and the collapsed trailing margins.
+- [x] Correct the adjacent-BFC measured gap expectation to 122px; the second sibling starts at Y=132 and the first sibling ends at Y=10.
 - [x] Keep the regression in the existing layout_test.go; no production layout change and no new test file.
 - [ ] Run focused Stage 1323–1324 list-item/BFC regressions, full local tests, and vet; record actual results.
 - CI results ignored by project instruction.
