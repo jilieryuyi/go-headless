@@ -9965,7 +9965,7 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	var session *parserScriptExecutionSession
 	var observerCalls atomic.Int32
 	var asyncExecuted atomic.Bool
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{navSeq: 1017, pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
@@ -9997,7 +9997,7 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 			cancel()
 		}
 	}}
-	candidate, err := newNavigationCandidate(context.Background(), 0)
+	candidate, err := newNavigationCandidate(context.Background(), 1017)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
@@ -10011,12 +10011,12 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	session, err = page.newParserScriptExecutionSession(doc, baseURL, 0)
+	session, err = page.newParserScriptExecutionSession(doc, baseURL, 1017)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 
-	_, err = page.executeDocumentScripts(ctx, doc, baseURL, 0, candidate, session)
+	_, err = page.executeDocumentScripts(ctx, doc, baseURL, 1017, candidate, session)
 	if err == nil || !errors.Is(err, context.Canceled) {
 		t.Fatalf("execution error = %v, want context cancellation from async resource observer", err)
 	}
