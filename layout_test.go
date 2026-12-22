@@ -10920,6 +10920,41 @@ func TestLayoutEmptyInlineFlowRootAutoWidthShrinkToFit(t *testing.T) {
 	}
 }
 
+// Empty atomic inline flow-root auto width still obeys min/max-width and box-sizing.
+func TestLayoutEmptyInlineFlowRootAutoWidthConstraints(t *testing.T) {
+	for _, tc := range []struct {
+		name, boxSizing, minWidth, maxWidth string
+		wantContentWidth float64
+	}{
+		{name: "min-width content-box", boxSizing: "content-box", minWidth: "12px", maxWidth: "none", wantContentWidth: 12},
+		{name: "max-width content-box", boxSizing: "content-box", minWidth: "0", maxWidth: "0", wantContentWidth: 0},
+		{name: "min-width border-box", boxSizing: "border-box", minWidth: "20px", maxWidth: "none", wantContentWidth: 10},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; }
+				.atomic { display: inline flow-root; width: auto; min-width: %s; max-width: %s;
+					box-sizing: %s; padding: 3px; border: 2px solid; margin-left: auto; margin-right: auto; }
+			</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`,
+				tc.minWidth, tc.maxWidth, tc.boxSizing)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent child boxes = %d, want one", len(parent.Children)) }
+			atomic := parent.Children[0]
+			if atomic.Content.Width != tc.wantContentWidth {
+				t.Errorf("content width = %v, want %v", atomic.Content.Width, tc.wantContentWidth)
+			}
+			if atomic.MarginLeft != 0 || atomic.MarginRight != 0 {
+				t.Errorf("inline auto margins = %v/%v, want 0/0", atomic.MarginLeft, atomic.MarginRight)
+			}
+		})
+	}
+}
+
 func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *testing.T) {
 	// The list-item flag must not change the inline outer boundary. Exercise
 	// every accepted ordering alongside the two-keyword forms.
