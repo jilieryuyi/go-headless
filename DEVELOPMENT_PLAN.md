@@ -1207,3 +1207,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1303 — float-established BFC percentage height isolation](docs/development/1303-stage-float-bfc-percentage-height-isolation.md)
+
+
+### Stage 1304 — inline-block atomic box layout participation
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Reproduce the missing fixture ancestry: `display: inline-block` was classified as inline-level and discarded by the block-only layout traversal, leaving the nested wrapper and descendants without layout boxes.
+- [x] Treat the supported `inline-block` form as an atomic block-flow box while retaining its BFC boundary; keep other inline-level displays outside the current geometry subset.
+- [x] Apply the same classification consistently at the document root, child traversal, and first/last in-flow block-child discovery.
+- [x] Reuse the existing Stage 1302 regression in `layout_test.go`; no additional test file.
+- [ ] Run focused Stage 1302/1304 layout regressions, full local tests, and vet; record user-provided results.
+- CI results ignored by project instruction.
+
+- [Stage 1304 — inline-block atomic box layout participation](docs/development/1304-stage-inline-block-atomic-box-layout-participation.md)
