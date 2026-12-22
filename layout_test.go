@@ -458,9 +458,9 @@ func TestLayoutParentLastChildBottomMarginCollapseBarriers(t *testing.T) {
 		{name: "bottom border", parentStyle: "border-bottom-width: 1px;", wantHeight: 40, wantMargin: 20, wantNextY: 61},
 		{name: "fixed height", parentStyle: "height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 70},
 		{name: "nonzero min height", parentStyle: "min-height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 70},
-		{name: "max height constraint", parentStyle: "max-height: 50px;", wantHeight: 40, wantMargin: 20, wantNextY: 60},
+		{name: "max height does not block bottom margin collapse", parentStyle: "max-height: 50px;", wantHeight: 10, wantMargin: 30, wantNextY: 40},
 		{name: "indefinite percentage max height behaves as none", parentStyle: "max-height: 50%;", wantHeight: 10, wantMargin: 30, wantNextY: 40},
-		{name: "definite percentage max height remains a barrier", rootStyle: "html, body { height: 200px; margin: 0; }", parentStyle: "max-height: 50%;", wantHeight: 40, wantMargin: 20, wantNextY: 60},
+		{name: "definite percentage max height does not block bottom margin collapse", rootStyle: "html, body { height: 200px; margin: 0; }", parentStyle: "max-height: 50%;", wantHeight: 10, wantMargin: 30, wantNextY: 40},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
