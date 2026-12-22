@@ -16362,22 +16362,28 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 			parent.Children[1].Children[0].Children[0].Children[0], parent.Children[2]
 	}
 
-	parentA, beforeA, outerA, middleA, clipA, flowA, afterA := layout("4px", "3px", "20px", "-15px")
-	parentB, beforeB, outerB, middleB, clipB, flowB, afterB := layout("400px", "-500px", "900px", "-800px")
-	for name, pair := range map[string][2]*LayoutBox{
-		"parent BFC": {parentA, parentB},
-		"preceding sibling": {beforeA, beforeB},
-		"outer empty ancestor": {outerA, outerB},
-		"middle empty ancestor": {middleA, middleB},
-		"overflow clip": {clipA, clipB},
-		"following sibling": {afterA, afterB},
+	parentBase, beforeBase, outerBase, middleBase, clipBase, flowBase, afterBase := layout("4px", "3px", "20px", "-15px")
+	// Change only the promoted BFC's own margins, then only its descendant's
+	// margins. Keeping these dimensions independent makes a failure identify
+	// which margin boundary leaked into the outer flow.
+	parentFlow, beforeFlow, outerFlow, middleFlow, clipFlow, flowBoxFlow, afterFlow := layout("400px", "-500px", "20px", "-15px")
+	parentInner, beforeInner, outerInner, middleInner, clipInner, flowBoxInner, afterInner := layout("4px", "3px", "900px", "-800px")
+	for name, cases := range map[string][3]*LayoutBox{
+		"parent BFC": {parentBase, parentFlow, parentInner},
+		"preceding sibling": {beforeBase, beforeFlow, beforeInner},
+		"outer empty ancestor": {outerBase, outerFlow, outerInner},
+		"middle empty ancestor": {middleBase, middleFlow, middleInner},
+		"overflow clip": {clipBase, clipFlow, clipInner},
+		"following sibling": {afterBase, afterFlow, afterInner},
 	} {
-		if pair[0].Content.Y != pair[1].Content.Y || pair[0].Content.Height != pair[1].Content.Height {
-			t.Errorf("%s geometry changed when only promoted-BFC margins changed: A=(y:%v,h:%v) B=(y:%v,h:%v)",
-				name, pair[0].Content.Y, pair[0].Content.Height, pair[1].Content.Y, pair[1].Content.Height)
+		for i := 1; i < len(cases); i++ {
+			if cases[0].Content.Y != cases[i].Content.Y || cases[0].Content.Height != cases[i].Content.Height {
+				t.Errorf("%s geometry changed in isolated margin variant %d: base=(y:%v,h:%v) variant=(y:%v,h:%v)",
+					name, i, cases[0].Content.Y, cases[0].Content.Height, cases[i].Content.Y, cases[i].Content.Height)
+			}
 		}
 	}
-	if flowA.Content.Height != 10 || flowB.Content.Height != 10 {
-		t.Errorf("promoted flow-root heights = %v/%v, want 10px", flowA.Content.Height, flowB.Content.Height)
+	if flowBase.Content.Height != 10 || flowBoxFlow.Content.Height != 10 || flowBoxInner.Content.Height != 10 {
+		t.Errorf("promoted flow-root heights = %v/%v/%v, want 10px", flowBase.Content.Height, flowBoxFlow.Content.Height, flowBoxInner.Content.Height)
 	}
 }
