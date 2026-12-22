@@ -2942,7 +2942,7 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 
 | ID | Failing test / symptom | Root cause / corrective change | Status |
 |---|---|---|---|
-| BF-062 | `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins`: nested empty descendants with positive and mixed signed margins produced incorrect atomic inline flow-root content heights. | `layoutHeightAllowsMarginCollapse` treated every explicit length height as a barrier, including `height: 0px`. Zero-height empty blocks are eligible for adjoining top/bottom margin collapse. Updated the classifier to allow zero lengths and zero percentages, preserve unresolved percentage-as-auto behavior, and keep positive definite heights as barriers. The atomic inline flow-root remains the external formatting-context boundary. | Production fix committed; focused and full local validation pending |
+| BF-062 | `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins`: nested empty descendants with positive and mixed signed margins produced incorrect atomic inline flow-root content heights. | Initial hypothesis blamed the explicit-zero-height margin-collapse classifier. That classifier change was reverted; explicit zero heights remain parent/child margin-collapse barriers. The actual follow-up is recorded as BF-063: independently collect the empty chain's bottom-edge descendant margins. | Superseded; see BF-063 |
 
 **Change committed directly to main:** zero-height margin-collapse classification fix (see current commit on `layout.go`).
 
