@@ -1448,3 +1448,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1321 — empty list-item margin struts across BFC boundaries](docs/development/1321-stage-empty-list-item-margin-struts-across-bfc-boundaries.md)
+
+
+### Stage 1322 — non-empty list-item margins against adjacent BFCs
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a real-layout regression for a non-empty list-item flow box between two flow-root BFC siblings.
+- [x] Cover all six block/flow/list-item keyword permutations and positive, negative, and mixed-sign top/bottom margin combinations.
+- [x] Assert that the list-item's own 10px content height remains in flow and both adjacent BFC margin pairs collapse correctly.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run focused list-item/BFC margin tests, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1322 — non-empty list-item margins against adjacent BFCs](docs/development/1322-stage-non-empty-list-item-margins-adjacent-bfcs.md)
