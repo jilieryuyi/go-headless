@@ -5875,3 +5875,28 @@ go test . -run '^TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextErro
 go test . -run '^(TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextError|TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled|TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1639:** Marked validated by the user's report that the complete go test ./... -count=1 -v -timeout 300s suite passed. The pre-canceled cleanup-panic regression was present before this reported run.
+- **Stage 1742:** Marked validated by the same user-reported full-suite pass; its four modern inline flow-root / percentage-height combinations were included.
+- The current task, Stage 1640, was added after that run and therefore remains validation-pending until the user runs the supplied commands.
+- CI results remain completely ignored.
+
+### Stage 1640 — Preserve request cancellation when the in-flight callback panics (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit request panic and cancellation precedence | Complete | 100% | doForGeneration recovers callback panics, then deliberately checks the request context before the owner context. A concurrent cancellation must remain the public result even if the callback subsequently panics. |
+| Add deterministic cancellation-plus-panic regression | Implemented; validation pending | 100% implementation | Added TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation to the existing page_test.go. The callback blocks until both request and owner contexts are canceled, then panics; the caller must receive context.Canceled and a nil value. No new test file or production change. |
+| Validate focused regression and Runtime-owner lifecycle group | Pending user local run | 0% validation | Run the focused test, then the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused page_test.go; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerContainsRequestCallbackPanic|TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextError)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
