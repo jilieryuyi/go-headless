@@ -2470,3 +2470,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression coverage:** Reuses the existing `TestLayoutInlineContentSeparatesBlockSiblingMargins`, `TestLayoutInlineContentBlocksParentEdgeMarginCollapse`, and nested inline-block BFC percentage-height regression in `layout_test.go`; no new test file.
 - **Validation:** User-local focused and full tests pending. CI ignored.
 - **Plan:** [Stage 1306](docs/development/1306-stage-inline-block-line-boundary-atomic-geometry.md).
+
+
+## Stage 1307 — inline outer document root filtering
+
+- **Regression:** `TestDocumentLayoutSkipsAllInlineOuterDisplayRoots/inline-block` returned one root box instead of none.
+- **Root cause:** The Stage 1304–1306 atomic-inline-block exception was applied at the document entry point. For an `html` root with inline-block display, its block child made `shouldLayoutAtomicInlineBlock` return true, incorrectly admitting the document root into the block-only root box list.
+- **Fix:** The document-level traversal now unconditionally skips all inline-outer display roots. Atomic inline-block geometry remains available only for eligible descendants encountered inside an already-laid-out block.
+- **Regression coverage:** Reuses `TestDocumentLayoutSkipsAllInlineOuterDisplayRoots` in `layout_test.go`; no new test file.
+- **Validation:** User-local focused and full tests pending. CI ignored.
+- **Plan:** [Stage 1307](docs/development/1307-stage-inline-outer-document-root-filtering.md).
