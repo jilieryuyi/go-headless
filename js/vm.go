@@ -799,6 +799,14 @@ func (vm *vm) restoreStacks(iterLen, refLen uint32) (ex *Exception) {
 
 func (vm *vm) handleThrow(arg interface{}) *Exception {
 	ex := vm.exceptionFromValue(arg)
+	// A Go callback can return an error produced by a recursively invoked
+	// Callable. That error is exposed to JavaScript as a GoError object, so
+	// exceptionFromValue creates an *Exception even when its underlying Go
+	// error is an uncatchable interruption. Preserve the uncatchable contract
+	// across that wrapper: JavaScript catch clauses must not consume it.
+	if ex != nil && isUncatchableException(ex) {
+		panic(ex)
+	}
 	for len(vm.tryStack) > 0 {
 		tf := &vm.tryStack[len(vm.tryStack)-1]
 		if tf.catchPos == -1 && tf.finallyPos == -1 || ex == nil && tf.catchPos != tryPanicMarker {
