@@ -4198,3 +4198,21 @@ go test . -run '^TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequence
 go test . -run '^(TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1630 — Runtime wake notification coalescing and shutdown safety (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit wake channel and notifier behavior | Complete | 100% | The wake channel is capacity one and `notify` uses a non-blocking send, so bursts coalesce and cannot stall host/job-notifier goroutines. |
+| Add busy-owner coalescing regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy` to existing `page_test.go`; it issues 1,000 notifications while the owner is inside a request, verifies exactly one pending token and one wake-handler invocation after release, then exercises notifications after close. |
+| Validate completion/wake scheduling boundary | Awaiting user local run | 0% | Focused 15s and full-suite 60s commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
