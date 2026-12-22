@@ -766,6 +766,12 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "overflow hidden", bfc: "overflow: hidden;"},
 		{name: "overflow auto", bfc: "overflow: auto;"},
 		{name: "flow-root", bfc: "display: flow-root;"},
+		// Floats establish a BFC for their contents even though float
+		// positioning itself is intentionally outside this layout stage.
+		{name: "float left", bfc: "float: left;"},
+		{name: "float right", bfc: "float: right;"},
+		{name: "float inline-start", bfc: "float: inline-start;"},
+		{name: "float inline-end", bfc: "float: inline-end;"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
