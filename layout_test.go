@@ -356,19 +356,46 @@ func TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse(t *testing.T) 
 	tests := []struct {
 		name string
 		contents string
+		beforeMargin string
+		emptyTop string
+		emptyBottom string
+		afterMargin string
 		want float64
 		wantBoxes int
 	}{
 		{
 			name: "empty contents wrapper contributes no margins",
 			contents: `<div class="contents"></div>`,
+			beforeMargin: "20px", afterMargin: "30px",
 			want: 30,
 			wantBoxes: 2,
 		},
 		{
 			name: "promoted empty child contributes its margins",
 			contents: `<div class="contents"><div class="empty"></div></div>`,
+			beforeMargin: "20px", emptyTop: "40px", emptyBottom: "50px", afterMargin: "30px",
 			want: 50,
+			wantBoxes: 3,
+		},
+		{
+			name: "nested contents carries positive empty-block margin strut",
+			contents: `<div class="contents"><section class="contents"><article class="contents"><div class="empty"></div></article></section></div>`,
+			beforeMargin: "20px", emptyTop: "40px", emptyBottom: "50px", afterMargin: "30px",
+			want: 50,
+			wantBoxes: 3,
+		},
+		{
+			name: "nested contents carries negative empty-block margin strut",
+			contents: `<div class="contents"><section class="contents"><article class="contents"><div class="empty"></div></article></section></div>`,
+			beforeMargin: "-20px", emptyTop: "-40px", emptyBottom: "-50px", afterMargin: "-30px",
+			want: -50,
+			wantBoxes: 3,
+		},
+		{
+			name: "nested contents carries mixed-sign empty-block margin strut",
+			contents: `<div class="contents"><section class="contents"><article class="contents"><div class="empty"></div></article></section></div>`,
+			beforeMargin: "20px", emptyTop: "-40px", emptyBottom: "50px", afterMargin: "-30px",
+			want: 10,
 			wantBoxes: 3,
 		},
 	}
@@ -377,10 +404,10 @@ func TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse(t *testing.T) 
 			source := `<html><head><style>
 				html, body { margin: 0; }
 				.parent { height: 0; }
-				.before { height: 10px; margin-bottom: 20px; }
+				.before { height: 10px; margin-bottom: ` + tc.beforeMargin + `; }
 				.contents { display: contents; margin-top: 900px; margin-bottom: 900px; padding: 40px; }
-				.empty { margin-top: 40px; margin-bottom: 50px; }
-				.after { height: 10px; margin-top: 30px; }
+				.empty { margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
+				.after { height: 10px; margin-top: ` + tc.afterMargin + `; }
 			</style></head><body><div class="parent">
 				<div class="before"></div>` + tc.contents + `<div class="after"></div>
 			</div></body></html>`
