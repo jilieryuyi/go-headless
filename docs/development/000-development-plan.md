@@ -12106,3 +12106,21 @@ Status: regression committed; local validation pending.
 **Validation note:** local Go execution is not available through the GitHub connector. The reported arithmetic mismatch is addressed in the expected values; both test commands remain pending.
 
 **Follow-up:** corrected the second RTL-containing-block expectation (LTR child override) to -80px as well; commit `a4ddda5ebbfe9f7bf75efab7628dd8539c5bd020`. The LTR-containing-block/RTL-child assertion remains -70px, as required by its separate 400px LTR equation.
+
+
+### Stage 1235 — Correct layout regression fixture structure assertions
+
+**STATUS: TEST ASSERTIONS AND TRACKING DOCUMENTS COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Correct the empty-block sibling fixture's expected direct-child count from four to three; keep the before/empty/after geometry indexes intact.
+- [x] Replace the RTL test's incorrect compound hierarchy assertion with explicit html/body/wrapper checks.
+- [x] Verify the fixture structure expects two body children and four children inside the RTL wrapper.
+- [x] Preserve all RTL margin expectations and all empty-block collapse geometry assertions.
+- [x] Keep changes in existing layout_test.go; no production code and no new test files.
+- [x] Record BF-095 in bugfix.md and update DEVELOPMENT_PLAN.md.
+- [ ] Run the focused empty-block sibling margin-collapse and RTL horizontal width-equation tests.
+- [ ] Run the full Go suite with a 10-second timeout and record actual local output.
+- [ ] Ignore all CI results.
+
+**Regression commit:** 17e99439a4cf6dddbcef2f1be2e2c6c37507411e.
+**Validation note:** local Go execution is unavailable through the GitHub connector; focused and full test commands remain pending in the user's checkout.
