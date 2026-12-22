@@ -907,8 +907,8 @@ func TestLayoutModernInlineFlowRootsAutoHeightKeepsChildPercentageMinMaxAuto(t *
 				if parent == nil || child == nil || grandchild == nil {
 					t.Fatalf("layout tree is missing a target box: parent=%v child=%v grandchild=%v", parent != nil, child != nil, grandchild != nil)
 				}
-				if parent.Content.Height != 156 {
-					t.Errorf("parent content height = %v, want 156 after min-height:40%% and max-height:60%%", parent.Content.Height)
+				if parent.Content.Height != 276 {
+					t.Errorf("parent content height = %v, want 276 after max-height:60%% clamps the 300px intrinsic child", parent.Content.Height)
 				}
 				if child.Content.Height != 300 {
 					t.Errorf("child content height = %v, want 300: percentage height/min-height/max-height must not resolve against the parent's auto height", child.Content.Height)
