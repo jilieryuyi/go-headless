@@ -2391,3 +2391,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; regression coverage only.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1298](docs/development/1298-stage-paired-ancestor-percentage-min-max-isolation.md).
+
+
+## Stage 1299 — percentage min-height ancestor isolation
+
+- **Coverage gap:** Stage 1298 covers a paired percentage min/max ancestor where max-height is the active clamp. The complementary min-height-dominant case was not covered with paired descendant content-box constraints.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/wrapper/inner content heights remain 400/200/130/40px; inner vertical edges remain 30px. Middle has percentage min-height 50% and max-height 25%; CSS min-over-max precedence makes its used height 200px although its specified height remains auto. Wrapper's 130px used auto height must not resolve inner content-box min-height 60% or max-height 40%; inner natural content remains 40px.
+- **Production code:** Unchanged; regression coverage only.
+- **Validation:** Focused Stage 1298/1299 tests, full local Go tests, and vet pending. CI ignored.
+- **Plan:** [Stage 1299](docs/development/1299-stage-percentage-min-height-ancestor-isolation.md).
