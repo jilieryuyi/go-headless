@@ -4301,3 +4301,14 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - This remains diagnostic hardening, not a production fix. It should show whether the stall occurs before/after fetch completion and whether the owner completion queue is saturated.
 - Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`
 - Local validation pending. CI ignored completely.
+
+
+### BF-135 — Diagnose JavaScript execution context-cancellation timeout
+
+- Updated the existing `TestPageJavaScriptExecutionHonorsContextCancellation` in `page_test.go`; no new test file.
+- Runs `Page.Navigate` in a goroutine with a buffered result channel and a 3-second diagnostic bound. If it stalls, the test prints `pageTestGoroutineDump()` before the package-level timeout.
+- Preserves the original contract: cancellation must return an error within 2 seconds and must not replace the initial document.
+- Audited the current Runtime-owner request path: the request watcher observes the script context, invokes `Runtime.Interrupt`, and is joined before `ClearInterrupt`. The VM execution loop polls its interrupt flag. The supplied stack was truncated, so this audit alone does not establish whether the block is inside VM interruption, task cleanup, owner handoff, or navigation cleanup.
+- No production behavior changed pending a complete local goroutine dump.
+- Focused validation: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 10s`
+- Local validation pending. CI ignored completely.
