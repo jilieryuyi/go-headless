@@ -12841,4 +12841,20 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [ ] Run user-requested local Go tests when execution is available; GitHub source editing alone cannot execute them.
 - [x] Commit this planning clarification directly to `main`; no CI inspection.
 
-**Current validation status:** The recent Runtime-owner lifecycle and completion-queue regressions are present in `page_test.go`; their focused repeated runs and the full local suite remain unverified in this editing session. No test result is inferred from CI.
+**Current validation status:** User reported `go test ./... -count=1 -v -timeout 300s` completed successfully after Stage 1547. This is accepted as the latest local full-suite result; no duplicate run was performed. Focused repeated runs remain unverified in this editing session.
+
+
+### Stage 1548 — Page navigation candidate Runtime-owner transfer audit
+
+- [x] Record the user-reported successful full local test run: `go test ./... -count=1 -v -timeout 300s`; do not rerun it.
+- [x] Trace candidate Runtime-owner creation, ownership transfer at navigation commit, and deferred candidate cleanup.
+- [x] Confirm failed or superseded candidates close their candidate Runtime owner, while a committed candidate retains the owner as the active Page realm.
+- [x] Confirm the previous active owner is closed only after the replacement owner/document state has been published.
+- [x] Review existing Page regressions for failed navigation, supersession, and Page.Close; reuse `page_test.go`.
+- [ ] Add a focused regression that directly proves a failed candidate's Runtime owner is closed and cannot accept further work, if a stable test seam can be added without widening production APIs.
+- [ ] Add a paired regression proving a committed candidate's owner remains usable after deferred candidate cleanup.
+- [x] Ignore CI results completely.
+
+**Audit finding:** `Navigate` defers `candidate.close()`. The candidate closes its Runtime owner unless navigation reached `NavigationPhaseCommitted`; commit publishes the candidate owner as `p.jsOwner`, then closes the previous owner. Existing tests cover surrounding navigation outcomes, but do not directly assert the candidate-owner transfer/cleanup contract. No production code change is justified by this source audit.
+
+**Validation:** Full local suite passed per user report; focused owner-transfer regressions have not yet been added or run.
