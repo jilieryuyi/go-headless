@@ -2019,3 +2019,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this increment tests the direction-sensitive equation in combination with nested percentage references and border-box constraints.
 - **Commit:** `43da8ee8f5de2202f5bf84b1070270c337a8ff86`.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+## Stage 1269 — descendant percentage margins after nested BFC min/max sizing
+
+- **Coverage gap:** Existing nested BFC percentage-margin coverage checked fixed or percentage-derived containing widths, but did not explicitly prove that descendant margins use the final content width after the containing BFC's own min/max-width constraints.
+- **Regression:** Added `TestLayoutNestedBFCPercentageMarginsUseConstrainedContentWidth` to `layout_test.go`.
+- **Expected geometry:** The middle BFC has an 800px parent, width 25%, min-width 75%, and max-width 50%. Its final content width is 600px. Descendant margins resolve to 60px/30px on both axes, and auto content width is 510px.
+- **Production code:** No change; this stage isolates the reference-width handoff after min/max clamping.
+- **Commit:** `5d6f2ac04d3d090a0c227c3800ce21f18f944f7d`.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
