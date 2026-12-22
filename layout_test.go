@@ -4229,6 +4229,59 @@ func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 }
 
 // Stage 1197: unresolved percentage min-height does not block top-margin collapse.
+// A percentage min-height resolves against a definite containing block and
+// therefore prevents parent/child margin collapse at either vertical edge.
+func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
+	tests := []struct {
+		name string
+		childStyle string
+		wantOffset float64
+		wantHeight float64
+	}{
+		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 20, wantHeight: 100},
+		{name: "bottom edge", childStyle: "height: 10px; margin-bottom: 20px;", wantOffset: 0, wantHeight: 100},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html { height: 200px; margin: 0; }
+				body { height: 200px; margin: 0; }
+				.parent { min-height: 50%; }
+				.child { ` + tc.childStyle + ` }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+
+			var parent *LayoutBox
+			var findParent func([]*LayoutBox)
+			findParent = func(items []*LayoutBox) {
+				for _, item := range items {
+					if item.TagName == "div" && len(item.Children) == 1 &&
+						item.Children[0].TagName == "div" && item.Children[0].Content.Height == 10 {
+						parent = item
+						return
+					}
+					findParent(item.Children)
+					if parent != nil { return }
+				}
+			}
+			findParent(boxes)
+			if parent == nil {
+				t.Fatalf("could not find percentage-min-height parent and its 10px child: %+v", boxes)
+			}
+			child := parent.Children[0]
+			if got := child.Content.Y - parent.Content.Y; got != tc.wantOffset {
+				t.Errorf("child-to-parent content offset = %v, want %v", got, tc.wantOffset)
+			}
+			if got := parent.Content.Height; got != tc.wantHeight {
+				t.Errorf("parent content height = %v, want %v", got, tc.wantHeight)
+			}
+		})
+	}
+}
+
 func TestLayoutIndefinitePercentageMinHeightAllowsTopMarginCollapse(t *testing.T) {
 	source := `<html><head><style>
 		html, body { margin: 0; }
