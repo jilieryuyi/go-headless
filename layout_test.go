@@ -7307,3 +7307,47 @@ func TestLayoutNestedBFCRTLBorderBoxMinMaxPercentageMargins(t *testing.T) {
 			target.Content.Width, target.MarginLeft, target.MarginRight, target.Content.X, middle.Content.X+92)
 	}
 }
+
+
+// Stage 1269: percentage margins on descendants must use a nested BFC's
+// final content width after its own percentage min/max-width constraints.
+func TestLayoutNestedBFCPercentageMarginsUseConstrainedContentWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; width: 800px; }
+		.middle { display: flow-root; width: 25%; min-width: 75%; max-width: 50%; }
+		.target { display: flow-root; width: auto; margin-left: 10%; margin-right: 5%; margin-top: 10%; margin-bottom: 5%; height: 10px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected constrained nested BFC layout: %+v", boxes)
+	}
+	middle := boxes[0].Children[0].Children[0].Children[0]
+	target := middle.Children[0]
+	// The middle BFC's 75% min-width (600px) overrides its 50% max-width
+	// (400px). Descendant margins then resolve against the resulting 600px
+	// content width, not the pre-constraint 200px specified width.
+	const epsilon = 1e-9
+	if math.Abs(middle.Content.Width-600) > epsilon {
+		t.Errorf("middle content width = %v, want 600", middle.Content.Width)
+	}
+	if math.Abs(target.MarginLeft-60) > epsilon ||
+		math.Abs(target.MarginRight-30) > epsilon ||
+		math.Abs(target.MarginTop-60) > epsilon ||
+		math.Abs(target.MarginBottom-30) > epsilon {
+		t.Errorf("target margins = (%v,%v,%v,%v), want (60,30,60,30)",
+			target.MarginLeft, target.MarginRight, target.MarginTop, target.MarginBottom)
+	}
+	if math.Abs(target.Content.Width-510) > epsilon ||
+		math.Abs(target.Content.X-(middle.Content.X+60)) > epsilon ||
+		math.Abs(target.Content.Y-(middle.Content.Y+60)) > epsilon {
+		t.Errorf("target geometry = width:%v x:%v y:%v, want width:510 x:%v y:%v",
+			target.Content.Width, target.Content.X, target.Content.Y, middle.Content.X+60, middle.Content.Y+60)
+	}
+}
