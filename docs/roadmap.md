@@ -14978,3 +14978,11 @@ Status: regression committed; local validation pending.
 | Verify nested empty bottom-edge reconstruction retains percentage margins resolved against the containing block rather than the narrower child content box | Regression test committed; local validation pending | 100% implementation | Added a case to the existing `layout_test.go` module coverage: an 800px containing block, a 200px empty descendant, and `margin-bottom:10%` must preserve an 80px resolved authored margin and bottom-edge positive extremum. No new test file or production change. CI ignored. |
 
 - [Stage 1472 record](development/1472-stage-percentage-bottom-margin-reference-width.md)
+
+### Stage 1473 — stop nested empty bottom-strut traversal at BFC boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that a descendant `flow-root` terminates bottom-edge margin-strut collection and prevents its own descendants' signed margins from leaking outward | Regression test committed; local validation pending | 100% implementation | Added `TestLayoutNestedEmptyBottomMarginStrutStopsAtDescendantBFC` to the existing `layout_test.go`. The outer empty block contributes +12px; the nested BFC has +90px and its child -40px, neither of which may enter the outer bottom-edge strut. No production change or new test file. CI ignored. |
+
+- [Stage 1473 record](development/1473-stage-nested-empty-bottom-strut-bfc-boundary.md)
