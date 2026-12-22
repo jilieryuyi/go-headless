@@ -16928,3 +16928,55 @@ func TestLayoutEmptyTopMarginStrutStopsAtLeadingInlineContentThroughDisplayConte
 		})
 	}
 }
+
+
+// Stage 1568: trailing inline content inside flattened display:contents wrappers
+// blocks only the outer bottom-edge collapse; whitespace and display:none remain transparent.
+func TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents(t *testing.T) {
+	tests := []struct {
+		name   string
+		after  string
+		want   verticalMarginStrut
+	}{
+		{name: "trailing text", after: "trailing inline text", want: newVerticalMarginStrut(12)},
+		{name: "trailing inline element", after: `<span class="inline">inline</span>`, want: newVerticalMarginStrut(12)},
+		{name: "trailing whitespace remains transparent", after: "   ", want: newVerticalMarginStrut(90).add(12)},
+		{name: "trailing display none remains transparent", after: `<span class="hidden">hidden</span>`, want: newVerticalMarginStrut(90).add(12)},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.outer { margin-bottom: 12px; }
+				.contents-one, .contents-two { display: contents; }
+				.empty { height: 0; margin-bottom: 90px; }
+				.inline { display: inline; }
+				.hidden { display: none; }
+			</style></head><body>
+				<div class="outer"><div class="contents-one"><div class="contents-two"><div class="empty"></div>` + tc.after + `</div></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 {
+				t.Fatalf("body children = %d, want one outer block", len(body.Children))
+			}
+			outer := body.Children[0]
+			node := doc.QuerySelector(".outer")
+			if node == nil || node.node == nil || !layoutBoxMatchesNode(outer, node.node) {
+				t.Fatal("outer layout box does not match its source node")
+			}
+			got := emptyBlockBottomMarginStrut(node.node, outer, collectCSSRules(doc))
+			if got.positive != tc.want.positive || got.negative != tc.want.negative {
+				t.Errorf("bottom-edge extrema = (+%v,%v), want (+%v,%v)",
+					got.positive, got.negative, tc.want.positive, tc.want.negative)
+			}
+		})
+	}
+}
