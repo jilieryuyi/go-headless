@@ -8,10 +8,15 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Restore parsing/buildability of the block layout implementation | Awaiting validation | 90% | Prior syntax fix is committed; local `go test ./... -count=1 -v -timeout 10s` still needs to be run. |
-| Prevent async-script completion handoff stalls | In progress | 85% | Removed redundant per-result delivery goroutines and their second join; bounded the coordinator wait by execution-context cancellation and Runtime-owner shutdown. The reported HTTP-status regression remains the focused validation target. |
 | Verify vertical margin-collapse barriers and percentage-height definiteness | In progress | 94% | Bottom-edge collapse checks actual max-height clamping; corrected the initial/explicit `min-height:auto` case so its zero used minimum does not block collapse. Added a grouped regression. |
 | Continue block sizing and min/max-height edge-case coverage | In progress | 30% | Added a pre-collapse clamp check for absolute and definite-percentage `max-height`, accounting for border-box inner edges; further min/max precedence cases remain. |
 | Consolidate layout regression coverage | In progress | 68% | Added explicit `min-height:auto` plus non-clamping `max-height` coverage to the existing `layout_test.go`; no new test file. |
+
+## Script execution and Runtime scheduling
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent async-script completion handoff stalls | In progress | 85% | Removed redundant per-result delivery goroutines and their second join; bounded the coordinator wait by execution-context cancellation and Runtime-owner shutdown. The reported HTTP-status regression remains the focused validation target. |
 
 ## Validation policy
 
