@@ -2881,3 +2881,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; this stage adds focused regression coverage for the existing resolver.
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+## Stage 1422 — percentage height box-sizing and min/max constraints on empty atomic inline flow-root boxes
+
+- **Coverage gap:** Stage 1410 covered percentage height resolution and indefinite containing heights; Stage 1404 covered percentage `min-height` box sizing. The specified percentage `height` path and pixel `min-height`/`max-height` clamps were not yet exercised together with vertical padding/borders for empty atomic inline flow-root boxes.
+- **Regression coverage:** Added `TestLayoutEmptyInlineFlowRootPercentageHeightBoxSizingAndConstraints` to existing `layout_test.go`. Six cases cover content-box/border-box 50% height, max-height 80px and min-height 120px under both sizing modes, with 14px of vertical padding/border edges.
+- **Expected geometry:** Against a definite 200px containing height, 50% produces 100px content-box height or 86px border-box content height; max/min clamps preserve their expected outer heights of 80/120px for border-box and 94/134px for content-box.
+- **Production code:** Unchanged; this stage verifies existing percentage-height and constraint resolution paths.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
