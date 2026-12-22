@@ -12676,3 +12676,15 @@ Fix commit: `ec1ef20a1e7c6085140e90f241b78b2c71b17383`.
 - [x] Ignore CI results as requested.
 
 Implementation and regression tests committed directly to `main`; local validation remains pending.
+
+
+### Stage 1489 — CSS dimension token boundaries and escaped length units
+
+- [x] Share one normalization path for signed and non-negative pixel lengths.
+- [x] Decode CSS escapes in the `px` unit identifier consistently for ordinary and negative lengths.
+- [x] Reject whitespace between the numeric token and its unit (for example, `10 px`) instead of trimming it into a valid dimension.
+- [x] Add grouped table-driven regressions to the existing `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests; execution has not been performed in this editing session.
+- [x] Ignore CI results as requested.
+
+Implementation and regression tests committed directly to `main`; local validation remains pending.
