@@ -1848,3 +1848,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this is additional regression coverage.
 - **Commit:** `c2503592d45f35b0a7093413b6154516d27fafe0`.
 - **Validation:** Focused/full Go tests and vet have not been run in this session. CI ignored.
+
+
+### Stage 1167: empty-block margin strut through nested display: contents
+
+- **Coverage gap:** The ordinary empty-block sibling-strut regression covered a direct child, but not an empty block promoted through nested `display: contents` wrappers.
+- **Regression:** Updated the fixture in the existing `TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs` test so the empty block is nested under two `display: contents` elements.
+- **Expected behavior:** The wrappers generate no boxes and must not interrupt the margin strut. The preceding +20px, empty block +30px/-5px, and following +10px margins collapse to a 25px gap; outer BFC height remains 45px.
+- **Production code:** No change; this is a targeted regression for flattened layout children and margin-strut propagation.
+- **Commit:** `a9ebf0598d9ea51fda12ebe4bd6765681b69a1ff`.
+- **Validation:** Local focused/full Go tests and vet pending. CI ignored.
