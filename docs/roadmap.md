@@ -13466,3 +13466,14 @@ Status: regression committed; local validation pending.
 - [x] Assert zero-clamped content width and preserved horizontal edge geometry in `layout_test.go`.
 - [ ] Run the focused test and full local test/vet commands; repair failures and continue.
 - [ ] Ignore GitHub Actions results as requested.
+
+
+### Stage 1187 — Async task errors versus coordinator context errors
+
+**Status: fix committed; local validation pending.**
+
+- [x] Keep fatal task failures on the per-script result channel.
+- [x] Keep `done` scoped to parent-context cancellation/deadline.
+- [x] Preserve sibling cancellation and queued terminal results.
+- [ ] Repeat focused aggregate-budget and BF-068 navigation-fatal tests.
+- [ ] Run full Go suite and `go vet ./...`; record local results only.
