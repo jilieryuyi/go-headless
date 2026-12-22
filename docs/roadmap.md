@@ -15035,3 +15035,10 @@ Status: regression committed; local validation pending.
 | Verify first/last block-child discovery skips `display:none` siblings and follows nested `display:contents` flattening | Regression committed; local validation pending | 100% test implementation | Added one grouped regression to the existing `layout_test.go`. It checks the first visible block promoted through nested contents wrappers and the final visible block before a hidden trailing sibling. No production code change or new test file. CI ignored. |
 
 - [Stage 1479 record](development/1479-stage-inflow-child-discovery-hidden-siblings.md)
+
+
+### Stage 1480 — inline edge boundaries in in-flow child discovery
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover leading/trailing inline content, whitespace, and inline content before a later block in first/last child discovery | Regression committed; local validation pending | 100% test implementation | Added table-driven coverage to existing `layout_test.go`. No production behavior change and no additional test file. CI ignored. |
