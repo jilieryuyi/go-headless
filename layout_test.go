@@ -360,6 +360,7 @@ func TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse(t *testing.T) 
 		emptyTop string
 		emptyBottom string
 		afterMargin string
+		emptyStyle string
 		want float64
 		wantBoxes int
 	}{
@@ -398,6 +399,30 @@ func TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse(t *testing.T) 
 			want: 10,
 			wantBoxes: 3,
 		},
+		{
+			name: "nested contents keeps positive flow-root margins separate",
+			contents: `<div class="contents"><section class="contents"><article class="contents"><div class="empty"></div></article></section></div>`,
+			beforeMargin: "20px", emptyTop: "40px", emptyBottom: "50px", afterMargin: "30px",
+			emptyStyle: "display: flow-root;",
+			want: 90,
+			wantBoxes: 3,
+		},
+		{
+			name: "nested contents keeps negative flow-root margins separate",
+			contents: `<div class="contents"><section class="contents"><article class="contents"><div class="empty"></div></article></section></div>`,
+			beforeMargin: "-20px", emptyTop: "-40px", emptyBottom: "-50px", afterMargin: "-30px",
+			emptyStyle: "display: flow-root;",
+			want: -90,
+			wantBoxes: 3,
+		},
+		{
+			name: "nested contents keeps mixed-sign flow-root margins separate",
+			contents: `<div class="contents"><section class="contents"><article class="contents"><div class="empty"></div></article></section></div>`,
+			beforeMargin: "20px", emptyTop: "-40px", emptyBottom: "50px", afterMargin: "-30px",
+			emptyStyle: "display: flow-root;",
+			want: 0,
+			wantBoxes: 3,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -406,7 +431,7 @@ func TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse(t *testing.T) 
 				.parent { height: 0; }
 				.before { height: 10px; margin-bottom: ` + tc.beforeMargin + `; }
 				.contents { display: contents; margin-top: 900px; margin-bottom: 900px; padding: 40px; }
-				.empty { margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
+				.empty { ` + tc.emptyStyle + ` margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
 				.after { height: 10px; margin-top: ` + tc.afterMargin + `; }
 			</style></head><body><div class="parent">
 				<div class="before"></div>` + tc.contents + `<div class="after"></div>
