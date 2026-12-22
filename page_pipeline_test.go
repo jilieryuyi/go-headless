@@ -2568,7 +2568,7 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 				ownerDone = true
 			default:
 			}
-			t.Fatalf("timed out waiting for terminal async fetch result %d/6: budgetFailures=%d canceled=%d successful=%d activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v\\n%s", i+1, budgetFailures, cancelledResults, successfulResults, active, len(owner.completions), ownerDone, owner.executing.Load(), pageTestGoroutineDump())
+			t.Fatalf("timed out waiting for terminal async fetch result %d/6: budgetFailures=%d canceled=%d successful=%d activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v\n%s", i+1, budgetFailures, cancelledResults, successfulResults, active, len(owner.completions), ownerDone, owner.executing.Load(), pageTestGoroutineDump())
 		}
 	}
 	if budgetFailures != 1 { t.Fatalf("aggregate budget failures = %d, want 1", budgetFailures) }
@@ -2591,7 +2591,7 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 			ownerDone = true
 		default:
 		}
-		t.Fatalf("fetch coordinator did not finish after all six terminal results: activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v", active, len(owner.completions), ownerDone, owner.executing.Load())
+		t.Fatalf("fetch coordinator did not finish after all six terminal results: activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v\n%s", active, len(owner.completions), ownerDone, owner.executing.Load(), pageTestGoroutineDump())
 	}
 	fetcher.mu.Lock()
 	active := fetcher.active
