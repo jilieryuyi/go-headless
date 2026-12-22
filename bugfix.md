@@ -2856,3 +2856,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected geometry:** Every accepted arrangement retains the atomic inline boundary and produces 30px leading / 40px trailing gaps.
 - **Production changes:** None.
 - **Validation:** Focused/full Go tests pending user execution. CI ignored.
+
+## Stage 1372 — signed margins for inline flow-root list-item permutations
+
+- **Coverage gap:** Stage 1371 covered all six orderings of `inline`, `flow-root`, and `list-item`, both directly and through nested `display:contents`, but only with positive margins. Negative-margin separation was covered for the two-keyword form, not for the three-keyword list-item form.
+- **Change:** Expanded the existing grouped `TestLayoutModernInlineFlowRootListItemSeparatesAdjacentBlockMargins` table to exercise positive and negative leading/trailing margins for every keyword ordering and both direct/promoted placement paths. Expected gaps are +30px/+40px and -30px/-40px respectively.
+- **Production code:** Unchanged; this stage closes a regression-coverage gap in atomic inline boundary handling.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** Focused and full local Go tests have not been run in this GitHub editing session. Run `go test ./... -run '^TestLayoutModernInlineFlowRootListItemSeparatesAdjacentBlockMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 10s`. CI ignored.
