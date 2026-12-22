@@ -935,11 +935,16 @@ func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, rules []css
 	style := computeNodeStyle(node, rules)
 	_, hasWidth := layoutLengthValue(style["width"])
 	_, hasHeight := layoutLengthValue(style["height"])
+	minWidth, hasPositiveMinWidth := layoutLengthValue(style["min-width"])
+	minHeight, hasPositiveMinHeight := layoutLengthValue(style["min-height"])
 	edges := layoutLength(style["padding-left"]) + layoutLength(style["padding-right"]) +
 		layoutLength(style["padding-top"]) + layoutLength(style["padding-bottom"]) +
 		layoutLength(style["border-left-width"]) + layoutLength(style["border-right-width"]) +
 		layoutLength(style["border-top-width"]) + layoutLength(style["border-bottom-width"])
-	return hasWidth || hasHeight || edges > 0
+	return hasWidth || hasHeight ||
+		(hasPositiveMinWidth && minWidth > 0) ||
+		(hasPositiveMinHeight && minHeight > 0) ||
+		edges > 0
 }
 
 // isInlineLevelDisplay reports whether a computed display value has an
