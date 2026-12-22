@@ -2592,3 +2592,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify nested `display:contents` wrappers preserve empty descendant top/bottom margin struts through `overflow:clip`, while a promoted BFC descendant stops both edge chains | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents` to existing `layout_test.go`. Covers nested wrapper depth, positive and mixed-sign descendant margins, and a promoted `display:flow-root` boundary. Asserts top, bottom, and combined signed extrema directly. No production code change or new test file. Local focused/full validation pending; CI ignored. |
+
+### Stage 1518 — promoted empty sibling margin struts under overflow modes
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify multiple empty siblings promoted through nested `display:contents` wrappers: `overflow:clip` propagates signed edge extrema while `overflow:hidden` contains them as a BFC | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` to `layout_test.go`. Covers mixed-sign sibling margins and compares clip propagation with hidden containment. No production code change or new test file. |
