@@ -3138,3 +3138,17 @@ Test commits: `6d66dde2473cd28010ca37d78775f5288cb4b688` (initial regression), `
 - [x] Work directly on `main`; ignore CI results.
 
 Test commit: `ed5e0129b6c9dc43eb5f01baa617efa1d77abc0c`. Local validation pending.
+
+
+### Stage 1563 — three-child overflow:clip outer-edge margin isolation
+
+- [x] Add a three-empty-child regression for `overflow:clip`, with both interior sibling boundaries carrying extreme positive/negative margins.
+- [x] Route each visible child through `display:contents`; interleave hidden nodes with extreme margins.
+- [x] Assert top-edge strut contains only clip top + first child's top edge.
+- [x] Assert bottom-edge and combined outer struts contain only clip bottom + last child's bottom edge.
+- [x] Assert flattened LayoutBox-to-source-node identity and BFC isolation.
+- [x] Keep coverage in existing `layout_test.go`; no new test file.
+- [ ] Run focused/related layout tests, full local Go suite, and vet; record actual results.
+- [x] Work directly on `main`; ignore CI results.
+
+Test commit: `e1c6575a22c64cbbcd9b2c4d07fe7cabcde7ee16`. Local validation pending.
