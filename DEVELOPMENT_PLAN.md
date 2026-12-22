@@ -1541,3 +1541,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - [ ] Run `TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut` and related empty-block/BFC regressions locally.
 - [ ] Diagnose the remaining `TestLayoutIndefinitePercentageMinHeightAllowsBottomMarginCollapse/negative_child_margin` failure using the complete parent/child geometry from the local run.
 - CI results ignored by project instruction.
+
+
+### Stage 1329 — unresolved percentage min-height bottom-strut boundary
+
+**Status: IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Correct bottom-margin propagation when an auto-height parent has an unresolved percentage `min-height` and its top edge also collapses with its first child.
+- [x] Keep the child margin in the parent/child collapsed result, then expose the resulting parent `MarginBottom` as the strut adjoining the following sibling; do not leak the child's original positive/negative extrema beyond that parent boundary.
+- [x] Reuse the existing `TestLayoutIndefinitePercentageMinHeightAllowsBottomMarginCollapse` positive/negative table in `layout_test.go`; no new test file.
+- [ ] Run the focused indefinite-percentage min-height regression, adjacent min/max-height and full margin-strut regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1329 — unresolved percentage min-height bottom-strut boundary](docs/development/1329-stage-unresolved-percentage-min-height-bottom-strut-boundary.md)
