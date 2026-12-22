@@ -365,7 +365,7 @@ func TestPageJavaScriptExecutionHonorsContextCancellation(t *testing.T) {
 	select {
 	case err = <-navigateDone:
 	case <-time.After(3 * time.Second):
-		t.Fatalf("Navigate did not return after JavaScript context cancellation; elapsed=%s\\n%s",
+		t.Fatalf("Navigate did not return after JavaScript context cancellation; elapsed=%s\n%s",
 			time.Since(started), pageTestGoroutineDump())
 	}
 	if err == nil { t.Fatal("Navigate succeeded after JavaScript context cancellation") }
