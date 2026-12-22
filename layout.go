@@ -1332,10 +1332,9 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 	if establishesBlockFormattingContext(lastStyle) {
 		return strut
 	}
-	// An empty final block lets its top and bottom margins collapse
-	// together. Preserve the top edge as well as the descendant bottom edge
-	// so the parent's bottom strut contains the complete adjoining chain.
-	strut = strut.addStrut(emptyBlockTopMarginStrut(last, lastBox, rules))
+	// The bottom edge carries only the final descendant's bottom-edge
+	// strut. Its top margin may collapse with preceding empty siblings, but
+	// that adjoining chain is internal and must not leak into this edge.
 	return strut.addStrut(emptyBlockBottomMarginStrut(last, lastBox, rules))
 }
 
@@ -1365,12 +1364,6 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 		}
 		childBox := box.Children[boxIndex]
 		childStrut := emptyBlockTopMarginStrut(child, childBox, rules)
-		// The first in-flow child is the top edge of the parent. If it is
-		// empty, its bottom margin adjoins its own top margin and must be part
-		// of the same collapsed strut.
-		if boxIndex == 0 && childBox != nil && childBox.Content.Height == 0 {
-			childStrut = childStrut.addStrut(emptyBlockBottomMarginStrut(child, childBox, rules))
-		}
 		strut = strut.addStrut(childStrut)
 		boxIndex++
 	}

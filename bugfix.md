@@ -3565,3 +3565,15 @@ Updated the existing `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` cas
 - complete through strut: (+30px, -20px).
 
 The `overflow:hidden` BFC containment control remains unchanged. No production code or new test file was added. Focused and full local Go validation remain pending user execution; CI is ignored.
+
+
+## Stage 1518 follow-up — separate external edge struts from interior sibling margins
+
+The three reported failures exposed an overcorrection in the previous Stage 1518 follow-up. It had mixed interior adjoining margins into the wrapper's external edge struts:
+
+- `emptyBlockTopMarginStrut` added the first empty child's bottom margin to the parent's top edge. This inflated unrelated top-edge results (Stage 1336 all-positive: +30 instead of +10; Stage 1478 with `display:none`: +30 instead of +25).
+- `emptyBlockBottomMarginStrut` added the last empty child's top margin to the parent's bottom edge. This inflated the Stage 1518 bottom edge (+18 instead of +9).
+
+Corrected the model: top-edge collection follows only the first descendant's top-edge chain; bottom-edge collection follows only the last descendant's bottom-edge chain. Margins that adjoin between empty siblings remain internal. `emptyBlockMarginStrut` still unions the independent top and bottom extrema, so the through strut retains the complete signed collapse range.
+
+Updated the Stage 1518 clip case to expect top (+30,0), bottom (+9,-20), and through (+30,-20). This aligns with all three user-reported expected values. No new test file. Focused and full local Go validation remain pending user execution; CI is ignored.

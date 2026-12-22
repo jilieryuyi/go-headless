@@ -2611,3 +2611,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Align the promoted empty-sibling regression with the complete adjoining margin chain on both wrapper edges | Regression expectation corrected; local validation pending | 100% test correction | The first empty sibling's bottom margin (-12px) adjoins its top edge and the next sibling; the last empty sibling's top margin (+18px) adjoins its bottom edge and the preceding sibling. Updated the existing `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` expectations to retain top extrema (+30,-12) and bottom extrema (+18,-20), while the through strut remains (+30,-20). The `overflow:hidden` BFC control is unchanged. No production code change or new test file. Focused and full local Go validation remain pending; CI ignored.
+
+
+### Stage 1518 follow-up — keep empty sibling interior margins out of edge struts
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep first-child bottom margins and last-child top margins inside the adjoining empty-sibling chain instead of leaking them into the parent's external top/bottom edge struts | Production fix and grouped regression correction committed; local validation pending | 100% implementation | The previous follow-up incorrectly merged the first empty child's bottom strut into the parent's top-edge strut and the last empty child's top strut into its bottom-edge strut. Those margins adjoin sibling margins internally; they are not external edge margins. Removed both cross-edge unions from `emptyBlockTopMarginStrut` and `emptyBlockBottomMarginStrut`. The through-strut still unions top and bottom extrema, preserving the complete signed chain. Corrected Stage 1518 expected top (+30,0), bottom (+9,-20), through (+30,-20). This also restores the Stage 1336 all-positive top edge (+10,0) and Stage 1478 display:none top edge (+25,0). Tests remain in `layout_test.go`; no new test file. Local focused/full tests pending; CI ignored.
