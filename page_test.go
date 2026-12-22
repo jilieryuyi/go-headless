@@ -2976,6 +2976,27 @@ func TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence(t *testin
 		}
 	}
 
+	// An explicitly published maximum ID exhausts the shared sequence too;
+	// the automatic path must reject rather than wrap and reuse ID zero.
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 37,
+		id:         ^uint64(0),
+		kind:       "explicit-maximum-id",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); err != nil {
+		t.Fatalf("enqueue explicit maximum completion ID: %v", err)
+	}
+	if got := owner.completionSequence.Load(); got != ^uint64(0) {
+		t.Fatalf("sequence after explicit maximum ID = %d, want max uint64", got)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 37,
+		kind:       "generated-after-maximum",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerCompletionSequenceExhausted) {
+		t.Fatalf("generated enqueue after explicit maximum ID error = %v, want %v", err, errPageRuntimeOwnerCompletionSequenceExhausted)
+	}
+
 	release()
 	select {
 	case err := <-activeResult:
