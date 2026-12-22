@@ -758,6 +758,19 @@ func TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins(t *testing.T
 }
 
 
+
+func TestDisplayEstablishesBlockFormattingContextLegacyInlineBlock(t *testing.T) {
+	// inline-block is an inline-level outer display type. The current block
+	// layout tree intentionally omits inline-level boxes, so test its BFC
+	// classification directly rather than indexing it as a block sibling.
+	if !displayEstablishesBlockFormattingContext("inline-block") {
+		t.Fatal("inline-block must establish an independent formatting context")
+	}
+	if !establishesBlockFormattingContext(map[string]string{"display": "inline-block"}) {
+		t.Fatal("inline-block must establish a BFC for its in-flow descendants")
+	}
+}
+
 func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
@@ -766,7 +779,6 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 	}{
 		{name: "overflow hidden", bfc: "overflow: hidden;"},
 		{name: "overflow auto", bfc: "overflow: auto;"},
-		{name: "inline-block legacy display", bfc: "display: inline-block;"},
 		{name: "table legacy display", bfc: "display: table;"},
 		{name: "inline-table legacy display", bfc: "display: inline-table;"},
 		{name: "table-cell legacy display", bfc: "display: table-cell;"},
