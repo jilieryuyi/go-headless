@@ -19,9 +19,8 @@ panic, making the reported failure misleading.
 ## Change
 
 - Added an idempotent `releaseValidResponse` closure using `sync.Once`.
-- Registered cleanup immediately after the server so it runs before
-  `httptest.Server.Close` and releases the handler on every exit path.
-- Reused the same closure on the normal path to avoid double-close panics.
+- Registered idempotent cleanup after server creation and again after browser creation, ensuring the blocked handler is released before Browser.Close and `httptest.Server.Close` on every exit path.
+- Reused the same closure on the normal path to avoid double-close panics. The second defer also makes cleanup ordering explicit relative to Browser.Close.
 - Kept the regression in existing `page_test.go`; no new test file.
 - No production navigation behavior was changed because the truncated timeout
   output did not establish a production deadlock.
