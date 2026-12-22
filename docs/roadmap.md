@@ -15400,3 +15400,11 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 |---|---|---:|---|
 | Re-audit concurrent Page.Close shutdown and cleanup ownership | Source/test audit complete; failure boundary unconfirmed | 70% | The latest user-reported local run still names `TestPageConcurrentCloseWaitsForCleanup`. Current source was re-read; no production lock-order change is justified without the complete goroutine dump. |
 | Isolate the test, capture all goroutine frames, and fix the proven cause | Awaiting focused local output | 0% | Keep the regression in existing `page_test.go`; do not increase the normal package timeout. See [Stage 1587 investigation and diagnostic command](../DEVELOPMENT_PLAN.md#stage-1587--reconfirm-pageclose-concurrency-timeout-and-isolate-the-blocking-boundary). CI is ignored. |
+
+
+### Stage 1588 — Browser.Close concurrent cleanup timeout
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit current Browser.Close/Page.Close cleanup sequence and existing grouped regression | Audit complete; exact blocking frame unavailable | 65% | Latest local report identifies `TestBrowserConcurrentCloseWaitsForCleanup`. Browser snapshots pages while holding `b.mu`, releases it before closing pages, then closes `closeDone`; concurrent callers wait for that channel. |
+| Capture complete focused stack and repair only the proven synchronization defect | Awaiting local diagnostic output | 0% | Keep test in existing `page_test.go`. Run the Stage 1588 command in [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md#stage-1588--browserclose-concurrent-cleanup-timeout). CI ignored. |
