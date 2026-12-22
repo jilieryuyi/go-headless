@@ -2542,8 +2542,10 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 		t.Fatalf("create Runtime owner: %v", err)
 	}
 	defer owner.close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
+	results, done, err := page.startAsyncScriptResourceFetches(ctx, owner, []pageScript{
 		{src: "/first.js", order: 0}, {src: "/second.js", order: 1}, {src: "/cancelled-sibling.js", order: 2},
 		{src: "/cancelled-sibling-2.js", order: 3}, {src: "/queued-5.js", order: 4}, {src: "/queued-6.js", order: 5},
 	}, baseURL, NewResourceBudget(1024), 10)
