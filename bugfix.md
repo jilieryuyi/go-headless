@@ -1298,3 +1298,10 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   ```
 - If it times out, provide the complete D:\response-body-limit.log, including all goroutine stacks. The focused command avoids unrelated package builds and gives the runtime more time to emit a complete dump.
 - CI remains ignored; no Go test result is claimed by this source review.
+## Response-body over-limit timeout — phase checkpoints and focused runner (2026-12-22)
+
+- Added `t.Log` checkpoints to the existing `TestPageResponseBodyFailuresPreserveCommittedState` in `page_test.go`: stable navigation start/completion, committed Runtime seed start/completion, candidate navigation start/return, and committed Runtime verification start/completion. These checkpoints distinguish a hang inside candidate `Navigate` from a hang in later state verification or deferred cleanup when `-v` output is retained.
+- Added `ResponseBody` to `scripts/test-windows-d-drive.ps1`. It runs only `TestPageResponseBodyFailuresPreserveCommittedState/body_exceeds_navigation_limit`, with `-p 1`, `-count=1`, and `-timeout 30s`, while pinning Go temp/cache paths and saving the full output to `D:\go-headless-responsebody.log` by default.
+- Both changes are diagnostic/test-runner-only. No production code was changed, no new test file was added, and no test pass is claimed.
+- Run: `powershell -ExecutionPolicy Bypass -File .\scripts\test-windows-d-drive.ps1 -TestMode ResponseBody`.
+- Next: inspect the final checkpoint printed before timeout and the complete goroutine dump. CI ignored.
