@@ -2930,3 +2930,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent the regression test from dereferencing a nil value returned by `Runtime.Get` | Fixed in source; local validation pending | 100% source change | Root cause identified in the custom test executor: `headlessjs.Runtime.Get(name)` explicitly returns a Go nil `Value` when the global binding is absent. The assertion called `.ToBoolean()` directly on that nil interface, producing the reported nil-pointer panic. The test now checks the returned value before calling `.ToBoolean()`, so a missing async-error microtask state reports the intended ordering assertion instead of panicking. Commit: `5bf00f48b274783577f3b4b91c39815177652aa3`. Local validation pending; CI ignored. |
+
+
+### Async script error-event regression: register a standards-based listener (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure the regression test observes the dispatched script `error` event through the implemented EventTarget API | Fixed in source; local validation pending | 100% source change | Follow-up review found the test installed its handler with `target.Set("onerror", handler)`, but the current DOM bridge exposes `addEventListener`/`dispatchEvent` and does not implement the `onerror` event-handler IDL property. That setup could leave `asyncErrorMicrotask` absent even after the nil-value panic was fixed. The test now registers the callback using `addEventListener("error", handler)`, matching the bridge API and the event dispatched by `dispatchScriptError`. Commit: `0f0f634a3b701c3852466bdc42ce289c7c7c8a91`. Local validation pending; CI ignored. |
