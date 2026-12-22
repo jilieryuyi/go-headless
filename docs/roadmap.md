@@ -15094,3 +15094,12 @@ Fixed the two Stage 1484 test cases: actual newline characters now appear in the
 ### Stage 1486 follow-up — test fixture correction
 
 The reported `TestLayoutWhitespaceClassificationUsesCSSCharacters/css_spaces` failure was caused by the test fixture encoding escape sequences as literal backslash text. The fixture now constructs actual TAB/LF/FF/CR bytes explicitly; mixed NBSP input explicitly expects non-whitespace. Runtime validation is pending a local rerun. CI remains ignored per instruction.
+
+
+### Stage 1487 — CSS whitespace tokenization in layout keyword parsing
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Parse `display` and `contain` keyword lists using CSS whitespace only; NBSP must not split or trim tokens | Implementation and grouped regression coverage committed; local execution pending | 100% implementation | Added `trimCSSWhitespace` and `splitCSSWhitespace`; applied to atomic inline display, inline-level display, display BFC, and containment BFC classifiers. Tests remain in `layout_test.go`. CI ignored. |
+
+- [Stage 1487 record](development/1487-stage-css-whitespace-keyword-tokenization.md)
