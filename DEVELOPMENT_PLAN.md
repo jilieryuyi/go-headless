@@ -6291,3 +6291,26 @@ go test . -run '^TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancella
 go test . -run '^(TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp|TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1657:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Request cancellation remained authoritative while close overlapped the in-flight callback; the partial result was cleared and cleanup ran once. No duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1658 — Parent cancellation overrides an in-flight ordinary request error (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit parent-cancellation result precedence | Complete | 100% | Existing tests cover parent/request cancellation precedence when the callback succeeds or panics. Add the ordinary-error counterpart to ensure a callback's partial value and error cannot mask owner-context cancellation. |
+| Add grouped parent-cancellation/error regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerParentCancellationOverridesRequestError` to existing `page_test.go`. It cancels the owner context during an in-flight callback, then lets the callback return a partial value and sentinel error; it verifies `context.Canceled` wins, the value is cleared, owner shutdown completes, and cleanup runs exactly once. No production change or new test file. |
+| Validate parent-cancellation/error precedence | Pending user local run | 0% validation | Run the focused regression repeatedly, adjacent cancellation/error/panic and cleanup tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationOverridesRequestError$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp|TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
