@@ -757,3 +757,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Cover invalid list-item inner types | Added | 100% implementation | Added `ruby` + `list-item` negative cases. |
 | Keep tests consolidated | Complete | 100% implementation | Only existing `layout_test.go` changed; no new test file or production change. |
 | Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1094 — Distinguish ruby formatting from block formatting (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Add valid inline ruby display forms | Added | 100% implementation | Existing `TestIsInlineLevelDisplay` covers `inline ruby` and `ruby inline`. |
+| Assert ruby does not trigger BFC | Added | 100% implementation | Direct and style-map BFC classifiers are checked against both valid ruby keyword orders. |
+| Keep classifier responsibilities distinct | Covered | 100% implementation | Inline-level classification is tested independently from BFC trigger classification. |
+| Keep tests consolidated | Complete | 100% implementation | Only existing `layout_test.go` changed; no new test file or production change. |
+| Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
