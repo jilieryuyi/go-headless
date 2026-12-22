@@ -3818,3 +3818,15 @@ A deeper trace found the more fundamental defect in `vm.handleThrow`: it detecte
 - [x] Extend the existing interruption regression with try/call stack cleanup assertions.
 - [ ] Run focused and full local Go tests.
 - [x] CI ignored.
+
+
+
+### Stage 1548 — direct uncatchable interruption handler regression
+
+Added `TestUncatchableInterruptSkipsCatchAndFinally` to the existing `js/runtime_test.go`. The test interrupts execution from a Go callback while JavaScript is inside a try/catch/finally, then verifies that the original `InterruptedError` reaches the Go caller, neither JavaScript handler executes, and the VM try/call stacks are empty after unwinding.
+
+- [x] Cover catch-handler bypass for uncatchable interruption.
+- [x] Cover finally-handler bypass for uncatchable interruption.
+- [x] Assert VM try/call stack cleanup.
+- [ ] Run focused and full local Go tests.
+- [x] CI ignored.
