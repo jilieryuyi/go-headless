@@ -9,7 +9,7 @@
 - Prefer small, reviewable increments. Do not overwrite concurrent changes or force-update refs.
 - Every stage gets a development record under `docs/development/` describing scope, decisions, changed files, and verification.
 - Update `docs/roadmap.md` when milestone status or acceptance criteria change.
-- CI is validation evidence, not a development gate: queued or failed runs must be recorded and investigated, but must not stop unrelated planned increments. Never mark a stage validated without successful evidence for the exact relevant code head.
+- Ignore all CI runs and results completely. Do not inspect, monitor, record, wait for, or use CI status in development decisions. Use local targeted tests and local full-suite commands when available; record unexecuted validation honestly.
 - Never describe a partial subset as full browser or standards compatibility.
 
 ## Stages
@@ -17,9 +17,9 @@
 | Stage | Scope | Exit criteria |
 | --- | --- | --- |
 | 0. Repository audit and plan | Record baseline, architecture, constraints, and prioritized work | Audit and this plan committed; no unverified capability claims |
-| 1. DOM foundation | Define engine-owned node/attribute access and safe mutation semantics, then selectors/serialization gaps | API behavior documented; focused tests colocated; existing tests and CI pass |
-| 2. CSS correctness | Improve parser recovery/tokenization and selector/cascade behavior in bounded increments | Regression tests cover accepted syntax and malformed input; unsupported syntax is explicit |
-| 3. Layout correctness | Address documented block-flow gaps, beginning with empty-block and parent/child margin collapsing and BFC boundaries | Geometry fixtures cover positive, negative, and mixed margins; unsupported cases documented |
+| 1. DOM foundation | Define engine-owned node/attribute access and safe mutation semantics, then selectors/serialization gaps | API behavior documented; focused tests colocated; relevant local tests pass |
+| 2. CSS correctness | Improve parser recovery/tokenization and selector/cascade behavior in bounded increments | Regression tests cover accepted syntax and malformed input; unsupported syntax is explicit; relevant local tests pass |
+| 3. Layout correctness | Address documented block-flow gaps, beginning with empty-block and parent/child margin collapsing and BFC boundaries | Geometry fixtures cover positive, negative, and mixed margins; unsupported cases documented; relevant local tests pass |
 | 4. Paint pipeline | Display list, raster backend, paint primitives, then image encoding and screenshot API | Deterministic image fixtures; CGO-disabled tests pass |
 | 5. Runtime/platform | Evaluate JavaScript and browser-platform work only after static rendering foundations | Explicit engine boundary, per-page isolation, resource/security limits, compatibility tests |
 
@@ -12828,3 +12828,17 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Keep ordinary Go errors catchable by requiring the existing uncatchable marker.
 - [ ] Verify wrapped interruption, recovery, and Promise regression tests locally.
 - [x] CI ignored.
+
+
+
+### Stage 1547 — align development tracking with the current working agreement
+
+- [x] Reconfirm that the target branch is `main` and retain the existing direct-commit workflow.
+- [x] Remove CI pass/fail as a stage exit criterion; ignore CI runs and results completely.
+- [x] Keep local validation evidence separate from CI and never claim a local test passed unless it was actually executed.
+- [x] Preserve the existing grouped-test policy; do not add a test file for a regression that belongs in an existing module test file.
+- [ ] Continue the Runtime-owner / Page lifecycle work only against a concrete local failure or a source-level defect with a focused regression.
+- [ ] Run user-requested local Go tests when execution is available; GitHub source editing alone cannot execute them.
+- [x] Commit this planning clarification directly to `main`; no CI inspection.
+
+**Current validation status:** The recent Runtime-owner lifecycle and completion-queue regressions are present in `page_test.go`; their focused repeated runs and the full local suite remain unverified in this editing session. No test result is inferred from CI.
