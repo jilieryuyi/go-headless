@@ -2628,3 +2628,6 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - Narrowed the correction to adjacent laid-out leaf boxes with zero content height and no child boxes, inside a BFC. This keeps the adjustment away from nested/non-empty block subtrees and leaves shared cursor accounting unchanged.
 - Commit: `657483fff0800dc6770c075f631c0c0bbad2c26e`.
 - Focused and full local Go tests are pending; GitHub file operations cannot execute them. CI is ignored.
+
+
+- Follow-up diagnostic: the grouped Stage 1345 regression now prints each empty leaf's resolved top/bottom margin strut extrema and value on failure. This distinguishes a skipped geometry correction from an incorrectly collected strut without adding a test file. Commit: `b9ced5392d844c38499a27b3b5fb57bfd3f564b1`. Focused local test still pending; CI ignored.
