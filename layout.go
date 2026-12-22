@@ -189,13 +189,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		collapseLastChildBottom = layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight)
 	}
 	if collapseLastChildBottom {
-		collapseLastChildBottom = !layoutMaxHeightConstrainsContent(
-			style["max-height"], hasDefiniteHeight, availableHeight, contentHeight,
-			borderBox, verticalInnerEdges,
+		collapseLastChildBottom = layoutMinHeightAllowsBottomMarginCollapse(
+			style["min-height"], hasDefiniteHeight, collapseFirstChildTop,
 		)
-	}
-	if collapseLastChildBottom {
-		collapseLastChildBottom = zeroMinHeight
 	}
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
 		lastChildBox := box.Children[len(box.Children)-1]
@@ -349,6 +345,18 @@ func layoutMaxHeightAllowsEmptyBlockCollapse(value string, hasDefiniteHeight boo
 	}
 	// Invalid or unsupported declarations are ignored by layoutBlock.
 	return true
+}
+
+
+// layoutMinHeightAllowsBottomMarginCollapse applies the CSS 2.1/2.2 special
+// min-height rule: a non-zero min-height on an auto-height block prevents its
+// last child's bottom margin from reaching the parent's bottom margin only
+// when the parent's top margin also collapses with its first in-flow child.
+func layoutMinHeightAllowsBottomMarginCollapse(value string, hasDefiniteHeight, topMarginCollapsed bool) bool {
+	if !topMarginCollapsed {
+		return true
+	}
+	return layoutMinHeightAllowsMarginCollapse(value, hasDefiniteHeight)
 }
 
 // layoutMinHeightAllowsMarginCollapse reports whether min-height contributes
