@@ -2660,3 +2660,13 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Regression placement:** Reuses `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` in `layout_test.go`; no new test file.
 - **Commit:** `4d4226fcb8e4e251931e8edaacf39b2a881e04b6`.
 - **Validation:** Awaiting user-local focused and full Go test output. CI ignored.
+
+
+## Stage 1349 — remove over-restrictive BFC gate
+
+- **Observed failures:** The latest local run still reported `-7px` for both inline-separated cases and `-20px` for whitespace, matching the normal `advanceBlockFlow` result rather than the intended visual-edge correction.
+- **Change:** Removed `establishesBlockFormattingContext(style)` from the special empty-sibling correction guard. The margin behavior being corrected is about adjoining empty sibling edges and inline separation; restricting the correction to a parent classified as BFC is an unnecessary precondition. Keep the empty-height and leaf checks to avoid touching non-empty descendants.
+- **Expected fixture results:** `23px` across a real inline separator and `10px` across transparent whitespace.
+- **Regression placement:** Existing `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` in `layout_test.go`; no new test file.
+- **Commit:** `d29cea644581742e501e4d5b52330f312ab21d67`.
+- **Validation:** Pending user-local focused and full test output. CI ignored.
