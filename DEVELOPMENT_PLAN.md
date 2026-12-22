@@ -2538,3 +2538,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify an auto-height nested flow-root honors border-box min-height over max-height when natural content exceeds both constraints, without making descendant percentage heights definite | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCAutoHeightBorderBoxMinHeightOverridesMaxHeightAboveNaturalContent` to the existing `layout_test.go`. The 160px border-box min-height wins over 100px max-height and leaves 130px content after 30px vertical edges. Natural descendant content is 180px and overflows; the descendant's 50% height must remain auto because the middle BFC's specified height is auto. No production change or new test file. Focused Stages 1502–1508 and full local validation pending. CI ignored. |
+
+### Stage 1509 — overflow:auto scroll-container auto height remains indefinite for descendant percentages
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify an `overflow:auto` scroll container establishes a BFC without making its auto used height definite for descendant percentage min/max-height and percentage height | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCOverflowAutoHeightScrollContainerDoesNotResolveDescendantPercentageMinMaxHeight` to the existing `layout_test.go`. The scroll container's auto content height is 130px (70px inner border-box plus 60px filler), but the inner 60% min-height/40% max-height must remain unresolved; otherwise min-height would win at 78px. The inner stays at 40px natural content height and its 50% child remains auto at 40px. No production change or new test file. Focused Stages 1507–1509 and full local validation pending. CI ignored. |
