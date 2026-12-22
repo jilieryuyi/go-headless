@@ -3920,3 +3920,12 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - 2026-12-23: BF-118 watchdog now wraps the test session's existing Runtime-owner wake handler and records entry/return. This isolates a stall in the post-completion Runtime job/microtask pump from a stall in navigation-side error dispatch or request handoff. The wrapper is confined to the regression test and delegates to the original handler. Commit: `d7e651b4fc38c9c894b07d8f908b7766a738b75b`. Validation still requires the focused local test.
 
 - 2026-12-23: BF-118 test diagnostics now include native markers called from the async script's `onerror` handler and its queued microtask. This distinguishes a stall before event-listener invocation from a stall during/after microtask execution. Markers are test-only and do not change production dispatch behavior. Commit: `b4dea71e28e5e93fe65ae227a692f574572abfff`. Focused local validation pending.
+
+
+## 2026-12-23 — Build failure: undefined diagnosticPhase in page_pipeline_test.go
+
+- **Reported error:** `go test ./... -count=1 -v -timeout 10s` fails to compile because `diagnosticPhase` is undefined at lines 2959 and 2961.
+- **Root cause:** a stale test-only wrapper around `session.owner.wakeHandler` called `diagnosticPhase.Store(...)`, but the diagnostic variable was not declared in this test. The wrapper was temporary observability instrumentation and was not part of the behavior being tested.
+- **Change:** removed the entire wrapper from the existing parser-blocking script failure regression in `page_pipeline_test.go`; did not add a test file or alter production code.
+- **Commit:** `1e75e0c4e0531fab2ec8dcce4162604dc7c1651d`.
+- **Validation:** source-level compile error addressed; local Go test execution is not available through the GitHub editing connection. Await the user's next local `go test ./... -count=1 -v -timeout 10s` result. CI ignored as requested.
