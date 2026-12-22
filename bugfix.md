@@ -3298,3 +3298,13 @@ Code inspection shows `Page.Close()` marks the page closed and increments `navSe
 No production code changed: current locking/sequence checks already implement the expected cancellation boundary. The regression remains in `page_test.go`; no new test file.
 
 **Status:** test implementation committed; focused and full local validation pending. CI ignored.
+
+## Stage 1497 — Page.Close blocked behind an executing Eval
+
+**Root cause:** `Page.Eval` holds `jsMu` while waiting for `pageRuntimeOwner.doForGeneration` to finish. The Runtime owner interrupts JavaScript when its stop channel closes. Previously, `Page.Close` tried to acquire `jsMu` before calling `owner.close()`, so an infinite Eval held the lock while waiting for the very shutdown signal that Close could not send until it acquired that lock. Eval's own execution deadline eventually interrupted the script, but Close could be delayed until that deadline.
+
+**Fix:** `Close` now snapshots `jsOwner` while holding `jsMu`, releases the mutex, calls `owner.close()` so the owner's stop watcher can interrupt active JavaScript, then reacquires `jsMu` and clears the owner/generation only if the page still points to that same owner. `Eval` checks the closed flag under `navMu` before acquiring `jsMu`; the locks are not nested, avoiding a new lock-order inversion.
+
+**Regression:** added `TestPageCloseInterruptsInFlightEval` in the existing `page_test.go`. It starts an infinite Eval, waits until the Runtime owner reports execution, calls Close, requires Close and Eval to finish within 2 seconds, checks the owner terminates, and verifies Eval after Close is rejected.
+
+**Status:** production fix and regression test committed to main; local focused/full test validation pending. No additional test file. CI ignored.
