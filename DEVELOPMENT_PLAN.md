@@ -1868,3 +1868,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Gate the visual sibling-edge correction with the same semantic empty-block margin-collapse predicate used by block-flow advancement | Implemented; local validation pending | 100% implementation | Replaced shallow zero-height/no-children checks with `isEmptyBlockForMarginCollapse` for both adjacent flow boxes. This aligns the special geometry adjustment with actual empty-block eligibility, including nested collapsible block chains and BFC/inline/size barriers, rather than treating every zero-height leaf-shaped box as an eligible empty block. Parent cursor and content sizing remain unchanged. Existing grouped regression reused; no new test file. CI ignored. |
+
+
+### Stage 1360–1362 — visibility-hidden inline participation through contents
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep visibility-hidden inline descendants as inline-formatting boundaries | Implemented; validation pending | 100% implementation | Existing grouped layout regression covers direct hidden inline content, nested inline descendants, and inherited visibility from a transparent contents wrapper. visibility:hidden affects painting, not layout participation. |
+| Preserve hidden inline boundaries while skipping display:none descendants | Implemented; validation pending | 100% implementation | Existing grouped regression covers hidden inline descendants suppressed by display:none, hidden siblings after a visible inline boundary, and inherited visibility through nested display:contents. |
+
+### Stage 1363 — inherited visibility on empty blocks through nested contents wrappers
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve empty-block margin participation when visibility:hidden is inherited through nested display:contents wrappers | Regression added; validation pending | 100% test implementation | Added a case to the existing TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut group. A visibility:hidden; display:contents wrapper and a nested contents wrapper promote an empty block whose visibility is inherited; its margins must still join the same empty-block strut. No production code or new test file. Local focused/full Go test execution remains pending; CI ignored. |
