@@ -14449,21 +14449,42 @@ func TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents(t *testing.T
 func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 	tests := []struct {
 		name string
-		overflow string
+		overflowCSS string
 		wantTopPositive, wantTopNegative float64
 		wantBottomPositive, wantBottomNegative float64
 		wantThroughPositive, wantThroughNegative float64
 	}{
 		{
 			name: "clip merges promoted empty siblings",
-			overflow: "clip",
+			overflowCSS: "overflow: clip;",
 			wantTopPositive: 30,
 			wantBottomPositive: 9, wantBottomNegative: -20,
 			wantThroughPositive: 30, wantThroughNegative: -20,
 		},
 		{
+			name: "single-axis clip merges promoted empty siblings",
+			overflowCSS: "overflow-x: clip; overflow-y: visible;",
+			wantTopPositive: 30,
+			wantBottomPositive: 9, wantBottomNegative: -20,
+			wantThroughPositive: 30, wantThroughNegative: -20,
+		},
+		{
+			name: "clip auto computes to hidden auto and contains siblings",
+			overflowCSS: "overflow: clip auto;",
+			wantTopPositive: 7,
+			wantBottomPositive: 9,
+			wantThroughPositive: 9,
+		},
+		{
+			name: "clip scroll computes to hidden scroll and contains siblings",
+			overflowCSS: "overflow-x: clip; overflow-y: scroll;",
+			wantTopPositive: 7,
+			wantBottomPositive: 9,
+			wantThroughPositive: 9,
+		},
+		{
 			name: "hidden contains promoted empty siblings",
-			overflow: "hidden",
+			overflowCSS: "overflow: hidden;",
 			wantTopPositive: 7,
 			wantBottomPositive: 9,
 			wantThroughPositive: 9,
