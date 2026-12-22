@@ -3183,7 +3183,13 @@ func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testi
 
 func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{"/sibling.js": 5 * time.Second},
+		delays: map[string]time.Duration{
+			"/sibling-1.js": 5 * time.Second,
+			"/sibling-2.js": 5 * time.Second,
+			"/sibling-3.js": 5 * time.Second,
+			"/sibling-4.js": 5 * time.Second,
+			"/sibling-5.js": 5 * time.Second,
+		},
 		failures: map[string]error{
 			"/fatal.js": fmt.Errorf("%w: injected async source budget failure", errResourceBudgetExceeded),
 		},
@@ -3204,15 +3210,33 @@ func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t 
 	}
 	defer candidate.close()
 
-	fatal := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
-		{Key: "src", Val: "/fatal.js"}, {Key: "async", Val: ""},
-	}}
-	sibling := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
-		{Key: "src", Val: "/sibling.js"}, {Key: "async", Val: ""},
-	}}
-	fatal.NextSibling, sibling.PrevSibling = sibling, fatal
-	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: fatal, LastChild: sibling}
-	fatal.Parent, sibling.Parent = body, body
+	// Exceed the four-worker limit so this regression covers both in-flight
+	// sibling cancellation and terminal results for jobs still queued when the
+	// fatal resource-budget error stops the pool.
+	sources := []string{
+		"/fatal.js",
+		"/sibling-1.js",
+		"/sibling-2.js",
+		"/sibling-3.js",
+		"/sibling-4.js",
+		"/sibling-5.js",
+	}
+	scripts := make([]*xhtml.Node, 0, len(sources))
+	for _, src := range sources {
+		script := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+			{Key: "src", Val: src}, {Key: "async", Val: ""},
+		}}
+		if len(scripts) > 0 {
+			previous := scripts[len(scripts)-1]
+			previous.NextSibling = script
+			script.PrevSibling = previous
+		}
+		scripts = append(scripts, script)
+	}
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: scripts[0], LastChild: scripts[len(scripts)-1]}
+	for _, script := range scripts {
+		script.Parent = body
+	}
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
