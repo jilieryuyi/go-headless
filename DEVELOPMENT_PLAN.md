@@ -1972,3 +1972,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Promote empty atomic inline flow-root boxes with positive percentage `min-height` only when their containing block has a definite height | Implementation and regression committed; local validation pending | 100% implementation | Passed containing-block available height and definiteness into the atomic-inline promotion predicate. Positive percentage `min-height` now triggers layout only when the containing block height is definite and positive; used height is resolved by the existing block height constraint logic. Added `TestLayoutEmptyInlineFlowRootPercentageMinimumHeightRequiresDefiniteContainingHeight` to existing `layout_test.go`, covering a 25% minimum against 200px (50px) and an auto-height parent (unresolved/no atomic layout box). No new test file. CI ignored. |
+
+### Stage 1404 — percentage min-height box-sizing regression coverage
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify percentage `min-height` on empty atomic inline flow-root boxes preserves content-box and border-box sizing | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyInlineFlowRootPercentageMinimumHeightBoxSizing` to existing `layout_test.go`. With a 200px definite containing height, 25% min-height, and 14px total vertical padding/border edges, content-box yields 50px content / 64px outer height; border-box yields 36px content / 50px outer height. Exercises the existing border-box edge conversion without duplicating sizing logic. No new test file. CI ignored. |
