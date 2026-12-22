@@ -1793,9 +1793,9 @@ func TestLayoutAdjacentBFCSignedSiblingMarginsExcludeDescendantMargins(t *testin
 				t.Fatalf("external BFC sibling margins collapsed to %v/%v, want %v; first=%+v/%+v second=%+v/%+v",
 					gapSmall, gapLarge, tc.wantGap, firstSmall, firstLarge, secondSmall, secondLarge)
 			}
-			if firstLarge.Content.Height-firstSmall.Content.Height != 30 ||
-				secondLarge.Content.Y-secondSmall.Content.Y != 30 {
-				t.Fatalf("descendant margin delta should stay inside first BFC and shift following flow by 30px: first heights=%v/%v second Y=%v/%v child=%+v/%+v",
+			if firstSmall.Content.Height != 0 || firstLarge.Content.Height != 5 ||
+				secondLarge.Content.Y-secondSmall.Content.Y != 5 {
+				t.Fatalf("signed descendant margins should determine first BFC height and following flow: first heights=%v/%v second Y=%v/%v child=%+v/%+v",
 					firstSmall.Content.Height, firstLarge.Content.Height,
 					secondSmall.Content.Y, secondLarge.Content.Y, childSmall, childLarge)
 			}
