@@ -2526,3 +2526,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify an auto-height nested flow-root remains indefinite for descendant percentage heights when conflicting border-box min/max constraints both fall below its vertical edges | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCBorderBoxMinMaxBelowVerticalEdgesDoesNotResolveDescendantPercentageHeight` to the existing `layout_test.go`. The middle flow-root has 15px of vertical edges, `min-height: 8px`, and `max-height: 4px`; the used content height floors at zero, but these constraints must not turn its specified auto height into a definite containing-block height. Its 50% child therefore remains auto-sized by 40px natural content. No production change or new test file. Focused Stages 1502–1506 and full local validation pending. CI ignored. |
+
+### Stage 1507 — border-box max-height clamp preserves auto-height BFC indefiniteness
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a border-box max-height clamp on an auto-height nested flow-root subtracts vertical edges correctly without making descendant percentage heights definite | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedBFCAutoHeightBorderBoxMaxHeightDoesNotResolveDescendantPercentageHeight` to the existing `layout_test.go`. A 100px border-box max-height with 30px vertical padding/border clamps the middle BFC content box to 70px, while its specified height remains auto. A descendant `height: 50%` must therefore remain auto and retain its 140px natural content height. No production change or new test file. Focused Stages 1502–1507 and full local validation pending. CI ignored. |
