@@ -12925,3 +12925,16 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Ignore CI completely.
 
 **Commit:** `83b8883d19c955df464d308448fc35d934d00c18`.
+
+
+### Stage 1554 — Browser.Close racing an in-progress Page.Close
+
+- [x] Record the user's report that `go test ./... -count=1 -v -timeout 300s` passed in full; do not rerun it.
+- [x] Review Page/Browser/Runtime-owner shutdown and lock ordering. No production deadlock or registry race was established from the current implementation.
+- [x] Add `TestBrowserCloseWaitsForConcurrentPageClose` to the existing `page_test.go` to cover the missing cross-layer close interleaving.
+- [x] Assert Browser.Close joins the Page.Close cleanup, both close calls finish after the held page-state lock is released, repeated Page.Close remains safe, and NewPage rejects the closed Browser.
+- [ ] Await local execution of the new regression test/full suite; this editing session did not run Go tests.
+- [x] Ignore CI completely.
+
+**Test commit:** `4e85602a13ee16316309ad7038f1e9e36c3db512`.
+**Validation:** The user-reported full suite passed before this new test was added. The Stage 1554 test itself is pending local validation.
