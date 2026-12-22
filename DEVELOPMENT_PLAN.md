@@ -3263,3 +3263,12 @@ Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation 
 | Local focused/full test and stack-based confirmation | Awaiting user output | 0% | Need the complete goroutine dump, especially goroutines blocked in `Page.Close`, `pageRuntimeOwner.run`, `Browser.Close`, or holding `jsMu/ownerMu/browser.mu`. CI ignored. |
 
 No source change in this stage: current evidence is insufficient to safely change production synchronization. Continue on `main`; keep regressions in existing `page_test.go`.
+
+
+
+### Stage 1574 — exercise Runtime-owner shutdown in concurrent Page.Close regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Make `TestPageConcurrentCloseWaitsForCleanup` cover a live idle Runtime owner | Implemented; local validation pending | 100% implementation | Source inspection found the test's fresh Page had `jsOwner == nil`, despite its comment describing Runtime-owner detachment. The existing test now installs an idle owner for generation 1 before holding `jsMu`, so the first Close must stop/wait for the owner before it can proceed to page-state cleanup; the test also asserts `owner.done` is closed after both Close calls return. Changes stay in existing `page_test.go`; no production lock changes or new test files. |
+| Verify focused regression and full suite locally | Awaiting user output | 0% | Run the focused test repeatedly, then the requested full test command. CI ignored. |
