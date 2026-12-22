@@ -895,7 +895,13 @@ func TestPageSuppressesOnChangeFromReplacedDocument(t *testing.T) {
 }
 
 func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
+	requestStarted := make(chan struct{})
+	releaseRequest := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/1" {
+			close(requestStarted)
+			<-releaseRequest
+		}
 		w.Header().Set("X-Page-Path", r.URL.Path)
 		_, _ = w.Write([]byte("<html><head><title>"+r.URL.Path+"</title></head><body><p>content</p></body></html>"))
 	}))
@@ -918,6 +924,7 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	}()
 	go func() {
 		defer group.Done()
+		<-requestStarted
 		for i := 0; i < 40; i++ {
 			_ = page.Document()
 			_, _ = page.Title()
@@ -929,6 +936,7 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 				_, _ = page.Layout()
 			}
 		}
+		close(releaseRequest)
 	}()
 	group.Wait()
 	close(errCh)
