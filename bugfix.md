@@ -4151,3 +4151,12 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - Cleanup: Browser.Close runs with a bounded wait so a stuck Runtime cannot mask the primary test failure with an outer test timeout.
 - Scope: existing page_test.go only; no production lock/interruption changes and no new test file. Directly on main; CI ignored.
 - Validation: local focused/full test runs pending. The incomplete stack does not yet prove a production Runtime interruption defect.
+
+
+### BF-127 follow-up — eliminate the signal-before-loop race
+
+- Further review found that the Stage 1576 host signal was emitted immediately before the JavaScript infinite loop. The test could receive the signal and cancel before execution had actually entered the loop.
+- The signal now runs from inside the loop, after the DOM mutation; a `sync.Once` guard makes repeated loop callbacks safe.
+- Re-reviewed the owner request cancellation path: it interrupts the active Runtime, waits for the request callback to finish, clears the interrupt, and publishes the request result. `Page.Eval` releases `jsMu` before calling `notifyChangeSync` for pending mutations.
+- No production synchronization change was made because the original timeout report omitted the blocked goroutine stacks. Local validation remains pending.
+- Test commit: `2dc941d3339918772a203c954c7c3d8aea29cab2`.
