@@ -3026,8 +3026,10 @@ func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.
 	owner.notify()
 
 	requestStarted := make(chan struct{})
+	requestAttempting := make(chan struct{})
 	requestResult := make(chan error, 1)
 	go func() {
+			close(requestAttempting)
 		_, err := owner.doForGeneration(context.Background(), 29, func(*headlessjs.Runtime) (any, error) {
 			close(requestStarted)
 			return nil, nil
@@ -3035,6 +3037,11 @@ func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.
 		requestResult <- err
 	}()
 
+	select {
+	case <-requestAttempting:
+	case <-time.After(time.Second):
+		t.Fatal("competing request goroutine did not start")
+	}
 	release()
 	select {
 	case err := <-activeResult:
@@ -3048,7 +3055,6 @@ func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.
 	deadline := time.NewTimer(2 * time.Second)
 	defer deadline.Stop()
 	requestDone := false
-	wakeDone := false
 	for !requestDone || wakeCalls.Load() < completionCount+1 || applied.Load() != completionCount {
 		select {
 		case err := <-requestResult:
