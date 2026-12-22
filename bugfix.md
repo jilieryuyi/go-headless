@@ -530,3 +530,5 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Regression:** Existing `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` already asserts exactly one aggregate-budget result, cancellation results for siblings/queued jobs, one successful result, and a nil coordinator result when the parent context remains active.
 - **Commit:** `93e13f2dd6da203f1a869dfc8a06fb9f73763883`.
 - **Validation:** Not executed in this environment. Run the reported test repeatedly, BF-068 navigation-fatal regression, parent cancellation and owner shutdown tests, then `go test ./... -count=1 -v -timeout 10s` and `go vet ./...`. Ignore all CI results.
+
+- **Follow-up:** The same reported output persisted after the first channel-contract change. Hardened the coordinator to capture `parentDone := ctx.Done()` before creating the internal worker context and to return a parent error only if that parent signal is actually closed. This makes the separation explicit rather than relying on a late `ctx.Err()` read. **Follow-up commit:** `042395c387ce7c78fd398063d863871cb0d74676`. Local validation remains pending.
