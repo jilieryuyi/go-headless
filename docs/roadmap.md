@@ -13923,3 +13923,13 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [x] Extend the nested-contents regression to verify inherited RTL direction on a promoted child and sibling margin collapse across nested contents wrappers.
+
+
+### Stage 1245 — Verify empty-block margin flow through `display: contents`
+
+**Status: REGRESSION COVERAGE ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover an empty `display: contents` wrapper between adjacent block siblings; wrapper margins/padding must not create a box or affect the gap.
+- [x] Cover an empty block promoted from a contents wrapper; its own margins must participate in the formatting parent's sibling margin strut.
+- [x] Keep the cases in the existing layout margin-collapse test file.
+- [ ] Run focused contents/margin tests and full local suite; record actual results. CI ignored.
