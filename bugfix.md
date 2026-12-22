@@ -2693,3 +2693,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Reason:** Zero content height and a leaf-shaped LayoutBox are not by themselves the CSS empty-block margin-collapse criteria. The shared predicate also checks descendant inline content, BFC boundaries, vertical edges, and min/max/definite-height constraints. This prevents the special correction from applying to boxes that merely happen to have zero height.
 - **Scope:** Geometry correction only; `advanceBlockFlow`, parent flow cursor, and content-height accounting remain unchanged. Existing grouped regression remains in `layout_test.go`; no new test file.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+## Stage 1353 — follow-up audit for display:contents inline-separated empty blocks
+
+- **Scope:** Continue the existing Stage 1345 regression in `layout_test.go`; its three subtests cover non-whitespace text, an inline element, and whitespace-only content through nested `display:contents` wrappers.
+- **Source audit:** `flattenedLayoutChildren` recursively expands `display:contents` and preserves text nodes. The layout loop treats non-whitespace text as an inline boundary and whitespace-only text as transparent. The Stage 1352 correction then uses `isEmptyBlockForMarginCollapse` and calculates separate through-strut sums for inline boundaries versus one combined strut for transparent whitespace.
+- **Current assessment:** The source paths and expected equations are identifiable, but the latest user-local numeric failure output is not present in this task turn. A safe production change cannot be selected from the test names alone; changing the eligibility gate or cursor accounting without those values risks undoing Stages 1347–1352.
+- **Next action:** Request/use the exact latest three subtest outputs, then correct only the failing layer (empty-block eligibility, flattened boundary propagation, or visual content-edge shift). Keep all regression coverage in `layout_test.go`.
+- **Validation:** Not run here; the GitHub repository connector cannot execute local Go commands. CI ignored.
