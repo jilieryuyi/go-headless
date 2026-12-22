@@ -13024,7 +13024,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 **Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
 
 - [x] Add grouped coverage for non-whitespace text and inline-element content inside an otherwise zero-height separator between BFC roots.
-- [x] Verify inline content prevents the separator from transmitting its top/bottom margin strut.
+- [x] Verify inline content prevents the separator from transmitting its top/bottom margin strut; independent side collapses produce a 35px gap.
 - [ ] Run focused Stage 1136–1139 regressions with a 10-second timeout.
 - [ ] Run broader layout tests and record actual results.
 - [ ] Continue with hidden/non-rendered descendants and remaining empty-block boundaries; CI status is not a development gate.
@@ -13058,7 +13058,19 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 **Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
 
 - [x] Add coverage for an inline descendant with visibility:hidden inside a zero-height separator between BFC roots.
-- [x] Verify hidden visibility does not make inline content disappear from the layout/margin-collapse model.
+- [x] Verify hidden visibility does not make inline content disappear from the layout/margin-collapse model; the independent side collapses produce a 35px gap.
 - [ ] Run focused Stage 1136–1142 regressions with a 10-second timeout.
 - [ ] Run broader layout tests and record actual results.
 - [ ] Continue with nested hidden descendants and additional empty-block formatting boundaries; CI status is not a development gate.
+
+
+### Stage 1143 — nested visibility and display:none boundaries
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a visibility:hidden inline descendant nested inside an ordinary block; it must continue to block empty-through collapse.
+- [x] Cover a display:none ancestor containing a visibility:hidden inline descendant; the entire subtree must be skipped and must not block collapse.
+- [x] Correct Stage 1139 and Stage 1142 inline-content expectations to 35px, reflecting independent collapse on each side of a non-empty separator.
+- [ ] Run focused Stage 1136–1143 regressions with a 10-second timeout.
+- [ ] Run broader layout tests and record actual results.
+- [ ] Continue reviewing other nested formatting boundaries; CI status is not a development gate.
