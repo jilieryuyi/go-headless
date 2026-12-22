@@ -2613,6 +2613,7 @@ func TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
 	}
+	defer owner.close()
 
 	activeStarted := make(chan struct{})
 	releaseActive := make(chan struct{})
