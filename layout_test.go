@@ -3091,12 +3091,14 @@ func TestLayoutHiddenBFCNestedEmptyBlockStrutBeforeOrdinaryBlock(t *testing.T) {
  boxes, err := doc.Layout(800, 600)
  if err != nil { t.Fatal(err) }
  body := boxes[0].Children[0]
- if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 4 {
   t.Fatalf("unexpected layout structure: %+v", body.Children)
  }
  outer := body.Children[0]
- before, empty, after := outer.Children[0], outer.Children[1], outer.Children[2]
- if len(empty.Children) != 0 { t.Errorf("promoted empty block has %d children, want 0", len(empty.Children)) }
+ before, empty, second, after := outer.Children[0], outer.Children[1], outer.Children[2], outer.Children[3]
+ if len(empty.Children) != 0 || len(second.Children) != 0 {
+  t.Errorf("promoted empty block child counts = (%d,%d), want (0,0)", len(empty.Children), len(second.Children))
+ }
  if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 27 {
   t.Errorf("gap before ordinary block = %v, want 27", got)
  }
