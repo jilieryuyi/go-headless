@@ -2846,9 +2846,10 @@ func (r *Runtime) leave() {
 }
 
 // called when the top level function returns (i.e. control is passed outside the Runtime) but it was due to an interrupt.
-// Pending jobs are retained: interruption aborts the current execution, not
-// jobs that were already queued and can safely run in a later Runtime turn.
+// Jobs queued before the abrupt completion are discarded: they belong to the
+// interrupted turn and must not unexpectedly run during a later Runtime turn.
 func (r *Runtime) leaveAbrupt() {
+	r.jobQueue = nil
 	r.ClearInterrupt()
 }
 
