@@ -11686,3 +11686,15 @@ Status: regression committed; local validation pending.
 
 **Test robustness commit:** `4d18fe2641e96bda1e7ad201779c628ae09c7b32`.
 **Important:** no new production-code change was made in this stage because the max-height barrier is already present in current main. Do not claim local tests passed until the synchronized checkout has actually run them.
+
+### Stage 1201 — Definite percentage min-height margin-collapse barriers
+
+**STATUS: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a focused table-driven regression for both top and bottom parent/child edges when percentage `min-height` resolves against a definite containing block.
+- [x] Keep both cases in the existing `layout_test.go` layout test group; no new test file.
+- [ ] Run this test together with the unresolved-percentage top-edge case and max-height barrier case after synchronizing the local checkout.
+- [ ] Run the full Go test suite and `go vet ./...`; record actual local results.
+
+**Test commit:** `ad2f3b4493b7ac91ac57977dbe34688e3ed20b9e`.
+**Scope:** this stage adds coverage only. It does not change production layout behavior or infer a local test pass from CI.
