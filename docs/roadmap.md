@@ -14676,3 +14676,12 @@ Status: regression committed; local validation pending.
 - [ ] Validate focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1313 record](development/1313-stage-inline-outer-empty-block-boundaries.md)
+
+
+### Stage 1314 — inline flow-root list-item atomic BFC parity
+
+- [x] Recognize inline `flow-root list-item` forms as atomic inline BFC boxes when they contain block-flow descendants.
+- [x] Cover both `inline flow-root list-item` and `list-item inline flow-root` in the existing grouped layout and BFC classification tests.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1314 record](development/1314-stage-inline-flow-root-list-item-atomic-bfc-parity.md)
