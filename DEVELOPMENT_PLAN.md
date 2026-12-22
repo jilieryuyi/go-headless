@@ -919,3 +919,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Cover positive and mixed-sign top/bottom margins | Regression coverage added | 100% test implementation | Checks 20px + 30px = 50px and 20px + (-10px) = 10px; the empty BFC must not collapse its own margins together. |
 | Keep related layout tests consolidated | Complete | 100% | Added to the existing `layout_test.go`; no new test file and no production change. |
 | Focused/full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Nested BFC sibling margin-sign matrix (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover same-sign positive and negative margins at both edges of a nested BFC | Regression tests added; validation pending | 100% test implementation | Extended the existing `TestLayoutVisibilityHiddenNestedBFCMixedSignSiblingMargins` table in `layout_test.go`. Positive adjoining margins must collapse to the largest positive value (12px / 20px); negative adjoining margins must collapse to the most negative value (-12px / -20px). Existing mixed-sign cases remain. No production code or new test file. Commit: `ceed066c2a6830cf266bd8930df3241fd8e5ce49`. Local focused/full Go test and vet validation remain pending; CI ignored. |
