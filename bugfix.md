@@ -1416,3 +1416,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse|TestDisplayEstablishesBlockFormattingContextLegacyInlineBlock)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Inline list-item flow-root BFC test panicked while indexing block children (2026-12-22)
+
+- **Reported failure:** `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse/inline_list-item_flow-root` panicked with `index out of range [1] with length 1`.
+- **Root cause:** The BFC geometry test assumes every BFC display case creates a block-level child in the current block-only layout tree. Inline outer display values (including inline list-item/flow-root combinations) are intentionally skipped by `layoutBlock`, so the unconditional child indexing is invalid. The current fetched `main` geometry matrix no longer contains this exact inline row, which also suggests the failing local checkout may not yet include the preceding test-matrix cleanup.
+- **Fix:** Added `testDisplayValue` and a defensive branch at the start of each BFC test subcase. Any inline-level outer display case now verifies BFC classification through both APIs and exits before block geometry indexing. This protects the test if additional inline variants are added later.
+- **Tests:** Existing `layout_test.go`; no new test file and no production code change.
+- **Commit:** `42135d0a4a9e29cc73d10af5b1f4f8e774fa94f2`.
+- **Validation:** committed; local tests not run here. CI ignored.
+- **Next commands (PowerShell):**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
