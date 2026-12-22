@@ -1504,3 +1504,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1325 — preserve full margin struts across non-empty block descendants](docs/development/1325-stage-preserve-full-margin-struts-non-empty-descendants.md)
+
+
+### Stage 1326 — correct padded list-item margin containment geometry expectations
+
+**Status: TEST EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING.**
+
+- [x] Correct Stage 1324's padded list-item content-height expectation: child top margin + content height + bottom margin are contained inside the parent's content box (40 + 10 + 50 = 100px).
+- [x] Correct the adjacent-BFC gap expectation to 132px, including the first sibling's collapsed margin, list-item padding/content, and the collapsed trailing margins.
+- [x] Keep the regression in the existing layout_test.go; no production layout change and no new test file.
+- [ ] Run focused Stage 1323–1324 list-item/BFC regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1326 — correct padded list-item margin containment geometry expectations](docs/development/1326-stage-correct-padded-list-item-margin-expectations.md)
