@@ -5025,3 +5025,13 @@ go test ./... -count=1 -v -timeout 300s
 | Keep tests consolidated | Complete | 100% | Extended the existing classifier test in `layout_test.go`; no new test file and no production code change. |
 | Validate classifier integration and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutIndependentFormattingContextClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore CI completely. |
 | Keep changes on main | Complete | 100% | Direct main commit. |
+
+
+### Stage 1689 — Correct list-item display keyword permutation expectation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose failing list-item permutation | Complete | 100% | The classifier intentionally treats the supported three-keyword list-item form as order-independent; existing inline classification and layout integration cases already exercise keyword permutations. The failing negative expectation contradicted that behavior. |
+| Correct regression expectation | Implemented; validation pending | 100% implementation | Changed `list-item block flow-root` from expected false to true in `TestLayoutDisplayBFCClassification`. No production behavior changed. |
+| Validate focused and full test suites | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutDisplayBFCClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
+| Keep changes grouped and on main | Complete | 100% | Reused `layout_test.go`; no new files or branches. Ignore CI completely. |
