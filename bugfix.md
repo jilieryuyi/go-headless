@@ -2441,3 +2441,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; regression coverage only.
 - **Validation:** Focused Stage 1302/1303 tests, full local Go tests, and vet pending. CI ignored.
 - **Plan:** [Stage 1303](docs/development/1303-stage-float-bfc-percentage-height-isolation.md).
+
+
+## Stage 1304 — inline-block atomic box layout participation
+
+- **Failure:** `TestLayoutNestedBFCInlineBlockAutoHeightWrapperDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight` failed with `missing fixture layout boxes`; the outer and middle boxes existed, but the article wrapper had zero height and no descendants were emitted.
+- **Root cause:** `isInlineLevelDisplay` classified `inline-block` as inline-level, and the block-only layout traversal skipped it entirely. That removed the nested BFC from the layout tree, so the regression could not inspect its descendant geometry.
+- **Fix:** Added `isAtomicInlineBlockDisplay` and allow the supported `inline-block` form to participate as an atomic block-flow box. Applied the exception consistently to root traversal, child layout, and first/last in-flow block-child discovery. Other inline-level display values remain skipped because inline formatting is not implemented.
+- **Regression:** Reuses the existing Stage 1302 test in `layout_test.go`; no new test file.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored per project instruction.
+- **Plan:** [Stage 1304](docs/development/1304-stage-inline-block-atomic-box-layout-participation.md).
