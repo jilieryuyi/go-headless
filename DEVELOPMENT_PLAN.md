@@ -1380,3 +1380,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1316 — list-item display classifier consistency](docs/development/1316-stage-list-item-display-classifier-consistency.md)
+
+
+### Stage 1317 — block list-item flow-root keyword-order parity
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the existing parent/child margin-collapse BFC layout matrix to all six permutations of `block`, `flow-root`, and `list-item`.
+- [x] Extend the cross-classifier matrix with the two missing block-outer permutations.
+- [x] Verify the existing BFC layout fixture exercises the actual child-margin containment behavior, not only the display predicate.
+- [x] Keep tests grouped in `layout_test.go`; no new test file and no production change.
+- [ ] Run focused BFC/margin-collapse and classifier tests, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1317 — block list-item flow-root keyword-order parity](docs/development/1317-stage-block-list-item-flow-root-keyword-order-parity.md)
