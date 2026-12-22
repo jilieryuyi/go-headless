@@ -14699,3 +14699,60 @@ func TestLayoutOverflowClipUsesComputedOverflowAxes(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1528: repeated same-tag siblings remain associated with their exact
+// DOM nodes after display:contents flattening and display:none filtering.
+func TestLayoutEmptyMarginStrutsMatchRepeatedTagNodesAcrossDisplayContents(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.wrapper { overflow: clip; margin-top: 7px; margin-bottom: 9px; }
+		.contents-one, .contents-two { display: contents; }
+		.first { margin-top: 30px; margin-bottom: 60px; }
+		.hidden { display: none; margin-top: 500px; margin-bottom: -500px; }
+		.last { margin-top: 40px; margin-bottom: -20px; }
+	</style></head><body>
+		<div class="wrapper"><div class="contents-one"><div class="contents-two">
+			<div class="first"></div><div class="hidden"></div><div class="last"></div>
+		</div></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 {
+		t.Fatalf("unexpected root/body layout structure: %+v", boxes)
+	}
+	wrapperBox := boxes[0].Children[0]
+	if len(wrapperBox.Children) != 2 {
+		t.Fatalf("promoted in-flow sibling boxes = %d, want 2", len(wrapperBox.Children))
+	}
+	wrapperNode := doc.QuerySelector(".wrapper").node
+	firstNode := doc.QuerySelector(".first").node
+	lastNode := doc.QuerySelector(".last").node
+	if wrapperNode == nil || firstNode == nil || lastNode == nil {
+		t.Fatal("expected wrapper and both visible sibling nodes")
+	}
+	if !layoutBoxMatchesNode(wrapperBox.Children[0], firstNode) ||
+		!layoutBoxMatchesNode(wrapperBox.Children[1], lastNode) {
+		t.Fatalf("layout boxes do not preserve exact flattened DOM identity: first=%+v last=%+v",
+			wrapperBox.Children[0], wrapperBox.Children[1])
+	}
+	rules := collectCSSRules(doc)
+	top := emptyBlockTopMarginStrut(wrapperNode, wrapperBox, rules)
+	bottom := emptyBlockBottomMarginStrut(wrapperNode, wrapperBox, rules)
+	through := emptyBlockMarginStrut(wrapperNode, wrapperBox, rules)
+	if top.positive != 30 || top.negative != 0 {
+		t.Errorf("top edge extrema = (+%v,%v), want (+30,0)", top.positive, top.negative)
+	}
+	if bottom.positive != 9 || bottom.negative != -20 {
+		t.Errorf("bottom edge extrema = (+%v,%v), want (+9,-20)", bottom.positive, bottom.negative)
+	}
+	if through.positive != 30 || through.negative != -20 {
+		t.Errorf("through extrema = (+%v,%v), want (+30,-20)", through.positive, through.negative)
+	}
+}
