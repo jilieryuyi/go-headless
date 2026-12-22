@@ -15438,3 +15438,12 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 |---|---|---:|---|
 | Prevent a failed Eval/navigation overlap assertion from leaving the replacement HTTP Handler blocked | Test-harness fix committed; local validation pending | 100% implementation | Added an idempotent release for the test's deliberately blocked `allowResponse` channel and guaranteed it runs before `httptest.Server.Close`. Browser cleanup remains ordered first. Existing `page_test.go` only; no production changes or new test files. CI ignored completely. |
 | Verify focused regression and full local suite | Awaiting local output | 0% validation | Run `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` alone with a 15s timeout, then the full suite with 60s. |
+
+
+### Stage 1622 — Isolate Eval cancellation recovery from package-wide timeout
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit Eval cancellation and Runtime recovery | Complete | 100% | Owner interrupts the Runtime on request-context cancellation, joins the watcher, and clears interruption before reuse. The JS runtime has an existing infinite-loop interruption/recovery regression. |
+| Classify the 10s alarm | Package-wide timeout; isolated behavior unverified | 100% assessment | The target is reported at `(0s)`, so the alarm does not prove this test hung. No production changes justified from the truncated stack. |
+| Run focused test (15s), then full suite (60s) | Awaiting user local output | 0% | Capture the full stack if the isolated test fails. CI ignored completely. No new test file. |
