@@ -897,10 +897,18 @@ func TestPageSuppressesOnChangeFromReplacedDocument(t *testing.T) {
 func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	requestStarted := make(chan struct{})
 	releaseRequest := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseRequest) }) }
+	defer release()
+
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/1" {
 			close(requestStarted)
-			<-releaseRequest
+			select {
+			case <-releaseRequest:
+			case <-r.Context().Done():
+				return
+			}
 		}
 		w.Header().Set("X-Page-Path", r.URL.Path)
 		_, _ = w.Write([]byte("<html><head><title>"+r.URL.Path+"</title></head><body><p>content</p></body></html>"))
@@ -915,16 +923,30 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 
 	var group sync.WaitGroup
 	errCh := make(chan error, 1)
+	navigationDone := make(chan struct{})
 	group.Add(2)
 	go func() {
 		defer group.Done()
+		defer close(navigationDone)
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
 		for i := 1; i <= 8; i++ {
-			if err := page.Navigate(context.Background(), server.URL+fmt.Sprintf("/%d", i)); err != nil { errCh <- err; return }
+			if err := page.Navigate(ctx, server.URL+fmt.Sprintf("/%d", i)); err != nil {
+				errCh <- err
+				return
+			}
 		}
 	}()
 	go func() {
 		defer group.Done()
-		<-requestStarted
+		select {
+		case <-requestStarted:
+		case <-navigationDone:
+			return
+		case <-time.After(5 * time.Second):
+			errCh <- errors.New("first replacement navigation did not reach the test server")
+			return
+		}
 		for i := 0; i < 40; i++ {
 			_ = page.Document()
 			_, _ = page.Title()
@@ -936,7 +958,7 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 				_, _ = page.Layout()
 			}
 		}
-		close(releaseRequest)
+		release()
 	}()
 	group.Wait()
 	close(errCh)
@@ -945,7 +967,6 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 		t.Fatal("page accessors returned incomplete final committed state")
 	}
 }
-
 
 func TestPageOnChangeNavigationSuppressesStaleOnLoad(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
