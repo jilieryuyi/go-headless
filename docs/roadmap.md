@@ -13356,3 +13356,13 @@ Status: regression committed; local validation pending.
 - [x] Assert 2px content height, 22px and 5px content-coordinate gaps, and 49px outer height.
 - [ ] Run focused regression with a 10-second timeout and record actual results.
 - [ ] Continue mixed block/BFC boundary coverage independently of CI results.
+
+
+### Stage 1173 — Leading margin strut with constrained separator
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add table-driven cases in layout_test.go for smaller positive, larger positive and negative leading margins.
+- [x] Assert collapsed leading gaps, trailing gap, constrained content height and outer height.
+- [ ] Run `go test . -run '^TestLayoutHiddenBFCMinHeightOverrideLeadingMarginStrut$' -count=1 -timeout 10s` and record results.
+- [ ] Continue mixed block/BFC boundary coverage without waiting for CI.
