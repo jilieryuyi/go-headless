@@ -4991,3 +4991,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** User reported the full suite passed before this test was added. New test is pending local execution.
 - **CI:** Ignored completely.
 - **Commit:** `51fce2ad87425c8d419c5df3a0d76dfd11975099`.
+
+
+
+### BF-181 — Repeated undefined pendingAsyncSourceBytes report at javascript.go:1295
+
+- **Reported error:** `javascript.go:1295:178: undefined: pendingAsyncSourceBytes`.
+- **Current-main inspection:** Re-fetched the complete `javascript.go` from `main`; the identifier does not occur anywhere in the file. The current required-script budget branch uses `aggregateSourceBytes()` and a plain diagnostic string.
+- **Root-cause assessment:** This exact diagnostic is consistent with a local checkout that has not incorporated Stage 1670 / commit `c86985f`, or with a different local source revision. No evidence supports another production-code change on current `main`.
+- **Action:** Do not duplicate the Stage 1670 fix. Synchronize with `git pull --ff-only origin main`, verify `git rev-parse HEAD`, and check `git grep -n pendingAsyncSourceBytes -- javascript.go` (expected no match).
+- **Validation:** Pending user execution of the full local command after synchronization. If it still fails, capture the local HEAD and the exact source lines around the compiler location.
+- **CI:** Ignored completely.
