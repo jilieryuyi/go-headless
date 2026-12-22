@@ -12819,3 +12819,12 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] CI ignored.
 
 **Correction:** Stage 1544's job-retention change was incorrect and is superseded by Stage 1545.
+
+
+### Stage 1546 — robust GoError unwrapping for interruption propagation
+
+- [x] Trace repeated forbidden Promise callback execution to wrapped exception unwrapping.
+- [x] Extract embedded Go errors from the thrown object's `value` property without requiring `GoError.hasInstance`.
+- [x] Keep ordinary Go errors catchable by requiring the existing uncatchable marker.
+- [ ] Verify wrapped interruption, recovery, and Promise regression tests locally.
+- [x] CI ignored.
