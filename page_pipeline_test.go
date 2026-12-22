@@ -2263,6 +2263,27 @@ func TestRecordingScriptFetcherHonorsResourceFetcherLimits(t *testing.T) {
 	})
 }
 
+
+// installScriptOnErrorHandler configures a script EventTarget on its owning
+// Runtime goroutine. Tests must not create or mutate bridge-backed JS objects
+// directly from the test goroutine.
+func installScriptOnErrorHandler(t *testing.T, session *parserScriptExecutionSession, node *xhtml.Node, handler func(headlessjs.FunctionCall) headlessjs.Value) {
+	t.Helper()
+	if session == nil || session.owner == nil || session.bridge == nil {
+		t.Fatal("script error handler requires an initialized parser session")
+	}
+	_, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+		target, ok := session.bridge.elementValue(&Element{node: node, document: session.document}).(*headlessjs.Object)
+		if !ok {
+			return nil, errors.New("script element did not resolve to an EventTarget")
+		}
+		return nil, target.Set("onerror", handler)
+	})
+	if err != nil {
+		t.Fatalf("install script error handler on Runtime owner: %v", err)
+	}
+}
+
 type concurrentScriptTestFetcher struct {
 	mu sync.Mutex
 	active int
@@ -2779,10 +2800,7 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
-	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() }); err != nil {
-		t.Fatalf("install script error handler: %v", err)
-	}
+	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 35, candidate, session)
 	if err == nil || !strings.Contains(err.Error(), "script execution failed") {
@@ -2820,10 +2838,7 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
-	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() }); err != nil {
-		t.Fatalf("install async script error handler: %v", err)
-	}
+	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1008, candidate, session)
 	if err != nil { t.Fatalf("execute document scripts: %v", err) }
@@ -2863,10 +2878,7 @@ func TestExecuteDocumentScriptsContinuesAfterDeferredFetchFailure(t *testing.T) 
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
-	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() }); err != nil {
-		t.Fatalf("install deferred script error handler: %v", err)
-	}
+	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1009, candidate, session)
 	if err != nil { t.Fatalf("execute document scripts: %v", err) }
@@ -7780,10 +7792,7 @@ func TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL(t *testing.T) {
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
-	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() }); err != nil {
-		t.Fatalf("install invalid-URL error handler: %v", err)
-	}
+	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate, session)
 	if err != nil { t.Fatalf("execute document scripts after invalid URL: %v", err) }
@@ -7825,10 +7834,7 @@ func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
-	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() }); err != nil {
-		t.Fatalf("install async invalid-URL error handler: %v", err)
-	}
+	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1011, candidate, session)
 	if err != nil { t.Fatalf("execute document scripts with invalid async URL: %v", err) }
@@ -7916,10 +7922,7 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
-	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() }); err != nil {
-		t.Fatalf("install async HTTP error handler: %v", err)
-	}
+	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1012, candidate, session)
 	if err != nil { t.Fatalf("execute document scripts after async HTTP error: %v", err) }
@@ -7984,8 +7987,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
-	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value {
+	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value {
 		badErrorEvents++
 		return headlessjs.Undefined()
 	}); err != nil { t.Fatalf("install async error handler: %v", err) }
@@ -8754,9 +8756,7 @@ func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
 	}
 	if _, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 		return nil, nil
-	}); err != nil {
-		t.Fatalf("owner barrier request: %v", err)
-	}
+	})
 	if got := applied.Load(); got != 3 {
 		t.Fatalf("completion apply count = %d, want 3 (IDs 1, 256, and 257 exactly once)", got)
 	}
