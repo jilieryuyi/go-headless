@@ -16,7 +16,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Prevent async-script completion handoff stalls | In progress | 95% | Moved terminal delivery into Runtime-owner completion lifecycle with an explicit discard callback; shutdown drains queued completions into terminal results, while the fetch coordinator no longer waits for owner application and can report parent cancellation promptly. Focused regression tests still need execution. |
+| Prevent async-script completion handoff stalls | In progress | 97% | Runtime-owner apply/discard paths now produce terminal results; shutdown drains pending completions and invokes discard callbacks after releasing the queue mutex. Added a grouped reentrant-discard shutdown regression in `page_pipeline_test.go`. Focused and full local validation remain pending. |
 
 ## Validation policy
 
