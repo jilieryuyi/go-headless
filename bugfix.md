@@ -3692,3 +3692,19 @@ The initial Stage 1540 production change was incorrect. Existing `vm.handleThrow
 The new regression test also initially contained literal backslash-n/backslash-t characters in its raw JavaScript source, so the script did not parse and its startup callback never ran. The source now contains actual line breaks and indentation.
 
 Stage 1540 is not considered a fix for the original Page cancellation timeout. The exact cause of that earlier timeout remains open pending fresh test output after these corrections. Local tests have not been run; CI ignored.
+
+
+## Stage 1542 — preserve uncatchable errors through GoError wrappers
+
+A recursive `Callable` invoked from a Go callback can return an `InterruptedError`. When the Go callback returns that error to JavaScript, the host bridge represents it as a GoError object. `vm.exceptionFromValue` then creates a regular `*Exception`; without inspecting its unwrap chain, `vm.handleThrow` could allow a JavaScript `catch` clause to consume the wrapped interruption. The outer execution then completed without `leaveAbrupt()`, leaving the interrupt flag set and causing the next RunString to fail with the stale interruption.
+
+Fix: `vm.handleThrow` now checks whether the created exception unwraps to an uncatchable engine error and re-panics it before walking JavaScript try frames. The existing `Exception.Unwrap()` path exposes the underlying GoError value, and `isUncatchableException` recognizes the nested `InterruptedError`. This ensures the top-level `RunProgram` recovery performs `leaveAbrupt()` and clears the interrupt state.
+
+The `TestRuntimeInterruptEscapesJavaScriptTryCatch` regression test was also simplified to use a timer-triggered interruption instead of a Go startup callback, removing an unnecessary callback scheduling dependency.
+
+- [x] Fix wrapped uncatchable errors bypassing JS catch clauses.
+- [x] Ensure top-level abrupt cleanup clears the interrupt flag.
+- [x] Simplify interruption regression test.
+- [ ] Focused local JS interruption tests.
+- [ ] Full local Go test suite.
+- CI ignored.
