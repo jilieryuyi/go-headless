@@ -13854,3 +13854,14 @@ Status: regression committed; local validation pending.
 - [x] Add `display: inline list-item flow` as a negative inline BFC control in the existing grouped test.
 - [x] Keep all regression coverage in `layout_test.go`; no new test file and no production-code change.
 - [ ] Run focused layout regressions and the full local Go suite; record actual results. CI ignored.
+
+
+### Stage 1239 — Enforce CSS Display list-item inner-type restrictions in inline classification
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Align `isInlineLevelDisplay` with the display-listitem grammar: when `list-item` is present, the optional inner type may only be `flow` or `flow-root`.
+- [x] Reject malformed combinations such as `inline list-item grid`, `inline list-item table`, and `inline grid list-item` instead of treating them as valid inline outer display values.
+- [x] Preserve valid `inline list-item`, `inline list-item flow`, and `inline list-item flow-root` classifications.
+- [x] Extend the existing `TestIsInlineLevelDisplay` table in `layout_test.go`; no new test file.
+- [ ] Run focused display/BFC tests and the full local Go suite; record actual results. CI ignored.
