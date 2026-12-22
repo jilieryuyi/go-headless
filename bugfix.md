@@ -2810,3 +2810,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production changes:** None. Existing parsing/classification code already accepts both keyword orders; this stage protects that behavior.
 - **Commit:** `5ae349b`.
 - **Validation:** Local focused/full Go tests remain pending user execution. CI ignored.
+
+
+## Stage 1367 — nested contents and modern atomic inline boxes
+
+- **Coverage gap:** Stage 1366 covered both modern `inline flow-root` keyword orders directly, while Stage 1365 covered nested `display:contents` promotion only with legacy `inline-block`.
+- **Regression:** Added `TestLayoutNestedContentsPromotesModernInlineFlowRootBoundary` to `layout_test.go`. Both keyword orders are tested through two nested `display:contents` wrappers; assertions cover child retention and independent leading/trailing margins (18px/40px).
+- **Production changes:** None; the existing flattened-child traversal and atomic-inline classification appear to preserve the boundary.
+- **Commit:** `b5a5cbb`.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
