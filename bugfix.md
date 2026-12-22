@@ -446,3 +446,17 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - The current `main` head includes code commit `0eb03fac989cf2c84080afa89143840026b132ca`, BF-064 ledger commit `28be9686df38e6cd012c3a82f26903370f939eee`, and this follow-up note is committed separately.
 - **Conclusion:** This failure output does not test the committed fix; no further production change is justified from this stale-source run. Pull the latest `origin/main`, confirm the working tree includes the corrected node selection, and rerun the focused tests before interpreting another failure.
 - **Validation:** pending a test run against the current `main` head.
+
+
+## Layout follow-up plan — horizontal border-box constraints
+
+| Stage | Scope | Status |
+| --- | --- | --- |
+| 1183 | Fixed border-box width subtracts horizontal padding and borders from the content width | Implemented; validation pending |
+| 1184 | Border-box min-width uses the same horizontal inner-edge conversion | Implemented; validation pending |
+| 1185 | Border-box max-width uses the same horizontal inner-edge conversion | Implemented; validation pending |
+
+- **Reason:** Stages 1180–1182 cover the vertical height/min-height/max-height axis. Add matching horizontal regressions so both axes explicitly verify asymmetric padding and border edges.
+- **Tests:** Added to the existing `layout_test.go`; no new test file.
+- **Commit:** `f605726e40c1cf9db0d63505440e7234d97429ec`.
+- **Validation:** Pending user execution against the latest `main`; do not mark complete until the focused tests pass.
