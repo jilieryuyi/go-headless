@@ -150,12 +150,25 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	contentHeight := cursor - box.Content.Y
 	lastBlockChild := lastInFlowBlockChild(node, rules)
 	zeroMinHeight := minHeightAllowsMarginCollapse
-	collapseLastChildBottom := lastBlockChild != nil &&
-		!establishesBlockFormattingContext(style) &&
-		!establishesBlockFormattingContext(computeNodeStyle(lastBlockChild, rules)) &&
-		box.BorderBottom == 0 && box.PaddingBottom == 0 &&
-		layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight) &&
-		zeroMinHeight
+	// Build this predicate incrementally to keep the margin-collapse barriers
+	// explicit and avoid a fragile multi-line boolean expression.
+	collapseLastChildBottom := lastBlockChild != nil
+	if collapseLastChildBottom {
+		collapseLastChildBottom = !establishesBlockFormattingContext(style)
+	}
+	if collapseLastChildBottom {
+		lastChildStyle := computeNodeStyle(lastBlockChild, rules)
+		collapseLastChildBottom = !establishesBlockFormattingContext(lastChildStyle)
+	}
+	if collapseLastChildBottom {
+		collapseLastChildBottom = box.BorderBottom == 0 && box.PaddingBottom == 0
+	}
+	if collapseLastChildBottom {
+		collapseLastChildBottom = layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight)
+	}
+	if collapseLastChildBottom {
+		collapseLastChildBottom = zeroMinHeight
+	}
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
 		lastChildBox := box.Children[len(box.Children)-1]
 		contentHeight -= lastChildBox.MarginBottom
