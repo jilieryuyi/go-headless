@@ -13487,3 +13487,13 @@ Status: regression committed; local validation pending.
 - [x] Assert zero-clamped content height and preserved vertical edge geometry in `layout_test.go`.
 - [ ] Run the focused test and full local test/vet commands; repair failures and continue.
 - [ ] Ignore GitHub Actions results.
+
+
+### Stage 1189 — Percentage border-box width edge accounting
+
+**Status: grouped regression committed; local validation pending.**
+
+- [x] Cover percentage width, min-width, and max-width with horizontal borders and padding.
+- [x] Assert percentage resolution and content-box edge subtraction in `layout_test.go`.
+- [ ] Run focused and full local test/vet commands; repair failures and continue.
+- [ ] Ignore GitHub Actions results.
