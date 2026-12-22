@@ -3151,4 +3151,4 @@ Test commit: `ed5e0129b6c9dc43eb5f01baa617efa1d77abc0c`. Local validation pendin
 - [ ] Run focused/related layout tests, full local Go suite, and vet; record actual results.
 - [x] Work directly on `main`; ignore CI results.
 
-Test commit: `e1c6575a22c64cbbcd9b2c4d07fe7cabcde7ee16`. Local validation pending.
+Test commits: `e1c6575a22c64cbbcd9b2c4d07fe7cabcde7ee16` (regression), `ee9e065be3704f5b1baa51c21daef8610e83c533` (simplified source-node assertions). Stage record: `docs/development/1563-stage-three-child-clip-margin-isolation.md`. Local validation pending.
