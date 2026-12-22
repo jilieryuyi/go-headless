@@ -2974,3 +2974,11 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 |---|---|---:|---|
 | Verify a promoted nested `overflow:clip` with an empty descendant keeps its mixed-sign through-strut separate from adjacent empty siblings inside a parent BFC | Implemented; local validation pending | 100% implementation | Added `TestLayoutParentBFCKeepsPromotedOverflowClipSiblingStrutsSeparate` to the existing `layout_test.go`. It asserts exact DOM-node mapping, parent BFC edges (+11px, +13px), and independent sibling struts (+30px/-12px, +40px/-30px, +25px/-8px). No production layout changes and no new test file. Source commits: `45ed5d0fcbe69665dc07ac92557bd85b7e999e94`, `efb9d57cdc8d357a54872a4be70d342c40dfd223`, `3483d2059009dec8b756365550fcbfc36dd2ff83`; stage record: `73d17232ce8e8c8559f1282572d23a2896faeae2`. Focused and full local validation remain pending; CI ignored. |
 
+
+
+### Stage 1542 — promoted overflow:clip sibling margin geometry (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate actual layout geometry for a non-empty promoted `overflow:clip` between block siblings under nested `display:contents` wrappers | Implemented; local validation pending | 100% implementation | Added `TestLayoutPromotedOverflowClipSiblingMarginCollapseUsesClipEdges` to existing `layout_test.go`. It checks the 30px leading gap, 25px trailing gap, 10px clip child, and 85px parent BFC content height. This complements Stage 1541's internal strut-extrema assertions with rendered layout positions. No new test file or production code changes. Test commit: `6f5c39a7c50fffd1931bc5f73b649af3b51037ba`; stage record: `e7b42c1eb0f08bb1b78ed5233195f59d37b10c35`. Focused and full local validation remain pending; CI ignored. |
+
