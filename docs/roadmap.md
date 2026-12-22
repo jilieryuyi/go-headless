@@ -15002,3 +15002,11 @@ Status: regression committed; local validation pending.
 | Ensure a first in-flow child BFC blocks the outer top-edge strut from reaching later siblings | Implementation and regression committed; local validation pending | 100% implementation | Follow-up review found Stage 1474 skipped a child BFC but continued scanning later siblings. That could incorrectly include a later sibling's top margin despite the first-child collapse boundary. `emptyBlockTopMarginStrut` now returns the accumulated strut immediately when it encounters the first descendant BFC. Added `TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC` to the existing layout test file. CI ignored. |
 
 - [Stage 1475 record](development/1475-stage-top-strut-first-child-bfc-stop.md)
+
+### Stage 1476 — preserve BFC top-edge boundary through `display: contents`
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify the first-child BFC boundary remains visible after one or more `display: contents` wrappers are flattened | Regression test committed; local validation pending | 100% implementation | Added `TestLayoutEmptyTopMarginStrutStopsAtBFCThroughDisplayContents` to the existing `layout_test.go`. Two nested `display:contents` wrappers expose a `flow-root` as the first flattened child; a later sibling's top margin must not enter the outer top-edge strut. No production change. CI ignored. |
+
+- [Stage 1476 record](development/1476-stage-display-contents-bfc-top-strut.md)
