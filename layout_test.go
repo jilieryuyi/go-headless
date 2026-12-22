@@ -7975,7 +7975,7 @@ func TestLayoutNestedBFCPercentageHeightConstraintsResolveDescendantAgainstUsedH
 				.middle { display: flow-root; box-sizing: border-box; height: %s; min-height: %s; max-height: %s; padding: 10px 0; border: 5px solid; }
 				.target { display: flow-root; height: 50%%; }
 				.content { height: 20px; }
-			</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`, tc.height, valueOrInitial(tc.minHeight), valueOrInitial(tc.maxHeight))
+			</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`, tc.height, tc.minHeight, tc.maxHeight)
 			doc, err := parseDocument(strings.NewReader(source))
 			if err != nil { t.Fatal(err) }
 			boxes, err := doc.Layout(800, 600)
