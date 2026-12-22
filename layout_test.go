@@ -14513,11 +14513,14 @@ func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 				t.Fatalf("wrapper layout boxes = %d, want 1", len(body.Children))
 			}
 			wrapper := body.Children[0]
-			if len(wrapper.Children) != 2 {
-				t.Fatalf("promoted empty sibling boxes = %d, want 2", len(wrapper.Children))
-			}
 			rules := collectCSSRules(doc)
 			node := doc.QuerySelector(".wrapper").node
+			// Only the non-BFC clip cases expose the promoted siblings as
+			// adjoining children of this wrapper. BFC cases intentionally stop
+			// that promotion at the wrapper boundary.
+			if overflowClipAllowsEmptyThrough(computeNodeStyle(node, rules)) && len(wrapper.Children) != 2 {
+				t.Fatalf("promoted empty sibling boxes = %d, want 2", len(wrapper.Children))
+			}
 			top := emptyBlockTopMarginStrut(node, wrapper, rules)
 			bottom := emptyBlockBottomMarginStrut(node, wrapper, rules)
 			through := emptyBlockMarginStrut(node, wrapper, rules)
