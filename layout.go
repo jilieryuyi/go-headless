@@ -129,12 +129,14 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	cursor := box.Content.Y
 	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
+	separatedBlockMargins := false
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == xhtml.TextNode {
 			// Non-whitespace text creates inline content between block siblings.
 			// Inline formatting is not laid out yet, but it still prevents the
 			// adjoining block margins on either side from collapsing together.
-			if strings.TrimSpace(child.Data) != "" {
+			if strings.TrimSpace(child.Data) != "" && hasPreviousBlock {
+				separatedBlockMargins = true
 				hasPreviousBlock = false
 			}
 			continue
@@ -144,14 +146,22 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if childStyle["display"] == "none" { continue }
 		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" {
 			// An inline-level box is a line-box boundary even though its own
-			// geometry is outside this block-only layout subset.
-			hasPreviousBlock = false
+			// geometry is outside this block-only layout subset. Preserve the
+			// previous block's bottom margin and apply the next top margin
+			// separately instead of collapsing either margin away.
+			if hasPreviousBlock {
+				separatedBlockMargins = true
+				hasPreviousBlock = false
+			}
 			continue
 		}
 		childY := cursor
 		if hasPreviousBlock {
 			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
 			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
+		} else if separatedBlockMargins {
+			childY += layoutMarginLength(childStyle["margin-top"])
+			separatedBlockMargins = false
 		} else if collapseFirstChildTop && child == firstBlockChild {
 			childY -= layoutMarginLength(childStyle["margin-top"])
 		}
