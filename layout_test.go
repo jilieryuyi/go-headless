@@ -10798,6 +10798,61 @@ func TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing.T) {
 
 
 
+// Stage 1372: explicitly sized empty inline flow-root boxes retain atomic geometry.
+func TestLayoutExplicitlySizedEmptyInlineFlowRootRetainsGeometry(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		for _, promoted := range []bool{false, true} {
+			name := "direct"
+			atomicMarkup := `<div class="atomic"></div>`
+			if promoted {
+				name = "nested display contents"
+				atomicMarkup = `<div class="contents"><div class="contents">` + atomicMarkup + `</div></div>`
+			}
+			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.parent { display: flow-root; }
+					.first { height: 10px; margin-bottom: 12px; }
+					.contents { display: contents; }
+					.atomic { display: %s; width: 24px; height: 16px; margin-top: 18px; margin-bottom: 15px; }
+					.last { height: 10px; margin-top: 25px; }
+				</style></head><body>
+					<div class="parent">
+						<div class="first"></div>
+						%s
+						<div class="last"></div>
+					</div>
+				</body></html>`, display, atomicMarkup)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil {
+					t.Fatal(err)
+				}
+				boxes, err := doc.Layout(800, 600)
+				if err != nil {
+					t.Fatal(err)
+				}
+				parent := boxes[0].Children[0].Children[0]
+				if len(parent.Children) != 3 {
+					t.Fatalf("parent child boxes = %d, want first block, empty atomic inline flow-root, and last block", len(parent.Children))
+				}
+				first, atomic, last := parent.Children[0], parent.Children[1], parent.Children[2]
+				if len(atomic.Children) != 0 {
+					t.Fatalf("empty atomic inline flow-root unexpectedly has children: %+v", atomic.Children)
+				}
+				if atomic.Content.Width != 24 || atomic.Content.Height != 16 {
+					t.Errorf("empty atomic content size = %vx%v, want 24x16", atomic.Content.Width, atomic.Content.Height)
+				}
+				if got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 30 {
+					t.Errorf("leading content gap = %v, want 30", got)
+				}
+				if got := last.Content.Y - (atomic.Content.Y + atomic.Content.Height); got != 40 {
+					t.Errorf("trailing content gap = %v, want 40", got)
+				}
+			})
+		}
+	}
+}
+
 // Stage 1369: negative margins on both sides of a modern atomic inline
 // flow-root remain independent across block-flow boundaries.
 func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *testing.T) {
