@@ -8591,3 +8591,148 @@ func TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation(t *testing
 		t.Fatal("Page.Close did not stop the committed Runtime owner")
 	}
 }
+
+// TestPageNewerNavigationCommitRetiresOlderPostCommitLifecycle verifies that
+// an older navigation blocked while closing the previous Runtime owner cannot
+// dispatch OnLoad after a newer navigation has committed.
+func TestPageNewerNavigationCommitRetiresOlderPostCommitLifecycle(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial":
+			_, _ = io.WriteString(w, "<html><head><title>initial</title></head><body></body></html>")
+		case "/first":
+			_, _ = io.WriteString(w, "<html><head><title>first</title></head><body></body></html>")
+		case "/second":
+			_, _ = io.WriteString(w, "<html><head><title>second</title></head><body></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+
+	page.ownerMu.Lock()
+	previousOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if previousOwner == nil {
+		t.Fatal("initial navigation did not install a Runtime owner")
+	}
+
+	requestStarted := make(chan struct{})
+	releaseRequest := make(chan struct{})
+	previousRequestResult := make(chan error, 1)
+	go func() {
+		_, requestErr := previousOwner.doForGeneration(context.Background(), previousOwner.generation, func(*headlessjs.Runtime) (any, error) {
+			close(requestStarted)
+			<-releaseRequest
+			return nil, nil
+		})
+		previousRequestResult <- requestErr
+	}()
+	select {
+	case <-requestStarted:
+	case <-time.After(2 * time.Second):
+		close(releaseRequest)
+		t.Fatal("previous Runtime owner request did not start")
+	}
+
+	loads := make(chan string, 4)
+	page.OnLoad(func(loaded *Page) {
+		if doc := loaded.Document(); doc != nil {
+			loads <- doc.Title()
+		}
+	})
+
+	firstResult := make(chan error, 1)
+	go func() {
+		firstResult <- page.Navigate(context.Background(), server.URL+"/first")
+	}()
+
+	var firstOwner *pageRuntimeOwner
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		page.ownerMu.Lock()
+		currentOwner := page.jsOwner
+		page.ownerMu.Unlock()
+		if currentOwner != nil && currentOwner != previousOwner {
+			firstOwner = currentOwner
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if firstOwner == nil {
+		close(releaseRequest)
+		t.Fatal("first navigation did not publish its Runtime owner")
+	}
+
+	// The first navigation has published its realm but is still blocked in
+	// previousOwner.close. Commit a newer navigation before releasing it.
+	secondResult := make(chan error, 1)
+	go func() {
+		secondResult <- page.Navigate(context.Background(), server.URL+"/second")
+	}()
+	select {
+	case err := <-secondResult:
+		if err != nil {
+			close(releaseRequest)
+			t.Fatalf("second Navigate: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		close(releaseRequest)
+		t.Fatal("second navigation did not commit while the first drained its previous owner")
+	}
+
+	if got := page.Document().Title(); got != "second" {
+		close(releaseRequest)
+		t.Fatalf("active document title = %q, want second", got)
+	}
+	close(releaseRequest)
+
+	select {
+	case err := <-previousRequestResult:
+		if err != nil {
+			t.Fatalf("previous Runtime request: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("previous Runtime request did not finish after release")
+	}
+	select {
+	case err := <-firstResult:
+		if err != nil {
+			t.Fatalf("first Navigate returned %v after its commit; want nil", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("first navigation did not return after previous-owner release")
+	}
+
+	select {
+	case title := <-loads:
+		if title != "second" {
+			t.Fatalf("OnLoad observed retired navigation %q; want only second", title)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("OnLoad was not dispatched for the latest committed navigation")
+	}
+	select {
+	case title := <-loads:
+		t.Fatalf("unexpected additional OnLoad for %q", title)
+	case <-time.After(50 * time.Millisecond):
+	}
+	if _, err := firstOwner.doForGeneration(context.Background(), firstOwner.generation, func(*headlessjs.Runtime) (any, error) {
+		return "unexpected", nil
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("retired first Runtime owner error = %v, want closed", err)
+	}
+}
