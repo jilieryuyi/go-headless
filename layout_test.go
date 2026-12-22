@@ -13228,3 +13228,75 @@ func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1481: display:none siblings do not hide a flattened BFC boundary
+// from the first/last edge margin-strut collectors.
+func TestLayoutEmptyMarginStrutsKeepBFCBoundariesBesideDisplayNoneSiblings(t *testing.T) {
+	tests := []struct {
+		name string
+		markup string
+		selector string
+		wantTop bool
+	}{
+		{
+			name: "hidden leading sibling does not let top strut cross BFC",
+			markup: `<div class="outer top-case">
+				<div class="hidden"></div>
+				<div class="contents"><div class="isolated top-bfc"></div></div>
+				<div class="later"></div>
+			</div>`,
+			selector: ".top-case",
+			wantTop: true,
+		},
+		{
+			name: "hidden trailing sibling does not let bottom strut cross BFC",
+			markup: `<div class="outer bottom-case">
+				<div class="earlier"></div>
+				<div class="contents"><div class="isolated bottom-bfc"></div></div>
+				<div class="hidden"></div>
+			</div>`,
+			selector: ".bottom-case",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.outer { margin-top: 12px; margin-bottom: 12px; }
+				.contents { display: contents; }
+				.hidden { display: none; margin-top: 500px; margin-bottom: 600px; }
+				.isolated { display: flow-root; margin-top: 90px; margin-bottom: 90px; }
+				.later, .earlier { height: 0; margin-top: 70px; margin-bottom: 70px; }
+			</style></head><body>` + tc.markup + `</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			if len(boxes) == 0 { t.Fatal("layout returned no root box") }
+			rules := collectCSSRules(doc)
+			node := doc.QuerySelector(tc.selector).node
+			var box *LayoutBox
+			for _, candidate := range boxes[0].Children[0].Children {
+				if candidate.TagName == "div" {
+					// The test document has one outer layout box per case; match
+					// the class-bearing source node rather than relying on order.
+					box = candidate
+					break
+				}
+			}
+			if box == nil { t.Fatal("outer layout box not found") }
+			if tc.wantTop {
+				got := emptyBlockTopMarginStrut(node, box, rules)
+				if got.positive != 12 || got.negative != 0 {
+					t.Fatalf("top-edge extrema = (+%v,%v), want (+12,0); hidden siblings must not bypass first flattened BFC", got.positive, got.negative)
+				}
+			} else {
+				got := emptyBlockBottomMarginStrut(node, box, rules)
+				if got.positive != 12 || got.negative != 0 {
+					t.Fatalf("bottom-edge extrema = (+%v,%v), want (+12,0); hidden siblings must not bypass last flattened BFC", got.positive, got.negative)
+				}
+			}
+		})
+	}
+}
