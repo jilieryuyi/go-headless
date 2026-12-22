@@ -5405,6 +5405,11 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
 		},
 		{
+			name: "leading inline-block blocks top but not bottom collapse",
+			before: `<span class="inline-block">inline-block</span>`,
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 30, wantParentBottomMargin: 30,
+		},
+		{
 			name: "trailing text blocks last-child collapse",
 			after: "inline text",
 			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
@@ -5412,6 +5417,11 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 		{
 			name: "trailing inline element blocks last-child collapse",
 			after: `<span class="inline">inline</span>`,
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
+		},
+		{
+			name: "trailing inline-block blocks last-child collapse",
+			after: `<span class="inline-block">inline-block</span>`,
 			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
 		},
 		{
@@ -5438,6 +5448,7 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 				.child { height: 10px; margin-top: 20px; margin-bottom: 30px; }
 				.hidden { display: none; }
 				.inline { display: inline; }
+		.inline-block { display: inline-block; }
 			</style></head><body><div class="parent">` + tc.before +
 				`<div class="child"></div>` + tc.after + `</div></body></html>`
 			doc, err := parseDocument(strings.NewReader(source))
