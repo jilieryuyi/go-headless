@@ -2366,6 +2366,14 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		t.Fatalf("concurrent Close returned before cleanup could proceed: %v", err)
 	case <-time.After(50 * time.Millisecond):
 	}
+	// Runtime shutdown must finish independently of jsMu; Close cannot wait
+	// for page-state cleanup before it interrupts/releases the owner.
+	select {
+	case <-owner.done:
+	case <-time.After(2 * time.Second):
+		unlockState()
+		t.Fatal("Runtime owner did not stop while the page state lock was held")
+	}
 
 	unlockState()
 	for name, result := range map[string]<-chan error{
