@@ -300,3 +300,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Centralize script interruption in the Runtime owner and preserve per-script execution deadlines | Implemented; focused local validation pending | 80% | Removed the nested interrupt watcher from `runPageJavaScriptValue`; the Runtime owner now owns the only Interrupt/ClearInterrupt synchronization for each execution. `Page.Eval` and navigation script execution pass bounded contexts through the owner request, retaining the five-second per-script limit. Existing `TestPageEvalContextCancellationAndRuntimeRecovery` verifies cancellation and subsequent Runtime reuse. Commits: `dfe958b`, `bbcf038`. |
+
+
+### BF-117 cancellation/dequeue race coverage
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify workers do not start newly dequeued fetches after pool cancellation | Coverage gap identified; implementation pending | 30% | The worker select can observe both `fetchCtx.Done()` and buffered `jobs` as ready; Go may choose the job branch. The existing parent-cancellation regression verifies terminal results but does not assert that queued URLs were never passed to the fetcher. This is a concrete cancellation-boundary risk, not yet established as the aggregate-budget timeout root cause. Next step: add deterministic start tracking and make post-cancellation dequeue publish a cancellation result without invoking the fetcher. |
