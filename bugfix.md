@@ -2059,3 +2059,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this stage adds regression coverage for existing definiteness propagation.
 - **Commit:** `f69ccc7931b00eb43f954366a5a2b7f617008d01`.
 - **Validation:** Focused and full local tests pending. CI ignored.
+
+
+## Stage 1272 — nested BFC border-box percentage min/max-height constraints
+
+- **Coverage gap:** Existing border-box and percentage min/max-height tests did not combine all three on a nested auto-height BFC.
+- **Regression:** Added `TestLayoutNestedBFCBorderBoxPercentageMinHeightOverridesMaxHeight` to `layout_test.go`.
+- **Expected geometry:** Outer content height 400px; middle's 50% min-height (200px border-box) overrides its 25% max-height (100px border-box). With 30px vertical padding/borders, middle content height is 170px. Its descendant's 50% height remains auto at 40px because middle's specified height is auto.
+- **Production code:** No change; regression coverage only.
+- **Commit:** `7f7e9d8880f28813453968f40d5355fc9655c22c`.
+- **Validation:** Focused and full local tests pending. CI ignored.
