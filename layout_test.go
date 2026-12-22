@@ -10742,3 +10742,56 @@ func TestLayoutParentBFCContainsPromotedEmptySiblingsThroughNestedDisplayContent
 		t.Errorf("following sibling Y = %v, want %v; nested promoted strut escaped parent BFC", got, wantNextY)
 	}
 }
+
+
+// Stage 1344: a promoted non-empty block must remain a margin-collapse
+// boundary between empty siblings, even when all three are nested under
+// recursively flattened display: contents wrappers.
+func TestLayoutParentBFCNonEmptyPromotedBlockSeparatesEmptySiblingStruts(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.contents { display: contents; }
+		.first { margin-top: 30px; margin-bottom: -12px; }
+		.middle { height: 10px; margin-top: 18px; margin-bottom: -20px; }
+		.last { margin-top: 25px; margin-bottom: -30px; }
+	</style></head><body>
+		<div class="parent">
+			<div class="contents">
+				<div class="first"></div>
+				<div class="contents"><div class="middle"></div></div>
+				<div class="contents"><div class="last"></div></div>
+			</div>
+		</div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 3 {
+		t.Fatalf("promoted child boxes = %d, want empty/non-empty/empty blocks", len(parent.Children))
+	}
+	first, middle, last := parent.Children[0], parent.Children[1], parent.Children[2]
+	if first.Content.Height != 0 || last.Content.Height != 0 {
+		t.Fatalf("outer promoted blocks should be empty: first=%v last=%v", first.Content.Height, last.Content.Height)
+	}
+	if middle.Content.Height != 10 {
+		t.Fatalf("middle promoted block height = %v, want 10", middle.Content.Height)
+	}
+	// The first empty block's bottom (-12px) collapses with the middle
+	// block's top (+18px), yielding a 6px gap. The middle block's non-zero
+	// content height prevents its top/bottom margins from joining; its
+	// bottom (-20px) then collapses only with the last block's top (+25px),
+	// yielding a separate 5px gap.
+	if got := middle.Content.Y - (first.Content.Y + first.Content.Height); got != 6 {
+		t.Errorf("first-to-middle gap = %v, want 6; the non-empty block must retain its own boundary", got)
+	}
+	if got := last.Content.Y - (middle.Content.Y + middle.Content.Height); got != 5 {
+		t.Errorf("middle-to-last gap = %v, want 5; margin struts must not cross non-empty content", got)
+	}
+}
