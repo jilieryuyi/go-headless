@@ -14534,3 +14534,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1281 — conflicting ancestor min/max-height and nested percentage definiteness](development/1281-stage-conflicting-ancestor-minmax-height-percentage-definiteness.md)
+
+
+### Stage 1282 — multilevel BFC percentage-height definiteness isolation
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover two successive auto-height BFC ancestors constrained by min-height.
+- [x] Verify neither ancestor's used min-height leaks definite-height state to a deeper percentage min-height.
+- [x] Verify the deeper border-box BFC retains natural 40px content height and 30px vertical edges.
+- [x] Verify the deep descendant percentage height remains unresolved.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1282 — multilevel BFC percentage-height definiteness isolation](development/1282-stage-multilevel-bfc-percentage-height-definiteness.md)
