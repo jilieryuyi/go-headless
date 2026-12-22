@@ -1153,3 +1153,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 | Fix | Reuse the sibling release gate for both queued URLs. They now remain blocked until the fatal `/second.js` response cancels the worker pool, after which the fetcher returns `context.Canceled`. This keeps the regression focused on the intended single aggregate-budget failure. |
 | Scope | Test-fixture scheduling only. No production fetch or budget accounting behavior changed. Tests remain grouped in `page_pipeline_test.go`; no new test file. |
 | Validation | Updated directly on `main` in commit `1b8babb`. Focused and full local Go validation remain pending; CI ignored. |
+## BF-121 — Isolate aggregate-budget fatality test from queued-job scheduling
+
+| Field | Details |
+|---|---|
+| Symptom | The aggregate-budget regression continued to report `/queued-5.js` as a second budget failure after the prior test-only gate change. |
+| Analysis | The regression was mixing two independent behaviors: which concurrent response crosses the aggregate source-byte limit, and how queued jobs are drained after fatal worker-pool cancellation. The former does not require queued jobs; their presence makes this test sensitive to worker scheduling and obscures the single fatal contender being asserted. |
+| Fix | Reduced `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` to exactly four scripts for its four active workers: the two gated budget contenders and two gated siblings. It now expects one budget failure (`/second.js`) and two canceled sibling results. Queued-job cancellation remains covered by the dedicated parent-cancellation regression. Corrected timeout diagnostics to report 3 remaining results. |
+| Scope | Test isolation only; no production code changes and no new test file. |
+| Validation | Commits `2af804a` and `bff4f19` directly on `main`. Focused repeated and full local Go tests remain pending. CI ignored. |
