@@ -3352,3 +3352,20 @@ The third explicit seed (`seed#2`) is confirmed as:
 @media screen { p { color: red; } } span { color: blue; }
 ```
 The fuzz callback exercises four separate paths in sequence: `parseCSS` twice, `ParseInlineStyle` twice, and `parseSelectorList` once (with deterministic comparisons around the first two). The top-level `parseCSS` scanner path for the nested `@media` block and following `span` rule is finite by source inspection. The inline-style parser is also being invoked on a complete stylesheet, not merely a declaration list, so it remains a separate suspect alongside selector tokenization. The previously supplied timeout stack was truncated before the active parser goroutine; the exact hot loop is still unproven. No speculative parser change has been made.
+
+### Stage 1582 — Re-localize intermittent concurrent Page.Close timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Re-audit the current regression and production close paths | Source audit complete; failure site unconfirmed | 65% | Re-read the complete `TestPageConcurrentCloseWaitsForCleanup`, `Page.Close`, `Browser.Close`, and `pageRuntimeOwner.close/run`. The test has bounded polling for `jsMu`/`navMu`, bounded owner shutdown observation, bounded completion waits, and bounded deferred Browser cleanup. Production `Page.Close` still has blocking synchronization at `owner.close()`, `jsMu.Lock()`, and Browser deregistration; the truncated dump does not identify which one is blocked. |
+| Capture a focused, complete goroutine dump for this exact test | Awaiting untruncated local output | 0% | The latest full-suite report again truncates immediately after the test-timeout header, so it cannot establish whether the test is blocked in setup, owner shutdown, page-state cleanup, or deferred Browser cleanup. Do not alter production lock ordering without that evidence. |
+| Apply the smallest proven fix and keep regression in existing `page_test.go` | Not started | 0% | No new test file; no timeout increase; CI ignored. |
+
+Focused diagnostic command (PowerShell):
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s *> D:\\page-close-debug.log
+Get-Content D:\\page-close-debug.log
+```
+
+The longer timeout is only for the isolated diagnostic run so the test's own bounded failure diagnostics can print; it is not a proposed test-suite timeout change. Include the complete file from the first timeout line through the final goroutine stack. If the isolated test passes, repeat it in a loop to expose the intermittent case.
