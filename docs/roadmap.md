@@ -13233,3 +13233,13 @@ Status: regression committed; local validation pending.
 - [x] Assert 2px content height, 30px and 5px gaps, and 57px outer height.
 - [ ] Run focused regression with a 10-second timeout and record actual results.
 - [ ] Continue mixed block/BFC boundary coverage independently of CI results.
+
+
+### Stage 1160 — Equal height bounds
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover equal min-height and max-height of 2px on an ordinary block between BFCs.
+- [x] Assert 2px content height, 30px and 5px gaps, and 57px outer height.
+- [ ] Run focused regression with a 10-second timeout and record actual results.
+- [ ] Continue mixed block/BFC boundary coverage independently of CI results.
