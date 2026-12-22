@@ -15320,3 +15320,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Verify interior sibling margin isolation remains correct when visible clip children are promoted through nested `display:contents` wrappers | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedOverflowClipInternalSiblingMarginsAcrossDisplayContents` to the existing root `layout_test.go`. Varies only the middle visible child's large positive/negative margins; nested contents wrappers surround each visible child and hidden extreme-margin nodes appear before, between, and after them. Checks parent BFC, preceding/following siblings, ordinary ancestor, and clip geometry. No production change or new test file. Test commit: `ed5e0129b6c9dc43eb5f01baa617efa1d77abc0c`. Focused/full local validation pending; CI ignored. |
 
 - [Stage 1562 record](development/1562-stage-nested-clip-display-contents-margin-isolation.md)
+
+
+### Stage 1563 — three-child overflow:clip outer-edge margin isolation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify top/bottom edge struts of a three-child empty `overflow:clip` exclude both interior sibling margin boundaries | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal` to existing root `layout_test.go`. Three empty visible children pass through `display:contents`; hidden extreme-margin nodes are interleaved. Asserts first-child top edge only, last-child bottom edge only, combined outer strut, source-node mapping, and parent BFC isolation. No production change or new test file. Test commit: `e1c6575a22c64cbbcd9b2c4d07fe7cabcde7ee16`. Focused/full local validation pending; CI ignored. |
+
+- [Stage 1563 record](development/1563-stage-three-child-clip-margin-isolation.md)
