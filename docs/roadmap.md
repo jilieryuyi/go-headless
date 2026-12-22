@@ -15161,3 +15161,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Ensure redirect-policy callbacks unblock on request-context cancellation and canceled redirect candidates preserve the committed page | Regression corrected; local validation pending | 100% test implementation | Reworked `TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState` to wait on `req.Context().Done()` and return the context error instead of waiting on a separate release channel. Added deterministic browser/context cleanup. Existing committed-state and callback assertions remain. No production change or new test file. CI ignored. |
 
 - [Stage 1529 record](development/1529-stage-caller-cancel-checkredirect.md)
+
+
+### Stage 1530 — trailing inline content blocks empty bottom-edge collapse
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify trailing inline content prevents an empty descendant's bottom margin from crossing the parent's bottom edge through nested `display:contents`, while CSS whitespace remains transparent | Regression committed; local validation pending | 100% test implementation | Added table-driven coverage to the existing `layout_test.go` for trailing text, a trailing inline element, and trailing whitespace. No production change or new test file. CI ignored. |
+
+- [Stage 1530 record](development/1530-stage-trailing-inline-bottom-margin-boundary.md)
