@@ -45,6 +45,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 	cursor := 0.0
 	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
+	separatedBlockMargins := false
 	for child := d.root.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type != xhtml.ElementNode {
 			continue
@@ -135,6 +136,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			// Inline formatting is not laid out yet, but it still prevents the
 			// adjoining block margins on either side from collapsing together.
 			if strings.TrimSpace(child.Data) != "" && hasPreviousBlock {
+				separatedBlockMargins = true
 				hasPreviousBlock = false
 			}
 			continue
@@ -148,6 +150,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			// previous block's bottom margin and apply the next top margin
 			// separately instead of collapsing either margin away.
 			if hasPreviousBlock {
+				separatedBlockMargins = true
 				hasPreviousBlock = false
 			}
 			continue
@@ -156,6 +159,12 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if hasPreviousBlock {
 			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
 			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
+		} else if separatedBlockMargins {
+			// The parent's flow cursor already carries the separated top-edge
+			// contribution. Offset the child origin so layoutBlock applies its
+			// own margin-top exactly once.
+			childY -= layoutMarginLength(childStyle["margin-top"])
+			separatedBlockMargins = false
 		} else if collapseFirstChildTop && child == firstBlockChild {
 			childY -= layoutMarginLength(childStyle["margin-top"])
 		}
