@@ -11462,3 +11462,12 @@ Status: regression committed; local validation pending.
 - [ ] Run adjacent async tests, full suite, and `go vet ./...`; record actual results.
 
 **Follow-up code commit:** `042395c387ce7c78fd398063d863871cb0d74676`.
+
+
+### Stage 1187 diagnostic gate — Verify local checkout before further code edits
+
+- [x] Re-inspect current `main` implementation and the exact failing test.
+- [x] Confirm test passes `context.Background()`; its parent `Done` channel is nil.
+- [x] Confirm commit `042395c` only sends a parent error when that parent signal closes.
+- [ ] Confirm the failing local checkout includes `042395c387ce7c78fd398063d863871cb0d74676`.
+- [ ] Re-run the focused test after synchronizing; if it still fails, capture the current `javascript.go` coordinator tail and actual `done` sender before changing code.
