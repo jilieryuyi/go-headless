@@ -999,3 +999,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Cover border-box min-width overflow with paired auto margins | Regression added; validation pending | 100% test implementation | Added a grouped regression in `layout_test.go` requiring a 960px border-box minimum to resolve to 936px content width after 24px horizontal edges, with both auto margins remaining zero. |
 | Cover negative fixed margin plus one auto margin | Regression added; validation pending | 100% test implementation | The same grouped regression checks a -15px fixed left margin, zero auto right margin, and content X=-3px while preserving padding and borders. No new test file or production change. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1260 — border-box auto-width max-width centering
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify border-box max-width conversion for auto-width blocks with paired auto margins | Regression added; validation pending | 100% test implementation | Added `TestLayoutBorderBoxAutoWidthMaxWidthCentersAutoMargins` to `layout_test.go`. In an 800px containing block, a 50% border-box max-width yields 376px content width after 24px edges; auto margins should each be 200px and content X=212px. No production change or new test file. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
