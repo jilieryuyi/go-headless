@@ -5275,4 +5275,15 @@ go test ./... -count=1 -v -timeout 300s
 | Cover min-width and max-width clamping | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossWidthClamping` to `layout_test.go`. It verifies min-width expands a 60px specified width to 80px and max-width contracts 120px to 90px. |
 | Preserve fixed margins, placement, and child layout | Implemented in regression | 100% | Both LTR and RTL containing blocks and both modern display keyword orders assert 13px/17px used margins, content X at parent X + 13px, and a retained 10px child. |
 | Keep test organization | Complete | 100% | Adds coverage to existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
-| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossWidthClamping$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
+| Validate focused and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1711. Do not rerun the already-passed suite. |
+
+
+### Stage 1712 — Preserve atomic inline margins with border-box width clamping and edges (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1711 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed, including LTR/RTL min-width and max-width clamping with fixed margins. |
+| Cover border-box min/max width conversion | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossBorderBoxClamping` to existing `layout_test.go`. Exercises min-width expansion and max-width contraction with `box-sizing:border-box`, 3px padding, and 2px borders. |
+| Verify content width, edges, fixed margins, and placement | Implemented in regression | 100% | Both LTR/RTL and both modern display keyword orders assert the expected 90px content width, preserved 13px/17px margins, horizontal edge values, and content X offset including left border and padding. |
+| Keep test organization | Complete | 100% | Extends `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsKeepFixedMarginsAcrossBorderBoxClamping$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
