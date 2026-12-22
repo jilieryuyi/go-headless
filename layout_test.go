@@ -18275,3 +18275,46 @@ func TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstConta
 		})
 	}
 }
+
+
+// Stage 1719: vertical percentage padding remains width-relative when
+// percentage border-box min/max constraints clamp an atomic inline flow-root.
+func TestLayoutModernInlineFlowRootsKeepVerticalPercentagePaddingAcrossBorderBoxClamping(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			for _, sizing := range []struct {
+				name, width, minWidth, maxWidth string
+				wantContentWidth float64
+			}{
+				{name: "percentage-min-width", width: "40%", minWidth: "60%", maxWidth: "80%", wantContentWidth: 156},
+				{name: "percentage-max-width", width: "90%", minWidth: "20%", maxWidth: "70%", wantContentWidth: 182},
+			} {
+				t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_")+"/"+sizing.name, func(t *testing.T) {
+					source := fmt.Sprintf(`<html><head><style>
+						html, body { margin: 0; }
+						.parent { display: flow-root; width: 260px; direction: %s; }
+						.atomic { display: %s; box-sizing: border-box; width: %s; min-width: %s; max-width: %s; height: 80px; padding-top: 5%%; padding-bottom: 10%%; border-top: 2px solid; border-bottom: 3px solid; }
+						.child { height: 10px; }
+					</style></head><body><div class="parent"><div class="atomic"><div class="child"></div></div></div></body></html>`,
+						direction, display, sizing.width, sizing.minWidth, sizing.maxWidth)
+					doc, err := parseDocument(strings.NewReader(source))
+					if err != nil { t.Fatal(err) }
+					boxes, err := doc.Layout(800, 600)
+					if err != nil { t.Fatal(err) }
+					parent := boxes[0].Children[0].Children[0]
+					if len(parent.Children) != 1 { t.Fatalf("parent child boxes = %d, want one atomic inline flow-root", len(parent.Children)) }
+					atomic := parent.Children[0]
+					if atomic.Content.Width != sizing.wantContentWidth {
+						t.Errorf("content width = %v, want %v after percentage border-box clamping", atomic.Content.Width, sizing.wantContentWidth)
+					}
+					if atomic.PaddingTop != 13 || atomic.PaddingBottom != 26 || atomic.Content.Height != 36 {
+						t.Errorf("vertical geometry padding=%v/%v content height=%v, want 13/26/36 using 260px containing width", atomic.PaddingTop, atomic.PaddingBottom, atomic.Content.Height)
+					}
+					if atomic.BorderTop != 2 || atomic.BorderBottom != 3 || len(atomic.Children) != 1 {
+						t.Errorf("vertical borders=%v/%v children=%d, want 2/3 and one child", atomic.BorderTop, atomic.BorderBottom, len(atomic.Children))
+					}
+				})
+			}
+		}
+	}
+}
