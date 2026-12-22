@@ -2772,3 +2772,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify that leading/trailing promoted inline content blocks only its corresponding clip edge while the opposite edge preserves both positive and negative margin extrema | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipInlineEdgesPreserveMixedSignedMarginExtrema` to the existing `layout_test.go`. Four cases cover mixed-sign and inverted-sign margins at leading/trailing inline boundaries through nested `display:contents`. No production change. CI ignored. |
+
+
+### Stage 1535 — interleaved inline content and multiple empty clip siblings
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that inline content between multiple empty block siblings does not cause sibling-internal margins to leak into the clip container's external top/bottom edge struts | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipInterleavedInlineKeepsSiblingAndOuterStrutsSeparate` to the existing `layout_test.go`. Cases cover a promoted inline element between two empty block siblings and a whitespace-only control. Expected external extrema are top (+30,0), bottom (+9,-20), combined (+30,-20). No production change. CI ignored. |
