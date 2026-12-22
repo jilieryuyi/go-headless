@@ -4596,3 +4596,20 @@ $env:GOTRACEBACK = "all"
 go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+### BF-147 — Redirect policy preservation test package-timeout report
+
+- **Target:** `TestPageRedirectPolicyRejectionPreservesCommittedState` in `page_test.go`.
+- **Coverage:** An HTTP client's `CheckRedirect` rejects the second redirect request. The test verifies the previously committed Document, URL and title remain unchanged and that no request/change/load callbacks are dispatched for the rejected candidate.
+- **Production path audit:** `Page.Navigate` calls the resource fetcher before notifying request callbacks or committing a candidate. Fetch errors return immediately; the deferred candidate cleanup clears only the matching navigation cancellation handle and closes candidate-owned resources. The supplied truncated stack does not show a block in this path.
+- **Test lifecycle issue found:** The test created a Browser but did not close it. Added `defer browser.Close()` immediately after construction to release Browser-owned resources even when assertions fail.
+- **Timeout assessment:** The reported `panic: test timed out after 10s` is the Go package-wide test-binary deadline, and this test is listed at `(0s)`. This is not evidence of a redirect-policy deadlock. Focused reproduction is still required.
+- **Next verification:**
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageRedirectPolicyRejectionPreservesCommittedState$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+- **Organization/policy:** Keep coverage in `page_test.go`; no new test file. No speculative production change. CI ignored completely.
