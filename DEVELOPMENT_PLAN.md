@@ -1938,3 +1938,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover all six orderings of the modern inline + flow-root + list-item display keywords | Regression expanded; local validation pending | 100% test authoring | Expanded the existing Stage 1370 table-driven test from three representative arrangements to all six permutations of `inline`, `flow-root`, and `list-item`. Each permutation remains covered directly and after nested `display:contents` promotion, with 30px/40px sibling gaps. No production changes or new test file. CI ignored. |
+
+### Stage 1346 — negative inline list-item flow-root margin boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify negative sibling margins for every accepted inline flow-root list-item keyword ordering | Regression matrix implemented; validation pending | 100% implementation | Expanded the existing `TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate` in `layout_test.go` from the two non-list-item orders to all eight accepted two-/three-keyword forms. Each runs direct and nested-`display: contents` variants and checks independent -30px and -40px gaps. No production change or new test file. Focused/full local validation remains pending; CI ignored. See `docs/development/1346-stage-negative-inline-list-item-flow-root-margin-boundaries.md`. |
