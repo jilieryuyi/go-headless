@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 )
@@ -96,7 +97,7 @@ func TestLayoutModernInlineFlowRootsResolveNestedPercentageWidthConstraintsAgain
 					t.Fatalf("parent child boxes = %d, want one atomic inline flow-root", len(parent.Children))
 				}
 				atomic := parent.Children[0]
-				if atomic.Content.Width != 74.4 {
+				if math.Abs(atomic.Content.Width-74.4) > 1e-9 {
 					t.Errorf("atomic content width = %v, want 74.4 after min-width:60%% overrides max-width:40%% against the final 196px parent content width", atomic.Content.Width)
 				}
 				const childPadding = 19.6
