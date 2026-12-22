@@ -8179,7 +8179,9 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
-	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	owner, err := page.executeDocumentScripts(ctx, doc, baseURL, 1010, candidate)
 	if err != nil {
 		t.Fatalf("execute document scripts: %v", err)
 	}
