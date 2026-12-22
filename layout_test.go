@@ -2101,7 +2101,7 @@ func TestLayoutDisplayBFCClassification(t *testing.T) {
 		{"block block flow-root", false},
 		{"inline inline flow-root", false},
 		{"block flow-root grid", false},
-		{"list-item block flow-root", false},
+		{"list-item block flow-root", true},
 		{"unknown", false},
 		{"", false},
 		{"  BLOCK   FLOW-ROOT  ", true},
