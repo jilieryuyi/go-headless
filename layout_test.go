@@ -14100,3 +14100,32 @@ func TestLayoutNestedBFCFlowRootOverflowClipAutoHeightDoesNotResolveDescendantPe
 			target.Content.Height, content.Content.Height)
 	}
 }
+ 
+// Stage 1512: overflow:clip does not establish a BFC, while scrollable overflow does.
+func TestEstablishesBlockFormattingContextOverflowAxisValues(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		x, y string
+		want bool
+	}{
+		{name: "visible_visible", x: "visible", y: "visible", want: false},
+		{name: "clip_visible", x: "clip", y: "visible", want: false},
+		{name: "visible_clip", x: "visible", y: "clip", want: false},
+		{name: "clip_clip", x: "clip", y: "clip", want: false},
+		{name: "hidden_visible", x: "hidden", y: "visible", want: true},
+		{name: "visible_auto", x: "visible", y: "auto", want: true},
+		{name: "scroll_visible", x: "scroll", y: "visible", want: true},
+		{name: "overlay_visible", x: "overlay", y: "visible", want: true},
+		{name: "scroll_clip_computes_clip_to_hidden", x: "scroll", y: "clip", want: true},
+		{name: "clip_auto_computes_clip_to_hidden", x: "clip", y: "auto", want: true},
+		{name: "auto_clip_computes_clip_to_hidden", x: "auto", y: "clip", want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			style := map[string]string{"overflow-x": tc.x, "overflow-y": tc.y}
+			if got := establishesBlockFormattingContext(style); got != tc.want {
+				t.Errorf("establishesBlockFormattingContext(overflow-x:%s, overflow-y:%s) = %v, want %v",
+					tc.x, tc.y, got, tc.want)
+			}
+		})
+	}
+}
