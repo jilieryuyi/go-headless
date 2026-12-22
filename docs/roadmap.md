@@ -13712,3 +13712,16 @@ Status: regression committed; local validation pending.
 - [ ] Run the focused grouped test and full local Go validation; record actual results. Ignore CI.
 - [ ] Continue checking containment-related computed-value interactions and other BFC triggers.
 
+
+
+### Stage 1225 — CSS Display multi-keyword formatting contexts
+
+**Status: SOURCE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extract display-based BFC classification into a dedicated helper.
+- [x] Recognize `block flow-root` and `inline flow-root`.
+- [x] Recognize `block flex`/`inline flex` and `block grid`/`inline grid` as independent formatting contexts.
+- [x] Add six cases to the existing grouped parent/child margin-collapse test; no new test file.
+- [ ] Run the focused grouped regression and full local Go validation; record actual results. Ignore CI.
+- [ ] Keep inline formatting/layout support explicitly separate from formatting-context classification.
+
