@@ -15152,3 +15152,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Verify margin-strut traversal keeps exact DOM-to-layout associations when same-tag empty siblings are promoted through nested `display:contents` and a same-tag `display:none` sibling is filtered out | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyMarginStrutsMatchRepeatedTagNodesAcrossDisplayContents` to the existing `layout_test.go`. The test checks exact source-node identity for both visible sibling boxes and verifies the first-edge, last-edge, and combined signed margin extrema. It also ensures the hidden sibling's extreme margins do not enter the chain. No production change or new test file. Focused and full local Go validation pending; CI ignored. |
 
 - [Stage 1528 record](development/1528-stage-exact-dom-identity-empty-margin-struts.md)
+
+
+### Stage 1529 — caller cancellation while CheckRedirect is active
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure redirect-policy callbacks unblock on request-context cancellation and canceled redirect candidates preserve the committed page | Regression corrected; local validation pending | 100% test implementation | Reworked `TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState` to wait on `req.Context().Done()` and return the context error instead of waiting on a separate release channel. Added deterministic browser/context cleanup. Existing committed-state and callback assertions remain. No production change or new test file. CI ignored. |
+
+- [Stage 1529 record](development/1529-stage-caller-cancel-checkredirect.md)
