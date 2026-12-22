@@ -1919,3 +1919,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Expected geometry:** A 120% border-box minimum is 960px in an 800px containing block. After 20px padding and 4px borders, content width is 936px. Auto margins remain zero; the negative fixed margin remains -15px; content X is 12px and -3px respectively.
 - **Production code:** No change; this is targeted coverage of the existing min-width overflow guard and border-box conversion.
 - **Validation:** Local focused/full Go tests pending. CI ignored.
+
+
+### Stage 1260 — border-box auto-width max-width centering
+
+- **Coverage gap:** Existing max-width centering coverage did not isolate the combined case of an auto-width border-box, percentage max-width, nonzero horizontal padding/borders, and paired auto margins.
+- **Regression:** Added `TestLayoutBorderBoxAutoWidthMaxWidthCentersAutoMargins` to the existing `layout_test.go`.
+- **Expected geometry:** In an 800px containing block, `max-width: 50%` gives a 400px border-box limit. Subtracting 20px padding and 4px borders yields 376px content width; the 400px remaining inline space is split into 200px margins; content X is 212px.
+- **Production code:** No change; current constraint and auto-margin logic is being exercised at this interaction boundary.
+- **Validation:** Local focused/full Go tests pending. CI ignored.
