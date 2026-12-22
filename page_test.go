@@ -2010,6 +2010,8 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	requestStarted := make(chan struct{})
 	allowResponse := make(chan struct{})
 	responseWritten := make(chan struct{})
+	var allowResponseOnce sync.Once
+	releaseResponse := func() { allowResponseOnce.Do(func() { close(allowResponse) }) }
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/replacement" {
 			close(requestStarted)
@@ -2021,6 +2023,9 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		_, _ = w.Write([]byte(`<html><head><title>initial</title></head><body><div id="old"></div></body></html>`))
 	}))
 	defer server.Close()
+	// The handler deliberately waits for the test to release the response.
+	// Release it on every exit before httptest.Server.Close waits for handlers.
+	defer releaseResponse()
 	setPhase("browser creation")
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
@@ -2071,7 +2076,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	// Navigate can parse its candidate but must wait for Eval to release the Runtime
 	// before it atomically commits the replacement Document/Runtime pair.
 	setPhase("replacement response and candidate commit")
-	close(allowResponse)
+	releaseResponse()
 	select {
 	case <-responseWritten:
 	case <-time.After(2 * time.Second):
