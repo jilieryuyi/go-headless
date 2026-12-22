@@ -14793,3 +14793,13 @@ Status: regression committed; local validation pending.
 - [x] Reuse `layout_test.go`; no production code or new test file.
 - [ ] Run focused and full local Go tests; validation pending.
 - CI results ignored.
+
+### Stage 1453 — display:contents promotion preserves percentage min-height margin barrier
+
+- [x] Cover a percentage-min-height empty block promoted through two nested `display:contents` wrappers.
+- [x] Assert the promoted block resolves to 100px and remains a margin-collapse boundary (160px adjacent sibling gap).
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests; validation pending.
+- CI results ignored.
+
+- [Stage 1453 record](development/1453-stage-display-contents-percentage-min-height-margin-barrier.md)
