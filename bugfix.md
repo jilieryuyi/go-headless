@@ -4242,3 +4242,17 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - CI: ignored completely.
 
 - Follow-up: the first test helper revision still had direct channel-close call sites; these were consolidated behind sync.Once. Both cleanup-start and cleanup-release signals are now idempotent, including repeated cleanup callback invocation. Local verification remains pending.
+
+
+### BF-130 — TestPageEvalRuntimeRecoversAfterContextCancellation timeout
+
+- Reported command: `go test ./... -count=1 -v -timeout 10s`; the supplied output ends in the testing alarm and does not include the blocked goroutine stacks.
+- Updated the existing grouped regression in `page_test.go` (no new test file): bounded the interrupted Eval wait to 2 seconds, bounded the post-cancellation recovery Eval separately to 2 seconds, and added the bounded goroutine dump to both failure paths.
+- Bounded deferred Browser.Close cleanup to 2 seconds so cleanup cannot silently consume the package deadline.
+- Retained the original behavior assertions: cancellation must return `context.Canceled`; the pre-interrupt DOM mutation must persist; Runtime reuse must evaluate successfully and preserve later DOM/title changes and OnChange counts.
+- No production lock/interruption code was changed: the supplied stack is insufficient to identify the blocked synchronization boundary. This is diagnostic hardening, not a confirmed production fix.
+- Focused PowerShell command:
+  ```powershell
+  go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=30 -v -timeout 30s
+  ```
+- Validation: awaiting user-provided local output. CI ignored completely.
