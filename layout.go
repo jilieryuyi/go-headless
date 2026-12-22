@@ -308,7 +308,9 @@ func layoutMaxHeightConstrainsContent(value string, hasDefiniteHeight bool, avai
 // containing block has no definite height, so they do not block margin collapse.
 func layoutMinHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool {
 	value = strings.TrimSpace(value)
-	if value == "" {
+	// The initial min-height value is auto; for ordinary block layout its
+	// used minimum is zero and therefore does not prevent margin collapse.
+	if value == "" || strings.EqualFold(value, "auto") {
 		return true
 	}
 	if length, ok := layoutLengthValue(value); ok {
