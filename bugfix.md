@@ -3963,3 +3963,12 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Fix:** that final comparison now uses the nil-safe `path` local as well. All path checks in the custom test executor use the guarded value.
 - **Commit:** `b225fce8082196d7a8f3f772ae1fdecee2cc226f`.
 - **Validation:** source edit committed; local full-suite test remains pending. CI ignored.
+
+
+## 2026-12-23 — Follow-up panic: external script record has no source URL
+
+- **Failing test:** `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`.
+- **Finding:** after making URL reads nil-safe, the wrapper still forwarded an external script record with a nil/empty source URL to `headlessJSScriptExecutor.Execute`. That executor's external-script handling expects a resolved URL and can panic on this malformed record.
+- **Fix:** the test executor now returns an explicit error when an external record has no source URL, allowing the async script failure path to handle it without invoking the executor with invalid input.
+- **Commit:** `5cb5830e0e81bfbc42c446723f00db543d35ffe8`.
+- **Validation:** source change committed; local full-suite test remains pending. CI ignored.
