@@ -11538,3 +11538,15 @@ Status: regression committed; local validation pending.
 - [x] Reconfirm Stage 1190's wantY increment correction is present on main. The newly reported 216/464 expectations match the pre-correction test; the reported local checkout has not incorporated commit 89cfa930 (or an equivalent change).
 - [x] Correct Stage 1191's second-sibling Y assertion. Its previous expectation only added the second box's top edge to its margin and ignored the preceding sibling's border-box contribution. The assertion now derives the expected content origin from the first sibling's content height, bottom padding/border/margin, and the second sibling's top margin/border/padding.
 - [ ] User reruns the focused tests against the latest main revision; local Go execution is not available through the repository API.
+
+
+**Stage 1191 follow-up — reported TestLayoutMinConstraintsOverrideMaxConstraints failure**
+
+- [x] Re-read the current `main` implementation and the grouped regression in `layout_test.go`.
+- [x] Confirm the current test computes the second sibling's content origin from the preceding sibling's content origin/height, bottom padding/border/margin, and the current sibling's top margin/border/padding.
+- [x] Explain the reported `23px`: the preceding empty box contributes its 7px bottom padding/border after its 8px content origin, and the height-conflict box contributes its 8px top border/padding. The current assertion therefore expects 23px for this fixture.
+- [x] Confirm the reported expectation `margin-top + 8px` is the obsolete assertion shape; it omits the preceding sibling's 7px bottom edges and incorrectly treats the current box's own top edges as the entire flow offset.
+- [ ] User synchronizes local `main` with the current GitHub `main` and reruns `go test ./... -run '^TestLayoutMinConstraintsOverrideMaxConstraints$' -count=1 -v -timeout 10s`.
+- [ ] If the synchronized test still fails, capture the exact current assertion and source revision before changing layout behavior.
+- **Code change:** none; current `main` already contains the corrected regression assertion. Do not change production layout code based on the stale expected value.
+- **Validation:** pending user execution; no local Go runtime is available through the GitHub repository connector.
