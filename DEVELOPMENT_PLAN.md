@@ -5233,3 +5233,14 @@ go test ./... -count=1 -v -timeout 300s
 | Keep regression coverage grouped | Complete | 100% | Reuses TestLayoutAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero and the existing RTL counterpart in layout_test.go; no new test file or branch. |
 | Validate focused and full local tests | Pending user execution | 0% validation | Run the focused horizontal-auto-margin test and then go test ./... -count=1 -v -timeout 300s. CI is ignored completely. |
 | Commit directly to main | Complete | 100% | Production fix committed directly to main; no feature branch or PR. |
+
+
+### Stage 1708 — Keep RTL atomic inline auto margins out of block width balancing (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent RTL block equation from assigning positive free space to atomic inline auto margins | Implemented; validation pending | 100% implementation | The previous post-resolution correction was too late to isolate the atomic inline equation from RTL free-space balancing. Before calling resolveBlockWidth, layoutBlock now clones the computed style for atomic inline boxes and substitutes 0px only for authored auto margin sides. The original style remains available for restoring the atomic inline used margins. This makes both LTR and RTL paths independent of block-level auto-margin distribution. |
+| Preserve fixed margins and ordinary block behavior | Implemented; validation pending | 100% implementation | Only auto sides on atomic inline boxes are substituted; authored fixed margins are unchanged. Non-atomic block boxes still use the original style and CSS block-width equation. |
+| Keep regression coverage grouped | Complete | 100% | Reuses TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero and existing LTR coverage in layout_test.go; no new test file. |
+| Validate focused RTL and full local tests | Pending user execution | 0% validation | Run go test ./... -run '^TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. CI ignored. |
+| Commit directly to main | Complete | 100% | Fix committed directly to main; no branch or PR. |
