@@ -138,6 +138,8 @@ func TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstraint
 				if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
 					t.Fatalf("layout tree = %#v, want root -> one 400px parent -> one atomic inline flow-root child", boxes)
 				}
+				// The document layout root is the body box; the styled
+				// 400px containing block is its first child (.parent).
 				parent := boxes[0].Children[0]
 				if parent.Content.Width != 400 || parent.Content.Height != 200 {
 					t.Fatalf("parent content size = %v x %v, want 400 x 200 definite containing block", parent.Content.Width, parent.Content.Height)
