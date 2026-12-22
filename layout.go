@@ -447,15 +447,10 @@ func layoutMaxHeightAllowsEmptyBlockCollapse(value string, hasDefiniteHeight boo
 	// Invalid or unsupported declarations are ignored by layoutBlock.
 	return true
 }
-
-
-
- // constrainBlockContentHeight applies CSS min/max-height constraints,
-// including border-box edge conversion. When the resolved minimum exceeds
-// the maximum, min-height wins and max-height must not clamp natural content.
 // constrainBlockContentHeight applies max-height before min-height, including
-// border-box edge conversion. The min-height clamp is applied last, so it wins
-// when the two constraints conflict without restoring content above min-height.
+// percentage resolution against a definite containing-block height and
+// border-box edge conversion. Applying min-height last makes it win when the
+// resolved constraints conflict.
 func constrainBlockContentHeight(height, availableHeight float64, style map[string]string, hasDefiniteHeight, borderBox bool, verticalInnerEdges float64) float64 {
 	if maxHeight, ok := layoutLengthValue(style["max-height"]); ok && maxHeight >= 0 {
 		if borderBox { maxHeight -= verticalInnerEdges }
