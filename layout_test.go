@@ -2187,7 +2187,7 @@ func TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFl
 				".child { height: 10px; margin-top: 30px; margin-bottom: 40px; } " +
 				".next { height: 10px; margin-top: 15px; }" +
 				"</style></head><body><div class='host'>" +
-				"<span class='atomic'><div class='child'></div></span>" +
+				"<div class='atomic'><div class='child'></div></div>" +
 				"<div class='next'></div></div></body></html>"
 			doc, err := parseDocument(strings.NewReader(source))
 			if err != nil {
@@ -2206,7 +2206,7 @@ func TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFl
 			}
 			atomic, next := host.Children[0], host.Children[1]
 			child := atomic.Children[0]
-			if atomic.TagName != "span" || atomic.Content.Y != 10 ||
+			if atomic.TagName != "div" || atomic.Content.Y != 10 ||
 				child.Content.Y != 40 || child.Content.Height != 10 ||
 				atomic.Content.Height != 80 {
 				t.Errorf("atomic inline BFC geometry: atomic=%+v child=%+v; want atomicY=10 height=80 and childY=40 height=10",
