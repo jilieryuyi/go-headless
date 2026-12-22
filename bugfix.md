@@ -1829,3 +1829,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+### Follow-up: reported promoted-flow-root failure is from the pre-correction test expectation
+
+- **Reported output:** Actual parent height is 95px and grandchild Y is 60px, but the assertion says it wanted parent height 100px.
+- **Diagnosis:** This output corresponds to the old assertion. Commit `241f1da10eca6139fdca0a9232ea28147a2575d2` already updates the expected parent height to 95px and following sibling Y to 120px on `main`.
+- **Fix:** No production change. Synchronize the local checkout with `origin/main` and rerun the focused test.
+- **Validation:** The corrected revision has not yet been tested in the user's local environment. CI ignored.
