@@ -13118,3 +13118,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Verify nested descendant margin changes affect contained content height, not external sibling gaps.
 - [ ] Run focused and broad layout tests with 10-second timeouts; record actual results.
 - [ ] Continue with nested empty/non-empty BFC combinations; CI status is not a development gate.
+
+ 
+### Stage 1148 — Empty nested BFC margins inside visibility-hidden BFC
+
+**Status: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover an empty nested BFC between adjacent BFC siblings inside a hidden outer BFC.
+- [x] Verify independent signed-margin collapse and zero-height containment.
+- [ ] Run focused and broader layout tests with 10-second timeouts; record actual results.
+- [ ] Continue with nested BFC margin-boundary cases; CI is not a development gate.
