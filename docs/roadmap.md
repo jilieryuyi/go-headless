@@ -15215,3 +15215,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Keep sibling-internal margin struts separate from external clip edges when inline content is interleaved between empty block siblings | Regression committed; local validation pending | 100% test implementation | Added an integration regression in the existing `layout_test.go`, with inline and whitespace controls between two empty blocks promoted through `display:contents`. Checks first/last block identity and signed external extrema. No production change. CI ignored. |
 
 - [Stage 1535 record](development/1535-stage-interleaved-inline-clip-sibling-struts.md)
+
+
+### Stage 1536 — hidden and whitespace nodes in clip edge discovery
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve correct outer-edge discovery across hidden siblings, whitespace, and promoted inline barriers | Regression committed; local validation pending | 100% test implementation | Added a table-driven regression in `layout_test.go`: hidden nodes and whitespace are transparent; leading inline blocks only top-edge discovery; trailing inline blocks only bottom-edge discovery. No production change. CI ignored. |
+
+- [Stage 1536 record](development/1536-stage-clip-edge-discovery-hidden-inline.md)
