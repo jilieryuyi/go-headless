@@ -7059,6 +7059,7 @@ func TestBrowserCloseWaitsForConcurrentPageClose(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
+	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatalf("NewPage: %v", err)
