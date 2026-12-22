@@ -14629,3 +14629,16 @@ Status: regression committed; local validation pending.
 - CI results ignored by project instruction.
 
 - [Stage 1288 — content-box descendant percentage min-height](development/1288-stage-content-box-descendant-min-height.md)
+
+
+### Stage 1289 — transitive definiteness isolation through nested auto-height BFCs
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a resolved percentage max-height ancestor, an intermediate auto-height flow-root, and a grandchild percentage min-height.
+- [x] Verify no used-height clamp leaks definite-height state through the wrapper.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1289 — transitive definiteness isolation through nested auto-height BFCs](development/1289-stage-transitive-bfc-percentage-definiteness.md)
