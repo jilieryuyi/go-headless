@@ -289,6 +289,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 			response.Request = request
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				return fmt.Errorf("goheadless: load stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
 			}
@@ -409,6 +412,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 			response.Request = request
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
 			}
