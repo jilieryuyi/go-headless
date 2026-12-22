@@ -4668,3 +4668,12 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 - **Organization/policy:** No new test file. CI ignored completely.
+
+
+### BF-151 — Runtime-owner rejected request must not execute or poison subsequent requests
+
+- **Target:** `pageRuntimeOwner.doForGeneration` and its grouped regression in `page_test.go`.
+- **Coverage added:** `TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch` checks a pre-canceled context, stale generation, and nil callback. Each rejected request must leave the callback count at zero. A valid request afterward must still execute exactly once and return its result.
+- **Production audit:** The existing owner method validates nil inputs and generation before handoff, rejects an already-canceled owner context, and selects on request cancellation, owner cancellation, stop, done, or the unbuffered request channel. No production defect was demonstrated, so production code is unchanged.
+- **Validation:** Test implementation committed; local focused and full-suite execution pending. GitHub source operations cannot execute Go tests.
+- **Organization/policy:** Added to existing `page_test.go`; no new test file. Use 15s for focused tests and 60s for the full suite. CI ignored completely.
