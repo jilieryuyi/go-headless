@@ -1517,3 +1517,15 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1326 — correct padded list-item margin containment geometry expectations](docs/development/1326-stage-correct-padded-list-item-margin-expectations.md)
+
+
+### Stage 1327 — resolve nested percentage margins against the correct containing-block width
+
+**Status: IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Correct recursive first-child margin-strut collection so each descendant's percentage margin uses its immediate containing block's used content width.
+- [x] Reuse the existing width constraint solver rather than duplicating width equations.
+- [x] Keep the regression in the existing `layout_test.go`; no new test file.
+- [ ] Run `TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth` and the full layout suite locally.
+- [ ] Continue diagnosing the independently reported hidden-empty-strut and indefinite-percentage-min-height failures; do not alter their expected values without confirming CSS geometry.
+- CI results ignored by project instruction.
