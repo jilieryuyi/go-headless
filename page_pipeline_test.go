@@ -9820,3 +9820,48 @@ func TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing(t *tes
 		if page.Document() != committed { t.Fatal("image cancellation replaced committed Document") }
 	})
 }
+
+
+func TestNavigateStopsDocumentParsingWhenRequestObserverCancelsContext(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial", "/candidate":
+			_, _ = io.WriteString(w, "<html><body>document</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	parseCalls := 0
+	page.pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
+		parseCalls++
+		return (html5DocumentParser{}).Parse(ctx, reader)
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	committed := page.Document()
+	if parseCalls != 1 { t.Fatalf("initial parse calls = %d, want 1", parseCalls) }
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	observerCalls := 0
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/candidate" {
+			observerCalls++
+			cancel()
+		}
+	})
+	err = page.Navigate(ctx, server.URL+"/candidate")
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("candidate Navigate error = %v, want context.Canceled", err)
+	}
+	if observerCalls != 1 { t.Fatalf("document observer calls = %d, want 1", observerCalls) }
+	if parseCalls != 1 { t.Fatalf("document parser calls = %d, want no parse after cancellation", parseCalls) }
+	if page.Document() != committed { t.Fatal("canceled candidate replaced the committed Document") }
+}
