@@ -2890,3 +2890,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; this stage verifies existing percentage-height and constraint resolution paths.
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+## Stage 1428 — percentage height constraint propagation in nested BFCs
+
+- **Coverage gap:** Existing nested-BFC tests covered absolute min/max clamps and percentage min/max definiteness boundaries, but did not directly assert that percentage `max-height` clamps and percentage `min-height` precedence propagate the final border-box used content height to a descendant percentage height.
+- **Regression coverage:** Added `TestLayoutNestedBFCPercentageHeightConstraintsResolveDescendantAgainstUsedHeight` with two cases: percentage max-height clamp; percentage min-height overriding a smaller percentage max-height.
+- **Expected geometry:** Outer content height 400px; middle border-box used height 200px with 30px vertical padding/border, leaving 170px content height; descendant 50% height resolves to 85px. A nested natural-content box remains 20px.
+- **Production code:** Unchanged; this stage adds focused regression coverage for existing constraint ordering and child-sizing propagation.
+- **Files:** Reused `layout_test.go`; no new files.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
