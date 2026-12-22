@@ -387,7 +387,7 @@ func (b *ResourceBudget) Reserve(n int64) bool {
 	if b == nil { return true }
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if n < 0 || (b.max > 0 && n > b.max-b.used) { return false }
+	if n < 0 || n > int64(^uint64(0)>>1)-b.used || (b.max > 0 && n > b.max-b.used) { return false }
 	// A child reserves against its parent before publishing its own usage.
 	// Parent budgets never call back into children, so this lock order is acyclic.
 	if b.parent != nil && !b.parent.Reserve(n) { return false }
