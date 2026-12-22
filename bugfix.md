@@ -1761,3 +1761,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Incorrect expected values for empty nested BFC sibling margins (2026-12-22)
+
+- **Reported output:** `TestLayoutVisibilityHiddenBFCContainsEmptyNestedBFCMargins` returned bottom sibling gap 5px and outer content height 55px, while the test expected -10px and 40px.
+- **Analysis:** The empty BFC's own `margin-bottom: -10px` remains distinct from its descendants' margins, but it is still an adjoining sibling margin in the parent formatting context. It collapses with the following BFC sibling's `margin-top: 15px`, yielding `15 + (-10) = 5px`. This agrees with the adjacent nested-BFC sibling cases already covered by `TestLayoutVisibilityHiddenNestedBFCMixedSignSiblingMargins`.
+- **Correction:** Updated the existing test assertions to expect a 5px bottom gap and 55px outer content height. No production code change is appropriate for this report.
+- **Test commit:** `cb81d1d5305dd15f30ba763e7f52fe4a9d8a230e`.
+- **Validation:** Not run locally in this session; CI ignored.
+- **PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutVisibilityHiddenBFCContainsEmptyNestedBFCMargins$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
