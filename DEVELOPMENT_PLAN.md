@@ -4056,3 +4056,21 @@ go test ./... -count=1 -v -timeout 60s
 | Audit the blocked replacement-response Handler in `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` | Complete | 100% | The Handler waits on `allowResponse` without observing request cancellation. If an earlier assertion fails, `httptest.Server.Close` can wait indefinitely for that Handler. |
 | Release the blocked response on every test exit | Implemented; local validation pending | 100% implementation | Added an idempotent `sync.Once` release helper and deferred it after server cleanup registration. LIFO teardown runs Browser.Close first, releases the Handler next, then closes the server. The successful path uses the same helper. Existing `page_test.go`; no new test file and no production change. |
 | Verify the focused overlap regression and full local suite | Awaiting user local run | 0% validation | Run the exact test with a 15s timeout, then the full suite with 60s. Capture complete output if the focused test fails. CI results are ignored completely. |
+
+
+### Stage 1622 — Isolate Eval cancellation recovery from package-wide timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit `TestPageEvalContextCancellationAndRuntimeRecovery` and the cancellation path | Source audit complete | 100% | `Page.Eval` passes a deadline-bounded context to the Runtime owner. The owner watcher calls `Runtime.Interrupt`, joins the watcher, then clears the interrupt flag before the Runtime is reused. The JS VM checks its interrupt flag in the execution loop; `js/runtime_interrupt_test.go` already covers interrupting an infinite loop and successfully reusing the Runtime. |
+| Classify the reported failure | Package-wide 10s timeout; not yet an isolated test failure | 100% assessment | The supplied alarm reports the target test as running for `(0s)`. The 10s flag is a package-wide test-binary deadline, so it can expire just as a later test starts. The truncated stack does not establish a blocked Eval/owner frame. Do not change production cancellation logic without a focused reproduction. |
+| Verify the focused regression and the full local suite | Awaiting user local run | 0% validation | Run the focused test with a 15s timeout first. If it passes, run the full suite with 60s. If it fails, provide the complete untruncated stack and goroutine dump. CI ignored completely. |
+| Keep tests grouped and avoid speculative production changes | Complete | 100% | No new test file and no production code change in this stage. |
+
+PowerShell verification:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageEvalContextCancellationAndRuntimeRecovery$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
