@@ -12411,3 +12411,14 @@ Status: regression committed; local validation pending.
 - [ ] Run `go vet ./...` and record actual local output.
 - **Status:** regression and tracking docs committed; local validation pending. CI ignored.
 - **Detailed plan:** [1293-stage-content-box-transitive-percentage-max-height.md](1293-stage-content-box-transitive-percentage-max-height.md).
+
+
+### Stage 1353 — inline-boundary empty-block visual-gap correction follow-up
+
+- [x] Reuse the existing grouped `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` regression in `layout_test.go`; do not create another test file.
+- [x] Audit the flattened `display: contents` traversal: non-whitespace text is retained as a boundary, while whitespace-only text remains transparent.
+- [x] Audit the Stage 1352 semantic eligibility gate and the separate inline/transparent margin-strut equations.
+- [ ] Obtain the latest user-local failure values for all three subtests and identify whether the failure is eligibility, boundary propagation, or the final content-edge adjustment.
+- [ ] Make the smallest production correction in `layout.go` only after the failing geometry is confirmed; keep parent cursor/content-height accounting separate from visual-edge correction.
+- [ ] Re-run the focused grouped regression and full local Go tests; update `bugfix.md` with exact results.
+- **Status:** source audit complete; failure-value confirmation and implementation/validation pending. CI ignored.
