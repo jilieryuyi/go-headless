@@ -1840,3 +1840,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct BFC empty-leaf visual gap origin for separated and transparent inline content | Implemented; local validation pending | 100% implementation | Stage 1347's attempted flow-origin reconstruction incorrectly subtracted the previous top-edge strut from a content edge that must remain the reference point for the visible gap. Position the next empty leaf relative to `previousFlowBox.Content.Y`: add the two independent through-strut values across a real inline boundary (18 + 5 = 23), or the combined extrema when whitespace is transparent (max positive 30 + min negative -20 = 10). Reuses the grouped regression in layout_test.go; no new test file. Local focused/full Go tests pending; CI ignored. |
+
+
+### Stage 1349 — remove the unnecessary BFC gate from empty-sibling edge correction
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure empty sibling edge correction runs for eligible adjacent empty boxes regardless of parent formatting-context classification | Implemented; local validation pending | 100% implementation | Stage 1348 still produced the uncorrected `advanceBlockFlow` positions in all three reported cases. The correction was gated on the parent's BFC classification even though the empty-sibling margin edge rule is not exclusive to BFC parents. Removed that extra gate while retaining the empty-box and leaf checks, plus the separate inline-boundary versus transparent-whitespace strut calculations. Existing grouped regression in layout_test.go remains the validation target; no new test file. Local tests pending; CI ignored. |
