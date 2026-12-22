@@ -10357,3 +10357,79 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 		})
 	}
 }
+
+// Stage 1337: changing an empty descendant's signed margin inside a nested
+// flow-root must change only the containing BFC flow height, not its
+// external sibling margin gaps.
+func TestLayoutParentBFCContainsNestedEmptyFlowRootDescendantMargins(t *testing.T) {
+	layout := func(childTop string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.previous { height: 10px; margin-bottom: 17px; }
+			.parent { overflow: hidden; margin-top: 11px; margin-bottom: 13px; }
+			.before { height: 10px; margin-bottom: 5px; }
+			.isolated { display: flow-root; margin-top: 7px; margin-bottom: -3px; }
+			.empty { margin-top: CHILD_TOP; margin-bottom: -5px; }
+			.after { height: 10px; margin-top: 4px; }
+			.next { height: 10px; margin-top: 19px; }
+		</style></head><body>
+			<div class="previous"></div>
+			<div class="parent">
+				<div class="before"></div>
+				<div class="isolated"><div class="empty"></div></div>
+				<div class="after"></div>
+			</div>
+			<div class="next"></div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "CHILD_TOP", childTop)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		boxes, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := boxes[0].Children[0]
+		if len(body.Children) != 3 {
+			t.Fatalf("body children = %d, want previous, parent, next", len(body.Children))
+		}
+		previous, parent, next := body.Children[0], body.Children[1], body.Children[2]
+		if len(parent.Children) != 3 || len(parent.Children[1].Children) != 1 {
+			t.Fatalf("unexpected parent BFC descendants: %+v", parent)
+		}
+		return previous, parent, parent.Children[0], parent.Children[1], parent.Children[2], next
+	}
+
+	previousSmall, parentSmall, beforeSmall, isolatedSmall, afterSmall, nextSmall := layout("20px")
+	previousLarge, parentLarge, beforeLarge, isolatedLarge, afterLarge, nextLarge := layout("50px")
+
+	if isolatedSmall.Content.Height != 15 || isolatedLarge.Content.Height != 45 {
+		t.Fatalf("nested flow-root should contain empty child's collapsed margin: small=%v large=%v, want 15/45",
+			isolatedSmall.Content.Height, isolatedLarge.Content.Height)
+	}
+	if parentLarge.Content.Height-parentSmall.Content.Height != 30 ||
+		isolatedLarge.Content.Height-isolatedSmall.Content.Height != 30 ||
+		afterLarge.Content.Y-afterSmall.Content.Y != 30 ||
+		nextLarge.Content.Y-nextSmall.Content.Y != 30 {
+		t.Fatalf("descendant margin change should add 30px only to contained flow: small parent/isolated/after/next=%+v/%+v/%+v/%+v; large=%+v/%+v/%+v/%+v",
+			parentSmall, isolatedSmall, afterSmall, nextSmall, parentLarge, isolatedLarge, afterLarge, nextLarge)
+	}
+	if previousSmall.Content.Y != previousLarge.Content.Y ||
+		parentSmall.Content.Y != parentLarge.Content.Y ||
+		beforeSmall.Content.Y != beforeLarge.Content.Y ||
+		isolatedSmall.Content.Y != isolatedLarge.Content.Y {
+		t.Fatalf("descendant margin escaped through an ancestor or BFC top boundary: small=%+v/%+v/%+v/%+v; large=%+v/%+v/%+v/%+v",
+			previousSmall, parentSmall, beforeSmall, isolatedSmall,
+			previousLarge, parentLarge, beforeLarge, isolatedLarge)
+	}
+	previousGapSmall := parentSmall.Content.Y - (previousSmall.Content.Y + previousSmall.Content.Height)
+	previousGapLarge := parentLarge.Content.Y - (previousLarge.Content.Y + previousLarge.Content.Height)
+	nextGapSmall := nextSmall.Content.Y - (parentSmall.Content.Y + parentSmall.Content.Height)
+	nextGapLarge := nextLarge.Content.Y - (parentLarge.Content.Y + parentLarge.Content.Height)
+	if previousGapSmall != previousGapLarge || nextGapSmall != nextGapLarge {
+		t.Fatalf("external sibling gaps changed: previous=%v/%v next=%v/%v",
+			previousGapSmall, previousGapLarge, nextGapSmall, nextGapLarge)
+	}
+}
