@@ -5503,3 +5503,13 @@ go test ./... -count=1 -v -timeout 300s
 | Reassess latest Stage 1730 failures | Investigation required | 50% | Class lookup still yields 800px width and zero edges; descendant heights are zero. These values point to a fixture selector/cascade mismatch or wrong source node, not enough evidence for a production layout fix. |
 | Add computed-style and source-node diagnostics | Implemented | 100% | Failure now prints selected node tag, attributes, and computed style. |
 | Determine exact cause and apply final correction | Pending next diagnostic output | 0% | Avoid guessing at production layout changes. |
+
+
+### Stage 1730 follow-up — Correct percentage-padding containing block (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose 236px width and 80px padding | Complete | 100% | `.parent` was styled correctly. The body containing block remained 800px wide, so 10% padding resolved to 80px per side. |
+| Correct fixture containing-block width | Implemented; validation pending | 100% implementation | Set `body { width: 400px; }`; vertical padding now resolves to 40px per side. |
+| Correct border-box width expectation | Implemented; validation pending | 100% implementation | Parent border-box is 400px; content width is 316px after subtracting 80px horizontal padding and 4px borders. |
+| Preserve final height and descendant expectations | Awaiting focused test | 0% validation | Parent content height 156px, child 78px, grandchild 39px. No production code changed. |
