@@ -4627,6 +4627,6 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Review close-vs-navigation commit and callback reentrancy guarantees | Pending | 0% | Build on the existing TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation and navigation callback reentrancy coverage. Inspect whether close from OnChange/OnLoad/OnRequest callbacks can leave stale callbacks, an orphaned Runtime owner, or a misleading Navigate result. Add only missing cases to existing page_test.go / page_pipeline_test.go; do not create a new test file. |
-| Implement any confirmed lifecycle defect and add a grouped regression | Pending | 0% | Do not change behavior based on speculation; preserve committed-navigation semantics and cancellation error identity. |
-| Validate focused regressions and full local suite | Pending | 0% | User has already supplied the Stage 1552 full-suite pass; do not repeat that run. CI remains ignored. |
+| Review close-vs-navigation commit and callback reentrancy guarantees | Completed | 100% | Confirmed the commit boundary is preserved: once document/runtime publication occurs, Navigate returns success even if callbacks close or replace the page. Identified a real gap: callback batches checked document identity but not Page.closed, so later OnChange/OnLoad callbacks could still run after an earlier callback called Page.Close. |
+| Fix lifecycle dispatch and add grouped regressions | Implemented; validation pending | 100% implementation | Added Page.isClosed checks before and between OnChange/OnLoad callbacks. Added TestPageCloseStopsRemainingLifecycleCallbacks with OnLoad and OnChange subtests in existing page_test.go. No new test file; no change to committed-navigation success semantics. |
+| Validate focused regressions and full local suite | Pending user execution | 0% validation | Run the new regression and full local suite. CI remains ignored. |
