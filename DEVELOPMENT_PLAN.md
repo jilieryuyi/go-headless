@@ -3152,3 +3152,13 @@ Test commit: `ed5e0129b6c9dc43eb5f01baa617efa1d77abc0c`. Local validation pendin
 - [x] Work directly on `main`; ignore CI results.
 
 Test commits: `e1c6575a22c64cbbcd9b2c4d07fe7cabcde7ee16` (regression), `ee9e065be3704f5b1baa51c21daef8610e83c533` (simplified source-node assertions). Stage record: `docs/development/1563-stage-three-child-clip-margin-isolation.md`. Local validation pending.
+
+
+### Stage 1563 follow-up — duplicate test declaration cleanup
+
+- [x] Resolve duplicate `TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal` declarations by retaining the earlier, richer nested-`display:contents` regression and removing the redundant second copy.
+- [x] Avoid the invalid `xhtml` type reference entirely; the retained test uses existing query-selector node values and `layoutBoxMatchesNode`.
+- [ ] Re-run `go test ./... -count=1 -v -timeout 10s` locally and inspect subsequent failures.
+- [x] Ignore CI results.
+
+Fix commit: `09e5b98df4cc873234494eef133d34696a2b2f34`. Local verification pending.
