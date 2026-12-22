@@ -2603,6 +2603,118 @@ func TestPageRuntimeOwnerRejectsRequestsDuringClose(t *testing.T) {
 	}
 }
 
+
+// TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain verifies bounded
+// completion publication and that shutdown discards every accepted pending
+// completion without applying it.
+func TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 13, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 13, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	const queueCapacity = 64
+	discarded := make(chan error, queueCapacity)
+	var applied atomic.Int32
+	for id := uint64(1); id <= queueCapacity; id++ {
+		err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: 13,
+			id:         id,
+			kind:       "test",
+			apply: func(*headlessjs.Runtime, any, error) {
+				applied.Add(1)
+			},
+			discard: func(err error) {
+				discarded <- err
+			},
+		})
+		if err != nil {
+			t.Fatalf("enqueue completion %d/%d: %v", id, queueCapacity, err)
+		}
+	}
+
+	err = owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 13,
+		id:         queueCapacity + 1,
+		kind:       "overflow",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	})
+	if !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) {
+		t.Fatalf("overflow enqueue error = %v, want %v", err, errPageRuntimeOwnerCompletionQueueFull)
+	}
+
+	closeReturned := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeReturned)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not publish stop")
+	}
+
+	err = owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 13,
+		id:         queueCapacity + 2,
+		kind:       "after-close",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	})
+	if !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("enqueue after close error = %v, want %v", err, errPageRuntimeOwnerClosed)
+	}
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-closeReturned:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not finish after active request")
+	}
+
+	for i := 0; i < queueCapacity; i++ {
+		select {
+		case err := <-discarded:
+			if !errors.Is(err, errPageRuntimeOwnerClosed) {
+				t.Fatalf("discard error = %v, want %v", err, errPageRuntimeOwnerClosed)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("received %d/%d pending completion discard callbacks", i, queueCapacity)
+		}
+	}
+	if got := applied.Load(); got != 0 {
+		t.Fatalf("applied pending completions = %d, want 0", got)
+	}
+}
+
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
