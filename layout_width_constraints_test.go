@@ -807,7 +807,7 @@ func TestLayoutModernInlineFlowRootsAutoHeightKeepsNestedFlowRootPercentageAuto(
 					.parent { display: flow-root; box-sizing: border-box; width: 400px; height: auto; min-height: 40%%; max-height: 60%%; padding: 10%%; border: 2px solid; direction: %s; }
 					.child { display: %s; height: 50%%; }
 					.grandchild { height: 300px; }
-				</style></head><body><div class="parent"><div class="child"><div class="grandchild"></div></div></div></div></body></html>`, direction, childDisplay)
+				</style></head><body><div class="parent"><div class="child"><div class="grandchild"></div></div></div></body></html>`, direction, childDisplay)
 					doc, err := parseDocument(strings.NewReader(source))
 					if err != nil {
 						t.Fatal(err)
