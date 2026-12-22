@@ -13396,3 +13396,13 @@ Status: regression committed; local validation pending.
 - [x] Assert content height, signed trailing margin gaps and enclosing height in layout_test.go.
 - [ ] Run `go test . -run '^TestLayoutHiddenBFCAutoHeightContentTrailingMarginStrut$' -count=1 -timeout 10s` and record results.
 - [ ] Continue mixed block/BFC boundary coverage independently of CI.
+
+
+### Stage 1177 — Auto-height maximum with trailing margin strut
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover an auto-height separator capped at 2px with a 4px child, padding and borders.
+- [x] Assert signed trailing margin gaps and enclosing height in layout_test.go.
+- [ ] Run `go test . -run '^TestLayoutHiddenBFCAutoHeightMaxHeightTrailingMarginStrut$' -count=1 -timeout 10s` and record results.
+- [ ] Continue mixed block/BFC boundary coverage independently of CI.
