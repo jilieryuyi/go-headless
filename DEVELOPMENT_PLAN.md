@@ -2412,3 +2412,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify hidden inline and block descendants inside nested `display:contents` wrappers are excluded at both flattened block-flow edges | Regression coverage added; local validation pending | 100% test implementation | Extended the existing edge-discovery table with nested trailing hidden-inline content and leading/trailing hidden block subtrees. Hidden block descendants have deliberately large margins and must not become first/last in-flow children. No production change or new test file. Focused and full local test runs remain pending. CI ignored. |
+
+
+### Stage 1489 — bound concurrent accessor/navigation regression workload
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep concurrent page-accessor/navigation coverage meaningful without making the full suite spend excessive time repeatedly rebuilding documents and runtimes | Test workload adjusted; local validation pending | 100% test implementation | Reduced the stress test from 40 full navigations and 500 accessor sweeps to 8 navigations and 200 accessor sweeps. The test still runs both goroutines concurrently and checks the final committed page state. This is a bounded regression test, not evidence that a lock deadlock has been ruled out; focused execution with a longer timeout remains required. No production synchronization code changed. CI ignored. |
