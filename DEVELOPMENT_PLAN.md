@@ -2151,3 +2151,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify hidden modern inline flow-root promoted through nested `display:contents` retains atomic inline margin separation | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins` to existing `layout_test.go`. Covers both keyword orders; hidden atomic box retains its child geometry and separates adjacent block margins (30px leading, 40px trailing). No production change/new test file. CI ignored. |
+
+### Stage 1459 — signed margins on hidden promoted modern inline flow-root
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify signed adjacent margins around hidden modern inline flow-root promoted through nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Expanded existing `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins` for both display keyword orders, positive/negative margins, and retained 10px child geometry. Expected gaps: +30/+40px and -30/-40px. No production change or new test file. CI ignored. |
