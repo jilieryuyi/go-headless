@@ -672,3 +672,16 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 
 - **Source commit:** b7437566c611de4eef0f43b9799ec589ec570236.
 - **Regression commits:** fd382c183023865f326886366f7468280a1a9b10, 8c492273fa5233fffa207c57fdf8541855ac0769, 7dbd4f15cdbb4b01fbfd9abb6fb8dfe6ea161417, 3a97b971f9528bc4e436657a608fa7b6bf898d65, 3e40aaa6205be722c12fe1abe6695f2dd482983e.
+
+
+## BF-083 — Inline separator incorrectly canceled the following block's top margin
+
+| Field | Details |
+|---|---|
+| Symptom | `TestLayoutInlineContentSeparatesBlockSiblingMargins` reported gaps of 20px, -20px, and 20px instead of 50px, -50px, and -10px for inline-block, negative-margin, and mixed-sign cases. |
+| Root cause | After an inline separator cleared sibling adjacency, `layoutBlock` also subtracted the next block's `margin-top` from its input origin. The child layout then added that margin back, leaving its content origin at the parent's current cursor and effectively dropping the top margin from the gap. |
+| Fix | Keep clearing `hasPreviousBlock` at non-whitespace text and inline-level separators, but remove the extra origin compensation. The next block's ordinary layout path now applies its own `margin-top` once, while the previous block's bottom margin remains in the flow cursor. |
+| Regression | Reuses the existing `TestLayoutInlineContentSeparatesBlockSiblingMargins` cases for inline-block, positive, negative, and mixed-sign margins. No new test file. |
+| Validation | Source fix committed; local focused and full test execution remain pending. CI is ignored. |
+
+- **Code commit:** ebf3afab159f0098ab9a51b0df5642bc0b9fafb9.
