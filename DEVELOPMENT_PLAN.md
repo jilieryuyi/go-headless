@@ -1924,3 +1924,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify negative margins remain separate on both sides of modern inline flow-root boxes, directly and after nested `display:contents` promotion | Regression added; local validation pending | 100% test authoring | Added a table-driven regression to the existing `layout_test.go` for both modern keyword orders and direct/nested promotion. The preceding block's -12px bottom margin plus the atomic box's -18px top margin must produce a -30px gap; the atomic box's -15px bottom margin plus the following block's -25px top margin must produce -40px. This distinguishes independent inline-boundary margins from a collapsed negative strut. No production change or new test file. CI ignored. |
+
+
+### Stage 1370 — inline flow-root list-item display variants
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify valid modern inline flow-root list-item keyword permutations retain atomic inline layout and sibling margin boundaries | Regression added; local validation pending | 100% test authoring | Added coverage in the existing `layout_test.go` for `inline flow-root list-item`, `flow-root inline list-item`, and `list-item inline flow-root`, both directly and through nested `display:contents` promotion. Confirms each box and its block child remain in the layout tree and leading/trailing gaps remain 30px/40px. No production changes or new test file. CI ignored. |
