@@ -1646,3 +1646,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1336 — contain nested empty-block signed margin struts inside a parent BFC](docs/development/1336-stage-parent-bfc-contains-nested-empty-strut.md)
+
+### Stage 1337 — contain nested empty flow-root descendant margins inside a parent BFC
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a parent BFC containing an ordinary block, a nested empty `flow-root`, and a following ordinary block.
+- [x] Vary the empty descendant's top margin from 20px to 50px while retaining its -5px bottom margin.
+- [x] Verify the nested flow-root contains the collapsed descendant strut (15px/45px) and the parent flow height grows by exactly 30px.
+- [x] Verify the changed descendant margin does not alter the parent's top position, preceding sibling gap, or following sibling gap outside the parent BFC.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1329–1337 focused regressions and adjacent nested-BFC/margin-strut tests, then full local tests and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1337 — contain nested empty flow-root descendant margins inside a parent BFC](docs/development/1337-stage-parent-bfc-nested-empty-flow-root.md)
