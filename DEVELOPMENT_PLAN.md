@@ -3513,3 +3513,18 @@ $env:GOTRACEBACK = "all"
 go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 20s *> D:\\async-defer-http-debug.log
 Get-Content D:\\async-defer-http-debug.log
 ```
+
+
+### Stage 1593 — Bound the async HTTP/defer scheduler regression test (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Bound `executeDocumentScripts` in the focused regression | Implemented | 100% | Existing `page_pipeline_test.go` case now reports a full goroutine dump if the scheduler does not settle within 3 seconds. |
+| Bound the follow-up Runtime-owner lifecycle read | Implemented | 100% | The lifecycle assertion has its own 3-second bound and goroutine dump, separating scheduler stalls from post-execution owner stalls. |
+| Verify the failing path locally | Awaiting user run | 0% | GitHub editing cannot execute Go tests. The 3-second diagnostic will expose the active goroutines before the package-level 10-second timeout. |
+| Fix the production synchronization root cause | Not yet proven | 0% | Do not infer a queue/owner deadlock from the truncated stack; use the emitted goroutine dump to identify the exact wait. CI ignored completely. |
+
+Focused command:
+```powershell
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s
+```
