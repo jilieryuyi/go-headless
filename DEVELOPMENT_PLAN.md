@@ -2502,3 +2502,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify a fixed `min-height` overrides a smaller fixed `max-height` after border-box edge conversion | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutBorderBoxMinHeightOverridesMaxHeight` to the existing `layout_test.go`. It verifies CSS min-over-max precedence and that vertical padding/border are subtracted exactly once from the used border-box minimum. No new test file or production behavior change. Run the focused test, then the full local Go suite. CI is ignored. |
+
+### Stage 1503 — propagate used border-box min-height to descendant percentage sizing
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify descendant percentage heights resolve against the parent's used content height after a conflicting border-box min/max-height clamp | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutBorderBoxMinHeightOverrideSetsDescendantPercentageHeight` to the existing `layout_test.go`. The parent has a 100px specified border-box height, 120px min-height, 80px max-height, and 14px vertical padding/border. Its used content height must be 106px, and a 50% child must therefore resolve to 53px. This covers the downstream sizing consequence of min-over-max precedence, not only the parent's own outer size. No production code or new test file. Run focused Stage 1502/1503 tests, then the full local suite. CI ignored. |
