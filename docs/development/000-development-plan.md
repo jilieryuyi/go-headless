@@ -11853,3 +11853,20 @@ Status: regression committed; local validation pending.
 **Layout test commit:** fbf8363ccb3c88b7cf3c69882ec5fc88eda5ee64.
 **Async test commits:** 26a992e5b2839f6c0ef8863094981fdb8f8b1ab9 and a88a70f813718289cab560c435337a94632cd604.
 **Validation note:** committed directly to main. The current GitHub connector does not provide a local Go runtime; these fixes have not been execution-verified.
+
+
+### Stage 1212 — Zero-percent min-height on empty margin-collapsing blocks
+
+**STATUS: PRODUCTION FIX AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Align `emptyBlockSubtree` with `layoutMinHeightAllowsMarginCollapse` for `min-height: 0%`.
+- [x] Treat a valid zero percentage as a zero minimum instead of incorrectly marking an empty block subtree as non-collapsible.
+- [x] Extend the existing `TestLayoutEmptyBlockMarginCollapsingBetweenSiblings` table with a zero-percent min-height case and signed-margin-strut geometry.
+- [x] Keep the regression in `layout_test.go`; no additional test file.
+- [ ] Run the focused empty-block margin-collapse test and related zero-min-height tests.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s` and `go vet ./...`; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Production commit:** f23a809955e4f3bdd9226c8cdf7f467cacca2445.
+**Regression test commit:** 48ed1083f5e13911fe20a693d8107d9cc982ddcd.
+**Validation note:** committed directly to main. Local Go execution is not available through the current GitHub connector; the new regression is not execution-verified.
