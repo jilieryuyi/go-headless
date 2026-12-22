@@ -2461,6 +2461,12 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
 	}
+	// Always release the deliberately blocked cleanup handler before waiting
+	// for the owner, including when an assertion below fails early.
+	defer func() {
+		releaseCleanupHandler()
+		owner.close()
+	}()
 
 	firstClose := make(chan struct{})
 	go func() {
