@@ -21,3 +21,7 @@ Added `TestLayoutModernInlineFlowRootsResolveNestedPercentageWidthConstraintsAga
 
 ## Validation
 The user reports `go test ./... -count=1 -v -timeout 300s` passed before this increment. That run does not include the new Stage 1728 regression. Do not rerun tests on the user's behalf. Ignore CI entirely.
+
+
+## Follow-up fix — floating-point assertion (2026-12-23)
+The user reported the full suite failed in this regression because the computed content width was `74.39999999999999`, while the test compared it to `74.4` using exact float equality. This is ordinary floating-point rounding, not a layout geometry discrepancy. Updated the assertion to accept an absolute error up to `1e-9`; no production layout code was changed. Awaiting the user's next local test result.
