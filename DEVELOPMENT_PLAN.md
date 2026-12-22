@@ -2674,3 +2674,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Fix the integration-test structure guard so it checks the wrapper box independently of the wrapper’s child count | Assertion corrected; local validation pending | 100% test correction | The initial guard incorrectly required `body.Children[0].Children` to contain exactly two boxes before binding the wrapper. This is not a stable invariant across BFC-establishing overflow cases. The test now checks that the body has exactly one wrapper box, then checks the wrapper’s promoted child boxes in the dedicated assertion below. No production code change. Re-run the focused test and full local suite; CI ignored. |
+
+
+### Stage 1520 follow-up — scope promoted-child count to non-BFC overflow
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Avoid requiring BFC-establishing overflow wrappers to expose promoted empty descendants as direct layout children | Test assertion corrected; local validation pending | 100% test correction | The wrapper child-count assertion is now applied only when `overflowClipAllowsEmptyThrough` is true. For `clip/clip-visible`, promoted siblings must remain direct wrapper children; for `clip auto`, `clip/scroll`, and `hidden`, the BFC boundary intentionally prevents that direct-child promotion. Margin-strut helpers are still evaluated in every case. No production code change. Re-run focused and full local tests; CI ignored. |
