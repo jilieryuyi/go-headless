@@ -3098,3 +3098,13 @@ Added `TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC` in the existin
 - [ ] Run full test suite.
 
 **Validation:** pending user test output. CI ignored.
+
+### Stage 1476 — display:contents path to first-child BFC
+
+Added `TestLayoutEmptyTopMarginStrutStopsAtBFCThroughDisplayContents` to the existing `layout_test.go`. Two nested `display:contents` wrappers flatten to expose a `flow-root` as the first in-flow child; a later sibling with a positive top margin must not be included in the outer top-edge strut. This verifies the Stage 1475 stopping rule across flattened DOM structure. No production change.
+
+- [x] Add nested display:contents BFC-boundary regression.
+- [ ] Run focused display:contents and first-child BFC tests.
+- [ ] Run signed-extrema regression and full suite.
+
+**Validation:** pending user test output. CI ignored.
