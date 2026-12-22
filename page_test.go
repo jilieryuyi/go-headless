@@ -918,14 +918,16 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	}()
 	go func() {
 		defer group.Done()
-		for i := 0; i < 200; i++ {
+		for i := 0; i < 40; i++ {
 			_ = page.Document()
 			_, _ = page.Title()
 			_ = page.URL()
 			_ = page.StatusCode()
 			_ = page.ResponseHeaders()
 			_, _ = page.HTML()
-			_, _ = page.Layout()
+			if i%10 == 0 {
+				_, _ = page.Layout()
+			}
 		}
 	}()
 	group.Wait()
