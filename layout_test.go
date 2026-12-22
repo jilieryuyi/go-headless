@@ -11486,7 +11486,6 @@ func TestLayoutParentBFCContainsPromotedEmptySiblingStrutThroughDisplayContents(
 				.parent { display: flow-root; min-height: 50%; margin-bottom: 7px; }
 				.contents { display: contents; }
 				.first { margin-top: 30px; margin-bottom: -12px; }
-				.ignored { display: none; margin-top: 500px; margin-bottom: -500px; }
 				.second { margin-top: 18px; margin-bottom: -20px; }
 				.hidden { margin-top: 100px; margin-bottom: 100px; }
 				.next { height: 5px; margin-top: 5px; }
@@ -14498,6 +14497,7 @@ func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 				.wrapper { ` + tt.overflowCSS + ` margin-top: 7px; margin-bottom: 9px; }
 				.contents-one, .contents-two { display: contents; }
 				.first { margin-top: 30px; margin-bottom: -12px; }
+				.ignored { display: none; margin-top: 500px; margin-bottom: -500px; }
 				.second { margin-top: 18px; margin-bottom: -20px; }
 			</style></head><body>
 				<div class="wrapper"><div class="contents-one"><div class="contents-two">
