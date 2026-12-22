@@ -2039,3 +2039,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify percentage `min-height` overrides a smaller percentage `max-height` when natural atomic inline flow-root content lies between the two limits | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightBetweenLimits` to the existing `layout_test.go`. With a 200px definite containing height, `min-height:75%` resolves to 150px and `max-height:50%` to 100px, while natural content is 120px. Both `content-box` (150px content / 164px outer) and `border-box` (136px content / 150px outer) are covered. This fills the middle case between Stage 1413 (natural content below both limits) and Stage 1414 (natural content above both limits). No production code or new test file. Local focused/full Go validation remains pending; CI ignored. |
+
+
+### Stage 1417 — min-height precedence preserves natural content above conflicting max-height
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix min/max-height conflicts so a larger minimum suppresses the smaller maximum instead of clipping natural content | Production fix committed; local validation pending | 100% implementation | Corrected `constrainBlockContentHeight` to resolve both constraints (including definite percentages and border-box edge conversion) before applying them. When resolved `min-height` exceeds `max-height`, the maximum is ignored; natural content above the minimum is no longer reduced to the minimum. The existing Stage 1414 regression covers the reported 180px natural-content failure in both box-sizing modes; Stage 1415 covers natural content between the limits. No new test file. Local focused/full Go validation pending; CI ignored. |
