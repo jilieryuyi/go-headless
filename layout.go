@@ -90,7 +90,14 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 
 	borderBox := strings.EqualFold(style["box-sizing"], "border-box")
 	horizontalInnerEdges := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
-	contentWidth, marginLeft, marginRight := resolveBlockWidth(style, availableWidth, box, borderBox, horizontalInnerEdges, style["direction"])
+	containingBlockDirection := "ltr"
+	if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
+		parentStyle := computeNodeStyle(node.Parent, rules)
+		if direction := strings.TrimSpace(parentStyle["direction"]); direction != "" {
+			containingBlockDirection = direction
+		}
+	}
+	contentWidth, marginLeft, marginRight := resolveBlockWidth(style, availableWidth, box, borderBox, horizontalInnerEdges, containingBlockDirection)
 	box.MarginLeft, box.MarginRight = marginLeft, marginRight
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
