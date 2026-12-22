@@ -8323,10 +8323,10 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPerce
 	verticalEdges := inner.PaddingTop + inner.PaddingBottom + inner.BorderTop + inner.BorderBottom
 	if math.Abs(outer.Content.Height-400) > epsilon ||
 		math.Abs(middle.Content.Height-200) > epsilon ||
-		math.Abs(wrapper.Content.Height-40) > epsilon ||
+		math.Abs(wrapper.Content.Height-70) > epsilon ||
 		math.Abs(inner.Content.Height-40) > epsilon ||
 		math.Abs(verticalEdges-30) > epsilon {
-		t.Errorf("outer/middle/wrapper/inner content and inner edges = %v/%v/%v/%v/%v, want 400/200/40/40/30",
+		t.Errorf("outer/middle/wrapper/inner content and inner edges = %v/%v/%v/%v/%v, want 400/200/70/40/30",
 			outer.Content.Height, middle.Content.Height, wrapper.Content.Height, inner.Content.Height, verticalEdges)
 	}
 	if math.Abs(target.Content.Height-40) > epsilon ||
