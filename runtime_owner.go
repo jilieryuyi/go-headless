@@ -3,6 +3,7 @@ package goheadless
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"sync/atomic"
 
@@ -101,6 +102,19 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 	return owner, nil
 }
 
+// invokePageRuntimeOwnerCallback contains host callback panics at the
+// Runtime-owner goroutine boundary so one faulty callback cannot terminate the
+// process or permanently strand the owner.
+func invokePageRuntimeOwnerCallback(callback func()) (err error) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			err = fmt.Errorf("goheadless: page Runtime owner callback panic: %v", recovered)
+		}
+	}()
+	callback()
+	return nil
+}
+
 func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.Runtime) error, initialized chan<- error) {
 	defer func() {
 		o.closePendingHostCompletions()
@@ -177,14 +191,18 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					}
 				}()
 				o.executing.Store(true)
-				completion.apply(runtime, completion.data, completion.err)
-				// A canceled completion must not start a second JavaScript
-				// checkpoint after its callback has been interrupted.
-				if completionCtx.Err() == nil && ctx.Err() == nil && !isClosed(o.stop) {
+				callbackErr := invokePageRuntimeOwnerCallback(func() {
+					completion.apply(runtime, completion.data, completion.err)
+				})
+				// A failed or canceled completion must not start a second
+				// JavaScript checkpoint after its callback has been interrupted.
+				if callbackErr != nil {
+					discard(callbackErr)
+				} else if completionCtx.Err() == nil && ctx.Err() == nil && !isClosed(o.stop) {
 					if o.wakeHandler != nil {
-						o.wakeHandler(runtime)
+						_ = invokePageRuntimeOwnerCallback(func() { o.wakeHandler(runtime) })
 					} else {
-						runtime.RunJobs()
+						_ = invokePageRuntimeOwnerCallback(runtime.RunJobs)
 					}
 				}
 				o.executing.Store(false)
@@ -213,9 +231,9 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			}()
 			o.executing.Store(true)
 			if o.wakeHandler != nil {
-				o.wakeHandler(runtime)
+				_ = invokePageRuntimeOwnerCallback(func() { o.wakeHandler(runtime) })
 			} else {
-				runtime.RunJobs()
+				_ = invokePageRuntimeOwnerCallback(runtime.RunJobs)
 			}
 			o.executing.Store(false)
 			close(wakeFinished)
@@ -262,7 +280,14 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				}
 			}()
 			o.executing.Store(true)
-			value, err := request.run(runtime)
+			var value any
+			var err error
+			callbackErr := invokePageRuntimeOwnerCallback(func() {
+				value, err = request.run(runtime)
+			})
+			if callbackErr != nil {
+				value, err = nil, callbackErr
+			}
 			o.executing.Store(false)
 			close(requestFinished)
 			<-interruptFinished
