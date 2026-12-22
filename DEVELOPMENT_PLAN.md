@@ -3987,3 +3987,23 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 The 60s timeout is a local diagnostic limit, not a production workaround. Do not use the 10s package-wide deadline as evidence of a failure in whichever test happens to be active when it expires.
+
+### Stage 1618 — Close Browser resources in redirect-policy regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect redirect-policy regression and navigation error path | Complete | 100% | The test verifies that an HTTP client's `CheckRedirect` rejection preserves the committed Document, URL, title and callback counts. The production `Navigate` path returns fetcher errors before candidate commit, so no production defect is established by the truncated timeout report. |
+| Fix test-owned Browser lifecycle | Complete | 100% | The test created a Browser and Page but did not close the Browser. Added `defer browser.Close()` immediately after successful construction so its resources are released on all test exits. |
+| Attribute the supplied 10s timeout | Aggregate package deadline remains likely; focused result pending | 85% | The report is the package-wide `panic: test timed out after 10s`, with the test shown at `(0s)` and a truncated stack. This does not identify a blocked redirect-policy assertion. Several recent reports have moved among unrelated tests with the same package-wide deadline. |
+| Verify focused regression and full package | Awaiting user local run | 0% | Run the exact test with a 15s timeout, then run the complete suite with 60s. If the focused test fails, preserve complete output and goroutine stacks. |
+| Keep tests grouped and ignore CI | Complete | 100% | Updated the existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageRedirectPolicyRejectionPreservesCommittedState$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+No production navigation or redirect-policy code was changed because the supplied package timeout does not demonstrate a redirect-handling deadlock.
