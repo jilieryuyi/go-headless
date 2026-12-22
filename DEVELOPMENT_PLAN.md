@@ -4611,3 +4611,13 @@ go test . -run '^TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner$' -c
 go test . -run '^(TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce)$' -count=30 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1552 — Browser.Close navigation cancellation lifecycle
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record user-reported full-suite validation after Stage 1551 | Passed (user-reported) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed across the repository. Do not repeat the command. CI is explicitly ignored. |
+| Audit Browser.Close against in-flight navigation and concurrent page lifecycle operations | In progress | 50% review | Current implementation marks the browser closed under `Browser.mu`, snapshots and detaches its pages, then calls `Page.Close` outside the browser lock. `Page.Close` increments the navigation generation, cancels the active navigation context outside `navMu`, closes the Runtime owner, and waits for cleanup on concurrent calls. The preceding commits add coverage for Browser.Close canceling an in-flight navigation. Next inspect cancellation/commit races and multi-page/concurrent-close behavior; add any missing regressions to existing `page_test.go` / `page_pipeline_test.go`, not a new test file. |
+| Validate any lifecycle changes with focused and full local Go tests | Pending | 0% | Use user-provided local test results; do not inspect or run CI. |
+
