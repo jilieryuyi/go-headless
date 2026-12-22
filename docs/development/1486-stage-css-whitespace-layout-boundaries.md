@@ -18,9 +18,11 @@ The layout pipeline used `strings.TrimSpace` to decide whether text nodes were i
 ## Validation
 
 - Source changes and regression coverage were reviewed for all five former `strings.TrimSpace(child.Data)` call sites.
+- Follow-up: corrected the CSS whitespace fixture to construct actual TAB/LF/FF/CR bytes explicitly; the prior fixture accidentally supplied literal backslash sequences, causing the reported `css_spaces` failure.
+- Added NBSP first/last edge regression cases through `display: contents` in the existing inline-edge table.
 - Local Go test execution was not available in this GitHub-only editing session. No test pass is claimed.
 - CI results are ignored as explicitly requested; they were not consulted for this stage.
 
 ## Status
 
-Implementation and test coverage committed. Runtime validation remains pending.
+Implementation and corrected test coverage committed. Runtime validation remains pending; the reported fixture failure has been addressed in commit `b197a94`.
