@@ -746,3 +746,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Add reordered keyword regressions | Added | 100% implementation | Existing `TestIsInlineLevelDisplay` now covers reversed flow-root/flex/grid/table and list-item forms. |
 | Keep tests consolidated | Complete | 100% implementation | Only `layout.go` and `layout_test.go` changed; no new test file. |
 | Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1093 — Complete inline list-item permutation coverage (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover valid token-order permutations | Added | 100% implementation | Added inline/flow/list-item and inline/flow-root/list-item permutations to the existing classifier test. |
+| Cover case normalization | Added | 100% implementation | Added uppercase `INLINE FLOW-ROOT LIST-ITEM`. |
+| Cover invalid list-item inner types | Added | 100% implementation | Added `ruby` + `list-item` negative cases. |
+| Keep tests consolidated | Complete | 100% implementation | Only existing `layout_test.go` changed; no new test file or production change. |
+| Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
