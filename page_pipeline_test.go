@@ -8756,7 +8756,9 @@ func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
 	}
 	if _, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
 		return nil, nil
-	})
+	}); err != nil {
+		t.Fatalf("owner barrier request: %v", err)
+	}
 	if got := applied.Load(); got != 3 {
 		t.Fatalf("completion apply count = %d, want 3 (IDs 1, 256, and 257 exactly once)", got)
 	}
