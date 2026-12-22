@@ -4559,3 +4559,20 @@ go test . -run '^TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequence
 go test . -run '^(TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence|TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion)$' -count=30 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1652 — Verify shutdown discard callbacks can re-enter publication API (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit shutdown callback lock boundary | Complete | 100% review | `closePendingHostCompletions` detaches pending items under `completionMu` and invokes discard callbacks after unlocking. A nearby comment named this guarantee, but no test function existed. |
+| Implement the missing re-entry regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner` to existing `page_test.go`. It holds an active request, queues a completion, closes the owner, and has the pending completion's discard callback re-enter `enqueueNextHostCompletion`. The nested publication must return `errPageRuntimeOwnerClosed` promptly and shutdown must finish. No production change or new test file. |
+| Validate the focused shutdown/re-entry regression and related lifecycle tests | Awaiting user local run | 0% validation | Run the focused regression repeatedly, then the grouped shutdown/cancellation tests and full package suite. |
+| Keep tests grouped and ignore CI | Complete | 100% | Reused `page_test.go`; CI results are not inspected or used. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
