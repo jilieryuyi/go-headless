@@ -1176,7 +1176,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		type requiredFetchResult struct { fetched *fetchedScriptResource; err error }
 		required := make(chan requiredFetchResult, 1)
 		go func() {
-			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remainingSourceBytes))
+			// Required parser/defer fetches must not reserve bytes from the
+			// async-only source budget: async workers have priority at the
+			// next navigation checkpoint, and the required response is
+			// revalidated against totalBytes before it is committed.
+			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, candidate.budget, int64(remainingSourceBytes))
 			required <- requiredFetchResult{fetched: fetched, err: fetchErr}
 		}()
 		stopRequiredFetch := func() {
