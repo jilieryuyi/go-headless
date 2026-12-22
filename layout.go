@@ -50,7 +50,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 			continue
 		}
 		childStyle := computeNodeStyle(child, rules)
-		if childStyle["display"] == "none" || isInlineLevelDisplay(childStyle["display"]) {
+		if childStyle["display"] == "none" || (isInlineLevelDisplay(childStyle["display"]) && !isAtomicInlineBlockDisplay(childStyle["display"])) {
 			continue
 		}
 		childY := cursor
@@ -106,7 +106,7 @@ func flattenedLayoutChildren(parent *xhtml.Node, rules []cssRule) []*xhtml.Node 
 func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64, hasDefiniteHeight bool, rules []cssRule) *LayoutBox {
 	style := computeNodeStyle(node, rules)
 	display := style["display"]
-	if display == "none" || isInlineLevelDisplay(display) {
+	if display == "none" || (isInlineLevelDisplay(display) && !isAtomicInlineBlockDisplay(display)) {
 		return nil
 	}
 	box := &LayoutBox{TagName: node.Data}
@@ -188,7 +188,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if child.Type != xhtml.ElementNode { continue }
 		childStyle := computeNodeStyle(child, rules)
 		if childStyle["display"] == "none" { continue }
-		if isInlineLevelDisplay(childStyle["display"]) {
+		if isInlineLevelDisplay(childStyle["display"]) && !isAtomicInlineBlockDisplay(childStyle["display"]) {
 			// An inline-level box is a line-box boundary even though its own
 			// geometry is outside this block-only layout subset. Preserve the
 			// previous block's bottom margin and apply the next top margin
@@ -271,7 +271,7 @@ func firstInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 		if display == "none" { continue }
 		// Inline content can establish a line box and prevents parent/child
 		// margin adjacency. Inline layout is not implemented, so be conservative.
-		if isInlineLevelDisplay(display) { return nil }
+		if isInlineLevelDisplay(display) && !isAtomicInlineBlockDisplay(display) { return nil }
 		return child
 	}
 	return nil
@@ -297,7 +297,7 @@ func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 		style := computeNodeStyle(child, rules)
 		display := style["display"]
 		if display == "none" { continue }
-		if isInlineLevelDisplay(display) {
+		if isInlineLevelDisplay(display) && !isAtomicInlineBlockDisplay(display) {
 			if last != nil { inlineAfterLastBlock = true }
 			continue
 		}
@@ -698,6 +698,15 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 		if x == "visible" { x = "auto" } else if x == "clip" { x = "hidden" }
 	}
 	return overflowEstablishesBFC(x) || overflowEstablishesBFC(y)
+}
+
+// isAtomicInlineBlockDisplay identifies inline-block boxes that can be
+// represented as atomic block-flow boxes by this layout subset. Inline layout
+// is not implemented, but inline-block establishes a BFC and its explicit
+// width/auto height can still be laid out without treating its descendants as
+// siblings of the surrounding block.
+func isAtomicInlineBlockDisplay(value string) bool {
+	return strings.EqualFold(strings.TrimSpace(value), "inline-block")
 }
 
 // isInlineLevelDisplay reports whether a computed display value has an
