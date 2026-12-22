@@ -13174,3 +13174,12 @@ Status: regression committed; local validation pending.
 - [x] Assert independent margin gaps and outer height.
 - [ ] Run focused and broader tests with 10-second timeout.
 - [ ] Continue mixed block/BFC boundary coverage.
+
+### Stage 1154 — Bordered ordinary block
+
+Status: regression committed; local validation pending.
+
+- [x] Add bordered ordinary block regression between BFC siblings.
+- [x] Check separated margin gaps and outer height.
+- [ ] Run focused and broader tests with 10-second timeout.
+- [ ] Continue mixed block/BFC boundary coverage.
