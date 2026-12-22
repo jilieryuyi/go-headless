@@ -2829,3 +2829,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Remove nil-prone Runtime.Get assertions from the catch/finally bypass tests and verify handler execution through distinct thrown errors | Regression tests revised; local validation pending | 90% | The previous tests depended on reading global flags after abrupt completion; Runtime.Get intentionally returns nil for an absent binding, so calling ToBoolean on such a result can panic and obscure the behavior under test. Tests now throw distinct JS Errors from catch/finally handlers and require the returned error to remain *InterruptedError. Interrupt callback registration errors are checked explicitly. CI ignored. |
+
+
+### Stage 1552 — observe JS handler execution without throwing or reading globals
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Replace JS-thrown sentinel errors with Go callback markers in interruption regressions | Regression instrumentation committed; local validation pending | 90% | The previous sentinel approach could replace the interruption with a secondary JS throw if a handler unexpectedly ran, obscuring the original VM failure. Tests now register host callbacks that only set Go booleans; assertions inspect those booleans after RunString. This avoids Runtime.Get nil-value hazards and does not introduce secondary JS exceptions. CI ignored. |
