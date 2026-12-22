@@ -1250,3 +1250,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - This makes alternate-volume runs (`-WorkRoot`, `-CacheRoot`, `-LogPath`) diagnosable without changing the script again.
 - Commit: `eab62d1857985745e51d571564276a4bd71e8043`.
 - **Validation:** script execution is still pending on the user's Windows host; this documentation/code change is not evidence that Go tests pass.
+
+
+## Windows test runner focused modes (2026-12-22)
+
+- Extended `scripts/test-windows-d-drive.ps1` with `-TestMode Full|BF117|BF121|Adjacent`.
+- `BF117` runs the partial-handoff regression 20 times; `BF121` runs the aggregate-budget fatality regression 20 times; `Adjacent` runs the grouped async/owner/pipeline tests 3 times; `Full` runs the complete suite. Every mode uses serialized package builds (`-p 1`) and writes a mode-specific log unless `-LogPath` is supplied.
+- Commit: `cf7c8381310367de3510a893e8da9245c74c8eed`.
+- **Validation:** implementation is committed; PowerShell execution and Go test results still require the user's Windows host. CI ignored.
