@@ -13193,3 +13193,13 @@ Status: regression committed; local validation pending.
 - [x] Assert 5px content height, independent 30px and 5px gaps, and 60px outer height.
 - [ ] Run focused regression with a 10-second timeout and record actual results.
 - [ ] Continue mixed block/BFC boundary coverage independently of CI results.
+
+
+### Stage 1156 — Fixed-height ordinary block
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a fixed-height ordinary block between BFC siblings in layout_test.go.
+- [x] Assert 8px content height, independent 30px and 5px gaps, and 63px outer height.
+- [ ] Run focused regression with a 10-second timeout and record actual results.
+- [ ] Continue mixed block/BFC boundary coverage independently of CI results.
