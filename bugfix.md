@@ -556,3 +556,19 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | When the containing block has a definite height, a valid percentage `max-height` now makes `emptyBlockSubtree` return false, including `0%`. An unresolved percentage still behaves as `none`; length max-height behavior is unchanged. |
 | Regression | Existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` covers indefinite `50%`, definite `0%`, definite `10%`, and explicit `none`; no additional test file was created. |
 | Validation | Not run in this environment. Run the focused regression and then `go test ./... -count=1 -v -timeout 10s`. CI is ignored per current instruction. |
+
+
+## BF-072 — Async script completion results can be reordered after fetch
+
+- **Failure:** `TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers` observed `/middle.js` before `/fast.js`, contrary to the fetch completion order.
+- **Cause:** `fetchAsyncScriptResources` collected results from a channel and then sorted them by timestamps captured by workers before shared source-budget accounting and result publication. Under worker scheduling/lock contention, that timestamp order need not match the channel's actual publication order.
+- **Fix:** Preserve the result channel's FIFO receive order. The channel send is the explicit publication-order boundary after each fetch and its accounting step. Widened the test delays to make the expected ordering robust against coarse timer resolution and scheduler jitter.
+- **Files:** `javascript.go`, existing `page_pipeline_test.go`.
+- **Status:** Implemented; focused and full local validation pending. No CI checks were used.
+
+## BF-073 — Async HTTP failure while parser-blocking fetch is pending can stall
+
+- **Failure:** `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch` exceeded the 10-second test timeout.
+- **Current diagnosis:** The async fetch result is handed to the Runtime owner before navigation processes the script error event. The supplied report truncates the timeout's goroutine dump, so the blocked goroutine and exact wait cycle are not yet established. Do not classify this as fixed or change owner synchronization speculatively.
+- **Next diagnostic:** Capture the complete timeout stack, especially all goroutines involving `fetchRequiredAndPump`, `processAsyncCompletion`, `dispatchScriptError`, `pageRuntimeOwner.run`, and the async completion coordinator.
+- **Status:** Open; requires complete goroutine stack to identify the deadlock.
