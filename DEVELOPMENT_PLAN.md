@@ -5524,3 +5524,13 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve the Stage 1730 expected geometry | Implemented in regression | 100% | Parent border-box remains 400px × 240px; 40px padding and 2px borders leave 316px × 156px content. Child and grandchild expected content heights remain 78px and 39px. |
 | Keep tests consolidated and production layout untouched | Complete | 100% | Updated the existing `layout_width_constraints_test.go`; no new test file and no production code change. |
 | Validate corrected Stage 1730 regression | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. CI results are ignored. |
+
+
+### Stage 1730 follow-up — Put the definite height on the direct containing block (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose zero parent/descendant content heights | Complete | 100% | The 400px width and 40px padding now resolve correctly, but the nested outer fixture still did not result in a definite percentage-height reference in the current layout path. |
+| Move the definite 600px height to the direct body containing block | Implemented; validation pending | 100% implementation | Set `body { width: 400px; height: 600px; }` and place `.parent` directly inside body. This makes the body itself the immediate definite containing block for the parent's 60% height. |
+| Preserve the regression geometry and variants | Implemented | 100% | Expected parent border-box height 240px, vertical padding 40px per side, content height 156px; descendants 78px and 39px. LTR/RTL and both display keyword orders remain covered. |
+| Validate Stage 1730 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. CI is ignored. |
