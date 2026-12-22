@@ -545,6 +545,9 @@ func (p *Page) handleParserBlockingCheckpoint(
 		}
 		if loaded == nil { return fmt.Errorf("goheadless: load blocking stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted()) }
 		p.notifyLoadedResource(loaded, stylesheet.URL, headers, navigationSeq)
+		if err := ctx.Err(); err != nil {
+			return p.navigationCancellationError(navigationSeq, session.baseURL.Redacted(), err)
+		}
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return fmt.Errorf("goheadless: load blocking stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
 		}
