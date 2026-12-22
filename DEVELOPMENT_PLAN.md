@@ -3650,3 +3650,9 @@ Get-Content D:\page-close-cleanup.log
 ```
 
 Use the watchdog phase and goroutine dump to distinguish Runtime owner shutdown, closeDone waiting, jsMu reacquisition, Browser page-map cleanup, and deferred Browser.Close. CI ignored completely.
+
+#### Stage 1602 follow-up — test diagnostic compile fix
+
+- [x] Removed the `sync/atomic` phase tracker from the two diagnostic tests and replaced it with a small `sync.Mutex`-protected string accessor. This avoids the reported `undefined: atomic` build failure and keeps concurrent watchdog reads race-safe.
+- [ ] Await local `go test ./... -count=1 -v -timeout 10s` result; the timeout root cause remains unverified.
+- CI remains ignored.
