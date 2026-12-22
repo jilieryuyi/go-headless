@@ -12017,3 +12017,18 @@ Status: regression committed; local validation pending.
 **Production commit:** f56e9ae23912f5a8c1b305f299b0322f7bc7a9ed.
 **Bugfix ledger commit:** dded685019ef6f9d1cd1637d0abefc7268a59615.
 **Validation note:** based on the user's supplied full-suite failure output; local Go execution is unavailable through the repository connector.
+
+### Stage 1230 — Restore separated-margin state scope
+
+**STATUS: CODE AND BUG LEDGER COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Remove the unused `separatedBlockMargins` declaration from top-level `Layout`.
+- [x] Declare the state beside `hasPreviousBlock` in `layoutBlock`, matching all reads and writes to the nested child-flow loop.
+- [x] Record the compiler diagnostics as BF-081.
+- [ ] Run `go test ./... -run 'TestLayoutInlineContentSeparatesBlockSiblingMargins|TestLayoutHiddenBFCAutoHeightConflictingBoundsTrailingMarginStrut' -count=1 -v`.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s` and inspect remaining failures.
+- [ ] Ignore all CI results.
+
+**Production commit:** cf29a631616dfe07f1d3e49828391101f342dffd.
+**Bugfix ledger commit:** pending.
+**Validation note:** the correction addresses the exact compiler scope errors supplied by the user; local Go execution is unavailable through the repository connector.
