@@ -192,3 +192,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Do not treat height/min-height/max-height as top-edge parent-child margin-collapse barriers | Implemented; local validation pending | 100% implementation | CSS 2.1 §8.3.1 defines top-margin adjacency by in-flow participation, no clearance, and no separating border/padding; height and min/max-height do not independently block the top edge. Removed the three incorrect constraints from `collapseFirstChildTop`, removed the obsolete max-height classifier, and corrected the existing min-height, max-height, and definite-percentage-min-height top-edge regressions in `layout_test.go`. Bottom-edge min-height behavior remains separately constrained. Commits: `cabdf14` (implementation), `3fa604d` and `96a5f03` (corrected min-height/percentage expectations), `cb03e9c` (specified-height regression). Focused/full local Go validation remains pending. |
+
+
+### CSS empty-block max-height margin-collapse correction
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Apply the CSS empty-block max-height condition using computed none-or-zero semantics | Implemented; local validation pending | 100% implementation | Corrected `emptyBlockSubtree`: an empty block may collapse through when computed `max-height` is `none` or zero. A definite `0%` therefore allows collapse; a positive resolved percentage or positive length prevents empty-through collapse. Unresolved percentages compute as none, and invalid negative declarations are ignored. Updated existing `layout_test.go` cases for zero/positive length and percentage max-height. Commits: `ed41520` (implementation), `b7d2b85` and follow-up expected-height correction. Focused/full local Go validation pending. |
