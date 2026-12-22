@@ -8473,7 +8473,14 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
-			if execution.Record.SourceURL.Path == "/slow-blocking.js" {
+			// Script records can lack a resolved URL on error/partial pipeline paths.
+			// Keep this diagnostic test executor nil-safe instead of panicking while
+			// trying to classify the script being executed.
+			path := ""
+			if execution.Record.SourceURL != nil {
+				path = execution.Record.SourceURL.Path
+			}
+			if path == "/slow-blocking.js" {
 				diagnosticPhase.Store("parser-blocking executor entered")
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 				if !ok { return errors.New("unexpected runtime type") }
@@ -8482,14 +8489,14 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 				}
 				executionOrder = append(executionOrder, "blocking")
 			}
-			if execution.Record.SourceURL.Path == "/throw-async.js" {
+			if path == "/throw-async.js" {
 				diagnosticPhase.Store("async executor entered")
 				executionOrder = append(executionOrder, "async")
 			}
 			executeErr := (headlessJSScriptExecutor{}).Execute(ctx, execution)
 			if execution.Record.SourceURL.Path == "/throw-async.js" {
 				diagnosticPhase.Store("async executor returned")
-			} else if execution.Record.SourceURL.Path == "/slow-blocking.js" {
+			} else if path == "/slow-blocking.js" {
 				diagnosticPhase.Store("parser-blocking executor returned")
 			}
 			return executeErr
