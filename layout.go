@@ -654,7 +654,26 @@ func displayEstablishesBlockFormattingContext(value string) bool {
 			case "flow-root", "flex", "grid":
 				return true
 			}
+		case "list-item":
+			if fields[1] == "flow-root" { return true }
+		case "flow-root":
+			if fields[1] == "list-item" { return true }
 		}
+	}
+	// The list-item display form can combine an optional outside type with
+	// the flow-root inside type. Its independent formatting context must be
+	// recognized even though the three-keyword form is not a simple pair.
+	if len(fields) == 3 {
+		var outside, inside, listItem bool
+		for _, field := range fields {
+			switch field {
+			case "block", "inline": outside = true
+			case "flow-root": inside = true
+			case "list-item": listItem = true
+		default: return false
+			}
+		}
+		if outside && inside && listItem { return true }
 	}
 	return false
 }
