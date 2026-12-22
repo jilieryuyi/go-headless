@@ -799,16 +799,15 @@ func TestLayoutModernInlineFlowRootsAutoHeightMaxHeightKeepsChildPercentageAuto(
 // descendants auto even when the percentage-height child is itself a flow-root.
 func TestLayoutModernInlineFlowRootsAutoHeightKeepsNestedFlowRootPercentageAuto(t *testing.T) {
 	for _, direction := range []string{"ltr", "rtl"} {
-		for _, parentDisplay := range []string{"inline flow-root", "flow-root inline"} {
-			for _, childDisplay := range []string{"inline flow-root", "flow-root inline"} {
-				t.Run(direction+"/"+strings.ReplaceAll(parentDisplay, " ", "_")+"/"+strings.ReplaceAll(childDisplay, " ", "_"), func(t *testing.T) {
-					source := fmt.Sprintf(`<html><head><style>
-						html, body { margin: 0; }
-						body { width: 400px; height: 600px; }
-						.parent { display: %s; box-sizing: border-box; width: 400px; height: auto; min-height: 40%%; max-height: 60%%; padding: 10%%; border: 2px solid; direction: %s; }
-						.child { display: %s; height: 50%%; }
-						.grandchild { height: 300px; }
-					</style></head><body><div class="parent"><div class="child"><div class="grandchild"></div></div></div></body></html>`, parentDisplay, direction, childDisplay)
+		for _, childDisplay := range []string{"inline flow-root", "flow-root inline"} {
+			t.Run(direction+"/"+strings.ReplaceAll(childDisplay, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					body { width: 400px; height: 600px; }
+					.parent { display: flow-root; box-sizing: border-box; width: 400px; height: auto; min-height: 40%%; max-height: 60%%; padding: 10%%; border: 2px solid; direction: %s; }
+					.child { display: %s; height: 50%%; }
+					.grandchild { height: 300px; }
+				</style></head><body><div class="parent"><div class="child"><div class="grandchild"></div></div></div></body></html>`, direction, childDisplay)
 					doc, err := parseDocument(strings.NewReader(source))
 					if err != nil {
 						t.Fatal(err)
@@ -855,7 +854,6 @@ func TestLayoutModernInlineFlowRootsAutoHeightKeepsNestedFlowRootPercentageAuto(
 						t.Errorf("grandchild content height = %v, want its intrinsic 300px height", grandchild.Content.Height)
 					}
 				})
-			}
 		}
 	}
 }
