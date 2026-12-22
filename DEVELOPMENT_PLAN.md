@@ -412,3 +412,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Add a repeatable PowerShell runner that pins Go temporary files and cache to D: | Implemented | 100% implementation | Added `scripts/test-windows-d-drive.ps1`. It sets `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` in the same process, prints effective paths and C:/D: free space, runs `go test -p 1 ./...`, and writes the complete log to `D:\\go-headless-full.log`. It does not delete caches or old temporary directories automatically. Commit `b309712`. |
 | Run the new script and diagnose the actual effective paths/free space | Pending user execution | 0% validation | Run `powershell -ExecutionPolicy Bypass -File .\\scripts\\test-windows-d-drive.ps1`. If D: is unavailable, pass another writable drive through `-WorkRoot`, `-CacheRoot`, and `-LogPath`. No source changes are justified until tests can build. CI ignored. |
+
+
+### Windows test-runner diagnostics refinement (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Report free space for every mounted filesystem drive, not only C: and D: | Implemented | 100% implementation | Updated `scripts/test-windows-d-drive.ps1` to enumerate all filesystem PSDrives, including alternate volumes supplied through `-WorkRoot`/`-CacheRoot`. This improves diagnosis when the user selects E: or another volume. Commit `eab62d1`. Local script execution remains pending; no test result is inferred. |
