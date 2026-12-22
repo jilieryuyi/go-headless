@@ -2102,3 +2102,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover percentage min-height overriding a smaller percentage max-height when natural content exceeds both | Regression added; local validation pending | 100% test implementation | Added `TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightAboveBothLimits` to the existing `layout_test.go`. The grouped content-box/border-box cases use a 200px definite containing block, 150px minimum, 100px maximum, and 180px natural content; expected used content heights are 150px and 136px. No new test file and no production change. Run focused and full local Go tests before marking validation complete. CI results are ignored. |
+
+
+### Percentage min-height margin-collapse barrier — Stage 1417
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a definite positive percentage min-height wins over zero max-height and prevents empty-through margin collapse | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyBlockPercentageMinHeightOverridesZeroMaxHeightMarginCollapse` to existing `layout_test.go`. A 200px definite parent resolves the 50% minimum to 100px despite `max-height:0`; expected adjacent sibling gap is 160px. No production change/new test file. CI ignored. |
