@@ -5050,5 +5050,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Symptom:** `go test ./... -count=1 -v -timeout 300s` failed during compilation because `TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents` was declared twice in `layout_test.go` (reported near lines 11257 and 16935).
 - **Root cause:** A narrower Stage 1530 test declaration and a more comprehensive Stage 1568 declaration shared the same Go function name.
 - **Fix:** Removed the earlier, narrower duplicate and retained the later test, which covers trailing text, inline elements, transparent whitespace, and `display:none` through nested `display:contents` wrappers.
-- **Validation:** Compilation fix committed; focused and full test validation are pending user execution.
-- **Status:** Code fix complete; validation pending. CI ignored completely.
+- **Validation:** User subsequently reported `go test ./... -count=1 -v -timeout 300s` passed completely after synchronizing the current `main` revision. This confirms the duplicate declaration is resolved in the tested checkout.
+- **Status:** Closed by user-reported full-suite pass. CI ignored completely.
