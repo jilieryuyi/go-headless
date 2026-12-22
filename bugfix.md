@@ -1555,3 +1555,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Box-suppressing display classifier coverage and `display: contents` gap (2026-12-22)
+
+- **Regression coverage:** Added `contents` and `none` to the existing inline-level classifier negative cases and asserted that neither is classified as a BFC trigger.
+- **Behavior distinction:** `display: none` is already skipped by the block layout traversal. `display: contents` is not yet implemented as a boxless element whose children are promoted into the parent formatting context; current `layoutBlock` still creates a normal wrapper box for it. This remains an explicit implementation gap, not a completed feature.
+- **Scope:** Test-only change in existing `layout_test.go`; no new test file and no production code change.
+- **Commit:** `8763514d2d357917c6c7209b5663cdd14204566e`.
+- **Validation:** Tests committed but not executed in this session; local validation pending. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestIsInlineLevelDisplay|TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
