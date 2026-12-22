@@ -3703,3 +3703,17 @@ go test ./... -count=1 -v -timeout 60s
 go test . -run '^TestPageEvalDocumentMethodsRequireArguments$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+#### Stage 1605 — `TestPageEvalRuntimeRecoversAfterContextCancellation` timeout attribution
+
+- [x] Inspected the full test. It deliberately starts an infinite JS loop after a DOM mutation, cancels its context, and has bounded 2-second waits for interruption and subsequent Runtime recovery. Browser cleanup is also bounded by a 2-second watchdog.
+- [x] The reported test age is `(0s)` at the package's 10-second alarm. This alone does not show the cancellation/recovery test failed; the package-wide deadline may have expired while the suite progressed to this test.
+- [ ] Run this test in isolation with a 15-second timeout to verify JS interruption and Runtime reuse.
+- [ ] Run all packages with a 60-second timeout to distinguish aggregate suite duration from a real hang.
+- No production change is justified by the truncated package-timeout stack. CI ignored.
+
+```powershell
+go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
