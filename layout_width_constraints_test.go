@@ -1,0 +1,59 @@
+package headless
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+// Stage 1727: min-width wins over a smaller max-width, and descendants
+// resolve percentage padding against the parent's final content box.
+func TestLayoutModernInlineFlowRootsResolveDescendantPaddingAfterConflictingParentMinMaxWidth(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.outer { display: flow-root; width: 400px; }
+					.parent { display: flow-root; box-sizing: border-box; width: 50%%; min-width: 60%%; max-width: 40%%; padding: 10%%; border: 2px solid; direction: %s; }
+					.atomic { display: %s; box-sizing: border-box; width: 100px; height: 100px; padding: 10%%; border: 2px solid; }
+					.child { height: 10px; }
+				</style></head><body><div class="outer"><div class="parent"><div class="atomic"><div class="child"></div></div></div></body></html>`, direction, display)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil {
+					t.Fatal(err)
+				}
+				boxes, err := doc.Layout(800, 600)
+				if err != nil {
+					t.Fatal(err)
+				}
+				outer := boxes[0].Children[0].Children[0]
+				if len(outer.Children) != 1 {
+					t.Fatalf("outer child boxes = %d, want one constrained parent", len(outer.Children))
+				}
+				parent := outer.Children[0]
+				if parent.Content.Width != 156 {
+					t.Errorf("parent content width = %v, want 156 after min-width:60%% overrides max-width:40%% on the 400px containing block", parent.Content.Width)
+				}
+				if parent.PaddingLeft != 40 || parent.PaddingRight != 40 || parent.BorderLeft != 2 || parent.BorderRight != 2 {
+					t.Errorf("parent horizontal edges padding=%v/%v border=%v/%v, want 40px padding and 2px borders", parent.PaddingLeft, parent.PaddingRight, parent.BorderLeft, parent.BorderRight)
+				}
+				if len(parent.Children) != 1 {
+					t.Fatalf("parent child boxes = %d, want one atomic inline flow-root", len(parent.Children))
+				}
+				atomic := parent.Children[0]
+				const childPadding = 15.6
+				if atomic.PaddingTop != childPadding || atomic.PaddingRight != childPadding || atomic.PaddingBottom != childPadding || atomic.PaddingLeft != childPadding {
+					t.Errorf("child padding = %v/%v/%v/%v, want 15.6px each (10%% of final 156px parent content width)", atomic.PaddingTop, atomic.PaddingRight, atomic.PaddingBottom, atomic.PaddingLeft)
+				}
+				const childContentSize = 64.8
+				if atomic.Content.Width != childContentSize || atomic.Content.Height != childContentSize {
+					t.Errorf("child content size = %v x %v, want 64.8 x 64.8 after subtracting percentage padding and 2px borders", atomic.Content.Width, atomic.Content.Height)
+				}
+				if len(atomic.Children) != 1 {
+					t.Errorf("atomic child count = %d, want one retained child", len(atomic.Children))
+				}
+			})
+		}
+	}
+}
