@@ -433,6 +433,14 @@ func resolveBlockWidth(style map[string]string, available float64, box *LayoutBo
 	// auto margins absorb the remaining space (for example, centering a
 	// max-width block). When no constraint changes the width, remaining is 0.
 	remaining := available - width - edgesWithoutMargins - marginLeft - marginRight
+	if !widthSpecified && remaining < 0 {
+		// An auto width constrained upward by min-width can overflow its
+		// containing block. Auto margins stay zero for auto-width blocks;
+		// do not turn the overflow into a negative end-side margin.
+		if leftAuto { marginLeft = 0 }
+		if rightAuto { marginRight = 0 }
+		return width, marginLeft, marginRight
+	}
 	rtl := strings.EqualFold(strings.TrimSpace(direction), "rtl")
 	switch {
 	case leftAuto && rightAuto:
