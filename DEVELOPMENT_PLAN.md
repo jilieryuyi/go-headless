@@ -2321,3 +2321,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Separate margin-strut aggregation failures from parent-height accounting failures | Added assertions; local validation pending | 100% test implementation | The existing signed-margin matrix now checks the computed through-strut positive and negative extrema independently of the parent content-height assertion. This distinguishes a lost positive/negative extreme in `emptyBlockMarginStrut` from a later cursor/height accounting error. No production code or test files added. CI ignored. |
+
+
+### Stage 1475 — isolate top-edge and bottom-edge strut extrema
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Add independent top/bottom margin-extrema assertions to BF-064 matrix | Added to existing test; local validation pending | 100% test implementation | Each nested empty-block case now checks `emptyBlockTopMarginStrut` and `emptyBlockBottomMarginStrut` separately, in addition to the combined through-strut and parent content height. This identifies whether the positive/negative extreme is lost at the top chain, bottom chain, or only during their combination/flow advancement. No production algorithm changes and no new test file. CI ignored. |
