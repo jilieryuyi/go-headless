@@ -15389,3 +15389,6 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Redirect final-response cancellation regression cleanup | Test-harness fix committed; local validation pending | 100% implementation | Added an idempotent release for the blocked final-response handler and guaranteed cancellation/release before Browser/server teardown. The test will now expose a real navigation cancellation failure rather than hanging cleanup. Commits `905da7d1`, `10c6ce4d`; no production changes. CI ignored. |
 
 - [Stage 1571 record](development/1571-stage-redirect-final-response-cancellation-cleanup.md)
+
+
+| Concurrent Browser.Close regression test cleanup | Test-harness fix committed; local validation pending | 100% implementation | Added deferred idempotent release of the deliberately held Page lock before deferred Browser.Close, covering early exits. No production change. Commits `1bed0aaa`, `3dcb93a4`; CI ignored. |
