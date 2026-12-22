@@ -1049,8 +1049,19 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		defer func() {
 			asyncRemaining--
 			if asyncRemaining == 0 && asyncDone != nil {
-				if workerErr := <-asyncDone; workerErr != nil && completionErr == nil {
-					completionErr = fmt.Errorf("goheadless: load async scripts: %w", workerErr)
+				select {
+				case workerErr := <-asyncDone:
+					if workerErr != nil && completionErr == nil {
+						completionErr = fmt.Errorf("goheadless: load async scripts: %w", workerErr)
+					}
+				case <-execCtx.Done():
+					if completionErr == nil {
+						completionErr = fmt.Errorf("goheadless: async script workers did not settle: %w", execCtx.Err())
+					}
+				case <-parserSession.owner.done:
+					if completionErr == nil {
+						completionErr = errPageRuntimeOwnerClosed
+					}
 				}
 				asyncFinished = true
 			}
