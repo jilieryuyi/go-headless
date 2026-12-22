@@ -2272,3 +2272,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Cause:** The guard expected two children under `outer` and one under `middle`, reversing the fixture's actual tree. `outer` contains only `middle`; `middle` contains `wrapper` and `filler`.
 - **Fix:** Swap those two expected child counts. Geometry assertions and production layout code are unchanged.
 - **Validation:** User-reported full-suite run exposed this guard failure; focused and full reruns after the fix are pending.
+
+
+## Stage 1289/1290 follow-up — make nested BFC tree guards explicit
+
+- **Reported failures:** Both grandchild percentage min-height and max-height regressions failed in their initial deeply chained layout-tree guards.
+- **Cause:** The repeated index/child-count expressions were brittle and obscured which fixture node each count represented. The previous single count swap did not correct every path.
+- **Fix:** Replaced both guards with stepwise traversal and named checks: document roots, outer → middle (one child), middle → wrapper/filler (two children), wrapper → inner, inner → target, target → content (one child at each step).
+- **Geometry assertions:** Unchanged. **Production layout code:** Unchanged.
+- **Validation:** User-reported full-suite run exposed both guard failures; focused and full reruns after this correction are pending.
