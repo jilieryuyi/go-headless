@@ -79,3 +79,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Apply the CSS 2.1 LTR negative-free-space rule when both horizontal margins are auto | Implemented; validation pending | 100% implementation | `resolveBlockWidth` now assigns zero to the left auto margin and the negative remainder to the right margin when the used width exceeds available width. Added explicit-width and min-width overflow regressions to the existing grouped test. Local execution remains pending. |
+
+
+### Min/max width precedence and invalid negative constraints
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify min-width wins over max-width and invalid negative constraints are ignored when auto margins are resolved | Regression coverage added; validation pending | 100% implementation | Source review confirms max-width is applied before min-width and negative lengths are rejected by `layoutLengthValue`. Added four cases to the existing grouped horizontal auto-margin test, including border-box edges. No production change was needed. |
