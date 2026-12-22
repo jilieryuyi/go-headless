@@ -4984,3 +4984,38 @@ func TestLayoutSignedMarginParserRejectsNonFiniteValues(t *testing.T) {
 		t.Errorf("layout positions = (%v, %v), want (0, 10)", first.Content.Y, next.Content.Y)
 	}
 }
+
+// Overflow axis values are computed independently before deciding whether the
+// element establishes a BFC. In particular, visible/clip remain non-BFC
+// values, while pairing either with a scrolling axis computes it to auto or
+// hidden as required by the overflow interaction rules.
+func TestLayoutOverflowAxisComputedValuesEstablishBFC(t *testing.T) {
+	cases := []struct {
+		name string
+		x, y string
+		want bool
+	}{
+		{name: "both visible", x: "visible", y: "visible", want: false},
+		{name: "clip and visible", x: "clip", y: "visible", want: false},
+		{name: "visible and clip", x: "visible", y: "clip", want: false},
+		{name: "both clip", x: "clip", y: "clip", want: false},
+		{name: "hidden computes opposite visible to auto", x: "hidden", y: "visible", want: true},
+		{name: "scroll computes opposite visible to auto", x: "visible", y: "scroll", want: true},
+		{name: "clip computes to hidden beside auto", x: "clip", y: "auto", want: true},
+		{name: "clip computes to hidden beside hidden", x: "hidden", y: "clip", want: true},
+		{name: "overlay establishes BFC", x: "overlay", y: "visible", want: true},
+		{name: "case and whitespace normalization", x: " VISIBLE ", y: " AUTO ", want: true},
+		{name: "unset axes default to visible", x: "", y: "", want: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := establishesBlockFormattingContext(map[string]string{
+				"overflow-x": tc.x,
+				"overflow-y": tc.y,
+			})
+			if got != tc.want {
+				t.Errorf("establishesBlockFormattingContext(overflow-x=%q, overflow-y=%q) = %v, want %v", tc.x, tc.y, got, tc.want)
+			}
+		})
+	}
+}
