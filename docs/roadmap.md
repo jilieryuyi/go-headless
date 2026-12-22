@@ -15108,3 +15108,10 @@ The reported `TestLayoutWhitespaceClassificationUsesCSSCharacters/css_spaces` fa
 ### Stage 1487 follow-up — reuse shared CSS whitespace helpers
 
 The reported build failure came from duplicate package-level declarations: `trimCSSWhitespace` and `splitCSSWhitespace` already exist in `css.go`. Removed the duplicate definitions from `layout.go`; layout keyword classifiers now call the shared CSS parser helpers. The layout-only `isLayoutWhitespaceText` remains local. Source inspection confirms zero duplicate declarations in `layout.go`. Local test rerun is pending; CI remains ignored.
+
+
+### Stage 1488 — CSS-only whitespace trimming in layout values
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure layout value normalization trims only CSS whitespace and preserves NBSP in authored values | Implementation and grouped regression coverage committed; local execution pending | 100% implementation | Replaced layout-side Unicode-aware trimming with the shared `trimCSSWhitespace` helper. Added tests for CSS whitespace and NBSP in lengths, percentages, and signed values, reusing `layout_test.go`. CI ignored as requested. |
