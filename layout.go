@@ -1216,7 +1216,10 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 	if node == nil || box == nil {
 		return verticalMarginStrut{}
 	}
-	strut := newVerticalMarginStrut(box.MarginBottom)
+	// MarginBottom is the used, potentially parent/child-collapsed value.
+	// bottomMarginStrut retains the original signed extrema collected before
+	// that presentation field is rewritten, so use it as the edge's source.
+	strut := box.bottomMarginStrut
 	if establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
 		return strut
 	}
