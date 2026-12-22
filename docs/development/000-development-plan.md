@@ -12124,3 +12124,22 @@ Status: regression committed; local validation pending.
 
 **Regression commit:** 17e99439a4cf6dddbcef2f1be2e2c6c37507411e.
 **Validation note:** local Go execution is unavailable through the GitHub connector; focused and full test commands remain pending in the user's checkout.
+
+
+### Stage 1236 — Isolate concurrent required-script fetch budgeting
+
+**STATUS: PRODUCTION FIX AND TRACKING DOCUMENTS COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Trace `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` through async workers and required/defer fetch coordination.
+- [x] Confirm async workers and concurrently fetched defer resources shared the same 16 MiB child `ResourceBudget`.
+- [x] Keep the child source budget on the async fetch worker path.
+- [x] Fetch concurrently pending parser/defer resources against the navigation candidate budget, not the async-only child budget.
+- [x] Preserve the post-drain `totalBytes` validation before committing the required resource.
+- [x] Keep regression coverage in the existing `page_pipeline_test.go`; no new test file.
+- [x] Record BF-096 in bugfix.md and update DEVELOPMENT_PLAN.md.
+- [ ] Run `go test ./... -run '^TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch$' -count=1 -v`.
+- [ ] Run the full Go suite with a 10-second timeout.
+- [ ] Ignore all CI results.
+
+**Production commit:** 1b0c70bfba41f5aa1274eaac955fdc60cd2eeab8.
+**Validation note:** local Go execution is not available through the GitHub connector. Also, the two reported layout failures still show source lines that differ from remote `main`; verify local synchronization before diagnosing them as current failures.
