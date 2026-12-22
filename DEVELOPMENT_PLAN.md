@@ -1554,3 +1554,15 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1329 — unresolved percentage min-height bottom-strut boundary](docs/development/1329-stage-unresolved-percentage-min-height-bottom-strut-boundary.md)
+
+### Stage 1330 — preserve unresolved percentage min-height bottom struts when top collapse is blocked
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add border-top and padding-top cases proving the parent's first-child top margin does not collapse.
+- [x] Verify the complete bottom chain (+7px parent, -15px child, +5px following sibling) remains a single strut of -8px across the parent boundary.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1329 and 1330 regressions together, adjacent Stage 1325 full-strut regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1330 — preserve unresolved percentage min-height bottom struts when top collapse is blocked](docs/development/1330-stage-preserve-unresolved-percentage-min-height-bottom-struts.md)
