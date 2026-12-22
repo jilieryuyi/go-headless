@@ -3251,3 +3251,15 @@ Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Make the concurrent Browser.Close regression test safe on every exit path | Test-harness fix committed; local validation pending | 100% implementation | The existing test now registers Browser cleanup and a `sync.Once`-guarded page-lock release so a failed assertion cannot strand Browser.Close behind the deliberately held `page.jsMu`. Every explicit release uses the same idempotent helper. No production code changed; no new test file. Commits: `1bed0aaa`, `3dcb93a4`. CI ignored. |
+
+
+
+### Stage 1573 — diagnose Page concurrent Close timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Trace concurrent `Page.Close` state transition, owner shutdown, page-lock release, and Browser deregistration | Source audit complete; runtime deadlock not yet localized | 60% | Confirmed the first caller sets `closed` and publishes `closeDone` under `navMu`; later callers wait for that channel. The first caller snapshots `jsOwner` under `ownerMu`, stops it, then acquires `jsMu`, clears the owner, deregisters from `Browser.pages`, and closes `closeDone`. Existing regression test already uses an idempotent deferred unlock for its deliberately held `jsMu`. The provided stack is truncated before the blocked goroutines, so it does not establish which wait is stuck. No speculative production lock change. |
+| Inspect owner shutdown and Browser close interaction | Source audit complete | 100% | `pageRuntimeOwner.close` closes `stop` once and waits for `done`; owner request/wake/completion execution has stop/context interruption watchers. `Browser.Close` waits for each managed Page.Close before closing its own `closeDone`. |
+| Local focused/full test and stack-based confirmation | Awaiting user output | 0% | Need the complete goroutine dump, especially goroutines blocked in `Page.Close`, `pageRuntimeOwner.run`, `Browser.Close`, or holding `jsMu/ownerMu/browser.mu`. CI ignored. |
+
+No source change in this stage: current evidence is insufficient to safely change production synchronization. Continue on `main`; keep regressions in existing `page_test.go`.
