@@ -13958,7 +13958,7 @@ Status: regression committed; local validation pending.
 
 ### Stage 1164 — Same-sign nested BFC sibling margin collapse
 
-**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+**Status: REGRESSION ADDED; GEOMETRY EXPECTATIONS REVIEWED; LOCAL VALIDATION PENDING.**
 
 - [x] Extend the existing nested visibility-hidden BFC sibling-margin table; keep tests in `layout_test.go`.
 - [x] Verify positive adjoining margins collapse to the largest positive value at both BFC edges.
