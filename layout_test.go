@@ -14696,13 +14696,17 @@ func TestLayoutChildlessOverflowClipMarginsUseComputedAxes(t *testing.T) {
 			if x != tt.wantX || y != tt.wantY {
 				t.Fatalf("computed overflow axes = (%q,%q), want (%q,%q)", x, y, tt.wantX, tt.wantY)
 			}
-			through := emptyBlockMarginStrut(node, clip, rules)
+			empty := emptyBlockSubtree(node, clip, rules, false, 600)
+			if empty != tt.wantThrough {
+				t.Errorf("empty subtree through-collapse = %v, want %v", empty, tt.wantThrough)
+			}
 			if tt.wantThrough {
+				through := emptyBlockMarginStrut(node, clip, rules)
 				if through.positive != 14 || through.negative != -9 {
 					t.Errorf("clip through-strut = (+%v,%v), want (+14,-9)", through.positive, through.negative)
 				}
-			} else if through.positive != 0 || through.negative != 0 {
-				t.Errorf("BFC clip through-strut = (+%v,%v), want (0,0)", through.positive, through.negative)
+			} else if !establishesBlockFormattingContext(style) {
+				t.Errorf("computed overflow (%q,%q) should establish a BFC", x, y)
 			}
 		})
 	}
