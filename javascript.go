@@ -1062,6 +1062,14 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			return fmt.Errorf("goheadless: async script completion interrupted: %w", err)
 		}
 		if completed.err != nil {
+			// A fatal sibling fetch cancels the worker-pool context. Other
+			// in-flight workers then report context.Canceled, but those
+			// secondary results must not mask the original fatal result that
+			// is still being delivered through asyncResults. Parent/navigation
+			// cancellation was handled above via execCtx.Err().
+			if errors.Is(completed.err, context.Canceled) && asyncDone != nil {
+				return nil
+			}
 			if err := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, completed.err); err != nil {
 				return fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, err)
 			}
