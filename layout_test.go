@@ -2192,7 +2192,6 @@ func TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut(t *testing.
 	}
 }
 
-
 func TestLayoutVisibilityHiddenEmptyBFCStopsAncestorMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name    string
