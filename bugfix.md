@@ -4813,3 +4813,12 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Validation:** Implementation committed; focused repeated and full local Go test runs pending. GitHub source operations cannot execute Go tests. CI ignored completely.
 - **Organization:** Existing `page_test.go`; no new test file.
 
+
+
+### BF-165 — Runtime Owner shutdown must take priority over queued completions
+
+- **Symptom:** `TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics` intermittently/consistently reports that the pending completion discard callback was not invoked.
+- **Root cause:** The owner loop selected between `stop` and `completions` in one Go `select`. When both channels were ready, selection was nondeterministic; shutdown did not have an explicit priority boundary before dispatching the next event.
+- **Fix:** Check `o.stop` and `ctx.Done()` in a non-blocking preflight at the beginning of every event-loop iteration. Once shutdown is observable, return immediately; the deferred `closePendingHostCompletions` drains the queue and invokes discard callbacks outside the mutex.
+- **Regression coverage:** Existing `TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics` plus `TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner` exercise shutdown drain and callback safety. Tests remain in `page_test.go`.
+- **Validation:** Source change committed; focused repeated and full local tests pending. CI ignored.
