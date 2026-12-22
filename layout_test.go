@@ -13333,10 +13333,10 @@ func TestLayoutWhitespaceClassificationUsesCSSCharacters(t *testing.T) {
 		wantWhitespace bool
 	}{
 		{name: "empty", value: "", wantWhitespace: true},
-		{name: "css spaces", value: " \t\n\f\r", wantWhitespace: true},
+		{name: "css spaces", value: " " + string([]byte{'\t', '\n', '\f', '\r'}), wantWhitespace: true},
 		{name: "non-breaking space", value: "\u00a0"},
 		{name: "em space", value: "\u2003"},
-		{name: "mixed css whitespace and nbsp", value: " \n\u00a0\t"},
+		{name: "mixed css whitespace and nbsp", value: " " + string([]byte{'\n'}) + "\u00a0" + string([]byte{'\t'} )},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
