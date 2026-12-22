@@ -11787,3 +11787,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** df7f38cf35fd524a0070c9849846ab8d9acbeb14.
 **Validation note:** committed directly to main. Local Go execution remains unavailable through the current GitHub connector; expected geometry has not been confirmed by execution.
+
+
+### Stage 1208 — Definite percentage min-height and sibling-flow isolation
+
+**STATUS: REGRESSION ASSERTIONS COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the existing definite-percentage min-height top/bottom margin-collapse cases.
+- [x] Assert the parent's retained bottom margin when child margins are blocked from escaping.
+- [x] Add a following sibling and assert its Y position for both vertical edges.
+- [x] Keep the regression matrix in layout_test.go; no new test file and no production-code change.
+- [ ] Run the focused definite/indefinite percentage min-height and sibling-flow tests.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** d1e21290e679fe4e07c19d439bb284f507f96d3a.
+**Validation note:** committed directly to main. Local Go execution remains unavailable through the current GitHub connector; expected geometry has not been confirmed by execution.
