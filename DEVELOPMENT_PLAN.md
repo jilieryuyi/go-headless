@@ -4103,3 +4103,22 @@ go test . -run '^TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch$' -cou
 go test . -run '^(TestPageEvalContextCancellationAndRuntimeRecovery|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1625 — Verify queued Runtime-owner request cancellation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit serialized request handoff under an active callback | Complete | 100% | The owner uses an unbuffered request channel. A caller can be waiting to hand off while the owner is occupied executing another callback; its own context cancellation must release that caller without dispatching its callback. |
+| Add deterministic grouped regression coverage | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner` to existing `page_test.go`. The test blocks an active callback, starts a second caller and allows it to reach the handoff, cancels that caller, verifies `context.Canceled` and no callback execution, then releases the first request and proves a later valid request succeeds. |
+| Preserve owner serialization and cleanup | Complete | 100% | The test releases the blocked callback before assertions that could terminate the test; owner cleanup remains deferred. No production synchronization changes. |
+| Validate queued cancellation, rejected-request, Eval recovery, and full suite | Awaiting user local run | 0% | Run the three focused regressions with a 15s deadline, then the full suite with 60s. |
+| Keep tests grouped and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch|TestPageEvalContextCancellationAndRuntimeRecovery)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
