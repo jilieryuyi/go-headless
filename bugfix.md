@@ -2620,3 +2620,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Change:** In a BFC only, track the previous laid-out node/box and inline-boundary state. When both consecutive promoted blocks are empty, position the current subtree's content edge using complete empty-block struts: add the two strut values across an inline boundary, or combine their extrema when whitespace remains transparent. Keep the generic flow cursor and parent content-height calculation unchanged; the correction is limited to the current subtree's geometry.
 - **Implementation commit:** `d49fd0b6e56ba4bd057e055dc8925d19fa21f8de`.
 - **Validation:** Pending user-local focused and full Go test runs; the GitHub connector cannot execute Go tests. Do not mark the regression fixed until those results are supplied. CI ignored.
+
+
+### Stage 1345 follow-up — narrow empty-leaf eligibility
+
+- The previous content-edge correction was gated by the recursive `isEmptyBlockForMarginCollapse` predicate. The user's unchanged three-case output shows that gate did not activate for the promoted empty leaves in this fixture.
+- Narrowed the correction to adjacent laid-out leaf boxes with zero content height and no child boxes, inside a BFC. This keeps the adjustment away from nested/non-empty block subtrees and leaves shared cursor accounting unchanged.
+- Commit: `657483fff0800dc6770c075f631c0c0bbad2c26e`.
+- Focused and full local Go tests are pending; GitHub file operations cannot execute them. CI is ignored.
