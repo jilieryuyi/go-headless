@@ -5153,3 +5153,43 @@ func TestLayoutOverflowShorthandImportantCascade(t *testing.T) {
 		})
 	}
 }
+
+// Inline content between block siblings creates a line-box boundary, so the
+// adjoining block margins on its two sides must not collapse together.
+func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
+	tests := []struct {
+		name string
+		separator string
+		separatorStyle string
+		wantGap float64
+	}{
+		{name: "non-whitespace text", separator: "inline text", wantGap: 50},
+		{name: "inline element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline;", wantGap: 50},
+		{name: "inline-block element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-block;", wantGap: 50},
+		{name: "whitespace text preserves block adjacency", separator: "   ", wantGap: 30},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { }
+				.first { height: 10px; margin-bottom: 20px; }
+				.second { height: 10px; margin-top: 30px; }
+				.separator { ` + tc.separatorStyle + ` }
+			</style></head><body><div class="parent"><div class="first"></div>` +
+				tc.separator + `<div class="second"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			children := boxes[0].Children[0].Children[0].Children
+			if len(children) != 2 {
+				t.Fatalf("got %d block child boxes, want 2: %+v", len(children), children)
+			}
+			got := children[1].Content.Y - (children[0].Content.Y + children[0].Content.Height)
+			if got != tc.wantGap {
+				t.Errorf("gap between block siblings = %v, want %v; children=%+v", got, tc.wantGap, children)
+			}
+		})
+	}
+}
