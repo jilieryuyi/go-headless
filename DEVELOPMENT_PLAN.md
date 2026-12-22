@@ -2053,3 +2053,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Restore max-height clamping followed by min-height clamping, and align the natural-content-above-minimum test with the used-height algorithm | Production correction and regression update committed; local validation pending | 100% implementation | Stage 1417's interpretation was incorrect: when natural content is 180px, max-height resolves to 100px and min-height to 150px, the used content height is 150px (content-box) or 136px (border-box), not the original 180px. Applying min-height last correctly makes it win the conflict; it does not bypass max-height and preserve all natural content above the minimum. The temporary algorithm that skipped max-height caused unrelated nested-BFC and percentage-height regressions (including the reported 38 failures). Restored the original clamp order in `constrainBlockContentHeight`; corrected Stage 1414 expectations to 150/164px content-box and 136/150px border-box. Existing Stage 1412 and nested-BFC regression expectations remain intact. No new test file. Local focused/full Go validation pending; CI ignored. Stage 1417 is superseded by this correction. |
+
+
+### Stage 1419 — document the canonical min/max-height clamp order
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove contradictory historical comments from the active height-constraint helper and make the canonical max-then-min rule explicit | Documentation cleanup committed; local validation pending | 100% documentation update | Removed stale comments claiming a larger minimum should suppress max-height entirely. The helper now documents the actual implemented order: apply max-height, then min-height; percentages resolve only against a definite containing-block height, and border-box edges are converted before clamping. The nested-BFC regression at Stage 1418 remains in place to guard auto-height wrappers from incorrectly resolving descendant percentages. No test file added. Local validation pending; CI ignored. |
