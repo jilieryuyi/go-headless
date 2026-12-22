@@ -15932,9 +15932,13 @@ func TestLayoutOverflowClipMultipleChildrenIgnoreHiddenContentsGeometry(t *testi
 		</div></div>
 	</body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	boxes, err := doc.Layout(800, 600)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
 		t.Fatalf("unexpected root/body/parent layout structure: %+v", boxes)
 	}
@@ -15942,10 +15946,13 @@ func TestLayoutOverflowClipMultipleChildrenIgnoreHiddenContentsGeometry(t *testi
 	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 2 {
 		t.Fatalf("clip promoted children = %+v, want first and second only", parent.Children)
 	}
+	firstNode, secondNode := doc.QuerySelector(".first"), doc.QuerySelector(".second")
+	if firstNode == nil || secondNode == nil || firstNode.node == nil || secondNode.node == nil {
+		t.Fatal("expected both visible source nodes")
+	}
 	clip := parent.Children[0]
 	first, second := clip.Children[0], clip.Children[1]
-	if !layoutBoxMatchesNode(first, doc.QuerySelector(".first").node) ||
-		!layoutBoxMatchesNode(second, doc.QuerySelector(".second").node) {
+	if !layoutBoxMatchesNode(first, firstNode.node) || !layoutBoxMatchesNode(second, secondNode.node) {
 		t.Fatal("clip child boxes do not match the visible first/second source nodes")
 	}
 	if got := second.Content.Y - (first.Content.Y + first.Content.Height); got != 13 {
