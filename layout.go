@@ -206,11 +206,11 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		contentHeight = specifiedHeight
 	}
 	// Percentage min/max heights require a definite containing-block height.
-	if maxHeight, ok := layoutLengthValue(style["max-height"]); ok {
+	if maxHeight, ok := layoutLengthValue(style["max-height"]); ok && maxHeight >= 0 {
 		if borderBox { maxHeight -= verticalInnerEdges }
 		if contentHeight > maxHeight { contentHeight = maxHeight }
 	} else if hasDefiniteHeight {
-		if percent, ok := layoutPercentValue(style["max-height"]); ok {
+		if percent, ok := layoutPercentValue(style["max-height"]); ok && percent >= 0 {
 			maxHeight = availableHeight*percent/100
 			if borderBox { maxHeight -= verticalInnerEdges }
 			if contentHeight > maxHeight { contentHeight = maxHeight }
@@ -341,7 +341,7 @@ func layoutMaxHeightAllowsEmptyBlockCollapse(value string, hasDefiniteHeight boo
 		return length == 0
 	}
 	if percent, ok := layoutPercentValue(value); ok {
-		if !hasDefiniteHeight { return true }
+		if percent < 0 || !hasDefiniteHeight { return true }
 		return availableHeight*percent/100 == 0
 	}
 	// Invalid or unsupported declarations are ignored by layoutBlock.
@@ -367,7 +367,7 @@ func layoutMinHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) b
 		return length == 0
 	}
 	if percent, ok := layoutPercentValue(value); ok {
-		return !hasDefiniteHeight || percent == 0
+		return percent < 0 || !hasDefiniteHeight || percent == 0
 	}
 	// Invalid or unsupported values are ignored by layoutBlock.
 	return true
