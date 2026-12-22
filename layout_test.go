@@ -8270,8 +8270,9 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPerce
 		.inner { display: flow-root; box-sizing: border-box; min-height: 50%; padding: 10px 0; border: 5px solid; }
 		.target { display: flow-root; height: 50%; }
 		.content { height: 40px; }
+		.wrapper-filler { height: 60px; }
 		.filler { height: 260px; }
-	</style></head><body><main class="outer"><section class="middle"><article class="wrapper"><aside class="inner"><nav class="target"><p class="content"></p></nav></aside></article><footer class="filler"></footer></section></main></body></html>`
+	</style></head><body><main class="outer"><section class="middle"><article class="wrapper"><aside class="inner"><nav class="target"><p class="content"></p></nav></aside><div class="wrapper-filler"></div></article><footer class="filler"></footer></section></main></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
