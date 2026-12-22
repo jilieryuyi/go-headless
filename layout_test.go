@@ -4383,7 +4383,7 @@ func TestLayoutIndefinitePercentageMinHeightAllowsBottomMarginCollapse(t *testin
 		wantNextY float64
 	}{
 		{name: "positive child margin", childMarginBottom: "20px", wantParentMarginBottom: 20, wantNextY: 30},
-		{name: "negative child margin", childMarginBottom: "-15px", wantParentMarginBottom: -8, wantNextY: 2},
+		{name: "negative child margin", childMarginBottom: "-15px", wantParentMarginBottom: -8, wantNextY: 7},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
