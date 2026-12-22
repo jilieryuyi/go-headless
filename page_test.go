@@ -9283,3 +9283,38 @@ func TestPageRuntimeOwnerContainsInitializationPanic(t *testing.T) {
 		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
 	}
 }
+
+
+// TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic verifies an
+// initialization error remains the constructor result even if cleanup panics.
+func TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic(t *testing.T) {
+	wantErr := errors.New("initialization failure sentinel")
+	var initializedRuntime *headlessjs.Runtime
+	cleanupCalls := 0
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		54,
+		func(runtime *headlessjs.Runtime) error {
+			initializedRuntime = runtime
+			return wantErr
+		},
+		nil,
+		func(runtime *headlessjs.Runtime) {
+			cleanupCalls++
+			if runtime != initializedRuntime {
+				t.Errorf("cleanup Runtime = %p, want initialized Runtime %p", runtime, initializedRuntime)
+			}
+			panic("cleanup panic sentinel")
+		},
+	)
+	if owner != nil {
+		owner.close()
+		t.Fatal("owner = non-nil, want nil after initialization error")
+	}
+	if !errors.Is(err, wantErr) {
+		t.Fatalf("constructor error = %v, want original initialization error %v", err, wantErr)
+	}
+	if cleanupCalls != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
+	}
+}
