@@ -4141,3 +4141,22 @@ go test . -run '^TestPageRuntimeOwnerRejectsRequestsDuringClose$' -count=1 -v -t
 go test . -run '^(TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1627 — Bound completion queue and shutdown draining (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit completion queue capacity and producer rejection | Complete | 100% | Queue capacity is 64; publication is serialized with shutdown by `completionMu`, and a full queue returns `errPageRuntimeOwnerCompletionQueueFull`. |
+| Add overflow and shutdown-drain regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain` to existing `page_test.go`. It holds the owner inside an active request, fills all 64 slots, verifies the next enqueue is rejected, starts close, verifies publication after stop returns closed, then checks all accepted callbacks are discarded and none are applied. |
+| Verify completion discard callbacks run outside queue lock | Covered by existing implementation audit | 100% | `closePendingHostCompletions` detaches the queue under lock and invokes discard handlers after unlocking. No production change is justified by current evidence. |
+| Validate completion overflow/drain and related owner regressions | Awaiting user local run | 0% | Run the focused test and owner regression group with 15s, then full suite with 60s. |
+| Keep tests grouped and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
