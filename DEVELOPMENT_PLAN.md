@@ -4974,7 +4974,18 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Close scroll-container BFC regression | Completed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed completely; Stage 1683 is validated. |
-| Extend containment integration cases | Implemented; validation pending | 100% implementation | Added `contain: content`, `contain: strict`, and `content-visibility: hidden` to the existing BFC descendant-margin isolation table. These cover composite containment and hidden content-visibility triggers already recognized by the BFC predicate. |
+| Extend containment integration cases | Implemented and validated | 100% implementation | Added `contain: content`, `contain: strict`, and `content-visibility: hidden` to the existing BFC descendant-margin isolation table. These cover composite containment and hidden content-visibility triggers already recognized by the BFC predicate. |
 | Preserve supported-scope boundaries | Complete | 100% | Assertions remain limited to BFC margin isolation; no claim of full paint containment, skipped rendering, or container-query implementation. No production behavior changed. |
-| Validate focused matrix and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat earlier passing runs. Ignore CI completely. |
+| Validate focused matrix and full suite | Completed (user-reported full suite) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed completely, validating the composite containment and content-visibility cases. Do not rerun. Ignore CI completely. |
+| Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
+
+
+### Stage 1685 — Direct BFC classification boundary matrix (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate composite containment BFC cases | Completed (user-reported full suite) | 100% | User reports the full `go test ./... -count=1 -v -timeout 300s` suite passed; Stage 1684 is validated. |
+| Add positive and negative classifier cases | Implemented; validation pending | 100% implementation | Added a table-driven unit test for absolute/fixed positioning, floats, containment modes, content-visibility, query containers, and non-triggering controls such as relative positioning, size/style-only containment, visible/clip overflow, and normal container type. |
+| Keep classifier scope explicit | Complete | 100% | Tests the existing BFC classification predicate directly; does not imply out-of-flow positioning, float layout, or full containment rendering is implemented. |
+| Validate focused matrix and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutIndependentFormattingContextClassification$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not rerun prior passing commands. Ignore CI completely. |
 | Keep changes on main and tests grouped | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
