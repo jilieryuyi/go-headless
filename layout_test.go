@@ -11113,6 +11113,52 @@ func TestLayoutEmptyTopMarginStrutStopsAtBFCThroughDisplayContents(t *testing.T)
 	}
 }
 
+ 
+// Stage 1477: bottom-edge collection respects flattened trailing BFC and inline boundaries.
+func TestLayoutEmptyBottomMarginStrutStopsAtBFCThroughDisplayContents(t *testing.T) {
+	tests := []struct {
+		name string
+		after string
+	}{
+		{name: "BFC is final flattened child"},
+		{name: "trailing inline content blocks last-child adjacency", after: "trailing text"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.outer { margin-bottom: 12px; }
+				.contents-one, .contents-two { display: contents; }
+				.isolated { display: flow-root; margin-bottom: 90px; }
+				.inner { height: 0; margin-bottom: -40px; }
+			</style></head><body>
+				<div class="outer">
+					<div class="contents-one"><div class="contents-two"><div class="isolated"><div class="inner"></div></div></div></div>
+				` + tc.after + `
+				</div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 {
+				t.Fatalf("body children = %d, want outer", len(body.Children))
+			}
+			outer := body.Children[0]
+			rules := collectCSSRules(doc)
+			got := emptyBlockBottomMarginStrut(doc.QuerySelector(".outer").node, outer, rules)
+			if got.positive != 12 || got.negative != 0 {
+				t.Fatalf("outer bottom-edge extrema = (+%v,%v), want (+12,0); descendant BFC margins must not leak through display:contents", got.positive, got.negative)
+			}
+		})
+	}
+}
+
 // Stage 1337: changing an empty descendant's signed margin inside a nested
 // flow-root must change only the containing BFC flow height, not its
 // external sibling margin gaps.
