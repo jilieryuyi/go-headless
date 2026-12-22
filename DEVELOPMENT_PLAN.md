@@ -223,3 +223,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Pass the actual containing-block height into empty-block sibling-flow classification | Implemented; local validation pending | 100% implementation | `advanceBlockFlow` and `isEmptyBlockForMarginCollapse` now receive the same containing height used by `layoutBlock`. Top-level children receive viewport height; nested children receive the parent's child-sizing height. This prevents a definite positive percentage `max-height` from being evaluated against the empty block's own zero content height. Existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` covers unresolved, zero, and positive percentage cases. Commit: `22fdde1`. |
+
+
+### Preserve resolved containing-height definiteness in empty-block classification
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Treat a positive child-sizing height as a resolved percentage basis during sibling margin classification | Implemented; local validation pending | 100% implementation | `isEmptyBlockForMarginCollapse` now preserves definiteness when the caller supplies a positive resolved containing height, even if an auto-height wrapper failed to propagate the boolean flag. This prevents `max-height:10%` from being treated as unresolved and allowing empty-through collapse when its basis is 200px. Existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` retains the 10% barrier regression. Commit: `c9929dd`. |
