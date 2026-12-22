@@ -12277,3 +12277,49 @@ func TestLayoutInlineFlowRootPercentageMaxHeightUsesContainingBlockMinMaxResolut
 		})
 	}
 }
+
+
+// Stage 1413: a percentage min-height on an atomic inline flow-root overrides its smaller percentage max-height.
+func TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightWithContent(t *testing.T) {
+	for _, tc := range []struct {
+		name, boxSizing string
+		wantContentHeight, wantOuterHeight float64
+	}{
+		{name: "content-box", boxSizing: "content-box", wantContentHeight: 150, wantOuterHeight: 164},
+		{name: "border-box", boxSizing: "border-box", wantContentHeight: 136, wantOuterHeight: 150},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; height: 200px; }
+				.atomic { display: inline flow-root; width: auto; height: auto;
+					min-height: 75%%; max-height: 50%%; box-sizing: %s;
+					padding-top: 5px; padding-bottom: 5px;
+					border-top: 2px solid; border-bottom: 2px solid; }
+				.content { height: 80px; }
+			</style></head><body><div class="parent"><div class="atomic"><div class="content"></div></div></div></body></html>`, tc.boxSizing)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+				t.Fatalf("unexpected parent/atomic child structure: %+v", parent.Children)
+			}
+			atomic := parent.Children[0]
+			if got := parent.Content.Height; got != 200 {
+				t.Errorf("containing block content height = %v, want 200", got)
+			}
+			if got := atomic.Content.Height; got != tc.wantContentHeight {
+				t.Errorf("atomic content height = %v, want %v (min-height:75%% must override max-height:50%%)", got, tc.wantContentHeight)
+			}
+			outerHeight := atomic.Content.Height + atomic.PaddingTop + atomic.PaddingBottom + atomic.BorderTop + atomic.BorderBottom
+			if outerHeight != tc.wantOuterHeight {
+				t.Errorf("atomic outer height = %v, want %v", outerHeight, tc.wantOuterHeight)
+			}
+			if got := atomic.Children[0].Content.Height; got != 80 {
+				t.Errorf("natural descendant content height = %v, want 80", got)
+			}
+		})
+	}
+}
