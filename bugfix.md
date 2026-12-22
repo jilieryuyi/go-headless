@@ -1331,3 +1331,17 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Inline-block BFC regression fixture panic (2026-12-22)
+
+- **Failure:** `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse/inline-block_legacy_display` panicked with index out of range while reading the second body child.
+- **Root cause:** `layoutBlock` intentionally returns nil for `display: inline-block` because inline-level outer display layout is not yet represented in the block layout tree. The generic geometry fixture assumed every tested BFC root was a block-level sibling and indexed `body.Children[1]`; this assumption is invalid for inline-block. This was a test-fixture mismatch, not evidence that the BFC classifier rejected inline-block.
+- **Fix:** removed inline-block from the block-sibling geometry table and added `TestDisplayEstablishesBlockFormattingContextLegacyInlineBlock`, which directly verifies `displayEstablishesBlockFormattingContext` and `establishesBlockFormattingContext`. Inline-block BFC classification remains covered without claiming inline layout support.
+- **Commit:** `3ad29041c2ff56f9da803ceeaecec118adda3caa`.
+- **Validation:** code and documentation committed; local test execution pending. CI ignored.
+- **Next commands (PowerShell):**
+  ```powershell
+  go test . -run '^(TestDisplayEstablishesBlockFormattingContextLegacyInlineBlock|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
