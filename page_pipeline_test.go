@@ -2605,7 +2605,7 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 			fetcher.mu.Lock()
 			active := fetcher.active
 			fetcher.mu.Unlock()
-			t.Fatalf("timed out waiting for remaining terminal async fetch results %d/5: budgetFailures=%d canceled=%d activeWorkers=%d queuedCompletions=%d ownerExecuting=%v\n%s", i+1, budgetFailures, cancelledResults, active, len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
+			t.Fatalf("timed out waiting for remaining terminal async fetch results %d/3: budgetFailures=%d canceled=%d activeWorkers=%d queuedCompletions=%d ownerExecuting=%v\n%s", i+1, budgetFailures, cancelledResults, active, len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
 		}
 	}
 	if budgetFailures != 1 {
