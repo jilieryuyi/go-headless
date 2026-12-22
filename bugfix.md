@@ -4140,3 +4140,14 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - Retained the final owner-stopped assertion after both Close calls return.
 - Commit: `b520242ec838d98c2e18d887d86e31e7ac0fa4d2`.
 - Local validation remains pending; CI ignored.
+
+
+## BF-127 — Eval cancellation regression times out after a DOM mutation
+
+- Failing test: TestPageEvalMutationBeforeCancellationPersistsAndNotifies.
+- Reported command: go test ./... -count=1 -v -timeout 10s; user-provided stack was truncated before the blocked goroutine stacks, so the precise production wait site is not yet established.
+- Test weakness addressed: the test used a fixed 50 ms sleep to assume JavaScript had completed the DOM mutation and entered its infinite loop. This was scheduler-dependent and did not prove the cancellation point.
+- Change: install a host-side signal on the page Runtime; JavaScript emits it immediately after the DOM mutation. The test now cancels only after receiving that signal, then checks cancellation, persisted DOM state, and exactly one OnChange notification. Timeout failures include the full goroutine dump.
+- Cleanup: Browser.Close runs with a bounded wait so a stuck Runtime cannot mask the primary test failure with an outer test timeout.
+- Scope: existing page_test.go only; no production lock/interruption changes and no new test file. Directly on main; CI ignored.
+- Validation: local focused/full test runs pending. The incomplete stack does not yet prove a production Runtime interruption defect.
