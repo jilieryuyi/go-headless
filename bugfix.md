@@ -5086,3 +5086,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** Focused Stage 1730 test is pending user execution. Do not claim the regression passes until the user reports the result.
 - **CI:** Ignored completely.
 - **Commits:** Test fixture `d8e0554704ce692f419dc43e291fadc2f36ddd39`; plan `19573621ef7d279ae5b313031d40fd87364c288e`.
+
+
+### BF-188 — Stage 1730 percentage-height fixture did not provide a direct definite containing block
+
+- **Reported failures:** Eight LTR/RTL and modern inline flow-root display variants. Parent content height and both descendant percentage heights were 0; parent content width remained 316px, confirming width-based percentage padding was already correct.
+- **Diagnosis:** The intermediate `.outer` wrapper with a 600px height did not establish the expected percentage-height reference along the current layout path. The fixture should place the target parent directly under the definite-height body rather than rely on that wrapper.
+- **Fix:** Set `body { width: 400px; height: 600px; }`, remove `.outer`, and keep `.parent` directly inside body. The parent's 60% height now directly references the body's definite 600px content height; max-height 40% clamps its border-box to 240px.
+- **Expected geometry:** Parent content box 316px × 156px after 40px percentage padding and 2px borders; child and grandchild content heights 78px and 39px.
+- **Files:** Existing `layout_width_constraints_test.go`, `DEVELOPMENT_PLAN.md`, and this tracker. No new test file and no production code change in this iteration.
+- **Validation:** Awaiting user execution of the focused Stage 1730 test. Do not claim a pass until reported.
+- **CI:** Ignored completely.
+- **Test commit:** `151e9616fe279f4f93ab0302c5398c76fc92b2ca`.
