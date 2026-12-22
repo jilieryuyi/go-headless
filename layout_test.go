@@ -792,6 +792,8 @@ func TestIsInlineLevelDisplay(t *testing.T) {
 		{value: "inline flex", want: true},
 		{value: "inline grid", want: true},
 		{value: "inline table", want: true},
+		{value: "inline ruby", want: true},
+		{value: "ruby inline", want: true},
 		{value: "inline flow", want: true},
 		{value: "inline flow-root list-item", want: true},
 		{value: "inline list-item", want: true},
@@ -862,6 +864,23 @@ func TestInlineOuterDisplayEstablishesBlockFormattingContext(t *testing.T) {
 			}
 			if !establishesBlockFormattingContext(map[string]string{"display": display}) {
 				t.Fatalf("establishesBlockFormattingContext(%q) = false, want true", display)
+			}
+		})
+	}
+
+	// Ruby establishes its own ruby formatting context, not a block
+	// formatting context. Keep the inline outer-display classification
+	// separate from the BFC trigger list.
+	for _, display := range []string{"inline ruby", "ruby inline"} {
+		t.Run(display+" is not BFC", func(t *testing.T) {
+			if !isInlineLevelDisplay(display) {
+				t.Fatalf("isInlineLevelDisplay(%q) = false, want true", display)
+			}
+			if displayEstablishesBlockFormattingContext(display) {
+				t.Fatalf("displayEstablishesBlockFormattingContext(%q) = true, want false", display)
+			}
+			if establishesBlockFormattingContext(map[string]string{"display": display}) {
+				t.Fatalf("establishesBlockFormattingContext(%q) = true, want false", display)
 			}
 		})
 	}
