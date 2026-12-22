@@ -8494,7 +8494,7 @@ func TestNavigationCandidateClosePreservesCommittedRuntimeOwner(t *testing.T) {
 // Runtime owner is still draining an in-flight request.
 func TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, "<html><body><p id="committed">committed</p></body></html>")
+		_, _ = io.WriteString(w, `<html><body><p id="committed">committed</p></body></html>`)
 	}))
 	defer server.Close()
 
