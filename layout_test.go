@@ -11323,7 +11323,7 @@ func TestLayoutEmptyMarginStrutsIgnoreDisplayNoneSiblings(t *testing.T) {
 		html, body { margin: 0; }
 		.outer { margin-top: 12px; margin-bottom: 12px; }
 		.contents { display: contents; }
-		.hidden { display: none; margin-top: 500px; margin-bottom: 600px; }
+		.hidden { display: none; margin-top: 500px; margin-bottom: -600px; }
 		.empty { height: 0; margin-top: 25px; margin-bottom: 30px; }
 	</style></head><body>
 		<div class="outer">
