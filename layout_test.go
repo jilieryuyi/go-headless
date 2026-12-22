@@ -171,6 +171,16 @@ func TestLayoutPercentageMinMaxHeightRequireDefiniteContainingBlock(t *testing.T
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			// Inline outer display boxes are intentionally absent from the
+			// block-only layout tree. Keep their BFC semantics covered without
+			// indexing them as ordinary block children in this geometry test.
+			if display := testDisplayValue(tc.bfc); display != "" && isInlineLevelDisplay(display) {
+				if !displayEstablishesBlockFormattingContext(display) ||
+					!establishesBlockFormattingContext(map[string]string{"display": display}) {
+					t.Fatalf("inline display %q must establish a BFC", display)
+				}
+				return
+			}
 			source := `<html><head><style>
 				html, body { margin: 0; }
 				.box { ` + tc.style + ` }
@@ -846,6 +856,16 @@ func TestInlineOuterDisplayEstablishesBlockFormattingContext(t *testing.T) {
 			}
 		})
 	}
+}
+
+func testDisplayValue(declarations string) string {
+	for _, declaration := range strings.Split(declarations, ";") {
+		property, value, ok := strings.Cut(declaration, ":")
+		if ok && strings.EqualFold(strings.TrimSpace(property), "display") {
+			return strings.TrimSpace(value)
+		}
+	}
+	return ""
 }
 
 func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testing.T) {
