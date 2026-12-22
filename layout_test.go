@@ -14457,8 +14457,8 @@ func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 		{
 			name: "clip merges promoted empty siblings",
 			overflow: "clip",
-			wantTopPositive: 30,
-			wantBottomPositive: 9, wantBottomNegative: -20,
+			wantTopPositive: 30, wantTopNegative: -12,
+			wantBottomPositive: 18, wantBottomNegative: -20,
 			wantThroughPositive: 30, wantThroughNegative: -20,
 		},
 		{

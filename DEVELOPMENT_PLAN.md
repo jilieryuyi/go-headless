@@ -2604,3 +2604,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Fix missing first-child bottom margin in the top edge strut and missing last-child top margin in the bottom edge strut | Implemented; local validation pending | 100% code/test update | Empty first/last children now contribute their adjoining opposite-edge margin when the subtree is collapsible. This preserves the full signed chain across promoted empty siblings while BFC boundaries still stop propagation. Updated Stage 1516/1517 expected edge extrema to reflect the complete collapsed chain. |
+
+
+### Stage 1518 follow-up — correct promoted empty-sibling edge expectations
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Align the promoted empty-sibling regression with the complete adjoining margin chain on both wrapper edges | Regression expectation corrected; local validation pending | 100% test correction | The first empty sibling's bottom margin (-12px) adjoins its top edge and the next sibling; the last empty sibling's top margin (+18px) adjoins its bottom edge and the preceding sibling. Updated the existing `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` expectations to retain top extrema (+30,-12) and bottom extrema (+18,-20), while the through strut remains (+30,-20). The `overflow:hidden` BFC control is unchanged. No production code change or new test file. Focused and full local Go validation remain pending; CI ignored.

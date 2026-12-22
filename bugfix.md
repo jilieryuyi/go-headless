@@ -3553,3 +3553,15 @@ User-reported failure showed that `emptyBlockTopMarginStrut` omitted the first e
 Updated `layout.go` so the top edge includes the first collapsible empty child's bottom strut, and the bottom edge includes the last collapsible empty child's top strut. The existing BFC checks remain in place, so a `flow-root`/`overflow:hidden` boundary still prevents descendant margins from escaping. Updated Stage 1516 and Stage 1517 assertions to account for the complete collapsed signed margin chain. Added no new test files.
 
 Local `go test ./... -count=1 -v -timeout 10s` has not yet been rerun; validation remains pending.
+
+
+## Stage 1518 follow-up — correct promoted empty-sibling edge expectations
+
+The reported `clip_merges_promoted_empty_siblings` failure came from stale expected values in the regression, not from a new production-code defect. The implementation now intentionally includes the first empty sibling's bottom margin (-12px) in the wrapper's top-edge strut and the last empty sibling's top margin (+18px) in its bottom-edge strut. Those margins belong to the same adjoining empty-sibling chain.
+
+Updated the existing `TestLayoutOverflowClipPromotedEmptySiblingMarginStrut` case to expect:
+- top edge: (+30px, -12px);
+- bottom edge: (+18px, -20px);
+- complete through strut: (+30px, -20px).
+
+The `overflow:hidden` BFC containment control remains unchanged. No production code or new test file was added. Focused and full local Go validation remain pending user execution; CI is ignored.
