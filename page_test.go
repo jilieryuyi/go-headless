@@ -9170,3 +9170,57 @@ func TestPageRuntimeOwnerContainsCompletionApplyPanic(t *testing.T) {
 		t.Fatal("Runtime owner did not apply completion after recovered panic")
 	}
 }
+
+
+// TestPageRuntimeOwnerContainsWakeAndCleanupPanics verifies wake and cleanup
+// host callbacks cannot terminate the owner or prevent shutdown completion.
+func TestPageRuntimeOwnerContainsWakeAndCleanupPanics(t *testing.T) {
+	wakeStarted := make(chan struct{})
+	cleanupCalled := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 43, nil,
+		func(*headlessjs.Runtime) {
+			close(wakeStarted)
+			panic("wake handler sentinel")
+		},
+		func(*headlessjs.Runtime) {
+			close(cleanupCalled)
+			panic("cleanup handler sentinel")
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	owner.notify()
+	select {
+	case <-wakeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("wake handler was not invoked")
+	}
+
+	value, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+		return "owner-alive", nil
+	})
+	if err != nil {
+		t.Fatalf("owner request after wake panic: %v", err)
+	}
+	if value != "owner-alive" {
+		t.Fatalf("owner request value = %v, want owner-alive", value)
+	}
+
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case <-cleanupCalled:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup handler was not invoked")
+	}
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		t.Fatal("cleanup panic prevented Runtime owner shutdown")
+	}
+}
