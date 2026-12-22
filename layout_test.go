@@ -10797,6 +10797,52 @@ func TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing.T) {
 
 
 
+
+// Stage 1367: nested display:contents promotion must preserve the atomic
+// boundary for both modern inline flow-root keyword orders.
+func TestLayoutNestedContentsPromotesModernInlineFlowRootBoundary(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		t.Run(display, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; }
+				.first { margin-bottom: 12px; }
+				.contents { display: contents; }
+				.atomic { display: %s; margin-top: 18px; margin-bottom: 15px; }
+				.atomic-child { height: 10px; }
+				.last { margin-top: 25px; }
+			</style></head><body>
+				<div class="parent">
+					<div class="first"></div>
+					<div class="contents"><div class="contents">
+						<div class="atomic"><div class="atomic-child"></div></div>
+					</div></div>
+					<div class="last"></div>
+				</div>
+			</body></html>`, display)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 3 {
+				t.Fatalf("parent child boxes = %d, want first block, promoted atomic box, and last block", len(parent.Children))
+			}
+			first, atomic, last := parent.Children[0], parent.Children[1], parent.Children[2]
+			if len(atomic.Children) != 1 || atomic.Content.Height != 10 {
+				t.Fatalf("promoted atomic inline flow-root should retain its child: %+v", atomic)
+			}
+			if got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 18 {
+				t.Errorf("first-to-atomic content gap = %v, want 18", got)
+			}
+			if got := last.Content.Y - (atomic.Content.Y + atomic.Content.Height); got != 40 {
+				t.Errorf("atomic-to-last content gap = %v, want 40", got)
+			}
+		})
+	}
+}
+
+
 // Stage 1365: display:contents promotion must preserve atomic inline margin
 // boundaries; the promoted inline-block is still an inline-level separator.
 func TestLayoutPromotedAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing.T) {
