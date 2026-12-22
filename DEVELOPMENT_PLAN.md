@@ -4279,3 +4279,8 @@ go test ./... -count=1 -v -timeout 60s
 | Keep test in the existing module test file | Complete | 100% | Updated the existing `TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents` in `page_test.go`; no new test file. |
 | Validate focused and Runtime-owner test groups | Awaiting user local run | 0% validation | Run the mixed-event regression repeatedly, then the Runtime-owner group and full suite. |
 | Keep test grouping and ignore CI | Complete | 100% | CI ignored completely. |
+
+
+#### Stage 1635 follow-up — Ensure the successful deadline recheck exits the outer wait loop
+
+The deadline branch now uses a labeled break (`break waitForProgress`). In Go, an unlabeled `break` inside the `select` would exit only the select, then re-enter the outer loop after the one-shot timer had been consumed. The labeled exit avoids that second wait and preserves the intended success-on-boundary behavior.
