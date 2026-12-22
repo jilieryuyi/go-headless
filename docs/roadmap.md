@@ -15143,3 +15143,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify malformed min/max dimensions do not affect border-box width/height | Regression coverage committed; local execution pending | 100% implementation/audit | Integration test confirms invalid constraints are ignored and horizontal/vertical edges are accounted for once. Test remains in `layout_test.go`; CI ignored. |
+
+
+### Stage 1528 — exact DOM identity across repeated-tag empty siblings
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify margin-strut traversal keeps exact DOM-to-layout associations when same-tag empty siblings are promoted through nested `display:contents` and a same-tag `display:none` sibling is filtered out | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyMarginStrutsMatchRepeatedTagNodesAcrossDisplayContents` to the existing `layout_test.go`. The test checks exact source-node identity for both visible sibling boxes and verifies the first-edge, last-edge, and combined signed margin extrema. It also ensures the hidden sibling's extreme margins do not enter the chain. No production change or new test file. Focused and full local Go validation pending; CI ignored. |
+
+- [Stage 1528 record](development/1528-stage-exact-dom-identity-empty-margin-struts.md)
