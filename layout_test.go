@@ -454,6 +454,59 @@ func TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse(t *testing.T) 
 	}
 }
 
+func TestLayoutListItemFlowPreservesEmptySiblingMarginStrut(t *testing.T) {
+	displays := []string{
+		"block flow list-item",
+		"block list-item flow",
+		"flow block list-item",
+		"flow list-item block",
+		"list-item block flow",
+		"list-item flow block",
+	}
+	tests := []struct {
+		name string
+		before, top, bottom, after string
+		want float64
+	}{
+		{name: "positive margins", before: "10px", top: "20px", bottom: "30px", after: "40px", want: 40},
+		{name: "negative margins", before: "-10px", top: "-20px", bottom: "-30px", after: "-40px", want: -40},
+		{name: "mixed signed margins", before: "20px", top: "-10px", bottom: "-5px", after: "5px", want: 10},
+	}
+	for _, display := range displays {
+		for _, tc := range tests {
+			t.Run(display+"/"+tc.name, func(t *testing.T) {
+				source := `<html><head><style>
+					body { margin: 0; }
+					.parent { height: 0; }
+					.before { height: 10px; margin-bottom: BEFORE; }
+					.empty { display: DISPLAY; margin-top: TOP; margin-bottom: BOTTOM; }
+					.after { height: 10px; margin-top: AFTER; }
+				</style></head><body><div class="parent">
+					<div class="before"></div><div class="empty"></div><div class="after"></div>
+				</div></body></html>`
+				for old, value := range map[string]string{
+					"DISPLAY": display, "BEFORE": tc.before, "TOP": tc.top,
+					"BOTTOM": tc.bottom, "AFTER": tc.after,
+				} {
+					source = strings.ReplaceAll(source, old, value)
+				}
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				children := boxes[0].Children[0].Children[0].Children
+				if len(children) != 3 {
+					t.Fatalf("got %d child boxes, want 3", len(children))
+				}
+				got := children[2].Content.Y - (children[0].Content.Y + children[0].Content.Height)
+				if got != tc.want {
+					t.Fatalf("collapsed gap = %v, want %v; empty list-item=%+v", got, tc.want, children[1])
+				}
+			})
+		}
+	}
+}
+
 func TestLayoutEmptyBlockMarginDoesNotCollapseThroughPaddingOrContent(t *testing.T) {
 	source := `<html><head><style>
 		.parent { height: 0; }
