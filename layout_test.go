@@ -788,6 +788,8 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "duplicate outer display keyword is invalid", bfc: "display: block block flow-root;", nonBFC: true},
 		{name: "duplicate list-item display keyword is invalid", bfc: "display: block flow-root list-item list-item;", nonBFC: true},
 		{name: "unknown list-item display keyword is invalid", bfc: "display: block list-item contents;", nonBFC: true},
+		{name: "block flow alias is not a BFC", bfc: "display: block flow;", nonBFC: true},
+		{name: "multi-keyword display with two inner types is invalid", bfc: "display: block flex table;", nonBFC: true},
 		// Floats establish a BFC for their contents even though float
 		// positioning itself is intentionally outside this layout stage.
 		{name: "float left", bfc: "float: left;"},
