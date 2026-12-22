@@ -14245,7 +14245,7 @@ func TestLayoutOverflowClipMixedSignMarginsCollapseThrough(t *testing.T) {
 			name: "negative margins choose the most negative adjoining value",
 				beforeBottom: "-12px", containerTop: "-8px", childTop: "-5px",
 				childBottom: "-15px", containerBottom: "-10px", afterTop: "-20px",
-				wantBeforeGap: -5, wantAfterGap: -20,
+				wantBeforeGap: -12, wantAfterGap: -20,
 			},
 	}
 	for _, tt := range tests {
