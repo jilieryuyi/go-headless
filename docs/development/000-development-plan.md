@@ -12162,3 +12162,20 @@ Status: regression committed; local validation pending.
 
 **Production commits:** `8977f0cbd2343b545b837cbd329f1e787bd8c883`, `af2822dab123f9c39eb6e019e762002ab67adc37`.
 **Regression commit:** `7733b9933afa54bce8ef31fa1172f43120065ea8`.
+
+
+### Stage 1238 — Correct aggregate script source budget error classification
+
+**STATUS: PRODUCTION FIX AND TRACKING DOCUMENTS COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Separate the per-script 4 MiB source limit from the cumulative 16 MiB script-source limit in the script execution closure.
+- [x] Preserve `errScriptSourceBudgetExceeded` for a single oversized script.
+- [x] Return `errResourceBudgetExceeded` when a script individually fits but cumulative script source exceeds the remaining aggregate allowance.
+- [x] Verify remote regression assertions for required-fetch-wins and async-first ordering both use `errors.Is(err, errResourceBudgetExceeded)`.
+- [x] Keep all regression coverage in existing `page_pipeline_test.go`; no new test file.
+- [ ] Run both focused script-budget tests locally.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`.
+- [ ] Ignore CI results.
+
+**Production commit:** `f71dec363ae1359d769bfeccdb64d26c4154ea3b`.
+**Validation:** Local Go test execution pending.
