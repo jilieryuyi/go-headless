@@ -14735,3 +14735,14 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1319 record](development/1319-stage-list-item-flow-empty-margin-strut-propagation.md)
+
+
+### Stage 1320 — nested empty list-item ancestor margin-strut propagation
+
+- [x] Cover nested empty list-item flow inside an ordinary empty ancestor.
+- [x] Exercise six display keyword orders and positive, negative, mixed signed margin chains.
+- [x] Assert actual external sibling gap and nested empty-box geometry.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1320 record](development/1320-stage-nested-empty-list-item-margin-strut-propagation.md)
