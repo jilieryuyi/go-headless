@@ -1258,3 +1258,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - `BF117` runs the partial-handoff regression 20 times; `BF121` runs the aggregate-budget fatality regression 20 times; `Adjacent` runs the grouped async/owner/pipeline tests 3 times; `Full` runs the complete suite. Every mode uses serialized package builds (`-p 1`) and writes a mode-specific log unless `-LogPath` is supplied.
 - Commit: `cf7c8381310367de3510a893e8da9245c74c8eed`.
 - **Validation:** implementation is committed; PowerShell execution and Go test results still require the user's Windows host. CI ignored.
+
+
+## Focused Windows runner package-scope refinement (2026-12-22)
+
+- BF117, BF121, and Adjacent modes now invoke `go test .` because their selected regression tests live in root `page_pipeline_test.go`.
+- Full mode remains `go test ./...`. Focused modes no longer build unrelated package test executables, reducing temporary linker output and making the modes more useful under constrained disk space.
+- Commit: `ce697c51b1f61e016635e4e9084408ad7f62a413`.
+- **Validation:** script execution on Windows remains pending; this is a command-scope optimization, not a test pass. CI ignored.
