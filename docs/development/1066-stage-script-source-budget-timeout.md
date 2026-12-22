@@ -1,6 +1,6 @@
 # Stage 1066 — Isolate required-fetch-wins source-budget regression
 
-**Status: TEST FIX AND DOCUMENTATION COMMITTED; VALIDATION PENDING.**
+**Status: TEST FIX COMMITTED; FOCUSED AND ADJACENT VALIDATION PASSED.**
 
 ## Timeout investigation
 
@@ -17,13 +17,14 @@ The fixture uses four 4 MiB repeated-character bodies to fill the aggregate budg
 
 ## Validation
 
-- [ ] Run `go test . -run '^TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins$' -count=1 -v -timeout 30s`.
-- [ ] If the focused test still times out, capture the complete goroutine dump; the initial user report was truncated before the blocked test goroutine stack.
-- [ ] Run the adjacent inverse-order budget regression after the focused test.
-- [ ] CI is intentionally ignored.
+- [x] User ran `go test . -run '^TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins$' -count=1 -v -timeout 30s`; it passed in about 0.11s.
+- [x] User ran `go test . -run '^TestExecuteDocumentScripts(RevalidatesBudgetAfterConcurrentAsyncFetch|SharesSourceBudgetWhenRequiredFetchWins)$' -count=1 -v -timeout 30s`; both tests passed, with the pair completing in about 0.23s.
+- [x] No goroutine dump was needed because both focused commands completed successfully.
+- [ ] Run the full local Go test suite; full-suite status is not established by these focused results.
+- [x] CI is intentionally ignored.
 
 ## Commit
 
 - `cf28c03bfa3717cb0cdd983b48dd61acdfafd888` — isolate source-budget regression from JavaScript parsing.
 
-This is a test-scope correction based on source inspection, not a confirmed test pass or proof that all possible timeout causes are eliminated.
+The timeout fix is confirmed for the reported and adjacent focused regressions. This does not establish that the full repository test suite passes.
