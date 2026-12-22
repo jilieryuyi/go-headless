@@ -13348,6 +13348,33 @@ func TestLayoutWhitespaceClassificationUsesCSSCharacters(t *testing.T) {
 }
 
 
+// Stage 1488: CSS value parsing must trim only CSS whitespace. NBSP is part
+// of the authored token and must not turn an otherwise invalid dimension into
+// a valid length or percentage.
+func TestLayoutCSSValueTrimmingUsesCSSWhitespace(t *testing.T) {
+	tests := []struct {
+		name string
+		value string
+		check func(string) bool
+		want bool
+	}{
+		{name: "length accepts CSS whitespace", value: " \t10px\n", check: func(v string) bool { _, ok := layoutLengthValue(v); return ok }, want: true},
+		{name: "length rejects leading NBSP", value: "\u00a010px", check: func(v string) bool { _, ok := layoutLengthValue(v); return ok }},
+		{name: "length rejects trailing NBSP", value: "10px\u00a0", check: func(v string) bool { _, ok := layoutLengthValue(v); return ok }},
+		{name: "percentage accepts CSS whitespace", value: " \f50%\r", check: func(v string) bool { _, ok := layoutPercentValue(v); return ok }, want: true},
+		{name: "percentage rejects NBSP", value: "\u00a050%", check: func(v string) bool { _, ok := layoutPercentValue(v); return ok }},
+		{name: "signed length rejects NBSP", value: "\u00a0-2px", check: func(v string) bool { _, ok := layoutSignedLengthValue(v); return ok }},
+		{name: "signed percentage rejects NBSP", value: "5%\u00a0", check: func(v string) bool { _, ok := layoutSignedPercentValue(v); return ok }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.check(tt.value); got != tt.want {
+				t.Errorf("check(%q) = %v, want %v", tt.value, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
 	tests := []struct {
 		name string
