@@ -623,3 +623,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Remove inline-block from block-sibling geometry fixture | Fixed | 100% | `layoutBlock` intentionally omits inline-level `inline-block` boxes from the current block layout tree; the generic fixture incorrectly indexed it as a block sibling and panicked. |
 | Preserve inline-block BFC coverage | Added dedicated classifier regression | 100% | New test directly asserts both display classification and the aggregate BFC classifier, without assuming inline-level layout support. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Run the two commands recorded in `bugfix.md`. CI ignored. |
+
+
+### Stage 1081 — Inline-block parent-edge margin barrier coverage (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover a leading inline-block before the first block child | Regression added | 100% implementation | Verifies inline-level content prevents parent/first-child top-margin collapse while preserving bottom-edge collapse. |
+| Cover a trailing inline-block after the last block child | Regression added | 100% implementation | Verifies inline-level content prevents last-child/parent bottom-margin collapse. |
+| Keep inline-level margin-boundary cases grouped | Complete | 100% implementation | Added both cases to the existing `TestLayoutInlineContentBlocksParentEdgeMarginCollapse` in `layout_test.go`; no new test file and no production-code change. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Run the focused inline-content tests and then the full suite. CI ignored. |
