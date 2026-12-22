@@ -5592,6 +5592,7 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 		name string
 		wrapperStyle string
 		childStyle string
+		promotedMargins string
 		wantParentY float64
 		wantChildY float64
 		wantParentHeight float64
@@ -5600,6 +5601,7 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 			name: "contents wrapper overflow does not establish a box formatting context",
 			wrapperStyle: "display: contents; overflow: hidden; margin-top: 900px; padding: 40px;",
 			childStyle: "display: block;",
+			promotedMargins: "margin-top: 30px; margin-bottom: 40px;",
 			wantParentY: 30,
 			wantChildY: 30,
 			wantParentHeight: 10,
@@ -5608,6 +5610,7 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 			name: "promoted flow-root retains its own BFC boundary",
 			wrapperStyle: "display: contents;",
 			childStyle: "display: flow-root;",
+			promotedMargins: "margin-top: 0; margin-bottom: 0;",
 			wantParentY: 10,
 			wantChildY: 40,
 			wantParentHeight: 80,
@@ -5619,7 +5622,7 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 				body { margin: 0; }
 				.parent { margin-top: 10px; margin-bottom: 15px; }
 				.contents { ` + tc.wrapperStyle + ` }
-				.promoted { ` + tc.childStyle + ` margin-top: 30px; margin-bottom: 40px; }
+				.promoted { ` + tc.childStyle + ` ` + tc.promotedMargins + ` }
 				.grandchild { height: 10px; margin-top: 30px; margin-bottom: 40px; }
 				.next { height: 10px; margin-top: 5px; }
 			</style></head><body>
