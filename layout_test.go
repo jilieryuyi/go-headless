@@ -4266,7 +4266,7 @@ func TestLayoutPercentageMinMaxHeightUsesBorderBoxParentContentHeight(t *testing
 	}
 }
 
-// Stage 1195: a non-zero min-height prevents first-child top-margin collapse.
+// Stage 1217: min-height does not prevent first-child top-margin collapse.
 func TestLayoutMinHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
@@ -4276,8 +4276,8 @@ func TestLayoutMinHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
 	}{
 		{name: "positive min-height with positive child margin", minHeight: "100px", childMarginTop: "20px", wantParentHeight: 100},
 		{name: "positive min-height with negative child margin", minHeight: "100px", childMarginTop: "-20px", wantParentHeight: 100},
-		{name: "zero min-height with positive child margin", minHeight: "0", childMarginTop: "20px", wantParentHeight: 0},
-		{name: "zero min-height with negative child margin", minHeight: "0", childMarginTop: "-20px", wantParentHeight: 0},
+		{name: "zero min-height with positive child margin", minHeight: "0", childMarginTop: "20px", wantParentHeight: 10},
+		{name: "zero min-height with negative child margin", minHeight: "0", childMarginTop: "-20px", wantParentHeight: 10},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
