@@ -229,23 +229,19 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			len(previousFlowBox.Children) == 0 && len(childBox.Children) == 0 {
 			previousStrut := emptyBlockMarginStrut(previousFlowNode, previousFlowBox, rules)
 			currentStrut := emptyBlockMarginStrut(child, childBox, rules)
-			// Content.Y already includes the previous box's complete
-			// collapsible top-edge chain. Remove that resolved strut to recover
-			// the common flow origin before positioning the next empty leaf.
-			topEdge := layoutBoxTopMarginStrut(previousFlowNode, previousFlowBox, rules)
-			flowOriginY := previousFlowBox.Content.Y - topEdge.value()
-			var targetY float64
-			if inlineBoundarySincePrevious {
-				// The inline boundary keeps the two empty-block struts separate.
-				// Each empty block still collapses its own top and bottom margins
-				// through itself, so both used strut values contribute to the
-				// distance between their content edges.
-				targetY = flowOriginY + previousStrut.value() + currentStrut.value()
-			} else {
-				// Without inline content, all margins in both empty leaves join
-				// one strut. The next content edge is at that strut's used value.
-				targetY = flowOriginY + previousStrut.addStrut(currentStrut).value()
-			}
+			// The previous content edge is the reference point for the gap
+				// between these empty leaves. Its own through-strut determines
+				// the distance to the next edge; do not subtract its top-edge
+				// chain, which is already represented by Content.Y.
+				var targetY float64
+				if inlineBoundarySincePrevious {
+					// Inline content separates the two block struts, but each
+					// empty block still collapses its own top and bottom margins.
+					targetY = previousFlowBox.Content.Y + previousStrut.value() + currentStrut.value()
+				} else {
+					// Whitespace is transparent: all four margins join one strut.
+					targetY = previousFlowBox.Content.Y + previousStrut.addStrut(currentStrut).value()
+				}
 			shiftLayoutBoxY(childBox, targetY-childBox.Content.Y)
 		}
 		previousFlowNode, previousFlowBox = child, childBox
