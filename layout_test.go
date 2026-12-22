@@ -4371,7 +4371,7 @@ func TestLayoutDefinitePercentageMinHeightAllowsTopButBlocksBottomMarginCollapse
 		wantParentMarginBottom float64
 		wantNextY float64
 	}{
-		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
+		{name: "top edge collapses outward while min-height blocks bottom edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 127},
 		{name: "bottom edge", childStyle: "height: 10px; margin-bottom: 20px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
 		{name: "bottom edge with negative margin", childStyle: "height: 10px; margin-bottom: -15px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
 	}
@@ -4808,13 +4808,13 @@ func TestLayoutPercentageHeightParentChildMarginCollapseDefiniteness(t *testing.
 			wantNextY: 55,
 		},
 		{
-			name: "definite percentage height remains a barrier",
+			name: "definite percentage height permits top collapse but blocks bottom collapse",
 			rootStyle: "html, body { height: 200px; margin: 0; }",
-			wantTopCollapse: false,
+			wantTopCollapse: true,
 			wantBottomCollapse: false,
 			wantParentHeight: 100,
 			wantParentMarginBottom: 20,
-			wantNextY: 120,
+			wantNextY: 135,
 		},
 	}
 	for _, tc := range tests {
