@@ -13497,3 +13497,13 @@ Status: regression committed; local validation pending.
 - [x] Assert percentage resolution and content-box edge subtraction in `layout_test.go`.
 - [ ] Run focused and full local test/vet commands; repair failures and continue.
 - [ ] Ignore GitHub Actions results.
+
+
+### Stage 1190 — Percentage border-box height edge accounting
+
+**Status: grouped regression committed; local validation pending.**
+
+- [x] Cover percentage height, min-height, and max-height with a definite containing block and vertical borders/padding.
+- [x] Assert percentage resolution and vertical edge subtraction in `layout_test.go`.
+- [ ] Run focused and full local test/vet commands; repair failures and continue.
+- [ ] Ignore GitHub Actions results.
