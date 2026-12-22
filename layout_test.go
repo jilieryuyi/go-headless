@@ -4570,10 +4570,11 @@ func TestLayoutPercentageHeightEmptyBlockMarginCollapseDefiniteness(t *testing.T
 			if err != nil { t.Fatal(err) }
 			boxes, err := doc.Layout(800, 600)
 			if err != nil { t.Fatal(err) }
-			if len(boxes) != 1 || len(boxes[0].Children) != 1 {
-				t.Fatalf("unexpected root layout: %+v", boxes)
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+				len(boxes[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected html/body/parent layout: %+v", boxes)
 			}
-			children := boxes[0].Children[0].Children
+			children := boxes[0].Children[0].Children[0].Children
 			if len(children) != 3 {
 				t.Fatalf("got %d parent children, want 3", len(children))
 			}
