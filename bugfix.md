@@ -1837,3 +1837,14 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Diagnosis:** This output corresponds to the old assertion. Commit `241f1da10eca6139fdca0a9232ea28147a2575d2` already updates the expected parent height to 95px and following sibling Y to 120px on `main`.
 - **Fix:** No production change. Synchronize the local checkout with `origin/main` and rerun the focused test.
 - **Validation:** The corrected revision has not yet been tested in the user's local environment. CI ignored.
+
+
+### Stage 1166: promoted flow-root with positive external margins
+
+- **Coverage gap:** The existing promoted-BFC case combined a positive top margin with a negative bottom margin. It did not cover positive external margins on both edges.
+- **Regression:** Added a second table case to `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in `layout_test.go`; no new test file.
+- **Scenario:** A flow-root promoted through nested `display: contents` has +20px top and +25px bottom margins. Its descendant retains +30px top and +40px bottom margins.
+- **Expected geometry:** Grandchild Y=60px; flow-root content height=80px; parent content height=125px; following sibling Y=150px. The external margins contribute to the parent flow while descendant margins remain contained by the BFC.
+- **Production code:** No change; this is additional regression coverage.
+- **Commit:** `c2503592d45f35b0a7093413b6154516d27fafe0`.
+- **Validation:** Focused/full Go tests and vet have not been run in this session. CI ignored.
