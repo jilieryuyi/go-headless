@@ -11042,6 +11042,40 @@ func TestLayoutNestedEmptyTopMarginStrutStopsAtDescendantBFC(t *testing.T) {
 	}
 }
 
+ 
+// Stage 1475: a first-child BFC also blocks later siblings from the outer top strut.
+func TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 12px; }
+		.isolated { display: flow-root; margin-top: 90px; }
+		.later { height: 0; margin-top: 70px; }
+	</style></head><body>
+		<div class="outer">
+			<div class="isolated"></div>
+			<div class="later"></div>
+		</div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 1 || len(body.Children[0].Children) != 2 {
+		t.Fatalf("unexpected outer child structure: body=%+v", body)
+	}
+	outer := body.Children[0]
+	rules := collectCSSRules(doc)
+	got := emptyBlockTopMarginStrut(doc.QuerySelector(".outer").node, outer, rules)
+	if got.positive != 12 || got.negative != 0 {
+		t.Fatalf("outer top-edge extrema = (+%v,%v), want (+12,0); later sibling must not cross first-child BFC boundary", got.positive, got.negative)
+	}
+}
+
 // Stage 1337: changing an empty descendant's signed margin inside a nested
 // flow-root must change only the containing BFC flow height, not its
 // external sibling margin gaps.
