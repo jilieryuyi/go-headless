@@ -6268,3 +6268,26 @@ go test . -run '^TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCl
 go test . -run '^(TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp|TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1656:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. During close, the in-flight callback's partial result and original ordinary error were preserved, and cleanup ran exactly once; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1657 — Preserve request cancellation when close overlaps an in-flight callback (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit cancellation precedence at the close boundary | Complete | 100% | Existing tests cover request cancellation precedence over parent cancellation and close during ordinary/panicking requests separately. Add a combined regression proving request cancellation remains authoritative when close also begins. |
+| Add grouped close/cancellation regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation` to existing `page_test.go`. It starts an in-flight request, begins close, cancels the request context, then lets the callback return a value and ordinary error; it verifies cancellation wins, the value is cleared, close waits for callback completion, and cleanup runs once. No production change or new test file. |
+| Validate close/cancellation precedence | Pending user local run | 0% validation | Run the focused regression repeatedly, adjacent request-cancellation and in-flight close/error/panic tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp|TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
