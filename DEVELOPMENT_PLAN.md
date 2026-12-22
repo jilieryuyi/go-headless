@@ -578,3 +578,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Reject list-item combined with an unrelated inner formatting type | Regression case added; focused validation pending | 100% implementation | Added `display: block grid list-item` as an invalid-value negative control; it must not be classified as a BFC from the `grid` token alone. |
 | Keep list-item positive and negative grammar boundaries grouped | Complete | 100% implementation | All cases remain in `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` in `layout_test.go`; no new test file and no production change. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1075 remain pending a local run after the latest changes. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+
+### Stage 1076 — Validate the complete CSS contain token set (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reject unknown tokens mixed with BFC-establishing containment tokens | Implemented; focused validation pending | 100% implementation | `containmentEstablishesBlockFormattingContext` now validates the entire token list instead of returning true on the first `layout` or `paint` token. |
+| Reject standalone-only and mutually exclusive containment combinations | Implemented; focused validation pending | 100% implementation | Rejects `none` combined with other tokens, composite `content/strict` combined with components, duplicate components, and simultaneous `size` plus `inline-size`. |
+| Preserve valid unordered containment combinations | Regression case added; focused validation pending | 100% implementation | Added `contain: paint layout` to ensure valid order-independent components still establish a BFC. |
+| Keep containment grammar regressions grouped with existing BFC tests | Complete | 100% implementation | Added cases to the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table in `layout_test.go`; no new test file. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1076 need a local run after the latest changes. CI ignored. |
