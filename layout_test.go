@@ -16822,7 +16822,7 @@ func TestLayoutNestedEmptyWrappersKeepClipInteriorMarginsOutOfOuterStruts(t *tes
 		t.Run(variant.name, func(t *testing.T) {
 			doc, outer, middle, clip := layout(variant.top, variant.bottom)
 			rules := collectCSSRules(doc)
-			for name, item := range []struct {
+			for _, item := range []struct {
 				selector string
 				box      *LayoutBox
 				wantTop  verticalMarginStrut
