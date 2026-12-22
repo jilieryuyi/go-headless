@@ -352,6 +352,55 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 	}
 }
 
+func TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse(t *testing.T) {
+	tests := []struct {
+		name string
+		contents string
+		want float64
+		wantBoxes int
+	}{
+		{
+			name: "empty contents wrapper contributes no margins",
+			contents: `<div class="contents"></div>`,
+			want: 30,
+			wantBoxes: 2,
+		},
+		{
+			name: "promoted empty child contributes its margins",
+			contents: `<div class="contents"><div class="empty"></div></div>`,
+			want: 50,
+			wantBoxes: 3,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { height: 0; }
+				.before { height: 10px; margin-bottom: 20px; }
+				.contents { display: contents; margin-top: 900px; margin-bottom: 900px; padding: 40px; }
+				.empty { margin-top: 40px; margin-bottom: 50px; }
+				.after { height: 10px; margin-top: 30px; }
+			</style></head><body><div class="parent">
+				<div class="before"></div>` + tc.contents + `<div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			children := boxes[0].Children[0].Children[0].Children
+			if len(children) != tc.wantBoxes {
+				t.Fatalf("got %d child boxes, want %d: %#v", len(children), tc.wantBoxes, children)
+			}
+			last := children[len(children)-1]
+			got := last.Content.Y - (children[0].Content.Y + children[0].Content.Height)
+			if got != tc.want {
+				t.Fatalf("collapsed gap = %v, want %v; children=%#v", got, tc.want, children)
+			}
+		})
+	}
+}
+
 func TestLayoutEmptyBlockMarginDoesNotCollapseThroughPaddingOrContent(t *testing.T) {
 	source := `<html><head><style>
 		.parent { height: 0; }
