@@ -1476,3 +1476,18 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Misplaced inline BFC test guard and negative inline classification (2026-12-22)
+
+- **Finding:** A prior guard-placement edit had left a second copy inside `TestLayoutPercentageMinMaxHeightRequireDefiniteContainingBlock`. That test's case struct has `style`, not `bfc`; the guard was unrelated to percentage-height behavior and referenced a nonexistent field. The intended guard also assumed every inline display row must establish a BFC, which would reject valid inline non-BFC controls.
+- **Correction:** Removed the stray guard from the percentage-height test. In the existing grouped BFC regression, the inline-only branch now computes `wantBFC := !tc.nonBFC` and checks both `displayEstablishesBlockFormattingContext` and `establishesBlockFormattingContext` before returning without block geometry indexing.
+- **Regression:** Added `display: inline list-item flow` as an inline-level negative control alongside the existing `display: inline list-item flow-root` positive case.
+- **Scope:** `layout_test.go` only; no production behavior change and no new test file. Commit `57ef9eda5ebdcb7ef5816fe0f704220427c2cbed`.
+- **Validation:** Source inspection confirms the misplaced guard is absent and the inline guard is in the intended BFC test. Go test execution remains pending; CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  go test . -run '^(TestLayoutPercentageMinMaxHeightRequireDefiniteContainingBlock|TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
