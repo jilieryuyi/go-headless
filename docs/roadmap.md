@@ -13775,3 +13775,12 @@ Status: regression committed; local validation pending.
 - [x] Add the reversed-order geometry cases to the existing grouped BFC test in `layout_test.go`; no new test file.
 - [ ] Run the focused grouped BFC regression, then the full local Go suite. The previously reported 4,797-pass run predates Stages 1070–1072 and does not validate the new changes. CI ignored.
 
+### Stage 1231 — CSS Display BFC negative classification boundaries
+
+**Status: REGRESSION CASES ADDED; FOCUSED VALIDATION PENDING.**
+
+- [x] Add a geometry negative control proving the valid `block flow` alias does not establish a BFC.
+- [x] Add an invalid multi-keyword combination (`block flex table`) to ensure a partial inner-type match cannot classify malformed display values as BFC roots.
+- [x] Keep the cases in the existing grouped BFC test in `layout_test.go`; no new test file or production behavior change.
+- [ ] Run the focused grouped BFC regression and full local Go suite. Stages 1070–1073 postdate the last reported 4,797-pass run. CI ignored.
+
