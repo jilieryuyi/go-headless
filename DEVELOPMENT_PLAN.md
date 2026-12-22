@@ -3319,3 +3319,13 @@ Progress: diagnostic/test hardening committed; underlying intermittent timeout r
 - [ ] Run focused repeated tests and the full local test command; pending user execution.
 
 Progress: both Eval phases now have bounded diagnostics; production behavior remains unchanged pending evidence from a failing goroutine dump.
+
+
+## Stage 1580 — Bound concurrent Page.Close regression diagnostics
+
+- [x] Bound the test's deferred Browser.Close cleanup so a cleanup deadlock cannot mask the original failure behind the package timeout.
+- [x] Bound acquisition of the Page state mutex and observation of the navigation mutex using TryLock polling; emit goroutine dumps when either lock cannot be acquired.
+- [x] Keep the existing assertions that concurrent Close waits for the first Close cleanup and that Runtime shutdown proceeds independently of jsMu.
+- [ ] Run the focused test repeatedly and the full local test suite; pending user execution.
+
+Progress: regression-test diagnostics hardened on main. The supplied timeout stack was truncated before the blocked test goroutine, so this change does not claim a production root-cause fix.
