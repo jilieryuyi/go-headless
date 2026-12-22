@@ -111,3 +111,53 @@ func TestLayoutModernInlineFlowRootsResolveNestedPercentageWidthConstraintsAgain
 		}
 	}
 }
+
+
+// Stage 1729: percentage height constraints resolve against a definite
+// containing-block content height, while vertical percentage padding still
+// resolves against that containing block's content width.
+func TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstraintsAndWidthBasedPadding(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.parent { display: flow-root; width: 400px; height: 200px; direction: %s; }
+					.atomic { display: %s; box-sizing: border-box; width: 100px; height: 50%%; min-height: 60%%; max-height: 40%%; padding: 10%%; border: 2px solid; }
+					.child { height: 10px; }
+				</style></head><body><div class="parent"><div class="atomic"><div class="child"></div></div></div></body></html>`, direction, display)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil {
+					t.Fatal(err)
+				}
+				boxes, err := doc.Layout(800, 600)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(boxes) != 1 || len(boxes[0].Children) != 1 {
+					t.Fatalf("layout tree = %#v, want one parent and one atomic inline flow-root child", boxes)
+				}
+				parent := boxes[0]
+				if parent.Content.Width != 400 || parent.Content.Height != 200 {
+					t.Fatalf("parent content size = %v x %v, want 400 x 200 definite containing block", parent.Content.Width, parent.Content.Height)
+				}
+				atomic := parent.Children[0]
+				if atomic.Content.Height != 36 {
+					t.Errorf("atomic content height = %v, want 36: min-height:60%% wins at 120px border-box, then 80px total vertical padding and 4px borders are subtracted", atomic.Content.Height)
+				}
+				if atomic.PaddingTop != 40 || atomic.PaddingBottom != 40 {
+					t.Errorf("atomic vertical padding = %v/%v, want 40px each (10%% of 400px containing-block content width)", atomic.PaddingTop, atomic.PaddingBottom)
+				}
+				if atomic.BorderTop != 2 || atomic.BorderBottom != 2 {
+					t.Errorf("atomic vertical borders = %v/%v, want 2px each", atomic.BorderTop, atomic.BorderBottom)
+				}
+				if atomic.Content.Width != 16 {
+					t.Errorf("atomic content width = %v, want 16 after 100px border-box width subtracts 80px horizontal padding and 4px borders", atomic.Content.Width)
+				}
+				if len(atomic.Children) != 1 {
+					t.Errorf("atomic child count = %d, want one retained block child", len(atomic.Children))
+				}
+			})
+		}
+	}
+}
