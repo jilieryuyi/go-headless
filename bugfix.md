@@ -3509,3 +3509,13 @@ The test compares `overflow:clip` and `overflow:hidden` on the same auto-height 
 No production code change was made; local execution is required to determine whether the current layout implementation satisfies the expected behavior. The regression is grouped in `layout_test.go`; no new test file was created.
 
 **Status:** test and plan entry committed to `main`; focused and full local Go validation pending. CI ignored.
+
+## Stage 1515 — mixed-sign margin struts through overflow:clip
+
+Added table-driven `TestLayoutOverflowClipMixedSignMarginsCollapseThrough` to the existing `layout_test.go`.
+
+The test places an `overflow:clip` wrapper between BFC-isolated siblings inside a flow-root parent. The wrapper contains a 10px block child. Four cases exercise positive, negative, and mixed-sign margin combinations across the preceding sibling, wrapper, first/last child, and following sibling. Assertions verify the adjoining margin-strut result on both sides, that the child's top margin collapses through the wrapper, and that the wrapper's content height remains 10px because its child's bottom margin also collapses through.
+
+No production code change was made in this stage. The new regression must be run locally to confirm the current layout implementation matches the CSS margin-collapse expectations. All coverage remains grouped in `layout_test.go`.
+
+**Status:** regression and documentation committed to `main`; focused and full local Go validation pending user execution. CI ignored.
