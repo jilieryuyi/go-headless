@@ -27,6 +27,25 @@ func TestDocumentBlockLayout(t *testing.T) {
 	if got := body.Children[1].Content.Height; got != 12 { t.Fatalf("paragraph height = %v, want 12", got) }
 }
 
+func TestDocumentLayoutSkipsAllInlineOuterDisplayRoots(t *testing.T) {
+	displays := []string{
+		"inline", "inline-block", "inline-table", "inline-flex", "inline-grid",
+		"inline flow", "inline table", "inline flex", "inline grid",
+	}
+	for _, display := range displays {
+		t.Run(display, func(t *testing.T) {
+			source := fmt.Sprintf("<html style='display: %s'><body><div style='height: 20px'></div></body></html>", display)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(640, 480)
+			if err != nil { t.Fatal(err) }
+			if len(boxes) != 0 {
+				t.Fatalf("Document.Layout returned %d root boxes for inline outer display %q; want none in block-only layout", len(boxes), display)
+			}
+		})
+	}
+}
+
 func TestLayoutRejectsInvalidViewport(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
 	if err != nil { t.Fatal(err) }
