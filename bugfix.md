@@ -3265,3 +3265,12 @@ The deterministic overlap test added a request barrier, but its accessor gorouti
 - Kept the regression in `page_test.go`; no new test file and no production synchronization change.
 
 **Implementation:** committed. **Focused/full local validation:** pending user execution. CI ignored.
+
+
+## Stage 1493 — `undefined: release` in page tests
+
+Cause: an intermediate edit placed `defer release()` in `TestPageOnChangeObservesDOMMutations`, where no `release` closure exists. This was an edit-placement mistake, not a production-code defect.
+
+Correction: commit `d855b8e` removes that out-of-scope call and places `defer release()` within `TestPageAccessorsConcurrentWithNavigation`, immediately after registering `defer server.Close()`. The release closure is declared in that same test. Current main source confirms the declaration and defer are scoped together. The later `e8fd1bf` commit retains that correction.
+
+**Status:** corrected on main; user's local checkout needs to pull latest main. No production code changed. CI ignored.
