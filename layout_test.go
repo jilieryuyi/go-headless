@@ -14822,6 +14822,82 @@ func TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents(t *testing.T
 // share one signed margin strut in overflow:clip; overflow:hidden contains it.
 // Stage 1535: inline content between multiple empty block siblings must not
 // merge the siblings into one clip through-strut or contaminate outer edges.
+// Stage 1536: display:none and whitespace stay transparent to edge discovery,
+// while real inline content blocks only the corresponding outer edge.
+func TestLayoutOverflowClipEdgeDiscoverySkipsHiddenAndWhitespaceButHonorsInline(t *testing.T) {
+	tests := []struct {
+		name string
+		before, between, after string
+		wantFirst, wantLast bool
+		wantTopPositive, wantTopNegative float64
+		wantBottomPositive, wantBottomNegative float64
+	}{
+		{
+			name: "hidden siblings and whitespace do not block either edge",
+			before: `<div class="hidden"></div>`,
+			between: " \n\t <div class=\"hidden\"></div> ",
+			after: `<div class="contents"><div class="hidden"></div></div>`,
+			wantFirst: true, wantLast: true,
+			wantTopPositive: 30, wantBottomPositive: 9, wantBottomNegative: -20,
+		},
+		{
+			name: "leading inline blocks only top after hidden sibling",
+			before: `<div class="hidden"></div><div class="contents">lead</div>`,
+			between: `<div class="hidden"></div>`,
+			wantLast: true,
+			wantTopPositive: 7, wantBottomPositive: 9, wantBottomNegative: -20,
+		},
+		{
+			name: "trailing inline blocks only bottom before hidden sibling",
+			between: `<div class="hidden"></div>`,
+			after: `<div class="contents"><span class="inline">tail</span></div><div class="hidden"></div>`,
+			wantFirst: true,
+			wantTopPositive: 30, wantBottomPositive: 9,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.clip { overflow: clip; margin-top: 7px; margin-bottom: 9px; }
+				.contents { display: contents; }
+				.hidden { display: none; margin-top: 500px; margin-bottom: -500px; }
+				.inline { display: inline; }
+				.first { height: 0; margin-top: 30px; margin-bottom: 60px; }
+				.second { height: 0; margin-top: 40px; margin-bottom: -20px; }
+			</style></head><body><div class="clip">` + tc.before + `
+				<div class="contents"><div class="first"></div></div>
+				` + tc.between + `
+				<div class="contents"><div class="second"></div></div>
+				` + tc.after + `
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 2 {
+				t.Fatalf("clip should expose two block boxes, got body=%+v", body)
+			}
+			clip := body.Children[0]
+			node := doc.QuerySelector(".clip").node
+			rules := collectCSSRules(doc)
+			first, last := firstInFlowBlockChild(node, rules), lastInFlowBlockChild(node, rules)
+			if (first != nil) != tc.wantFirst || (last != nil) != tc.wantLast {
+				t.Errorf("first/last in-flow block present = %t/%t, want %t/%t", first != nil, last != nil, tc.wantFirst, tc.wantLast)
+			}
+			top := emptyBlockTopMarginStrut(node, clip, rules)
+			bottom := emptyBlockBottomMarginStrut(node, clip, rules)
+			if top.positive != tc.wantTopPositive || top.negative != tc.wantTopNegative {
+				t.Errorf("top edge extrema = (+%v,%v), want (+%v,%v)", top.positive, top.negative, tc.wantTopPositive, tc.wantTopNegative)
+			}
+			if bottom.positive != tc.wantBottomPositive || bottom.negative != tc.wantBottomNegative {
+				t.Errorf("bottom edge extrema = (+%v,%v), want (+%v,%v)", bottom.positive, bottom.negative, tc.wantBottomPositive, tc.wantBottomNegative)
+			}
+		})
+	}
+}
+
 func TestLayoutOverflowClipInterleavedInlineKeepsSiblingAndOuterStrutsSeparate(t *testing.T) {
 	tests := []struct {
 		name string
