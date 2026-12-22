@@ -3634,3 +3634,10 @@ No production change or new test file. Focused and full local Go validation rema
 Added a combined integration regression in the existing `layout_test.go` to validate both margin edges in one flattened child sequence. Leading text promoted through nested `display:contents` wrappers blocks the top edge; trailing inline content promoted through nested wrappers blocks the bottom edge. A `display:none` sibling carrying extreme margins must not contaminate either result. Expected edge extrema are +11px top and +13px bottom, matching only the parent's authored margins.
 
 No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
+
+
+## Stage 1532 — inline and BFC margin boundaries together
+
+Added a combined regression to the existing `layout_test.go`. It places leading text and trailing inline content around a nested `display:flow-root`, with that BFC's child carrying large top/bottom margins. The outer edge collectors must retain only the authored +11px top and +13px bottom margins. This checks that flattened inline boundaries and the nested BFC containment do not leak descendant margins into either external edge.
+
+No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
