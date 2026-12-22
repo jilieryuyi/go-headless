@@ -4254,3 +4254,48 @@ func TestLayoutMaxHeightAllowsLastChildBottomMarginCollapse(t *testing.T) {
 		t.Errorf("parent bottom margin = %v, want collapsed 20px child margin", got)
 	}
 }
+
+// Stage 1197: unresolved percentage min-height does not block margin collapse.
+func TestLayoutIndefinitePercentageMinHeightAllowsMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { min-height: 50%; }
+		.top-child { height: 10px; margin-top: 20px; }
+		.bottom-child { height: 10px; margin-bottom: 20px; }
+	</style></head><body>
+		<div class="parent"><div class="top-child"></div></div>
+		<div class="parent"><div class="bottom-child"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	parents := boxes[0].Children[0].Children[0].Children
+	if len(parents) != 2 {
+		t.Fatalf("got %d percentage-min-height parents, want 2", len(parents))
+	}
+	for i, parent := range parents {
+		if got := parent.Content.Height; got != 10 {
+			t.Errorf("parent %d content height = %v, want 10 because percentage min-height has no definite reference", i, got)
+		}
+		if len(parent.Children) != 1 {
+			t.Fatalf("parent %d has %d children, want 1", i, len(parent.Children))
+		}
+	}
+	topParent, topChild := parents[0], parents[0].Children[0]
+	if topChild.Content.Y != topParent.Content.Y {
+		t.Errorf("first child y = %v, want %v after unresolved percentage min-height permits top-margin collapse",
+			topChild.Content.Y, topParent.Content.Y)
+	}
+	bottomParent := parents[1]
+	if got := bottomParent.MarginBottom; got != 20 {
+		t.Errorf("second parent bottom margin = %v, want collapsed 20px child margin", got)
+	}
+}
