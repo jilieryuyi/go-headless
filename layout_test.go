@@ -2039,7 +2039,6 @@ func TestLayoutWhitespaceAndCommentsDoNotBlockEmptyMarginCollapseBetweenBFCs(t *
 	}
 }
 
-
 func TestLayoutVisibilityHiddenInlineContentStopsEmptyBlockMarginCollapseBetweenBFCs(t *testing.T) {
 	source := `<html><head><style>
 		body { margin: 0; }
