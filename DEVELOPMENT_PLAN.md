@@ -1326,3 +1326,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1312 — modern inline flow-root atomic BFC layout parity](docs/development/1312-stage-inline-flow-root-atomic-bfc-layout-parity.md)
+
+
+### Stage 1313 — inline outer display boundaries in empty-block analysis
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Replace the legacy `inline` / `inline-block` special-case in empty-subtree analysis with the shared computed inline-outer display classifier.
+- [x] Extend grouped parent-edge margin regressions to cover `inline flow` and reversed `flow inline` forms.
+- [x] Reuse `layout.go` and `layout_test.go`; no new test file.
+- [ ] Run focused inline-content and empty-block margin-collapse regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1313 — inline outer display boundaries in empty-block analysis](docs/development/1313-stage-inline-outer-empty-block-boundaries.md)
