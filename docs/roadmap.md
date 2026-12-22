@@ -15311,3 +15311,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Verify interior sibling margin extrema inside a multi-child `overflow:clip` do not move the clip's outer ancestors or adjacent siblings | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedOverflowClipInternalSiblingMarginsDoNotMoveOuterFlow` to the existing `layout_test.go`. Compares baseline, large-positive, and large-negative middle-child margins while holding first/last child margins and all ancestor heights constant. Checks parent BFC, preceding/following siblings, ordinary ancestor, and clip geometry; includes a hidden extreme-margin sibling. No production change or new test file. Test commits: `6d66dde2473cd28010ca37d78775f5288cb4b688` (initial regression), `956407c7cf7e8eab2d8713e918ee4137843b4d51` (fixture correction). Focused/full local validation pending; CI ignored. |
 
 - [Stage 1561 record](development/1561-stage-nested-clip-interior-margin-isolation.md)
+
+
+### Stage 1562 — nested overflow:clip interior margins through display:contents
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify interior sibling margin isolation remains correct when visible clip children are promoted through nested `display:contents` wrappers | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedOverflowClipInternalSiblingMarginsAcrossDisplayContents` to the existing root `layout_test.go`. Varies only the middle visible child's large positive/negative margins; nested contents wrappers surround each visible child and hidden extreme-margin nodes appear before, between, and after them. Checks parent BFC, preceding/following siblings, ordinary ancestor, and clip geometry. No production change or new test file. Test commit: `ed5e0129b6c9dc43eb5f01baa617efa1d77abc0c`. Focused/full local validation pending; CI ignored. |
+
+- [Stage 1562 record](development/1562-stage-nested-clip-display-contents-margin-isolation.md)
