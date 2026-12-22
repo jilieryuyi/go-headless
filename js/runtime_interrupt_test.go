@@ -80,40 +80,27 @@ func TestRuntimeInterruptWhileIdleInterruptsNextRun(t *testing.T) {
 
 func TestRuntimeInterruptEscapesJavaScriptTryCatch(t *testing.T) {
 	runtime := New()
-	started := make(chan struct{})
-	if err := runtime.Set("signalStarted", func() { close(started) }); err != nil {
-		t.Fatalf("set startup signal: %v", err)
+	if err := runtime.Set("interruptionWasCaught", false); err != nil {
+		t.Fatalf("set catch sentinel: %v", err)
 	}
-	result := make(chan error, 1)
-	go func() {
-		_, err := runtime.RunString(`globalThis.interruptionWasCaught = false;
-		try {
-			signalStarted();
-			for (;;) {}
-		} catch (err) {
-			globalThis.interruptionWasCaught = true;
-		}`)
-		result <- err
-	}()
 
-	select {
-	case <-started:
-	case <-time.After(2 * time.Second):
-		t.Fatal("JavaScript did not reach the interruption point")
+	const reason = "uncatchable cancellation"
+	timer := time.AfterFunc(20*time.Millisecond, func() {
+		runtime.Interrupt(reason)
+	})
+	_, err := runtime.RunString(`try {
+		for (;;) {}
+	} catch (err) {
+		interruptionWasCaught = true;
+	}`)
+	timer.Stop()
+
+	interrupted, ok := err.(*InterruptedError)
+	if !ok {
+		t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err)
 	}
-	runtime.Interrupt("uncatchable cancellation")
-
-	select {
-	case err := <-result:
-		interrupted, ok := err.(*InterruptedError)
-		if !ok {
-			t.Fatalf("RunString error = %T (%v), want *InterruptedError", err, err)
-		}
-		if interrupted.Value() != "uncatchable cancellation" {
-			t.Fatalf("interruption value = %#v, want cancellation reason", interrupted.Value())
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("RunString did not escape JavaScript try/catch after interruption")
+	if interrupted.Value() != reason {
+		t.Fatalf("interruption value = %#v, want cancellation reason", interrupted.Value())
 	}
 	if caught := runtime.Get("interruptionWasCaught"); caught.ToBoolean() {
 		t.Fatal("JavaScript catch block observed an uncatchable interruption")
