@@ -15733,6 +15733,57 @@ func TestLayoutConsecutivePromotedOverflowClipSiblingMarginGeometry(t *testing.T
 }
 
 
+// Stage 1552: display:none nodes inside nested display:contents wrappers do not
+// perturb promoted overflow:clip sibling margin geometry.
+func TestLayoutPromotedOverflowClipSiblingGeometryIgnoresHiddenContents(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.contents-one, .contents-two { display: contents; }
+		.first { height: 10px; margin-bottom: -12px; }
+		.clip { overflow: clip; margin-top: 17px; margin-bottom: -19px; }
+		.child { height: 10px; }
+		.last { height: 10px; margin-top: 25px; }
+		.hidden { display: none; margin-top: 900px; margin-bottom: -800px; }
+	</style></head><body>
+		<div class="parent"><div class="contents-one">
+			<div class="first"></div>
+			<div class="hidden"></div>
+			<div class="contents-two"><div class="clip"><div class="child"></div></div></div>
+			<div class="contents-two"><div class="hidden"></div><div class="last"></div></div>
+		</div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 3 {
+		t.Fatalf("promoted children = %d, want first/clip/last only", len(parent.Children))
+	}
+	first, clip, last := parent.Children[0], parent.Children[1], parent.Children[2]
+	if !layoutBoxMatchesNode(first, doc.QuerySelector(".first").node) ||
+		!layoutBoxMatchesNode(clip, doc.QuerySelector(".clip").node) ||
+		!layoutBoxMatchesNode(last, doc.QuerySelector(".last").node) {
+		t.Fatal("promoted layout boxes do not match first/clip/last source nodes")
+	}
+	if len(clip.Children) != 1 || !layoutBoxMatchesNode(clip.Children[0], doc.QuerySelector(".child").node) {
+		t.Fatalf("clip child mapping = %+v, want its .child source node", clip.Children)
+	}
+	if got := clip.Content.Y - (first.Content.Y + first.Content.Height); got != 5 {
+		t.Errorf("first-to-clip gap = %v, want 5px; hidden margins must not affect collapse of +17/-12", got)
+	}
+	if got := last.Content.Y - (clip.Content.Y + clip.Content.Height); got != 6 {
+		t.Errorf("clip-to-last gap = %v, want 6px; hidden margins must not affect collapse of +25/-19", got)
+	}
+	if parent.Content.Height != 41 {
+		t.Errorf("parent BFC content height = %v, want 41px", parent.Content.Height)
+	}
+}
+
 // Stage 1545: a clip containing multiple empty siblings exposes only its
 // first/last outer-edge margins; interior sibling margins stay internal.
 func TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal(t *testing.T) {
