@@ -4087,3 +4087,14 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Scope:** Test-harness-only change in existing `page_test.go`; no production Page/Browser locking behavior changed and no new test file created.
 - **Commit:** `9ab103c82499edd3af8b39ec761f480515435624`.
 - **Validation:** Focused and full local Go test reruns pending. CI ignored.
+
+
+## BF-123 — redirect final-response cancellation test can hang during cleanup
+
+- **Related test:** `TestPageRedirectFinalResponseCancellationPreservesCommittedState`.
+- **Symptom:** The full suite reports a package timeout while the redirect-final-response cancellation regression is running; the supplied goroutine dump is truncated and does not prove a production deadlock.
+- **Finding:** The test HTTP handler intentionally waits for the final request context to be canceled. If navigation cancellation fails or an earlier assertion exits the test, deferred Browser/server shutdown can wait on that handler and mask the original failure as a global timeout.
+- **Fix:** Added a `sync.Once`-guarded explicit handler-release channel. The test defers caller-context cancellation and registers handler release after `Browser.Close` so the handler is unblocked before Browser teardown; the final server is closed afterward. Timeout branches also release the handler before failing. The normal request-context cancellation path remains the behavior under test.
+- **Scope:** Test-harness-only change in existing `page_test.go`; no production navigation code changed and no new test file created.
+- **Commits:** `905da7d1144e247d23e89eb6853f6c7ea518f323` (release channel and cancellation cleanup), `10c6ce4d92044c1f249d925d823f8917928a1436` (release before Browser teardown).
+- **Validation:** Focused and full local Go test reruns pending. CI ignored.
