@@ -845,3 +845,15 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Cover mixed-sign sibling margins separated by promoted inline text | Regression coverage added | 100% test implementation | Added nested contents wrappers with +20px/-30px margins; expected gap is -10px, not a collapsed strut result. |
 | Keep related tests consolidated | Complete | 100% | Extended existing `TestLayoutInlineContentSeparatesBlockSiblingMargins` in `layout_test.go`; no new test file. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1102 — Carry signed empty-block margin struts through nested contents (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover three-level boxless contents nesting around an empty block | Regression coverage added | 100% test implementation | Extended the existing empty-sibling margin-collapse table; the nested wrappers generate no boxes and the promoted empty block remains the only intermediate box. |
+| Verify positive margin strut propagation | Regression coverage added | 100% test implementation | The nested empty block's +40px/+50px margins combine with adjacent +20px/+30px margins to produce a 50px gap. |
+| Verify negative margin strut propagation | Regression coverage added | 100% test implementation | The -20px/-40px/-50px/-30px chain must resolve to -50px. |
+| Verify mixed-sign margin strut propagation | Regression coverage added | 100% test implementation | The +20px/-40px/+50px/-30px chain must resolve to +10px. |
+| Keep tests consolidated | Complete | 100% | Extended existing `TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse` in `layout_test.go`; no new test file and no production change. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
