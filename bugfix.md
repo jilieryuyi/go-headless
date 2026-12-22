@@ -2750,3 +2750,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected behavior:** The visible inline content establishes the boundary (23px expected gap); a later `display:none` sibling is skipped and must not reset that boundary before the next promoted block.
 - **Production code:** Unchanged. `layoutBlock` currently skips `display:none` before modifying the boundary state; these tests lock in that ordering.
 - **Validation:** Focused local Go test not run here; awaiting user-local result. CI ignored.
+
+
+## Stage 1360 — visibility:hidden remains in inline formatting
+
+- **Regression coverage:** Added two cases to distinguish `visibility:hidden` from `display:none`: a hidden inline element and a hidden text-containing inline wrapper between promoted empty blocks.
+- **Expected behavior:** `visibility:hidden` affects painting, not layout participation. Both cases still generate inline content and therefore keep the two empty-block struts separate (23px expected gap). This contrasts with Stage 1358, where `display:none` content remains transparent and yields 10px.
+- **Production code:** Unchanged; the layout traversal does not currently filter on visibility, which is the expected behavior for this distinction.
+- **Validation:** Focused local Go test not run here; awaiting user-local result. CI ignored.
