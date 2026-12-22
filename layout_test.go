@@ -14509,8 +14509,8 @@ func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 			boxes, err := doc.Layout(800, 600)
 			if err != nil { t.Fatal(err) }
 			body := boxes[0].Children[0]
-			if len(body.Children) != 1 || len(body.Children[0].Children) != 2 {
-				t.Fatalf("unexpected wrapper/promoted sibling structure: %+v", body)
+			if len(body.Children) != 1 {
+				t.Fatalf("wrapper layout boxes = %d, want 1", len(body.Children))
 			}
 			wrapper := body.Children[0]
 			if len(wrapper.Children) != 2 {
