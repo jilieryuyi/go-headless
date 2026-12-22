@@ -11755,3 +11755,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 6dfd47030b3c21213459791a58f42e94fdaf7c11.
 **Validation note:** source was committed directly to main. No local Go execution is available through the current GitHub connector, so validation remains pending.
+
+
+### Stage 1206 — Min/max-height border-box extent invariants
+
+**STATUS: REGRESSION ASSERTIONS COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Strengthen the existing auto-height min/max-height conflict regression for absolute lengths.
+- [x] Strengthen the existing percentage min/max-height conflict regression.
+- [x] Assert the complete outer border-box extent, distinguishing border-box from content-box sizing.
+- [x] Keep coverage in the existing layout_test.go; no new test file and no production-code change.
+- [ ] Run focused auto-height min/max-height tests, including percentage and border-box parent cases.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; record actual local results.
+- [ ] Ignore all CI results.
+
+**Test commit:** 04206926f6c290b739fce43f94fe53b5cbdbd873.
+**Validation note:** committed directly to main. Local Go execution is unavailable through the current GitHub connector; tests remain unverified.
