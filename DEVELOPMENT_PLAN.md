@@ -2074,3 +2074,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Add a regression proving a positive min-height wins over zero max-height and prevents empty-through margin collapse | Test committed; local validation pending | 100% implementation | Added `TestLayoutEmptyBlockConflictingMinMaxHeightBlocksMarginCollapse` alongside the existing empty-block margin-collapse tests in `layout_test.go`. Fixture combines `min-height:10px` and `max-height:0`; expected used content height is 10px and the following sibling offset reflects a non-empty block (70px from the previous content edge). This checks that empty-subtree classification honors the positive min-height barrier rather than treating the zero max-height alone as sufficient for collapse. No production code change and no new test file. Local focused/full Go validation pending; CI ignored. |
+
+
+### Stage 1422 — definite percentage min-height blocks empty-through collapse
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover the positive percentage min-height case for an empty block whose containing block has a definite height | Regression test committed; local validation pending | 100% implementation | Extended the existing `TestLayoutEmptyBlockMarginCollapsingBetweenSiblings` table with a definite 200px parent and `min-height:50%`. The empty block therefore has a 100px used minimum and must interrupt empty-through margin collapse; the expected gap between the preceding content bottom and following content top is 160px. This complements the existing unresolved-percentage case, which must remain collapsible. Kept tests in `layout_test.go`; no production change or new test file. Local validation pending; CI ignored. |
