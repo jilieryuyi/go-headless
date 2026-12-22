@@ -2611,3 +2611,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 ## Validation correction — 22 failures persist after Stage 1345 rollback
 
 The user reported the same 22 failures again after rollback commit `6e2fa84`. Inspection confirms that the current remote `main` has the pre-Stage-1345 child-flow loop restored; compared with `07c0679`, `layout.go` differs only by a blank line before `advanceBlockFlow`. Thus the earlier claim that the 22 failures were fully caused by the broad Stage 1345 implementation was not established. No additional production-code patch is safe without confirming the local checkout and isolating all failing assertions. Current remote main head at inspection: `7f0c29f5591ecd032f90da59194c3483f0582a75`. CI ignored.
+
+
+## Stage 1345 — narrow empty promoted-block content-edge correction
+
+- **Reported failures:** Inline text and inline-element separators yielded a 13px content-edge gap instead of 23px; whitespace-only content yielded -12px instead of 10px.
+- **Cause:** The block-flow cursor and the visible content edge of an empty promoted block are not interchangeable. The cursor retains the first empty block's collapsed flow contribution, but using it directly to position the next promoted empty block loses the complete empty-subtree strut relationship. Across inline content, the two complete empty-block struts remain independent; whitespace-only content leaves them adjoining so their positive/negative extrema combine.
+- **Change:** In a BFC only, track the previous laid-out node/box and inline-boundary state. When both consecutive promoted blocks are empty, position the current subtree's content edge using complete empty-block struts: add the two strut values across an inline boundary, or combine their extrema when whitespace remains transparent. Keep the generic flow cursor and parent content-height calculation unchanged; the correction is limited to the current subtree's geometry.
+- **Implementation commit:** `d49fd0b6e56ba4bd057e055dc8925d19fa21f8de`.
+- **Validation:** Pending user-local focused and full Go test runs; the GitHub connector cannot execute Go tests. Do not mark the regression fixed until those results are supplied. CI ignored.
