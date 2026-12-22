@@ -4737,3 +4737,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production assessment:** Existing capacity-one channel and non-blocking send implement coalescing; no production defect demonstrated and production code unchanged.
 - **Validation:** Implementation committed; local focused and full-suite runs pending.
 - **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
+
+
+### BF-158 — Completion, wake, and request event progress under contention
+
+- **Target:** `pageRuntimeOwner.run` event select loop and `closePendingHostCompletions`.
+- **Risk:** When completions, a wake notification, and a waiting request are all pending, one event class must not be indefinitely starved. Shutdown must detach pending completion callbacks under lock and invoke discard callbacks after unlocking.
+- **Regression:** Added `TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents` in existing `page_test.go`. It holds the owner in a request, queues 64 completions, publishes a wake token, starts a competing request, then verifies all 64 completions, the separate wake checkpoint, and the request complete within a bounded deadline.
+- **Production assessment:** The select loop has no strict priority, so the regression asserts eventual progress rather than an exact interleaving. Shutdown drain already detaches callbacks and invokes them outside `completionMu`; no production defect demonstrated and production code unchanged.
+- **Validation:** Test and docs committed; local focused and full-suite runs pending.
+- **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
