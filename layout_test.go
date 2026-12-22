@@ -3070,6 +3070,41 @@ func TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs(t *testing.T) {
 }
 
 
+// Stage 1169: an empty-block strut promoted through display: contents also joins an ordinary sibling.
+func TestLayoutHiddenBFCNestedEmptyBlockStrutBeforeOrdinaryBlock(t *testing.T) {
+ source := `<html><head><style>
+ body { margin: 0; }
+ .outer { visibility: hidden; overflow: hidden; }
+ .before { overflow: hidden; height: 10px; margin-bottom: 20px; }
+ .empty { margin-top: 30px; margin-bottom: -5px; }
+ .empty.second { margin-top: 35px; margin-bottom: -8px; }
+ .contents { display: contents; }
+ .after { height: 10px; margin-top: 10px; }
+ </style></head><body><div class="outer">
+ <div class="before"></div>
+ <div class="contents"><section class="contents"><div class="empty"></div></section></div>
+ <div class="contents"><section class="contents"><div class="empty second"></div></section></div>
+ <div class="after"></div>
+ </div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ body := boxes[0].Children[0]
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+  t.Fatalf("unexpected layout structure: %+v", body.Children)
+ }
+ outer := body.Children[0]
+ before, empty, after := outer.Children[0], outer.Children[1], outer.Children[2]
+ if len(empty.Children) != 0 { t.Errorf("promoted empty block has %d children, want 0", len(empty.Children)) }
+ if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 27 {
+  t.Errorf("gap before ordinary block = %v, want 27", got)
+ }
+ if after.Content.Height != 10 { t.Errorf("ordinary block height = %v, want 10", after.Content.Height) }
+ if outer.Content.Height != 47 { t.Errorf("outer height = %v, want 47", outer.Content.Height) }
+}
+
+
 // Stage 1152: a nested BFC's child margins must not join an adjacent empty-block strut.
 func TestLayoutHiddenBFCChildMarginsIsolatedFromEmptySibling(t *testing.T) {
  source := `<html><head><style>
