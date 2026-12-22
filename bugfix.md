@@ -1672,3 +1672,23 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Signed empty-block margin struts through nested `display: contents` (2026-12-22)
+
+- **Regression:** Extended existing `TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse` in `layout_test.go`; no new test file.
+- **Nesting:** Three boxless `display: contents` wrappers promote one empty block between two ordinary block siblings. The generated child-box count remains three (before, promoted empty block, after).
+- **Cases and expected collapsed gaps:**
+  - Positive: +20px, +40px, +50px, +30px → +50px.
+  - Negative: -20px, -40px, -50px, -30px → -50px.
+  - Mixed: +20px, -40px, +50px, -30px → +10px.
+- **Purpose:** Check that recursive contents flattening does not lose empty-block margin-strut extrema when positive and negative margins propagate across multiple boxless ancestors.
+- **Commit:** test `7a8eb60327fbb8f23a3733e8bd0b7841639356b4`.
+- **Validation:** Not executed in this session; do not infer success from the commit. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
