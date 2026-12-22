@@ -1432,3 +1432,17 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Follow-up: inline BFC guard was not inside the target geometry loop (2026-12-22)
+
+- **Finding:** Review of the committed `layout_test.go` after Stage 1086 showed that `testDisplayValue` had been added, but the intended early-return guard was not present inside `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse`. The prior text replacement had matched a different loop.
+- **Correction:** Inserted the guard directly into the target test's subtest loop. For any inline-level `display` value, the test now asserts both BFC classification APIs and returns before indexing `body.Children[1]`.
+- **Commit:** `c1637a489f9cb873e0e704d81c262eba8854c46c`.
+- **Validation:** Code and docs committed; no local Go test execution is available here. CI ignored.
+- **Next commands (PowerShell):**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
