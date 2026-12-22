@@ -14824,3 +14824,14 @@ Status: regression committed; local validation pending.
 - CI results ignored.
 
 - [Stage 1455 record](development/1455-stage-promoted-percentage-min-height-parent-bfc.md)
+
+### Stage 1456 — hidden promoted percentage min-height margin barrier
+
+- [x] Cover `visibility:hidden` on a percentage-min-height block promoted through nested `display:contents` wrappers.
+- [x] Assert hidden layout geometry remains 100px and the adjacent sibling gap remains 160px.
+- [x] Assert the definite parent remains 200px high.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests; validation remains pending.
+- CI results ignored.
+
+- [Stage 1456 record](development/1456-stage-hidden-promoted-percentage-min-height.md)
