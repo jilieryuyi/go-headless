@@ -3691,3 +3691,27 @@ func TestLayoutBorderBoxHeightIncludesVerticalEdges(t *testing.T) {
   t.Errorf("unexpected vertical edges: border=(%v,%v) padding=(%v,%v)", box.BorderTop, box.BorderBottom, box.PaddingTop, box.PaddingBottom)
  }
 }
+
+
+// Stage 1181: border-box min-height is converted to the content-box constraint.
+func TestLayoutBorderBoxMinHeightIncludesVerticalEdges(t *testing.T) {
+ source := `<html><head><style>
+  body { margin: 0; }
+  .box { box-sizing: border-box; height: auto; min-height: 20px; padding-top: 2px; padding-bottom: 6px; border-top-width: 3px; border-bottom-width: 4px; }
+  .child { height: 2px; overflow: hidden; }
+ </style></head><body><div class="box"><div class="child"></div></div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+  t.Fatalf("unexpected layout structure: %+v", boxes)
+ }
+ box := boxes[0].Children[0]
+ if box.Content.Height != 5 {
+  t.Errorf("border-box min-height content = %v, want 5 (20 - 2 - 6 - 3 - 4)", box.Content.Height)
+ }
+ if box.Content.Y != 5 {
+  t.Errorf("content y = %v, want 5", box.Content.Y)
+ }
+}
