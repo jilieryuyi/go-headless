@@ -5589,4 +5589,16 @@ go test ./... -count=1 -v -timeout 300s
 | Verify final content height and width-based padding | Implemented in regression | 100% | 400px border-box width with 10% padding yields 40px vertical padding per side; 2px borders leave 156px content height. |
 | Verify nested percentage descendants | Implemented in regression | 100% | Child height:50% resolves to 78px; grandchild height:50% resolves to 39px. |
 | Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four variants added to existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
-| Validate Stage 1733 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
+| Validate Stage 1733 | Passed (user-reported full suite) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1733 was added; no repeat run needed. |
+
+
+### Stage 1734 — Apply percentage min/max constraints to auto-height inline flow-roots (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1733 full-suite validation | Passed (user-reported) | 100% | User reports the complete local suite passed after Stage 1733; no duplicate run. |
+| Cover min-height expansion of an auto-height box | Regression test added; validation pending | 100% test implementation | With a 600px definite containing block, min-height:40% sets a 240px border-box minimum while 20px intrinsic content is smaller. |
+| Cover max-height clamping of an auto-height box | Regression test added; validation pending | 100% test implementation | max-height:40% clamps a 500px intrinsic auto-height box to a 240px border-box; child overflow remains independently measurable. |
+| Verify percentage padding and border-box geometry | Implemented in regression | 100% | A 400px border-box width gives 40px vertical padding per side; 2px borders leave 156px content height after either clamp. |
+| Cover LTR/RTL and both inline flow-root display keyword orders | Complete | 100% | Four direction/display combinations per scenario, consolidated in `layout_width_constraints_test.go`; no new test file and no production code changes. |
+| Validate Stage 1734 | Awaiting user execution | 0% | Run the focused command below, then the full suite if it passes. CI is ignored. |
