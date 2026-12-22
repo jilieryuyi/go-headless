@@ -1618,3 +1618,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1334 — contain negative last-child margins inside a parent BFC](docs/development/1334-stage-parent-bfc-contains-negative-last-child-margin.md)
+
+### Stage 1335 — contain empty-child signed margin struts inside a parent BFC
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add parent BFC cases using `overflow: hidden` and `display: flow-root`.
+- [x] Cover mixed-sign, all-negative, and all-positive margins on an empty ordinary child.
+- [x] Verify the empty child's own top/bottom margins collapse into one strut, that the parent BFC contains the strut, and that unresolved percentage `min-height` clamps negative auto height to zero.
+- [x] Verify the parent's +7px bottom margin remains the adjoining margin for the following sibling.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1329–1335 focused regressions and adjacent empty-block/BFC margin-strut tests, then full local tests and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1335 — contain empty-child signed margin struts inside a parent BFC](docs/development/1335-stage-parent-bfc-contains-empty-child-margin-strut.md)
