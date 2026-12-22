@@ -4260,6 +4260,7 @@ func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
 	}{
 		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 20, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
 		{name: "bottom edge", childStyle: "height: 10px; margin-bottom: 20px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
+		{name: "bottom edge with negative margin", childStyle: "height: 10px; margin-bottom: -15px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
