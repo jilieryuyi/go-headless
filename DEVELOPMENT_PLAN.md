@@ -4521,3 +4521,23 @@ go test . -run '^(TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueue
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1650 — Parent-cancellation queue drain survives a discard callback panic (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Hold the owner event loop while queuing multiple completions | Implemented; local validation pending | 100% implementation | An active owner request prevents queued completions from being applied before cancellation. |
+| Panic the first queued discard callback | Implemented | 100% implementation | The callback records its invocation, then panics deliberately. |
+| Verify remaining discard callbacks and owner shutdown | Implemented | 100% implementation | Asserts all callbacks run once in FIFO order and `owner.done` closes despite the panic. |
+| Validate repeated regression and lifecycle group | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped; ignore CI | Complete | 100% | Added to existing `page_test.go`; no production code change. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
