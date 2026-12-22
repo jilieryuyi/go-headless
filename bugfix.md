@@ -4501,3 +4501,8 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 - Focused verification: `go test . -run '^TestPageEvalDocumentMethodsRequireArguments$' -count=1 -v -timeout 15s`.
 - Aggregate diagnostic: `go test ./... -count=1 -v -timeout 60s`.
 - No production code change and no new test file. Keep related coverage in `page_test.go`. CI ignored completely.
+
+
+#### BF-141 follow-up — repeated 10s package alarm
+
+The repeated report is still the package-wide `-timeout 10s` panic and still identifies this test at `(0s)`; the stack is truncated before any test-body goroutine or assertion. The test's four explicit waits are each bounded at 2s, and the 50ms sleep is a fixed scheduling allowance. `Navigate` still uses the navigation sequence guard so an older deferred cleanup cannot clear a newer cancellation handle. This repetition does not constitute an isolated reproduction. Required next evidence remains the focused test output with a 15s timeout, followed by the full suite at 60s.
