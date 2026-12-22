@@ -1073,3 +1073,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 ### BF-117 follow-up — identify whether the stall precedes result delivery
 
 The focused test diagnoses both wait points: each of the six expected terminal results and the coordinator's final `done` signal. Both timeout paths include partial counters, active workers, queued owner completions, owner state, and `pageTestGoroutineDump()`; the result timeout now emits an actual line break before the dump. Commits: `761adc3`, `e917403`, `70f393b`. This is still diagnostic instrumentation; no production scheduling fix is claimed without the focused local failure output.
+
+
+## BF-118 — Page Eval cancellation races Runtime-owner interruption
+
+| Field | Details |
+|---|---|
+| Symptom | `TestPageEvalContextCancellationAndRuntimeRecovery` exceeded the package-wide 10-second timeout while evaluating an infinite JavaScript loop with a short context deadline. |
+| Root cause | `Page.Eval`/navigation script execution already run inside a Runtime-owner request whose watcher interrupts the Runtime and joins before clearing its interrupt flag. `runPageJavaScriptValue` added a second watcher for the same Runtime. The duplicate Interrupt/ClearInterrupt lifecycle violated the Runtime's synchronization contract and could race Runtime recovery. |
+| Fix | Made the Runtime owner the sole interruption authority. The JavaScript helper now executes and checks its supplied context without starting or clearing a second interrupt watcher. Added per-script timeout contexts at the owner-request boundary for both `Page.Eval` and navigation script execution, preserving the configured five-second execution limit. |
+| Regression | Existing `TestPageEvalContextCancellationAndRuntimeRecovery` covers cancellation of an infinite loop, prompt return, and successful evaluation on the same Runtime afterward. No new test file. |
+| Commits | `dfe958bdabc3836affd32a64b99a008fcd086f66` (single interruption authority); `bbcf03822c937097d1dfd02060e302e7d81b075b` (bounded Eval context). |
+| Validation | Not executed in this environment. Run the focused test, adjacent Eval cancellation/serialization tests, then the full local suite. CI ignored. |
