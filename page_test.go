@@ -10071,3 +10071,85 @@ func TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic(t *testing.T) {
 		t.Fatalf("follow-up apply count = %d, want exactly 1", got)
 	}
 }
+
+
+func TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion(t *testing.T) {
+	var wakeCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 67, nil, func(*headlessjs.Runtime) {
+		wakeCalls.Add(1)
+		panic("completion wake sentinel")
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 67, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	var applied atomic.Int32
+	var discarded atomic.Int32
+	firstApplied := make(chan struct{}, 1)
+	secondApplied := make(chan struct{}, 1)
+	for i, signal := range []chan struct{}{firstApplied, secondApplied} {
+		signal := signal
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: 67,
+			kind:       fmt.Sprintf("wake-panic-%d", i+1),
+			apply: func(*headlessjs.Runtime, any, error) {
+				applied.Add(1)
+				signal <- struct{}{}
+			},
+			discard: func(error) {
+				discarded.Add(1)
+			},
+		}); err != nil {
+			t.Fatalf("enqueue completion %d: %v", i+1, err)
+		}
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish")
+	}
+	for i, signal := range []chan struct{}{firstApplied, secondApplied} {
+		select {
+		case <-signal:
+		case <-time.After(time.Second):
+			t.Fatalf("completion %d was not applied after wake-handler panic", i+1)
+		}
+	}
+
+	if got := applied.Load(); got != 2 {
+		t.Fatalf("completion apply count = %d, want 2", got)
+	}
+	if got := wakeCalls.Load(); got != 2 {
+		t.Fatalf("completion wake-handler calls = %d, want 2", got)
+	}
+	if got := discarded.Load(); got != 0 {
+		t.Fatalf("discard count = %d, want 0 for successful apply callbacks", got)
+	}
+}
