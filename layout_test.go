@@ -13311,7 +13311,7 @@ func TestLayoutFirstAndLastInFlowBlockChildIgnoreDisplayNoneSiblings(t *testing.
 	source := `<html><head><style>
 		html, body { margin: 0; }
 		.contents-one, .contents-two { display: contents; }
-		.hidden { display: none; margin-top: 500px; margin-bottom: 600px; }
+		.hidden { display: none; margin-top: 500px; margin-bottom: -600px; }
 		.visible-first, .visible-last { height: 10px; }
 		.inline { display: inline; }
 	</style></head><body>
