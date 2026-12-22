@@ -13737,3 +13737,12 @@ Status: regression committed; local validation pending.
 - [ ] Run the focused test locally and use its diagnostic output to isolate the missing completion acknowledgement or blocked owner callback.
 - [ ] Apply a production fix only after the failing state is confirmed; then rerun related async cancellation/owner-shutdown tests and the full Go suite. Ignore CI.
 
+
+
+### Stage 1226 — Async aggregate-budget fatal-path timeout diagnosis (continued)
+
+- [x] Add bounded diagnostic reporting at the first missing terminal result, not only at the final coordinator wait.
+- [x] Include partial result counts, active workers, owner queue length/state, and goroutine profile in the failure.
+- [ ] Run `go test . -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$' -count=1 -v -timeout 10s` and inspect the first diagnostic failure.
+- [ ] Confirm and fix the production scheduling/handoff root cause; rerun related async worker cancellation, owner shutdown, and aggregate budget tests. Ignore CI.
+
