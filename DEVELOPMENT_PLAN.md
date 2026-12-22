@@ -3426,3 +3426,22 @@ Get-Content D:\\page-close-debug.log
 ```
 
 The latest user report is recorded as a local test failure only. CI remains completely ignored; no CI status is inspected or used. Do not mark this item fixed until the focused regression and then the full local suite pass.
+
+
+### Stage 1588 — Browser.Close concurrent cleanup timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reconcile the latest full-suite failure | Failure identity and current implementation audited | 65% | User reports `TestBrowserConcurrentCloseWaitsForCleanup` timing out under `go test ./... -count=1 -v -timeout 10s`. Current `Browser.Close` marks closed, snapshots and clears its page set under `b.mu`, releases that mutex, then closes each Page and finally closes idle transport connections before closing `closeDone`. Concurrent Browser.Close callers wait on that completion channel. |
+| Audit the grouped regression's lock/defer protocol | Source audit complete; exact timed-out goroutine not available | 65% | Existing regression is already grouped in `page_test.go`. It holds one Page's `jsMu`, starts the first Browser.Close, starts a second close after observing `browser.closed`, and releases the Page lock before waiting for both calls. Its cleanup defer is registered before the lock-release defer, so LIFO cleanup releases the lock first. |
+| Apply a proven minimal synchronization fix | Not started; requires complete stack | 0% | The provided stack is truncated before the relevant goroutine frames. Do not weaken the test or alter lock ordering without seeing whether the timed-out goroutine is blocked in Page.Close, Browser.Close completion, or test cleanup. |
+| Verify locally and update status | Awaiting focused diagnostic output | 0% | Run the focused regression alone with a 15-second timeout and retain the entire output. Keep all tests in existing `page_test.go`; CI is ignored. |
+
+PowerShell diagnostic command:
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s *> D:\\browser-close-debug.log
+Get-Content D:\\browser-close-debug.log
+```
+
+The reported 10-second timeout is recorded as a local test failure, not as a confirmed production deadlock. Do not mark fixed until the focused test and full local suite pass.
