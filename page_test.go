@@ -4844,6 +4844,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer browser.Close()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
@@ -4852,6 +4853,10 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	// Hold the page lock so the first Browser.Close has marked the Browser
 	// closed but cannot finish closing its managed Page.
 	page.jsMu.Lock()
+	var unlockPageOnce sync.Once
+	unlockPage := func() { unlockPageOnce.Do(page.jsMu.Unlock) }
+	// Ensure Browser.Close cleanup cannot remain blocked if this test exits early.
+	defer unlockPage()
 	firstClose := make(chan error, 1)
 	go func() { firstClose <- browser.Close() }()
 
@@ -4864,7 +4869,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 			break
 		}
 		if time.Now().After(deadline) {
-			page.jsMu.Unlock()
+			unlockPage()
 			t.Fatal("first Browser.Close did not mark the Browser closed")
 		}
 		time.Sleep(time.Millisecond)
