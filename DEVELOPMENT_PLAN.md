@@ -824,3 +824,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve BFC on a promoted flow-root descendant | Covered | 100% test coverage | Promoted flow-root retains its own box and contains its child's top/bottom margins. |
 | Verify following sibling position | Covered | 100% test coverage | Regression checks parent height and following block Y after the promoted BFC. |
 | Local focused/full validation | Pending user execution | 0% validation | Commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1100 — Expand boxless contents BFC-trigger regression matrix (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify wrapper-only layout containment is ignored for `display: contents` | Regression coverage added | 100% test implementation | Added `contain: layout`, `content-visibility: auto`, and `container-type: inline-size` cases to the existing promoted-BFC geometry test. |
+| Verify wrapper-only out-of-flow BFC triggers are ignored | Regression coverage added | 100% test implementation | Added `position: absolute` and `float: left` wrapper cases; promoted ordinary block margins must still collapse through the boxless wrapper. |
+| Preserve promoted descendant BFC behavior | Retained | 100% test implementation | Existing `display: flow-root` case continues to assert descendant margin containment and following-sibling position. |
+| Keep regression tests consolidated | Complete | 100% | All cases remain in the existing `layout_test.go`; no new test file and no production behavior change. |
+| Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
