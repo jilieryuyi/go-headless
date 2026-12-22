@@ -2631,3 +2631,13 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 
 
 - Follow-up diagnostic: the grouped Stage 1345 regression now prints each empty leaf's resolved top/bottom margin strut extrema and value on failure. This distinguishes a skipped geometry correction from an incorrectly collected strut without adding a test file. Commit: `b9ced5392d844c38499a27b3b5fb57bfd3f564b1`. Focused local test still pending; CI ignored.
+
+
+## Stage 1346 — reconstruct empty promoted-leaf flow origin
+
+- **Failure context:** Stage 1345's grouped TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts still had three failing subcases after the leaf-only eligibility gate and diagnostic output were added.
+- **Root cause:** The narrow correction used previousFlowBox.Content.Y plus complete strut values. Content.Y already includes the previous leaf's top margin, so this counted that margin twice. For an inline boundary it also added the current leaf's full top+bottom strut even though only its top margin determines the current content edge.
+- **Fix:** Reconstruct the shared flow origin as previousFlowBox.Content.Y - previousFlowBox.MarginTop. Across an inline boundary, position the current content edge at the flow origin plus the previous empty leaf's collapsed-through strut and the current leaf's top margin. Without an inline boundary, combine both complete struts once from the reconstructed origin. The correction remains limited to adjacent zero-height leaf boxes inside a BFC; generic cursor and parent content-height accounting are unchanged.
+- **Regression placement:** Reuses the existing grouped Stage 1345 regression in layout_test.go; no new test file.
+- **Commit:** 0b0da79bcabcb85575a02401e2685edc2e8e1148.
+- **Validation:** Focused and full local Go tests pending. The GitHub connector cannot execute repository commands. Do not mark fixed until the user-local test output confirms the grouped regression and full suite. CI ignored.
