@@ -16318,9 +16318,9 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 			html, body { margin: 0; }
 			.parent { display: flow-root; }
 			.before { height: 10px; margin-bottom: 7px; }
-			.outer { margin-top: 13px; margin-bottom: -17px; }
-			.middle { margin-top: 20px; margin-bottom: -30px; }
-			.clip { overflow: clip; margin-top: 5px; margin-bottom: 6px; }
+			.outer { height: 60px; margin-top: 13px; margin-bottom: -17px; }
+			.middle { height: 50px; margin-top: 20px; margin-bottom: -30px; }
+			.clip { overflow: clip; height: 40px; margin-top: 5px; margin-bottom: 6px; }
 			.contents { display: contents; }
 			.flow { display: flow-root; height: 10px; margin-top: FLOW_TOP; margin-bottom: FLOW_BOTTOM; }
 			.inner { height: 1px; margin-top: INNER_TOP; margin-bottom: INNER_BOTTOM; }
