@@ -5169,5 +5169,15 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Expand modern inline flow-root display coverage | Implemented; validation pending | 100% implementation | Expanded `TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins` to all eight accepted `inline` / `flow-root` / `list-item` keyword permutations. |
 | Verify direct and promoted atomic siblings | Implemented; validation pending | 100% implementation | Each display permutation is tested both directly and when each atomic box is promoted through nested `display:contents` wrappers. The test checks retained 40x10 content geometry and the +4px, -9px, and -13px signed gaps. |
-| Validate expanded focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins$' -count=1 -v`. The previous full-suite pass predates this expansion and does not validate the new matrix. |
+| Validate expanded focused regression | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after the Stage 1701 expansion. The expanded 16-case matrix is validated; do not rerun. |
 | Preserve production behavior and test organization | Complete | 100% | Test-only expansion in existing `layout_test.go`; no production layout changes, no new test files, direct commit on `main`. |
+
+### Stage 1702 — Verify modern atomic inline margin boundaries with padding and borders (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate Stage 1701 permutation and promotion matrix | Passed (user-reported) | 100% | User reports the complete local suite passed after Stage 1701. Do not rerun the already-passed suite. |
+| Cover padding and border contributions at atomic boundaries | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsKeepMarginsWithPaddingAndBorders` to the existing `layout_test.go`. Covers both modern keyword orders, direct and nested-`display:contents` promotion, and two adjacent atomic boxes with 3px padding and 2px borders. |
+| Verify content-edge geometry and separate margins | Implemented; validation pending | 100% implementation | Asserts content dimensions, vertical padding/borders, and expected content-edge gaps of +9px, +1px, and -8px. The 5px padding-plus-border contribution is distinguished from the independent adjoining margins. |
+| Validate focused regression | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsKeepMarginsWithPaddingAndBorders$' -count=1 -v`. |
+| Preserve scope and test organization | Complete | 100% | Test-only addition in existing `layout_test.go`; no production changes, no new test file, direct commits to `main`. CI ignored. |
