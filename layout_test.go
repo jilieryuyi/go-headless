@@ -11078,6 +11078,32 @@ func TestLayoutEmptyTopMarginStrutDoesNotSkipPastFirstChildBFC(t *testing.T) {
 
  
 
+// Stage 1525: do not recurse through a layout box that does not represent
+// the first flattened in-flow DOM child.
+func TestLayoutEmptyTopMarginStrutRejectsMismatchedFirstChildBox(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 12px; }
+		.first { height: 0; margin-top: 90px; }
+	</style></head><body>
+		<div class="outer"><div class="first"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := doc.QuerySelector(".outer").node
+	box := &LayoutBox{
+		TagName: "div",
+		authoredTopMargin: 12,
+		Children: []*LayoutBox{{TagName: "not-first"}},
+	}
+	got := emptyBlockTopMarginStrut(node, box, collectCSSRules(doc))
+	if got.positive != 12 || got.negative != 0 {
+		t.Fatalf("top-edge extrema with mismatched child box = (+%v,%v), want (+12,0); mismatched layout boxes must not be traversed", got.positive, got.negative)
+	}
+}
+
 // Stage 1524: non-whitespace inline content before the first block prevents
 // its top margin from collapsing through the parent's top edge.
 func TestLayoutEmptyTopMarginStrutStopsAtLeadingInlineText(t *testing.T) {
