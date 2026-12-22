@@ -1956,7 +1956,6 @@ func TestLayoutInlineContentStopsEmptyBlockMarginCollapseBetweenBFCs(t *testing.
 	}
 }
 
-
 func TestLayoutDisplayNoneDescendantDoesNotBlockEmptyMarginCollapseBetweenBFCs(t *testing.T) {
 	source := `<html><head><style>
 		body { margin: 0; }
