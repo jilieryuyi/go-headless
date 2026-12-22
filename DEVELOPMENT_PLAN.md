@@ -1889,3 +1889,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent an atomic inline-level layout box from collapsing its margins with adjacent block siblings | Implemented; regression added; local validation pending | 100% implementation and test authoring | `layoutBlock` now resets pending block adjacency before laying out an atomic inline-level box and leaves adjacency reset after it. The atomic box remains represented in this block-layout subset, but its inline outer display type separates both neighboring block margins. Added one grouped regression in `layout_test.go` with positive margins on both sides (18px leading gap and 40px trailing gap) so collapse cannot accidentally pass due to opposite-sign arithmetic. No new test file. CI ignored. |
+
+
+### Stage 1365 — atomic inline margin boundaries after display:contents promotion
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a block-flow atomic inline box promoted through `display:contents` still separates adjacent block margins | Regression added; local validation pending | 100% test authoring | Added `TestLayoutPromotedAtomicInlineBlockSeparatesAdjacentBlockMargins` to the existing layout test file. It checks the promoted inline-block remains a layout child with its internal block content and preserves the independent 18px/40px margins on either side. This covers the `flattenedLayoutChildren` integration without adding another test file or changing production code. CI ignored. |
