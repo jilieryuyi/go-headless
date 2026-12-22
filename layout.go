@@ -309,8 +309,8 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 
 // shiftLayoutBoxY moves a laid-out subtree without changing its measured flow
 // contribution. It is used only for the visual content-edge correction of
-// consecutive empty promoted blocks inside a BFC; the parent flow cursor and
-// content-height calculation remain untouched.
+// consecutive empty promoted blocks; the parent flow cursor and content-height
+// calculation remain untouched.
 func shiftLayoutBoxY(box *LayoutBox, delta float64) {
 	if box == nil || delta == 0 {
 		return
