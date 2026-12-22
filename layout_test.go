@@ -5304,6 +5304,10 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		.min-over-max-border { box-sizing: border-box; width: 300px; min-width: 250px; max-width: 200px; padding-left: 10px; padding-right: 10px; margin-left: auto; margin-right: auto; }
 		.negative-min-ignored { width: 100px; min-width: -50px; margin-left: auto; margin-right: auto; }
 		.negative-max-ignored { width: 300px; max-width: -50px; margin-left: auto; margin-right: auto; }
+		.percent-min-centered { width: 100px; min-width: 50%; margin-left: auto; margin-right: auto; }
+		.percent-max-centered { width: 300px; max-width: 25%; margin-left: auto; margin-right: auto; }
+		.percent-border-min-centered { box-sizing: border-box; width: 100px; min-width: 50%; padding-left: 10px; padding-right: 10px; margin-left: auto; margin-right: auto; }
+		.percent-border-max-centered { box-sizing: border-box; width: 300px; max-width: 50%; padding-left: 10px; padding-right: 10px; margin-left: auto; margin-right: auto; }
 	</style></head><body><div class="wrap">
 		<div class="centered"></div>
 		<div class="left-auto"></div>
@@ -5320,6 +5324,10 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		<div class="min-over-max-border"></div>
 		<div class="negative-min-ignored"></div>
 		<div class="negative-max-ignored"></div>
+		<div class="percent-min-centered"></div>
+		<div class="percent-max-centered"></div>
+		<div class="percent-border-min-centered"></div>
+		<div class="percent-border-max-centered"></div>
 	</div></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
@@ -5329,7 +5337,7 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		t.Fatalf("unexpected layout structure: %+v", boxes)
 	}
 	children := boxes[0].Children[0].Children[0].Children
-	if len(children) != 15 { t.Fatalf("got %d boxes, want 15", len(children)) }
+	if len(children) != 19 { t.Fatalf("got %d boxes, want 19", len(children)) }
 	tests := []struct {
 		name string
 		wantWidth float64
@@ -5351,6 +5359,10 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		{name: "border-box min-width overrides max-width before centering", wantWidth: 230, wantLeft: 75, wantRight: 75},
 		{name: "negative min-width is ignored", wantWidth: 100, wantLeft: 150, wantRight: 150},
 		{name: "negative max-width is ignored", wantWidth: 300, wantLeft: 50, wantRight: 50},
+		{name: "percentage min-width is resolved against containing block", wantWidth: 200, wantLeft: 100, wantRight: 100},
+		{name: "percentage max-width is resolved against containing block", wantWidth: 100, wantLeft: 150, wantRight: 150},
+		{name: "border-box percentage min-width subtracts horizontal edges", wantWidth: 180, wantLeft: 100, wantRight: 100},
+		{name: "border-box percentage max-width subtracts horizontal edges", wantWidth: 180, wantLeft: 100, wantRight: 100},
 	}
 	for i, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
