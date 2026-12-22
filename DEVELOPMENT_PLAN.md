@@ -440,3 +440,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reduce peak Go linker scratch usage when running all packages | Implemented; Windows validation pending | 100% implementation | Full mode now runs `go list ./...`, then starts a separate `go test -p 1 <package> -count=1 -v -timeout 10s` process for each package, stopping at the first failure. Each process can release its `$WORK` directory before the next package is linked. Focused modes are unchanged. This reduces accumulated temporary artifacts but cannot compensate for a work/cache volume that is itself full. Commit `69f7a60`. |
+
+
+### Response-body over-limit regression timeout (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reduce oversized-body regression fixture cost without weakening the failure-path assertion | Implemented; focused rerun pending | 100% implementation | `TestPageResponseBodyFailuresPreserveCommittedState/body_exceeds_navigation_limit` now configures a 256-byte document limit and supplies a 257-byte candidate body. The stable baseline document remains below the limit. This keeps the test focused on preserving committed state after a body-limit error rather than allocating and reading a 16 MiB fixture. Commit `eff27f7`. The report omitted the blocked goroutine stack, so this is a focused test-cost reduction, not yet proof of the timeout's underlying cause. |
