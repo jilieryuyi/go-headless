@@ -14667,3 +14667,12 @@ Status: regression committed; local validation pending.
 - **Fix:** Replaced both guards with stepwise traversal and named checks: document roots, outer → middle (one child), middle → wrapper/filler (two children), wrapper → inner, inner → target, target → content (one child at each step).
 - **Geometry assertions:** Unchanged. **Production layout code:** Unchanged.
 - **Validation:** User-reported full-suite run exposed both guard failures; focused and full reruns after this correction are pending.
+
+
+### Stage 1313 — inline outer display boundaries in empty-block analysis
+
+- [x] Use the shared inline-outer classifier when deciding whether a descendant interrupts an empty block's margin strut.
+- [x] Extend grouped parent-edge margin tests with modern `inline flow` keyword orders.
+- [ ] Validate focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1313 record](development/1313-stage-inline-outer-empty-block-boundaries.md)
