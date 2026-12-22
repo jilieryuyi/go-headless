@@ -12365,49 +12365,64 @@ func TestLayoutAdjacentAtomicInlineBoxesKeepMixedSignMargins(t *testing.T) {
 // both modern inline flow-root keyword orders preserve separate margins
 // between neighboring block and atomic inline-level boxes.
 func TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins(t *testing.T) {
-	for _, display := range []string{"inline flow-root", "flow-root inline"} {
-		t.Run(strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
-			source := fmt.Sprintf(`<html><head><style>
-				html, body { margin: 0; }
-				.parent { display: flow-root; }
-				.first { height: 10px; margin-bottom: 12px; }
-				.atomic { display: %s; width: 40px; height: 10px; margin-top: -8px; margin-bottom: -15px; }
-				.atomic.second { margin-top: 6px; margin-bottom: 7px; }
-				.last { height: 10px; margin-top: -20px; }
-			</style></head><body><div class="parent">
-				<div class="first"></div>
-				<div class="atomic"></div>
-				<div class="atomic second"></div>
-				<div class="last"></div>
-			</div></body></html>`, display)
-			doc, err := parseDocument(strings.NewReader(source))
-			if err != nil { t.Fatal(err) }
-			boxes, err := doc.Layout(800, 600)
-			if err != nil { t.Fatal(err) }
-			parent := boxes[0].Children[0].Children[0]
-			if len(parent.Children) != 4 {
-				t.Fatalf("parent child boxes = %d, want first block, two inline flow-roots, and last block", len(parent.Children))
+	// Every accepted ordering of the inline, flow-root, and list-item
+	// display keywords must retain the same atomic outer-margin boundaries.
+	for _, display := range []string{
+		"inline flow-root", "flow-root inline",
+		"inline flow-root list-item", "inline list-item flow-root",
+		"flow-root inline list-item", "flow-root list-item inline",
+		"list-item inline flow-root", "list-item flow-root inline",
+	} {
+		for _, promoted := range []bool{false, true} {
+			name := "direct"
+			atomicMarkup := `<div class="atomic"></div><div class="atomic second"></div>`
+			if promoted {
+				name = "nested display contents"
+				atomicMarkup = `<div class="contents"><div class="contents"><div class="atomic"></div></div></div><div class="contents"><div class="atomic second"></div></div>`
 			}
-			first, atomicA, atomicB, last := parent.Children[0], parent.Children[1], parent.Children[2], parent.Children[3]
-			for i, atomic := range []*LayoutBox{atomicA, atomicB} {
-				if atomic.Content.Width != 40 || atomic.Content.Height != 10 {
-					t.Errorf("atomic box %d content size = %vx%v, want 40x10", i, atomic.Content.Width, atomic.Content.Height)
+			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.parent { display: flow-root; }
+					.contents { display: contents; }
+					.first { height: 10px; margin-bottom: 12px; }
+					.atomic { display: %s; width: 40px; height: 10px; margin-top: -8px; margin-bottom: -15px; }
+					.atomic.second { margin-top: 6px; margin-bottom: 7px; }
+					.last { height: 10px; margin-top: -20px; }
+				</style></head><body><div class="parent">
+					<div class="first"></div>
+					%s
+					<div class="last"></div>
+				</div></body></html>`, display, atomicMarkup)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				parent := boxes[0].Children[0].Children[0]
+				if len(parent.Children) != 4 {
+					t.Fatalf("parent child boxes = %d, want first block, two atomic inline flow-roots, and last block", len(parent.Children))
 				}
-			}
-			gaps := []struct {
-				name string
-				got, want float64
-			}{
-				{name: "block to atomic", got: atomicA.Content.Y - (first.Content.Y + first.Content.Height), want: 4},
-				{name: "atomic to atomic", got: atomicB.Content.Y - (atomicA.Content.Y + atomicA.Content.Height), want: -9},
-				{name: "atomic to block", got: last.Content.Y - (atomicB.Content.Y + atomicB.Content.Height), want: -13},
-			}
-			for _, gap := range gaps {
-				if gap.got != gap.want {
-					t.Errorf("%s content gap = %v, want %v for display %q", gap.name, gap.got, gap.want, display)
+				first, atomicA, atomicB, last := parent.Children[0], parent.Children[1], parent.Children[2], parent.Children[3]
+				for i, atomic := range []*LayoutBox{atomicA, atomicB} {
+					if atomic.Content.Width != 40 || atomic.Content.Height != 10 {
+						t.Errorf("atomic box %d content size = %vx%v, want 40x10", i, atomic.Content.Width, atomic.Content.Height)
+					}
 				}
-			}
-		})
+				gaps := []struct {
+					name string
+					got, want float64
+				}{
+					{name: "block to atomic", got: atomicA.Content.Y - (first.Content.Y + first.Content.Height), want: 4},
+					{name: "atomic to atomic", got: atomicB.Content.Y - (atomicA.Content.Y + atomicA.Content.Height), want: -9},
+					{name: "atomic to block", got: last.Content.Y - (atomicB.Content.Y + atomicB.Content.Height), want: -13},
+				}
+				for _, gap := range gaps {
+					if gap.got != gap.want {
+						t.Errorf("%s content gap = %v, want %v for display %q (%s)", gap.name, gap.got, gap.want, display, name)
+					}
+				}
+			})
+		}
 	}
 }
 
