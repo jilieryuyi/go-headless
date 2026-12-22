@@ -3823,3 +3823,24 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 The 60s full-suite timeout is diagnostic only. CI ignored completely.
+
+
+### Stage 1611 — Attribute Document required-argument test package timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `TestPageEvalDocumentMethodsRequireArguments` | Source audit complete | 100% | Existing test navigates to a small static document, installs an OnChange counter, evaluates omitted-argument TypeError checks for six Document methods, then checks valid `createElement("section")` behavior and no mutation notifications. |
+| Inspect failure evidence | Insufficient to identify a test-local defect | 100% | The provided output is truncated immediately after the package alarm and reports the test as `(0s)`. No assertion, panic originating in the test, local watchdog, or goroutine frames for the test body are present. |
+| Attribute 10s timeout | Aggregate package timeout remains the leading explanation | 75% | `go test -timeout 10s` applies to the entire package test binary, not independently to each test. A test shown at `(0s)` can simply be the test running when the accumulated package deadline expires. |
+| Verify focused test and aggregate suite | Awaiting user local run | 0% | Run focused test with 15s, then the full suite with 60s. If focused fails, provide complete untruncated output. |
+| Avoid speculative code/test changes | Complete | 100% | No production code change and no additional test file; keep coverage grouped in `page_test.go`. CI ignored completely. |
+
+Recommended PowerShell commands:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageEvalDocumentMethodsRequireArguments$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+CI ignored completely.
