@@ -1978,6 +1978,15 @@ func TestLayoutFloatAndClearFormattingContextBoundaries(t *testing.T) {
 		{name: "strict containment establishes BFC", style: map[string]string{"contain": "strict"}, wantBFC: true},
 		{name: "size containment alone does not establish BFC", style: map[string]string{"contain": "size"}, wantBFC: false},
 		{name: "style containment alone does not establish BFC", style: map[string]string{"contain": "style"}, wantBFC: false},
+		{name: "layout and style containment establish BFC", style: map[string]string{"contain": "layout style"}, wantBFC: true},
+		{name: "paint and style containment establish BFC", style: map[string]string{"contain": "paint style"}, wantBFC: true},
+		{name: "size and layout containment establish BFC", style: map[string]string{"contain": "size layout"}, wantBFC: true},
+		{name: "inline-size and paint containment establish BFC", style: map[string]string{"contain": "inline-size paint"}, wantBFC: true},
+		{name: "size and style containment alone do not establish BFC", style: map[string]string{"contain": "size style"}, wantBFC: false},
+		{name: "inline-size and style containment alone do not establish BFC", style: map[string]string{"contain": "inline-size style"}, wantBFC: false},
+		{name: "duplicate layout containment is invalid", style: map[string]string{"contain": "layout layout"}, wantBFC: false},
+		{name: "conflicting size containment tokens are invalid", style: map[string]string{"contain": "size inline-size layout"}, wantBFC: false},
+		{name: "composite and individual containment tokens cannot combine", style: map[string]string{"contain": "content layout"}, wantBFC: false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
