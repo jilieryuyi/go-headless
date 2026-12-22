@@ -3947,3 +3947,11 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Scope audit:** every remaining occurrence of `diagnosticPhase` belongs to the adjacent async execution-failure/microtask test, which declares `var diagnosticPhase atomic.Value` locally.
 - **Action:** no additional code change; changing current source without a remaining defect would be unsafe. Ensure the local checkout is updated from origin/main before rerunning.
 - **Validation:** source audit only; local full-suite result still pending. CI ignored.
+
+
+## 2026-12-23 — Nil-pointer panic in async execution-failure regression
+
+- **Failing test:** `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`.
+- **Change:** the custom `ScriptExecutorFunc` previously accessed `execution.Record.SourceURL.Path` directly in multiple branches. The URL may be nil on a partial/error execution record, so the test itself could panic before reporting the underlying behavior. It now checks `SourceURL != nil`, stores the path in a local string, and uses that safe value for all path comparisons.
+- **Commit:** `75dcd33134a6a1607e05264152907b59fba59af6`.
+- **Validation:** source change committed; full local `go test ./... -count=1 -v -timeout 10s` remains pending user execution. CI ignored.
