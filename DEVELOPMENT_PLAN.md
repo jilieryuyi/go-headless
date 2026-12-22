@@ -4945,3 +4945,14 @@ go test ./... -count=1 -v -timeout 300s
 | Regression coverage | Existing cases retained | 100% | Reuses the two overlay cases in TestLayoutChildlessOverflowClipMarginsUseComputedAxes; no new test file or redundant test added. |
 | Validate focused regression and full suite | Pending user execution | 0% validation | Run go test ./... -run '^TestLayoutChildlessOverflowClipMarginsUseComputedAxes$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. Ignore CI. |
 | Branch and file discipline | Complete | 100% | Direct main update; production fix in css.go, tests remain grouped in layout_test.go. |
+
+
+### Stage 1682 — Cover overlay values through the overflow shorthand (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reconcile reported failures with current main | Completed | 100% source audit | The supplied log used stale expectations for the BFC integration test (50/80 instead of the current 80/110 assertions) and did not include the committed overlay parser acceptance. No production change was justified by that stale log; local checkout synchronization remains unverified. |
+| Extend overlay shorthand regression coverage | Implemented; validation pending | 100% implementation | Added cases for `overflow: overlay`, `overflow: visible overlay`, and `overflow: clip overlay` to the existing computed-axis/empty-through matrix. This exercises shorthand validation and expansion as well as visible/clip cross-axis coercion. |
+| Preserve test organization and scope | Complete | 100% | Reused `layout_test.go`; no new test file and no change to layout algorithms. |
+| Validate current main checkout | Pending user execution | 0% validation | First synchronize local main with `git pull --ff-only origin main`; then run `go test ./... -run '^(TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow|TestLayoutChildlessOverflowClipMarginsUseComputedAxes)$' -count=1 -v` and `go test ./... -count=1 -v -timeout 300s`. Do not claim validation until the user reports results. Ignore CI completely. |
+| Branch and file discipline | Complete | 100% | Direct main update; related cases remain grouped in the existing layout test. |
