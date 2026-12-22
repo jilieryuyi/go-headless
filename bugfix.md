@@ -2141,3 +2141,14 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Test commit:** `0e7bc5db567ee11f40da4dc6f87015afc39b1588`.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1279](docs/development/1279-stage-border-box-nested-bfc-indefinite-percentage-min-height.md).
+
+
+## Stage 1280 — ancestor max-height and nested percentage definiteness
+
+- **Coverage gap:** Stages 1276–1279 covered ancestors whose auto heights are constrained by min-height. The complementary case—an auto-height ancestor capped by max-height—needed direct coverage for nested percentage max-height.
+- **Regression:** Added `TestLayoutNestedBFCBorderBoxPercentageMaxHeightIgnoresAncestorMaxHeightDefiniteness` to existing `layout_test.go`.
+- **Expected geometry:** Outer used content height is 100px; nested content remains 140px with 30px vertical padding/borders; descendant percentage height remains unresolved at 140px.
+- **Production code:** No change; regression coverage only.
+- **Test commit:** `28a073547f57ed9931fe05e26e0d12eb15bcdac4`.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1280](docs/development/1280-stage-ancestor-max-height-percentage-definiteness.md).
