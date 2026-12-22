@@ -2758,3 +2758,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify that leading/trailing inline content and a nested BFC jointly preserve independent top/bottom margin-collapse barriers after nested `display:contents` flattening | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyMarginStrutsRespectInlineAndBFCBoundariesTogether` to the existing `layout_test.go`. The fixture places leading text, a nested `flow-root` with extreme descendant margins, and trailing inline content inside flattened wrappers; external extrema must remain the parent's +11px top and +13px bottom. No production change or new test file. CI ignored. |
+
+
+### Stage 1533 — overflow:clip through-struts stop at promoted inline edges
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent an empty descendant's top and bottom margins from being merged through both `overflow:clip` edges when leading or trailing inline content interrupts the flattened child sequence | Production fix and regression committed; local validation pending | 100% implementation | Updated both top- and bottom-edge clip-through checks to require the empty descendant to be both the first and last in-flow block child. This prevents inline content, which is excluded from the block-child count, from being overlooked. Added `TestLayoutOverflowClipEmptyThroughStrutStopsAtPromotedInlineEdges` to existing `layout_test.go`, covering leading text and trailing inline content through nested `display:contents`. CI ignored. |
