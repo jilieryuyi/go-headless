@@ -16395,7 +16395,7 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 			}
 		}
 	}
-	for name, box, want := range []struct {
+	for _, tc := range []struct {
 		name string
 		box *LayoutBox
 		want float64
@@ -16405,8 +16405,8 @@ func TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry(t *testing
 		{"middle ancestor", middleBase, 50},
 		{"overflow clip", clipBase, 40},
 	} {
-		if box.Content.Height != want {
-			t.Errorf("%s content height = %v, want fixed CSS height %vpx", name, box.Content.Height, want)
+		if tc.box.Content.Height != tc.want {
+			t.Errorf("%s content height = %v, want fixed CSS height %vpx", tc.name, tc.box.Content.Height, tc.want)
 		}
 	}
 	if flowBase.Content.Height != 10 || flowBoxFlow.Content.Height != 10 || flowBoxInner.Content.Height != 10 {
