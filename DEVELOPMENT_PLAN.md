@@ -3463,3 +3463,17 @@ go test . -run '^FuzzCSSDeclarationStructuralInvariants$' -count=1 -v -timeout 3
 ```
 
 Do not classify the CSS parser as defective unless the isolated seed reproduces the hang or the complete goroutine dump identifies a parser loop. A package timeout during fuzz seed execution is not, by itself, proof of a seed-specific failure.
+
+
+### Stage 1590 — Runtime owner concurrent close waits for cleanup completion (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit Runtime owner shutdown and defer ordering | Source audit complete | 100% | pageRuntimeOwner.run invokes the optional cleanup handler before closing owner.done; close waits on that channel after the idempotent stop signal. |
+| Add a deterministic concurrent-close regression around a blocked cleanup handler | Implemented; local verification pending | 100% | Added TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler to existing page_test.go. It proves both the first and concurrent second close remain blocked while cleanup is held, then both return after cleanup is released. |
+| Verify the regression repeatedly and run the relevant package tests | Awaiting local output | 0% | Run the focused test repeatedly before the complete local suite. This is lifecycle coverage, not a claim that the reported package timeout is fixed. CI is ignored. |
+
+Focused PowerShell command:
+```powershell
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=30 -v -timeout 30s
+```
