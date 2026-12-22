@@ -15302,3 +15302,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure wrapped `InterruptedError` remains detectable across the GoError/Callable boundary | Implemented; local validation pending | 100% implementation | `Exception.Unwrap()` no longer relies on a GoError prototype-chain check; ordinary errors remain catchable because the uncatchable marker is still required. |
+
+
+### Stage 1561 — nested overflow:clip interior sibling margin isolation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify interior sibling margin extrema inside a multi-child `overflow:clip` do not move the clip's outer ancestors or adjacent siblings | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedOverflowClipInternalSiblingMarginsDoNotMoveOuterFlow` to the existing `layout_test.go`. Compares baseline, large-positive, and large-negative middle-child margins while holding first/last child margins and all ancestor heights constant. Checks parent BFC, preceding/following siblings, ordinary ancestor, and clip geometry; includes a hidden extreme-margin sibling. No production change or new test file. Test commit: `6d66dde2473cd28010ca37d78775f5288cb4b688`. Focused/full local validation pending; CI ignored. |
+
+- [Stage 1561 record](development/1561-stage-nested-clip-interior-margin-isolation.md)
