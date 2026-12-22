@@ -5014,3 +5014,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Code commit:** `841232c0dc695bc8db05e21b7326431d73b7671e`.
 - **Validation:** Implementation committed directly to `main`; focused repeated test and full local suite are pending user execution. Do not claim a pass before receiving the test result.
 - **CI:** Ignored completely.
+
+
+
+### BF-183 — Repeated required-fetch-wins regression after async execution accounting change
+
+- **Symptom:** The user again reports `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` failing with `committed script bytes = 4194339`, expected `12582947` (defer plus three 4 MiB async scripts).
+- **Current-main inspection:** The Stage 1672 implementation is present: async completion invokes `execute(..., false)`, while required/defer/inline execution includes pending async reservations. The async commit checkpoint removes uncommitted sibling reservations before comparing the current response against the remaining aggregate.
+- **Status:** Not resolved by the previous patch in the user's reported run. Do not claim the regression fixed and do not weaken the test.
+- **Required discriminator:** Obtain `git rev-parse HEAD`, `git status --short`, and `git log -1 --oneline` from the exact local checkout that ran the failing test. Confirm whether it includes `841232c0dc695bc8db05e21b7326431d73b7671e`.
+- **Next investigation if the patch is present:** Determine which path rejects the second async response or terminates the worker pool. Instrument/trace the worker fetch result, `asyncScriptBudget.Used()`, `asyncCommittedSourceBytes`, `committedAggregateBytes`, `candidate.budget.Reserve`, and Runtime-owner completion error; retain the original test's exact byte/resource-count expectations.
+- **Tests:** Existing regression remains in `page_pipeline_test.go`; no new test file.
+- **CI:** Ignored completely.
