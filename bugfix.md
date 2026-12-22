@@ -2996,3 +2996,8 @@ Added direct assertions for the expected positive and negative extrema of the ne
 ### BF-064 follow-up — split top and bottom edge diagnostics
 
 Extended the existing signed-margin regression matrix to assert the positive and negative extrema collected independently by `emptyBlockTopMarginStrut` and `emptyBlockBottomMarginStrut`. Combined with the through-strut assertion, failures now localize to top-chain collection, bottom-chain collection, strut union, or later parent-flow sizing. Production code remains unchanged pending local test evidence.
+
+
+### BF-064 follow-up — clarify the bottom-edge reconstruction invariant
+
+Updated comments in `layout.go` that had become contradictory: the implementation explicitly walks the empty descendant bottom edge and then unions the root `bottomMarginStrut`; it does not rely on the root strut alone. The root union preserves previously accumulated extrema and is idempotent under max-positive/min-negative aggregation. This is documentation-only; no production behavior changed. Local test output is still required before selecting an algorithm fix.
