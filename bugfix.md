@@ -3519,3 +3519,13 @@ The test places an `overflow:clip` wrapper between BFC-isolated siblings inside 
 No production code change was made in this stage. The new regression must be run locally to confirm the current layout implementation matches the CSS margin-collapse expectations. All coverage remains grouped in `layout_test.go`.
 
 **Status:** regression and documentation committed to `main`; focused and full local Go validation pending user execution. CI ignored.
+
+## Stage 1516 — empty descendant margin struts through overflow:clip
+
+Added table-driven `TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough` to the existing `layout_test.go`.
+
+The test places an empty block inside an `overflow:clip` wrapper between BFC-isolated siblings. It checks that the empty descendant's top and bottom margins, together with the wrapper's own margins, collapse through the wrapper and join the adjacent sibling struts. Three cases cover all-positive, mixed-sign, and all-negative values. Assertions check both external gaps and confirm that the wrapper and empty descendant retain zero content height.
+
+No production code change was made. Local execution is required to verify whether the existing layout engine computes these empty-block margin struts correctly. Tests remain grouped in `layout_test.go`.
+
+**Status:** regression and documentation committed to `main`; focused and full local Go validation pending user execution. CI ignored.
