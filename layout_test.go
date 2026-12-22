@@ -13960,3 +13960,77 @@ func TestLayoutNestedBFCOverflowAutoHeightScrollContainerDoesNotResolveDescendan
 			target.Content.Height, content.Content.Height)
 	}
 }
+
+// Stage 1510: overflow:scroll (including the axis longhand form) preserves auto-height BFC indefiniteness.
+func TestLayoutNestedBFCOverflowScrollAutoHeightDoesNotResolveDescendantPercentageMinMaxHeight(t *testing.T) {
+	for _, overflow := range []struct {
+		name        string
+		declarations string
+	}{
+		{name: "shorthand", declarations: "overflow: scroll;"},
+		{name: "y-axis", declarations: "overflow-x: visible; overflow-y: scroll;"},
+	} {
+		t.Run(overflow.name, func(t *testing.T) {
+			source := `<!doctype html><html><head><style>
+				html, body { margin: 0; }
+				.outer { display: flow-root; height: 400px; }
+				.scroller { OVERFLOW_DECLARATIONS }
+				.inner { display: flow-root; box-sizing: content-box; min-height: 60%; max-height: 40%; padding: 10px 0; border: 5px solid; }
+				.target { display: flow-root; height: 50%; }
+				.content { height: 40px; }
+				.filler { height: 60px; }
+			</style></head><body><main class="outer"><section class="scroller"><article class="inner"><nav class="target"><p class="content"></p></nav></article><footer class="filler"></footer></section></main></body></html>`
+			source = strings.Replace(source, "OVERFLOW_DECLARATIONS", overflow.declarations, 1)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var findBox func([]*LayoutBox, string) *LayoutBox
+			findBox = func(nodes []*LayoutBox, tag string) *LayoutBox {
+				for _, node := range nodes {
+					if node.TagName == tag {
+						return node
+					}
+					if found := findBox(node.Children, tag); found != nil {
+						return found
+					}
+				}
+				return nil
+			}
+			outer := findBox(boxes, "main")
+			scroller := findBox(boxes, "section")
+			inner := findBox(boxes, "article")
+			target := findBox(boxes, "nav")
+			content := findBox(boxes, "p")
+			filler := findBox(boxes, "footer")
+			if outer == nil || scroller == nil || inner == nil || target == nil || content == nil || filler == nil {
+				t.Fatalf("missing overflow:scroll fixture boxes: outer=%v scroller=%v inner=%v target=%v content=%v filler=%v",
+					outer, scroller, inner, target, content, filler)
+			}
+			if len(outer.Children) != 1 || outer.Children[0] != scroller ||
+				len(scroller.Children) != 2 || scroller.Children[0] != inner || scroller.Children[1] != filler ||
+				len(inner.Children) != 1 || inner.Children[0] != target ||
+				len(target.Children) != 1 || target.Children[0] != content {
+				t.Fatal("overflow:scroll fixture boxes are not in the expected BFC ancestry")
+			}
+			const epsilon = 1e-9
+			verticalEdges := inner.PaddingTop + inner.PaddingBottom + inner.BorderTop + inner.BorderBottom
+			if math.Abs(outer.Content.Height-400) > epsilon ||
+				math.Abs(scroller.Content.Height-130) > epsilon ||
+				math.Abs(inner.Content.Height-40) > epsilon ||
+				math.Abs(verticalEdges-30) > epsilon ||
+				math.Abs(filler.Content.Height-60) > epsilon {
+				t.Errorf("outer/scroller/inner content/filler/inner edges = %v/%v/%v/%v/%v, want 400/130/40/60/30",
+					outer.Content.Height, scroller.Content.Height, inner.Content.Height, filler.Content.Height, verticalEdges)
+			}
+			if math.Abs(target.Content.Height-40) > epsilon || math.Abs(content.Content.Height-40) > epsilon {
+				t.Errorf("descendant percentage height unexpectedly resolved: target/content = %v/%v, want natural 40/40",
+					target.Content.Height, content.Content.Height)
+			}
+		})
+	}
+}
