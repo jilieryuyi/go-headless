@@ -4822,3 +4822,13 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Fix:** Check `o.stop` and `ctx.Done()` in a non-blocking preflight at the beginning of every event-loop iteration. Once shutdown is observable, return immediately; the deferred `closePendingHostCompletions` drains the queue and invokes discard callbacks outside the mutex.
 - **Regression coverage:** Existing `TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics` plus `TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner` exercise shutdown drain and callback safety. Tests remain in `page_test.go`.
 - **Validation:** Source change committed; focused repeated and full local tests pending. CI ignored.
+
+
+### BF-166 — Parent-context cancellation must drain accepted pending completions exactly once
+
+- **Target:** `pageRuntimeOwner.run` cancellation exit and deferred `closePendingHostCompletions`.
+- **Risk:** Explicit `close()` and parent-context cancellation should have identical pending-completion ownership semantics. Accepted but unapplied completions must not be silently abandoned or applied after the owner context is canceled.
+- **Regression:** Added `TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions` to existing `page_test.go`. It blocks an active request, queues a completion, cancels the owner context, releases the request, and verifies the active request returns `context.Canceled`, the completion apply callback is never called, and its discard callback receives `errPageRuntimeOwnerClosed` exactly once.
+- **Production assessment:** The existing deferred drain handles both cancellation and explicit stop. No production change was justified by source inspection; the new test protects the shared exit invariant.
+- **Validation:** Test and docs committed; repeated focused and full local Go runs pending. CI ignored.
+- **Organization:** Existing `page_test.go`; no new test file.
