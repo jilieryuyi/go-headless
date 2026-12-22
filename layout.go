@@ -99,7 +99,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		!establishesBlockFormattingContext(style) &&
 		!establishesBlockFormattingContext(computeNodeStyle(firstBlockChild, rules)) &&
 		box.BorderTop == 0 && box.PaddingTop == 0 &&
-		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto")) &&
+		layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight) &&
 		minHeightAllowsMarginCollapse
 	if collapseFirstChildTop {
 		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"])
@@ -154,7 +154,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		!establishesBlockFormattingContext(style) &&
 		!establishesBlockFormattingContext(computeNodeStyle(lastBlockChild, rules)) &&
 		box.BorderBottom == 0 && box.PaddingBottom == 0 &&
-		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto")) &&
+		layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight) &&
 		zeroMinHeight &&
 		layoutMaxHeightAllowsMarginCollapse(style["max-height"], hasDefiniteHeight)
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
@@ -233,6 +233,20 @@ func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 		last = child
 	}
 	return last
+}
+
+// layoutHeightAllowsMarginCollapse reports whether height is auto for
+// parent/child margin adjacency. An unresolved percentage height computes
+// as auto; a percentage with a definite containing block remains a barrier.
+func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool {
+	value = strings.TrimSpace(value)
+	if value == "" || strings.EqualFold(value, "auto") {
+		return true
+	}
+	if _, ok := layoutPercentValue(value); ok {
+		return !hasDefiniteHeight
+	}
+	return false
 }
 
 // layoutMaxHeightAllowsMarginCollapse reports whether max-height is inactive
