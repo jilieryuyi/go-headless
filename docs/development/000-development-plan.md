@@ -12881,8 +12881,24 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Preserve the committed-navigation success contract when Page.Close or a newer navigation retires the realm after commit.
 - [x] Add `TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation` to existing `page_test.go`; it holds an old-owner request to force the interleaving.
 - [x] Keep tests grouped in `page_test.go`; no new test file.
-- [ ] Await user-run focused/full local validation of this stage's new regression and production fix.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after this stage's production fix and regression were added.
 - [x] Ignore CI results completely.
 
 **Implementation commits:** `9492f91cd252972ad197fb4d98d3b0c0ab46d147`, `38dee785917c9c5025b3ec26ab18a89d739097eb`, `0f0866b7160ee4ce174e910b4bc4660ab032de84`.
-**Validation:** The full-suite success reported in this turn preceded Stage 1550's changes; Stage 1550 itself remains unverified locally.
+**Validation:** User subsequently reported the full local suite passed after Stage 1550's changes; the command was not repeated.
+
+
+### Stage 1551 — Overlapping committed navigations and stale lifecycle suppression
+
+- [x] Record user-reported full-suite success after Stage 1550; do not rerun the command.
+- [x] Audit commit serialization: each candidate publishes its Document/owner under `navMu`; old-owner shutdown is deliberately outside the lock.
+- [x] Confirm a later navigation may commit while an earlier committed Navigate is blocked draining the owner that preceded it.
+- [x] Add `TestPageNewerNavigationCommitRetiresOlderPostCommitLifecycle` to existing `page_test.go`.
+- [x] Force the interleaving by holding the initial Runtime owner, committing a first replacement, then committing a second replacement before releasing the initial owner.
+- [x] Assert the first Navigate still returns success, the second Document remains active, only the latest navigation emits OnLoad, and the intermediate Runtime owner is closed.
+- [ ] Await user-run local validation of the Stage 1551 regression test.
+- [x] No production change: current active Document/generation/owner checks correctly suppress stale lifecycle work in this reviewed interleaving.
+- [x] Ignore CI results completely.
+
+**Implementation commit:** `c8b190d92177e3219763af2cfc4190b95d7a827e`.
+**Validation:** Stage 1551's new regression test has not yet been run locally.
