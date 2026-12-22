@@ -13921,3 +13921,5 @@ Status: regression committed; local validation pending.
 - [x] Add a nested-contents regression covering box omission, promoted child order/geometry, hidden descendants, and wrapper margin/padding isolation.
 - [ ] Add focused margin-collapse and inherited-style regressions for promoted descendants.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [x] Extend the nested-contents regression to verify inherited RTL direction on a promoted child and sibling margin collapse across nested contents wrappers.
