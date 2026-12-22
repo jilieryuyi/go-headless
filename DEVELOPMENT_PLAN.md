@@ -2088,3 +2088,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify definite percentage min-height keeps the margin-collapse barrier while converting border-box minimum size to content height | Regression coverage committed; local validation pending | 100% implementation | Extended the existing sibling empty-block margin-collapse table with a border-box case: a 200px definite containing block, `min-height:50%`, 5px top/bottom padding, and 2px top/bottom borders. The used border-box minimum is 100px, so content height must be 86px after subtracting 14px of vertical inner edges; adjoining margins remain separated and the sibling gap remains 160px. Also asserts the 100px content-box counterpart. Tests remain grouped in `layout_test.go`; no production change or new test file. Local validation pending; CI ignored. |
+
+
+### Stage 1424 — percentage max-height with border-box edges
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover a positive definite percentage max-height on a border-box empty candidate with vertical padding and borders | Regression test committed; local validation pending | 100% implementation | Extended the existing empty-sibling margin-collapse table with a 200px definite containing block and `box-sizing:border-box; max-height:50%`, plus 5px vertical padding and 2px vertical borders. A positive max-height is a barrier to empty-through collapse even though it does not force natural content height above zero; the physical 14px vertical edges still contribute to the following-flow gap, making the expected gap 74px (20px leading adjoining margin + 14px edges + 40px trailing adjoining margin). Content height remains zero. Tests remain in `layout_test.go`; no production change or new test file. Local validation pending; CI ignored. |
