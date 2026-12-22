@@ -820,3 +820,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Correct both cases whose containing block is RTL to expect margin-left:-80px. No production code change was required. |
 | Regression | Updated the existing grouped RTL layout test in layout_test.go; no new test file. |
 | Validation | User-provided failing output identified the mismatch; corrected test is committed directly to main. Focused and full local Go execution remain pending. CI is ignored. |
+
+
+## BF-095 — Layout regressions asserted incorrect child counts and hierarchy
+
+| Field | Details |
+|---|---|
+| Symptom | Empty-block percentage min-height subtests reported 3 child boxes instead of 4; the RTL width test failed its initial layout-structure assertion. |
+| Root cause | The empty-block fixture creates exactly three direct children (before, empty, after), while its count assertion expected four. The RTL fixture creates one html root, one body, two body wrappers, and four children in the RTL wrapper, but the test incorrectly expected the wrapper child count to be one. |
+| Fix | Change the empty-block count expectation to three while retaining the existing indexes. Replace the RTL compound assertion with explicit checks for root, body, two body children, and four RTL-wrapper children. |
+| Regression | Both corrections remain in the existing layout_test.go. All CSS geometry and margin expectations remain unchanged; no production code change. |
+| Validation | Committed directly to main based on the user's test output. Focused and full local Go execution remain pending; CI is ignored. |
