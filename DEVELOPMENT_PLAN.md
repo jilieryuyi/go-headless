@@ -2314,3 +2314,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Broaden BF-064 regression coverage across signed-margin edge permutations | Added to existing regression matrix; local validation pending | 100% test implementation | Added a reversed mixed-sign arrangement (negative outer top / positive outer bottom / positive inner top / negative inner bottom) and a case where the nested bottom-edge negative extreme dominates the positive maximum. The latter expects the containing content height to clamp at zero, matching the layout engine's non-negative used content-height constraint. This complements the original 20/-10/-5/15 case and positive/all-negative controls. All cases remain in `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut` in `layout_test.go`; no new test file and no production algorithm change. CI ignored. |
+
+
+### Stage 1474 — assert nested empty-strut extrema independently
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Separate margin-strut aggregation failures from parent-height accounting failures | Added assertions; local validation pending | 100% test implementation | The existing signed-margin matrix now checks the computed through-strut positive and negative extrema independently of the parent content-height assertion. This distinguishes a lost positive/negative extreme in `emptyBlockMarginStrut` from a later cursor/height accounting error. No production code or test files added. CI ignored. |
