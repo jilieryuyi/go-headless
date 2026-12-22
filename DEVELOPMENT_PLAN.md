@@ -3408,3 +3408,21 @@ Changes remain in existing page_test.go.
 | Re-run focused repeated regression and full local suite | Awaiting user run | 0% | No test output has been provided since the prior bounded-wait change. This is a test-harness correctness fix, not a production Browser.Close fix. CI ignored. |
 
 Change remains in existing page_test.go.
+
+
+### Stage 1587 — Reconfirm Page.Close concurrency timeout and isolate the blocking boundary (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reconcile the latest user-reported full-suite failure with current main | Source and test re-audit complete; stack evidence incomplete | 70% | Latest report still identifies `TestPageConcurrentCloseWaitsForCleanup` under `go test ./... -count=1 -v -timeout 10s`. Re-read current `Page.Close`, `Browser.Close`, `pageRuntimeOwner.close/run`, and the complete grouped regression in existing `page_test.go`. The test deliberately holds `page.jsMu`; the first Close is expected to stop the owner before waiting for that lock, while the second Close must wait for the first cleanup. The report supplied so far does not include the goroutine frames needed to identify whether the block is in Runtime-owner shutdown, state-lock cleanup, or deferred Browser cleanup. |
+| Make a production synchronization change | Not started; evidence required | 0% | Do not change production lock ordering or weaken the regression based only on the timeout summary. The owner shutdown path already has stop-driven Runtime interruption for active JavaScript; a host callback or cleanup callback can still require stack-level confirmation. |
+| Capture an isolated complete goroutine dump and apply the smallest proven fix | Awaiting focused local output | 0% | Run the focused test with `GOTRACEBACK=all` and a 15-second isolated test deadline so the regression's bounded diagnostics can finish. Keep the test in existing `page_test.go`; do not add a new test file or increase the normal package timeout. |
+
+PowerShell diagnostic command:
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s *> D:\\page-close-debug.log
+Get-Content D:\\page-close-debug.log
+```
+
+The latest user report is recorded as a local test failure only. CI remains completely ignored; no CI status is inspected or used. Do not mark this item fixed until the focused regression and then the full local suite pass.
