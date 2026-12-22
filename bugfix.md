@@ -4291,3 +4291,13 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - This audit did not prove the reported timeout's root cause. No production synchronization or scheduler behavior was changed.
 - Next evidence: output from the Stage 1593 focused test, especially the executeDocumentScripts stalled goroutine dump.
 - Validation pending local execution. CI ignored completely.
+
+
+### BF-134 — Add fetcher and Runtime-owner state to async/defer timeout diagnostics
+
+- Extended the existing `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch` in page_pipeline_test.go; no new test file.
+- On either 3-second timeout, diagnostics now include started fetch paths, active and maximum concurrent fetch counts, Runtime-owner completion queue occupancy, and the full goroutine dump.
+- Fetcher counters and path snapshots are read under the fetcher's mutex to avoid introducing a test-side data race.
+- This remains diagnostic hardening, not a production fix. It should show whether the stall occurs before/after fetch completion and whether the owner completion queue is saturated.
+- Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`
+- Local validation pending. CI ignored completely.
