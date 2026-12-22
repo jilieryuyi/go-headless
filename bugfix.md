@@ -1318,3 +1318,16 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Finding:** the test fills the source budget with four 4 MiB repeated-`x` bodies, but used `headlessJSScriptExecutor`. Its assertions concern required/defer-vs-async fetch ordering, aggregate byte accounting, committed resources, and worker cleanup—not JavaScript semantics. The adjacent inverse-order budget test uses a no-op executor.
 - **Fix:** changed only this test's ScriptExecutorFunc to a no-op. Preserved all fetch delays, payload sizes, budget checks, committed-resource assertions, and active-worker checks. No production behavior changed. Commit `cf28c03`.
 - **Validation:** user locally ran the isolated regression and the paired inverse-order regressions with `-count=1 -v -timeout 30s`; both passed. The isolated test completed in about 0.11s, and the two-test command passed in about 0.23s. No goroutine dump was needed. Full repository validation remains pending. CI ignored.
+
+
+## Legacy CSS display BFC regression coverage (2026-12-22)
+
+- Added grouped geometry regressions for the legacy display values that the BFC classifier already recognizes but the existing margin-collapse test did not explicitly cover: `inline-block`, `table`, `inline-table`, `table-cell`, `table-caption`, `flex`, `inline-flex`, `grid`, and `inline-grid`.
+- All cases were added to the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table in `layout_test.go`; no new test file and no production-code change.
+- Commit: `be25adaec1831ed391d83b9e3ecc6971c484533b`.
+- **Validation:** implementation committed; local focused test and full suite have not yet been run. CI ignored.
+- Next commands (PowerShell):
+  ```powershell
+  go test . -run '^TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
