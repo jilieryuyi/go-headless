@@ -1,28 +1,26 @@
-# Stage 1276 — nested BFC min/max-height definiteness interaction
+# Stage 1276 — nested BFC percentage min-height with an indefinite containing block
 
 ## Goal
 
-Close the remaining regression boundary between percentage min/max-height constraints and percentage-height definiteness on an auto-height nested BFC.
+Verify that a percentage min-height does not resolve from an ancestor's min-height when that ancestor's own height remains auto.
 
-## Scope
+## Regression
 
-- Reuse the existing layout regression suite in `layout_test.go`; do not add a test file.
-- Exercise an auto-height nested BFC whose percentage min-height and percentage max-height both resolve against a definite ancestor.
-- Verify the CSS min-over-max rule for the BFC's used height.
-- Verify that the min/max constraints do not turn the BFC's auto specified height into a definite containing-block height for its descendants.
-- Keep the descendant percentage height unresolved and preserve its natural in-flow content height.
+Add one focused test to the existing `layout_test.go`:
+
+- Outer BFC has `height: auto` and a nonzero `min-height`.
+- Nested BFC has `min-height: 50%`; its containing block's height is still indefinite, so this percentage constraint must not create a used-height basis.
+- A descendant has `height: 50%`; the nested BFC's auto height remains indefinite, so the descendant percentage also remains unresolved.
+- Natural in-flow content determines the nested BFC's content height.
 
 ## Acceptance
 
-- [ ] Add the combined regression to `layout_test.go`.
-- [ ] Assert the nested BFC's constrained used height and content height.
-- [ ] Assert the descendant percentage height remains auto despite the BFC's min/max constraints.
-- [ ] Run the focused regression locally.
-- [ ] Run the full local Go test suite and vet.
-- CI results are intentionally ignored.
+- [ ] Add the grouped regression to `layout_test.go`; do not create another test file.
+- [ ] Assert the outer and nested BFC natural/used heights.
+- [ ] Assert the descendant percentage height remains auto and follows its natural content.
+- [ ] Run the focused regression, full local Go tests, and vet.
+- CI results are ignored.
 
 ## Status
 
-**PLANNED — implementation and validation not yet started.**
-
-This stage complements Stages 1270–1273 (auto-height definiteness under individual and combined min/max constraints) and Stage 1275 (descendant percentages under a constrained *specified* height). It must not change production layout behavior unless the new regression demonstrates a source-level defect.
+**PLANNED — source review found adjacent coverage for an empty block with an indefinite percentage min-height, but not this nested BFC/ancestor-min-height interaction.**
