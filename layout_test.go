@@ -4266,7 +4266,7 @@ func TestLayoutPercentageMinMaxHeightUsesBorderBoxParentContentHeight(t *testing
 }
 
 // Stage 1195: a non-zero min-height prevents first-child top-margin collapse.
-func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
+func TestLayoutMinHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
 	source := `<html><head><style>
 		html, body { margin: 0; }
 		.parent { min-height: 100px; }
@@ -4300,7 +4300,7 @@ func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 
 // Stage 1212: a specified max-height does not prevent first-child
 // parent/child margin collapse, whether or not it clamps content.
-func TestLayoutMaxHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
+func TestLayoutMaxHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
 		maxHeight string
@@ -4362,7 +4362,7 @@ func TestLayoutSpecifiedHeightAllowsFirstChildTopMarginCollapse(t *testing.T) {
 
 // A definite percentage min-height affects bottom-edge collapse, but does not
 // prevent the first in-flow child's top margin from collapsing with the parent.
-func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
+func TestLayoutDefinitePercentageMinHeightAllowsTopButBlocksBottomMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
 		childStyle string
