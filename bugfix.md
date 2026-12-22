@@ -5063,3 +5063,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** d3721c7184d5847b9ce2b0a97d98882f9a49e19d.
 - **Validation:** Implementation is committed. Focused and full local Go test results are pending user execution; do not claim this regression is validated yet.
 - **CI:** Ignored completely.
+
+
+### BF-186 — RTL block-width balancing leaks into atomic inline auto margins
+
+- **Reported failures:** Eight cases in TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero; observed horizontal auto margins 100/100 instead of 0/0 for modern inline flow-root boxes in RTL containing blocks.
+- **Root cause:** The prior fix restored atomic inline margins after resolveBlockWidth. That did not sufficiently isolate the atomic inline width calculation from the RTL block-level positive-free-space distribution path.
+- **Fix:** Before resolveBlockWidth, layoutBlock now copies the computed style for atomic inline boxes when either horizontal margin is auto, replacing only those auto sides with 0px in the copy. The original computed style remains unchanged and is used by the atomic-inline post-resolution logic. This prevents the block equation from allocating positive free space to inline-level auto margins in either direction. Fixed authored margins and ordinary block behavior are preserved.
+- **Files:** layout.go; plan/progress in DEVELOPMENT_PLAN.md. Existing LTR/RTL tests remain in layout_test.go; no new test file.
+- **Commit:** 200af209addd529b850b440d3220becd74582bf9.
+- **Validation:** Implementation committed; focused RTL and full local test results await user execution. Do not mark validated yet.
+- **CI:** Ignored completely.
