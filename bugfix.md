@@ -1092,3 +1092,15 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Source-review finding:** Each worker selects between `fetchCtx.Done()` and the buffered `jobs` channel. Once cancellation occurs, both cases can be ready; Go select does not prioritize the cancellation case. A worker may therefore dequeue another job after cancellation and invoke the fetcher with an already-canceled context.
 - **Impact:** A context-aware fetcher should return promptly, but an implementation that performs work before checking its context can delay worker shutdown. The queued-job cancellation regression currently checks terminal result count and final worker count, but does not assert that queued URLs were never started.
 - **Status:** Confirmed concurrency edge case and regression-coverage gap; not proven to be the reported aggregate-budget timeout's root cause. Production change is deferred until a deterministic regression can be added without weakening the existing owner-handoff contract.
+
+
+## BF-119 — Size query containers were missing BFC margin boundaries
+
+| Field | Details |
+|---|---|
+| Symptom | A block with `container-type: size` or `container-type: inline-size` could allow its in-flow child margins to collapse through the container. |
+| Root cause | `establishesBlockFormattingContext` recognized explicit `contain` and `content-visibility` modes but did not account for query-container types that imply layout containment. The CSS computed-style model also lacked the initial `container-type` value and keyword validation. |
+| Fix | Added `container-type: normal` to the modeled initial values; validate `normal`, `size`, `inline-size`, and `scroll-state`; classify `size` and `inline-size` as BFC roots. |
+| Regression | Extended the existing grouped `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table with size/inline-size positive cases and normal/scroll-state/invalid negative controls. No new test file. |
+| Scope | Margin boundary only. Container-query evaluation, query units, and full containment layout remain unsupported. |
+| Validation | Implementation and plan committed directly to `main`; focused/full local Go tests and vet pending. CI ignored. |
