@@ -6233,17 +6233,29 @@ func TestParseCSSDeclarationsRejectsStructurallyMalformedValues(t *testing.T) {
 }
 
 func TestCSSDeclarationStructuralInvariantMalformedNestedValueRecoversFollowingDeclaration(t *testing.T) {
-	const source = "color: fn([broken}); background: blue"
-	declarations := parseCSSDeclarations(source)
-	if _, exists := declarations["color"]; exists {
-		t.Fatalf("malformed nested value must be discarded, got color declaration: %#v", declarations["color"])
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{name: "mismatched closer inside function", source: "color: fn([broken}); background: blue"},
+		{name: "unclosed function", source: "color: fn(broken; background: blue"},
+		{name: "mismatched square closer", source: "color: [one}; background: blue"},
+		{name: "mismatched parenthesis closer", source: "color: (one]; background: blue"},
 	}
-	background, exists := declarations["background"]
-	if !exists {
-		t.Fatalf("parser failed to recover following declaration; got %#v", declarations)
-	}
-	if background.value != "blue" {
-		t.Errorf("recovered background = %q, want blue", background.value)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			declarations := parseCSSDeclarations(tt.source)
+			if _, exists := declarations["color"]; exists {
+				t.Fatalf("malformed nested value must be discarded, got color declaration: %#v", declarations["color"])
+			}
+			background, exists := declarations["background"]
+			if !exists {
+				t.Fatalf("parser failed to recover following declaration; got %#v", declarations)
+			}
+			if background.value != "blue" {
+				t.Errorf("recovered background = %q, want blue", background.value)
+			}
+		})
 	}
 }
 
