@@ -2688,3 +2688,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Restrict empty-block top-edge strut reconstruction to the first in-flow block child | Production fix and regression committed; local validation pending | 100% implementation | emptyBlockTopMarginStrut previously accumulated top margins from every child, allowing a later sibling with a larger margin-top to incorrectly influence the ancestor top edge. It now follows only the first in-flow block child (while preserving display:none, inline-level, BFC, and single-child overflow:clip boundaries). The existing overflow/display-contents integration fixture raises the second sibling top margin from 18px to 40px; the wrapper top extrema must remain controlled by the first sibling's 30px margin. No new test file. Run focused and full local Go tests; CI ignored. |
+
+
+### Stage 1523 — keep earlier sibling margins out of the parent bottom edge
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that the parent bottom-edge strut follows only the last in-flow block child, not an earlier sibling's larger bottom margin | Regression committed; local validation pending | 100% test implementation | Extended the existing promoted-empty-sibling overflow/contents integration fixture by raising the first sibling's bottom margin to 60px while retaining the final sibling's -20px bottom margin. The expected parent bottom extrema remain (+9,-20), proving the earlier sibling's margin does not leak onto the parent's bottom edge. This complements Stage 1522's first-child top-edge regression. No new test file or production change. Run focused and full local Go tests; CI ignored. |
