@@ -15343,3 +15343,12 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Verify three visible clip children retain pairwise margin-collapse geometry through an empty wrapper and nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyWrapperPreservesThreeChildClipSiblingGaps` to existing `layout_test.go`. Checks source-node mapping, 13px/35px pairwise gaps, and 78px clip/wrapper heights with hidden extreme-margin nodes interleaved. No production change or new test file. Test commit: `12a3d18621fe26bde6347a90a421da294c148b94`. |
 
 - [Stage 1564 record](development/1564-stage-nested-clip-sibling-gaps.md)
+
+
+### Stage 1566 — nested empty wrappers isolate clip interior margins from outer edge struts
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure interior sibling margin extrema inside a multi-child `overflow:clip` do not leak through nested ordinary empty wrappers' outer top/bottom edge struts | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyWrappersKeepClipInteriorMarginsOutOfOuterStruts` to the existing `layout_test.go`. Baseline and extreme middle-child margins are compared; outer, middle, and clip edge extrema are checked separately. Includes nested `display:contents`, hidden nodes, and DOM/layout mapping. No production change or new test file. Test commit: `0af3af0c89bc8136e1f778a5f15c9745ffc19315`. CI ignored. |
+
+- [Stage 1566 record](development/1566-stage-nested-clip-outer-strut-isolation.md)
