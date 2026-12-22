@@ -13074,3 +13074,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused Stage 1136–1143 regressions with a 10-second timeout.
 - [ ] Run broader layout tests and record actual results.
 - [ ] Continue reviewing other nested formatting boundaries; CI status is not a development gate.
+
+
+### Stage 1144 — visibility:hidden empty block margin struts
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a visibility:hidden empty block nested inside an empty separator; its positive and negative margins must join the empty-chain strut.
+- [x] Cover a nested visibility:hidden empty-block chain and verify descendant margins are included without adding content height.
+- [ ] Run focused Stage 1136–1144 regressions with a 10-second timeout.
+- [ ] Run broader layout tests and record actual results.
+- [ ] Investigate any failing regression before changing production margin-strut logic; CI status is not a development gate.
