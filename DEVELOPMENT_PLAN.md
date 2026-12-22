@@ -2002,3 +2002,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify percentage height, box-sizing, min/max-height clamps, and vertical edge conversion for empty atomic inline flow-root boxes | Regression coverage committed; local validation pending | 100% test implementation | Added six cases to existing `layout_test.go`: content-box/border-box 50% height, max-height 80px and min-height 120px under both sizing modes, including 14px vertical padding/border edges. No production change or new test file. CI ignored. |
+
+### Stage 1428 — percentage min/max-height clamps propagate used height to nested BFC descendants
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify percentage `max-height` clamping and percentage `min-height` overriding `max-height` on a definite border-box BFC, including descendant percentage-height resolution | Regression coverage committed; local validation pending | 100% test implementation | Added two subcases to existing `layout_test.go`. A 400px definite parent drives percentage constraints; 30px vertical padding/border is subtracted from the clamped 200px border-box, and the child resolves 50% against the resulting 170px content height (85px). Production code unchanged. CI ignored. |
