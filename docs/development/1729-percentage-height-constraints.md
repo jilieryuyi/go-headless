@@ -23,3 +23,7 @@ Added `TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstrai
 
 ## Validation
 The user reports `go test ./... -count=1 -v -timeout 300s` passed before this increment. That run does not include the new Stage 1729 test. Do not rerun tests on the user's behalf. Ignore CI entirely.
+
+
+## Follow-up test-fixture correction
+The first layout box is the root-level 800px container, not the styled 400px `.parent`. Updated the regression to traverse `boxes[0].Children[0]` before asserting the parent dimensions. No production layout code changed. Validation remains pending user execution.
