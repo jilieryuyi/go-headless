@@ -2452,3 +2452,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify every public page accessor continues to expose the previous committed page while a replacement response is deliberately held before commit | Regression assertions added; local validation pending | 100% test implementation | Extended `TestPageAccessorsConcurrentWithNavigation` in `page_test.go` to retain the initial `Document` identity and assert `Title`, `URL`, `StatusCode`, `ResponseHeaders`, serialized `HTML`, and `Layout` still describe `/0` while `/1` is in flight but uncommitted. The existing accessor sweep and subsequent eight navigations remain. This verifies a coherent last-committed snapshot, not merely absence of a panic. No production synchronization changes and no new test file. Focused repeated test and full local suite remain pending. CI ignored. |
+
+### Stage 1495 — keep accessor barrier cleanup below the full-suite timeout
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure a failed accessor-barrier handoff releases the HTTP handler and leaves time for the test to exit before the repository's 10-second test timeout | Test cleanup bounded; local validation pending | 100% test implementation | The accessor goroutine now defers the once-guarded release on every exit path, its request-arrival wait is 3 seconds, and the navigation sequence context is 6 seconds. This avoids a barrier timeout leaving navigation blocked until the same 10-second deadline used by the full suite. No production code changes and no new test file. Focused repeated and full local tests remain pending. CI ignored.
