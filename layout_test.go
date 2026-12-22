@@ -14617,6 +14617,51 @@ func TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough(t *testing
 	}
 }
 
+// Stage 1549: an empty overflow:clip box with no descendants collapses its own vertical margins through.
+func TestLayoutOverflowClipWithoutChildrenKeepsOwnThroughStrut(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.clip { overflow: clip; margin-top: 12px; margin-bottom: -7px; }
+	</style></head><body><div class="parent"><div class="clip"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent/clip structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 0 {
+		t.Fatalf("expected one childless clip box: %+v", parent.Children)
+	}
+	clipNode := doc.QuerySelector(".clip").node
+	if clipNode == nil { t.Fatal("expected clip source node") }
+	rules := collectCSSRules(doc)
+	clip := parent.Children[0]
+	top := emptyBlockTopMarginStrut(clipNode, clip, rules)
+	bottom := emptyBlockBottomMarginStrut(clipNode, clip, rules)
+	through := emptyBlockMarginStrut(clipNode, clip, rules)
+	if top.positive != 12 || top.negative != 0 {
+		t.Errorf("childless clip top strut = (+%v,%v), want (+12,0)", top.positive, top.negative)
+	}
+	if bottom.positive != 0 || bottom.negative != -7 {
+		t.Errorf("childless clip bottom strut = (+%v,%v), want (0,-7)", bottom.positive, bottom.negative)
+	}
+	if through.positive != 12 || through.negative != -7 {
+		t.Errorf("childless clip through-strut = (+%v,%v), want (+12,-7)", through.positive, through.negative)
+	}
+	// The ancestor BFC remains a hard boundary for the empty clip's margins.
+	parentNode := doc.QuerySelector(".parent").node
+	parentTop := emptyBlockTopMarginStrut(parentNode, parent, rules)
+	parentBottom := emptyBlockBottomMarginStrut(parentNode, parent, rules)
+	if parentTop.positive != 0 || parentTop.negative != 0 ||
+		parentBottom.positive != 0 || parentBottom.negative != 0 {
+		t.Errorf("ancestor BFC edge struts = top(+%v,%v), bottom(+%v,%v), want all zero",
+			parentTop.positive, parentTop.negative, parentBottom.positive, parentBottom.negative)
+	}
+}
+
 // Stage 1517: nested display:contents wrappers preserve empty margin chains
 // through overflow:clip, while promoted BFC descendants remain boundaries.
 // Stage 1533: overflow:clip may merge an empty descendant's top and
