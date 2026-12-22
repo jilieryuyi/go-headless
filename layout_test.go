@@ -6851,3 +6851,39 @@ func TestLayoutMinWidthOverflowKeepsIndividualAutoMarginsZero(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1259: border-box min-width overflow keeps auto margins at zero after converting the min-width constraint to the content-box dimension.
+func TestLayoutBorderBoxMinWidthOverflowKeepsAutoMarginsZero(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { width: 800px; }
+		.border-box-auto { display: flow-root; box-sizing: border-box; min-width: 120%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; margin-left: auto; margin-right: auto; height: 10px; }
+		.border-box-fixed-left { display: flow-root; box-sizing: border-box; min-width: 120%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; margin-left: -15px; margin-right: auto; height: 10px; }
+	</style></head><body><div class="parent">
+		<div class="border-box-auto"></div>
+		<div class="border-box-fixed-left"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	if len(children) != 2 { t.Fatalf("child count = %d, want 2", len(children)) }
+	cases := []struct { name string; left, right, x float64 }{
+		{name: "paired auto margins", left: 0, right: 0, x: 12},
+		{name: "negative fixed left and auto right", left: -15, right: 0, x: -3},
+	}
+	for i, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			box := children[i]
+			if box.Content.Width != 936 { t.Errorf("content width = %v, want 936 (960px border-box min-width minus 24px edges)", box.Content.Width) }
+			if box.MarginLeft != tc.left || box.MarginRight != tc.right { t.Errorf("horizontal margins = (%v,%v), want (%v,%v)", box.MarginLeft, box.MarginRight, tc.left, tc.right) }
+			if box.Content.X != tc.x { t.Errorf("content X = %v, want %v", box.Content.X, tc.x) }
+			if box.PaddingLeft != 10 || box.PaddingRight != 10 || box.BorderLeft != 2 || box.BorderRight != 2 { t.Errorf("border-box edges changed: padding=(%v,%v), border=(%v,%v)", box.PaddingLeft, box.PaddingRight, box.BorderLeft, box.BorderRight) }
+		})
+	}
+}
