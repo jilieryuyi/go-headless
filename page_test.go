@@ -921,7 +921,7 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/0"); err != nil { t.Fatal(err) }
 
 	var group sync.WaitGroup
-	errCh := make(chan error, 1)
+	errCh := make(chan error, 2)
 	navigationDone := make(chan struct{})
 	group.Add(2)
 	go func() {
