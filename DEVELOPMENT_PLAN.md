@@ -4890,3 +4890,13 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve supported-scope boundaries | Complete | 100% | Predicate-only tests do not claim that absolute/fixed positioning, containment, or container queries have complete layout/rendering implementations. No production code changed. |
 | Validate focused test and full suite | Pending user execution | 0% | Run `go test ./... -run '^TestLayoutFloatAndClearFormattingContextBoundaries$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat prior passing full-suite runs. Ignore CI completely. |
 | Keep tests grouped and changes on main | Complete | 100% | Extended the existing test table in `layout_test.go`; no new test file or branch. |
+
+
+### Stage 1677 — Remove duplicate bottom-edge margin-strut test declaration (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose user-reported build failure | Completed | 100% | The same Go test function, `TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents`, was declared twice in `layout_test.go` (reported around lines 11257 and 16935). |
+| Consolidate duplicate test coverage | Completed | 100% | Removed the earlier, narrower duplicate declaration and retained the later Stage 1568 variant, which covers trailing text, inline elements, whitespace, and `display:none` through nested `display:contents` wrappers. No coverage scenario was lost; the retained test is the more complete version. |
+| Revalidate Stage 1676 and full package | Pending user execution | 0% | Run `go test ./... -run '^(TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents|TestLayoutFloatAndClearFormattingContextBoundaries)$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
+| Repository workflow | Complete | 100% | Fixed directly on `main`; reused `layout_test.go`; CI remains intentionally ignored. |
