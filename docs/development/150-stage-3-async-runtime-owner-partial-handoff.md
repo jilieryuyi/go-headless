@@ -100,3 +100,17 @@ go vet ./...
 ```
 
 Do not interpret a linker disk-space failure as a product regression, and do not mark BF-117 validated until the focused test actually completes. Keep the full timeout dump if the focused test fails.
+
+
+## Diagnostic test instrumentation — 2026-12-22
+
+Enhanced the existing `TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure` in `page_pipeline_test.go` rather than adding another test file.
+
+The test now emits full goroutine dumps at both controlled handoff checkpoints and on every timeout. Each dump includes:
+
+- Runtime owner generation, executing/done state, completion queue occupancy/capacity, completion sequence, and pending request count;
+- fetcher active/max-active counts and the exact paths whose fetches started;
+- result-channel occupancy/capacity and coordinator completion-channel occupancy;
+- all goroutine stacks captured by `runtime.Stack`.
+
+The test still forces the first completion to be accepted and the second to be rejected while the Runtime owner is blocked. Run it with `-v` to retain both checkpoint dumps. Local execution and root-cause confirmation remain pending.
