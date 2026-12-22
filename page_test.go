@@ -10295,3 +10295,56 @@ func TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce(t *testing.T) {
 		t.Fatal("owner done channel was not closed after concurrent close calls")
 	}
 }
+
+
+// TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce
+// verifies callers can concurrently join a parent-triggered shutdown without
+// invoking the cleanup handler more than once.
+func TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ctx,
+		72,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+		},
+	)
+	if err != nil {
+		cancel()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	cancel()
+
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("owner did not stop after parent context cancellation")
+	}
+
+	const closers = 32
+	start := make(chan struct{})
+	done := make(chan struct{}, closers)
+	for i := 0; i < closers; i++ {
+		go func() {
+			<-start
+			owner.close()
+			done <- struct{}{}
+		}()
+	}
+	close(start)
+
+	for i := 0; i < closers; i++ {
+		select {
+		case <-done:
+		case <-time.After(time.Second):
+			t.Fatalf("close caller %d did not return after parent shutdown", i+1)
+		}
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls after parent cancellation = %d, want exactly once", got)
+	}
+}
