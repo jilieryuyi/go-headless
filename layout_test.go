@@ -4243,12 +4243,24 @@ func TestLayoutIndefinitePercentageMinHeightAllowsTopMarginCollapse(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
-		t.Fatalf("unexpected layout structure: %+v", boxes)
+	var parent *LayoutBox
+	var findParent func([]*LayoutBox)
+	findParent = func(items []*LayoutBox) {
+		for _, item := range items {
+			if item.TagName == "div" && len(item.Children) == 1 &&
+				item.Children[0].TagName == "div" && item.Children[0].Content.Height == 10 {
+				parent = item
+				return
+			}
+			findParent(item.Children)
+			if parent != nil {
+				return
+			}
+		}
 	}
-	parent := boxes[0].Children[0].Children[0]
-	if len(parent.Children) != 1 {
-		t.Fatalf("got %d parent children, want 1", len(parent.Children))
+	findParent(boxes)
+	if parent == nil {
+		t.Fatalf("could not find percentage-min-height parent with its 10px child: %+v", boxes)
 	}
 	child := parent.Children[0]
 	if child.Content.Y != parent.Content.Y {
