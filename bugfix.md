@@ -3131,3 +3131,8 @@ Added `TestLayoutEmptyMarginStrutsIgnoreDisplayNoneSiblings` in the existing `la
 - [ ] Run signed-extrema regression and full suite.
 
 **Validation:** pending user test output. CI ignored.
+
+
+## Stage 1479 — hidden siblings in first/last in-flow child discovery
+
+Added a grouped regression proving that `firstInFlowBlockChild` and `lastInFlowBlockChild` ignore `display:none` siblings while honoring visible descendants flattened through nested `display:contents` wrappers. This complements Stage 1478's margin-strut collection test by exercising the child-discovery helpers used by parent-edge collapse classification. Tests remain in `layout_test.go`; production code unchanged. Local focused/full validation pending; CI ignored.
