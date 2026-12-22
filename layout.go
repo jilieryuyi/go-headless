@@ -635,7 +635,36 @@ func blockTopMarginStrut(node *xhtml.Node, availableWidth float64, rules []cssRu
 	if first == nil || establishesBlockFormattingContext(computeNodeStyle(first, rules)) {
 		return strut
 	}
-	return strut.addStrut(blockTopMarginStrut(first, availableWidth, rules))
+	// Descendant percentage margins resolve against this block's used
+	// content width, not the original containing block width. Recompute the
+	// width before descending so a nested 5% margin inside a 400px block uses
+	// 20px even when an ancestor's containing block is 800px wide.
+	childWidth := blockContentWidthForMarginStrut(node, availableWidth, style, rules)
+	return strut.addStrut(blockTopMarginStrut(first, childWidth, rules))
+}
+
+// blockContentWidthForMarginStrut mirrors layoutBlock's horizontal sizing
+// inputs so recursive margin-strut collection uses each child's actual
+// containing-block inline size for percentage margins.
+func blockContentWidthForMarginStrut(node *xhtml.Node, availableWidth float64, style map[string]string, rules []cssRule) float64 {
+	box := &LayoutBox{
+		MarginLeft:  layoutMarginLength(style["margin-left"], availableWidth),
+		MarginRight: layoutMarginLength(style["margin-right"], availableWidth),
+		PaddingLeft: layoutLength(style["padding-left"]),
+		PaddingRight: layoutLength(style["padding-right"]),
+		BorderLeft: layoutLength(style["border-left-width"]),
+		BorderRight: layoutLength(style["border-right-width"]),
+	}
+	borderBox := strings.EqualFold(style["box-sizing"], "border-box")
+	innerEdges := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
+	direction := "ltr"
+	if node != nil && node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
+		if value := strings.TrimSpace(computeNodeStyle(node.Parent, rules)["direction"]); value != "" {
+			direction = value
+		}
+	}
+	width, _, _ := resolveBlockWidth(style, availableWidth, box, borderBox, innerEdges, direction)
+	return width
 }
 
 // advanceBlockFlow updates the block cursor and the pending bottom-margin strut.
