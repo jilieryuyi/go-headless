@@ -5902,6 +5902,35 @@ func TestLayoutInvalidHeightAllowsMarginCollapse(t *testing.T) {
 
 // max-height only caps content; it does not give an otherwise empty block
 // a non-zero used height or prevent its adjoining margins from collapsing.
+// Stage 1421: a positive min-height remains a margin-collapse barrier
+// even when a conflicting zero max-height is overridden by min-height.
+func TestLayoutEmptyBlockConflictingMinMaxHeightBlocksMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.before { height: 10px; margin-bottom: 10px; }
+		.empty { min-height: 10px; max-height: 0; margin-top: 20px; margin-bottom: 30px; }
+		.after { height: 10px; margin-top: 40px; }
+	</style></head><body><div class="parent">
+		<div class="before"></div><div class="empty"></div><div class="after"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 3 { t.Fatalf("parent children = %d, want 3", len(parent.Children)) }
+	before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
+	if got := empty.Content.Height; got != 10 {
+		t.Errorf("conflicting min/max-height content = %v, want 10 because min-height wins", got)
+	}
+	if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 70 {
+		t.Errorf("gap across min-height-constrained block = %v, want 70 (20px collapsed top margin + 10px content + 40px collapsed bottom margin)", got)
+	}
+	if got := parent.Content.Height; got != 90 {
+		t.Errorf("parent content height = %v, want 90", got)
+	}
+}
+
 func TestLayoutEmptyBlockMaxHeightControlsMarginCollapse(t *testing.T) {
 	for _, maxHeight := range []string{"0px", "10px"} {
 		t.Run(maxHeight, func(t *testing.T) {
