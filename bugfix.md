@@ -761,3 +761,16 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Test source committed; focused and full local test execution pending. CI is ignored. |
 
 - **Test commit:** 7b5b6587b20d48d3181045b4a1e5b3653b2a63b8.
+
+
+## BF-090 — Cover horizontal free-space accounting with padding and negative margins
+
+| Field | Details |
+|---|---|
+| Scope | CSS horizontal block-width equation when fixed/percentage/auto widths interact with padding and signed margins. |
+| Review | The existing resolver computes remaining inline space after subtracting content width and horizontal padding/border, then accounts for specified signed margins. Auto width consumes the remaining space after fixed margins and edges. |
+| Regression coverage | Extended `TestLayoutHorizontalAutoMarginsAndOverconstraint` with a padding-induced negative-free-space case, a percentage-width case with negative left margin and auto right margin, and an auto-width case with a negative left margin. |
+| Production change | None; this iteration adds regression coverage for the existing equation. |
+| Validation | Test source committed; focused and full local test execution pending. CI is ignored. |
+
+- **Test commit:** 6c35f3c41f59644ee6c66e079da84ada2eaad643.
