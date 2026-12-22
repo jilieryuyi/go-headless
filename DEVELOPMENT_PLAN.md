@@ -4047,3 +4047,12 @@ go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeou
 go test ./... -count=1 -v -timeout 60s
 ```
 
+
+
+### Stage 1621 — Guarantee Eval/navigation overlap fixture teardown (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit the blocked replacement-response Handler in `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` | Complete | 100% | The Handler waits on `allowResponse` without observing request cancellation. If an earlier assertion fails, `httptest.Server.Close` can wait indefinitely for that Handler. |
+| Release the blocked response on every test exit | Implemented; local validation pending | 100% implementation | Added an idempotent `sync.Once` release helper and deferred it after server cleanup registration. LIFO teardown runs Browser.Close first, releases the Handler next, then closes the server. The successful path uses the same helper. Existing `page_test.go`; no new test file and no production change. |
+| Verify the focused overlap regression and full local suite | Awaiting user local run | 0% validation | Run the exact test with a 15s timeout, then the full suite with 60s. Capture complete output if the focused test fails. CI results are ignored completely. |
