@@ -11614,3 +11614,19 @@ Status: regression committed; local validation pending.
 **Test commit:** `e268c2306a9f708643937e50fe8b2e31899bd840`.
 **Fix commit:** `a19d1f118ded0a20323cdbad45d4dd5bd13b00cc`.
 **Behavior:** a non-zero parent min-height prevents first-child top-margin collapse; absent/zero min-height retains the prior collapse behavior.
+
+### Stage 1196 — max-height and last-child bottom-margin collapse
+
+**STATUS: REGRESSION AND FIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a regression for an auto-height parent with `max-height: 50px` and a last child with `height: 10px; margin-bottom: 20px`.
+- [x] Confirm the previous bottom-collapse condition incorrectly treated any `max-height` declaration as a margin-collapse barrier.
+- [x] Remove the max-height-only barrier; retain the CSS-relevant checks for auto height, zero min-height, no bottom border/padding, and no BFC boundary.
+- [x] Keep the regression in existing `layout_test.go`; no new test file.
+- [ ] Run Stage 1195–1196 margin-collapse tests plus existing empty-block/BFC margin-collapse groups with a 10-second timeout.
+- [ ] Run all layout tests, full `go test ./... -count=1 -timeout 10s`, and `go vet ./...`; repair failures and continue.
+- [ ] Record actual local verification; ignore CI results.
+
+**Test commit:** `d7a482a6dc4328656230a2f6c74ba18a7c5a825a`.
+**Fix commit:** `06e78c45a013229521c34fa8570858cc83e2f2ab`.
+**Behavior:** max-height alone does not establish a formatting context or prevent last-child bottom-margin collapse.
