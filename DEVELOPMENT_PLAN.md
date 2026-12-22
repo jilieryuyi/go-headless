@@ -1861,3 +1861,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Include explicit content-edge coordinates, content heights, and child counts in the grouped empty-sibling regression failure | Implemented; local validation pending | 100% | The previous failure output printed full boxes and struts but made it unnecessarily difficult to distinguish an ineligible leaf from an unexpected geometry shift. The existing grouped test now reports the two content-edge coordinates, heights, and child counts explicitly alongside the complete boxes and resolved struts. No new test file and no runtime behavior change. CI ignored. |
+
+
+### Stage 1352 — use semantic empty-block eligibility for sibling edge correction
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Gate the visual sibling-edge correction with the same semantic empty-block margin-collapse predicate used by block-flow advancement | Implemented; local validation pending | 100% implementation | Replaced shallow zero-height/no-children checks with `isEmptyBlockForMarginCollapse` for both adjacent flow boxes. This aligns the special geometry adjustment with actual empty-block eligibility, including nested collapsible block chains and BFC/inline/size barriers, rather than treating every zero-height leaf-shaped box as an eligible empty block. Parent cursor and content sizing remain unchanged. Existing grouped regression reused; no new test file. CI ignored. |
