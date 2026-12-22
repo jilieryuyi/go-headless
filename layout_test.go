@@ -13210,6 +13210,9 @@ func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
   </div><div class="block first"></div>`, wantFirst: "first", wantLast: "first"},
 		{name: "trailing whitespace promoted through nested contents does not block last edge", children: `<div class="block first"></div><div class="contents"><div class="contents"> 
   </div></div>`, wantFirst: "first", wantLast: "first"},
+		{name: "hidden inline before first block does not block first edge", children: `<span class="hidden-inline">ignored</span><div class="block first"></div>`, wantFirst: "first", wantLast: "first"},
+		{name: "hidden inline after last block does not block last edge", children: `<div class="block first"></div><span class="hidden-inline">ignored</span>`, wantFirst: "first", wantLast: "first"},
+		{name: "hidden inline inside nested contents does not create an edge boundary", children: `<div class="contents"><div class="contents"><span class="hidden-inline">ignored</span></div></div><div class="block first"></div>`, wantFirst: "first", wantLast: "first"},
 		{name: "empty contents wrappers do not hide either edge block", children: `<div class="contents"></div><div class="block first"></div><div class="contents"></div><div class="block last"></div><div class="contents"></div>`, wantFirst: "first", wantLast: "last"},
 	}
 	for _, tc := range tests {
@@ -13217,6 +13220,7 @@ func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
 			source := `<html><head><style>
 				html, body { margin: 0; }
 				.inline { display: inline; }
+				.hidden-inline { display: none; margin-top: 500px; margin-bottom: 600px; }
 				.contents { display: contents; }
 				.block { height: 10px; }
 			</style></head><body><div class="outer">` + tc.children + `</div></body></html>`
