@@ -7123,3 +7123,62 @@ func TestLayoutDisplayContentsPromotedPercentageMarginsUseRealContainingBlock(t 
 		t.Errorf("promoted geometry = width:%v x:%v, want width:680 x:80", promoted.Content.Width, promoted.Content.X)
 	}
 }
+
+
+// Stage 1265: percentage min-width overrides max-width while negative
+// percentage margins remain part of the final horizontal constraint equation.
+func TestLayoutNegativePercentageMarginsWithMinOverMaxWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; width: 800px; }
+		.content-box { display: flow-root; width: 20%; min-width: 75%; max-width: 60%; margin-left: -10%; margin-right: 5%; height: 10px; }
+		.border-box { display: flow-root; box-sizing: border-box; width: 20%; min-width: 75%; max-width: 60%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; margin-left: -10%; margin-right: 5%; height: 10px; }
+	</style></head><body><div class="parent"><div class="content-box"></div><div class="border-box"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 || len(boxes[0].Children[0].Children[0].Children) != 2 {
+		t.Fatalf("unexpected negative-margin min/max layout: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	contentBox, borderBox := children[0], children[1]
+	// For the content-box child, min-width 75% (600px) overrides max-width
+	// 60% (480px). The negative left margin contributes -80px; the fixed
+	// right margin is adjusted from 40px to 280px by the LTR equation.
+	if contentBox.Content.Width != 600 || contentBox.MarginLeft != -80 || contentBox.MarginRight != 280 || contentBox.Content.X != -80 {
+		t.Errorf("content-box geometry = width:%v margins:(%v,%v) x:%v, want width:600 margins:(-80,280) x:-80", contentBox.Content.Width, contentBox.MarginLeft, contentBox.MarginRight, contentBox.Content.X)
+	}
+	// Border-box constraints subtract 24px of horizontal edges: min-width
+	// yields 576px content. The same margins apply; the 12px left edge moves
+	// the content origin to -68px.
+	if borderBox.Content.Width != 576 || borderBox.MarginLeft != -80 || borderBox.MarginRight != 280 || borderBox.Content.X != -68 {
+		t.Errorf("border-box geometry = width:%v margins:(%v,%v) x:%v, want width:576 margins:(-80,280) x:-68", borderBox.Content.Width, borderBox.MarginLeft, borderBox.MarginRight, borderBox.Content.X)
+	}
+	if borderBox.PaddingLeft != 10 || borderBox.PaddingRight != 10 || borderBox.BorderLeft != 2 || borderBox.BorderRight != 2 {
+		t.Errorf("border-box edges changed: padding=(%v,%v), border=(%v,%v)", borderBox.PaddingLeft, borderBox.PaddingRight, borderBox.BorderLeft, borderBox.BorderRight)
+	}
+}
+
+// Stage 1265: a negative percentage margin and a single auto margin must
+// preserve the direction-sensitive negative-free-space allocation after min-width.
+func TestLayoutRTLNegativePercentageMarginWithMinWidthAndAutoMargin(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; width: 400px; direction: rtl; }
+		.child { display: flow-root; width: 50%; min-width: 125%; margin-left: -10%; margin-right: auto; height: 10px; }
+	</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 || len(boxes[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected RTL negative-margin layout: %+v", boxes)
+	}
+	child := boxes[0].Children[0].Children[0].Children[0]
+	// min-width is 500px; negative left margin is -40px. The right auto
+	// margin absorbs the remaining -60px free space in the RTL equation.
+	if child.Content.Width != 500 || child.MarginLeft != -40 || child.MarginRight != -60 || child.Content.X != -40 {
+		t.Errorf("RTL geometry = width:%v margins:(%v,%v) x:%v, want width:500 margins:(-40,-60) x:-40", child.Content.Width, child.MarginLeft, child.MarginRight, child.Content.X)
+	}
+}
