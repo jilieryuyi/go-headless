@@ -155,7 +155,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		!establishesBlockFormattingContext(computeNodeStyle(lastBlockChild, rules)) &&
 		box.BorderBottom == 0 && box.PaddingBottom == 0 &&
 		layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight) &&
-		zeroMinHeight &&
+		zeroMinHeight
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
 		lastChildBox := box.Children[len(box.Children)-1]
 		contentHeight -= lastChildBox.MarginBottom
