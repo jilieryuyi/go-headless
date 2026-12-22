@@ -3150,6 +3150,7 @@ func TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics(t *test
 		context.Background(),
 		41,
 		func(*headlessjs.Runtime) error { panic("initialization callback failure") },
+		nil, // No wake handler; cleanup is the second optional handler.
 		func(*headlessjs.Runtime) { cleanupCalled <- struct{}{}; panic("cleanup callback failure") },
 	)
 	if err == nil || !strings.Contains(err.Error(), "initialization callback failure") {
