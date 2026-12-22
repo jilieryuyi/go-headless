@@ -9628,3 +9628,55 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		t.Fatalf("previously accepted completion was lost: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), diagnosticDump("timeout", results, done))
 	}
 }
+
+
+// TestBrowserCloseFromCSSImportObserverStopsCandidate verifies closing the
+// Browser while an imported stylesheet response is being observed aborts the
+// uncommitted navigation and preserves the previous document snapshot.
+func TestBrowserCloseFromCSSImportObserverStopsCandidate(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial":
+			_, _ = io.WriteString(w, "<html><body><p id='old'>old</p></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/main.css'></head><body>candidate</body></html>")
+		case "/main.css":
+			_, _ = io.WriteString(w, "@import '/theme.css'; .main { color: red; }")
+		case "/theme.css":
+			_, _ = io.WriteString(w, ".theme { color: blue; }")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	committed := page.Document()
+	if committed == nil { t.Fatal("initial navigation did not commit a Document") }
+
+	firstTheme, secondTheme := 0, 0
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/theme.css" {
+			firstTheme++
+			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in CSS OnRequest callback: %v", err) }
+		}
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/theme.css" { secondTheme++ }
+	})
+
+	err = page.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil { t.Fatal("candidate Navigate succeeded after Browser.Close during CSS import") }
+	if firstTheme != 1 || secondTheme != 0 {
+		t.Fatalf("CSS import observers = (%d, %d), want (1, 0)", firstTheme, secondTheme)
+	}
+	if got := page.Document(); got != committed {
+		t.Fatal("CSS import cancellation replaced the previously committed Document")
+	}
+}
