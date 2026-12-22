@@ -2060,3 +2060,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Remove contradictory historical comments from the active height-constraint helper and make the canonical max-then-min rule explicit | Documentation cleanup committed; local validation pending | 100% documentation update | Removed stale comments claiming a larger minimum should suppress max-height entirely. The helper now documents the actual implemented order: apply max-height, then min-height; percentages resolve only against a definite containing-block height, and border-box edges are converted before clamping. The nested-BFC regression at Stage 1418 remains in place to guard auto-height wrappers from incorrectly resolving descendant percentages. No test file added. Local validation pending; CI ignored. |
+
+
+### Stage 1420 — clarify the natural-content-above-limits regression
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Rename the Stage 1414 test and correct its comment so it describes max-height clamping followed by min-height precedence | Test naming/documentation committed; local validation pending | 100% implementation | Renamed the test to `TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightWithNaturalContentAboveBothLimits` and corrected its Stage 1414 comment. The expected content-box/border-box values remain 150/136px, with outer heights 164/150px. No production behavior changed and no new test file was added. This removes the misleading claim that natural content above both limits should remain unclamped. Local focused/full Go validation pending; CI ignored. |
