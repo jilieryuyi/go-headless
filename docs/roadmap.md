@@ -13632,3 +13632,14 @@ Status: regression committed; local validation pending.
 - [x] Keep all cases in `layout_test.go`; no additional test file.
 - [ ] Run focused min-height/top-margin and complete margin-collapse tests, full Go tests, and vet; record actual local results.
 - [ ] Continue auditing nested empty-block struts. Keep float-dependent clearance deferred until float layout exists; ignore CI results.
+
+
+### Stage 1218 — Verify display:none descendants do not pollute nested empty margin struts
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the existing three-level signed-margin-strut matrix with a `display:none` descendant carrying deliberately large positive and negative margins.
+- [x] Preserve the expected adjoining-margin result across positive, negative, and mixed chains; hidden-from-layout descendants must not contribute margins or create a formatting boundary.
+- [x] Keep coverage in the existing `layout_test.go` test; no new test file and no production behavior change.
+- [ ] Run the focused nested empty-block test, all margin-collapse tests, full Go tests, and vet; record actual local results.
+- [ ] Continue with nested strut/BFC boundary interactions; defer float clearance until float layout exists. Ignore CI results.
