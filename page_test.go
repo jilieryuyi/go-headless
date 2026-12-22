@@ -3542,6 +3542,28 @@ func TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion(t
 		t.Fatalf("completion sequence after concurrent enqueue = %d, want %d", got, producerCount)
 	}
 
+	// IDs must be assigned in the same critical section as publication:
+	// queue order and ID order therefore form one monotonic sequence even
+	// when producers race before acquiring completionMu.
+	seenPayloads := make(map[int]struct{}, producerCount)
+	for wantID := uint64(1); wantID <= producerCount; wantID++ {
+		completion := <-owner.completions
+		if completion.id != wantID {
+			t.Fatalf("queued completion %d has ID %d, want %d", wantID, completion.id, wantID)
+		}
+		payload, ok := completion.data.(int)
+		if !ok {
+			t.Fatalf("queued completion %d payload type = %T, want int", wantID, completion.data)
+		}
+		if _, duplicate := seenPayloads[payload]; duplicate {
+			t.Fatalf("producer payload %d was published more than once", payload)
+		}
+		seenPayloads[payload] = struct{}{}
+	}
+	if len(seenPayloads) != producerCount {
+		t.Fatalf("distinct producer payloads = %d, want %d", len(seenPayloads), producerCount)
+	}
+
 	// The sequence must never wrap to zero or reuse an earlier identifier.
 	owner.completionSequence.Store(^uint64(0))
 	err = owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
