@@ -6546,6 +6546,17 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 			wantParentHeight: 125,
 			wantNextY: 150,
 		},
+		{
+			name: "hidden promoted flow-root retains BFC through nested contents",
+			wrapperStyle: "display: contents;",
+			innerContents: true,
+			childStyle: "display: flow-root; visibility: hidden;",
+			promotedMargins: "margin-top: 20px; margin-bottom: -5px;",
+			wantParentY: 10,
+			wantChildY: 60,
+			wantParentHeight: 95,
+			wantNextY: 120,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
