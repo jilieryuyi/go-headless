@@ -7063,3 +7063,63 @@ func TestLayoutOverflowBFCPercentageMinMaxUsesContentWidth(t *testing.T) {
 	if scroller.Content.Width != 376 { t.Errorf("overflow BFC content width = %v, want 376", scroller.Content.Width) }
 	if target.Content.Width != 258 { t.Errorf("overflow BFC descendant content width = %v, want 258", target.Content.Width) }
 }
+
+
+// Stage 1264: percentage margins resolve against the containing block's
+// content width even when the block itself is a constrained border-box BFC.
+func TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; box-sizing: border-box; width: 1000px; max-width: 75%; padding-left: 20px; padding-right: 20px; border-left: 2px solid; border-right: 2px solid; }
+		.middle { display: flow-root; width: 50%; }
+		.target { display: flow-root; width: auto; margin-left: 10%; margin-right: 5%; margin-top: 10%; margin-bottom: 5%; height: 10px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 || len(boxes[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested percentage-margin layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	// Outer content is 556px; middle width is 278px. All four target
+	// percentage margins use that 278px containing-block inline size.
+	if middle.Content.Width != 278 { t.Errorf("middle content width = %v, want 278", middle.Content.Width) }
+	if target.MarginLeft != 27.8 || target.MarginRight != 13.9 || target.MarginTop != 27.8 || target.MarginBottom != 13.9 {
+		t.Errorf("target percentage margins = (%v,%v,%v,%v), want (27.8,13.9,27.8,13.9)", target.MarginLeft, target.MarginRight, target.MarginTop, target.MarginBottom)
+	}
+	if target.Content.Width != 236.3 { t.Errorf("target auto content width = %v, want 236.3", target.Content.Width) }
+	if target.Content.X != middle.Content.X+27.8 { t.Errorf("target content X = %v, want %v", target.Content.X, middle.Content.X+27.8) }
+}
+
+// Stage 1264: display:contents promotion must preserve the real containing
+// block as the percentage-margin reference for the promoted block.
+func TestLayoutDisplayContentsPromotedPercentageMarginsUseRealContainingBlock(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; width: 800px; }
+		.wrapper { display: contents; padding: 999px; margin: 999px; }
+		.nested { display: contents; border: 99px solid; }
+		.promoted { display: flow-root; width: auto; margin-left: 10%; margin-right: 5%; margin-top: 10%; margin-bottom: 5%; height: 10px; }
+	</style></head><body><div class="parent"><div class="wrapper"><div class="nested"><div class="promoted"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected display:contents percentage-margin layout: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 { t.Fatalf("display:contents should promote one child, got %d", len(parent.Children)) }
+	promoted := parent.Children[0]
+	// Both contents wrappers disappear. Percentage margins use the actual
+	// 800px parent content width, not either wrapper's nonexistent box.
+	if promoted.MarginLeft != 80 || promoted.MarginRight != 40 || promoted.MarginTop != 80 || promoted.MarginBottom != 40 {
+		t.Errorf("promoted percentage margins = (%v,%v,%v,%v), want (80,40,80,40)", promoted.MarginLeft, promoted.MarginRight, promoted.MarginTop, promoted.MarginBottom)
+	}
+	if promoted.Content.Width != 680 || promoted.Content.X != 80 {
+		t.Errorf("promoted geometry = width:%v x:%v, want width:680 x:80", promoted.Content.Width, promoted.Content.X)
+	}
+}
