@@ -1266,3 +1266,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - Full mode remains `go test ./...`. Focused modes no longer build unrelated package test executables, reducing temporary linker output and making the modes more useful under constrained disk space.
 - Commit: `ce697c51b1f61e016635e4e9084408ad7f62a413`.
 - **Validation:** script execution on Windows remains pending; this is a command-scope optimization, not a test pass. CI ignored.
+
+
+## Windows full-suite linker disk exhaustion — package-isolated execution (2026-12-22)
+
+- **Latest report:** one `go test ./... -count=1 -v -timeout 10s` invocation failed while linking `js/parser.test.exe`, root `go-headless.test.exe`, and `js.test.exe`, each with Windows `There is not enough space on the disk` while resizing `$WORK` output files.
+- **Classification:** environment/storage exhaustion during test-binary linking. The message does not identify the actual volume backing `$WORK`; the path to `link.exe` under `C:\\Program Files\\Go` is not proof that `$WORK` is on C:. No application-code defect or failing test assertion is shown.
+- **Runner change:** Full mode in `scripts/test-windows-d-drive.ps1` now enumerates packages with `go list ./...` and runs each package in a separate `go test -p 1 <package> -count=1 -v -timeout 10s` process. It stops at the first failed package and appends all output to the selected log. This allows each process to clean its temporary `$WORK` tree before the next package is linked. Commit `69f7a60a2fa9c032e84a929210b5dc057ff577d3`.
+- **Limitation:** package isolation reduces peak scratch usage; it does not create free space. `WorkRoot` and `CacheRoot` must point to volumes with adequate free capacity, and the script reports mounted filesystem free space and effective Go paths.
+- **Validation:** script and Go test execution on the user's Windows host remain pending. Do not mark full tests or `go vet` passed based on this change. CI ignored.
