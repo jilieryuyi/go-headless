@@ -2774,3 +2774,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected behavior:** Visibility inheritance changes painting only. The flattened inline descendant still participates in layout and separates the empty-block struts (23px expected gap).
 - **Production code:** Unchanged. This targets inherited visibility across flattening rather than only an explicitly styled child.
 - **Validation:** Focused local test pending; CI ignored.
+
+
+## Stage 1363 — inherited visibility on empty blocks through nested contents wrappers
+
+- **Regression:** Extended the existing `TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut` table with a hidden `display:contents` wrapper, a nested `display:contents` wrapper, and an empty block that inherits `visibility:hidden` without declaring visibility itself.
+- **Expected behavior:** `visibility:hidden` does not remove the descendant from layout. The promoted empty block's positive and negative vertical margins still participate in the empty-block margin strut; the surrounding fixture therefore retains the expected 20px gap.
+- **Implementation scope:** Test-only. No production layout behavior was changed because visibility already remains independent of box generation in this layout subset. No new test file; the case stays with the existing layout regression group in `layout_test.go`.
+- **Commit:** `d1a304499010cebe4d066d80aab1c75a264fd063`.
+- **Validation:** Focused and full local Go tests are pending user execution. GitHub file operations cannot run Go tests. CI ignored.
