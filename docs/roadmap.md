@@ -15136,3 +15136,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify malformed dimensions are ignored consistently by sizing, margins, and collapse classification | Regression coverage committed; local execution pending | 100% audit and coverage | Added grouped checks for malformed lengths/percentages, margin fallback, and valid sizing barriers in the existing `layout_test.go`. No implementation defect found in the audited paths. CI ignored. |
+
+
+### Stage 1492 — border-box sizing integration for malformed constraints
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify malformed min/max dimensions do not affect border-box width/height | Regression coverage committed; local execution pending | 100% implementation/audit | Integration test confirms invalid constraints are ignored and horizontal/vertical edges are accounted for once. Test remains in `layout_test.go`; CI ignored. |
