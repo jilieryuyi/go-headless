@@ -14439,3 +14439,15 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests. CI ignored.
 
 - [Stage 1274 — constrained-height percentage resolution](development/1274-stage-nested-bfc-clamped-height-percentage-resolution.md)
+
+
+### Stage 1275 — descendant percentages under min-height clamp
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a specified border-box height raised by min-height while max-height is smaller.
+- [x] Verify descendants resolve percentage height against the final 170px content height (85px at 50%).
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1275 — min-height clamp percentage resolution](development/1275-stage-min-height-clamp-percentage-resolution.md)
