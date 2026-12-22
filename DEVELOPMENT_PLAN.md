@@ -1902,14 +1902,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Verify both valid keyword orders for modern inline flow-root display retain atomic inline layout and margin boundaries | Regression added; local validation pending | 100% test authoring | Added a table-driven regression to the existing `layout_test.go` for `display:inline flow-root` and `display:flow-root inline`. Each case verifies the atomic box and its block child remain in the layout tree and that leading/trailing gaps stay 18px/40px. This checks parity with legacy `inline-block`; no production change or new test file. CI ignored. |
+| Verify both valid keyword orders for modern inline flow-root display retain atomic inline layout and margin boundaries | Regression added; local validation pending | 100% test authoring | Added a table-driven regression to the existing `layout_test.go` for `display:inline flow-root` and `display:flow-root inline`. Each case verifies the atomic box and its block child remain in the layout tree and that leading/trailing gaps stay 30px/40px. The 30px leading gap is the sum of the empty first block's 12px bottom margin and the atomic box's 18px top margin; the inline boundary prevents collapse. This checks parity with legacy `inline-block`; no production change or new test file. CI ignored. |
 
 
 ### Stage 1367 — nested contents + modern atomic inline boundary
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Verify both modern inline flow-root keyword orders after multiple `display:contents` promotion levels | Regression added; local validation pending | 100% test authoring | Added table-driven subtests to existing `layout_test.go`. Confirms the promoted atomic box and child remain present and adjacent block margins remain separate (18px/40px). No production change; CI ignored. |
+| Verify both modern inline flow-root keyword orders after multiple `display:contents` promotion levels | Regression added; local validation pending | 100% test authoring | Added table-driven subtests to existing `layout_test.go`. Confirms the promoted atomic box and child remain present and adjacent block margins remain separate (30px/40px). No production change; CI ignored. |
 
 
 ### Stage 1368 — correct modern inline flow-root regression expectations
@@ -1917,3 +1917,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Fix the two failing modern inline flow-root margin-boundary subtests and align nested-contents coverage | Corrected; local validation pending | 100% correction | The empty preceding block contributes a 12px bottom margin and the atomic inline flow-root contributes an 18px top margin. Since the inline boundary prevents collapse, the expected leading gap is 30px, not 18px. Corrected both direct and nested-contents tests. Trailing gap remains 40px. No production change; CI ignored. |
+
+
+### Stage 1369 — negative margins around modern atomic inline flow-root
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify negative margins remain separate on both sides of modern inline flow-root boxes, directly and after nested `display:contents` promotion | Regression added; local validation pending | 100% test authoring | Added a table-driven regression to the existing `layout_test.go` for both modern keyword orders and direct/nested promotion. The preceding block's -12px bottom margin plus the atomic box's -18px top margin must produce a -30px gap; the atomic box's -15px bottom margin plus the following block's -25px top margin must produce -40px. This distinguishes independent inline-boundary margins from a collapsed negative strut. No production change or new test file. CI ignored. |
