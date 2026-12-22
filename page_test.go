@@ -695,7 +695,7 @@ func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 	select {
 	case evalErr = <-evalResult:
 	case <-time.After(2 * time.Second):
-		t.Fatalf("Eval did not return after context cancellation; goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("Eval did not return after context cancellation; goroutines:\n%s", pageTestGoroutineDump())
 	}
 	if !errors.Is(evalErr, context.DeadlineExceeded) {
 		t.Fatalf("Eval error after context deadline = %v, want context.DeadlineExceeded", evalErr)
@@ -716,7 +716,7 @@ func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 	select {
 	case recovered = <-recovery:
 	case <-time.After(2 * time.Second):
-		t.Fatalf("Eval after cancellation did not recover within 2s; goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("Eval after cancellation did not recover within 2s; goroutines:\n%s", pageTestGoroutineDump())
 	}
 	if recovered.err != nil {
 		t.Fatalf("Eval after cancellation: %v", recovered.err)
@@ -1799,7 +1799,7 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 		select {
 		case <-closed:
 		case <-time.After(2 * time.Second):
-			t.Errorf("browser cleanup did not finish after Runtime recovery test; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Errorf("browser cleanup did not finish after Runtime recovery test; goroutines:\n%s", pageTestGoroutineDump())
 		}
 	}()
 	page, err := browser.NewPage()
@@ -1824,7 +1824,7 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 			t.Fatalf("interrupted Eval error = %v, want context.Canceled", evalErr)
 		}
 	case <-time.After(2 * time.Second):
-		t.Fatalf("context cancellation did not interrupt Eval; goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("context cancellation did not interrupt Eval; goroutines:\n%s", pageTestGoroutineDump())
 	}
 
 	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-before-interrupt"); !ok || got != "kept" {
@@ -1851,7 +1851,7 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 	select {
 	case recovered = <-recovery:
 	case <-time.After(2 * time.Second):
-		t.Fatalf("Runtime did not recover for the next Eval; goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("Runtime did not recover for the next Eval; goroutines:\n%s", pageTestGoroutineDump())
 	}
 	if recovered.err != nil { t.Fatalf("Eval after Runtime interruption: %v", recovered.err) }
 	if got := fmt.Sprint(recovered.value); got != "23" { t.Fatalf("recovery Eval result = %q, want 23", got) }
@@ -2487,7 +2487,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		select {
 		case <-closed:
 		case <-time.After(time.Second):
-			t.Errorf("Browser.Close cleanup did not finish within 1s; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Errorf("Browser.Close cleanup did not finish within 1s; goroutines:\n%s", pageTestGoroutineDump())
 		}
 	}()
 	page, err := browser.NewPage()
@@ -2511,7 +2511,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	lockDeadline := time.Now().Add(time.Second)
 	for !page.jsMu.TryLock() {
 		if time.Now().After(lockDeadline) {
-			t.Fatalf("could not acquire page state lock within 1s before starting Close; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Fatalf("could not acquire page state lock within 1s before starting Close; goroutines:\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -2527,7 +2527,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		if !page.navMu.TryLock() {
 			if time.Now().After(deadline) {
 				unlockState()
-				t.Fatalf("could not inspect page close state within 1s; navMu remained locked; goroutines:\\n%s", pageTestGoroutineDump())
+				t.Fatalf("could not inspect page close state within 1s; navMu remained locked; goroutines:\n%s", pageTestGoroutineDump())
 			}
 			time.Sleep(time.Millisecond)
 			continue
@@ -2539,7 +2539,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}
 		if time.Now().After(deadline) {
 			unlockState()
-			t.Fatalf("first Close did not mark the page closed within 1s; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Fatalf("first Close did not mark the page closed within 1s; goroutines:\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -2558,7 +2558,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	case <-owner.done:
 	case <-time.After(time.Second):
 		unlockState()
-		t.Fatalf("Runtime owner did not stop within 1s while the page state lock was held; goroutines:\\n%s", pageTestGoroutineDump())
+		t.Fatalf("Runtime owner did not stop within 1s while the page state lock was held; goroutines:\n%s", pageTestGoroutineDump())
 	}
 
 	unlockState()
@@ -2572,7 +2572,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 				t.Errorf("%s: %v", name, err)
 			}
 		case <-time.After(time.Second):
-			t.Errorf("%s did not finish within 1s after the state lock was released; goroutines:\\n%s", name, pageTestGoroutineDump())
+			t.Errorf("%s did not finish within 1s after the state lock was released; goroutines:\n%s", name, pageTestGoroutineDump())
 		}
 	}
 	select {
@@ -5081,7 +5081,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		select {
 		case <-closed:
 		case <-time.After(time.Second):
-			t.Errorf("deferred Browser.Close cleanup did not finish within 1s; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Errorf("deferred Browser.Close cleanup did not finish within 1s; goroutines:\n%s", pageTestGoroutineDump())
 		}
 	}()
 	defer unlockPage()
@@ -5091,7 +5091,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	lockDeadline := time.Now().Add(time.Second)
 	for !page.jsMu.TryLock() {
 		if time.Now().After(lockDeadline) {
-			t.Fatalf("could not acquire page state lock within 1s before Browser.Close; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Fatalf("could not acquire page state lock within 1s before Browser.Close; goroutines:\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -5104,7 +5104,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		if !browser.mu.TryLock() {
 			if time.Now().After(deadline) {
 				unlockPage()
-				t.Fatalf("could not inspect Browser close state within 1s; browser mutex remained locked; goroutines:\\n%s", pageTestGoroutineDump())
+				t.Fatalf("could not inspect Browser close state within 1s; browser mutex remained locked; goroutines:\n%s", pageTestGoroutineDump())
 			}
 			time.Sleep(time.Millisecond)
 			continue
@@ -5116,7 +5116,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 		}
 		if time.Now().After(deadline) {
 			unlockPage()
-			t.Fatalf("first Browser.Close did not mark the Browser closed within 1s; goroutines:\\n%s", pageTestGoroutineDump())
+			t.Fatalf("first Browser.Close did not mark the Browser closed within 1s; goroutines:\n%s", pageTestGoroutineDump())
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -5141,7 +5141,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 				t.Errorf("%s: %v", name, err)
 			}
 		case <-time.After(time.Second):
-			t.Errorf("%s did not finish within 1s after the page lock was released; goroutines:\\n%s", name, pageTestGoroutineDump())
+			t.Errorf("%s did not finish within 1s after the page lock was released; goroutines:\n%s", name, pageTestGoroutineDump())
 		}
 	}
 
