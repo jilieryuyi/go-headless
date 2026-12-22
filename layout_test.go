@@ -16561,3 +16561,76 @@ func TestLayoutNestedOverflowClipInternalSiblingMarginsAcrossDisplayContents(t *
 
 
 // Stage 1563: three empty siblings keep both interior margin boundaries out of clip outer-edge struts.
+
+
+// Stage 1564: nested empty wrappers preserve pairwise sibling margin collapse inside overflow:clip.
+func TestLayoutNestedEmptyWrapperPreservesThreeChildClipSiblingGaps(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.wrapper { margin-top: 13px; margin-bottom: -17px; }
+		.clip { overflow: clip; }
+		.contents-one, .contents-two { display: contents; }
+		.first, .second, .third { height: 10px; }
+		.first { margin-bottom: -12px; }
+		.second { margin-top: 25px; margin-bottom: 40px; }
+		.third { margin-top: -5px; }
+		.hidden { display: none; margin-top: 900px; margin-bottom: -800px; }
+	</style></head><body>
+		<div class="parent"><div class="wrapper"><div class="clip">
+			<div class="contents-one">
+				<div class="hidden before"></div>
+				<div class="first"></div>
+				<div class="contents-two">
+					<div class="hidden between-one"></div>
+					<div class="second"></div>
+					<div class="hidden between-two"></div>
+					<div class="third"></div>
+				</div>
+				<div class="hidden after"></div>
+			</div>
+		</div></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(roots) != 1 || len(roots[0].Children) != 1 || len(roots[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent structure: %+v", roots)
+	}
+	parent := roots[0].Children[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 ||
+		len(parent.Children[0].Children[0].Children) != 3 {
+		t.Fatalf("expected one wrapper, one clip, and three flattened children: %+v", parent.Children)
+	}
+	wrapper, clip := parent.Children[0], parent.Children[0].Children[0]
+	wrapperNode := doc.QuerySelector(".wrapper").node
+	clipNode := doc.QuerySelector(".clip").node
+	if wrapperNode == nil || clipNode == nil ||
+		!layoutBoxMatchesNode(wrapper, wrapperNode) || !layoutBoxMatchesNode(clip, clipNode) {
+		t.Fatal("wrapper/clip layout boxes do not match their source DOM nodes")
+	}
+	for i, selector := range []string{".first", ".second", ".third"} {
+		node := doc.QuerySelector(selector)
+		if node == nil || node.node == nil || !layoutBoxMatchesNode(clip.Children[i], node.node) {
+			t.Errorf("flattened clip child %d does not match source node %s", i, selector)
+		}
+	}
+	first, second, third := clip.Children[0], clip.Children[1], clip.Children[2]
+	if got := second.Content.Y - (first.Content.Y + first.Content.Height); got != 13 {
+		t.Errorf("nested first/second sibling gap = %v, want 13px from +25/-12", got)
+	}
+	if got := third.Content.Y - (second.Content.Y + second.Content.Height); got != 35 {
+		t.Errorf("nested second/third sibling gap = %v, want 35px from +40/-5; earlier sibling margins must not leak", got)
+	}
+	if clip.Content.Height != 78 {
+		t.Errorf("nested clip content height = %v, want 78px", clip.Content.Height)
+	}
+	if wrapper.Content.Height != 78 {
+		t.Errorf("empty wrapper content height = %v, want nested clip height 78px", wrapper.Content.Height)
+	}
+}
