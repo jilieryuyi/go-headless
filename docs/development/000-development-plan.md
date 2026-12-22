@@ -12179,3 +12179,15 @@ Status: regression committed; local validation pending.
 
 **Production commit:** `f71dec363ae1359d769bfeccdb64d26c4154ea3b`.
 **Validation:** Local Go test execution pending.
+
+
+### Stage 150 — Async Runtime-owner partial handoff failure
+
+- [x] Audit async worker cancellation, accepted handoff accounting, and queue-full publication in `javascript.go`.
+- [x] Audit non-blocking bounded completion queue behavior in `runtime_owner.go`.
+- [x] Confirm the existing grouped regression uses per-URL release gates and checks coordinator termination before owner release.
+- [ ] Reproduce the reported timeout with focused repeated local tests and capture a complete goroutine dump.
+- [ ] Fix a confirmed defect and keep regression coverage in `page_pipeline_test.go`.
+- [ ] Run full local tests and vet; update BF-117 with exact evidence.
+- Detailed record: [150-stage-3-async-runtime-owner-partial-handoff.md](150-stage-3-async-runtime-owner-partial-handoff.md).
+- **Status:** source audit complete; root cause and local validation pending. CI ignored.
