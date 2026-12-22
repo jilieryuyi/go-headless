@@ -8525,6 +8525,34 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		t.Fatalf("install async error handler: %v", err)
 	}
 
+	// Capture the live scheduler state before the package-level test timeout
+	// aborts this regression. Keep this failure-only watchdog local to the test.
+	diagnosticDone := make(chan struct{})
+	defer close(diagnosticDone)
+	go func() {
+		select {
+		case <-diagnosticDone:
+			return
+		case <-time.After(7 * time.Second):
+		}
+		fetcher.mu.Lock()
+		started := append([]string(nil), fetcher.fetchStartedPaths...)
+		active, maxActive := fetcher.active, fetcher.maxActive
+		fetcher.mu.Unlock()
+		ownerDone := false
+		select {
+		case <-session.owner.done:
+			ownerDone = true
+		default:
+		}
+		buf := make([]byte, 1<<20)
+		n := runtime.Stack(buf, true)
+		t.Logf("\\n--- async script failure diagnostic ---\\nowner{generation=%d executing=%t done=%t queue=%d/%d completionSequence=%d requests=%d}\\nfetcher{active=%d maxActive=%d started=%v}\\n--- all goroutines ---\\n%s\\n--- end goroutines ---",
+			session.owner.generation, session.owner.executing.Load(), ownerDone,
+			len(session.owner.completions), cap(session.owner.completions), session.owner.completionSequence.Load(), len(session.owner.requests),
+			active, maxActive, started, buf[:n])
+	}()
+
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1015, candidate, session)
 	if err != nil {
 		t.Fatalf("execute document scripts: %v", err)
