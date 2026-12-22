@@ -1136,3 +1136,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1298 — paired ancestor percentage min/max isolation](docs/development/1298-stage-paired-ancestor-percentage-min-max-isolation.md)
+
+
+### Stage 1299 — percentage min-height ancestor isolation
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover an intermediate auto-height BFC with percentage `min-height: 50%` dominating `max-height: 25%`, plus paired percentage min/max constraints on a grandchild content-box BFC.
+- [x] Verify CSS min-over-max precedence gives middle 200px while its specified height remains auto.
+- [x] Verify wrapper remains 130px and inner natural content remains 40px with 30px vertical edges.
+- [x] Reuse `layout_test.go`; no new test file or production layout change.
+- [ ] Run focused Stage 1298/1299 regressions, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1299 — percentage min-height ancestor isolation](docs/development/1299-stage-percentage-min-height-ancestor-isolation.md)
