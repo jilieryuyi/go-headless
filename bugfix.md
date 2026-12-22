@@ -2098,3 +2098,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this isolates the min-height side of the already-constrained definite-height handoff.
 - **Commit:** regression `c2e0c28634eaf585a1f9a27b75f98083b273ba8a`.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+## Layout follow-up — Stage 1276
+
+- [ ] Add a grouped regression in `layout_test.go` for percentage min-height and max-height together on an auto-height nested BFC.
+- [ ] Confirm min-over-max affects the BFC's used height but does not establish definite specified height for descendant percentage resolution.
+- [ ] Run focused and full local Go tests plus vet; CI ignored.
+- **State:** Planned; no production-code change made.
+- **Plan:** [Stage 1276](docs/development/1276-stage-nested-bfc-minmax-height-definiteness.md)
