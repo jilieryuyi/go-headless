@@ -4038,7 +4038,13 @@ func TestLayoutMinConstraintsOverrideMaxConstraints(t *testing.T) {
 	if children[0].Content.X != 8 || children[1].Content.X != 8 {
 		t.Errorf("content x positions = %v, %v; want 8px left border and padding", children[0].Content.X, children[1].Content.X)
 	}
-	if children[1].Content.Y != children[1].MarginTop+8 {
-		t.Errorf("height-conflict content y = %v, want margin-top + 8px", children[1].Content.Y)
+	// The second in-flow sibling starts after the first sibling's complete
+	// border box, then its own top margin, border, and padding.
+	first, second := children[0], children[1]
+	wantSecondY := first.Content.Y + first.Content.Height +
+		first.PaddingBottom + first.BorderBottom + first.MarginBottom +
+		second.MarginTop + second.BorderTop + second.PaddingTop
+	if second.Content.Y != wantSecondY {
+		t.Errorf("height-conflict content y = %v, want %v after preceding border-box flow", second.Content.Y, wantSecondY)
 	}
 }
