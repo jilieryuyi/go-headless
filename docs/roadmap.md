@@ -15376,6 +15376,6 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Prevent the active-navigation test's blocked HTTP handler from hanging deferred server shutdown after an assertion failure | Test-harness fix committed; local validation pending | 100% implementation | Added idempotent handler release and deferred cleanup in existing `page_test.go`. No production behavior changed; the next focused run will expose any underlying assertion failure instead of masking it as a timeout. Commit: `13f279904cd5e7343d802d2dd710b85b61b461ad`. CI ignored. |
+| Prevent the active-navigation test's blocked HTTP handler from hanging deferred server shutdown after an assertion failure | Test-harness fix committed; local validation pending | 100% implementation | Added idempotent handler release and deferred cleanup in existing `page_test.go`. No production behavior changed; the next focused run will expose any underlying assertion failure instead of masking it as a timeout. Commit: `13f279904cd5e7343d802d2dd710b85b61b461ad (initial), `e22e9d58076af45dc8ca541c48ac8bf1c82f31dd` (cleanup ordering)`. CI ignored. |
 
 - [Stage 1569 record](development/1569-stage-rejected-navigation-test-cleanup.md)
