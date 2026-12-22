@@ -9701,3 +9701,61 @@ func TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs(t *testing.T) {
 		t.Fatal("active request did not finish after release")
 	}
 }
+
+
+// TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation
+// verifies shutdown consistently wins over malformed or stale payload errors.
+func TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 62, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	owner.close()
+
+	cases := []struct {
+		name       string
+		completion pageRuntimeHostCompletion
+	}{
+		{
+			name: "zero-value completion",
+			completion: pageRuntimeHostCompletion{},
+		},
+		{
+			name: "malformed completion",
+			completion: pageRuntimeHostCompletion{
+				generation: 62,
+				id:         1,
+			},
+		},
+		{
+			name: "stale generation",
+			completion: pageRuntimeHostCompletion{
+				generation: 61,
+				id:         1,
+				kind:       "stale",
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if gotErr := owner.enqueueHostCompletion(tc.completion); !errors.Is(gotErr, errPageRuntimeOwnerClosed) {
+				t.Fatalf("enqueue after close error = %v, want %v", gotErr, errPageRuntimeOwnerClosed)
+			}
+		})
+	}
+
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 62,
+		kind:       "generated-after-close",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("generated enqueue after close error = %v, want %v", err, errPageRuntimeOwnerClosed)
+	}
+	if got := owner.completionSequence.Load(); got != 0 {
+		t.Fatalf("closed publication changed completion sequence to %d, want 0", got)
+	}
+	if got := len(owner.completions); got != 0 {
+		t.Fatalf("closed publication queued %d completions, want 0", got)
+	}
+}
