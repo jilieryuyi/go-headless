@@ -2039,6 +2039,67 @@ func TestLayoutIndependentFormattingContextClassification(t *testing.T) {
 	}
 }
 
+func TestLayoutDisplayBFCClassification(t *testing.T) {
+	tests := []struct {
+		display string
+		want bool
+	}{
+		{"flow-root", true},
+		{"inline-block", true},
+		{"table", true},
+		{"inline-table", true},
+		{"table-cell", true},
+		{"table-caption", true},
+		{"flex", true},
+		{"inline-flex", true},
+		{"grid", true},
+		{"inline-grid", true},
+		{"block flow-root", true},
+		{"flow-root block", true},
+		{"inline flow-root", true},
+		{"flow-root inline", true},
+		{"block table", true},
+		{"table block", true},
+		{"inline table", true},
+		{"table inline", true},
+		{"block flex", true},
+		{"flex block", true},
+		{"inline flex", true},
+		{"flex inline", true},
+		{"block grid", true},
+		{"grid block", true},
+		{"inline grid", true},
+		{"grid inline", true},
+		{"list-item flow-root", true},
+		{"flow-root list-item", true},
+		{"block flow-root list-item", true},
+		{"inline flow-root list-item", true},
+		{"inline", false},
+		{"block", false},
+		{"flow", false},
+		{"contents", false},
+		{"none", false},
+		{"block flow", false},
+		{"inline flow", false},
+		{"block ruby", false},
+		{"inline grid flex", false},
+		{"block block flow-root", false},
+		{"inline inline flow-root", false},
+		{"block flow-root grid", false},
+		{"list-item block flow-root", false},
+		{"unknown", false},
+		{"", false},
+		{"  BLOCK   FLOW-ROOT  ", true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.display, func(t *testing.T) {
+			if got := displayEstablishesBlockFormattingContext(tc.display); got != tc.want {
+				t.Errorf("displayEstablishesBlockFormattingContext(%q) = %t, want %t", tc.display, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow(t *testing.T) {
 	tests := []struct {
 		name, declaration string
