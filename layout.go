@@ -1072,20 +1072,36 @@ func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefinite
 }
 
 // emptyBlockMarginStrut collects every vertical margin in an empty nested
-// block chain. Positive and negative extrema remain separate until the chain
-// meets a non-empty in-flow block.
+// block chain. The top margins are walked from the laid-out boxes, while the
+// root's bottomMarginStrut already preserves the complete collapsed bottom
+// edge (including descendant extrema). Re-reading each descendant's scalar
+// MarginBottom would double-count margins that layoutBlock has already folded
+// into its ancestor's bottom strut.
 func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
-	strut := newVerticalMarginStrut(box.MarginTop).add(box.MarginBottom)
-	// A BFC root may collapse its own margins with adjacent siblings, but
-	// descendant margins must remain inside that independent formatting context.
+	if node == nil || box == nil {
+		return verticalMarginStrut{}
+	}
+	topStrut := emptyBlockTopMarginStrut(node, box, rules)
+	return topStrut.addStrut(box.bottomMarginStrut)
+}
+
+// emptyBlockTopMarginStrut collects the top margins along an empty block
+// chain. Bottom margins are deliberately excluded: layoutBlock propagates
+// those separately through LayoutBox.bottomMarginStrut.
+func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
+	strut := newVerticalMarginStrut(box.MarginTop)
 	if establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
 		return strut
 	}
 	boxIndex := 0
 	for _, child := range flattenedLayoutChildren(node, rules) {
-		if child.Type != xhtml.ElementNode || computeNodeStyle(child, rules)["display"] == "none" { continue }
-		if boxIndex >= len(box.Children) { break }
-		strut = strut.addStrut(emptyBlockMarginStrut(child, box.Children[boxIndex], rules))
+		if child.Type != xhtml.ElementNode || computeNodeStyle(child, rules)["display"] == "none" {
+			continue
+		}
+		if boxIndex >= len(box.Children) {
+			break
+		}
+		strut = strut.addStrut(emptyBlockTopMarginStrut(child, box.Children[boxIndex], rules))
 		boxIndex++
 	}
 	return strut
