@@ -8146,6 +8146,15 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		badErrorEvents++
 		return headlessjs.Undefined()
 	})
+	diagnostics := func(phase string) string {
+		fetcher.concurrentScriptTestFetcher.mu.Lock()
+		started := append([]string(nil), fetcher.concurrentScriptTestFetcher.fetchStartedPaths...)
+		active := fetcher.concurrentScriptTestFetcher.active
+		maxActive := fetcher.concurrentScriptTestFetcher.maxActive
+		fetcher.concurrentScriptTestFetcher.mu.Unlock()
+		return fmt.Sprintf("phase=%s fetch_started=%v active_fetches=%d max_active_fetches=%d owner_completion_queue=%d/%d\\n%s",
+			phase, started, active, maxActive, len(session.owner.completions), cap(session.owner.completions), pageTestGoroutineDump())
+	}
 
 	type executionResult struct {
 		owner *pageRuntimeOwner
@@ -8162,7 +8171,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		owner = result.owner
 		if result.err != nil { t.Fatalf("execute document scripts: %v", result.err) }
 	case <-time.After(3 * time.Second):
-		t.Fatalf("executeDocumentScripts stalled while pumping async HTTP failure during deferred fetch\n%s", pageTestGoroutineDump())
+		t.Fatalf("executeDocumentScripts stalled while pumping async HTTP failure during deferred fetch\n%s", diagnostics("executeDocumentScripts"))
 	}
 	if badErrorEvents != 1 { t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents) }
 	type lifecycleResult struct {
@@ -8184,7 +8193,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		value = result.value
 		if result.err != nil { t.Fatalf("read lifecycle order: %v", result.err) }
 	case <-time.After(3 * time.Second):
-		t.Fatalf("Runtime owner stalled while reading lifecycle order after deferred fetch\n%s", pageTestGoroutineDump())
+		t.Fatalf("Runtime owner stalled while reading lifecycle order after deferred fetch\n%s", diagnostics("lifecycle-read"))
 	}
 	if got, want := value.(string), "DOMContentLoaded"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
