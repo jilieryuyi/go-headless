@@ -4377,3 +4377,18 @@ Get-Content D:\eval-navigation-overlap.log
 ```
 
 Current status: test instrumentation committed; production root cause remains unproven because the provided stack is truncated before the blocked test goroutine. No production behavior changed.
+## 2026-12-23 — Concurrent Page.Close cleanup timeout (Stage 1602)
+
+- [x] Inspect `Page.Close`, `Browser.Close`, Runtime owner `run`/`close`, and `TestPageConcurrentCloseWaitsForCleanup`.
+- [x] Add a 6-second phase-aware watchdog in the existing `page_test.go` test. It emits the last operation phase and goroutine stacks.
+- [ ] Reproduce the focused test locally and identify the blocked wait.
+- [ ] Fix production synchronization only after the dump identifies the actual lock/channel dependency.
+- [ ] Run focused and full tests. CI ignored completely.
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s *> D:\page-close-cleanup.log
+Get-Content D:\page-close-cleanup.log
+```
+
+Current status: diagnostic instrumentation committed; no production code changed because the supplied timeout stack is truncated before the blocked test goroutine.
