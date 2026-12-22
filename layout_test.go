@@ -4793,66 +4793,66 @@ func TestLayoutPercentageHeightParentChildMarginCollapseDefiniteness(t *testing.
 // Stage 1220: invalid negative min/max-height declarations are ignored by
 // both block sizing and the margin-collapse barrier checks.
 func TestLayoutInvalidNegativeMinMaxHeightAllowsMarginCollapse(t *testing.T) {
-	tests := []struct {
-		name string
-		rules string
-		wantTopOffset float64
-		wantParentHeight float64
-		wantParentMarginBottom float64
-		wantNextY float64
-	}{
-		{
-			name: "first-child top and last-child bottom",
-			rules: `.parent { min-height: -1px; max-height: -1px; }
-				.child { height: 10px; margin-top: 20px; margin-bottom: 30px; }
-				.next { height: 5px; margin-top: 5px; }`,
-			wantTopOffset: 0, wantParentHeight: 10,
-			wantParentMarginBottom: 30, wantNextY: 40,
-		},
-		{
-			name: "empty-through block between siblings",
-			rules: `.parent { }
-				.before { height: 10px; margin-bottom: 10px; }
-				.empty { min-height: -1px; max-height: -1px; margin-top: 20px; margin-bottom: 30px; }
-				.after { height: 10px; margin-top: 40px; }`,
-			wantTopOffset: 40, wantParentHeight: 60,
-		},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			source := `<html><head><style>
-				html, body { margin: 0; }
-				` + tc.rules + `
-			</style></head><body>
-				<div class="parent">
-					<div class="before"></div><div class="empty"></div>
-					<div class="child"></div><div class="after"></div>
-				</div>
-				<div class="next"></div>
-			</body></html>`
-			doc, err := parseDocument(strings.NewReader(source))
-			if err != nil { t.Fatal(err) }
-			boxes, err := doc.Layout(800, 600)
-			if err != nil { t.Fatal(err) }
-			body := boxes[0].Children[0]
-			if len(body.Children) == 0 { t.Fatalf("body has no children: %+v", boxes) }
-			parent := body.Children[0]
-			if tc.name == "first-child top and last-child bottom" {
-				if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
-				child := parent.Children[0]
-				if got := child.Content.Y - parent.Content.Y; got != tc.wantTopOffset {
-					t.Errorf("first-child top offset = %v, want %v", got, tc.wantTopOffset)
-				}
-				if got := parent.Content.Height; got != tc.wantParentHeight {
-					t.Errorf("parent content height = %v, want %v", got, tc.wantParentHeight)
-				}
-				if got := parent.MarginBottom; got != tc.wantParentMarginBottom {
-					t.Errorf("parent bottom margin = %v, want %v", got, tc.wantParentMarginBottom)
-				}
-				if got := body.Children[1].Content.Y; got != tc.wantNextY {
-					t.Errorf("next sibling Y = %v, want %v", got, tc.wantNextY)
-				}
-			}
-		})
-	}
+	t.Run("first-child and last-child margins", func(t *testing.T) {
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.parent { min-height: -1px; max-height: -1px; }
+			.child { height: 10px; margin-top: 20px; margin-bottom: 30px; }
+			.next { height: 5px; margin-top: 5px; }
+		</style></head><body>
+			<div class="parent"><div class="child"></div></div>
+			<div class="next"></div>
+		</body></html>`
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil { t.Fatal(err) }
+		boxes, err := doc.Layout(800, 600)
+		if err != nil { t.Fatal(err) }
+		body := boxes[0].Children[0]
+		if len(body.Children) != 2 { t.Fatalf("body children = %d, want 2", len(body.Children)) }
+		parent, next := body.Children[0], body.Children[1]
+		if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+		child := parent.Children[0]
+		if got := child.Content.Y - parent.Content.Y; got != 0 {
+			t.Errorf("first-child top offset = %v, want 0 after invalid min/max-height is ignored", got)
+		}
+		if got := parent.Content.Height; got != 10 {
+			t.Errorf("parent content height = %v, want 10", got)
+		}
+		if got := parent.MarginBottom; got != 30 {
+			t.Errorf("parent bottom margin = %v, want collapsed child margin 30", got)
+		}
+		if got := next.Content.Y; got != 40 {
+			t.Errorf("next sibling Y = %v, want 40 after bottom-margin collapse", got)
+		}
+	})
+
+	t.Run("empty-through block", func(t *testing.T) {
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.before { height: 10px; margin-bottom: 10px; }
+			.empty { min-height: -1px; max-height: -1px; margin-top: 20px; margin-bottom: 30px; }
+			.after { height: 10px; margin-top: 40px; }
+		</style></head><body>
+			<div class="parent">
+				<div class="before"></div><div class="empty"></div><div class="after"></div>
+			</div>
+		</body></html>`
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil { t.Fatal(err) }
+		boxes, err := doc.Layout(800, 600)
+		if err != nil { t.Fatal(err) }
+		body := boxes[0].Children[0]
+		if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+			t.Fatalf("unexpected parent/child structure: %+v", body.Children)
+		}
+		parent := body.Children[0]
+		before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
+		if empty.Content.Height != 0 { t.Errorf("empty block height = %v, want 0", empty.Content.Height) }
+		if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 40 {
+			t.Errorf("gap across empty block = %v, want 40 after invalid min/max-height is ignored", got)
+		}
+		if got := parent.Content.Height; got != 60 {
+			t.Errorf("parent content height = %v, want 60", got)
+		}
+	})
 }
