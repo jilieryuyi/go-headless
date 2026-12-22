@@ -15281,3 +15281,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Trace Page Navigate/Eval cancellation through the Runtime owner and VM | Audited; root cause not yet isolated | 60% | Context reaches the owner request watcher; watcher is joined before interrupt clearing. Need a fresh focused stack to identify the actual blocking point before changing synchronization. |
+
+
+### Stage 1544 — preserve queued jobs after interruption
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep Promise jobs queued before an abrupt interruption available to the next Runtime turn | Implemented; local validation pending | 100% implementation | `leaveAbrupt()` now clears only the interrupt flag instead of setting `jobQueue = nil`. Existing `TestInterruptInWrappedFunction2` exercises the continuation behavior. |
