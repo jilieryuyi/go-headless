@@ -13582,3 +13582,41 @@ func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1502: fixed border-box min-height must override a smaller max-height.
+func TestLayoutBorderBoxMinHeightOverridesMaxHeight(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { height: 200px; }
+		.box {
+			box-sizing: border-box;
+			height: 100px; min-height: 120px; max-height: 80px;
+			padding-top: 5px; padding-bottom: 5px;
+			border-top: 2px solid; border-bottom: 2px solid;
+		}
+	</style></head><body><div class="parent"><div class="box"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	box := boxes[0].Children[0].Children[0].Children[0]
+	// min-height wins over max-height. The 120px border-box minimum includes
+	// 10px of padding and 4px of border, leaving 106px of content height.
+	if box.Content.Height != 106 {
+		t.Errorf("border-box content height = %v, want 106", box.Content.Height)
+	}
+	outerHeight := box.Content.Height + box.PaddingTop + box.PaddingBottom + box.BorderTop + box.BorderBottom
+	if outerHeight != 120 {
+		t.Errorf("border-box outer height = %v, want 120", outerHeight)
+	}
+}
