@@ -880,6 +880,14 @@ func (vm *vm) runTry() (ex *Exception) {
 func (vm *vm) runTryInner() (ex *Exception) {
 	defer func() {
 		if x := recover(); x != nil {
+			// Interruptions and other uncatchable engine failures must escape
+			// the JavaScript try-frame machinery. exceptionFromValue returns
+			// nil for these values; feeding that nil back to runTry makes the
+			// outer execution loop resume at the interrupted program counter
+			// forever instead of returning control to Runtime.RunProgram.
+			if uncatchable := asUncatchableException(x); uncatchable != nil {
+				panic(uncatchable)
+			}
 			ex = vm.handleThrow(x)
 		}
 	}()
