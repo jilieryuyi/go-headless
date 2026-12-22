@@ -14107,3 +14107,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1250 — Percentage margins after max-width clamping](development/1250-stage-percentage-margins-after-max-width.md)
+
+
+### Stage 1251 — Percentage margins after min-width clamping
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a specified border-box width below `min-width`, with horizontal padding.
+- [x] Assert the 400px min-width produces a 360px used content width.
+- [x] Assert promoted BFC percentage margins are 36px/18px and descendant/ancestor geometry is preserved.
+- [x] Keep the regression in `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1251 — Percentage margins after min-width clamping](development/1251-stage-percentage-margins-after-min-width.md)
