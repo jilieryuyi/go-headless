@@ -400,7 +400,7 @@ func layoutSignedLengthValue(value string) (float64, bool) {
 	if value == "0" { return 0, true }
 	if !strings.HasSuffix(value, "px") { return 0, false }
 	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "px")), 64)
-	if err != nil { return 0, false }
+	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
 	return number, true
 }
 
