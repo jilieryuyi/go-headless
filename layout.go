@@ -130,10 +130,22 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == xhtml.TextNode {
+			// Non-whitespace text creates inline content between block siblings.
+			// Inline formatting is not laid out yet, but it still prevents the
+			// adjoining block margins on either side from collapsing together.
+			if strings.TrimSpace(child.Data) != "" {
+				hasPreviousBlock = false
+			}
+			continue
+		}
 		if child.Type != xhtml.ElementNode { continue }
 		childStyle := computeNodeStyle(child, rules)
 		if childStyle["display"] == "none" { continue }
 		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" {
+			// An inline-level box is a line-box boundary even though its own
+			// geometry is outside this block-only layout subset.
+			hasPreviousBlock = false
 			continue
 		}
 		childY := cursor
