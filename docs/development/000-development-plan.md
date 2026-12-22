@@ -11698,3 +11698,16 @@ Status: regression committed; local validation pending.
 
 **Test commit:** `ad2f3b4493b7ac91ac57977dbe34688e3ed20b9e`.
 **Scope:** this stage adds coverage only. It does not change production layout behavior or infer a local test pass from CI.
+
+### Stage 1202 — Unresolved percentage min-height bottom-edge collapse
+
+**STATUS: REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a focused test proving an indefinite containing-block percentage `min-height` does not block last-child bottom-margin collapse.
+- [x] Assert both observable outcomes: parent content height excludes the child's collapsed bottom margin, and the parent's bottom margin receives that margin strut.
+- [x] Keep the regression beside the existing percentage min-height tests in `layout_test.go`.
+- [ ] Run this test with the unresolved-percentage top-edge case, definite-percentage top/bottom barriers, and max-height barrier case.
+- [ ] Run the complete Go test suite and `go vet ./...`; record actual local results.
+
+**Test commit:** `9d21488f8a18d12e49fd831167ca61e578382b9f`.
+**Scope:** regression coverage only; no production change until the local run demonstrates a defect.
