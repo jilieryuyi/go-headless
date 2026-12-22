@@ -2559,7 +2559,16 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 				successfulResults++
 			}
 		case <-time.After(2 * time.Second):
-			t.Fatalf("timed out waiting for terminal async fetch result %d/6", i+1)
+			fetcher.mu.Lock()
+			active := fetcher.active
+			fetcher.mu.Unlock()
+			ownerDone := false
+			select {
+			case <-owner.done:
+				ownerDone = true
+			default:
+			}
+			t.Fatalf("timed out waiting for terminal async fetch result %d/6: budgetFailures=%d canceled=%d successful=%d activeWorkers=%d queuedCompletions=%d ownerDone=%v ownerExecuting=%v\\n%s", i+1, budgetFailures, cancelledResults, successfulResults, active, len(owner.completions), ownerDone, owner.executing.Load(), pageTestGoroutineDump())
 		}
 	}
 	if budgetFailures != 1 { t.Fatalf("aggregate budget failures = %d, want 1", budgetFailures) }
