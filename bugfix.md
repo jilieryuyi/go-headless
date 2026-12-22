@@ -1889,3 +1889,14 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression-only.
 - **Commit:** `b5e26f430413705dae674dd378c6cd7f9c4ff9c7`.
 - **Validation:** Local focused/full Go tests pending; CI ignored.
+
+
+### Stage 1171: mixed-sign nested empty-block margin strut
+
+- **Coverage gap:** Existing nested empty-block cases used a positive-dominant combined strut. They did not independently prove that the most negative margin survives multiple `display: contents` levels and adjoining sibling boundaries.
+- **Regression:** Added `TestLayoutHiddenBFCOrdinaryBlockBeforeNestedEmptyBlockMixedSignStrut` to existing `layout_test.go`.
+- **Margins:** preceding ordinary block bottom -12px; empty blocks +25px/-18px and +10px/-30px; following BFC top -5px.
+- **Expected result:** The shared strut retains +25px and -30px extrema, producing a -5px gap. Both empty blocks remain zero-height; following BFC height remains 10px.
+- **Production code:** No change; regression-only.
+- **Commit:** `d65b5846642c2742a54821dfeef45200b1f0a025`.
+- **Validation:** Local focused/full Go tests pending; CI ignored.
