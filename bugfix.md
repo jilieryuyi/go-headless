@@ -2545,9 +2545,9 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 
 - **Coverage gap:** Stage 1323 verifies child margins propagate through an unpadded non-empty list-item; it does not verify the padding barrier that must contain those margins.
 - **Regression:** Added `TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs` to `layout_test.go`, covering six block/flow/list-item display permutations.
-- **Expected behavior:** 1px top/bottom padding contains the child's large vertical margins; list-item height remains 12px, child content height remains 10px, and only the list-item's own margins participate in adjacent BFC sibling collapse.
+- **Expected behavior:** Padding prevents the child's margins from collapsing through the parent, but those margins remain part of the parent's auto content height: 40px top margin + 10px content + 50px bottom margin = 100px. The 1px top/bottom padding is outside that content height. The fixture's adjacent-BFC gap is 132px.
 - **Production code:** Unchanged pending local regression results.
-- **Validation:** Focused/full tests and vet pending. CI ignored.
+- **Validation:** Focused/full tests and vet pending. The reported local failure text `padded list-item height = 100, want 12` does not match the current `main` test source (`padded list-item content height`, expected 100); synchronize local `main` before treating it as a current regression. CI ignored.
 - **Plan:** [Stage 1324](docs/development/1324-stage-list-item-padding-contains-descendant-margin-struts.md).
 
 
