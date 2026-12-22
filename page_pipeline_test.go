@@ -8472,6 +8472,9 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if execution.Record == nil {
+				return errors.New("script execution has no record")
+			}
 			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
 			// Script records can lack a resolved URL on error/partial pipeline paths.
 			// Keep this diagnostic test executor nil-safe instead of panicking while
