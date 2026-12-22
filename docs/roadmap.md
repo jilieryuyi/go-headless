@@ -14216,3 +14216,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1258 — individual auto margins under min-width overflow](development/1258-stage-individual-auto-margins-min-width-overflow.md)
+
+
+### Stage 1259 — border-box min-width overflow and auto margins
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover paired auto margins on a border-box with `min-width: 120%`.
+- [x] Cover negative fixed left margin with auto right margin under the same overflow constraint.
+- [x] Verify 960px border-box minimum resolves to 936px content width after horizontal edges.
+- [x] Assert margin values, content X, and preserved padding/border geometry.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1259 — border-box min-width overflow and auto margins](development/1259-stage-border-box-min-width-overflow-auto-margins.md)
