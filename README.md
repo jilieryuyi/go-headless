@@ -3,6 +3,8 @@
 
 # go-headless
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 A native Go headless browser engine for HTML/CSS parsing, an initial JavaScript runtime, style calculation, and layout — built with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
 
 > **Status:** Early development. The experimental implementation includes HTTP navigation, HTML5 parsing, an initial DOM bridge, classic JavaScript execution, a CSS cascade subset, and early block-flow layout. Pixel painting, screenshots, and full browser automation are not implemented yet.
