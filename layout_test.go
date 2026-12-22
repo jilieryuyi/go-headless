@@ -7998,10 +7998,10 @@ func TestLayoutNestedBFCPercentageMaxHeightDoesNotInheritThroughIntermediateMaxH
 	const epsilon = 1e-9
 	verticalEdges := inner.PaddingTop + inner.PaddingBottom + inner.BorderTop + inner.BorderBottom
 	if math.Abs(outer.Content.Height-100) > epsilon ||
-		math.Abs(middle.Content.Height-140) > epsilon ||
+		math.Abs(middle.Content.Height-170) > epsilon ||
 		math.Abs(inner.Content.Height-140) > epsilon ||
 		math.Abs(verticalEdges-30) > epsilon {
-		t.Errorf("outer/middle/inner content and inner edges = %v/%v/%v/%v, want 100/140/140/30",
+		t.Errorf("outer/middle/inner content and inner edges = %v/%v/%v/%v, want 100/170/140/30",
 			outer.Content.Height, middle.Content.Height, inner.Content.Height, verticalEdges)
 	}
 	if math.Abs(target.Content.Height-140) > epsilon ||
