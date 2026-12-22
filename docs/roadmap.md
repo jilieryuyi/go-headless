@@ -15274,3 +15274,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent GoError-wrapped InterruptedError from being caught by JS and leaving stale interrupt state | Implemented; local validation pending | 100% implementation | `vm.handleThrow` checks the exception's unwrap chain for uncatchable engine errors before traversing JS catch frames. Added timer-driven regression coverage. CI ignored. |
+
+
+### Stage 1543 — Page context-cancellation investigation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Trace Page Navigate/Eval cancellation through the Runtime owner and VM | Audited; root cause not yet isolated | 60% | Context reaches the owner request watcher; watcher is joined before interrupt clearing. Need a fresh focused stack to identify the actual blocking point before changing synchronization. |
