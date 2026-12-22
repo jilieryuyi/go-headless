@@ -178,14 +178,19 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 
 	cursor := box.Content.Y
 	var previousMargins verticalMarginStrut
+	var previousBlockBox *LayoutBox
+	var previousBlockEmpty bool
 	hasPreviousBlock := false
+	hasInlineBoundary := false
+	parentEstablishesBFC := establishesBlockFormattingContext(style)
 	for _, child := range flattenedLayoutChildren(node, rules) {
 		if child.Type == xhtml.TextNode {
-			// Non-whitespace text creates inline content between block siblings.
-			// Inline formatting is not laid out yet, but it still prevents the
-			// adjoining block margins on either side from collapsing together.
+			// Non-whitespace text creates an inline formatting boundary. Keep
+			// the preceding empty block's complete strut so the next empty block
+			// can be positioned after both independently-collapsed struts.
 			if strings.TrimSpace(child.Data) != "" && hasPreviousBlock {
 				hasPreviousBlock = false
+				hasInlineBoundary = true
 			}
 			continue
 		}
@@ -193,12 +198,11 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		childStyle := computeNodeStyle(child, rules)
 		if childStyle["display"] == "none" { continue }
 		if isInlineLevelDisplay(childStyle["display"]) && !shouldLayoutAtomicInlineBlock(child, childStyle["display"], rules) {
-			// An inline-level box is a line-box boundary even though its own
-			// geometry is outside this block-only layout subset. Preserve the
-			// previous block's bottom margin and apply the next top margin
-			// separately instead of collapsing either margin away.
+			// An inline-level box separates adjoining block margin struts even
+			// though inline geometry is outside this block-only layout subset.
 			if hasPreviousBlock {
 				hasPreviousBlock = false
+				hasInlineBoundary = true
 			}
 			continue
 		}
@@ -212,9 +216,38 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
+
+		childIsEmpty := isEmptyBlockForMarginCollapse(child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules)
+		// A BFC owns its children's vertical flow origin. For adjacent empty
+		// blocks, place the next content edge using the union of both complete
+		// margin struts. If inline content intervenes, add the two strut values
+		// instead of merging their positive/negative extrema.
+		if parentEstablishesBFC && childIsEmpty && previousBlockEmpty && previousBlockBox != nil {
+			childStrut := emptyBlockMarginStrut(child, childBox, rules)
+			var targetY float64
+			switch {
+			case hasInlineBoundary:
+				targetY = previousBlockBox.Content.Y + previousMargins.value() + childStrut.value()
+			case hasPreviousBlock:
+				combined := previousMargins.addStrut(childStrut)
+				targetY = previousBlockBox.Content.Y + combined.value()
+			}
+			if targetY != 0 {
+				shiftLayoutBoxY(childBox, targetY-childBox.Content.Y)
+			}
+		}
+
 		box.Children = append(box.Children, childBox)
 		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules)
+		if parentEstablishesBFC && childIsEmpty {
+			// Keep the complete collapsed strut as the cursor for the next
+			// sibling; the content edge itself already includes the top margin.
+			cursor = childBox.Content.Y + previousMargins.value()
+		}
+		previousBlockBox = childBox
+		previousBlockEmpty = childIsEmpty
 		hasPreviousBlock = true
+		hasInlineBoundary = false
 	}
 	contentHeight := cursor - box.Content.Y
 	lastBlockChild := lastInFlowBlockChild(node, rules)
@@ -676,6 +709,19 @@ func blockContentWidthForMarginStrut(node *xhtml.Node, availableWidth float64, s
 	}
 	width, _, _ := resolveBlockWidth(style, availableWidth, box, borderBox, innerEdges, direction)
 	return width
+}
+
+// shiftLayoutBoxY moves a laid-out subtree after empty-block struts have
+// been resolved against an adjacent sibling. LayoutBox coordinates are
+// absolute, so every descendant must move by the same amount.
+func shiftLayoutBoxY(box *LayoutBox, delta float64) {
+	if box == nil || delta == 0 {
+		return
+	}
+	box.Content.Y += delta
+	for _, child := range box.Children {
+		shiftLayoutBoxY(child, delta)
+	}
 }
 
 // advanceBlockFlow updates the block cursor and the pending bottom-margin strut.
