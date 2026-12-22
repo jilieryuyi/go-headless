@@ -9965,7 +9965,7 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	var session *parserScriptExecutionSession
 	var observerCalls atomic.Int32
 	var asyncExecuted atomic.Bool
-	page := &Page{pipeline: pagePipeline{
+	page := &Page{navSeq: 1017, pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(execCtx context.Context, execution ScriptExecution) error {
 			if !execution.Record.External {
