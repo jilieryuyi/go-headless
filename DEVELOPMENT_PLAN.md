@@ -2067,3 +2067,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Rename the Stage 1414 test and correct its comment so it describes max-height clamping followed by min-height precedence | Test naming/documentation committed; local validation pending | 100% implementation | Renamed the test to `TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightWithNaturalContentAboveBothLimits` and corrected its Stage 1414 comment. The expected content-box/border-box values remain 150/136px, with outer heights 164/150px. No production behavior changed and no new test file was added. This removes the misleading claim that natural content above both limits should remain unclamped. Local focused/full Go validation pending; CI ignored. |
+
+
+### Stage 1421 — conflicting min/max-height remains a non-empty margin-collapse boundary
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Add a regression proving a positive min-height wins over zero max-height and prevents empty-through margin collapse | Test committed; local validation pending | 100% implementation | Added `TestLayoutEmptyBlockConflictingMinMaxHeightBlocksMarginCollapse` alongside the existing empty-block margin-collapse tests in `layout_test.go`. Fixture combines `min-height:10px` and `max-height:0`; expected used content height is 10px and the following sibling offset reflects a non-empty block (70px from the previous content edge). This checks that empty-subtree classification honors the positive min-height barrier rather than treating the zero max-height alone as sufficient for collapse. No production code change and no new test file. Local focused/full Go validation pending; CI ignored. |
