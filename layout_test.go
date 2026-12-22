@@ -13660,3 +13660,43 @@ func TestLayoutBorderBoxMinHeightOverrideSetsDescendantPercentageHeight(t *testi
 		t.Errorf("descendant percentage content height = %v, want 53", child.Content.Height)
 	}
 }
+
+// Stage 1504: conflicting border-box constraints below the vertical edges never produce negative content height.
+func TestLayoutBorderBoxConflictingMinMaxBelowVerticalEdges(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.box {
+			box-sizing: border-box;
+			height: 30px; min-height: 8px; max-height: 4px;
+			padding-top: 6px; padding-bottom: 4px;
+			border-top: 2px solid; border-bottom: 3px solid;
+		}
+	</style></head><body><div class="box"></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	box := boxes[0].Children[0].Children[0]
+	verticalEdges := box.PaddingTop + box.PaddingBottom + box.BorderTop + box.BorderBottom
+	if verticalEdges != 15 {
+		t.Fatalf("vertical edges = %v, want 15", verticalEdges)
+	}
+	// Both border-box constraints are smaller than the 15px vertical edges.
+	// min-height still wins over max-height, but the content-box result must
+	// be floored at zero rather than becoming negative.
+	if box.Content.Height != 0 {
+		t.Errorf("content height = %v, want 0", box.Content.Height)
+	}
+	outerHeight := box.Content.Height + verticalEdges
+	if outerHeight != 15 {
+		t.Errorf("used outer height = %v, want 15 (the vertical edges alone)", outerHeight)
+	}
+}
