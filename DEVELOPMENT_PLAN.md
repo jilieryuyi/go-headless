@@ -2888,3 +2888,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent the async execution-failure test executor from dereferencing a missing script URL | Source fix committed; local validation pending | 100% source change | The test executor now snapshots `execution.Record.SourceURL` into a nil-checked path before classifying `/throw-async.js` and `/slow-blocking.js`. This keeps diagnostic assertions from panicking on partial/error records. Commit: `75dcd33134a6a1607e05264152907b59fba59af6`. CI ignored. |
+
+
+### Follow-up: remove final nil-unsafe URL dereference in async failure test (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure every URL comparison in the async execution-failure test uses the nil-checked local path | Source fix committed; local validation pending | 100% source change | A prior nil-safety change left one post-execution comparison dereferencing `execution.Record.SourceURL.Path` directly. Replaced it with the already checked `path` local. Commit: `b225fce8082196d7a8f3f772ae1fdecee2cc226f`. CI ignored. |
