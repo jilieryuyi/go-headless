@@ -3870,3 +3870,14 @@ The reported nil-pointer panic was consistent with the tests dereferencing Runti
 - [ ] Run focused JS interruption tests locally.
 - [ ] Run the full local Go suite.
 - [x] CI ignored.
+
+
+### Stage 1552 — use host-side markers for handler-bypass tests
+
+Revised the catch/finally regression instrumentation again. Throwing a sentinel JavaScript Error from an unexpectedly executed handler can replace the original interruption and obscure the VM unwind failure. The tests now register tiny Go callbacks that only set captured booleans when their corresponding JavaScript handlers execute. Assertions inspect those Go booleans after RunString, without reading possibly absent Runtime.Get values and without throwing secondary JavaScript errors. The active-finally test similarly records entry into the inner finally and execution of outer handlers.
+
+- [x] Track catch/finally execution through Go callback markers.
+- [x] Avoid Runtime.Get nil dereferences and secondary JS throws.
+- [ ] Run focused interruption tests locally.
+- [ ] Run the full local Go suite.
+- [x] CI ignored.
