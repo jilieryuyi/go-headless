@@ -2518,6 +2518,11 @@ func (r *Runtime) runWrapped(f func()) (err error) {
 				err = ex
 				if len(r.vm.callStack) == 0 {
 					r.leaveAbrupt()
+				} else {
+					// The panic path bypasses the normal cleanup below. A
+					// nested Callable must still discard temporary VM stack
+					// values before returning the interruption to its Go caller.
+					r.vm.clearStack()
 				}
 			} else {
 				panic(x)
