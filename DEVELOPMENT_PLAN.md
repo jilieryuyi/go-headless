@@ -3070,3 +3070,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify each consecutive visible block sibling pair inside a multi-child `overflow:clip` keeps an independent adjoining margin strut after nested `display:contents` flattening | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipThreeChildSiblingMarginsRemainPairwise` to the existing `layout_test.go`. It covers three non-empty visible blocks with hidden nodes before, between, and after them; asserts pairwise gaps +25/-12 => 13px and +40/-5 => 35px, total clip content height 78px, and source-node/LayoutBox identity. No production change or new test file. Test commit: `c63c0275146aaa749cfd1fbff11a20e08fe9e236`; stage record: `14cec4947f6fe8516222af2aaf4776d7a1f33f4e`. Focused and full local validation pending; CI ignored. |
+
+
+### Stage 1555 — three empty overflow:clip children preserve outer margin extrema (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Extend multi-child clip margin isolation to three empty visible children with hidden nodes and nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipThreeEmptyChildrenKeepInteriorMarginsInternal` to existing `layout_test.go`. Checks outer top (+5px,-11px), bottom (+6px,-23px), combined (+6px,-23px) extrema, and source-node/LayoutBox identity; interior +100/+90/-130/+80px margins and hidden +700/-700px margins must not leak to outer edges. No production change or new test file. Test commit: `9348fa6bc9e282019e17e7545827424e5dc99672`; stage record: `2fd4e32ac44f5e7da1a0bc03c02f6642da2380fa`. Focused/full local validation pending; CI ignored. |
