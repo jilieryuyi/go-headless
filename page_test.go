@@ -2848,6 +2848,81 @@ func TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletio
 	}
 }
 
+
+// TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply
+// defines the shutdown boundary for a completion already dequeued by the owner:
+// its apply callback finishes once, is not reclassified as pending/discarded,
+// and does not trigger a post-shutdown jobs checkpoint.
+func TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply(t *testing.T) {
+	var applied atomic.Int32
+	var discarded atomic.Int32
+	var wakeCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 46, nil, func(*headlessjs.Runtime) {
+		wakeCalls.Add(1)
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	applyStarted := make(chan struct{})
+	releaseApply := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseApply) }) }
+	defer release()
+
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 46,
+		kind:       "in-flight-close-boundary",
+		apply: func(*headlessjs.Runtime, any, error) {
+			applied.Add(1)
+			close(applyStarted)
+			<-releaseApply
+		},
+		discard: func(error) {
+			discarded.Add(1)
+		},
+	}); err != nil {
+		t.Fatalf("enqueue completion: %v", err)
+	}
+
+	select {
+	case <-applyStarted:
+	case <-time.After(time.Second):
+		t.Fatal("completion apply callback did not start")
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not signal stop during apply callback")
+	}
+
+	// Close cannot preempt arbitrary host Go code. Once it returns, the
+	// in-flight callback is considered applied; only still-queued callbacks
+	// are sent through the shutdown discard path.
+	release()
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not finish after in-flight apply returned")
+	}
+
+	if got := applied.Load(); got != 1 {
+		t.Fatalf("in-flight apply count = %d, want 1", got)
+	}
+	if got := discarded.Load(); got != 0 {
+		t.Fatalf("in-flight discard count = %d, want 0", got)
+	}
+	if got := wakeCalls.Load(); got != 0 {
+		t.Fatalf("post-apply wake checkpoint count = %d, want 0 after shutdown", got)
+	}
+}
+
 func TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 43, nil)
 	if err != nil {
