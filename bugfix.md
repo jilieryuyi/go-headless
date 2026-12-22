@@ -4098,3 +4098,14 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Scope:** Test-harness-only change in existing `page_test.go`; no production navigation code changed and no new test file created.
 - **Commits:** `905da7d1144e247d23e89eb6853f6c7ea518f323` (release channel and cancellation cleanup), `10c6ce4d92044c1f249d925d823f8917928a1436` (release before Browser teardown).
 - **Validation:** Focused and full local Go test reruns pending. CI ignored.
+
+
+## BF-124 — concurrent Browser.Close regression test can strand cleanup
+
+- **Related test:** `TestBrowserConcurrentCloseWaitsForCleanup` in existing `page_test.go`.
+- **Symptom:** Full test suite times out while this test is running; supplied stack is truncated and does not prove a production deadlock.
+- **Finding:** The test deliberately holds `page.jsMu` while the first `Browser.Close` goroutine waits for managed Page cleanup. The lock was released manually on selected paths only. An unexpected early exit could leave deferred cleanup waiting on the lock, masking the original failure as a package timeout.
+- **Fix:** Register `defer browser.Close()` before acquiring the lock; use a `sync.Once`-guarded `unlockPage` helper and defer it after locking, ensuring it executes before Browser cleanup. Replace all explicit unlocks with the idempotent helper.
+- **Scope:** Test-only hardening in existing `page_test.go`. Production `Browser.Close` and `Page.Close` were inspected; no production change is justified by the truncated stack. No new test file.
+- **Commits:** `1bed0aaaa62fb491150ca30e31a43dc77260e0e8`, `3dcb93a4233c2d64c0c0ce9d18f768eb115809e8`.
+- **Validation:** Focused and full local Go test reruns pending. CI ignored.
