@@ -1465,6 +1465,13 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 				case <-fetchCtx.Done(): return
 				case job, open := <-jobs:
 					if !open { return }
+					// A select may choose a buffered job even when cancellation is
+					// already ready. Recheck before starting network work so a
+					// canceled pool cannot begin another fetch after handoff failure.
+					if err := fetchCtx.Err(); err != nil {
+						results <- completedScriptFetch{script: job.script, completedAt: time.Now(), err: err}
+						return
+					}
 					var fetched *fetchedScriptResource
 					err := job.err
 					if err == nil { fetched, err = p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes) }
