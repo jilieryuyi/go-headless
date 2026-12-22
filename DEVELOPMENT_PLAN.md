@@ -4818,3 +4818,15 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Fix compile failure in required-script budget error path | Implemented | 100% | Commit `c86985f` removes the stale `pendingAsyncSourceBytes` formatting argument. The variable was removed during the Stage 1668 accounting correction, but its old diagnostic reference remained. The error now reports that outstanding async reservations are included without referring to a nonexistent local. |
 | Verify build, focused budget regression, and full suite | Pending user execution | 0% | Run the focused required-fetch budget test and then the complete suite. |
+
+
+
+### Stage 1671 — Reconcile the repeated pendingAsyncSourceBytes compiler report (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reinspect the exact current-main compiler location | Completed | 100% | Re-fetched the complete current-main `javascript.go`. The reported undefined identifier `pendingAsyncSourceBytes` does not occur in the file. The required-script budget branch computes `remainingAggregateBytes := maxTotalScriptBytes - aggregateSourceBytes()` and its error message contains no stale formatting argument. |
+| Confirm the active aggregate accounting implementation | Completed | 100% | `aggregateSourceBytes()` accounts for committed external bytes, pending inline bytes, and async reservations using the locally declared `pendingAsync := int(asyncScriptBudget.Used()) - asyncCommittedSourceBytes`, clamped at zero. Async completion separately subtracts pending sibling reservations before checking the current body. |
+| Avoid duplicating an already committed source fix | Completed | 100% | Stage 1670 / commit `c86985f` already removed the stale `pendingAsyncSourceBytes` reference. No additional production edit is justified because current `main` is already corrected. |
+| Verify the user's local checkout is at current main and rerun the reported command | Pending user execution | 0% | Run `git pull --ff-only origin main`, confirm `git rev-parse HEAD`, and inspect `git grep -n pendingAsyncSourceBytes -- javascript.go` (expected: no match). Then rerun `go test ./... -count=1 -v -timeout 300s`. If the error persists, provide the exact output of `git rev-parse HEAD` and `git show HEAD:javascript.go` around the reported line; that will distinguish a stale checkout from a different source revision. |
+| Keep changes on main, group tests, and ignore CI | Complete | 100% | No new test file and no CI inspection; the reported issue is a compile-time stale-source mismatch, not a newly evidenced runtime defect. |
