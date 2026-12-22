@@ -598,11 +598,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Keep containment grammar coverage grouped with existing BFC tests | Complete | 100% implementation | All additions remain in the existing grouped test in `layout_test.go`; no new test file and no production behavior change. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1077 require local validation after the latest changes. CI ignored. |
 
-### Stage 1078 — Correct size plus inline-size containment grammar (2026-12-22)
+### Stage 1078 — Containment size-token grammar correction (2026-12-22)
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Correctly allow `size` and `inline-size` in the same valid `contain` value | Implemented; focused validation pending | 100% implementation | CSS Containment's component grammar permits these distinct components together. Removed the incorrect mutual-exclusion check. |
-| Verify size/inline-size alone does not establish a BFC | Regression updated; focused validation pending | 100% implementation | Retained a negative geometry case for `contain: size inline-size` without layout/paint. |
-| Verify adding layout to size/inline-size establishes a BFC | Regression added; focused validation pending | 100% implementation | Added positive geometry case for `contain: size inline-size layout`. |
+| Recheck the `size` / `inline-size` grammar against CSS Containment | Corrected; focused validation pending | 100% implementation | The formal grammar is `[ [ size | inline-size ] || layout || style || paint ]`; the bracketed choice permits one of `size` or `inline-size`, not both. |
+| Reject `size inline-size` even when combined with layout | Implemented; focused validation pending | 100% implementation | Restored the mutual-exclusion check and changed the geometry case for `contain: size inline-size layout` to a non-BFC invalid-value control. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1078 require local validation after the latest changes. CI ignored. |
