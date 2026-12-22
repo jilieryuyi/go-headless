@@ -13203,6 +13203,9 @@ func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
 		{name: "leading inline promoted through nested contents", children: `<div class="contents"><div class="contents"><span class="inline">lead</span></div></div><div class="block first"></div>`, wantLast: "first"},
 		{name: "trailing inline promoted through contents", children: `<div class="block first"></div><div class="contents"><span class="inline">tail</span></div>`, wantFirst: "first"},
 		{name: "middle inline promoted through contents preserves later last block", children: `<div class="block first"></div><div class="contents"><span class="inline">middle</span></div><div class="block last"></div>`, wantFirst: "first", wantLast: "last"},
+		{name: "leading text promoted through contents blocks first edge", children: `<div class="contents">lead</div><div class="block first"></div>`, wantLast: "first"},
+		{name: "trailing text promoted through contents blocks last edge", children: `<div class="block first"></div><div class="contents">tail</div>`, wantFirst: "first"},
+		{name: "middle text promoted through contents preserves later last block", children: `<div class="block first"></div><div class="contents">middle</div><div class="block last"></div>`, wantFirst: "first", wantLast: "last"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
