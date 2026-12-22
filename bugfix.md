@@ -3892,3 +3892,21 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - [ ] Run focused interruption tests locally.
 - [ ] Run `go test ./... -count=1 -v -timeout 10s` locally.
 - [x] CI ignored.
+
+
+## Latest failure — async script exception while parser-blocking fetch is pending
+
+### BF-118 — `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`
+
+- [x] Confirm the async fetch worker publishes completion through the Runtime-owner completion queue; the navigation goroutine remains responsible for committing the resource, executing the script, dispatching the script element's `error` event, and checkpointing listener microtasks.
+- [x] Inspect `processAsyncCompletion`, `dispatchScriptError`, `performMicrotaskCheckpoint`, and Runtime-owner request/completion scheduling. Static inspection has not yet established a definitive deadlock location; do not treat a suspected handoff ordering as proven.
+- [x] Add a failure-only watchdog to the existing `page_pipeline_test.go` regression. If execution remains blocked, it logs fetcher activity, Runtime-owner generation/execution/queue/request state, and all goroutine stacks before the package timeout.
+- [ ] Run the focused regression locally with a 30-second timeout and inspect the watchdog dump if it fires.
+- [ ] Identify and fix the proven blocking edge; keep regression coverage in `page_pipeline_test.go`.
+- [ ] Re-run the focused test and the full user-requested test command; record only results actually supplied by local execution.
+- Diagnostic commit: `19d76f2683d6d302ad261acbbee1b87642ab45d5`.
+- Validation: pending; no test pass is claimed.
+
+### Change log
+
+- 2026-12-23: Added failure-only goroutine and scheduler-state diagnostics to BF-118 on `main`. This is diagnostic instrumentation only, not a production fix. CI remains ignored.
