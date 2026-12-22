@@ -14174,3 +14174,43 @@ func TestLayoutOverflowClipPreservesFirstChildTopMarginCollapse(t *testing.T) {
 		})
 	}
 }
+
+// Stage 1514: overflow:clip preserves last-child bottom margin collapse; hidden contains it.
+func TestLayoutOverflowClipPreservesLastChildBottomMarginCollapse(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		overflow string
+		wantContainerHeight float64
+		wantSiblingGap float64
+	}{
+		{name: "clip collapses through", overflow: "clip", wantContainerHeight: 10, wantSiblingGap: 20},
+		{name: "hidden establishes BFC", overflow: "hidden", wantContainerHeight: 30, wantSiblingGap: 12},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.container { overflow: ` + tc.overflow + `; margin-bottom: 8px; }
+				.child { height: 10px; margin-bottom: 20px; }
+				.after { height: 10px; margin-top: 12px; }
+			</style></head><body>
+				<div class="container"><div class="child"></div></div>
+				<div class="after"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 || len(body.Children[0].Children) != 1 {
+				t.Fatalf("unexpected container/child/after structure: %+v", body.Children)
+			}
+			container, after := body.Children[0], body.Children[1]
+			if container.Content.Height != tc.wantContainerHeight {
+				t.Errorf("container content height = %v, want %v", container.Content.Height, tc.wantContainerHeight)
+			}
+			if got := after.Content.Y - (container.Content.Y + container.Content.Height); got != tc.wantSiblingGap {
+				t.Errorf("following sibling gap = %v, want %v", got, tc.wantSiblingGap)
+			}
+		})
+	}
+}
