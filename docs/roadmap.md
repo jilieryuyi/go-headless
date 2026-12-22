@@ -13108,3 +13108,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused Stage 1136–1145 regressions with a 10-second timeout.
 - [ ] Run broader layout tests and record actual results.
 - [ ] If a regression fails, inspect box generation and margin-collapse boundaries before modifying production logic; CI status is not a development gate.
+
+ 
+### Stage 1147 — Nested BFC containment inside visibility-hidden BFC
+
+**Status: GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add table-driven nested hidden-BFC regression to `layout_test.go`.
+- [x] Verify nested descendant margin changes affect contained content height, not external sibling gaps.
+- [ ] Run focused and broad layout tests with 10-second timeouts; record actual results.
+- [ ] Continue with nested empty/non-empty BFC combinations; CI status is not a development gate.
