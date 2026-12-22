@@ -14214,3 +14214,77 @@ func TestLayoutOverflowClipPreservesLastChildBottomMarginCollapse(t *testing.T) 
 		})
 	}
 }
+
+// Stage 1515: mixed-sign margins collapse through an overflow:clip wrapper with its first/last child.
+func TestLayoutOverflowClipMixedSignMarginsCollapseThrough(t *testing.T) {
+	tests := []struct {
+		name string
+		beforeBottom, containerTop, childTop string
+		childBottom, containerBottom, afterTop string
+		wantBeforeGap, wantAfterGap float64
+	}{
+		{
+			name: "negative preceding and positive child top; negative child bottom and positive following",
+				beforeBottom: "-12px", containerTop: "8px", childTop: "5px",
+				childBottom: "-2px", containerBottom: "-15px", afterTop: "20px",
+				wantBeforeGap: -4, wantAfterGap: 5,
+		},
+		{
+			name: "positive preceding and negative child top; positive child bottom and negative following",
+				beforeBottom: "12px", containerTop: "-8px", childTop: "-5px",
+				childBottom: "15px", containerBottom: "-2px", afterTop: "-20px",
+				wantBeforeGap: 4, wantAfterGap: -5,
+		},
+		{
+			name: "positive margins choose the largest adjoining value",
+				beforeBottom: "12px", containerTop: "8px", childTop: "5px",
+				childBottom: "15px", containerBottom: "10px", afterTop: "20px",
+				wantBeforeGap: 12, wantAfterGap: 20,
+			},
+		{
+			name: "negative margins choose the most negative adjoining value",
+				beforeBottom: "-12px", containerTop: "-8px", childTop: "-5px",
+				childBottom: "-15px", containerBottom: "-10px", afterTop: "-20px",
+				wantBeforeGap: -5, wantAfterGap: -20,
+			},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.outer { display: flow-root; }
+				.before, .after { overflow: hidden; }
+				.before { margin-bottom: ` + tt.beforeBottom + `; }
+				.container { overflow: clip; margin-top: ` + tt.containerTop + `; margin-bottom: ` + tt.containerBottom + `; }
+				.child { height: 10px; margin-top: ` + tt.childTop + `; margin-bottom: ` + tt.childBottom + `; }
+				.after { margin-top: ` + tt.afterTop + `; }
+				.edge { height: 10px; }
+			</style></head><body><div class="outer">
+				<div class="before"><div class="edge"></div></div>
+				<div class="container"><div class="child"></div></div>
+				<div class="after"><div class="edge"></div></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+				t.Fatalf("unexpected outer/before/container/after structure: %+v", body.Children)
+			}
+			outer := body.Children[0]
+			before, container, after := outer.Children[0], outer.Children[1], outer.Children[2]
+			if len(container.Children) != 1 { t.Fatalf("clip container should have one child: %+v", container) }
+			child := container.Children[0]
+			if got := container.Content.Y - (before.Content.Y + before.Content.Height); got != tt.wantBeforeGap {
+				t.Errorf("preceding-to-clip-container gap = %v, want %v", got, tt.wantBeforeGap)
+			}
+			if got := after.Content.Y - (container.Content.Y + container.Content.Height); got != tt.wantAfterGap {
+				t.Errorf("clip-container-to-following gap = %v, want %v", got, tt.wantAfterGap)
+			}
+			if child.Content.Y != container.Content.Y || container.Content.Height != 10 {
+				t.Errorf("first/last child margins should collapse through clip wrapper: child offset=%v, container height=%v; want 0 and 10", child.Content.Y-container.Content.Y, container.Content.Height)
+			}
+		})
+	}
+}
