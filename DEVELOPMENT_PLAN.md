@@ -6061,3 +6061,26 @@ go test . -run '^TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime$' -cou
 go test . -run '^(TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime|TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError|TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1647:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Host errors are confirmed to remain apply payloads: apply and the wake checkpoint complete normally, with no discard callback; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1648 — Contain discard-callback panics after apply failures (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit nested completion failure callbacks | Complete | 100% | An apply panic is reported through the completion's discard callback. Since discard is host code too, its own panic must not escape the owner loop or prevent later queued completions from being serviced. |
+| Add grouped nested-panic regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic` to existing `page_test.go`. It verifies apply and discard each run once, the discard receives the recovered apply panic, and a subsequent completion still applies after discard itself panics. |
+| Validate nested completion panic containment | Pending user local run | 0% validation | Run the focused regression repeatedly, related completion panic/cancellation tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; no production change or new test file; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic|TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
