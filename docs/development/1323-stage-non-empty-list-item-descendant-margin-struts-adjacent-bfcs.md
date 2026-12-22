@@ -14,7 +14,7 @@ Verify that a non-empty block-level list-item flow box propagates its first/last
 
 ## Validation
 
-Pending user-local execution. CI is ignored per project instruction.
+The user-local full run exposed 18 failures, which were addressed in Stage 1325. Re-run the focused and full tests to confirm the fix. CI is ignored per project instruction.
 
 ```bash
 go test ./... -run 'TestLayoutNonEmptyListItemDescendantMarginsCollapseAcrossAdjacentBFCs|TestLayoutNonEmptyListItemMarginsAgainstAdjacentBFCs|TestLayoutEmptyListItemMarginStrutAcrossBFCs' -count=1 -v
