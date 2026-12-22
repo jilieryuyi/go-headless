@@ -11966,3 +11966,21 @@ Status: regression committed; local validation pending.
 **Regression commit:** f4f25d6fe9848d844fd82f78e93cb7f0ecdf4704.
 **Bugfix ledger commit:** a06c555166ed1523811f8cc4df578f94bb458566.
 **Validation note:** committed directly to `main`. The GitHub repository connector does not provide a local Go runtime; the new regression and surrounding layout tests have not been execution-verified.
+
+### Stage 1227 — Preserve both signed margins across inline barriers
+
+**STATUS: FOLLOW-UP PRODUCTION FIX AND EXPANDED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Preserve the previous block's bottom margin when inline content interrupts sibling adjacency.
+- [x] Apply the following block's top margin separately instead of dropping it or collapsing it with the previous margin.
+- [x] Cover positive, negative, and mixed-sign margin pairs around text separators.
+- [x] Retain whitespace-only and `display:none` transparency, and retain inline/inline-block barrier coverage.
+- [x] Record the follow-up defect as BF-078 in `bugfix.md`.
+- [ ] Run the focused inline-content test and existing adjacent-sibling / empty-block margin-collapse tests.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`; record actual local output.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Production commit:** 0f25d1d9f60c3bb73588347bfa2f9626dbf470bb.
+**Regression commit:** e51fe1f95a0a4d24bc20c899f226615bdd3dffc4.
+**Bugfix ledger commit:** pending.
+**Validation note:** committed directly to `main`; local Go execution is unavailable through the GitHub connector, so these results remain unverified until run in the user's checkout.
