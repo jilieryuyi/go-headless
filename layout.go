@@ -147,24 +147,12 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		// For an empty atomic inline box, shrink-to-fit has zero preferred
 		// width. Preserve min-width constraints, but do not stretch it like
 		// an auto-width block box. Inline-level auto margins resolve to zero.
-		needsOverrides := strings.EqualFold(strings.TrimSpace(style["width"]), "auto") ||
-			strings.TrimSpace(style["width"]) == "" ||
-			strings.EqualFold(strings.TrimSpace(style["margin-left"]), "auto") ||
-			strings.EqualFold(strings.TrimSpace(style["margin-right"]), "auto")
-		if needsOverrides {
-			widthStyle = make(map[string]string, len(style)+3)
+		if strings.EqualFold(strings.TrimSpace(style["width"]), "auto") || strings.TrimSpace(style["width"]) == "" {
+			widthStyle = make(map[string]string, len(style)+1)
 			for key, value := range style {
 				widthStyle[key] = value
 			}
-			if strings.EqualFold(strings.TrimSpace(style["width"]), "auto") || strings.TrimSpace(style["width"]) == "" {
-				widthStyle["width"] = "0px"
-			}
-			if strings.EqualFold(strings.TrimSpace(style["margin-left"]), "auto") {
-				widthStyle["margin-left"] = "0px"
-			}
-			if strings.EqualFold(strings.TrimSpace(style["margin-right"]), "auto") {
-				widthStyle["margin-right"] = "0px"
-			}
+			widthStyle["width"] = "0px"
 		}
 	}
 	contentWidth, marginLeft, marginRight := resolveBlockWidth(widthStyle, availableWidth, box, borderBox, horizontalInnerEdges, containingBlockDirection)
