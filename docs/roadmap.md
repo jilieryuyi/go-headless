@@ -14655,3 +14655,6 @@ Status: regression committed; local validation pending.
 - CI results ignored by project instruction.
 
 - [Stage 1290 — transitive definiteness isolation for descendant percentage max-height](development/1290-stage-transitive-bfc-percentage-max-height.md)
+
+
+**Stage 1289 follow-up:** Fixed reversed child-count expectations in the test's tree guard (`outer=1`, `middle=2`). No production changes; local rerun pending.
