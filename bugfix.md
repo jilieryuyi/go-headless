@@ -401,7 +401,7 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 
 | ID | Failing test / symptom | Root cause / corrective change | Status |
 | --- | --- | --- | --- |
-| BF-062 | `TestLayoutBorderBoxHeightIncludesVerticalEdges` and `TestLayoutBorderBoxMinHeightIncludesVerticalEdges`: computed border and padding edges were all zero; expected content height 5 and content Y 5. | The fixtures specified border widths but omitted `border-style`. CSS initial border style is `none`, so specified widths do not produce used border edges. Add `border-style: solid` to the border-box height, min-height, and matching max-height fixtures. Production layout logic remains unchanged. | Test fixtures corrected and committed; focused and full validation pending |
+| BF-062 | `TestLayoutBorderBoxHeightIncludesVerticalEdges` and `TestLayoutBorderBoxMinHeightIncludesVerticalEdges`: computed border and padding edges were all zero; expected content height 5 and content Y 5. | The fixtures specified border widths but omitted `border-style`. CSS initial border style is `none`, so specified widths do not produce used border edges. Add `border-style: solid` to the border-box height, min-height, and matching max-height fixtures. Production layout logic remains unchanged. | Initial fixture-only correction was insufficient; superseded by BF-064 test-node correction. Validation pending |
 
 **Change committed directly to main:** `897345b` — add explicit solid border styles to the vertical border-box constraint fixtures.
 
@@ -412,10 +412,11 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 
 - 2026-12-22: The user reran the three Stage 1180–1182 tests after BF-062. All three still report content height 20, content Y 0, and zero border/padding edges. The current `layout_test.go` fixtures already contain `border-style: solid`, so the prior missing-style explanation was insufficient.
 - Added computed-style diagnostics to the three existing tests to print the actual `.box` values for `box-sizing`, border widths/style, padding, and height before layout. This distinguishes stylesheet parsing/cascade failures from layout-box extraction failures; no speculative production change was made.
-- [ ] Review the computed-style output from the next focused test run and fix the responsible parser/cascade/layout layer.
-- [ ] Re-run all three focused tests and the full suite with the 10-second timeout.
-- Diagnostic commit: pending.
-- Validation: pending; BF-062 remains unresolved.
+- [x] Computed-style output confirmed that CSS cascade supplies the expected border, padding, and box-sizing values.
+- [x] Follow-up inspection identified that the tests selected the `body` box instead of `.box`; see BF-064.
+- Diagnostic code commit: `ce17ef24e9eae9595b6249c1028f3e101526079c`.
+- Diagnostic ledger commit: `ac8dffa4b01279e60d9650edfd07c686241976d3`.
+- Validation of the corrected tests remains pending; BF-064 tracks the active fix.
 
 
 ## BF-063 — Exhaustive CSS cycle graph test timeout
@@ -425,8 +426,8 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Change:** Keep exhaustive graph coverage, duplicate-edge inputs, and missing-target inputs. Replace repeated BFS oracle work with one fixed-size bitset transitive-closure calculation per graph (Floyd–Warshall over four vertices). The production SCC implementation is unchanged.
 - **Files:** `css_test.go`; this ledger.
 - **Status:** Optimization committed; focused and full test validation pending. Do not mark verified until the user reruns the commands.
-- **Code commit:** `0eb03fac989cf2c84080afa89143840026b132ca`.
-- **Ledger commit:** `28be9686df38e6cd012c3a82f26903370f939eee`.
+- **Code commit:** `a204d70320d899314aa6f892ed150d2ce0d77b8c`.
+- **Ledger commit:** `eeb3b8de7db5e464b9d35d19acf5815af6b6ca4d`.
 
 
 ## BF-064 — Border-box regression tests inspected the body node
@@ -435,12 +436,13 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Root cause:** The tests selected `boxes[0].Children[0]`, which is the `body` layout box. The document layout tree is `html -> body -> .box`; the assertions were inspecting `body`, not the styled `.box` element.
 - **Change:** Updated all three tests to select `boxes[0].Children[0].Children[0]` and assert the expected tree shape. Removed temporary computed-style logging. Production layout code is unchanged.
 - **Status:** Test correction committed; focused and full-suite validation pending.
-- **Commit:** pending ledger update.
+- **Code commit:** `0eb03fac989cf2c84080afa89143840026b132ca`.
+- **Ledger commit:** `28be9686df38e6cd012c3a82f26903370f939eee`.
 
 
 ### BF-064 follow-up — submitted test output is from the pre-fix source
 
 - The latest supplied failure log still contains the temporary `ComputedStyle(".box")` logging and assertions at the old line locations. The current `main` version of `layout_test.go` no longer contains that diagnostic and selects `boxes[0].Children[0].Children[0]` (the `.box` node) in all three tests.
-- The current `main` head includes code commit `0eb03fac989cf2c84080afa89143840026b132ca` and ledger commit `28be9686df38e6cd012c3a82f26903370f939eee`.
+- The current `main` head includes code commit `0eb03fac989cf2c84080afa89143840026b132ca`, BF-064 ledger commit `28be9686df38e6cd012c3a82f26903370f939eee`, and this follow-up note is committed separately.
 - **Conclusion:** This failure output does not test the committed fix; no further production change is justified from this stale-source run. Pull the latest `origin/main`, confirm the working tree includes the corrected node selection, and rerun the focused tests before interpreting another failure.
 - **Validation:** pending a test run against the current `main` head.
