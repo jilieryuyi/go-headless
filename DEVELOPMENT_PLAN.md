@@ -560,3 +560,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Verify malformed multi-keyword display with conflicting inner types is not classified as a BFC | Regression added; focused validation pending | 100% implementation | Added `display: block flex table` as an invalid-value negative control. The classifier must not infer a formatting context from a partial keyword match. |
 | Keep all BFC classification cases in the existing grouped layout test | Complete | 100% implementation | Added both cases to `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` in `layout_test.go`; no new test file and no production behavior change. |
 | Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1073 remain unvalidated by a post-change local run. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
+
+### Stage 1074 — Complete list-item flow-root keyword permutation coverage (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover the remaining three-keyword permutations for block/inline list-item flow-root | Regression cases added; focused validation pending | 100% implementation | Added `block flow-root list-item` and `inline flow-root list-item` to complete the six permutations for each optional outer keyword across the grouped cases. |
+| Verify case-insensitive display keyword classification through layout | Regression case added; focused validation pending | 100% implementation | Added uppercase reversed `FLEX BLOCK` to exercise the helper's normalization path through parsed CSS and geometry. |
+| Keep permutation coverage grouped with existing BFC margin-collapse tests | Complete | 100% implementation | All additions remain in `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` in `layout_test.go`; no new test file and no production change. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Stages 1070–1074 remain pending a local run after the latest changes. Run the focused grouped test and then `go test ./... -count=1 -v -timeout 10s`. CI ignored. |
