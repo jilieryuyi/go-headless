@@ -472,5 +472,5 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Regression:** Existing deterministic tests in `page_pipeline_test.go` cover both cancellation while the Runtime owner is blocked (`TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation`) and preservation of a queued completion if the owner resumes (`TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation`).
 - **Superseded attempt:** `c4bfd875b1d4450440c05d1a1cdfd15fc7f08392` added parent-context delivery as a terminal race outcome; this was revised because it could discard a queued result even when the owner subsequently resumed.
 - **Corrective code commit:** `cdef3e47b4626539cee65521cf3275e24e339d4b`.
-- **Ledger commit:** Pending.
+- **Ledger commit:** `08e1496ad43dc3fc23aff882e92e754220200a59`.
 - **Validation:** Not executed in this environment. Run both focused regressions with the 10-second timeout, then the full suite. Keep BF-065 pending until the user reports the result.
