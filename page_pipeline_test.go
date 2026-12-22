@@ -9215,10 +9215,14 @@ func TestPageRuntimeOwnerContextCancellationInterruptsWakeCheckpoint(t *testing.
 
 
 func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure(t *testing.T) {
-	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-		"/accepted-before-full.js":  time.Millisecond,
-		"/rejected-after-full.js":  50 * time.Millisecond,
-	}}
+	acceptedRelease := make(chan struct{})
+	rejectedRelease := make(chan struct{})
+	fetcher := &concurrentScriptTestFetcher{
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/accepted-before-full.js": acceptedRelease,
+			"/rejected-after-full.js":  rejectedRelease,
+		},
+	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1120, nil)
 	if err != nil {
@@ -9259,6 +9263,28 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	}
 
+	// Wait until both workers are inside Fetch, then release them in a
+	// controlled order. Timing-based delays can invert the intended handoff
+	// order under scheduler load and make this saturation test flaky.
+	startedDeadline := time.After(2 * time.Second)
+	for {
+		fetcher.mu.Lock()
+		started := append([]string(nil), fetcher.fetchStartedPaths...)
+		fetcher.mu.Unlock()
+		if len(started) == 2 {
+			break
+		}
+		select {
+		case <-startedDeadline:
+			close(acceptedRelease)
+			close(rejectedRelease)
+			close(release)
+			t.Fatalf("async fetch workers did not both start: %v", started)
+		case <-time.After(time.Millisecond):
+		}
+	}
+	close(acceptedRelease)
+
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	results, done, err := page.startAsyncScriptResourceFetches(
 		context.Background(), owner,
@@ -9282,6 +9308,8 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		case <-time.After(time.Millisecond):
 		}
 	}
+
+	close(rejectedRelease)
 
 	select {
 	case result := <-results:
