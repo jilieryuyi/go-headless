@@ -4255,18 +4255,21 @@ func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
 		childStyle string
 		wantOffset float64
 		wantHeight float64
+		wantParentMarginBottom float64
+		wantNextY float64
 	}{
-		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 20, wantHeight: 100},
-		{name: "bottom edge", childStyle: "height: 10px; margin-bottom: 20px;", wantOffset: 0, wantHeight: 100},
+		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 20, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
+		{name: "bottom edge", childStyle: "height: 10px; margin-bottom: 20px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			source := `<html><head><style>
 				html { height: 200px; margin: 0; }
 				body { height: 200px; margin: 0; }
-				.parent { min-height: 50%; }
+				.parent { min-height: 50%; margin-bottom: 7px; }
 				.child { ` + tc.childStyle + ` }
-			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
 			doc, err := parseDocument(strings.NewReader(source))
 			if err != nil { t.Fatal(err) }
 			boxes, err := doc.Layout(800, 600)
@@ -4296,10 +4299,19 @@ func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
 			if got := parent.Content.Height; got != tc.wantHeight {
 				t.Errorf("parent content height = %v, want %v", got, tc.wantHeight)
 			}
+			if got := parent.MarginBottom; got != tc.wantParentMarginBottom {
+				t.Errorf("parent bottom margin = %v, want %v; definite percentage min-height must keep the child's margin inside", got, tc.wantParentMarginBottom)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			if got := body.Children[1].Content.Y; got != tc.wantNextY {
+				t.Errorf("following sibling Y = %v, want %v; child margin must not escape the definite-min-height parent", got, tc.wantNextY)
+			}
 		})
 	}
 }
-
 // An unresolved percentage min-height must also permit bottom-edge collapse.
 // A resolved zero-percent min-height is zero and must not create a collapse barrier.
 func TestLayoutZeroMinHeightAllowsMarginCollapse(t *testing.T) {
