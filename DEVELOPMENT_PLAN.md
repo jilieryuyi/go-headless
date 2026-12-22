@@ -3162,3 +3162,16 @@ Test commits: `e1c6575a22c64cbbcd9b2c4d07fe7cabcde7ee16` (regression), `ee9e065b
 - [x] Ignore CI results.
 
 Fix commit: `09e5b98df4cc873234494eef133d34696a2b2f34`. Local verification pending.
+
+
+### Stage 1564 — nested wrapper preserves pairwise clip sibling margins
+
+- [x] Add a three-visible-child `overflow:clip` regression nested inside an ordinary empty wrapper.
+- [x] Route visible children through two levels of `display:contents`; interleave hidden nodes with extreme margins.
+- [x] Assert pairwise sibling gaps remain 13px and 35px for the configured mixed-sign margins.
+- [x] Assert clip and wrapper content heights remain 78px and preserve source DOM mapping.
+- [x] Add coverage to existing `layout_test.go`; no new test file or production-code change.
+- [ ] Run focused, related, and full local Go tests plus `go vet ./...`; record actual results.
+- [x] Work directly on `main`; ignore CI.
+
+Test commit: `12a3d18621fe26bde6347a90a421da294c148b94`. Local validation pending.
