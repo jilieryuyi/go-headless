@@ -1578,10 +1578,7 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 			firstErr = result.err
 		}
 	}
-	// The results channel is the publication-order boundary: each worker sends
-	// immediately after its fetch and accounting step. Sorting by timestamps
-	// captured before that step can reorder results when workers contend on the
-	// shared source-budget lock, so preserve the channel's FIFO receive order.
+	sort.SliceStable(completed, func(i, j int) bool { return completed[i].completedAt.Before(completed[j].completedAt) })
 	if firstErr != nil { return completed, firstErr }
 	if err := ctx.Err(); err != nil { return completed, err }
 	for _, result := range completed {
