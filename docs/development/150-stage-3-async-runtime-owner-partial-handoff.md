@@ -1,6 +1,6 @@
 # Stage 150 — Async Runtime-owner partial handoff failure
 
-**Status: DIAGNOSTICS AND DETERMINISTIC REGRESSION PRESENT; ROOT CAUSE / LOCAL VALIDATION PENDING.**
+**Status: DETERMINISTIC REGRESSION PASSED 20 TIMES; ADJACENT VALIDATION REPORTED PASSED BEFORE DIAGNOSTIC CLEANUP; POST-CLEANUP RERUN PENDING.**
 
 ## Scope
 
@@ -120,7 +120,7 @@ The test still forces the first completion to be accepted and the second to be r
 
 The user executed the focused regression with `-count=20` and a 60-second timeout. The supplied filtered output shows 20 individual `--- PASS: TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure` lines and a final package `PASS`; no `FAIL`, panic, timeout, or `coordinator waited` marker was present.
 
-The test emits intentional diagnostic goroutine snapshots at its two controlled handoff checkpoints on every iteration. These stack traces are expected instrumentation, not failures. The first checkpoint was corrected in commit `8fcb1a3` to occur only after the accepted completion fills the final available owner-queue slot; the second checkpoint captures the subsequent queue-full rejection.
+The earlier version emitted intentional goroutine snapshots at both controlled checkpoints on every iteration. Commit `9bdb357` removed those unconditional success-path dumps while retaining complete owner/worker/channel state and goroutine stacks at every timeout/failure boundary. This is test-output cleanup only; it does not alter production scheduling or the queue-full contract. The first checkpoint remains aligned after the accepted completion fills the final available owner-queue slot (commit `8fcb1a3`).
 
 **Updated assessment:** the precise partial-acceptance/queue-full regression has now passed 20 consecutive local executions. This is sufficient to mark focused BF-117 regression validation complete for this scenario, but it does not prove all async handoff paths or the full repository suite. Static source review still finds the intended contract: queue-full handoff publishes its own terminal result, records failure, cancels the worker pool, and causes the coordinator to skip waiting for acknowledgements from earlier accepted completions. No production behavior change is warranted without a new failing reproduction.
 
