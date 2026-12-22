@@ -1944,3 +1944,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify negative sibling margins for every accepted inline flow-root list-item keyword ordering | Regression matrix implemented; validation pending | 100% implementation | Expanded the existing `TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate` in `layout_test.go` from the two non-list-item orders to all eight accepted two-/three-keyword forms. Each runs direct and nested-`display: contents` variants and checks independent -30px and -40px gaps. No production change or new test file. Focused/full local validation remains pending; CI ignored. See `docs/development/1346-stage-negative-inline-list-item-flow-root-margin-boundaries.md`. |
+
+### Stage 1372 — explicitly sized empty inline flow-root geometry
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve explicit geometry and inline margin boundaries for empty modern inline flow-root boxes | Implementation and regression committed; local validation pending | 100% implementation | Updated `shouldLayoutAtomicInlineBlock` to retain empty atomic inline flow-root boxes when width or height is explicitly specified, while continuing to leave text/inline-only content to the not-yet-implemented inline formatting stage. Added grouped coverage to `layout_test.go` for both keyword orders, direct and nested-`display: contents` placement, 24px × 16px geometry, and 30px/40px sibling gaps. No new test file. See `docs/development/1372-stage-sized-empty-inline-flow-root-geometry.md`. CI ignored. |
