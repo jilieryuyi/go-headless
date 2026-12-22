@@ -2641,3 +2641,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Regression placement:** Reuses the existing grouped Stage 1345 regression in layout_test.go; no new test file.
 - **Commit:** 0b0da79bcabcb85575a02401e2685edc2e8e1148.
 - **Validation:** Focused and full local Go tests pending. The GitHub connector cannot execute repository commands. Do not mark fixed until the user-local test output confirms the grouped regression and full suite. CI ignored.
+
+
+## Stage 1347 — preserve empty-block-through struts across inline boundaries
+
+- **Root cause:** Stage 1346's inline-separated branch used the previous empty block's complete through-strut plus only the current block's top margin. This omitted the current empty block's bottom margin, even though the current block's own top and bottom margins collapse through itself. The existing mixed-sign fixture therefore expects 18px + 5px = 23px, not 18px + 25px = 43px.
+- **Fix:** For an inline boundary, add the two complete empty-block-through strut values independently. For whitespace/no inline boundary, continue combining their positive and negative extrema into one shared strut. Reconstruct the origin by subtracting `layoutBoxTopMarginStrut` rather than only the previous leaf's own top margin, so nested eligible top-edge margins are not double-counted.
+- **Regression placement:** Reuses `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` in `layout_test.go`; no new test file.
+- **Commit:** `7b291df2b8a9d931fc2a3579644bd73596403853`.
+- **Validation:** Local focused and full Go tests pending. Do not mark passed until user-local output confirms the regression and full suite. CI ignored.
