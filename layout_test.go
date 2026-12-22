@@ -13792,3 +13792,52 @@ func TestLayoutNestedBFCBorderBoxMinMaxBelowVerticalEdgesDoesNotResolveDescendan
 		t.Errorf("descendant percentage height incorrectly resolved: target/content = %v/%v, want natural 40/40", target.Content.Height, content.Content.Height)
 	}
 }
+
+// Stage 1507: a border-box max-height clamp on an auto-height BFC does not make descendant percentage heights definite.
+func TestLayoutNestedBFCAutoHeightBorderBoxMaxHeightDoesNotResolveDescendantPercentageHeight(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; height: 400px; }
+		.middle {
+			display: flow-root;
+			box-sizing: border-box;
+			max-height: 100px;
+			padding: 10px 0;
+			border: 5px solid;
+		}
+		.target { display: flow-root; height: 50%; }
+		.content { height: 140px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested border-box max-height layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	content := target.Children[0]
+	verticalEdges := middle.PaddingTop + middle.PaddingBottom + middle.BorderTop + middle.BorderBottom
+	if outer.Content.Height != 400 || verticalEdges != 30 {
+		t.Errorf("outer height/vertical edges = %v/%v, want 400/30", outer.Content.Height, verticalEdges)
+	}
+	// The 100px border-box max-height leaves 70px for middle's content.
+	// Its specified height is still auto, so target's 50% height must not
+	// resolve against the clamped 70px used content height.
+	if middle.Content.Height != 70 {
+		t.Errorf("middle used content height = %v, want 70 after border-box max-height conversion", middle.Content.Height)
+	}
+	if target.Content.Height != 140 || content.Content.Height != 140 {
+		t.Errorf("descendant percentage height incorrectly resolved: target/content = %v/%v, want natural 140/140", target.Content.Height, content.Content.Height)
+	}
+}
