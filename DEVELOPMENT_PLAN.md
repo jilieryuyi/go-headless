@@ -2881,3 +2881,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Re-audit the reported `page_pipeline_test.go:8416,8420` undefined identifier errors against current `main` | Source audit passed; local validation pending | 100% source audit | Current `main` no longer contains either reference in `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch`. The two registrations were removed in commit `0c1bbffa24a94f33219b08fed8e0df00b8a030d7`. All remaining `diagnosticPhase` occurrences (declaration, stores, and load) are confined to `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`, where the local `atomic.Value` is declared. No further source edit is appropriate based on the current main contents; likely the reported run used a checkout predating that commit. CI ignored. |
+
+
+### Async execution-failure regression: nil-safe script URL inspection (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent the async execution-failure test executor from dereferencing a missing script URL | Source fix committed; local validation pending | 100% source change | The test executor now snapshots `execution.Record.SourceURL` into a nil-checked path before classifying `/throw-async.js` and `/slow-blocking.js`. This keeps diagnostic assertions from panicking on partial/error records. Commit: `75dcd33134a6a1607e05264152907b59fba59af6`. CI ignored. |
