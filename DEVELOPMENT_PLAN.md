@@ -4257,3 +4257,14 @@ go test ./... -count=1 -v -timeout 60s
 | Add grouped panic/recovery regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsCallbackPanics` to existing `page_test.go`; it exercises wake, request, and completion panics and confirms a later valid request succeeds. |
 | Keep test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
 | Validate focused regression and Runtime-owner test group | Awaiting user local run | 0% validation | Run the panic regression and Runtime-owner group with a 30s deadline. |
+
+
+### Stage 1634 — Verify initialization and shutdown callback panic containment (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit non-steady-state callback paths | Complete | 100% | Initialization runs before the owner accepts requests; cleanup and pending-completion discard run while the owner is terminating. These paths need the same panic boundary as steady-state callbacks. |
+| Add initialization and shutdown panic regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics` to existing `page_test.go`. It verifies initialization panic is returned, cleanup still runs, and pending-completion discard panic does not strand `close`. |
+| Keep callback lifecycle behavior grouped | Complete | 100% | Reuses the existing Runtime-owner test file and panic boundary; no new production abstraction or test file. |
+| Validate callback lifecycle regressions | Awaiting user local run | 0% validation | Run both panic tests and the Runtime-owner test group locally. |
+| Keep test grouping and ignore CI | Complete | 100% | CI ignored completely. |
