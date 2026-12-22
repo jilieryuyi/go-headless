@@ -8528,8 +8528,13 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	// Capture the live scheduler state before the package-level test timeout
 	// aborts this regression. Keep this failure-only watchdog local to the test.
 	diagnosticDone := make(chan struct{})
-	defer close(diagnosticDone)
+	diagnosticExited := make(chan struct{})
+	defer func() {
+		close(diagnosticDone)
+		<-diagnosticExited
+	}()
 	go func() {
+		defer close(diagnosticExited)
 		select {
 		case <-diagnosticDone:
 			return
