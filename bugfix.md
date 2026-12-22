@@ -4467,3 +4467,6 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 - Focused verification: `go test . -run '^TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle$' -count=1 -v -timeout 15s`.
 - Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
 - If the focused test fails, provide the complete stack and local watchdog output to identify whether the block is in script interruption, HTTP request cancellation, or deferred candidate cleanup. CI ignored completely.
+
+
+**Repeat report (2026-12-23):** The same test again appears as `(0s)` when the full package test binary hits `-timeout 10s`. Its own Navigate wait is bounded at 3s and the context deadline is 100ms. The user has not yet provided the focused-test output, so this remains an aggregate-timeout attribution rather than a confirmed Runtime interruption bug. Do not change production cancellation logic on this evidence.
