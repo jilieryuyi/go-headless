@@ -16,7 +16,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Prevent async-script completion handoff stalls | In progress | 85% | Removed redundant per-result delivery goroutines and their second join; bounded the coordinator wait by execution-context cancellation and Runtime-owner shutdown. The reported HTTP-status regression remains the focused validation target. |
+| Prevent async-script completion handoff stalls | In progress | 90% | Restored exactly-once terminal delivery watchers for accepted owner completions; queued results now receive `errPageRuntimeOwnerClosed` if shutdown wins. The coordinator joins watchers after fetch workers and queued jobs settle. |
 
 ## Validation policy
 
