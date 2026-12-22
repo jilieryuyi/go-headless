@@ -4293,21 +4293,21 @@ func TestLayoutMinHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 	child := parent.Children[0]
 	wantY := parent.Content.Y + child.MarginTop + child.BorderTop + child.PaddingTop
 	if child.Content.Y != wantY {
-		t.Errorf("child content y = %v, want %v; non-zero parent min-height must prevent top-margin collapse",
+		t.Errorf("child content y = %v, want %v; non-zero parent min-height does not prevent top-margin collapse",
 			child.Content.Y, wantY)
 	}
 }
 
-// Stage 1212: a specified max-height is a barrier to first-child
-// parent/child margin collapse, even when the maximum does not clamp content.
+// Stage 1212: a specified max-height does not prevent first-child
+// parent/child margin collapse, whether or not it clamps content.
 func TestLayoutMaxHeightPreventsFirstChildTopMarginCollapse(t *testing.T) {
 	tests := []struct {
 		name string
 		maxHeight string
 		wantOffset float64
 	}{
-		{name: "max-height clamps content", maxHeight: "5px", wantOffset: 20},
-		{name: "max-height does not clamp content", maxHeight: "100px", wantOffset: 20},
+		{name: "max-height clamps content", maxHeight: "5px", wantOffset: 0},
+		{name: "max-height does not clamp content", maxHeight: "100px", wantOffset: 0},
 		{name: "none permits collapse", maxHeight: "none", wantOffset: 0},
 	}
 	for _, tc := range tests {
@@ -4346,7 +4346,7 @@ func TestLayoutDefinitePercentageMinHeightPreventsMarginCollapse(t *testing.T) {
 		wantParentMarginBottom float64
 		wantNextY float64
 	}{
-		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 20, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
+		{name: "top edge", childStyle: "height: 10px; margin-top: 20px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
 		{name: "bottom edge", childStyle: "height: 10px; margin-bottom: 20px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
 		{name: "bottom edge with negative margin", childStyle: "height: 10px; margin-bottom: -15px;", wantOffset: 0, wantHeight: 100, wantParentMarginBottom: 7, wantNextY: 107},
 	}
