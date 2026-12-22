@@ -14343,3 +14343,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests. CI ignored.
 
 - [Stage 1267 — nested BFC border-box min/max width and percentage margins](development/1267-stage-nested-bfc-border-box-minmax-percentage-margins.md)
+
+
+### Stage 1268 — nested RTL border-box min/max percentage margins
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover nested RTL BFC percentage references with border-box min/max-width constraints.
+- [x] Verify signed percentage margins and RTL negative-free-space allocation.
+- [x] Assert final content width, used margins, and content origin.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1268 — nested RTL border-box min/max percentage margins](development/1268-stage-nested-rtl-border-box-minmax-percentage-margins.md)
