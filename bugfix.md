@@ -2381,3 +2381,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; this is a regression-fixture/assertion correction, not a layout algorithm change.
 - **Validation:** User-reported failures addressed in code; rerun of both tests, full suite, and vet remains pending. CI ignored.
 - **Plan:** [Stage 1297](docs/development/1297-stage-nested-bfc-min-height-fixture-corrections.md).
+
+
+## Stage 1298 — paired ancestor percentage min/max isolation
+
+- **Coverage gap:** Existing tests cover paired percentage min/max constraints on the grandchild content-box BFC behind an ancestor with percentage max-height alone. The paired percentage min/max constraints on the intermediate auto-height ancestor were not covered in combination.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMinMaxHeightDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/wrapper/inner content heights remain 400/200/130/40px; inner vertical edges remain 30px. The middle has percentage min-height 25% and max-height 50%; its used content height is clamped to 200px but its specified height remains auto. The wrapper's 130px used auto height must not resolve inner content-box min-height 60% or max-height 40%; inner content remains 40px.
+- **Production code:** Unchanged; regression coverage only.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1298](docs/development/1298-stage-paired-ancestor-percentage-min-max-isolation.md).
