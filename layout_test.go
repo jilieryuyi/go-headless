@@ -834,6 +834,7 @@ func TestInlineOuterDisplayEstablishesBlockFormattingContext(t *testing.T) {
 		"inline flow-root", "inline flex", "inline grid", "inline table",
 		"grid inline", "table inline", "inline list-item flow-root",
 		"flow-root inline list-item",
+		"inline list-item flow-root", "inline flow-root list-item",
 	}
 	for _, display := range displays {
 		t.Run(display, func(t *testing.T) {
@@ -870,10 +871,8 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "list-item flow-root", bfc: "display: list-item flow-root;"},
 		{name: "flow-root list-item", bfc: "display: flow-root list-item;"},
 		{name: "block list-item flow-root", bfc: "display: block list-item flow-root;"},
-		{name: "inline list-item flow-root", bfc: "display: inline list-item flow-root;"},
 		{name: "list-item flow-root block keyword order", bfc: "display: list-item flow-root block;"},
 		{name: "block flow-root list-item keyword order", bfc: "display: block flow-root list-item;"},
-		{name: "inline flow-root list-item keyword order", bfc: "display: inline flow-root list-item;"},
 		{name: "uppercase reversed display keywords", bfc: "display: FLEX BLOCK;"},
 		{name: "duplicate outer display keyword is invalid", bfc: "display: block block flow-root;", nonBFC: true},
 		{name: "duplicate list-item display keyword is invalid", bfc: "display: block flow-root list-item list-item;", nonBFC: true},
