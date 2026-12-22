@@ -4681,3 +4681,73 @@ func TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness(t *testin
 		})
 	}
 }
+
+// Stage 1211: unresolved percentage heights compute as auto for parent/child
+// margin adjacency, while resolved percentage heights keep the barrier.
+func TestLayoutPercentageHeightParentChildMarginCollapseDefiniteness(t *testing.T) {
+	tests := []struct {
+		name string
+		rootStyle string
+		wantTopCollapse bool
+		wantBottomCollapse bool
+		wantParentHeight float64
+		wantParentMarginBottom float64
+		wantNextY float64
+	}{
+		{
+			name: "indefinite percentage height behaves as auto",
+			wantTopCollapse: true,
+			wantBottomCollapse: true,
+			wantParentHeight: 10,
+			wantParentMarginBottom: 30,
+			wantNextY: 40,
+		},
+		{
+			name: "definite percentage height remains a barrier",
+			rootStyle: "html, body { height: 200px; margin: 0; }",
+			wantTopCollapse: false,
+			wantBottomCollapse: false,
+			wantParentHeight: 100,
+			wantParentMarginBottom: 20,
+			wantNextY: 120,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				` + tc.rootStyle + `
+				body { margin: 0; }
+				.parent { height: 50%; margin-bottom: 20px; }
+				.child { height: 10px; margin-top: 15px; margin-bottom: 30px; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and next sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if got := child.Content.Y == parent.Content.Y; got != tc.wantTopCollapse {
+				t.Errorf("top margin collapsed = %v, want %v (parentY=%v childY=%v)",
+					got, tc.wantTopCollapse, parent.Content.Y, child.Content.Y)
+			}
+			if got := parent.Content.Height; got != tc.wantParentHeight {
+				t.Errorf("parent content height = %v, want %v", got, tc.wantParentHeight)
+			}
+			if got := parent.MarginBottom; got != tc.wantParentMarginBottom {
+				t.Errorf("parent bottom margin = %v, want %v", got, tc.wantParentMarginBottom)
+			}
+			if got := next.Content.Y; got != tc.wantNextY {
+				t.Errorf("next sibling Y = %v, want %v", got, tc.wantNextY)
+			}
+			if got := parent.Content.Height == 10 && parent.MarginBottom == 30; got != tc.wantBottomCollapse {
+				t.Errorf("bottom margin collapsed = %v, want %v", got, tc.wantBottomCollapse)
+			}
+		})
+	}
+}
