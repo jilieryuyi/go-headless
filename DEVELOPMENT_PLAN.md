@@ -4541,3 +4541,21 @@ go test . -run '^(TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDisca
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1651 — Assert concurrent Completion IDs match publication order (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit the concurrent generated-ID regression | Complete | 100% review | `enqueueNextHostCompletion` holds `completionMu` across ID allocation and non-blocking queue publication, so the ID sequence and channel FIFO order must agree. The existing test checked only the final high-water sequence and could miss a mismatch between IDs and queued payloads. |
+| Strengthen the grouped concurrent-producer regression | Implemented; local validation pending | 100% implementation | Extended `TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion` in the existing `page_test.go` to drain all 64 queued completions while the owner is held in an active request, assert IDs are exactly 1..64 in queue order, and verify every producer payload appears once. No new test file and no production change. |
+| Validate the focused concurrency regression and related queue tests | Awaiting user local run | 0% validation | Run the focused test repeatedly, then the grouped Completion queue tests. The repository Go test suite is not executed by GitHub file operations. |
+| Keep tests grouped and ignore CI | Complete | 100% | Reused `page_test.go`; CI results are not inspected or used. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion$' -count=100 -v -timeout 120s
+go test . -run '^ (TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion|TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence|TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
