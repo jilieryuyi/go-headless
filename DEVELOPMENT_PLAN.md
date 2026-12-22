@@ -6153,3 +6153,26 @@ go test . -run '^TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive$
 go test . -run '^(TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive|TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests|TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion|TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1651:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Generation-scoped request callback panic recovery and continued owner usability are accepted; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1652 — Preserve ordinary request errors and keep the Runtime owner reusable (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit ordinary request error propagation | Complete | 100% | Request callbacks can return both a partial value and an error. The owner should preserve the original error identity and the callback's value while remaining available for subsequent requests. |
+| Add grouped request-error regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive` to existing `page_test.go`. It checks exact error identity, preservation of a partial result, and successful execution of a later request. No production change or new test file. |
+| Validate request error propagation and adjacent request lifecycle cases | Pending user local run | 0% validation | Run the focused regression repeatedly, related request panic/cancellation/error tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive|TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
