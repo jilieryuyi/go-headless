@@ -15905,3 +15905,53 @@ func TestLayoutOverflowClipMultipleEmptyChildrenAcrossNestedDisplayContents(t *t
 		t.Errorf("ancestor BFC bottom edge = (+%v,%v), want (0,0)", parentBottom.positive, parentBottom.negative)
 	}
 }
+
+
+// Stage 1553: hidden nodes inside nested display:contents wrappers do not
+// perturb the internal sibling geometry of a multi-child overflow:clip.
+func TestLayoutOverflowClipMultipleChildrenIgnoreHiddenContentsGeometry(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.clip { overflow: clip; margin-top: 7px; margin-bottom: 9px; }
+		.contents-one, .contents-two { display: contents; }
+		.first { height: 10px; margin-bottom: -12px; }
+		.second { height: 10px; margin-top: 25px; }
+		.hidden { display: none; margin-top: 900px; margin-bottom: -800px; }
+	</style></head><body>
+		<div class="parent"><div class="clip">
+			<div class="contents-one">
+				<div class="hidden before"></div>
+				<div class="first"></div>
+				<div class="contents-two">
+					<div class="hidden between"></div>
+					<div class="second"></div>
+				</div>
+				<div class="hidden after"></div>
+			</div>
+		</div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent layout structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 2 {
+		t.Fatalf("clip promoted children = %+v, want first and second only", parent.Children)
+	}
+	clip := parent.Children[0]
+	first, second := clip.Children[0], clip.Children[1]
+	if !layoutBoxMatchesNode(first, doc.QuerySelector(".first").node) ||
+		!layoutBoxMatchesNode(second, doc.QuerySelector(".second").node) {
+		t.Fatal("clip child boxes do not match the visible first/second source nodes")
+	}
+	if got := second.Content.Y - (first.Content.Y + first.Content.Height); got != 13 {
+		t.Errorf("visible sibling gap = %v, want 13px from +25/-12; hidden-node margins must not participate", got)
+	}
+	if clip.Content.Height != 33 {
+		t.Errorf("clip content height = %v, want 33px (10 + 13 + 10)", clip.Content.Height)
+	}
+}
