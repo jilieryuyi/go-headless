@@ -225,14 +225,17 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if parentEstablishesBFC && childIsEmpty && previousBlockEmpty && previousBlockBox != nil {
 			childStrut := emptyBlockMarginStrut(child, childBox, rules)
 			var targetY float64
+			shouldReposition := false
 			switch {
 			case hasInlineBoundary:
 				targetY = previousBlockBox.Content.Y + previousMargins.value() + childStrut.value()
+				shouldReposition = true
 			case hasPreviousBlock:
 				combined := previousMargins.addStrut(childStrut)
 				targetY = previousBlockBox.Content.Y + combined.value()
+				shouldReposition = true
 			}
-			if targetY != 0 {
+			if shouldReposition {
 				shiftLayoutBoxY(childBox, targetY-childBox.Content.Y)
 			}
 		}
