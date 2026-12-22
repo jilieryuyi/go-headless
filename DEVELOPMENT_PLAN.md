@@ -5143,3 +5143,12 @@ go test ./... -count=1 -v -timeout 300s
 | Keep the mixed-sign promoted-descendant assertion aligned with the committed source | Corrected in main; local synchronization to confirm | 100% source correction | The committed mixed-sign regression expects Y=140. A report still showing “want 135” was produced from an older local copy; synchronize main before rerunning. |
 | Validate focused regressions and complete local suite | Pending user execution | 0% validation | Run the two focused tests, then `go test ./... -count=1 -v -timeout 300s`. Ignore CI results. |
 | Preserve main-only workflow and grouped tests | Complete | 100% | Direct commits on main; no new test files or feature branches. |
+
+### Stage 1699 — Preserve mixed-sign margins around adjacent atomic inline boxes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover mixed-sign margins at all atomic inline boundaries | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentAtomicInlineBoxesKeepMixedSignMargins` to the existing `layout_test.go`. The regression covers block-to-atomic (+12/-8 = +4), atomic-to-atomic (-15/+6 = -9 overlap), and atomic-to-block (+7/-20 = -13 overlap). |
+| Preserve separate inline-level margin boundaries | Implemented; validation pending | 100% implementation | The assertions verify that positive and negative margins on opposite sides of atomic inline boxes are added as separate edges, not collapsed into one adjoining block margin strut. No production layout code changed. |
+| Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentAtomicInlineBoxesKeepMixedSignMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore all CI results. |
+| Keep tests grouped and work on main | Complete | 100% | Direct commit to `main`; reused `layout_test.go`; no new test file or feature branch. |
