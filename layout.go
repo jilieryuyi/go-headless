@@ -90,7 +90,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 
 	borderBox := strings.EqualFold(style["box-sizing"], "border-box")
 	horizontalInnerEdges := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
-	contentWidth, marginLeft, marginRight := resolveBlockWidth(style, availableWidth, box, borderBox, horizontalInnerEdges)
+	contentWidth, marginLeft, marginRight := resolveBlockWidth(style, availableWidth, box, borderBox, horizontalInnerEdges, style["direction"])
 	box.MarginLeft, box.MarginRight = marginLeft, marginRight
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
@@ -370,7 +370,7 @@ func layoutMinHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) b
 // resolveBlockWidth applies the CSS 2.1 horizontal constraint equations for
 // an ordinary left-to-right block in normal flow. Intrinsic sizing is not part
 // of this early implementation.
-func resolveBlockWidth(style map[string]string, available float64, box *LayoutBox, borderBox bool, innerEdges float64) (width, marginLeft, marginRight float64) {
+func resolveBlockWidth(style map[string]string, available float64, box *LayoutBox, borderBox bool, innerEdges float64, direction string) (width, marginLeft, marginRight float64) {
 	marginLeft, marginRight = box.MarginLeft, box.MarginRight
 	leftAuto := strings.EqualFold(strings.TrimSpace(style["margin-left"]), "auto")
 	rightAuto := strings.EqualFold(strings.TrimSpace(style["margin-right"]), "auto")
@@ -402,13 +402,18 @@ func resolveBlockWidth(style map[string]string, available float64, box *LayoutBo
 		return width, marginLeft, marginRight
 	}
 	remaining := available - width - edgesWithoutMargins - marginLeft - marginRight
+	rtl := strings.EqualFold(strings.TrimSpace(direction), "rtl")
 	switch {
 	case leftAuto && rightAuto:
 		if remaining >= 0 {
 			marginLeft, marginRight = remaining/2, remaining/2
+		} else if rtl {
+			// In RTL, the right auto margin becomes zero and the left margin
+			// absorbs negative free space.
+			marginLeft, marginRight = remaining, 0
 		} else {
-			// CSS 2.1 resolves negative free space asymmetrically in LTR:
-			// the left auto margin becomes zero and the right margin absorbs it.
+			// In LTR, the left auto margin becomes zero and the right margin
+			// absorbs negative free space.
 			marginLeft, marginRight = 0, remaining
 		}
 	case leftAuto:
@@ -416,8 +421,13 @@ func resolveBlockWidth(style map[string]string, available float64, box *LayoutBo
 	case rightAuto:
 		marginRight = remaining
 	default:
-		// In LTR over-constrained cases CSS resolves the right margin.
-		marginRight += remaining
+		// CSS 2.1 resolves over-constraint on the end side: right in LTR,
+		// left in RTL.
+		if rtl {
+			marginLeft += remaining
+		} else {
+			marginRight += remaining
+		}
 	}
 	return width, marginLeft, marginRight
 }
