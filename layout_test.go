@@ -10860,8 +10860,11 @@ func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *
 func TestLayoutModernInlineFlowRootListItemSeparatesAdjacentBlockMargins(t *testing.T) {
 	for _, display := range []string{
 		"inline flow-root list-item",
+		"inline list-item flow-root",
 		"flow-root inline list-item",
+		"flow-root list-item inline",
 		"list-item inline flow-root",
+		"list-item flow-root inline",
 	} {
 		for _, promoted := range []bool{false, true} {
 			name := "direct"
