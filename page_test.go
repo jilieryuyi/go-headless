@@ -2817,6 +2817,96 @@ func TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs(t *testing.T
 	}
 }
 
+
+// TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion
+// verifies concurrent producers allocate a unique ID for each accepted
+// completion and that sequence exhaustion rejects publication without wrap.
+func TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 19, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 19, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	const producerCount = 64
+	var producers sync.WaitGroup
+	var accepted atomic.Int32
+	var producerErrors atomic.Int32
+	for i := 0; i < producerCount; i++ {
+		i := i
+		producers.Add(1)
+		go func() {
+			defer producers.Done()
+			err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+				generation: 19,
+				kind:       "concurrent-id",
+				data:       i,
+				apply:      func(*headlessjs.Runtime, any, error) {},
+			})
+			if err != nil {
+				producerErrors.Add(1)
+				return
+			}
+			accepted.Add(1)
+		}()
+	}
+	producers.Wait()
+	if got := accepted.Load(); got != producerCount {
+		t.Fatalf("accepted concurrent completions = %d, want %d (errors=%d)", got, producerCount, producerErrors.Load())
+	}
+	if got := producerErrors.Load(); got != 0 {
+		t.Fatalf("concurrent completion enqueue errors = %d, want 0", got)
+	}
+	if got := owner.completionSequence.Load(); got != producerCount {
+		t.Fatalf("completion sequence after concurrent enqueue = %d, want %d", got, producerCount)
+	}
+
+	// The sequence must never wrap to zero or reuse an earlier identifier.
+	owner.completionSequence.Store(^uint64(0))
+	err = owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 19,
+		kind:       "sequence-exhaustion",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+	})
+	if !errors.Is(err, errPageRuntimeOwnerCompletionSequenceExhausted) {
+		t.Fatalf("enqueue at exhausted sequence error = %v, want %v", err, errPageRuntimeOwnerCompletionSequenceExhausted)
+	}
+	if got := owner.completionSequence.Load(); got != ^uint64(0) {
+		t.Fatalf("completion sequence wrapped or changed: got %d, want max uint64", got)
+	}
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+}
+
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
