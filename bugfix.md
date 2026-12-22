@@ -3664,3 +3664,8 @@ No production change or new test file. Focused and full local Go validation rema
 Added a regression to the existing `layout_test.go` for two empty block siblings inside `overflow:clip`, with inline content promoted between them through `display:contents`. A whitespace-only separator provides the transparency control. The test asserts that first/last block identity remains distinct and external top/bottom extrema remain (+30,0) and (+9,-20), rather than leaking middle sibling margins into both edges.
 
 No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
+
+
+## Stage 1536 — hidden and whitespace nodes in clip edge discovery
+
+Added `TestLayoutOverflowClipEdgeDiscoverySkipsHiddenAndWhitespaceButHonorsInline` to the existing `layout_test.go`. It checks hidden siblings around and between empty blocks, whitespace-only separators, and leading/trailing promoted inline barriers. Hidden margins are deliberately large to detect accidental inclusion. No production change or new test file. Local Go validation remains pending. CI ignored.
