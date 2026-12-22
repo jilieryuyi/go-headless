@@ -15430,3 +15430,11 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Verify repeated focused test and package suite | Awaiting local output | 0% | Run the Stage 1590 command in DEVELOPMENT_PLAN.md. CI is ignored. |
 
 Stage 1590 follow-up: hardened both test synchronization signals with sync.Once. This addresses the test's `close of closed channel` panic path; repeated local verification is still pending.
+
+
+### Stage 1621 — Guarantee Eval/navigation overlap fixture teardown
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent a failed Eval/navigation overlap assertion from leaving the replacement HTTP Handler blocked | Test-harness fix committed; local validation pending | 100% implementation | Added an idempotent release for the test's deliberately blocked `allowResponse` channel and guaranteed it runs before `httptest.Server.Close`. Browser cleanup remains ordered first. Existing `page_test.go` only; no production changes or new test files. CI ignored completely. |
+| Verify focused regression and full local suite | Awaiting local output | 0% validation | Run `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` alone with a 15s timeout, then the full suite with 60s. |
