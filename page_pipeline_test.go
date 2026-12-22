@@ -8488,12 +8488,15 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 				if !ok || runtime == nil { return errors.New("unexpected or nil runtime") }
 				microtaskState := runtime.Get("asyncErrorMicrotask")
-				// Runtime.Get returns nil for an absent global binding; it does not
-				// return the JavaScript undefined sentinel. Check before calling a
-				// Value method so a missing listener result becomes an assertion
-				// failure instead of a nil-interface panic.
+				eventState := runtime.Get("asyncErrorEvents")
+				// Runtime.Get returns a Go nil Value for an absent global binding.
+				// Preserve both observations in the failure so the next local run
+				// distinguishes a missed error event from a missed microtask job.
+				eventCount, microtaskValue := "<missing>", "<missing>"
+				if eventState != nil { eventCount = eventState.String() }
+				if microtaskState != nil { microtaskValue = microtaskState.String() }
 				if microtaskState == nil || !microtaskState.ToBoolean() {
-					return errors.New("parser-blocking script began before async error-listener microtask")
+					return fmt.Errorf("parser-blocking script began before async error-listener microtask (error events=%s, microtask=%s)", eventCount, microtaskValue)
 				}
 				executionOrder = append(executionOrder, "blocking")
 			}
