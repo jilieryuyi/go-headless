@@ -15010,3 +15010,11 @@ Status: regression committed; local validation pending.
 | Verify the first-child BFC boundary remains visible after one or more `display: contents` wrappers are flattened | Regression test committed; local validation pending | 100% implementation | Added `TestLayoutEmptyTopMarginStrutStopsAtBFCThroughDisplayContents` to the existing `layout_test.go`. Two nested `display:contents` wrappers expose a `flow-root` as the first flattened child; a later sibling's top margin must not enter the outer top-edge strut. No production change. CI ignored. |
 
 - [Stage 1476 record](development/1476-stage-display-contents-bfc-top-strut.md)
+
+### Stage 1477 — bottom-edge BFC boundaries through `display: contents`
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify bottom-edge reconstruction stops at a final flattened BFC and does not treat a preceding BFC as last-child-adjacent when trailing inline content follows | Regression test committed; local validation pending | 100% implementation | Added `TestLayoutEmptyBottomMarginStrutStopsAtBFCThroughDisplayContents` with two subcases: a nested `display:contents` chain ending in a `flow-root`, and the same chain followed by inline text. In both cases the outer bottom-edge strut must remain `(+12, 0)`, excluding the nested BFC's +90px and its child's -40px. No production change or new test file. CI ignored. |
+
+- [Stage 1477 record](development/1477-stage-display-contents-bfc-bottom-strut.md)
