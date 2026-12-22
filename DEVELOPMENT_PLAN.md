@@ -2815,3 +2815,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure uncatchable interruption restores VM state even when the current try frame has already disabled both catch/finally handler positions | Production fix and regression committed; local validation pending | 90% | The fast-pop condition in handleThrow previously discarded frames with catchPos == -1 and finallyPos == -1 before restoring saved context. That state also occurs while a finally block is actively executing. The fast path now applies only to catchable exceptions. Added TestUncatchableInterruptUnwindsActiveFinally in the existing js/runtime_test.go, asserting the active inner finally began, outer catch/finally did not run, and VM stacks were cleared. CI ignored. |
+
+
+### Stage 1550 — recognize direct Runtime.Interrupt panics and preserve try-frame identity
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Route raw InterruptedError panics through the uncatchable unwind path; avoid stale try-frame pointers while iterator cleanup can append temporary frames | Runtime fix and regression setup committed; local validation pending | 90% | Root cause: exceptionFromValue returns nil for a direct InterruptedError, so checking only the resulting *Exception misclassified Runtime.Interrupt as an ordinary nil exception. handleThrow now checks the original panic error as well and re-panics it unchanged when no wrapper exists. Try frames are copied by value and written back by stable index around restoreStacks, which may temporarily push nested frames. The handler-bypass regression now initializes all flags to false so absent globals cannot cause nil-pointer panics. Page Eval cancellation/recovery and focused JS tests remain to be validated locally. CI ignored. |
