@@ -15370,3 +15370,12 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Guard top-edge margin-strut reconstruction against unrelated layout children | Fix and regression committed; local validation pending | 100% implementation | `layoutBoxTopMarginStrut` validates the first flattened in-flow DOM child against the first layout child before recursion. Regression proves a mismatched +900px layout margin cannot leak into the ancestor's +12px strut. Added to existing `layout_test.go`; no new test file. Production commit: `5a6d97f1fafd5204375d71170c221993f5d215e8`; test commit: `c9fc0455a9b8126526c34b5dd13287e63ad3df2f`. CI ignored. |
 
 - [Stage 1568 record](development/1568-stage-top-edge-strut-layout-mapping.md)
+
+
+### Stage 1569 — rejected-navigation test cleanup
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent the active-navigation test's blocked HTTP handler from hanging deferred server shutdown after an assertion failure | Test-harness fix committed; local validation pending | 100% implementation | Added idempotent handler release and deferred cleanup in existing `page_test.go`. No production behavior changed; the next focused run will expose any underlying assertion failure instead of masking it as a timeout. Commit: `13f279904cd5e7343d802d2dd710b85b61b461ad`. CI ignored. |
+
+- [Stage 1569 record](development/1569-stage-rejected-navigation-test-cleanup.md)
