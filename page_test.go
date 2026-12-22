@@ -7052,6 +7052,71 @@ func TestBrowserCloseClosesPageRuntimeOwner(t *testing.T) {
 }
 
 
+// TestBrowserCloseWaitsForConcurrentPageClose verifies that Browser.Close
+// joins an already-running Page.Close instead of racing its final registry cleanup.
+func TestBrowserCloseWaitsForConcurrentPageClose(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+
+	page.jsMu.Lock()
+	var unlockOnce sync.Once
+	unlockPage := func() { unlockOnce.Do(page.jsMu.Unlock) }
+	defer unlockPage()
+
+	pageClose := make(chan error, 1)
+	go func() { pageClose <- page.Close() }()
+
+	deadline := time.Now().Add(time.Second)
+	for {
+		page.navMu.Lock()
+		closed := page.closed
+		page.navMu.Unlock()
+		if closed {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("Page.Close did not publish its closed state")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	browserClose := make(chan error, 1)
+	go func() { browserClose <- browser.Close() }()
+	select {
+	case err := <-browserClose:
+		t.Fatalf("Browser.Close returned before the in-progress Page.Close cleanup: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+
+	unlockPage()
+	for name, result := range map[string]<-chan error{
+		"Page.Close": pageClose,
+		"Browser.Close": browserClose,
+	} {
+		select {
+		case err := <-result:
+			if err != nil {
+				t.Errorf("%s: %v", name, err)
+			}
+		case <-time.After(time.Second):
+			t.Errorf("%s did not finish after releasing page.jsMu", name)
+		}
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("repeated Page.Close: %v", err)
+	}
+	if _, err := browser.NewPage(); err == nil || !strings.Contains(err.Error(), "browser is closed") {
+		t.Fatalf("NewPage after concurrent close error = %v, want browser closed", err)
+	}
+}
+ 
 func TestAsyncOwnerDOMNotificationCanReenterPageEval(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "<html><head><title>initial</title></head><body></body></html>")
