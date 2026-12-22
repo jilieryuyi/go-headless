@@ -713,14 +713,30 @@ func isAtomicInlineBlockDisplay(value string) bool {
 	if value == "inline-block" {
 		return true
 	}
-	// The legacy inline-block keyword computes to the modern two-keyword
-	// display form "inline flow-root". Accept both keyword orders because
-	// this engine also recognizes order-independent multi-keyword display
-	// values elsewhere in its BFC classification.
+	// The legacy inline-block keyword computes to inline flow-root. The
+	// inline-level list-item form can add list-item to the same outer/inner
+	// pair; both keyword orders are accepted by the display classifier.
 	fields := strings.Fields(value)
-	return len(fields) == 2 &&
-		((fields[0] == "inline" && fields[1] == "flow-root") ||
-			(fields[0] == "flow-root" && fields[1] == "inline"))
+	if len(fields) < 2 || len(fields) > 3 {
+		return false
+	}
+	var hasInline, hasFlowRoot, hasListItem bool
+	for _, field := range fields {
+		switch field {
+		case "inline":
+			if hasInline { return false }
+			hasInline = true
+		case "flow-root":
+			if hasFlowRoot { return false }
+			hasFlowRoot = true
+		case "list-item":
+			if hasListItem { return false }
+			hasListItem = true
+		default:
+			return false
+		}
+	}
+	return hasInline && hasFlowRoot
 }
 
 // shouldLayoutAtomicInlineBlock limits atomic inline-block geometry to boxes
