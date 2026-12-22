@@ -2273,6 +2273,7 @@ type concurrentScriptTestFetcher struct {
 	fetchStarted chan struct{}
 	fetchStartedOnce sync.Once
 	fetchRelease chan struct{}
+	fetchReleaseByPath map[string]<-chan struct{}
 	fetchCompleted chan string
 }
 
@@ -2295,7 +2296,14 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	if f.fetchStarted != nil {
 		f.fetchStartedOnce.Do(func() { close(f.fetchStarted) })
 	}
-	if f.fetchRelease != nil {
+	release := f.fetchReleaseByPath[request.URL.Path]
+	if release != nil {
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-release:
+		}
+	} else if f.fetchRelease != nil {
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
@@ -3017,11 +3025,17 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 }
 
 func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testing.T) {
-	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-		"/async.js": 15 * time.Millisecond,
-		"/async-later.js": 45 * time.Millisecond,
-		"/defer.js": 180 * time.Millisecond,
-	}}
+	deferFetchRelease := make(chan struct{})
+	var releaseDeferOnce sync.Once
+	fetcher := &concurrentScriptTestFetcher{
+		delays: map[string]time.Duration{
+			"/async.js": 15 * time.Millisecond,
+			"/async-later.js": 45 * time.Millisecond,
+		},
+		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/defer.js": deferFetchRelease,
+		},
+	}
 	var mu sync.Mutex
 	var executed []string
 	page := &Page{pipeline: pagePipeline{
@@ -3039,7 +3053,13 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 			case "/defer.js":
 				execution.Source = `if (order.join("|") !== "async-first|async-microtask|async-second") throw new Error("async microtasks must drain before defer execution"); order.push("defer")`
 			}
-			return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			err := (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			if err == nil && execution.Record.SourceURL.Path == "/async-later.js" {
+				// Release the deferred resource only after the second async
+				// script's execution task and its microtask checkpoint complete.
+				releaseDeferOnce.Do(func() { close(deferFetchRelease) })
+			}
+			return err
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1007)
