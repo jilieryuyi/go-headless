@@ -4961,3 +4961,13 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Validation:** The malformed literal is corrected and verified in the current main file. No Go command was run in this editing session; await user validation.
 - **CI:** Ignored completely.
 - **Commit:** `1fbe5ea1d49fb874f4fceb8d7e5026f735e58202`.
+
+
+### BF-178 follow-up — Repeated report after remote correction
+
+The same compiler location was reported again after the original fix had already been committed. Re-fetched `main` and confirmed line 8497 contains valid Go syntax. To make the fixture even less ambiguous, changed the HTML attribute to single quotes inside a normal Go double-quoted string. Current line 8497 is:
+`_, _ = io.WriteString(w, "<html><body><p id='committed'>committed</p></body></html>")`
+
+Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
+
+**Important:** If the local command still reports the previous line, synchronize the local checkout (`git pull --ff-only origin main`) and verify `git rev-parse HEAD` / `git show HEAD:page_test.go` before rerunning. No Go command was run in this session.
