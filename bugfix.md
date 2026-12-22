@@ -3072,3 +3072,16 @@ Added a regression in the existing `layout_test.go` for an outer empty block con
 - [ ] Run the full test suite.
 
 **Validation:** pending local test output. CI ignored.
+
+### Stage 1474 — nested BFC top-edge margin isolation
+
+Code review found an asymmetry: `emptyBlockBottomMarginStrut` stopped before descending into a child BFC, but `emptyBlockTopMarginStrut` recursed into every element child and included the BFC's own top margin. The top-edge walker now skips a descendant BFC as a collapse boundary and advances the matching layout-child index so later siblings remain aligned.
+
+Added `TestLayoutNestedEmptyTopMarginStrutStopsAtDescendantBFC` to the existing `layout_test.go`; an outer +12px top margin must remain `(+12, 0)` despite a nested BFC's +90px margin and its child's -40px margin.
+
+- [x] Stop top-edge collection at descendant BFC boundaries.
+- [x] Add regression in the existing layout test file.
+- [ ] Run focused top/bottom BFC boundary tests and signed-extrema regression.
+- [ ] Run the full test suite.
+
+**Validation:** pending user test output. CI ignored.
