@@ -171,7 +171,6 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	}
 	contentHeight := cursor - box.Content.Y
 	lastBlockChild := lastInFlowBlockChild(node, rules)
-	zeroMinHeight := minHeightAllowsMarginCollapse
 	// Build this predicate incrementally to keep the margin-collapse barriers
 	// explicit and avoid a fragile multi-line boolean expression.
 	collapseLastChildBottom := lastBlockChild != nil
