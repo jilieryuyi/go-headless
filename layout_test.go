@@ -5161,20 +5161,25 @@ func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
 		name string
 		separator string
 		separatorStyle string
+		firstBottom string
+		secondTop string
 		wantGap float64
 	}{
-		{name: "non-whitespace text", separator: "inline text", wantGap: 50},
-		{name: "inline element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline;", wantGap: 50},
-		{name: "inline-block element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-block;", wantGap: 50},
-		{name: "whitespace text preserves block adjacency", separator: "   ", wantGap: 30},
+		{name: "non-whitespace text", separator: "inline text", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "inline element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "inline-block element", separator: `<span class="separator">x</span>`, separatorStyle: "display: inline-block;", firstBottom: "20px", secondTop: "30px", wantGap: 50},
+		{name: "negative margins remain separate", separator: "inline text", firstBottom: "-20px", secondTop: "-30px", wantGap: -50},
+		{name: "mixed-sign margins remain separate", separator: "inline text", firstBottom: "20px", secondTop: "-30px", wantGap: -10},
+		{name: "whitespace text preserves block adjacency", separator: "   ", firstBottom: "20px", secondTop: "30px", wantGap: 30},
+		{name: "display none preserves block adjacency", separator: `<span class="separator">x</span>`, separatorStyle: "display: none;", firstBottom: "20px", secondTop: "30px", wantGap: 30},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			source := `<html><head><style>
 				body { margin: 0; }
 				.parent { }
-				.first { height: 10px; margin-bottom: 20px; }
-				.second { height: 10px; margin-top: 30px; }
+				.first { height: 10px; margin-bottom: ` + tc.firstBottom + `; }
+				.second { height: 10px; margin-top: ` + tc.secondTop + `; }
 				.separator { ` + tc.separatorStyle + ` }
 			</style></head><body><div class="parent"><div class="first"></div>` +
 				tc.separator + `<div class="second"></div></div></body></html>`
