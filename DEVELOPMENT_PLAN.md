@@ -285,7 +285,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Diagnose `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` global timeout | Instrumented; production root cause pending | 50% | Added bounded waits for all six terminal results and the coordinator `done` signal. Both timeout paths now include active workers, queued Runtime-owner completions, owner shutdown/execution state, and a goroutine dump; corrected the result-timeout newline so the dump is readable. Test-only diagnostic change: `70f393b`. The post-instrumentation focused local output is still required before changing production scheduling. |
+| Diagnose `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` global timeout | Instrumented; production root cause pending | 55% | Added bounded waits for all six terminal results and the coordinator `done` signal. Both timeout paths now include active workers, queued Runtime-owner completions, owner shutdown/execution state, and a goroutine dump; corrected the result-timeout newline so the dump is readable. Test-only diagnostic change: `70f393b`. A source review confirmed the intended accounting path: accepted owner completions acknowledge through `delivered`; fatal pool cancellation is followed by terminal results for unclaimed jobs. This review did not establish why the focused test times out; the goroutine dump remains necessary before a production fix. |
 
 
 ### Async aggregate-budget fatal-path result timeout diagnostics
