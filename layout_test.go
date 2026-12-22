@@ -1997,6 +1997,64 @@ func TestLayoutFloatAndClearFormattingContextBoundaries(t *testing.T) {
 	}
 }
 
+// Stage 1680: verify representative BFC-establishing properties isolate
+// descendant top/bottom margins from the parent's outer block-flow edges.
+func TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow(t *testing.T) {
+	tests := []struct {
+		name, declaration string
+	}{
+		{name: "flow-root display", declaration: "display: flow-root;"},
+		{name: "overflow hidden", declaration: "overflow: hidden;"},
+		{name: "overflow auto", declaration: "overflow: auto;"},
+		{name: "layout containment", declaration: "contain: layout;"},
+		{name: "paint containment", declaration: "contain: paint;"},
+		{name: "content visibility auto", declaration: "content-visibility: auto;"},
+		{name: "size query container", declaration: "container-type: size;"},
+		{name: "inline-size query container", declaration: "container-type: inline-size;"},
+		{name: "flex formatting context", declaration: "display: flex;"},
+		{name: "grid formatting context", declaration: "display: grid;"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := "<html><head><style>" +
+				"html, body { margin: 0; } " +
+				".parent { " + tc.declaration + " margin-top: 10px; margin-bottom: 20px; } " +
+				".child { height: 10px; margin-top: 30px; margin-bottom: 40px; } " +
+				".next { height: 10px; margin-top: 15px; }" +
+				"</style></head><body>" +
+				"<div class='parent'><div class='child'></div></div>" +
+				"<div class='next'></div></body></html>"
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 || len(body.Children[0].Children) != 1 {
+				t.Fatalf("unexpected BFC parent/child/sibling structure: %+v", body.Children)
+			}
+			parent, next := body.Children[0], body.Children[1]
+			child := parent.Children[0]
+			if parent.Content.Y != 10 || child.Content.Y != 40 ||
+				parent.Content.Height != 50 || next.Content.Y != 80 {
+				t.Errorf("BFC margin isolation mismatch: parent=%+v child=%+v next=%+v; want parentY=10 childY=40 parentHeight=50 nextY=80",
+					parent, child, next)
+			}
+			node := doc.QuerySelector(".parent")
+			if node == nil || node.node == nil {
+				t.Fatal("missing parent source node")
+			}
+			style := computeNodeStyle(node.node, collectCSSRules(doc))
+			if !establishesBlockFormattingContext(style) {
+				t.Errorf("test declaration %q did not establish a BFC in computed style", tc.declaration)
+			}
+		})
+	}
+}
+
 func TestLayoutFlowRootContainsChildMarginsAndPreservesSiblingFlow(t *testing.T) {
 	source := `<html><head><style>
 		body { margin: 0; }
