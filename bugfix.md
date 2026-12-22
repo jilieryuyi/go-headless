@@ -2152,3 +2152,14 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Test commit:** `28a073547f57ed9931fe05e26e0d12eb15bcdac4`.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1280](docs/development/1280-stage-ancestor-max-height-percentage-definiteness.md).
+
+
+## Stage 1281 — conflicting ancestor min/max-height and nested percentage definiteness
+
+- **Coverage gap:** Stages 1276–1280 isolated ancestor min-height and max-height constraints separately. Their interaction when both are specified and conflict had not been tested for nested percentage min/max-height.
+- **Regression:** Added `TestLayoutNestedBFCBorderBoxPercentageMinMaxHeightIgnoreAncestorConflictingConstraints` to existing `layout_test.go`.
+- **Expected geometry:** Outer auto-height BFC uses 200px content height because min-height wins over max-height; nested content remains 40px with 30px vertical padding/borders; descendant percentage height remains unresolved at 40px.
+- **Production code:** No change; regression coverage only.
+- **Test commit:** `223da98d5e49860581059077cf8bfd3612da0148`.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1281](docs/development/1281-stage-conflicting-ancestor-minmax-height-percentage-definiteness.md).
