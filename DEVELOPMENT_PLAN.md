@@ -6038,3 +6038,26 @@ go test . -run '^TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndEr
 go test . -run '^(TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError|TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1646:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. The Runtime owner forwarded the exact payload and host error to the apply callback exactly once; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1647 — Treat host errors as completion payloads, not apply failures (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit host-error versus apply-panic semantics | Complete | 100% | A host operation error is passed into the apply callback as data; it is distinct from a panic raised by the callback itself. The successful apply path should still perform the Runtime wake checkpoint and must not call discard merely because the host operation failed. |
+| Add grouped host-error completion regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime` to existing `page_test.go`. It verifies the original host error reaches apply, apply runs once, the wake handler runs once, and discard is not called. |
+| Validate host-error apply semantics and completion exception group | Pending user local run | 0% validation | Run the focused regression repeatedly, related completion forwarding/panic tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; no production change or new test file; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime|TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError|TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
