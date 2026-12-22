@@ -2964,3 +2964,10 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 | ID | Failing test / symptom | Current finding | Status |
 |---|---|---|---|
 | BF-064 | `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs`: parent content height 15px, expected 10px; positive-only and all-negative sibling cases pass. | Added failure-only diagnostics to the existing `layout_test.go` assertion, printing outer/inner boxes and their bottom margin struts. Need the resulting values to identify whether the negative bottom extreme is lost during child layout, empty-subtree classification, or BFC cursor advancement. Avoided speculative production changes. | Instrumentation committed; awaiting local test output |
+
+
+## Latest failure inventory — BF-064 first-child margin double-count
+
+| ID | Failing test / symptom | Root cause / corrective change | Status |
+|---|---|---|---|
+| BF-064 | `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs`: parent content height 15px, expected 10px. | The nested `.outer` block collapses its top margin with its first empty `.inner` child. Its `Content.Y` already contains the combined top-edge strut, but empty-child cursor advancement removes that edge to reconstruct the full through-strut. The parent cursor then counted the same first-child edge again. Added a narrowly guarded cursor compensation for the first empty child when `collapseFirstChildTop` is active. Positive-only and negative-only cases retain their existing paths. | Production fix committed; local focused/full validation pending |
