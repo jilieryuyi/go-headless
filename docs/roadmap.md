@@ -13699,3 +13699,16 @@ Status: regression committed; local validation pending.
 - [x] Replace the incorrect negative-control Y=40 assertion with checks for margin collapse through the parent, including the bottom margin.
 - [x] Keep the correction in the existing grouped BFC test; no new test file.
 - [ ] Re-run the two reported subtests, then the focused grouped test and full local Go suite. Record actual results; ignore CI.
+
+
+### Stage 1224 — Content visibility layout-containment BFC boundaries
+
+**Status: SOURCE AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Recognize `content-visibility:auto` and `content-visibility:hidden` as layout-containment formatting-context roots.
+- [x] Add positive margin-containment regression cases for `auto` and `hidden`.
+- [x] Add a negative control for `content-visibility:visible`.
+- [x] Keep coverage in the existing grouped BFC test; no new test file.
+- [ ] Run the focused grouped test and full local Go validation; record actual results. Ignore CI.
+- [ ] Continue checking containment-related computed-value interactions and other BFC triggers.
+
