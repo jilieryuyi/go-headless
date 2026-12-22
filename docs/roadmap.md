@@ -14871,6 +14871,6 @@ Status: regression committed; local validation pending.
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Verify mixed-sign adjacent margins remain separate around a hidden modern inline flow-root promoted through nested display:contents | Regression committed; local validation pending | 100% test implementation | Extended the existing TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins in layout_test.go. Both display keyword orders now cover positive, negative, and mixed-sign pairs; mixed expected gaps are -6px/+10px and +6px/-10px. Child geometry remains 10px. No production change or new test file. CI ignored. |
+| Verify mixed-sign adjacent margins remain separate around a hidden modern inline flow-root promoted through nested display:contents | Regression committed; local validation pending | 100% test implementation | Extended the existing TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins in layout_test.go. Both display keyword orders now cover positive, negative, and mixed-sign pairs; mixed expected gaps are -6px/+10px and +6px/-10px. The grouped list-item inline flow-root sibling-margin regression also covers mixed signs. Child geometry remains 10px. No production change or new test file. CI ignored. |
 
 - [Stage 1460 record](development/1460-stage-mixed-sign-hidden-promoted-inline-flow-root-margins.md)
