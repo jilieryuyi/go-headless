@@ -14175,3 +14175,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1255 — percentage min-width overrides percentage max-width](development/1255-stage-percentage-min-width-overrides-max-width.md)
+
+
+### Stage 1256 — constrained auto width and horizontal auto margins
+
+**Status: IMPLEMENTATION AND REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Fix width-constraint handling so max/min-clamped auto-width blocks proceed through horizontal margin distribution.
+- [x] Cover promoted BFC auto width with `max-width: 50%` and horizontal auto margins.
+- [x] Assert 400px used content width, 200px side margins, and centered X position.
+- [x] Assert vertical percentage margins and descendant/ancestor geometry remain correct.
+- [x] Keep the regression in `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1256 — constrained auto width and horizontal auto margins](development/1256-stage-constrained-auto-width-auto-margins.md)
