@@ -2314,3 +2314,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Stage 1290:** The observed 400/200/130/100/30px geometry is consistent with the box model. The wrapper's content area contains the inner border-box: 100px content + 30px vertical padding/borders = 130px. Corrected the wrapper expectation from 100px to 130px; retained inner content 100px and edge total 30px.
 - **Production layout code:** Unchanged; both observations reflect wrapper sizing around a border-box child, not evidence of percentage definiteness leaking through the wrapper.
 - **Validation:** Local focused/full tests pending. CI ignored.
+
+## Stage 1291 — resolved percentage min-height must not cross an auto-height BFC wrapper
+
+- **Coverage gap:** Stages 1289–1290 cover resolved percentage max-height followed by grandchild percentage min/max-height. They did not cover the corresponding transitive case where the intermediate constraint is a resolved percentage min-height.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotResolveGrandchildPercentageMinHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/wrapper/inner content heights are 400/200/170/40px, with 30px inner vertical padding/borders. The wrapper's 170px auto height is not definite; inner's border-box percentage min-height remains unresolved and its content stays 40px. The deeper percentage height also remains 40px.
+- **Production code:** Unchanged; this stage adds missing regression coverage only.
+- **Validation:** Focused/full local tests and vet pending. CI ignored.
+- **Plan:** [Stage 1291](docs/development/1291-stage-transitive-bfc-percentage-min-height.md).
