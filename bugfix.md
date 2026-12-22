@@ -3042,3 +3042,14 @@ The user's rerun reproduced all three original failures unchanged. Stage 1469's 
 
 **Commit:** `d74e9f5d309b8a1d454be675bf64adb9e9deda65`  
 **Validation:** pending local test output. CI ignored.
+
+### Stage 1471 refinement — retain the resolved authored margin, not a reconstructed percentage
+
+Stage 1470 recovered the authored margin from computed style, but resolved percentages against `box.Content.Width`. CSS vertical percentage margins resolve against the containing block's inline size, not the element's own content width. The implementation now captures `authoredBottomMargin` in `layoutBlock` at the same time and with the same `availableWidth` used for `MarginBottom`, then unions that stable resolved value into bottom-edge reconstruction.
+
+- [x] Store the resolved authored bottom margin on `LayoutBox`.
+- [x] Use the stored value during empty bottom-edge reconstruction.
+- [ ] Run focused regression and full test suite locally.
+
+**Commit:** `9caae3fb0a698795679247974d7e8883cd61eaa3`  
+**Validation:** pending. CI ignored.
