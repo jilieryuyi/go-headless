@@ -60,7 +60,7 @@ type cssCandidate struct { value string; important bool; specificity cssSpecific
 // initialCSSValues contains initial values for the CSS properties whose
 // defaults are modeled by this package. Unknown properties remain absent.
 var initialCSSValues = map[string]string{
-	"display": "inline", "color": "black", "background-color": "transparent", "font-family": "serif",
+	"display": "inline", "direction": "ltr", "color": "black", "background-color": "transparent", "font-family": "serif",
 	"font-size": "16px", "font-style": "normal", "font-weight": "normal",
 	"line-height": "normal", "visibility": "visible", "text-align": "start",
 	"white-space": "normal", "letter-spacing": "normal", "word-spacing": "normal",
@@ -72,7 +72,7 @@ var initialCSSValues = map[string]string{
 }
 
 var inheritedCSSProperties = map[string]bool{
-	"color": true, "font-family": true, "font-size": true, "font-style": true,
+	"direction": true, "color": true, "font-family": true, "font-size": true, "font-style": true,
 	"font-weight": true, "line-height": true, "text-align": true, "text-indent": true,
 	"text-transform": true, "visibility": true, "white-space": true,
 	"letter-spacing": true, "word-spacing": true,
