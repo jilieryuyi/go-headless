@@ -8271,39 +8271,50 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPerce
 		.target { display: flow-root; height: 50%; }
 		.content { height: 40px; }
 		.filler { height: 260px; }
-	</style></head><body><div class="outer"><div class="middle"><div class="wrapper"><div class="inner"><div class="target"><div class="content"></div></div></div></div><div class="filler"></div></div></div></body></html>`
+	</style></head><body><main class="outer"><section class="middle"><article class="wrapper"><aside class="inner"><nav class="target"><p class="content"></p></nav></aside></article><footer class="filler"></footer></section></main></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
 
-	// Walk the fixture's actual DOM-backed layout tree explicitly. This
-	// avoids brittle, deeply chained child-count expressions.
-	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children) != 1 {
-		t.Fatalf("unexpected document layout roots: %+v", boxes)
+	// Locate fixture nodes by their distinct semantic tags. The layout
+	// tree may omit or promote non-box DOM ancestors, so do not assume that
+	// html/body occupy fixed child indexes.
+	var findBox func([]*LayoutBox, string) *LayoutBox
+	findBox = func(nodes []*LayoutBox, tag string) *LayoutBox {
+		for _, node := range nodes {
+			if node.TagName == tag {
+				return node
+			}
+			if found := findBox(node.Children, tag); found != nil {
+				return found
+			}
+		}
+		return nil
 	}
-	outer := boxes[0].Children[0].Children[0]
-	if len(outer.Children) != 1 {
-		t.Fatalf("outer should contain only middle: %+v", outer.Children)
+	outer := findBox(boxes, "main")
+	middle := findBox(boxes, "section")
+	wrapper := findBox(boxes, "article")
+	inner := findBox(boxes, "aside")
+	target := findBox(boxes, "nav")
+	content := findBox(boxes, "p")
+	if outer == nil || middle == nil || wrapper == nil || inner == nil || target == nil || content == nil {
+		t.Fatalf("missing fixture layout boxes: outer=%v middle=%v wrapper=%v inner=%v target=%v content=%v",
+			outer, middle, wrapper, inner, target, content)
 	}
-	middle := outer.Children[0]
-	if len(middle.Children) != 2 {
-		t.Fatalf("middle should contain wrapper and filler: %+v", middle.Children)
+	findDirectChild := func(parent, child *LayoutBox) bool {
+		for _, candidate := range parent.Children {
+			if candidate == child {
+				return true
+			}
+		}
+		return false
 	}
-	wrapper := middle.Children[0]
-	if len(wrapper.Children) != 1 {
-		t.Fatalf("wrapper should contain inner: %+v", wrapper.Children)
+	if !findDirectChild(outer, middle) || !findDirectChild(middle, wrapper) ||
+		!findDirectChild(wrapper, inner) || !findDirectChild(inner, target) ||
+		!findDirectChild(target, content) {
+		t.Fatalf("fixture layout boxes are not in the expected BFC ancestry")
 	}
-	inner := wrapper.Children[0]
-	if len(inner.Children) != 1 {
-		t.Fatalf("inner should contain target: %+v", inner.Children)
-	}
-	target := inner.Children[0]
-	if len(target.Children) != 1 {
-		t.Fatalf("target should contain content: %+v", target.Children)
-	}
-	content := target.Children[0]
 
 	// The middle's used max-height is 200px, but neither it nor the
 	// intermediate auto-height wrapper establishes a definite height for
@@ -8338,39 +8349,50 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPerce
 		.target { display: flow-root; height: 50%; }
 		.content { height: 100px; }
 		.filler { height: 260px; }
-	</style></head><body><div class="outer"><div class="middle"><div class="wrapper"><div class="inner"><div class="target"><div class="content"></div></div></div></div><div class="filler"></div></div></div></body></html>`
+	</style></head><body><main class="outer"><section class="middle"><article class="wrapper"><aside class="inner"><nav class="target"><p class="content"></p></nav></aside></article><footer class="filler"></footer></section></main></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
 
-	// Walk the fixture's actual DOM-backed layout tree explicitly. This
-	// avoids brittle, deeply chained child-count expressions.
-	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children) != 1 {
-		t.Fatalf("unexpected document layout roots: %+v", boxes)
+	// Locate fixture nodes by their distinct semantic tags. The layout
+	// tree may omit or promote non-box DOM ancestors, so do not assume that
+	// html/body occupy fixed child indexes.
+	var findBox func([]*LayoutBox, string) *LayoutBox
+	findBox = func(nodes []*LayoutBox, tag string) *LayoutBox {
+		for _, node := range nodes {
+			if node.TagName == tag {
+				return node
+			}
+			if found := findBox(node.Children, tag); found != nil {
+				return found
+			}
+		}
+		return nil
 	}
-	outer := boxes[0].Children[0].Children[0]
-	if len(outer.Children) != 1 {
-		t.Fatalf("outer should contain only middle: %+v", outer.Children)
+	outer := findBox(boxes, "main")
+	middle := findBox(boxes, "section")
+	wrapper := findBox(boxes, "article")
+	inner := findBox(boxes, "aside")
+	target := findBox(boxes, "nav")
+	content := findBox(boxes, "p")
+	if outer == nil || middle == nil || wrapper == nil || inner == nil || target == nil || content == nil {
+		t.Fatalf("missing fixture layout boxes: outer=%v middle=%v wrapper=%v inner=%v target=%v content=%v",
+			outer, middle, wrapper, inner, target, content)
 	}
-	middle := outer.Children[0]
-	if len(middle.Children) != 2 {
-		t.Fatalf("middle should contain wrapper and filler: %+v", middle.Children)
+	findDirectChild := func(parent, child *LayoutBox) bool {
+		for _, candidate := range parent.Children {
+			if candidate == child {
+				return true
+			}
+		}
+		return false
 	}
-	wrapper := middle.Children[0]
-	if len(wrapper.Children) != 1 {
-		t.Fatalf("wrapper should contain inner: %+v", wrapper.Children)
+	if !findDirectChild(outer, middle) || !findDirectChild(middle, wrapper) ||
+		!findDirectChild(wrapper, inner) || !findDirectChild(inner, target) ||
+		!findDirectChild(target, content) {
+		t.Fatalf("fixture layout boxes are not in the expected BFC ancestry")
 	}
-	inner := wrapper.Children[0]
-	if len(inner.Children) != 1 {
-		t.Fatalf("inner should contain target: %+v", inner.Children)
-	}
-	target := inner.Children[0]
-	if len(target.Children) != 1 {
-		t.Fatalf("target should contain content: %+v", target.Children)
-	}
-	content := target.Children[0]
 
 	// The middle's used max-height is 200px, but its auto-height wrapper
 	// does not establish a definite containing-block height for inner.
