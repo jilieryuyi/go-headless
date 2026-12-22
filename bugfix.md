@@ -4481,3 +4481,13 @@ The latest panic reports `TestPageOnRequestRequestMetadataSnapshotsAreIsolated (
 - Focused verification: `go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s`.
 - Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
 - If the focused test fails, use the watchdog's phase and goroutine dump to locate the exact blocked synchronization step before changing `Page.Close`. Keep tests in `page_test.go`; no new test file. CI ignored completely.
+
+
+### BF-143 — Runtime owner cleanup-handler concurrent-close timeout attribution
+
+- Audited `TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler` in the existing `page_test.go`. It installs a cleanup handler blocked on a test channel, starts two concurrent `owner.close()` calls, verifies neither returns while cleanup is blocked, releases the handler, and verifies both callers return only after `owner.done` closes.
+- Audited `pageRuntimeOwner.close` in `runtime_owner.go`: `stopOnce` closes `stop` exactly once and every caller waits for `done`. The owner goroutine defers pending-completion cleanup and `close(done)`; the Runtime cleanup handler is deferred before the event loop and therefore runs before the owner goroutine's finalizer closes `done`.
+- The test's local waits are bounded (1s for cleanup entry and completion, 25ms negative assertions). The supplied panic reports `TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler (0s)`, pointing to the package-wide `-timeout 10s` alarm firing just as this test began, not a demonstrated local deadlock.
+- Focused verification: `go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -count=1 -v -timeout 15s`.
+- Aggregate verification: `go test ./... -count=1 -v -timeout 60s`.
+- If the focused test fails, capture the complete output before changing owner shutdown synchronization. Keep the test in `page_test.go`; no additional test file. CI ignored completely.
