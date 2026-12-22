@@ -14388,3 +14388,16 @@ Status: regression committed; local validation pending.
 - [x] Correct the test's html → body → fixture div traversal; the earlier assertions selected body as the outer fixture node.
 - [x] Confirm the failure was in test-node selection, not production layout logic.
 - [ ] Rerun focused and full local tests; pending. CI ignored.
+
+
+### Stage 1271 — nested BFC max-height and descendant percentage-height definiteness
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover an auto-height nested BFC constrained by max-height.
+- [x] Verify the BFC clamps to 100px while its descendant's 50% height remains unresolved.
+- [x] Verify the descendant's natural 140px content height is retained.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1271 — nested BFC max-height and descendant percentage-height definiteness](development/1271-stage-nested-bfc-max-height-percentage-definiteness.md)
