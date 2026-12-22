@@ -12283,3 +12283,12 @@ Status: regression committed; local validation pending.
 - [x] Preserve auto-height behavior and existing min/max ordering.
 - [ ] Run focused regression and `go test ./... -count=1 -v -timeout 10s`.
 - **Status:** implementation committed; local validation pending. CI ignored.
+
+
+### Stage 1275 — descendant percentages under min-height clamp
+
+- [x] Add `TestLayoutNestedBFCMinHeightClampResolvesDescendantPercentageAgainstUsedHeight` to the existing `layout_test.go`.
+- [x] Verify `min-height: 200px` overrides `max-height: 150px` for a 100px specified border-box height.
+- [x] Verify 30px vertical padding/border leaves 170px used content height and a 50% descendant resolves to 85px.
+- [ ] Run focused regression and `go test ./... -count=1 -v -timeout 10s` locally.
+- **Status:** regression committed; local validation pending. CI ignored.
