@@ -2411,3 +2411,49 @@ func TestLayoutVisibilityHiddenNestedBFCContainsDescendantMargins(t *testing.T) 
 		})
 	}
 }
+
+
+// Stage 1148: an empty nested BFC keeps its margins inside a hidden outer BFC.
+func TestLayoutVisibilityHiddenBFCContainsEmptyNestedBFCMargins(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.outer { visibility: hidden; overflow: hidden; }
+		.before, .after { overflow: hidden; }
+		.before { margin-bottom: 30px; }
+		.empty { overflow: hidden; margin-top: 25px; margin-bottom: -10px; }
+		.after { margin-top: 15px; }
+		.before-child, .after-child { height: 10px; }
+	</style></head><body>
+		<div class="outer">
+			<div class="before"><div class="before-child"></div></div>
+			<div class="empty"></div>
+			<div class="after"><div class="after-child"></div></div>
+		</div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+		t.Fatalf("unexpected outer/nested BFC structure: %+v", body.Children)
+	}
+	outer := body.Children[0]
+	before, empty, after := outer.Children[0], outer.Children[1], outer.Children[2]
+	if len(empty.Children) != 0 || empty.Content.Height != 0 {
+		t.Fatalf("nested empty BFC should remain an empty zero-height box: %+v", empty)
+	}
+	if got := empty.Content.Y - (before.Content.Y + before.Content.Height); got != 30 {
+		t.Errorf("nested empty BFC top sibling gap = %v, want 30", got)
+	}
+	if got := after.Content.Y - (empty.Content.Y + empty.Content.Height); got != 15 {
+		t.Errorf("nested empty BFC bottom sibling gap = %v, want 15", got)
+	}
+	if outer.Content.Height != 65 {
+		t.Errorf("hidden outer BFC content height = %v, want 65", outer.Content.Height)
+	}
+}
