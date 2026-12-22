@@ -12724,3 +12724,15 @@ No implementation change was required after the call-path audit; the stage adds 
 - [x] Ignore CI results as requested.
 
 The existing sizing implementation passed source-level audit; this stage adds integration protection for malformed CSS declarations. Committed directly to `main`.
+
+
+### Stage 1538 — nested BFC descendant margin isolation through `display:contents`
+
+- [x] Add a regression for a BFC root promoted through two nested `display:contents` wrappers under an `overflow:clip` ancestor.
+- [x] Cover large positive/negative descendant margin extrema in both sign directions and verify they do not leak into the clip ancestor's outer top/bottom struts.
+- [x] Reuse `layout_test.go`; do not create a separate test file.
+- [x] Commit the regression directly to `main` (`a0c89f537aecee2a71473569a776d705115a56e7`).
+- [ ] Run the focused regression and broader local Go tests; no execution result is claimed.
+- [x] Ignore CI results as requested.
+
+Development record: `docs/development/1538-stage-nested-bfc-descendant-margin-isolation.md`.
