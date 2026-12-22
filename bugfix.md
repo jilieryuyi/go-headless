@@ -2401,3 +2401,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; regression coverage only.
 - **Validation:** Focused Stage 1298/1299 tests, full local Go tests, and vet pending. CI ignored.
 - **Plan:** [Stage 1299](docs/development/1299-stage-percentage-min-height-ancestor-isolation.md).
+
+
+## Stage 1300 — multiple auto-height BFC wrapper isolation
+
+- **Coverage gap:** Prior transitive percentage min/max regressions used a single intermediate auto-height BFC wrapper. They did not establish that a second consecutive auto-height BFC wrapper also remains non-definite for the grandchild.
+- **Regression:** Added `TestLayoutNestedBFCMultipleAutoHeightBFCWrappersDoNotResolveGrandchildContentBoxPercentageMinMaxHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/wrapper/nested/inner content heights are 400/200/130/130/40px; inner vertical edges remain 30px. The 60px filler is a direct child of nested wrapper and combines with inner's 70px outer height to establish each wrapper's 130px used auto height. Inner content-box min-height 60% and max-height 40% must remain unresolved through both wrappers; otherwise min-over-max yields 78px.
+- **Production code:** Unchanged; regression coverage only.
+- **Validation:** Focused Stage 1298–1300 tests, full local Go tests, and vet pending. CI ignored.
+- **Plan:** [Stage 1300](docs/development/1300-stage-multiple-auto-height-bfc-wrapper-isolation.md).
