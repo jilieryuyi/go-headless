@@ -6199,3 +6199,26 @@ go test . -run '^TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce$' -co
 go test . -run '^(TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler|TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics|TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled|TestPageRuntimeOwnerRejectsRequestsDuringClose)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1653:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. Thirty-two concurrent explicit close calls completed and shared one cleanup execution; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1654 — Join parent-triggered Runtime-owner shutdown concurrently (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit parent-cancellation and explicit-close interaction | Complete | 100% | Existing tests cover cleanup on parent cancellation and concurrent explicit close separately. Add coverage for many callers joining after the parent context has already stopped the owner. |
+| Add grouped concurrent post-cancellation close regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce` to existing `page_test.go`. It cancels the parent, waits for owner termination, then releases 32 concurrent close callers and verifies all return while cleanup remains exactly once. No production change or new test file. |
+| Validate parent-cancellation/concurrent-close interaction | Pending user local run | 0% validation | Run the focused regression repeatedly, adjacent shutdown/cleanup tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler|TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled|TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextError)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
