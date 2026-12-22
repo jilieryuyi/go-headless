@@ -6642,3 +6642,55 @@ func TestPageOnRequestSupportsNonComparableRequestBodyReaders(t *testing.T) {
 		})
 	}
 }
+
+
+// TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch keeps rejected
+// requests out of the unbuffered owner handoff and verifies the owner remains
+// usable after each rejection.
+func TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 7, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	callbackCalls := 0
+	callback := func(*headlessjs.Runtime) (any, error) {
+		callbackCalls++
+		return "executed", nil
+	}
+
+	canceledCtx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := owner.doForGeneration(canceledCtx, 7, callback); !errors.Is(err, context.Canceled) {
+		t.Fatalf("pre-canceled request error = %v, want context.Canceled", err)
+	}
+	if callbackCalls != 0 {
+		t.Fatalf("pre-canceled request invoked callback %d times", callbackCalls)
+	}
+
+	if _, err := owner.doForGeneration(context.Background(), 8, callback); !errors.Is(err, errPageRuntimeOwnerStaleGeneration) {
+		t.Fatalf("stale-generation request error = %v, want %v", err, errPageRuntimeOwnerStaleGeneration)
+	}
+	if callbackCalls != 0 {
+		t.Fatalf("stale-generation request invoked callback %d times", callbackCalls)
+	}
+
+	if _, err := owner.doForGeneration(context.Background(), 7, nil); err == nil {
+		t.Fatal("nil callback request succeeded, want validation error")
+	}
+	if callbackCalls != 0 {
+		t.Fatalf("nil-callback request invoked callback %d times", callbackCalls)
+	}
+
+	value, err := owner.doForGeneration(context.Background(), 7, callback)
+	if err != nil {
+		t.Fatalf("valid request after rejected requests: %v", err)
+	}
+	if value != "executed" {
+		t.Fatalf("valid request result = %v, want executed", value)
+	}
+	if callbackCalls != 1 {
+		t.Fatalf("valid request callback calls = %d, want 1", callbackCalls)
+	}
+}
