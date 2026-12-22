@@ -14230,3 +14230,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1259 — border-box min-width overflow and auto margins](development/1259-stage-border-box-min-width-overflow-auto-margins.md)
+
+
+### Stage 1260 — border-box auto-width max-width centering
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover auto-width border-box sizing with `max-width: 50%` and paired auto margins.
+- [x] Verify 400px border-box max-width resolves to 376px content width after 24px edges.
+- [x] Verify 200px left/right auto margins and content X=212px.
+- [x] Preserve horizontal padding and border dimensions.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1260 — border-box auto-width max-width centering](development/1260-stage-border-box-auto-width-max-width-centering.md)
