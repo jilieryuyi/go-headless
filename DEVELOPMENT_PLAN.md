@@ -684,3 +684,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve inline BFC behavior coverage | Complete | 100% implementation | Inline-level rows assert both direct and style-map BFC classification, then skip block-child geometry indexing. |
 | Keep tests grouped | Complete | 100% implementation | Changes remain in `layout_test.go`; no new test file and no production change. |
 | Run local tests | Pending user execution | 0% validation | Run focused and full commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1087 — Apply inline BFC guard to the intended geometry test (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Place the inline display guard inside the BFC geometry subtest | Fixed | 100% implementation | Follow-up inspection found the Stage 1086 guard had landed outside the intended test loop. Reapplied it at the exact target loop so inline rows return before indexing block children. |
+| Keep semantic BFC assertions for inline cases | Complete | 100% implementation | Both direct display classification and style-map classification are checked before skipping geometry assertions. |
+| Keep test files consolidated | Complete | 100% implementation | Only the existing `layout_test.go` changed; no production code or new test file. |
+| Run local focused and full tests | Pending user execution | 0% validation | Run commands recorded in `bugfix.md`; CI ignored. |
