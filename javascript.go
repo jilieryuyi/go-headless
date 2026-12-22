@@ -1444,11 +1444,12 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 		// WaitGroup.Wait leaves a race: cancellation immediately after the check
 		// can strand the coordinator behind an owner that is deliberately blocked.
 		accepted := int(acceptedDeliveries.Load())
+	waitForDeliveries:
 		for i := 0; i < accepted; i++ {
 			select {
 			case <-deliveryDone:
 			case <-fetchCtx.Done():
-				i = accepted
+				break waitForDeliveries
 			}
 		}
 		cancel()
