@@ -12936,5 +12936,5 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [ ] Await local execution of the new regression test/full suite; this editing session did not run Go tests.
 - [x] Ignore CI completely.
 
-**Test commit:** `4e85602a13ee16316309ad7038f1e9e36c3db512`.
+**Test commits:** `4e85602a13ee16316309ad7038f1e9e36c3db512` (regression test), `196e730064af9b0204a81bfe971603edcd0a9103` (ensure deferred Browser cleanup on early test failure).
 **Validation:** The user-reported full suite passed before this new test was added. The Stage 1554 test itself is pending local validation.
