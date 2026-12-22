@@ -6387,3 +6387,45 @@ func TestLayoutDisplayContentsPromotedBFCResolvesPercentageMargins(t *testing.T)
 		t.Errorf("following sibling Y = %v, want 225", next.Content.Y)
 	}
 }
+
+
+// Stage 1249: percentage margins on a promoted BFC use the constrained
+// containing block content width rather than the viewport or border-box width.
+func TestLayoutDisplayContentsPromotedBFCPercentageMarginsUseContentWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { box-sizing: border-box; width: 400px; padding-left: 20px; padding-right: 20px; margin-top: 10px; margin-bottom: 15px; }
+		.contents { display: contents; padding: 900px; }
+		.promoted { display: flow-root; margin-top: 10%; margin-bottom: 5%; }
+		.grandchild { height: 10px; margin-top: 30px; margin-bottom: 40px; }
+		.next { height: 10px; margin-top: 5px; }
+	</style></head><body>
+		<div class="parent"><div class="contents">
+			<div style="display: contents"><div class="promoted"><div class="grandchild"></div></div></div>
+		</div></div>
+		<div class="next"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[0]
+	parent, next := body.Children[0], body.Children[1]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+		t.Fatalf("unexpected promoted BFC layout tree: %+v", parent.Children)
+	}
+	promoted := parent.Children[0]
+	grandchild := promoted.Children[0]
+	if promoted.MarginTop != 36 || promoted.MarginBottom != 18 {
+		t.Errorf("promoted BFC percentage margins = (%v,%v), want (36,18) from 360px content width", promoted.MarginTop, promoted.MarginBottom)
+	}
+	if grandchild.Content.Y != 76 {
+		t.Errorf("grandchild content Y = %v, want 76", grandchild.Content.Y)
+	}
+	if parent.Content.Height != 134 {
+		t.Errorf("parent content height = %v, want 134", parent.Content.Height)
+	}
+	if next.Content.Y != 159 {
+		t.Errorf("following sibling Y = %v, want 159", next.Content.Y)
+	}
+}
