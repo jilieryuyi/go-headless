@@ -3175,3 +3175,18 @@ Fix commit: `09e5b98df4cc873234494eef133d34696a2b2f34`. Local verification pendi
 - [x] Work directly on `main`; ignore CI.
 
 Test commit: `12a3d18621fe26bde6347a90a421da294c148b94`. Local validation pending.
+
+
+
+### Stage 1565 — nested wrapper isolates interior clip margins from outer flow
+
+- [x] Add a differential regression with a fixed-height parent BFC, an empty wrapper, and a nested fixed-height `overflow:clip` box.
+- [x] Route all three visible clip children through `display:contents`; include hidden extreme-margin nodes around the visible children.
+- [x] Change only the middle child's positive/negative top and bottom margins across baseline, large-positive, and large-negative fixtures.
+- [x] Assert parent BFC, preceding/following siblings, wrapper, and clip geometry remain invariant.
+- [x] Assert the internal sibling gaps actually change to the expected extrema, proving the fixture exercises interior margins rather than accidentally reusing the same geometry.
+- [x] Keep the regression in the existing `layout_test.go`; no new test file and no production-code change.
+- [ ] Run the focused regression, adjacent layout tests, full local Go suite, and `go vet ./...`; record actual results before marking validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+Test commit: `884fb3e5646521debd91f54493d4bbd05e45cb2a`. Local validation pending.
