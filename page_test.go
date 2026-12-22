@@ -1555,37 +1555,54 @@ func TestPageEvalMutationBeforeCancellationPersistsAndNotifies(t *testing.T) {
 	defer server.Close()
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
-	defer browser.Close()
+	// Bound cleanup so a stuck Runtime cannot hide the primary failure.
+	defer func() {
+		closed := make(chan struct{})
+		go func() { _ = browser.Close(); close(closed) }()
+		select {
+		case <-closed:
+		case <-time.After(2 * time.Second): t.Error("browser cleanup did not finish after Eval cancellation test")
+		}
+	}()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 
+	page.jsMu.Lock()
+	owner := page.jsOwner
+	generation := page.jsGeneration
+	page.jsMu.Unlock()
+	if owner == nil || generation == 0 { t.Fatal("navigation did not install a Runtime owner") }
+	mutationReached := make(chan struct{})
+	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
+		return nil, runtime.Set("signalMutationReached", func() { close(mutationReached) })
+	}); err != nil { t.Fatalf("install mutation signal: %v", err) }
+
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	result := make(chan error, 1)
 	go func() {
-		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-cancel", "kept"); while (true) {}`)
+		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-cancel", "kept"); signalMutationReached(); while (true) {}`)
 		result <- evalErr
 	}()
-	// The synchronous DOM mutation occurs before the infinite loop. Cancellation
-	// is intentionally external so the test exercises Goja's interrupt watcher.
-	time.Sleep(50 * time.Millisecond)
+	// Cancel only after the DOM mutation is complete and execution has entered
+	// the following non-terminating loop; no scheduler-dependent sleep.
+	select {
+	case <-mutationReached:
+	case <-time.After(2 * time.Second): t.Fatalf("Eval did not complete its DOM mutation before the deadline\n goroutines:\n%s", pageTestGoroutineDump())
+	}
 	cancel()
 	select {
 	case evalErr := <-result:
-		if !errors.Is(evalErr, context.Canceled) {
-			t.Fatalf("Eval error = %v, want context.Canceled", evalErr)
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("context cancellation did not interrupt Eval")
+		if !errors.Is(evalErr, context.Canceled) { t.Fatalf("Eval error = %v, want context.Canceled", evalErr) }
+	case <-time.After(2 * time.Second): t.Fatalf("context cancellation did not interrupt Eval\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-before-cancel"); !ok || got != "kept" {
 		t.Fatalf("DOM mutation after canceled Eval = %q, %v; want kept, true", got, ok)
 	}
-	if changes != 1 {
-		t.Fatalf("OnChange calls after canceled Eval = %d, want 1", changes)
-	}
+	if changes != 1 { t.Fatalf("OnChange calls after canceled Eval = %d, want 1", changes) }
 }
 
 // OnChange is post-execution notification: a callback may replace the page,
