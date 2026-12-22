@@ -1784,3 +1784,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Preserve complete empty-block struts in BFC sibling flow | Implemented; validation pending | 100% implementation | Updated BFC child-flow accounting to retain the complete prior empty-block strut. Adjacent empty blocks combine positive/negative extrema; inline text/elements preserve the two independently collapsed strut values; whitespace-only text remains transparent. Reuses Stage 1345's grouped regression in `layout_test.go`; no new test file. |
 | Validate Stage 1345 and adjacent layout regressions | Pending user-local execution | 0% validation | GitHub file operations cannot execute Go tests. Run the focused Stage 1345 test, adjacent empty-block/display-contents/BFC tests, then `go test ./... -count=1 -v -timeout 10s`. CI is ignored. |
+
+
+### Stage 1345 follow-up — reject broad BFC cursor compensation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove the broad empty-block BFC repositioning regression | Reverted | 100% | User-local full-suite output showed 22 regressions in existing Stage 1342–1344 cases after the first Stage 1345 implementation. Reverted the generic `previousBlockBox`/cursor override and subtree-shift path in `layout.go`, restoring the pre-Stage-1345 block-flow algorithm. The original three Stage 1345 failures remain to be solved with a narrower change. |
+| Implement a Stage 1345-only margin-strut correction | Pending investigation | 0% | Must preserve Stage 1342 promoted empty siblings, Stage 1343 nested promoted siblings, and Stage 1344 non-empty separators. Do not alter shared BFC cursor accounting without focused validation. |
