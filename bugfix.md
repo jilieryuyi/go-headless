@@ -4312,3 +4312,14 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - No production behavior changed pending a complete local goroutine dump.
 - Focused validation: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 10s`
 - Local validation pending. CI ignored completely.
+
+
+### BF-136 — Add whole-test watchdog for concurrent Browser.Close timeout
+
+- Audited `Browser.Close`: it releases `Browser.mu` before calling `Page.Close` on the page snapshot.
+- Audited `Page.Close`: it releases `navMu` before cancellation, reads `jsOwner` under `ownerMu`, closes the owner before taking `jsMu`, and releases `jsMu` before reacquiring `Browser.mu` to remove the page. The test's held `jsMu` intentionally blocks Page.Close, but the test should release it after observing the browser's closed state and verifying the second Close waits.
+- Existing test already has bounded waits around lock acquisition, state publication, second Close, and both completion results. Added a 5-second outer watchdog to emit the goroutine dump if the test stalls in an unguarded setup/cleanup segment.
+- Corrected the watchdog diagnostic newline so the stack is readable.
+- No production lock changes: the supplied package timeout stack is truncated and does not prove a lock cycle.
+- Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`
+- Local validation pending. CI ignored completely.
