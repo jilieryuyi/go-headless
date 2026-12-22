@@ -1607,3 +1607,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Inline/text boundaries through `display: contents` (2026-12-22)
+
+- **Regression coverage:** Extended existing `TestLayoutInlineContentSeparatesBlockSiblingMargins` in `layout_test.go`; no new test file.
+- **Cases:** Non-whitespace text promoted through contents remains a margin-collapse barrier; whitespace-only text remains transparent; inline descendants promoted through nested contents remain a barrier; `display:none` descendants do not create a barrier.
+- **Expected gaps:** 50px for non-whitespace text/inline boundaries with 20px and 30px margins; 30px when whitespace or hidden content leaves block siblings adjacent.
+- **Commit:** `0e20ffb6d9869982ee6822c45aff9dcc4dafd04a`.
+- **Validation:** Not executed in this session; local validation pending. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestLayoutInlineContentSeparatesBlockSiblingMargins|TestDisplayContentsFlattensNestedLayoutBoxes|TestLayoutDisplayContentsPreservesEmptySiblingMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
