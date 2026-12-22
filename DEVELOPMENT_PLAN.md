@@ -16,7 +16,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Prevent async-script completion handoff stalls | In progress | 98% | Coordinator now distinguishes fetch-worker completion from accepted Runtime-owner handoff completion: it waits for apply/discard acknowledgements on the normal path, but parent cancellation releases it promptly without dropping queued results. Added/retained cancellation-preserves-queued-results coverage in `page_pipeline_test.go`; local focused and full validation remain pending. |
+| Prevent async-script completion handoff stalls | In progress | 98% | Coordinator distinguishes fetch-worker completion from accepted Runtime-owner handoff completion; parent cancellation releases it promptly without dropping queued results. Added a grouped partial-handoff/queue-saturation regression proving a later rejected enqueue cannot strand the coordinator while an earlier completion remains queued. Local focused and full validation remain pending. |
 
 ## Validation policy
 
