@@ -505,7 +505,11 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
 		if value, ok := layoutLengthValue(height); !ok || value != 0 { return false }
 	}
 	if minHeight := strings.TrimSpace(style["min-height"]); minHeight != "" {
-		if value, ok := layoutLengthValue(minHeight); !ok || value != 0 { return false }
+		if value, ok := layoutLengthValue(minHeight); ok {
+			if value != 0 { return false }
+		} else if percent, ok := layoutPercentValue(minHeight); !ok || percent != 0 {
+			return false
+		}
 	}
 	if strings.TrimSpace(style["max-height"]) != "" { return false }
 
