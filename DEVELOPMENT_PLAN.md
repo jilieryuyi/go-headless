@@ -3281,3 +3281,12 @@ No source change in this stage: current evidence is insufficient to safely chang
 |---|---|---:|---|
 | Assert the owner exits while the test still holds `page.jsMu` | Implemented; local validation pending | 100% implementation | Strengthened Stage 1574: after confirming the second Close remains blocked, the test now waits for `owner.done` before releasing `jsMu`. This proves owner shutdown is not serialized behind the page-state lock. The final post-close owner assertion remains as an additional invariant. Existing `page_test.go` only; no production code or new test file. |
 | Focused and full local test validation | Awaiting user output | 0% | Run the focused test repeatedly and then the full test suite. CI ignored. |
+
+
+### Stage 1576 — deterministic Eval mutation/cancellation regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Replace timing-only cancellation with an explicit post-mutation signal | Implemented; local validation pending | 100% implementation | TestPageEvalMutationBeforeCancellationPersistsAndNotifies now installs a Runtime-owned host signal and cancels only after JavaScript confirms the DOM mutation has completed and entered the subsequent infinite loop. This removes the 50 ms scheduling assumption. |
+| Preserve diagnostics and bound failure cleanup | Implemented; local validation pending | 100% implementation | Both mutation-wait and interruption-wait failures include a complete goroutine dump. Browser cleanup is bounded so a stuck Runtime cannot mask the original test failure by hanging deferred Browser.Close. Existing page_test.go only; no new test file or production synchronization change. |
+| Verify focused and full test suite locally | Awaiting user output | 0% | Run the focused regression repeatedly, then go test ./... -count=1 -v -timeout 10s. CI ignored. |
