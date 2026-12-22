@@ -1364,9 +1364,10 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	var reservedSourceBytes int64
 	var workers sync.WaitGroup
 	// A queued completion remains owned by the Runtime owner after the fetch
-	// worker exits. On parent cancellation, join those delivery handoffs too,
-	// so callers never observe coordinator completion before accepted results
-	// have either been applied or terminated with owner shutdown.
+	// worker exits. On normal completion, join those delivery handoffs so callers
+	// never observe coordinator completion before accepted results are applied.
+	// On cancellation, do not join them: the caller must be able to return and
+	// close the candidate owner, which terminates any handoff still queued there.
 	var deliveries sync.WaitGroup
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
@@ -1419,15 +1420,6 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					go func() {
 						defer deliveries.Done()
 						select {
-						case <-ctx.Done():
-							// Navigation cancellation is itself a terminal outcome for
-							// a completion that the Runtime owner has not applied yet.
-							// Do not wait for owner shutdown: the caller joins these
-							// handoffs before it can close the candidate owner.
-							result := completed
-							result.err = ctx.Err()
-							deliver(result)
-							cancel()
 						case <-owner.done:
 							result := completed
 							result.err = errPageRuntimeOwnerClosed
@@ -1446,16 +1438,11 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	}
 	go func() {
 		workers.Wait()
-		// If the navigation context was canceled, accepted completions still
-		// have to produce their one terminal result before the coordinator exits.
-		// Internal pool cancellation (for example, queue saturation) must not
-		// wait for an owner that may be deliberately blocked by the caller.
-		// On normal completion, wait until every accepted Runtime handoff has
-		// produced its result. On parent cancellation, do the same so queued
-		// completions are not lost. Internal pool cancellation (for example,
-		// queue saturation) remains non-blocking when the owner is deliberately
-		// held by the caller.
-		if ctx.Err() != nil || fetchCtx.Err() == nil {
+		// Wait for accepted Runtime handoffs only on normal completion. On
+		// cancellation or fatal pool shutdown, the caller must not be forced to
+		// wait for an owner that may be deliberately blocked; closing that owner
+		// will terminate any handoff that has not yet been applied.
+		if fetchCtx.Err() == nil {
 			deliveries.Wait()
 		}
 		cancel()
