@@ -4055,3 +4055,13 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Regression:** Existing `TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal` in `layout_test.go`.
 - **Source commits:** `592edab84d3737bcd694e3aa2eead9eee45db4d7` (algorithm), `54e7a3a06c55392bb0571fbf6b69cc4a3e8527c7` (scope correction).
 - **Validation:** Source-level change committed; focused and full local tests pending. CI ignored.
+
+
+## BF-120 — Stage 1565 test expected incorrect vertical margin collapse
+
+- **Symptom:** `TestLayoutNestedWrapperInteriorClipMarginsDoNotMoveOuterFlow` failed because its expected internal sibling gaps did not match the observed values in the baseline and negative-margin variants.
+- **Root cause:** The test expected a positive margin to dominate an adjacent negative margin. CSS vertical margin collapse instead adds opposite-sign margins; two positive margins collapse to the maximum, while two negative margins add.
+- **Correction:** Updated expected first gaps to `12px`, `700px`, and `-792px`; expected second gaps to `4px`, `600px`, and `-891px`.
+- **Scope:** Test-only correction in the existing `layout_test.go`; no production layout code changed and no new test file created.
+- **Commit:** `3148b83d855d360e2a315083af4d25b1a39b6f22`.
+- **Validation:** Local focused and full-suite reruns pending. CI ignored.
