@@ -486,3 +486,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Regression:** Strengthened the existing `TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation` in `page_pipeline_test.go` to queue six accepted completions (more than the four-worker pool limit) while the Runtime owner is deliberately blocked. It asserts that the coordinator returns with `context.Canceled` before owner release, then releases the owner and verifies all six results arrive exactly once.
 - **Commits:** `68fe4fd818b012cf59a39b3753d30ab10d044a30` (cancellation-aware join), `a446a026e6e5551e053c38d0bb9c7dca93da3d6e` (clarify loop exit), `eda39da3884ce40aaa7e45819b46be78c88dba15` (initial regression assertion), `a8e8dad1349808f03a803081b6f5241280d0f92c` (three queued handoffs regression), `11959a2cb94a5d9793aa6901be21cda053f2f937` and `7b13465007616d32add192e4886546869be7806e` (six queued handoffs beyond the worker limit).
 - **Validation:** Not executed in this environment. Run focused async cancellation/owner-race tests, repeated cancellation regression, then `go test ./... -count=1 -v -timeout 10s`. Keep BF-066 pending until results are supplied.
+
+## BF-067 — Fatal async fetch cancellation leaves queued scripts without terminal results
+
+| ID | Symptom / risk | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-067 | With more scripts than the worker-pool limit, a fatal fetch error can cancel the pool while jobs remain queued. The navigation coordinator still expects one completion per external async script, so missing results can strand async scheduling. | After all workers stop, drain the remaining job queue and publish one `context.Canceled` terminal result per unclaimed script. This preserves the one-result-per-script accounting contract without restarting canceled fetches. | Implemented; focused and full validation pending |
+
+- **Code:** `javascript.go`, async fetch coordinator drains unclaimed jobs after `workers.Wait()`.
+- **Regression:** Expanded `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` in `page_pipeline_test.go` to six jobs with a four-worker limit. It verifies that a fatal aggregate source-budget error cancels in-flight siblings and that both queued jobs also receive terminal cancellation results.
+- **Commits:** `d1464fe5c2fa1ef02e6061e53fd9b730e2ae41af` (terminal results for queued jobs), `e02876e8cd48dddb1af68a91c8fe8762888e90cc` (regression coverage).
+- **Validation:** Not executed in this environment. Run the focused fatal-budget test repeatedly, async cancellation/owner-race tests, then the full suite and `go vet ./...`.
