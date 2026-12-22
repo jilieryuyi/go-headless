@@ -2806,7 +2806,7 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 ## Stage 1366 — modern inline flow-root display forms
 
 - **Coverage gap:** Atomic inline layout and margin-boundary behavior had direct coverage for the legacy `inline-block` alias, but not for the modern two-keyword display syntax supported by the display classifiers.
-- **Regression:** Added `TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins` to the existing `layout_test.go`, with subtests for `inline flow-root` and `flow-root inline`. Both assert the atomic box retains its block child and keeps independent 18px/40px gaps from adjacent block siblings.
+- **Regression:** Added `TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins` to the existing `layout_test.go`, with subtests for `inline flow-root` and `flow-root inline`. Both assert the atomic box retains its block child and keeps independent 30px/40px gaps from adjacent block siblings (the leading 30px is 12px + 18px).
 - **Production changes:** None. Existing parsing/classification code already accepts both keyword orders; this stage protects that behavior.
 - **Commit:** `5ae349b`.
 - **Validation:** Local focused/full Go tests remain pending user execution. CI ignored.
@@ -2815,7 +2815,7 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 ## Stage 1367 — nested contents and modern atomic inline boxes
 
 - **Coverage gap:** Stage 1366 covered both modern `inline flow-root` keyword orders directly, while Stage 1365 covered nested `display:contents` promotion only with legacy `inline-block`.
-- **Regression:** Added `TestLayoutNestedContentsPromotesModernInlineFlowRootBoundary` to `layout_test.go`. Both keyword orders are tested through two nested `display:contents` wrappers; assertions cover child retention and independent leading/trailing margins (18px/40px).
+- **Regression:** Added `TestLayoutNestedContentsPromotesModernInlineFlowRootBoundary` to `layout_test.go`. Both keyword orders are tested through two nested `display:contents` wrappers; assertions cover child retention and independent leading/trailing margins (30px/40px).
 - **Production changes:** None; the existing flattened-child traversal and atomic-inline classification appear to preserve the boundary.
 - **Commit:** `b5a5cbb`.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
@@ -2829,3 +2829,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; no layout defect was demonstrated by these failures.
 - **Commits:** `7868e2c`, `e41a230`, `1c5e4a2`.
 - **Validation:** User-reported failure is addressed in the test expectations; local rerun pending. CI ignored.
+
+
+## Stage 1369 — negative margins around modern atomic inline flow-root
+
+- **Coverage gap:** Positive margins already demonstrated that modern inline flow-root boxes separate adjacent block margins. Negative margins also need coverage because collapsing two negative margins chooses the more negative value, whereas margins separated by an inline-level box remain additive.
+- **Regression:** Added `TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate` to the existing `layout_test.go`. It covers both keyword orders, direct placement, and promotion through nested `display:contents` wrappers.
+- **Expected geometry:** The leading gap is -12px + -18px = -30px; the trailing gap is -15px + -25px = -40px.
+- **Production changes:** None; this stage adds targeted coverage for signed margin behavior.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
