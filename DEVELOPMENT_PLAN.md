@@ -4246,3 +4246,14 @@ go test ./... -count=1 -v -timeout 60s
 | Add bounded-queue retry regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID` to existing `page_test.go`. It fills the 64-entry queue while the owner is occupied, verifies overflow does not consume an ID, releases the owner, then verifies the next accepted enqueue uses the next contiguous ID. |
 | Keep test grouping and ignore CI | Complete | 100% | Existing Runtime-owner test file only; no new test file. CI is not inspected or used. |
 | Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused regression with a 15s deadline and the full suite with a 60s deadline. |
+
+
+### Stage 1633 — Contain panics from Runtime-owner callbacks (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit callback panic boundaries | Complete | 100% | The owner goroutine directly invoked request, completion, and wake callbacks. An unexpected host callback panic could escape the goroutine, terminate the process, and strand owner callers. |
+| Contain callback panics and restore owner bookkeeping | Implemented; local validation pending | 100% implementation | Added a shared callback invocation boundary. Request panics become returned errors; completion panics invoke the completion discard callback and skip the follow-up job checkpoint; wake/job-checkpoint panics are contained so the owner loop can continue. Execution flags and watcher shutdown continue through the normal path. |
+| Add grouped panic/recovery regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsCallbackPanics` to existing `page_test.go`; it exercises wake, request, and completion panics and confirms a later valid request succeeds. |
+| Keep test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
+| Validate focused regression and Runtime-owner test group | Awaiting user local run | 0% validation | Run the panic regression and Runtime-owner group with a 30s deadline. |
