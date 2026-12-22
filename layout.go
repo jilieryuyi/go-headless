@@ -28,6 +28,9 @@ type LayoutBox struct {
 	// through this box's first/last in-flow descendants. A single summed
 	// MarginTop/MarginBottom cannot represent a multi-box collapse chain.
 	bottomMarginStrut verticalMarginStrut
+	// Preserve the margin-bottom resolved against this box's containing-block
+	// width; MarginBottom may later be rewritten by parent/child collapse.
+	authoredBottomMargin float64
 }
 
 // Layout calculates the supported block-flow subset for the given CSS-pixel viewport.
@@ -121,6 +124,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	box.MarginTop = layoutMarginLength(style["margin-top"], availableWidth)
 	box.MarginRight = layoutMarginLength(style["margin-right"], availableWidth)
 	box.MarginBottom = layoutMarginLength(style["margin-bottom"], availableWidth)
+	box.authoredBottomMargin = box.MarginBottom
 	box.MarginLeft = layoutMarginLength(style["margin-left"], availableWidth)
 	box.PaddingTop = layoutLength(style["padding-top"])
 	box.PaddingRight = layoutLength(style["padding-right"])
@@ -1221,7 +1225,7 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 	// Reintroduce this box's own authored bottom margin from computed style;
 	// unioning it is idempotent when bottomMarginStrut already contains it.
 	style := computeNodeStyle(node, rules)
-	strut := box.bottomMarginStrut.add(layoutMarginLength(style["margin-bottom"], box.Content.Width))
+	strut := box.bottomMarginStrut.add(box.authoredBottomMargin)
 	if establishesBlockFormattingContext(style) {
 		return strut
 	}
