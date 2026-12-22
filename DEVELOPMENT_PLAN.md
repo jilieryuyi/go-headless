@@ -363,14 +363,14 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Audit terminal-result paths, channel capacities, worker join, and owner shutdown callbacks | Implemented; source review only | 100% review | Confirmed each script job has one result path; `results` and `delivered` capacities are bounded by `jobCount`; coordinator drains only after workers join; accepted owner completions terminate through apply/discard. No deterministic production deadlock established. Details in `docs/development/150-stage-3-async-runtime-owner-partial-handoff.md`; commit `99bcb41`. |
-| Reproduce BF-117 partial-handoff interleaving locally and validate focused/full tests | Pending user execution | 0% validation | Previous blocker: Windows linker could not extend the test executable because the system drive was full. Move `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` to a drive with sufficient space, then run the focused BF-117 test and BF-121 aggregate-budget test repeatedly. CI ignored. |
+| Record BF-117 focused and adjacent evidence; finish post-cleanup/full validation | Focused and adjacent runs passed; post-cleanup/full validation pending | 80% validation | The focused partial-handoff regression passed 20 runs, and the supplied adjacent log records the selected async/owner/pipeline tests passing. Remaining: rerun the focused and adjacent commands after the success-path diagnostic cleanup, then run the full suite and `go vet ./...`. CI ignored. |
 
 ### BF-117 — repeated local partial-handoff validation (2026-12-22)
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Repeat the deterministic partial-handoff regression 20 times | Focused local validation passed | 100% focused validation | User ran `go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$' -count=20 -v -timeout 60s`. The supplied filtered output contains 20 individual `--- PASS` results and a final package `PASS`; no `FAIL`, panic, timeout, or `coordinator waited` marker appeared. This confirms the targeted interleaving is stable across these 20 executions, but does not establish full-suite or adjacent-test validation. |
-| Complete adjacent async handoff/cancellation validation and full local suite | Pending user execution | 0% | Continue with related async-fetch tests, then full Go tests and vet. CI remains ignored. |
+| Run the full local repository test suite and `go vet ./...` | Pending user execution | 0% | Focused BF-117 and adjacent async/owner/pipeline tests have passed in the supplied logs; this does not replace full-suite and vet validation. CI remains ignored. |
 
 The BF-117 test's verbose output includes intentional checkpoint goroutine dumps on each iteration; these are diagnostic snapshots, not test failures. The first checkpoint is now aligned after the accepted completion has occupied the final owner-queue slot (commit `8fcb1a3`).
 
@@ -387,7 +387,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Restrict full goroutine/owner diagnostic snapshots to timeout failures | Implemented; local rerun pending | 100% implementation | Removed the two unconditional `t.Logf` snapshots from the successful path. The diagnostic helper and all timeout-path dumps remain, preserving failure triage while preventing successful `-v` repetitions from emitting large goroutine stacks. Commit: `9bdb357`. Stage 150 now distinguishes the earlier focused/adjacent passes from the required post-cleanup rerun; documentation sync commit: `3473293`. Re-run the focused BF-117 case and adjacent async set locally to validate this test-only cleanup. |
+| Restrict full goroutine/owner diagnostic snapshots to timeout failures | Implemented; post-cleanup validation pending | 100% implementation | Removed the two unconditional `t.Logf` snapshots from the successful path. The diagnostic helper and all timeout-path dumps remain, preserving failure triage while preventing successful `-v` repetitions from emitting large goroutine stacks. Commit: `9bdb357`. The earlier focused 20-run and adjacent-log passes are recorded separately; rerun those commands after this test-only cleanup before treating the cleanup as validated. |
 
 
 ### Build validation blocker — Windows linker temporary disk exhaustion (2026-12-22)
