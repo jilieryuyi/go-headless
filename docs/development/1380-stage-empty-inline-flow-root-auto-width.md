@@ -19,11 +19,18 @@ Added `TestLayoutEmptyInlineFlowRootAutoWidthShrinkToFit` to the existing `layou
 - Direct placement and nested `display: contents` promotion.
 - Auto width with 3px horizontal padding and 2px borders.
 - Confirms zero content width, zero auto margins, and a 5px content-edge offset.
+- Added `TestLayoutEmptyInlineFlowRootAutoWidthConstraints` in the same test file: verifies `min-width` raises the zero intrinsic width, `max-width: 0` clamps it, and `border-box` converts a 20px minimum to 10px content width after 10px horizontal edges.
 - No new test file.
 
 ## Validation
 
 - [ ] Run `go test ./... -run '^TestLayoutEmptyInlineFlowRootAutoWidthShrinkToFit$' -count=1 -v`.
+- [ ] Run `go test ./... -run '^TestLayoutEmptyInlineFlowRootAutoWidthConstraints
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`; record actual local results.
+- **Follow-up fix:** Removed the premature auto-margin declaration rewrite; `resolveBlockWidth` now sees the original auto semantics, and the inline atomic box's margins are normalized to zero after the shared equation runs.
+- **Current status:** Implementation and regression committed; local validation pending. The new constraint cases are not yet locally executed.
+- CI results are intentionally ignored per project instruction.
+ -count=1 -v`.
 - [ ] Run empty/explicit inline flow-root and inline-block layout regressions.
 - [ ] Run `go test ./... -count=1 -v -timeout 10s`; record actual local results.
 - **Follow-up fix:** Removed the premature auto-margin declaration rewrite; `resolveBlockWidth` now sees the original auto semantics, and the inline atomic box's margins are normalized to zero after the shared equation runs.
