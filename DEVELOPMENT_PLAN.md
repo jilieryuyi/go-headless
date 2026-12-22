@@ -961,3 +961,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify multiple empty blocks, each promoted through nested `display: contents`, contribute to one mixed-sign margin strut | Regression test updated; local validation pending | 100% test implementation | Extended the existing `TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs` case with a second empty block carrying +35px/-8px margins. Expected combined gap is 27px and outer BFC height 47px. Existing test file retained; no production change. Commit: `fdffdc8acd17d03851cb89e8b6db9760199203a7`. |
+
+
+### Nested empty-block strut before an ordinary block (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify an adjoining margin strut from multiple nested empty blocks crosses `display: contents` and collapses with a following non-BFC ordinary block | Regression test added; local validation pending | 100% test implementation | Added `TestLayoutHiddenBFCNestedEmptyBlockStrutBeforeOrdinaryBlock` to the existing `layout_test.go`. It checks two promoted empty blocks (+30/-5 and +35/-8), a preceding BFC (+20 bottom), and a following ordinary block (+10 top); expected gap 27px and outer height 47px. No production change or new test file. Commits: `b96d9e98b9fdf47cced369fc55d524ed4a9f8b55`, `e3b93ae2d8f6c7b023224b64df85946168e21b98`. |
