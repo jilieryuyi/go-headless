@@ -2371,3 +2371,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; regression coverage only.
 - **Validation:** Focused/full local Go tests and vet pending. CI ignored.
 - **Plan:** [Stage 1296](docs/development/1296-stage-paired-content-box-percentage-min-max-isolation.md).
+
+
+## Stage 1297 — nested BFC percentage min-height fixture corrections
+
+- **Reported failures:** `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPercentageMinHeight` expected wrapper height 70px but received 130px; `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildContentBoxPercentageMinHeight` expected 130px but received 70px.
+- **Root cause:** The two fixture expectations and the second fixture's structural guard were inconsistent with the intended 130px wrapper geometry. A 70px inner outer height plus a 60px direct wrapper filler yields 130px; without that filler the wrapper is only 70px.
+- **Fix:** Corrected the first test's expected wrapper height to 130px. Strengthened the second test to require the 60px filler node and verify it is a direct child of the wrapper.
+- **Production code:** Unchanged; this is a regression-fixture/assertion correction, not a layout algorithm change.
+- **Validation:** User-reported failures addressed in code; rerun of both tests, full suite, and vet remains pending. CI ignored.
+- **Plan:** [Stage 1297](docs/development/1297-stage-nested-bfc-min-height-fixture-corrections.md).
