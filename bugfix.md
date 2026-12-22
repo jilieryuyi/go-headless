@@ -460,3 +460,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Tests:** Added to the existing `layout_test.go`; no new test file.
 - **Commit:** `f605726e40c1cf9db0d63505440e7234d97429ec`.
 - **Validation:** Pending user execution against the latest `main`; do not mark complete until the focused tests pass.
+
+
+## BF-065 — Async script completion handoffs deadlock on navigation cancellation
+
+| ID | Failing test / symptom | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-065 | `TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation` times out after 10 seconds while an async result is queued and the Runtime owner is deliberately held by parser-script execution. | The async completion handoff watcher waited only for either Runtime-owner shutdown or delivery by the owner. The coordinator joins all accepted handoffs after parent-context cancellation, but the candidate owner cannot be closed until script execution returns: cancellation therefore formed a wait cycle. Add the parent context's `Done` channel as a terminal handoff outcome. On cancellation, deliver the result once with the context error and cancel the fetch pool; do not wait for owner shutdown. The existing `sync.Once` delivery guard prevents a later owner callback from delivering a duplicate. | Fix committed; focused and full validation pending |
+ 
+- **Code:** `javascript.go`.
+- **Regression:** The existing deterministic test in `page_pipeline_test.go` holds the Runtime owner until the async completion is queued, cancels navigation, and asserts no script execution/resource commit and no active fetch workers after return.
+- **Commit:** `c4bfd875b1d4450440c05d1a1cdfd15fc7f08392`.
+- **Validation:** Not executed in this environment. Run the focused regression with the 10-second timeout, then the full suite. Keep BF-065 pending until the user reports the result.
