@@ -7990,7 +7990,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value {
 		badErrorEvents++
 		return headlessjs.Undefined()
-	}); err != nil { t.Fatalf("install async error handler: %v", err) }
+	})
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1013, candidate, session)
 	if err != nil { t.Fatalf("execute document scripts: %v", err) }
