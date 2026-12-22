@@ -1203,7 +1203,7 @@ func TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor(t
 		.inner { margin-top: 30px; margin-bottom: 40px; }
 		.after { height: 10px; margin-top: 8px; }
 	</style></head><body><div class="flow">
-		<div class="before"></div><div class="wrapper"><div class="isolated"><div class="inner"></div></div></div><div class="after"></div>
+		<div class="before"></div><div class="wrapper"><div style="display: contents"><section style="display: contents"><div class="isolated"><div class="inner"></div></div></section></div></div><div class="after"></div>
 	</div></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
