@@ -12808,3 +12808,14 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Keep the fix localized to `js/runtime.go`; reuse existing wrapped-interruption regression coverage in `js/runtime_test.go`.
 - [ ] Run focused interruption and Promise tests, then the full suite.
 - [x] CI ignored.
+
+
+### Stage 1545 — interrupted-turn Promise job isolation
+
+- [x] Use the failing test's panic stack to trace the forbidden queued Promise callback.
+- [x] Restore clearing of the job queue on top-level abrupt interruption; queued jobs from that interrupted turn must not leak into the next turn.
+- [x] Keep the uncatchable wrapped-GoError propagation fix unchanged.
+- [ ] Verify focused interruption/Promise tests and full local suite.
+- [x] CI ignored.
+
+**Correction:** Stage 1544's job-retention change was incorrect and is superseded by Stage 1545.
