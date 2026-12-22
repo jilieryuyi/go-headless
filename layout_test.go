@@ -5423,3 +5423,51 @@ func TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth(t *testing.T)
 			negative.Content.Width, negative.MarginLeft, negative.MarginRight)
 	}
 }
+
+
+// RTL block-width equations mirror the LTR over-constraint rules: the
+// left margin absorbs over-constraint, and the right auto margin becomes zero
+// when paired auto margins have negative free space.
+func TestLayoutRTLHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.wrap { width: 400px; direction: rtl; }
+		.overconstrained { width: 450px; margin-left: 20px; margin-right: 30px; }
+		.negative-auto { width: 450px; margin-left: auto; margin-right: auto; }
+		.left-auto { width: 100px; margin-left: auto; margin-right: 50px; }
+	</style></head><body><div class="wrap">
+		<div class="overconstrained"></div>
+		<div class="negative-auto"></div>
+		<div class="left-auto"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	if len(children) != 3 { t.Fatalf("got %d child boxes, want 3", len(children)) }
+
+	cases := []struct {
+		name string
+		width float64
+		left float64
+		right float64
+	}{
+		{name: "RTL overconstraint adjusts left margin", width: 450, left: -70, right: 30},
+		{name: "negative free space assigns zero to right auto margin in RTL", width: 450, left: -50, right: 0},
+		{name: "RTL single left auto margin absorbs positive free space", width: 100, left: 250, right: 50},
+	}
+	for i, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			box := children[i]
+			if box.Content.Width != tc.width || box.MarginLeft != tc.left || box.MarginRight != tc.right {
+				t.Errorf("used width/margins = (%v, %v, %v), want (%v, %v, %v)",
+					box.Content.Width, box.MarginLeft, box.MarginRight,
+					tc.width, tc.left, tc.right)
+			}
+		})
+	}
+}
