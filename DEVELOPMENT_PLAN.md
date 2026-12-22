@@ -2488,3 +2488,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct `TestBrowserCloseClosesPageRuntimeOwner` post-close Eval expectation | Committed; local validation pending | 100% implementation | `Browser.Close()` closes every managed Page through `Page.Close()`. A subsequent `Page.Eval()` is rejected by the `closed` guard with `goheadless: page is closed`, before checking whether a JavaScript context remains. The test incorrectly expected `no active JavaScript context`, which describes an initialized/open page without an active Runtime. Updated the assertion to expect `page is closed`; production lifecycle semantics remain unchanged. |
+
+
+### Stage 1501 — make concurrent Browser.Close calls share completion
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure repeated/concurrent `Browser.Close()` callers wait until the first shutdown has closed every managed Page and released idle transport connections | Production fix and regression test committed; local validation pending | 100% implementation | Lifecycle review found the same early-return pattern previously fixed for `Page.Close()`: later `Browser.Close()` callers observed `closed` and returned while the first caller was still closing pages. Added `closeDone` protected by `Browser.mu`; the first caller creates it and closes it after all page cleanup and idle-connection release, while subsequent callers wait outside the mutex. Added `TestBrowserConcurrentCloseWaitsForCleanup` to the existing `page_test.go`, deterministically holding a managed page's `jsMu` so the first Browser.Close cannot finish, then verifying a second call remains blocked until cleanup completes. Also checks Eval is rejected after shutdown. No new test file. Focused repeated and full local tests pending. CI ignored. |
