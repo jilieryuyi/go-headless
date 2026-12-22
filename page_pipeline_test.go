@@ -8728,7 +8728,11 @@ func TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult(t *testing.T
 
 func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{"/accepted.js": time.Millisecond},
+		delays: map[string]time.Duration{
+			"/accepted-a.js": time.Millisecond,
+			"/accepted-b.js": time.Millisecond,
+			"/accepted-c.js": time.Millisecond,
+		},
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1026, nil)
@@ -8758,7 +8762,11 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	results, done, err := page.startAsyncScriptResourceFetches(
-		ctx, owner, []pageScript{{src: "/accepted.js", order: 0}},
+		ctx, owner, []pageScript{
+			{src: "/accepted-a.js", order: 0},
+			{src: "/accepted-b.js", order: 1},
+			{src: "/accepted-c.js", order: 2},
+		},
 		baseURL, NewResourceBudget(1024), 1024,
 	)
 	if err != nil {
@@ -8767,11 +8775,11 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 	}
 
 	deadline := time.After(time.Second)
-	for len(owner.completions) != 1 {
+	for len(owner.completions) != 3 {
 		select {
 		case <-deadline:
 			close(release)
-			t.Fatal("fetch completion was not accepted by Runtime owner")
+			t.Fatal("all fetch completions were not accepted by Runtime owner")
 		case <-time.After(time.Millisecond):
 		}
 	}
@@ -8800,16 +8808,25 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 		t.Fatal("owner request did not finish")
 	}
 
-	select {
-	case result := <-results:
-		if result.script.src != "/accepted.js" {
-			t.Fatalf("result script = %q, want /accepted.js", result.script.src)
+	seen := make(map[string]bool, 3)
+	for i := 0; i < 3; i++ {
+		select {
+		case result := <-results:
+			if result.err != nil {
+				t.Fatalf("accepted completion %q error = %v, want nil", result.script.src, result.err)
+			}
+			if seen[result.script.src] {
+				t.Fatalf("duplicate completion delivered for %q", result.script.src)
+			}
+			seen[result.script.src] = true
+		case <-time.After(time.Second):
+			t.Fatalf("accepted completion %d/3 was lost after parent cancellation", i+1)
 		}
-		if result.err != nil {
-			t.Fatalf("accepted completion error = %v, want nil", result.err)
+	}
+	for _, src := range []string{"/accepted-a.js", "/accepted-b.js", "/accepted-c.js"} {
+		if !seen[src] {
+			t.Errorf("accepted completion %q was not delivered", src)
 		}
-	case <-time.After(time.Second):
-		t.Fatal("accepted completion was lost after parent cancellation")
 	}
 	select {
 	case duplicate := <-results:
