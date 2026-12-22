@@ -27,7 +27,6 @@ type LayoutBox struct {
 	// Preserve the positive and negative extrema of margins that collapse
 	// through this box's first/last in-flow descendants. A single summed
 	// MarginTop/MarginBottom cannot represent a multi-box collapse chain.
-	topMarginStrut    verticalMarginStrut
 	bottomMarginStrut verticalMarginStrut
 }
 
@@ -150,8 +149,8 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		!establishesBlockFormattingContext(style) &&
 		!establishesBlockFormattingContext(computeNodeStyle(firstBlockChild, rules)) &&
 		box.BorderTop == 0 && box.PaddingTop == 0
-	box.topMarginStrut = blockTopMarginStrut(node, availableWidth, rules)
-	box.Content.Y = y + box.topMarginStrut.value()
+	topMarginStrut := blockTopMarginStrut(node, availableWidth, rules)
+	box.Content.Y = y + topMarginStrut.value()
 	box.Content.Y += box.BorderTop + box.PaddingTop
 	box.Content.Width = contentWidth
 
