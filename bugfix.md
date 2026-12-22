@@ -2009,3 +2009,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; this increment adds targeted regression coverage before changing layout equations.
 - **Commit:** `b59ed6cf5e8fc9f99d41bef8ee4d936f968968cd`.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+## Stage 1268 — nested RTL border-box min/max percentage margins
+
+- **Coverage gap:** Stage 1267 covered nested BFC border-box min/max constraints with LTR fixed-margin correction. Existing RTL coverage used a single auto margin without the nested border-box edge deductions.
+- **Regression:** Added `TestLayoutNestedBFCRTLBorderBoxMinMaxPercentageMargins` to `layout_test.go`.
+- **Expected geometry:** The 400px nested RTL containing block resolves min-width to a 300px border box and 276px content width. Margins initially resolve to -40px and 20px; RTL over-constraint correction assigns 120px to the left side, producing used margins of 80px and 20px. Content X is containing-block X + 92px.
+- **Production code:** No change; this increment tests the direction-sensitive equation in combination with nested percentage references and border-box constraints.
+- **Commit:** `43da8ee8f5de2202f5bf84b1070270c337a8ff86`.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
