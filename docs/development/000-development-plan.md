@@ -11630,3 +11630,19 @@ Status: regression committed; local validation pending.
 **Test commit:** `d7a482a6dc4328656230a2f6c74ba18a7c5a825a`.
 **Fix commit:** `06e78c45a013229521c34fa8570858cc83e2f2ab`.
 **Behavior:** max-height alone does not establish a formatting context or prevent last-child bottom-margin collapse.
+
+### Stage 1197 — Unresolved percentage min-height and margin collapse
+
+**STATUS: REGRESSION AND FIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add coverage for first-child top-margin and last-child bottom-margin collapse when the parent has `min-height: 50%` but its containing block height is indefinite.
+- [x] Reuse one predicate for both collapse edges so min-height is evaluated consistently.
+- [x] Treat a percentage min-height as non-constraining for this purpose when no definite containing-block height exists; a resolved positive minimum still prevents collapse.
+- [x] Keep the regression in existing `layout_test.go`; no new test file.
+- [ ] Run Stage 1195–1197 tests and the existing margin-collapse/BFC regression groups with a 10-second timeout.
+- [ ] Run full `go test ./... -count=1 -timeout 10s` and `go vet ./...`; fix failures and continue.
+- [ ] Record actual local verification; ignore CI results.
+
+**Test commit:** `2e012267a8b64a067e1859711524c6611a555891`.
+**Fix commit:** `0441e851d88af616b1d3da235064f1a9c3cfe86f`.
+**Behavior:** unresolved percentage min-height does not create a used minimum and therefore does not independently prevent first/last child margin collapse.
