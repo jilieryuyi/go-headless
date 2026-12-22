@@ -15536,3 +15536,58 @@ func TestLayoutPromotedOverflowClipSiblingMixedSignMarginGeometry(t *testing.T) 
 		t.Errorf("parent BFC content height = %v, want 41px including mixed-sign sibling gaps", got)
 	}
 }
+
+
+// Stage 1544: consecutive promoted overflow:clip siblings must each retain
+// their own child layout while adjacent outer margins collapse pairwise.
+func TestLayoutConsecutivePromotedOverflowClipSiblingMarginGeometry(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.contents-one, .contents-two { display: contents; }
+		.first { height: 10px; margin-bottom: 14px; }
+		.clip-one { overflow: clip; margin-top: 22px; margin-bottom: 14px; }
+		.clip-two { overflow: clip; margin-top: 22px; margin-bottom: -9px; }
+		.child { height: 10px; }
+		.last { height: 10px; margin-top: 18px; }
+	</style></head><body>
+		<div class="parent"><div class="contents-one">
+			<div class="first"></div>
+			<div class="contents-two"><div class="clip-one"><div class="child"></div></div></div>
+			<div class="contents-two"><div class="clip-two"><div class="child"></div></div></div>
+			<div class="last"></div>
+		</div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 4 {
+		t.Fatalf("promoted child count = %d, want four siblings", len(parent.Children))
+	}
+	first, clipOne, clipTwo, last := parent.Children[0], parent.Children[1], parent.Children[2], parent.Children[3]
+	for i, clip := range []*LayoutBox{clipOne, clipTwo} {
+		if len(clip.Children) != 1 || clip.Children[0].Content.Height != 10 {
+			t.Errorf("clip %d child structure/height = %+v, want one 10px child", i+1, clip.Children)
+		}
+		if clip.Content.Height != 10 {
+			t.Errorf("clip %d content height = %v, want 10px", i+1, clip.Content.Height)
+		}
+	}
+	if got := clipOne.Content.Y - (first.Content.Y + first.Content.Height); got != 22 {
+		t.Errorf("first-to-clip-one gap = %v, want 22px", got)
+	}
+	if got := clipTwo.Content.Y - (clipOne.Content.Y + clipOne.Content.Height); got != 22 {
+		t.Errorf("clip-one-to-clip-two gap = %v, want 22px", got)
+	}
+	if got := last.Content.Y - (clipTwo.Content.Y + clipTwo.Content.Height); got != 9 {
+		t.Errorf("clip-two-to-last mixed-sign gap = %v, want 9px (18 + -9)", got)
+	}
+	if got := parent.Content.Height; got != 71 {
+		t.Errorf("parent BFC content height = %v, want 71px including all sibling gaps", got)
+	}
+}
