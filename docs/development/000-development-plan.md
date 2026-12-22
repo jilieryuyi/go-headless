@@ -12433,3 +12433,12 @@ Status: regression committed; local validation pending.
 - [ ] Run the focused grouped regression and full local Go test suite; confirm the new cases and all existing subtests.
 - [ ] If any case fails, use its exact geometry diagnostics to isolate boundary propagation versus margin-strut calculation before changing production code.
 - **Status:** regression coverage committed; local validation pending. Production code unchanged. CI ignored.
+
+
+### Stage 1355 — flattened whitespace wrappers preserve inline boundaries
+
+- [x] Extend the existing grouped display-contents empty-strut regression with whitespace-only `display:contents` siblings surrounding a non-whitespace text node nested in further contents wrappers.
+- [x] Assert the non-whitespace descendant remains an inline boundary (23px expected gap) despite transparent whitespace wrappers on both sides.
+- [x] Keep coverage in `layout_test.go`; no new test file and no production change.
+- [ ] Run the focused grouped regression and full local Go tests; inspect exact geometry if any subtest fails.
+- **Status:** regression committed; local validation pending. CI ignored.
