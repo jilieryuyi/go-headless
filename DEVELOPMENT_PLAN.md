@@ -5534,3 +5534,13 @@ go test ./... -count=1 -v -timeout 300s
 | Move the definite 600px height to the direct body containing block | Implemented; validation pending | 100% implementation | Set `body { width: 400px; height: 600px; }` and place `.parent` directly inside body. This makes the body itself the immediate definite containing block for the parent's 60% height. |
 | Preserve the regression geometry and variants | Implemented | 100% | Expected parent border-box height 240px, vertical padding 40px per side, content height 156px; descendants 78px and 39px. LTR/RTL and both display keyword orders remain covered. |
 | Validate Stage 1730 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. CI is ignored. |
+
+
+### Follow-up — Correct the containing-block box selected by the conflicting-constraints regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose four conflicting-percentage-height failures | Complete | 100% | The assertion selected the auto-width body box (800px) rather than the styled `.parent` box (400px). Its 200px height was inherited from the child flow contribution, which made the mistaken selection less obvious. |
+| Correct layout-tree traversal in the existing test | Implemented; validation pending | 100% implementation | Select `boxes[0].Children[0].Children[0]` for `.parent`; its child is the atomic inline flow-root under test. No production layout code changed. |
+| Keep LTR/RTL and both display keyword orders | Complete | 100% | All four variants remain covered in the same test function and file. |
+| Validate focused regression | Awaiting user execution | 0% | Run the focused command below. CI is ignored. |
