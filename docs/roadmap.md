@@ -14776,3 +14776,12 @@ Status: regression committed; local validation pending.
 - [x] Verify content-box and border-box used content/outer heights in one grouped regression in `layout_test.go`.
 - [ ] Run focused and full local Go tests; validation remains pending.
 - CI results are intentionally ignored.
+
+
+### Stage 1417 — percentage min-height over zero max-height in margin collapse
+
+- [x] Verify a definite `min-height:50%` overrides `max-height:0` on an empty block.
+- [x] Verify the positive used height interrupts empty-through margin collapse (expected adjacent gap: 160px).
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests; validation pending.
+- CI results ignored.
