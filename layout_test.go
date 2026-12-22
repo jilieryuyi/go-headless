@@ -15628,12 +15628,26 @@ func TestLayoutOverflowClipMultipleEmptyChildrenKeepInteriorMarginsInternal(t *t
 		t.Fatal("clip layout box does not match its source DOM node")
 	}
 	rules := collectCSSRules(doc)
-	through := emptyBlockMarginStrut(clipNode, parent.Children[0], rules)
-	if through.positive != 6 || through.negative != -23 {
-		t.Errorf("clip outer-edge strut = (+%v,%v), want (+6,-23); interior +100/+90 margins must not escape", through.positive, through.negative)
+	clipBox := parent.Children[0]
+	clipTop := emptyBlockTopMarginStrut(clipNode, clipBox, rules)
+	if clipTop.positive != 5 || clipTop.negative != -11 {
+		t.Errorf("clip top-edge strut = (+%v,%v), want (+5,-11); interior +100/+90 margins must not escape", clipTop.positive, clipTop.negative)
 	}
+	clipBottom := emptyBlockBottomMarginStrut(clipNode, clipBox, rules)
+	if clipBottom.positive != 6 || clipBottom.negative != -23 {
+		t.Errorf("clip bottom-edge strut = (+%v,%v), want (+6,-23); interior +100/+90 margins must not escape", clipBottom.positive, clipBottom.negative)
+	}
+	through := emptyBlockMarginStrut(clipNode, clipBox, rules)
+	if through.positive != 6 || through.negative != -23 {
+		t.Errorf("clip combined outer-edge strut = (+%v,%v), want (+6,-23)", through.positive, through.negative)
+	}
+	// The ancestor is a flow-root BFC: descendant clip margins must stop here.
+	parentTop := emptyBlockTopMarginStrut(parentNode, parent, rules)
 	parentBottom := emptyBlockBottomMarginStrut(parentNode, parent, rules)
-	if parentBottom.positive != 6 || parentBottom.negative != -23 {
-		t.Errorf("parent bottom-edge strut = (+%v,%v), want (+6,-23)", parentBottom.positive, parentBottom.negative)
+	if parentTop.positive != 0 || parentTop.negative != 0 {
+		t.Errorf("parent BFC top-edge strut = (+%v,%v), want (0,0)", parentTop.positive, parentTop.negative)
+	}
+	if parentBottom.positive != 0 || parentBottom.negative != 0 {
+		t.Errorf("parent BFC bottom-edge strut = (+%v,%v), want (0,0); clip descendants must not cross BFC boundary", parentBottom.positive, parentBottom.negative)
 	}
 }
