@@ -2490,3 +2490,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** User-local execution pending. CI ignored.
 - **Plan:** [Stage 1308](docs/development/1308-stage-computed-inline-root-regression-matrix.md).
+
+
+## Stage 1309 — CSS Display outer-type root filtering matrix
+
+- **Coverage gap:** The inline document-root matrix covered flow, flow-root, table, flex, and grid forms, but omitted inline ruby and inline list-item forms. It also lacked positive assertions proving that block-outer multi-keyword forms remain eligible document roots.
+- **Change:** Added `inline ruby`, `ruby inline`, `inline list-item`, and `list-item inline` to the existing inline-root rejection test. Added `TestDocumentLayoutKeepsBlockOuterDisplayRoots` for block, flow-root, block/flex/grid and reversed outer/inner keyword forms.
+- **Scope:** Test-only; production filtering remains based on the parsed outer display type.
+- **Files:** Existing `layout_test.go`; no new test file.
+- **Validation:** User-local focused/full tests and vet pending. CI ignored.
+- **Plan:** [Stage 1309](docs/development/1309-stage-css-display-outer-root-matrix.md).
