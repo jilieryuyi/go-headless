@@ -2597,3 +2597,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression placement:** Reuses the Stage 1345 grouped cases in `layout_test.go`; no new test file and no expected-value changes.
 - **Validation:** Implementation committed in two `layout.go` commits; focused and full local Go tests are pending because the GitHub connector cannot execute repository commands. Do not mark fixed until the user-local focused regression and full suite pass. CI ignored per project instruction.
 - **Commits:** `37585178c3af3454faa26180b3f0a631717e1219`, `04ae0254999e86affd2b2a35242c20cc14a0c36e`.
+
+
+## Stage 1345 follow-up — revert broad BFC cursor adjustment
+
+- **Regression:** After the initial Stage 1345 implementation, the user-local full suite reported 22 failures, including promoted empty siblings through `display: contents`, nested promoted siblings, and the non-empty promoted-block separator case.
+- **Cause:** The attempted fix changed the generic BFC child-flow cursor for every empty block and repositioned subsequent boxes. This leaked descendant struts into parent content-height accounting and changed established Stage 1342–1344 geometry.
+- **Correction:** Reverted the broad `previousBlockBox` tracking, generic empty-block repositioning, cursor override, and `shiftLayoutBoxY` helper. Restored the block-flow loop from the pre-Stage-1345 implementation.
+- **Commit:** `6e2fa84db517dfbd935fb8bb7e89a09c1c772013`.
+- **Status:** The 22 regressions are addressed by reverting their cause, but this connector cannot execute Go tests. The original three Stage 1345 failures remain unresolved. A narrower fix must be developed and validated against Stages 1342–1345. CI ignored.
