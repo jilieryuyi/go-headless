@@ -10929,6 +10929,45 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 	}
 }
 
+ 
+// Stage 1472: percentage bottom margins retain their containing-block
+// resolution when the empty descendant's own content width is narrower.
+func TestLayoutNestedEmptyBottomMarginPercentageUsesContainingBlockWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; width: 800px; }
+		.outer { width: 200px; margin-bottom: 10%; }
+		.inner { height: 0; }
+	</style></head><body>
+		<div class="parent"><div class="outer"><div class="inner"></div></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := boxes[0].Children[0]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested empty block structure: parent=%+v", parent)
+	}
+	outer := parent.Children[0]
+	if outer.Content.Width != 200 {
+		t.Fatalf("outer content width = %v, want 200", outer.Content.Width)
+	}
+	if outer.authoredBottomMargin != 80 {
+		t.Fatalf("resolved authored bottom margin = %v, want 80 (10%% of containing-block width 800)", outer.authoredBottomMargin)
+	}
+	rules := collectCSSRules(doc)
+	node := doc.QuerySelector(".outer").node
+	got := emptyBlockBottomMarginStrut(node, outer, rules)
+	if got.positive != 80 || got.negative != 0 {
+		t.Fatalf("nested bottom-edge extrema = (+%v,%v), want (+80,0)", got.positive, got.negative)
+	}
+}
+
 // Stage 1337: changing an empty descendant's signed margin inside a nested
 // flow-root must change only the containing BFC flow height, not its
 // external sibling margin gaps.
