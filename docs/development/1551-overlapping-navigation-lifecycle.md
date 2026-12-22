@@ -25,7 +25,7 @@ No production change was justified by this source audit.
 - [x] Audit concurrent commit and previous-owner shutdown ordering.
 - [x] Add deterministic overlap regression in existing `page_test.go`.
 - [x] Verify the existing active-realm guard covers the stale lifecycle path by source inspection.
-- [ ] Await local validation of the Stage 1551 regression test.
+- [x] User reported the full `go test ./... -count=1 -v -timeout 300s` suite passed after the test-fixture compile fix; this includes the Stage 1551 regression test.
 - [x] No new test file.
 - [x] Ignore CI completely.
 
@@ -35,7 +35,7 @@ No production change was justified by this source audit.
 
 ## Validation
 
-The Stage 1550 full-suite pass was reported by the user and recorded in Stage 1550. The new Stage 1551 test has not yet been run locally.
+The user subsequently reported a full-suite pass on the corrected main branch. This run includes the Stage 1551 regression test.
 
 
 ## Follow-up — Stage 1552 compile-error repair
@@ -47,4 +47,4 @@ The user reported a compiler error at `page_test.go:8497:48`. The HTML fixture i
 
 The close-path review found no evidence of a lock-order cycle or a registry race in the current implementation. Browser.Close snapshots the page set and releases `browser.mu` before closing pages; Page.Close publishes its idempotent close state under `navMu`, releases it before waiting for the Runtime owner and `jsMu`, and only later removes itself from the registry. Added `TestBrowserCloseWaitsForConcurrentPageClose` to cover the previously missing overlap where Page.Close is paused in state cleanup while Browser.Close joins it.
 
-The user reported that the full suite passed before this new test was added. The new test has not yet been run locally. No production code was changed. Test commits: `4e85602a13ee16316309ad7038f1e9e36c3db512` (regression test), `196e730064af9b0204a81bfe971603edcd0a9103` (deferred Browser cleanup safeguard).
+The user reported a full-suite pass after the Stage 1551 regression test and fixture correction. No production code was changed. Test commits: `4e85602a13ee16316309ad7038f1e9e36c3db512` (regression test), `196e730064af9b0204a81bfe971603edcd0a9103` (deferred Browser cleanup safeguard).
