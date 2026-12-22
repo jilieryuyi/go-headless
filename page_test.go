@@ -3269,6 +3269,12 @@ func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.
 			}
 			requestDone = true
 		case <-deadline.C:
+			// The final callback may complete at the same instant the timer
+			// becomes ready. Recheck the predicate before reporting a timeout;
+			// select is allowed to choose either ready case.
+			if requestDone && wakeCalls.Load() >= completionCount+1 && applied.Load() == completionCount {
+				break
+			}
 			t.Fatalf("owner did not service all ready event classes: request=%v wake-calls=%d/%d completions=%d/%d", requestDone, wakeCalls.Load(), completionCount+1, applied.Load(), completionCount)
 		}
 	}
