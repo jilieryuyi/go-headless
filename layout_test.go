@@ -16489,3 +16489,72 @@ func TestLayoutNestedOverflowClipInternalSiblingMarginsDoNotMoveOuterFlow(t *tes
 		}
 	}
 }
+
+
+func TestLayoutNestedOverflowClipInternalSiblingMarginsAcrossDisplayContents(t *testing.T) {
+	layout := func(secondTop, secondBottom string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.parent { display: flow-root; height: 300px; }
+			.before { height: 10px; margin-bottom: 7px; }
+			.outer { height: 100px; margin-top: 13px; margin-bottom: -17px; }
+			.clip { overflow: clip; height: 80px; margin-top: 5px; margin-bottom: 6px; }
+			.contents { display: contents; }
+			.first { height: 10px; margin-top: 4px; margin-bottom: 8px; }
+			.second { height: 10px; margin-top: SECOND_TOP; margin-bottom: SECOND_BOTTOM; }
+			.third { height: 10px; margin-top: 9px; margin-bottom: 3px; }
+			.after { height: 10px; margin-top: 9px; }
+			.hidden { display: none; margin-top: 900px; margin-bottom: -800px; }
+		</style></head><body>
+			<div class="parent">
+				<div class="before"></div>
+				<div class="outer"><div class="clip">
+					<div class="contents"><div class="hidden"></div><div class="first"></div></div>
+					<div class="contents"><div class="second"></div></div>
+					<div class="contents"><div class="hidden"></div><div class="third"></div><div class="hidden"></div></div>
+				</div></div>
+				<div class="after"></div>
+			</div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "SECOND_TOP", secondTop)
+		source = strings.ReplaceAll(source, "SECOND_BOTTOM", secondBottom)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		roots, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(roots) != 1 || len(roots[0].Children) != 1 || len(roots[0].Children[0].Children) != 1 {
+			t.Fatalf("unexpected root/body/parent structure: %+v", roots)
+		}
+		parent := roots[0].Children[0].Children[0]
+		if len(parent.Children) != 3 || len(parent.Children[1].Children) != 1 ||
+			len(parent.Children[1].Children[0].Children) != 3 {
+			t.Fatalf("display:contents children were not flattened as expected: %+v", parent.Children)
+		}
+		return parent, parent.Children[0], parent.Children[1], parent.Children[1].Children[0], parent.Children[2]
+	}
+
+	baseParent, baseBefore, baseOuter, baseClip, baseAfter := layout("12px", "-5px")
+	positiveParent, positiveBefore, positiveOuter, positiveClip, positiveAfter := layout("700px", "600px")
+	negativeParent, negativeBefore, negativeOuter, negativeClip, negativeAfter := layout("-800px", "-900px")
+	for name, boxes := range map[string][3]*LayoutBox{
+		"parent BFC": {baseParent, positiveParent, negativeParent},
+		"preceding sibling": {baseBefore, positiveBefore, negativeBefore},
+		"outer ancestor": {baseOuter, positiveOuter, negativeOuter},
+		"overflow clip": {baseClip, positiveClip, negativeClip},
+		"following sibling": {baseAfter, positiveAfter, negativeAfter},
+	} {
+		for variant := 1; variant < len(boxes); variant++ {
+			if boxes[0].Content.Y != boxes[variant].Content.Y ||
+				boxes[0].Content.Height != boxes[variant].Content.Height {
+				t.Errorf("%s geometry changed across nested display:contents margin variant %d: base=(y:%v,h:%v), variant=(y:%v,h:%v)",
+					name, variant, boxes[0].Content.Y, boxes[0].Content.Height,
+					boxes[variant].Content.Y, boxes[variant].Content.Height)
+			}
+		}
+	}
+}
