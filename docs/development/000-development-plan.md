@@ -12700,3 +12700,15 @@ Implementation and regression tests committed directly to `main`; local validati
 - [x] Ignore CI results as requested.
 
 Implementation and regression tests committed directly to `main`; local validation remains pending.
+
+
+### Stage 1491 — invalid dimension handling across sizing and margin collapse
+
+- [x] Audit invalid height, min-height, max-height, width/length, percentage, and margin parsing call paths.
+- [x] Add grouped regressions proving malformed numeric dimensions are rejected and do not create false margin-collapse barriers.
+- [x] Preserve valid fixed-height/min-height/max-height barriers and signed negative margins.
+- [x] Keep tests in the existing `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests; execution has not been performed in this editing session.
+- [x] Ignore CI results as requested.
+
+No implementation change was required after the call-path audit; the stage adds cross-helper regression coverage. Changes committed directly to `main`.
