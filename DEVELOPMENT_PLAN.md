@@ -803,3 +803,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Promoted empty block participates in sibling margin collapse | Covered | 100% test coverage | Added a nested empty block with its own top/bottom margins and checked the collapsed gap. |
 | Keep tests consolidated | Complete | 100% | Added to existing `layout_test.go`; no new test file. |
 | Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
+
+
+### Stage 1098 — Inline/text boundary behavior through nested contents wrappers (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Promoted non-whitespace text blocks sibling margin collapse | Covered | 100% test coverage | Added to `TestLayoutInlineContentSeparatesBlockSiblingMargins`. |
+| Promoted whitespace text remains transparent | Covered | 100% test coverage | Whitespace-only descendants do not break block adjacency. |
+| Nested promoted inline element blocks sibling margin collapse | Covered | 100% test coverage | Inline descendant passes through two contents wrappers. |
+| Hidden promoted subtree remains transparent | Covered | 100% test coverage | `display:none` descendant is omitted during flattening. |
+| Local focused/full validation | Pending user execution | 0% validation | Commands in `bugfix.md`; CI ignored. |
