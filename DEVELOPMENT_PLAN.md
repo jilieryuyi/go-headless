@@ -404,3 +404,11 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Reassess repeated linker/compiler “not enough space” errors | Diagnosed as recurring environment/storage blocker | 100% diagnosis | The second report shows both test executable linking and compiler temporary archive writing failing. Prior relocation instructions did not establish the effective temp path or available capacity. No source defect is indicated. |
 | Confirm active Go temp/cache paths and available disk capacity; retry with serialized package builds | Pending user execution | 0% validation | In one PowerShell session, set `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` to D:, verify them with `go env`, then run `go test -p 1 ./... -count=1 -v -timeout 10s`. `-p 1` reduces concurrent temporary build artifacts. Details in `bugfix.md`. CI ignored. |
+
+
+### Windows full-test runner — explicit D: temporary workspace (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Add a repeatable PowerShell runner that pins Go temporary files and cache to D: | Implemented | 100% implementation | Added `scripts/test-windows-d-drive.ps1`. It sets `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` in the same process, prints effective paths and C:/D: free space, runs `go test -p 1 ./...`, and writes the complete log to `D:\\go-headless-full.log`. It does not delete caches or old temporary directories automatically. Commit `b309712`. |
+| Run the new script and diagnose the actual effective paths/free space | Pending user execution | 0% validation | Run `powershell -ExecutionPolicy Bypass -File .\\scripts\\test-windows-d-drive.ps1`. If D: is unavailable, pass another writable drive through `-WorkRoot`, `-CacheRoot`, and `-LogPath`. No source changes are justified until tests can build. CI ignored. |
