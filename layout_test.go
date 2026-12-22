@@ -3374,6 +3374,10 @@ func TestLayoutHiddenBFCMinHeightOverrideTrailingMarginStrut(t *testing.T) {
   {"smaller positive", 3, 8, 18, 65},
   {"larger positive", 12, 8, 22, 69},
   {"mixed signs", -5, 8, 13, 60},
+  {"positive then negative", 12, -5, 17, 64},
+  {"negative then positive", -8, 12, 14, 61},
+  {"both negative", -5, -8, 2, 49},
+  {"equal positive", 8, 8, 18, 65},
  } {
   t.Run(tc.name, func(t *testing.T) {
    source := fmt.Sprintf(`<html><head><style>
