@@ -4281,3 +4281,13 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - This is diagnostic hardening, not a production fix. The source audit shows async HTTP status is committed and its `error` event dispatched on the navigation goroutine while the deferred fetch is pending, but the original report omitted the goroutine stack needed to prove the exact blocked edge.
 - Run: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`
 - Local verification is pending. CI ignored completely.
+
+
+### BF-133 — Audit async fetch completion handoff during deferred fetch
+
+- Traced startAsyncScriptResourceFetches worker publication, Runtime-owner apply/discard callbacks, delivery acknowledgements, coordinator completion, and processAsyncCompletion async result accounting.
+- Confirmed each accepted owner completion publishes its result before emitting its buffered delivery acknowledgement. The coordinator waits for all workers before reading the final accepted-completion count.
+- Confirmed owner shutdown drains pending completions under completionMu but invokes discard callbacks after releasing the lock, avoiding a reentrant callback-under-lock deadlock in this path.
+- This audit did not prove the reported timeout's root cause. No production synchronization or scheduler behavior was changed.
+- Next evidence: output from the Stage 1593 focused test, especially the executeDocumentScripts stalled goroutine dump.
+- Validation pending local execution. CI ignored completely.
