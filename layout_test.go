@@ -1999,6 +1999,46 @@ func TestLayoutFloatAndClearFormattingContextBoundaries(t *testing.T) {
 
 // Stage 1680: verify representative BFC-establishing properties isolate
 // descendant top/bottom margins from the parent's outer block-flow edges.
+func TestLayoutIndependentFormattingContextClassification(t *testing.T) {
+	tests := []struct {
+		name string
+		style map[string]string
+		want bool
+	}{
+		{name: "absolute positioning", style: map[string]string{"position": "absolute"}, want: true},
+		{name: "fixed positioning", style: map[string]string{"position": "fixed"}, want: true},
+		{name: "left float", style: map[string]string{"float": "left"}, want: true},
+		{name: "right float", style: map[string]string{"float": "right"}, want: true},
+		{name: "inline start float", style: map[string]string{"float": "inline-start"}, want: true},
+		{name: "inline end float", style: map[string]string{"float": "inline-end"}, want: true},
+		{name: "layout containment", style: map[string]string{"contain": "layout"}, want: true},
+		{name: "paint containment", style: map[string]string{"contain": "paint"}, want: true},
+		{name: "content containment", style: map[string]string{"contain": "content"}, want: true},
+		{name: "strict containment", style: map[string]string{"contain": "strict"}, want: true},
+		{name: "size containment only", style: map[string]string{"contain": "size"}, want: false},
+		{name: "inline size containment only", style: map[string]string{"contain": "inline-size"}, want: false},
+		{name: "style containment only", style: map[string]string{"contain": "style"}, want: false},
+		{name: "relative positioning", style: map[string]string{"position": "relative"}, want: false},
+		{name: "static positioning", style: map[string]string{"position": "static"}, want: false},
+		{name: "no float", style: map[string]string{"float": "none"}, want: false},
+		{name: "clip overflow", style: map[string]string{"overflow": "clip"}, want: false},
+		{name: "visible overflow", style: map[string]string{"overflow": "visible"}, want: false},
+		{name: "hidden content visibility", style: map[string]string{"content-visibility": "hidden"}, want: true},
+		{name: "auto content visibility", style: map[string]string{"content-visibility": "auto"}, want: true},
+		{name: "visible content visibility", style: map[string]string{"content-visibility": "visible"}, want: false},
+		{name: "size query container", style: map[string]string{"container-type": "size"}, want: true},
+		{name: "inline size query container", style: map[string]string{"container-type": "inline-size"}, want: true},
+		{name: "normal query container", style: map[string]string{"container-type": "normal"}, want: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := establishesBlockFormattingContext(tc.style); got != tc.want {
+				t.Errorf("establishesBlockFormattingContext(%v) = %t, want %t", tc.style, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow(t *testing.T) {
 	tests := []struct {
 		name, declaration string
