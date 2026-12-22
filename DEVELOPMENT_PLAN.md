@@ -674,3 +674,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve BFC semantic coverage | Added | 100% implementation | Added `TestInlineOuterDisplayEstablishesBlockFormattingContext` to assert both direct and style-map BFC classification for inline-level BFC displays. |
 | Keep tests grouped | Complete | 100% implementation | All changes are in the existing `layout_test.go`; no new test file and no production-code change. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1086 — Make BFC geometry tests robust to inline outer display cases (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent inline outer display rows from indexing omitted layout boxes | Implemented | 100% implementation | Added a test-side display declaration extractor and an early semantic-only branch before block geometry assertions. |
+| Preserve inline BFC behavior coverage | Complete | 100% implementation | Inline-level rows assert both direct and style-map BFC classification, then skip block-child geometry indexing. |
+| Keep tests grouped | Complete | 100% implementation | Changes remain in `layout_test.go`; no new test file and no production change. |
+| Run local tests | Pending user execution | 0% validation | Run focused and full commands in `bugfix.md`; CI ignored. |
