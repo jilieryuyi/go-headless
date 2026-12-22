@@ -9924,3 +9924,62 @@ func TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError(t *testi
 		t.Fatalf("completion apply count = %d, want exactly 1", got)
 	}
 }
+
+
+func TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime(t *testing.T) {
+	var wakeCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 65, nil, func(*headlessjs.Runtime) {
+		wakeCalls.Add(1)
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	wantErr := errors.New("host fetch failed")
+	applied := make(chan error, 1)
+	var applyCount atomic.Int32
+	var discardCount atomic.Int32
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 65,
+		kind:       "host-error-is-payload",
+		err:        wantErr,
+		apply: func(_ *headlessjs.Runtime, _ any, completionErr error) {
+			applyCount.Add(1)
+			applied <- completionErr
+		},
+		discard: func(error) {
+			discardCount.Add(1)
+		},
+	}); err != nil {
+		t.Fatalf("enqueue completion with host error: %v", err)
+	}
+
+	select {
+	case gotErr := <-applied:
+		if gotErr != wantErr {
+			t.Fatalf("apply received error = %v, want original host error %v", gotErr, wantErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("completion with host error was not applied")
+	}
+
+	deadline := time.After(time.Second)
+	for wakeCalls.Load() == 0 {
+		select {
+		case <-deadline:
+			t.Fatal("Runtime wake checkpoint did not run after applying host error")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
+	if got := applyCount.Load(); got != 1 {
+		t.Fatalf("apply count = %d, want exactly 1", got)
+	}
+	if got := discardCount.Load(); got != 0 {
+		t.Fatalf("discard count = %d, want 0 for a successfully applied host error", got)
+	}
+	if got := wakeCalls.Load(); got != 1 {
+		t.Fatalf("wake checkpoint count = %d, want exactly 1", got)
+	}
+}
