@@ -975,8 +975,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int) error {
 		if err := execCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
 		if script.node != nil && script.node.Parent == nil { return nil }
-		if len(source) > maxScriptBytes || len(source) > maxTotalScriptBytes-totalBytes {
-			return fmt.Errorf("%w: script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
+		if len(source) > maxScriptBytes {
+			return fmt.Errorf("%w: one script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
+		}
+		if len(source) > maxTotalScriptBytes-totalBytes {
+			return fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 		}
 		totalBytes += len(source)
 		recordURL := resolvedURL
