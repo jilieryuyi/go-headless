@@ -13200,12 +13200,16 @@ func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
 		{name: "whitespace does not block either edge", children: "\n  <div class=\"block first\"></div> \n", wantFirst: "first", wantLast: "first"},
 		{name: "inline before later block does not hide last block", children: `<div class="block first"></div><span class="inline">middle</span><div class="block last"></div>`, wantFirst: "first", wantLast: "last"},
 		{name: "inline at both edges blocks both edges", children: `<span class="inline">lead</span><div class="block first"></div><span class="inline">tail</span>`},
+		{name: "leading inline promoted through nested contents", children: `<div class="contents"><div class="contents"><span class="inline">lead</span></div></div><div class="block first"></div>`, wantLast: "first"},
+		{name: "trailing inline promoted through contents", children: `<div class="block first"></div><div class="contents"><span class="inline">tail</span></div>`, wantFirst: "first"},
+		{name: "middle inline promoted through contents preserves later last block", children: `<div class="block first"></div><div class="contents"><span class="inline">middle</span></div><div class="block last"></div>`, wantFirst: "first", wantLast: "last"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			source := `<html><head><style>
 				html, body { margin: 0; }
 				.inline { display: inline; }
+				.contents { display: contents; }
 				.block { height: 10px; }
 			</style></head><body><div class="outer">` + tc.children + `</div></body></html>`
 			doc, err := parseDocument(strings.NewReader(source))
