@@ -1955,3 +1955,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Fix:** Changed the structural guard to require one document root and one body box, then let the next assertion correctly require two body children (one LTR parent and one RTL parent).
 - **Production code:** No change; this was a test expectation defect.
 - **Validation:** Awaiting user's focused/full `go test` rerun. CI ignored.
+
+
+### Stage 1263 — nested border-box BFC percentage width propagation
+
+- **Coverage gap:** Nested percentage width tests did not yet combine ancestor min/max constraints with border-box padding/border deductions or compare an overflow-established BFC.
+- **Regression:** Added `TestLayoutNestedBorderBoxBFCUsesFinalContentWidthForPercentages` and `TestLayoutOverflowBFCPercentageMinMaxUsesContentWidth` to `layout_test.go`.
+- **Expected geometry:** Nested flow-root: 600px outer border-box → 556px outer content → 278px middle border-box → 254px middle content → 190.5px target min border-box → 166.5px target content. Overflow BFC: 400px scroller border-box → 376px scroller content → 282px descendant min border-box → 258px descendant content.
+- **Production code:** No change made; current `layoutBlock` passes each resolved content width to descendants. Validate locally before changing implementation.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
