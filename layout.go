@@ -1445,7 +1445,7 @@ func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule)
 		// The flattened DOM walk skips display:none and unwraps
 		// display:contents. Guard the DOM-to-layout association before
 		// descending, matching the corresponding bottom-edge helper.
-		if childBox == nil || childBox.TagName != child.Data {
+		if !layoutBoxMatchesNode(childBox, child) {
 			return strut
 		}
 		childStrut := emptyBlockTopMarginStrut(child, childBox, rules)
