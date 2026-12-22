@@ -10873,6 +10873,18 @@ func TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts(
 			separatorStyle: `.inline { display: inline; } .hidden { display: none; }`,
 			wantGap: 23,
 		},
+		{
+			name: "visibility-hidden inline still separates empty struts",
+			separator: `<span class="invisible">hidden inline</span>`,
+			separatorStyle: `.invisible { display: inline; visibility: hidden; }`,
+			wantGap: 23,
+		},
+		{
+			name: "visibility-hidden text still separates empty struts",
+			separator: `<span class="invisible">hidden text</span>`,
+			separatorStyle: `.invisible { visibility: hidden; }`,
+			wantGap: 23,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
