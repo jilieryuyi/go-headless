@@ -525,3 +525,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Validate partial-body byte charging, nested budget propagation, and resource-loader rejection boundaries | Passed in user-reported full suite | 100% validation | The latest user-provided full repository run reports 4,797 PASS, 0 FAIL, and 2 expected SKIP across all six tested packages. The Stage 1067 regression in `page_pipeline_test.go` is included: partial bytes read before a body error remain charged to both child and navigation budgets. Existing accepted-chunk, cancellation, and nested-budget tests were included in the same package run. |
 | Validate unlimited-budget int64 overflow rejection for root and nested budgets | Passed in user-reported full suite | 100% validation | The Stage 1068 `TestResourceBudgetRejectsUsageOverflow` regression is included in the same full run; it verifies MaxInt64 accounting cannot wrap and neither child nor parent usage is corrupted. No additional test file was added. |
 | Continue to treat local Go results as authoritative and ignore CI | Complete | 100% | Full-suite result is user-reported local output; CI status was not consulted or used. |
+
+### Stage 1070 — CSS Display list-item flow-root BFC classification (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize the valid two-keyword `list-item flow-root` display form | Implemented; focused validation pending | 100% implementation | Extended `displayEstablishesBlockFormattingContext` to recognize both `list-item flow-root` and `flow-root list-item`. |
+| Recognize the valid three-keyword outer/inner/list-item form | Implemented; focused validation pending | 100% implementation | Recognizes `block list-item flow-root` and `inline list-item flow-root` in any keyword order. Duplicate or unknown keywords are rejected rather than being treated as a valid formatting-context declaration. |
+| Add grouped geometry regressions | Implemented; focused validation pending | 100% implementation | Added four positive BFC cases and two invalid-value negative controls to the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table in `layout_test.go`. No new test file. |
+| Run focused BFC and full local Go validation | Pending user execution | 0% validation | Run the focused grouped BFC test first, then the full Go suite. The previously reported 4,797-pass suite predates this change and does not validate Stage 1070. CI ignored. |
