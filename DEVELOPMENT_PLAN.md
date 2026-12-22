@@ -932,7 +932,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Verify a flow-root promoted through nested `display: contents` preserves its own external margins | Regression test added; validation pending | 100% test implementation | Extended `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in the existing `layout_test.go`. The promoted flow-root uses +20px/-5px margins while its descendant has +30px/+40px margins; assertions cover parent position, descendant position, parent height, and following sibling position (125px). No production change or new test file. Commit: `26594feb575de0bdcc5497ad9dd73f34de67b9ab`. Local focused/full tests and vet remain pending; CI ignored. |
+| Verify a flow-root promoted through nested `display: contents` preserves its own external margins | Regression test added; validation pending | 100% test implementation | Extended `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` in the existing `layout_test.go`. The promoted flow-root uses +20px/-5px margins while its descendant has +30px/+40px margins; assertions cover parent position, descendant position, parent height, and following sibling position (120px); corrected the expected parent height to 95px after accounting for the flow-root's -5px external bottom margin. No production change or new test file. Commit: `26594feb575de0bdcc5497ad9dd73f34de67b9ab`. Local focused/full tests and vet remain pending; CI ignored. |
 
 
 **Follow-up cleanup:** Declared the new `wantNextY` table field explicitly and corrected the test's stale descriptive comment. Commits: `2ad5f6f0bcd4e15a72bd13e4334126f88470915a`, `bb25d07863b20b3c34419b2b6fb2076193dbae18`. Local execution remains pending.
