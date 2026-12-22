@@ -9865,3 +9865,45 @@ func TestNavigateStopsDocumentParsingWhenRequestObserverCancelsContext(t *testin
 	if parseCalls != 1 { t.Fatalf("document parser calls = %d, want no parse after cancellation", parseCalls) }
 	if page.Document() != committed { t.Fatal("canceled candidate replaced the committed Document") }
 }
+
+
+func TestBrowserCloseFromParserBlockingStylesheetObserverSkipsParsing(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial":
+			_, _ = io.WriteString(w, "<html><body>initial</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/blocking.css'><script>window.afterBlockingStyle = true;</script></head><body>candidate</body></html>")
+		case "/blocking.css":
+			_, _ = io.WriteString(w, "body { color: red; }")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	committed := page.Document()
+	processor := &recordingStylesheetProcessor{delegate: cssStylesheetProcessor{}}
+	page.pipeline.stylesheetProcessor = processor
+	first, second := 0, 0
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/blocking.css" {
+			first++
+			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in parser-blocking stylesheet observer: %v", err) }
+		}
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/blocking.css" { second++ }
+	})
+	err = page.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil { t.Fatal("candidate navigation succeeded after Browser.Close from parser-blocking stylesheet observer") }
+	if first != 1 || second != 0 { t.Fatalf("stylesheet observers = (%d, %d), want (1, 0)", first, second) }
+	if len(processor.parsedURLs) != 0 { t.Fatalf("parsed stylesheets = %v, want none after observer cancellation", processor.parsedURLs) }
+	if page.Document() != committed { t.Fatal("parser-blocking stylesheet cancellation replaced committed Document") }
+}
