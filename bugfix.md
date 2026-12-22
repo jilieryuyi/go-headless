@@ -3529,3 +3529,11 @@ The test places an empty block inside an `overflow:clip` wrapper between BFC-iso
 No production code change was made. Local execution is still required to validate the revised assertions. Tests remain grouped in `layout_test.go`.
 
 **Status:** regression and documentation committed to `main`; focused and full local Go validation pending user execution. CI ignored.
+
+## Stage 1517 — empty margin chains through nested display:contents under overflow:clip
+
+Added `TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents` to the existing `layout_test.go`.
+
+The regression covers an empty descendant promoted through two nested `display:contents` wrappers inside an `overflow:clip` box. It checks positive and mixed-sign top/bottom margins and the combined through-strut. A third case promotes a `display:flow-root` descendant through the same wrappers and verifies that its BFC boundary prevents its margins from leaking into either edge strut.
+
+No production code change was made; the stage exercises the existing flattened-child and empty-margin-strut collection paths. Local test execution remains pending. Tests stay grouped in `layout_test.go`; CI is ignored.
