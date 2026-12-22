@@ -502,7 +502,15 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool,
 		return false
 	}
 	if height := strings.TrimSpace(style["height"]); height != "" && !strings.EqualFold(height, "auto") {
-		if value, ok := layoutLengthValue(height); !ok || value != 0 { return false }
+		if value, ok := layoutLengthValue(height); ok {
+			if value != 0 { return false }
+		} else if percent, ok := layoutPercentValue(height); ok {
+			// Match layoutBlock: an unresolved percentage height behaves as
+			// auto, while a definite zero percentage remains collapsible.
+			if hasDefiniteHeight && percent != 0 { return false }
+		} else {
+			return false
+		}
 	}
 	if !layoutMinHeightAllowsMarginCollapse(style["min-height"], hasDefiniteHeight) {
 		return false
