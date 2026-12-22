@@ -3387,3 +3387,19 @@ The fixture has 15px of vertical padding and border, while the border-box constr
 Source inspection confirms `constrainBlockContentHeight` applies max before min and floors the final content height at zero. No production change or new test file was needed.
 
 **Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
+
+## Stage 1505 — border-box min-height remains a margin-collapse boundary
+
+Added `TestLayoutBorderBoxMinHeightBelowVerticalEdgesBlocksEmptyThroughMarginCollapse` to the existing `layout_test.go`.
+
+The empty block has `box-sizing: border-box`, `min-height: 8px`, `max-height: 4px`, and 15px of vertical padding/border. Both height constraints convert below zero in content-box terms, so the used content height floors at zero; nevertheless, the positive specified min-height means the box is not empty-through and must remain a margin-collapse boundary.
+
+The test checks:
+- Content height is zero and vertical edges total 15px.
+- The collapsed leading and trailing adjoining margins contribute 20px and 40px.
+- The sibling-to-sibling gap is 75px, including the 15px vertical edges.
+- The parent's content height is 95px.
+
+The current margin-collapse helper classifies positive min-height as a boundary independently of the post-conversion content-box floor, so no production change was indicated. No new test file.
+
+**Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
