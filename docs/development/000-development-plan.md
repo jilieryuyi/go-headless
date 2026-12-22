@@ -12624,3 +12624,13 @@ Implementation commit: `c86d236ec1445b1cf73b0a592be782046dd6d68c`.
 - [x] Ignore CI results as a development gate.
 
 Implementation commit: `e1c2dc1044d22bca3a1b0697f3f991aa9a394f1e`.
+
+
+### Stage 1486 — CSS whitespace classification in layout
+
+- [x] Add a CSS-specific text whitespace predicate limited to TAB, LF, FF, CR, and SPACE.
+- [x] Replace Unicode-aware text trimming at layout inline-boundary and empty-content decisions, preserving NBSP as inline content.
+- [x] Add table-driven regression coverage to the existing `layout_test.go`; do not add a test file.
+- [ ] Execute focused and full local Go tests when a repository runtime is available. CI results are intentionally ignored per the current working instruction.
+
+Implementation and test are committed together; see `docs/development/1486-stage-css-whitespace-layout-boundaries.md`.
