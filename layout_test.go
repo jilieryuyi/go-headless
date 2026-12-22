@@ -11837,6 +11837,8 @@ func TestLayoutModernInlineFlowRootListItemSeparatesAdjacentBlockMargins(t *test
 	}{
 		{name: "positive margins", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, wantLeading: 30, wantTrailing: 40},
 		{name: "negative margins", firstBottom: -12, atomicTop: -18, atomicBottom: -15, lastTop: -25, wantLeading: -30, wantTrailing: -40},
+		{name: "mixed margins with negative leading gap", firstBottom: 12, atomicTop: -18, atomicBottom: -15, lastTop: 25, wantLeading: -6, wantTrailing: 10},
+		{name: "mixed margins with positive leading gap", firstBottom: -12, atomicTop: 18, atomicBottom: 15, lastTop: -25, wantLeading: 6, wantTrailing: -10},
 	}
 	for _, display := range displays {
 		for _, margins := range marginCases {
@@ -12035,8 +12037,9 @@ func TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins(t *testing.T) {
 }
 
 
-// Stage 1458: visibility:hidden must not erase the atomic inline
-// margin boundary of a modern inline flow-root promoted through contents.
+// Stages 1458–1460: visibility:hidden must not erase the atomic inline
+// margin boundary or signed margin arithmetic of a modern inline flow-root
+// promoted through contents.
 func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t *testing.T) {
 	marginCases := []struct {
 		name string

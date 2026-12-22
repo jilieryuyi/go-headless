@@ -2157,3 +2157,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify signed adjacent margins around hidden modern inline flow-root promoted through nested `display:contents` | Regression committed; local validation pending | 100% test implementation | Expanded existing `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins` for both display keyword orders, positive/negative margins, and retained 10px child geometry. Expected gaps: +30/+40px and -30/-40px. No production change or new test file. CI ignored. |
+
+
+### Stage 1460 — mixed-sign margins around hidden promoted inline flow-root
+
+- [x] Extend the existing grouped hidden promoted modern inline flow-root layout regression with both mixed-sign adjacent margin combinations.
+- [x] Cover both valid display keyword orders, visibility:hidden, nested display:contents, and retained atomic child geometry.
+- [x] Keep tests in layout_test.go; no new test file and no production change.
+- [ ] Run the focused layout regression and full local Go test suite; validation remains pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1460-stage-mixed-sign-hidden-promoted-inline-flow-root-margins.md.
