@@ -2520,3 +2520,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Scope:** Test-only; existing `layout_test.go` reused, production code unchanged, no new test file.
 - **Validation:** User-local focused/full tests and vet pending. CI ignored.
 - **Plan:** [Stage 1311](docs/development/1311-stage-modern-inline-flow-root-margin-boundaries.md).
+
+
+## Stage 1312 — modern inline flow-root atomic BFC layout parity
+
+- **Coverage gap:** The nested BFC percentage-height isolation fixture only used the legacy `inline-block` display alias. Although the classifier recognized `inline flow-root` and `flow-root inline`, there was no end-to-end assertion that both forms materialize the same eligible atomic inline BFC geometry.
+- **Change:** Parameterized the existing nested inline-block BFC regression over `inline-block`, `inline flow-root`, and `flow-root inline`. The same assertions verify the box ancestry, used auto heights, vertical edges, and unresolved grandchild percentage sizing for each form.
+- **Scope:** Existing test fixture reused; no production code change and no new test file.
+- **Validation:** User-local focused/full tests and vet pending. CI ignored.
+- **Plan:** [Stage 1312](docs/development/1312-stage-inline-flow-root-atomic-bfc-layout-parity.md).
