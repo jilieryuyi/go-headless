@@ -4304,3 +4304,13 @@ The deadline branch now uses a labeled break (`break waitForProgress`). In Go, a
 | Verify explicit maximum ID advances the shared sequence to its terminal value | Implemented; local validation pending | 100% implementation | Extended the existing `TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence` in `page_test.go`: after publishing explicit IDs 7 and 5 and generated ID 8, it publishes `^uint64(0)`, verifies the high-water mark reaches the maximum, and verifies the next generated publication returns `errPageRuntimeOwnerCompletionSequenceExhausted` rather than wrapping. |
 | Keep related completion-ID coverage together | Complete | 100% | Reused the existing `page_test.go`; no new test file. |
 | Validate focused completion-ID regressions and full local suite | Awaiting user local run | 0% validation | Run the explicit/generated ID tests and the Runtime-owner test group locally, then the full suite. No CI inspection or CI-derived status. |
+
+
+### Stage 1638 — Correct cleanup-handler registration in initialization-panic regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose cleanup callback missing from initialization-panic test | Complete | 100% | The constructor's optional handler slots are ordered as wake handler first and cleanup handler second. The regression passed its cleanup callback as the first optional handler, so it was registered as a wake handler; the production cleanup defer was never configured. |
+| Correct the regression setup | Implemented; local validation pending | 100% implementation | Pass an explicit nil wake-handler slot before the cleanup callback. This makes the test exercise the intended cleanup-on-initialization-failure path without changing production behavior. |
+| Keep lifecycle panic tests grouped | Complete | 100% | Updated the existing TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics in page_test.go; no new test file. |
+| Validate initialization/shutdown panic regression and Runtime-owner group | Awaiting user local run | 0% validation | Run the focused test repeatedly and then the Runtime-owner group/full suite. CI is ignored. |
