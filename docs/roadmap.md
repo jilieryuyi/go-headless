@@ -14946,3 +14946,11 @@ Status: regression committed; local validation pending.
 | Verify empty-chain margin extrema across two nested descendant levels | Regression cases added; local validation pending | 100% implementation | Added two nested margin-bearing empty levels: positive margins select the greatest +13px edge; negative-only margins keep used atomic content height at 0px. Existing cases and both display orders remain. No production code change or new test file. CI ignored. |
 
 - [Stage 1468 record](development/1468-stage-hidden-inline-flow-root-two-level-empty-margin-extrema.md)
+
+### Stage 1469 — preserve nested BFC empty-block bottom-edge extrema
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve original positive and negative bottom-margin extrema when nested empty blocks are contained by a BFC | Implementation committed; local validation pending | 100% implementation | `emptyBlockBottomMarginStrut` now starts from the box's accumulated `bottomMarginStrut`, not the mutable used `MarginBottom` field. Parent/child collapsing may rewrite `MarginBottom`, but the strut retains the original signed extrema. This addresses the three reported mixed-sign cases without changing BFC boundaries or adding test files. CI results ignored. |
+
+- [Stage 1469 record](development/1469-stage-bfc-empty-bottom-margin-extrema.md)
