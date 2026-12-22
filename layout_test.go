@@ -5618,6 +5618,7 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 	tests := []struct {
 		name string
 		wrapperStyle string
+		innerContents bool
 		childStyle string
 		promotedMargins string
 		wantParentY float64
@@ -5687,6 +5688,16 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 			wantChildY: 40,
 			wantParentHeight: 80,
 		},
+		{
+			name: "promoted flow-root retains BFC through nested contents",
+			wrapperStyle: "display: contents;",
+			innerContents: true,
+			childStyle: "display: flow-root;",
+			promotedMargins: "margin-top: 0; margin-bottom: 0;",
+			wantParentY: 10,
+			wantChildY: 40,
+			wantParentHeight: 80,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -5699,7 +5710,7 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 				.next { height: 10px; margin-top: 5px; }
 			</style></head><body>
 				<div class="parent"><div class="contents">
-					<div class="promoted"><div class="grandchild"></div></div>
+					` + func() string { if tc.innerContents { return `<div style="display: contents"><section style="display: contents"><div class="promoted"><div class="grandchild"></div></div></section></div>` }; return `<div class="promoted"><div class="grandchild"></div></div>` }() + `
 				</div></div>
 				<div class="next"></div>
 			</body></html>`
