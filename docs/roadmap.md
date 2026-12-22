@@ -15267,3 +15267,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Remove regression introduced by the attempted direct VM interrupt propagation | Reverted and test source corrected; local validation pending | 100% correction implementation | `vm.handleThrow` already skips JS catch clauses for uncatchable exceptions and re-panics at the outer marker. Direct re-panic from `runTryInner` bypassed established nested Go callback unwinding and broke `TestInterruptInWrappedFunction2`. Corrected the regression test's malformed raw JS source. The original Page cancellation timeout remains unresolved. CI ignored. |
+
+
+### Stage 1542 — propagate uncatchable errors through GoError wrappers
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent GoError-wrapped InterruptedError from being caught by JS and leaving stale interrupt state | Implemented; local validation pending | 100% implementation | `vm.handleThrow` checks the exception's unwrap chain for uncatchable engine errors before traversing JS catch frames. Added timer-driven regression coverage. CI ignored. |
