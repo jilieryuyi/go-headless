@@ -4196,3 +4196,20 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
   Get-Content D:\\page-close-debug.log
   ```
 - CI: ignored completely; no CI results inspected or recorded.
+
+
+### BF-010 — Browser.Close concurrent cleanup timeout
+
+- [x] Record latest local failure: `TestBrowserConcurrentCloseWaitsForCleanup` times out in `go test ./... -count=1 -v -timeout 10s`.
+- [x] Re-read current `Browser.Close` and the existing grouped test in `page_test.go`.
+- [ ] Capture the complete focused goroutine dump and identify the blocked operation.
+- [ ] Fix the proven root cause without weakening concurrent-close guarantees.
+- [ ] Pass the focused test repeatedly and then the full local suite.
+- Audit notes: Browser.Close snapshots and clears its page registry under `b.mu`, releases that mutex before calling Page.Close, closes idle transport connections, and only then closes `closeDone`. The existing test releases its deliberately held Page state lock before awaiting the two Close calls. The user's stack excerpt ends before the relevant goroutine frames, so no specific deadlock edge is confirmed yet.
+- PowerShell diagnostic command:
+  ```powershell
+  $env:GOTRACEBACK = "all"
+  go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s *> D:\\browser-close-debug.log
+  Get-Content D:\\browser-close-debug.log
+  ```
+- CI: ignored completely; do not inspect or report CI results.
