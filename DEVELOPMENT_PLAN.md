@@ -5685,7 +5685,7 @@ go test ./... -count=1 -v -timeout 300s
 | Verify percentage height, min-height, and max-height remain unresolved | Implemented in regression | 100% | The child's 300px intrinsic grandchild must determine its content height; the parent's used max-height must not make its specified auto height definite. |
 | Verify parent max-height geometry | Implemented in regression | 100% | A 240px max-height border-box less 80px vertical padding and 4px borders yields 156px content height. |
 | Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four combinations are consolidated in layout_width_constraints_test.go; no new test file or production-code change. |
-| Validate Stage 1742 | Awaiting user execution | 0% | Run the focused Stage 1742 test; if it passes, run the full suite. CI is ignored. |
+| Validate Stage 1742 | Passed (user-reported full suite) | 100% | User reports the complete `go test ./... -count=1 -v -timeout 300s` suite passed; no duplicate run. |
 
 
 
@@ -5695,7 +5695,7 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Audit shutdown queue-detach and callback ordering | Complete | 100% | `closePendingHostCompletions` marks the queue closed and detaches pending entries under `completionMu`, then invokes host discard callbacks after unlocking. This prevents host callbacks from deadlocking if they re-enter owner APIs. |
 | Add deterministic reentrant-discard regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerDiscardsCompletionsOutsideLock` to existing `page_test.go`. It holds an active owner request, queues a completion, starts shutdown, and has the discard callback re-enter `enqueueNextHostCompletion`; the nested enqueue must promptly return `errPageRuntimeOwnerClosed`. No new test file and no production behavior change. |
-| Validate focused regression and related completion tests | Awaiting user local run | 0% | Run the new regression with a focused 15s timeout, then the related completion/shutdown tests and full suite with 60s. |
+| Validate focused regression and related completion tests | Passed (user-reported full suite) | 100% | User reports the complete `go test ./... -count=1 -v -timeout 300s` suite passed after this regression was added; no duplicate run. |
 | Preserve grouped tests and ignore CI | Complete | 100% | All coverage remains in `page_test.go`; CI is ignored completely. |
 
 PowerShell verification:
@@ -5712,3 +5712,21 @@ go test ./... -count=1 -v -timeout 60s
 - **Stages 1621–1622 and 1624–1629:** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed in full. This supersedes the earlier “awaiting user local run” entries for tests already present at the time of that run.
 - **Stage 1630:** Implementation and plan entry were committed after that successful run; its newly added regression has not yet been executed locally.
 - CI status remains intentionally ignored.
+
+
+### Stage 1631 — Contain panics in Runtime-owner completion callbacks (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit completion callback panic boundary | Complete | 100% | Completion application already runs through `invokePageRuntimeOwnerCallback`; a panic is converted to an error, passed to the completion's discard callback, and the owner loop continues after interrupt/watcher cleanup. |
+| Add grouped panic-recovery regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerContainsCompletionApplyPanic` to existing `page_test.go`. It queues a panicking completion followed by a valid completion while the owner is occupied, then verifies the panic is reported through discard and the later completion still applies. No production change or new test file. |
+| Validate panic recovery and completion lifecycle regressions | Awaiting user local run | 0% | Run the focused test, the related completion/shutdown tests, then the full suite. |
+| Preserve test grouping and ignore CI | Complete | 100% | Existing `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerContainsCompletionApplyPanic$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 300s
+```
