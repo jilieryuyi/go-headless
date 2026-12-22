@@ -3479,3 +3479,20 @@ go test . -run '^TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler$' -co
 ```
 
 Stage 1590 follow-up: hardened both test synchronization signals with sync.Once. This addresses the test's `close of closed channel` panic path; repeated local verification is still pending.
+
+
+### Stage 1591 — Bound Page.Eval cancellation and Runtime recovery regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep the interrupted Eval phase bounded and diagnosable | Implemented; local verification pending | 100% implementation | Updated the existing `TestPageEvalRuntimeRecoversAfterContextCancellation` in `page_test.go`: cancellation now has a 2-second assertion deadline and emits the bounded full goroutine dump on failure. |
+| Keep post-cancellation Runtime reuse independently bounded | Implemented; local verification pending | 100% implementation | Runs the recovery Eval asynchronously with its own 2-second deadline, distinguishing an interrupt stall from a Runtime-reuse stall. Existing DOM persistence, title, result, and OnChange assertions remain. |
+| Prevent deferred Browser cleanup from masking the test failure | Implemented; local verification pending | 100% implementation | Browser.Close now has a 2-second bounded wait and emits goroutine diagnostics if cleanup stalls. No production synchronization changes and no new test file. |
+| Verify focused repeated test and full local suite | Awaiting user execution | 0% validation | Run the focused test repeatedly, then the normal full-suite command. GitHub source operations cannot execute local Go tests. CI is ignored completely. |
+
+The reported package timeout does not include the blocked goroutine stacks, so this change improves phase isolation and prevents the regression's waits/cleanup from consuming the package deadline; it does not yet claim a production Runtime interruption defect is fixed.
+
+Focused PowerShell command:
+```powershell
+go test . -run '^TestPageEvalRuntimeRecoversAfterContextCancellation$' -count=30 -v -timeout 30s
+```
