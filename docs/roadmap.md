@@ -13028,3 +13028,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused Stage 1136–1139 regressions with a 10-second timeout.
 - [ ] Run broader layout tests and record actual results.
 - [ ] Continue with hidden/non-rendered descendants and remaining empty-block boundaries; CI status is not a development gate.
+
+
+### Stage 1140 — display:none descendants in empty margin chains
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add coverage proving a display:none descendant does not make an otherwise empty block non-empty.
+- [x] Verify margins on non-rendered descendants do not enter the adjoining margin strut.
+- [x] Correct the Stage 1139 inline-content case to expect independent sibling-margin collapse (10px) rather than empty-chain collapse.
+- [ ] Run focused Stage 1136–1140 regressions with a 10-second timeout.
+- [ ] Run broader layout tests and record actual results.
+- [ ] Continue with whitespace-only text and visibility-related layout boundaries; CI status is not a development gate.
