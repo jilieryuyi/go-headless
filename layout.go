@@ -234,12 +234,15 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			// that remain outside that content edge; otherwise the complete
 			// strut values count the previous top margin twice and include the
 			// current bottom margin before its box has been positioned.
-			flowOriginY := previousFlowBox.Content.Y - previousFlowBox.MarginTop
+			topEdge := layoutBoxTopMarginStrut(previousFlowNode, previousFlowBox, rules)
+			flowOriginY := previousFlowBox.Content.Y - topEdge.value()
 			var targetY float64
 			if inlineBoundarySincePrevious {
-				// The previous empty leaf's top/bottom margins collapse through
-				// itself, but inline content separates it from the next leaf.
-				targetY = flowOriginY + previousStrut.value() + childBox.MarginTop
+				// The inline boundary keeps the two empty-block struts separate.
+				// Each empty block still collapses its own top and bottom margins
+				// through itself, so both used strut values contribute to the
+				// distance between their content edges.
+				targetY = flowOriginY + previousStrut.value() + currentStrut.value()
 			} else {
 				// Without inline content, all margins in both empty leaves join
 				// one strut. The next content edge is at that strut's used value.
