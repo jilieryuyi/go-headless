@@ -426,3 +426,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Add reusable Full, BF117, BF121, and Adjacent modes to the D: runner | Implemented | 100% implementation | `scripts/test-windows-d-drive.ps1` now selects the exact test command by `-TestMode`, uses `-p 1`, pins temp/cache paths, and chooses a mode-specific default log path. This allows targeted validation before a full suite build. Commit `cf7c838`. Script execution on the user's Windows host remains pending. |
+
+
+### Focused Windows runner — avoid unrelated package test binaries (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Run BF117, BF121, and Adjacent modes against the root package only | Implemented; script validation pending | 100% implementation | These regressions are declared in root `page_pipeline_test.go`; focused modes now pass package `.` rather than `./...`, avoiding unnecessary `js` and other package test-binary links. `Full` mode still targets `./...`. This reduces temporary disk usage and isolates the intended tests. Commit `ce697c5`. |
