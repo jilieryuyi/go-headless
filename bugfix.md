@@ -2872,3 +2872,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Regression coverage:** Added grouped tests to existing `layout_test.go`: 25% width against 240px produces 60px; 25% height against definite 200px produces 50px; the same percentage height against an auto-height parent remains unresolved and does not create a layout box.
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** Focused and full local Go tests pending user execution. CI ignored.
+
+## Stage 1416 — percentage width box-sizing and constraints on empty atomic inline flow-root boxes
+
+- **Coverage gap:** Stage 1410 verified percentage width resolution but did not exercise the interaction with horizontal padding/borders, `box-sizing`, or min/max-width clamping. Those branches share the ordinary block width resolver but must preserve atomic-inline auto-margin behavior.
+- **Regression coverage:** Added `TestLayoutEmptyInlineFlowRootPercentageWidthBoxSizingAndConstraints` to existing `layout_test.go`. Six cases cover content-box and border-box percentage widths, then max-width and min-width clamping under both box-sizing modes. Every case also verifies auto inline margins remain zero.
+- **Expected geometry:** At 240px containing width, 50% yields 120px content width in content-box mode and 96px content width with 24px edges in border-box mode. 100px max-width and 130px min-width clamp to the corresponding outer/content dimensions.
+- **Production code:** Unchanged; this stage adds focused regression coverage for the existing resolver.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
