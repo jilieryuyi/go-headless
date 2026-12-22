@@ -2993,6 +2993,57 @@ func TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID(t *testing.T) {
 	}
 }
 
+// TestPageRuntimeOwnerContainsCallbackPanics verifies completion, wake, and
+// request callback panics are contained without killing or stranding the owner.
+func TestPageRuntimeOwnerContainsCallbackPanics(t *testing.T) {
+	wakeCalled := make(chan struct{}, 1)
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 37, nil, func(*headlessjs.Runtime) {
+		wakeCalled <- struct{}{}
+		panic("wake callback failure")
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	owner.notify()
+	select {
+	case <-wakeCalled:
+	case <-time.After(time.Second):
+		t.Fatal("panicking wake callback was not invoked")
+	}
+	if _, err := owner.doForGeneration(context.Background(), 37, func(*headlessjs.Runtime) (any, error) {
+		panic("request callback failure")
+	}); err == nil || !strings.Contains(err.Error(), "request callback panic") {
+		t.Fatalf("request panic error = %v, want contained panic error", err)
+	}
+
+	discarded := make(chan error, 1)
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 37,
+		kind:       "panic-regression",
+		apply:      func(*headlessjs.Runtime, any, error) { panic("completion callback failure") },
+		discard:    func(err error) { discarded <- err },
+	}); err != nil {
+		t.Fatalf("enqueue panicking completion: %v", err)
+	}
+	select {
+	case err := <-discarded:
+		if err == nil || !strings.Contains(err.Error(), "completion callback panic") {
+			t.Fatalf("completion discard error = %v, want contained panic error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("panicking completion was not discarded")
+	}
+
+	value, err := owner.doForGeneration(context.Background(), 37, func(*headlessjs.Runtime) (any, error) {
+		return "owner-alive", nil
+	})
+	if err != nil || value != "owner-alive" {
+		t.Fatalf("request after callback panics = (%v, %v), want (owner-alive, nil)", value, err)
+	}
+}
+
 func TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy(t *testing.T) {
 	wakeHandled := make(chan struct{}, 4)
 	var wakeCount atomic.Int32
