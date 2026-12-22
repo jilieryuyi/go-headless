@@ -3758,7 +3758,24 @@ func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
 
 // Stage 807: mutable request metadata is isolated between OnRequest observers.
 func TestPageOnRequestRequestMetadataSnapshotsAreIsolated(t *testing.T) {
+	var stageMu sync.Mutex
+	stage := "test setup"
+	setStage := func(next string) { stageMu.Lock(); stage = next; stageMu.Unlock() }
+	getStage := func() string { stageMu.Lock(); defer stageMu.Unlock(); return stage }
+	watchdogDone := make(chan struct{})
+	defer close(watchdogDone)
+	go func() {
+		timer := time.NewTimer(6 * time.Second)
+		defer timer.Stop()
+		select {
+		case <-watchdogDone:
+			return
+		case <-timer.C:
+			t.Errorf("OnRequest request metadata snapshot test stalled during %q; goroutines:\\n%s", getStage(), pageTestGoroutineDump())
+		}
+	}()
 	var originalRequest *http.Request
+	setStage("construct custom transport")
 	transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		request.TransferEncoding = []string{"chunked"}
 		request.Form = url.Values{"query": []string{"original-form"}}
@@ -3773,12 +3790,15 @@ func TestPageOnRequestRequestMetadataSnapshotsAreIsolated(t *testing.T) {
 			Request: request,
 		}, nil
 	})
+	setStage("create browser")
 	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
 	if err != nil { t.Fatal(err) }
 	defer browser.Close()
+	setStage("create page")
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 
+	setStage("register request observers")
 	var firstRequest *http.Request
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		firstRequest = request
@@ -3795,7 +3815,9 @@ func TestPageOnRequestRequestMetadataSnapshotsAreIsolated(t *testing.T) {
 		if got := request.PostForm.Get("body"); got != "original-post-form" { t.Errorf("second observer PostForm body = %q", got) }
 	})
 
+	setStage("Navigate and dispatch OnRequest observers")
 	if err := page.Navigate(context.Background(), "http://request-snapshot.test/metadata"); err != nil { t.Fatalf("Navigate: %v", err) }
+	setStage("validate original transport request metadata")
 	if originalRequest == nil { t.Fatal("transport request was not captured") }
 	if len(originalRequest.TransferEncoding) != 1 || originalRequest.TransferEncoding[0] != "chunked" { t.Errorf("transport TransferEncoding = %v", originalRequest.TransferEncoding) }
 	if got := originalRequest.Form.Get("query"); got != "original-form" { t.Errorf("transport Form query = %q", got) }
