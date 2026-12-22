@@ -18260,8 +18260,8 @@ func TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstConta
 			if atomic.PaddingTop != 13 || atomic.PaddingBottom != 26 {
 				t.Errorf("vertical percentage padding = %v/%v, want 13/26 (percentages of 260px containing width)", atomic.PaddingTop, atomic.PaddingBottom)
 			}
-			if atomic.Content.Height != 39 {
-				t.Errorf("content height = %v, want 39 after subtracting 13px + 26px padding and 2px + 3px borders from 80px border-box height", atomic.Content.Height)
+			if atomic.Content.Height != 36 {
+				t.Errorf("content height = %v, want 36 after subtracting 13px + 26px padding and 2px + 3px borders from 80px border-box height", atomic.Content.Height)
 			}
 		})
 	}
