@@ -311,8 +311,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 }
 
 // enqueueHostCompletion transfers a host-owned completion without blocking
-// the producer. Explicit IDs must be stable, non-zero, and monotonically
-// increasing per owner. Data must not contain Goja Runtime values.
+// the producer. Explicit IDs must be stable and non-zero. The shared sequence
+// tracks the highest successfully published explicit or generated ID so a
+// later generated ID cannot collide with an explicit one. Data must not contain
+// Runtime-bound values.
 func (o *pageRuntimeOwner) enqueueHostCompletion(completion pageRuntimeHostCompletion) error {
 	return o.enqueueHostCompletionInternal(completion, false)
 }
@@ -347,8 +349,8 @@ func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeH
 		return errPageRuntimeOwnerStaleGeneration
 	}
 	var nextSequence uint64
+	sequence := o.completionSequence.Load()
 	if assignID {
-		sequence := o.completionSequence.Load()
 		if sequence == ^uint64(0) {
 			o.completionMu.Unlock()
 			return errPageRuntimeOwnerCompletionSequenceExhausted
@@ -360,8 +362,12 @@ func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeH
 	case o.completions <- completion:
 		// Publish the sequence only after the queue accepts the completion.
 		// A full queue must not consume an ID that was never published.
+		// Explicit IDs also advance the shared high-water mark so a later
+		// generated ID cannot collide with an earlier explicit publication.
 		if assignID {
 			o.completionSequence.Store(nextSequence)
+		} else if completion.id > sequence {
+			o.completionSequence.Store(completion.id)
 		}
 		o.completionMu.Unlock()
 		return nil
