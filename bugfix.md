@@ -2838,3 +2838,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected geometry:** The leading gap is -12px + -18px = -30px; the trailing gap is -15px + -25px = -40px.
 - **Production changes:** None; this stage adds targeted coverage for signed margin behavior.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+
+## Stage 1370 — inline flow-root list-item display variants
+
+- **Coverage gap:** The display classifier accepts an optional `list-item` flag alongside modern inline/flow-root keywords. Existing margin-boundary regressions only covered the two-keyword form, so they did not prove that the three-keyword form retains atomic inline behavior.
+- **Regression:** Added `TestLayoutModernInlineFlowRootListItemSeparatesAdjacentBlockMargins` to the existing `layout_test.go`. It covers three keyword permutations, direct placement, and promotion through nested `display:contents` wrappers.
+- **Expected geometry:** Leading gap 12px + 18px = 30px; trailing gap 15px + 25px = 40px.
+- **Production changes:** None; this stage verifies existing display classification and layout behavior.
+- **Validation:** Focused/full Go tests pending user execution. CI ignored.
