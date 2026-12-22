@@ -5203,8 +5203,13 @@ func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
 // margin collapse. Whitespace and display:none content remain transparent.
 func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 	tests := []struct {
-		name, before, after string
-		wantParentY, wantChildOffset, wantParentHeight, wantParentBottomMargin float64
+		name string
+		before string
+		after string
+		wantParentY float64
+		wantChildOffset float64
+		wantParentHeight float64
+		wantParentBottomMargin float64
 	}{
 		{
 			name: "leading text blocks top but not bottom collapse",
