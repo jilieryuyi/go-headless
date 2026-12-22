@@ -3492,8 +3492,8 @@ func TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs(t *testing.T
 	type appliedCompletion struct {
 		id uint64
 	}
-	applied := make(chan appliedCompletion, 4)
-	discarded := make(chan error, 4)
+	applied := make(chan appliedCompletion, 8)
+	discarded := make(chan error, 8)
 	enqueue := func(id uint64) {
 		t.Helper()
 		err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
@@ -3514,9 +3514,12 @@ func TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs(t *testing.T
 	}
 
 	// The second ID is out of order but still inside the 256-ID window.
-	// The third is too old; the fourth repeats an already applied ID.
+	// ID 45 is exactly 255 behind 300 and remains valid; ID 44 is exactly
+	// 256 behind and must be rejected. Also cover an older ID and a duplicate.
 	enqueue(300)
 	enqueue(299)
+	enqueue(45)
+	enqueue(44)
 	enqueue(1)
 	enqueue(300)
 
@@ -3530,7 +3533,7 @@ func TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs(t *testing.T
 		t.Fatal("active request did not finish after release")
 	}
 
-	for _, wantID := range []uint64{300, 299} {
+	for _, wantID := range []uint64{300, 299, 45} {
 		select {
 		case got := <-applied:
 			if got.id != wantID {
@@ -3540,14 +3543,14 @@ func TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs(t *testing.T
 			t.Fatalf("completion id %d was not applied", wantID)
 		}
 	}
-	for i := 0; i < 2; i++ {
+	for i := 0; i < 3; i++ {
 		select {
 		case err := <-discarded:
 			if !errors.Is(err, errPageRuntimeOwnerInvalidCompletion) {
 				t.Fatalf("discard error = %v, want %v", err, errPageRuntimeOwnerInvalidCompletion)
 			}
 		case <-time.After(time.Second):
-			t.Fatalf("received only %d/2 invalid completion discards", i)
+			t.Fatalf("received only %d/3 invalid completion discards", i)
 		}
 	}
 	select {
