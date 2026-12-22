@@ -2361,3 +2361,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; regression coverage only.
 - **Validation:** Focused/full local Go tests and vet pending. CI ignored.
 - **Plan:** [Stage 1295](docs/development/1295-stage-content-box-transitive-percentage-min-height.md).
+
+
+## Stage 1296 — paired content-box percentage min/max isolation
+
+- **Coverage gap:** Stages 1294–1295 covered percentage max-height and min-height separately. The paired-constraint case was not yet explicit, particularly the CSS min-over-max precedence when both percentages would otherwise resolve.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/wrapper/inner content heights are 400/200/130/40px, with 30px inner vertical padding/borders. A 60px in-wrapper sibling makes the wrapper 130px; a separate 260px middle child triggers the 200px max-height clamp. The inner content-box percentages (min 60%, max 40%) must both remain unresolved. If resolved against 130px, min-height computes to 78px and max-height to 52px; min-over-max makes 78px win, instead of the expected 40px natural content. The deeper percentage height remains 40px.
+- **Production code:** Unchanged; regression coverage only.
+- **Validation:** Focused/full local Go tests and vet pending. CI ignored.
+- **Plan:** [Stage 1296](docs/development/1296-stage-paired-content-box-percentage-min-max-isolation.md).
