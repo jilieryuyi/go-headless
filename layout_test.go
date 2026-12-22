@@ -13346,3 +13346,60 @@ func TestLayoutWhitespaceClassificationUsesCSSCharacters(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
+	tests := []struct {
+		name string
+		value string
+		wantInline bool
+		wantBFC bool
+		wantAtomic bool
+		wantContainmentBFC bool
+	}{
+		{
+			name: "CSS whitespace separates display keywords",
+			value: "inline flow-root",
+			wantInline: true,
+			wantBFC: true,
+			wantAtomic: true,
+		},
+		{
+			name: "NBSP does not separate display keywords",
+			value: "inline\\u00a0flow-root",
+		},
+		{
+			name: "NBSP is not trimmed before display keyword",
+			value: "\\u00a0inline",
+		},
+		{
+			name: "NBSP does not separate containment keywords",
+			value: "layout\\u00a0paint",
+		},
+		{
+			name: "CSS whitespace separates containment keywords",
+			value: "layout paint",
+			wantContainmentBFC: true,
+		},
+		{
+			name: "NBSP is not trimmed before containment keyword",
+			value: "\\u00a0strict",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := isInlineLevelDisplay(tt.value); got != tt.wantInline {
+				t.Errorf("isInlineLevelDisplay(%q) = %v, want %v", tt.value, got, tt.wantInline)
+			}
+			if got := displayEstablishesBlockFormattingContext(tt.value); got != tt.wantBFC {
+				t.Errorf("displayEstablishesBlockFormattingContext(%q) = %v, want %v", tt.value, got, tt.wantBFC)
+			}
+			if got := isAtomicInlineBlockDisplay(tt.value); got != tt.wantAtomic {
+				t.Errorf("isAtomicInlineBlockDisplay(%q) = %v, want %v", tt.value, got, tt.wantAtomic)
+			}
+			if got := containmentEstablishesBlockFormattingContext(tt.value); got != tt.wantContainmentBFC {
+				t.Errorf("containmentEstablishesBlockFormattingContext(%q) = %v, want %v", tt.value, got, tt.wantContainmentBFC)
+			}
+		})
+	}
+}
