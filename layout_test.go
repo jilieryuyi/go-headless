@@ -5665,6 +5665,7 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 		wantParentY float64
 		wantChildY float64
 		wantParentHeight float64
+		wantNextY float64
 	}{
 		{
 			name: "contents wrapper overflow does not establish a box formatting context",
