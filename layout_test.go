@@ -8207,3 +8207,53 @@ func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveDescendantPerce
 			target.Content.Height, content.Content.Height)
 	}
 }
+
+
+// Stage 1288: the same percentage-min-height definiteness boundary applies
+// when the descendant uses content-box sizing.
+func TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveDescendantContentBoxMinHeight(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; height: 400px; }
+		.middle { display: flow-root; max-height: 50%; }
+		.inner { display: flow-root; box-sizing: content-box; min-height: 50%; padding: 10px 0; border: 5px solid; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 40px; }
+		.filler { height: 260px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="inner"><div class="target"><div class="content"></div></div></div><div class="filler"></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 2 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested content-box percentage min-height layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	inner := middle.Children[0]
+	target := inner.Children[0]
+	content := target.Children[0]
+
+	// The middle's used max-height is 200px, but its specified height is
+	// still auto. The inner percentage min-height therefore remains
+	// unresolved; content-box sizing would otherwise raise content to 100px.
+	const epsilon = 1e-9
+	verticalEdges := inner.PaddingTop + inner.PaddingBottom + inner.BorderTop + inner.BorderBottom
+	if math.Abs(outer.Content.Height-400) > epsilon ||
+		math.Abs(middle.Content.Height-200) > epsilon ||
+		math.Abs(inner.Content.Height-40) > epsilon ||
+		math.Abs(verticalEdges-30) > epsilon {
+		t.Errorf("outer/middle/inner content and inner edges = %v/%v/%v/%v, want 400/200/40/30",
+			outer.Content.Height, middle.Content.Height, inner.Content.Height, verticalEdges)
+	}
+	if math.Abs(target.Content.Height-40) > epsilon ||
+		math.Abs(content.Content.Height-40) > epsilon {
+		t.Errorf("descendant percentage height unexpectedly resolved: target/content = %v/%v, want 40/40",
+			target.Content.Height, content.Content.Height)
+	}
+}
