@@ -4868,3 +4868,14 @@ go test ./... -count=1 -v -timeout 300s
 | Update bug tracking | Completed | 100% | BF-182 and BF-183 are closed by the user-reported full-suite pass; retain their history and validation outcome in `bugfix.md`. |
 | Resume CSS layout normative coverage | Next task selected | 0% | Continue nested BFC / CSS 2.1 margin-collapse boundary coverage. First audit the existing first/last in-flow child discovery and edge-strut helpers against nested BFC, empty-block, and `display:contents` combinations; add only a distinct missing case to existing `layout_test.go` (do not duplicate existing extensive percentage min/max-height coverage). |
 | Keep work on main, group tests, ignore CI | Complete | 100% | Continue direct main-branch work; keep layout tests in `layout_test.go`; ignore CI completely. |
+
+
+### Stage 1675 — Cover bottom-edge inline boundaries through nested display:contents (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit existing top/bottom edge-strut coverage | Completed | 100% review | Existing Stage 1567 covers leading inline content through nested `display:contents` wrappers for `emptyBlockTopMarginStrut`. The corresponding trailing-inline bottom-edge case was not present in the reviewed test tail. |
+| Add mirrored bottom-edge regression matrix | Implemented | 100% test implementation | Added `TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents` to the existing `layout_test.go`. It checks trailing text and inline elements as barriers, while whitespace and `display:none` remain transparent, and verifies positive/negative strut extrema directly. |
+| Keep production behavior unchanged | Complete | 100% | This is a coverage-only change; no unsupported float/absolute/fixed positioning behavior was introduced and no production layout semantics were changed. |
+| Validate focused regression and full local suite | Pending user execution | 0% | Run `go test ./... -run '^TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not rerun the full suite until the focused test passes. Ignore CI completely. |
+| Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
