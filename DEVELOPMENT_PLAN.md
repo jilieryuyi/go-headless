@@ -10,7 +10,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Restore parsing/buildability of the block layout implementation | Awaiting validation | 90% | Prior syntax fix is committed; local `go test ./... -count=1 -v -timeout 10s` still needs to be run. |
 | Verify vertical margin-collapse barriers and percentage-height definiteness | In progress | 96% | Fixed a mismatch in `layoutMinHeightAllowsMarginCollapse`: negative `min-height` lengths are invalid and must be ignored, matching block sizing; previously the margin-collapse classifier treated any parsed negative length as a nonzero minimum and blocked first/last-child collapse. Existing grouped regression `TestLayoutInvalidNegativeMinMaxHeightAllowsMarginCollapse` covers the combined negative min/max case. Local focused/full validation remains pending. |
 | Continue block sizing and min/max-height edge-case coverage | In progress | 34% | Margin-collapse checks now ignore invalid negative min/max values consistently with block sizing. Length and percentage parsers reject NaN and infinities; grouped parser regressions cover non-finite tokens. Existing clamp and min-over-max precedence coverage remains in `layout_test.go`. |
-| Consolidate layout regression coverage | In progress | 70% | Added grouped negative min/max-height and invalid `height` margin-collapse regressions, plus non-finite length/percentage parser cases in the existing `layout_test.go`; asserts the next sibling's 40px offset relative to the parent content origin (10px child content + 30px collapsed bottom margin), rather than comparing absolute Y coordinates that also include the collapsed 20px top margin. No new test file; local execution remains pending. |
+| Consolidate layout regression coverage | In progress | 74% | Added grouped negative min/max-height and invalid `height` margin-collapse regressions, plus non-finite length/percentage and signed-margin parser cases in the existing `layout_test.go`; asserts the next sibling's 40px offset relative to the parent content origin (10px child content + 30px collapsed bottom margin), rather than comparing absolute Y coordinates that also include the collapsed 20px top margin. No new test file; local execution remains pending. |
 
 ## Script execution and Runtime scheduling
 
@@ -23,3 +23,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 - Run focused layout tests while iterating, then `go test ./... -count=1 -v -timeout 10s`.
 - Treat local Go test output as the validation source; CI status does not block development.
 - Do not mark an item complete until its relevant tests have been run successfully.
+
+
+### Signed CSS margin parsing
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reject non-finite signed margin lengths | Implemented; validation pending | 100% implementation | `layoutSignedLengthValue` now rejects NaN and infinities as invalid CSS lengths while retaining finite negative margins. Added parser and geometry regressions in the existing `layout_test.go`; local test execution remains pending. |
