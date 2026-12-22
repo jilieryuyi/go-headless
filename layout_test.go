@@ -5220,6 +5220,11 @@ func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
 			name: "trailing text blocks last-child collapse",
 			after: "inline text",
 			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
+		{
+			name: "trailing inline element blocks last-child collapse",
+			after: `<span class="inline">inline</span>`,
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
+		},
 		},
 		{
 			name: "text on both edges blocks both collapses",
