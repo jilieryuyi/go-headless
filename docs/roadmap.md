@@ -15233,3 +15233,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Preserve BFC boundaries when `display:contents` exposes nested formatting roots to an `overflow:clip` ancestor | Regression committed; local validation pending | 100% test implementation | Added three table-driven cases in the existing `layout_test.go`: leading, trailing, and interior `flow-root` boundaries with deliberately large positive/negative margins. Checks that only the corresponding outer edge is stopped. No production change. CI ignored. |
 
 - [Stage 1537 record](development/1537-stage-promoted-bfc-clip-edges.md)
+
+
+### Stage 1538 — nested BFC descendant margin isolation through `display:contents`
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify descendant positive/negative margins inside a BFC promoted through nested `display:contents` wrappers do not leak into an `overflow:clip` ancestor's outer edge struts | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipNestedBFCContainsDescendantMarginExtrema` to the existing `layout_test.go`; covers both signed-extrema directions and preserves only the clip ancestor's authored outer margins. No production change or new test file. CI ignored. |
+
+- [Stage 1538 record](development/1538-stage-nested-bfc-descendant-margin-isolation.md)
