@@ -589,6 +589,13 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 	case "auto", "hidden":
 		return true
 	}
+	// Size and inline-size query containers imply layout containment and
+	// therefore establish an independent formatting context. Scroll-state
+	// containers do not imply that layout boundary.
+	switch value := strings.ToLower(strings.TrimSpace(style["container-type"])); value {
+	case "size", "inline-size":
+		return true
+	}
 	// Layout and paint containment establish an independent formatting
 	// context. The composite content/strict keywords include those modes;
 	// size and style containment alone do not establish a BFC.
