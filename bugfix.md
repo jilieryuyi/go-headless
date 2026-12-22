@@ -2981,3 +2981,8 @@ The Stage 1471 cursor adjustment was reverted. It only changed the local cursor 
 ## BF-064 — expand margin strut diagnostics
 
 The existing `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs` failure now reports parent/outer/inner geometry and scalar margins, both empty-block classifications, the outer reconstructed top-edge strut, both through-struts, and both stored bottom struts. These values are derived from the exact DOM nodes and CSS rules used by the failing layout. This should identify which stage loses the signed margin extrema without another speculative algorithm change. Production layout code unchanged; local validation pending.
+
+
+## BF-064 — mixed-sign permutation coverage
+
+Expanded the existing nested empty-block signed-margin table with reversed edge signs and a case where the negative bottom margin dominates the positive margin. The negative-result strut case expects a zero used content height after the normal non-negative content-height clamp. These cases test that extrema are combined across the complete empty chain, independent of which level owns each sign. Production code unchanged; local test execution pending.
