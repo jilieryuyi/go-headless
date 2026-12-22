@@ -2918,3 +2918,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production code:** Unchanged; this stage adds complementary regression coverage.
 - **Files:** Reused `layout_test.go`; no new test file.
 - **Validation:** Local focused/full Go tests pending user execution. CI ignored.
+
+## Stage 1446 — nested percentage height constraints use the parent content box
+
+- **Coverage gap:** Existing tests verified parent content-box percentage bases and nested BFC used-height propagation separately, but lacked a combined nested case with non-zero parent border-box edges.
+- **Regression coverage:** Added `TestLayoutNestedBFCPercentageHeightConstraintsUseParentContentBox` to the existing `layout_test.go`.
+- **Expected geometry:** The 400px border-box parent has 30px vertical padding/border, leaving 370px content height. The middle BFC's 60% min-height is 222px border-box and overrides its 20% max-height (74px); after its own 30px vertical edges, its content height is 192px. Its definite-height 50% descendant resolves to 96px; the natural leaf remains 20px.
+- **Production code:** Unchanged; this stage adds a combined regression test.
+- **Files:** Reused `layout_test.go`; no new test file.
+- **Validation:** Local focused/full Go tests pending user execution. CI ignored.
