@@ -415,15 +415,20 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 	if value == "" || strings.EqualFold(value, "auto") {
 		return true
 	}
-	if _, ok := layoutPercentValue(value); ok {
-		return !hasDefiniteHeight
+	if percent, ok := layoutPercentValue(value); ok {
+		// An unresolved percentage computes as auto. A specified zero
+		// percentage also has a zero used height and does not block the
+		// empty-block margin-collapse rule.
+		return !hasDefiniteHeight || percent == 0
+	}
+	// A zero used height is compatible with an empty collapsing block;
+	// only a positive specified height establishes this barrier.
+	if length, ok := layoutLengthValue(value); ok {
+		return length == 0
 	}
 	// Invalid or unsupported declarations are ignored by layoutBlock, so
 	// they cannot establish a fixed-height margin-collapse barrier.
-	if _, ok := layoutLengthValue(value); !ok {
-		return true
-	}
-	return false
+	return true
 }
 
 // layoutMaxHeightAllowsEmptyBlockCollapse implements the max-height part of
