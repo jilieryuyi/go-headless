@@ -6956,3 +6956,51 @@ func TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1262: percentage width constraints resolve against the immediate
+// containing block through nested BFCs and flattened display:contents wrappers.
+func TestLayoutNestedBFCAndDisplayContentsPercentageWidthReference(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; width: 800px; }
+		.middle { display: flow-root; width: 50%; }
+		.inner { display: flow-root; width: 50%; }
+		.nested-target { display: flow-root; width: 25%; min-width: 75%; max-width: 60%; height: 10px; }
+		.contents-parent { display: flow-root; width: 800px; }
+		.contents-wrapper { display: contents; padding: 999px; }
+		.contents-nested { display: contents; margin: 999px; }
+		.promoted-target { display: flow-root; width: 25%; min-width: 75%; max-width: 50%; height: 10px; }
+	</style></head><body>
+		<div class="outer"><div class="middle"><div class="inner"><div class="nested-target"></div></div></div></div>
+		<div class="contents-parent"><div class="contents-wrapper"><div class="contents-nested"><div class="promoted-target"></div></div></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 2 {
+		t.Fatalf("unexpected document/body layout: %+v", boxes)
+	}
+	body := boxes[0].Children[0]
+	nested := body.Children[0]
+	if len(nested.Children) != 1 || len(nested.Children[0].Children) != 1 || len(nested.Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested BFC tree: %+v", nested)
+	}
+	nestedTarget := nested.Children[0].Children[0].Children[0]
+	// 800 -> 400 -> 200px containing blocks. The target's 75% minimum
+	// (150px) overrides its 60% maximum (120px), both against 200px.
+	if nestedTarget.Content.Width != 150 || nestedTarget.Content.X != 0 {
+		t.Errorf("nested BFC target width/x = (%v,%v), want (150,0)", nestedTarget.Content.Width, nestedTarget.Content.X)
+	}
+	contentsParent := body.Children[1]
+	if len(contentsParent.Children) != 1 {
+		t.Fatalf("display:contents should promote one target box, got %d", len(contentsParent.Children))
+	}
+	promoted := contentsParent.Children[0]
+	// The contents wrappers generate no boxes and do not become containing
+	// blocks: the promoted child's 75% min-width is 600px of 800px.
+	if promoted.Content.Width != 600 || promoted.Content.X != 0 {
+		t.Errorf("display:contents promoted target width/x = (%v,%v), want (600,0)", promoted.Content.Width, promoted.Content.X)
+	}
+}
