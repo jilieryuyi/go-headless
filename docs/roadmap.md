@@ -14520,3 +14520,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1280 — ancestor max-height and nested percentage definiteness](development/1280-stage-ancestor-max-height-percentage-definiteness.md)
+
+
+### Stage 1281 — conflicting ancestor min/max-height and nested percentage constraints
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover an auto-height ancestor constrained by conflicting min-height and max-height.
+- [x] Verify min-height wins used-size conflict without making the specified auto height definite.
+- [x] Verify nested border-box percentage min/max-height constraints remain unresolved.
+- [x] Verify natural 40px content height, 30px vertical edges, and unresolved descendant percentage height.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1281 — conflicting ancestor min/max-height and nested percentage definiteness](development/1281-stage-conflicting-ancestor-minmax-height-percentage-definiteness.md)
