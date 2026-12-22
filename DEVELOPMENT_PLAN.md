@@ -5152,3 +5152,13 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve separate inline-level margin boundaries | Implemented; validation pending | 100% implementation | The assertions verify that positive and negative margins on opposite sides of atomic inline boxes are added as separate edges, not collapsed into one adjoining block margin strut. No production layout code changed. |
 | Validate focused regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentAtomicInlineBoxesKeepMixedSignMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore all CI results. |
 | Keep tests grouped and work on main | Complete | 100% | Direct commit to `main`; reused `layout_test.go`; no new test file or feature branch. |
+
+### Stage 1700 — Cover mixed-sign margins between adjacent modern inline flow-root boxes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate preceding adjacent atomic inline margin regressions | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. This confirms the Stage 1698 and Stage 1699 regressions and the corrected mixed-sign BFC expectation in the tested local revision. Do not rerun the already-passed suite. |
+| Extend coverage to modern multi-keyword inline flow-root displays | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins` to the existing `layout_test.go`. It covers both `inline flow-root` and `flow-root inline` keyword orders with two adjacent atomic boxes and positive/negative margins on all three boundaries. |
+| Verify signed gap behavior | Implemented; validation pending | 100% implementation | The same expected gaps are +4px, -9px, and -13px for block-to-atomic, atomic-to-atomic, and atomic-to-block. No production layout code changed. |
+| Validate focused new regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentModernInlineFlowRootsKeepMixedSignMargins$' -count=1 -v`, then the full suite when convenient. Ignore CI results. |
+| Keep main-only workflow and grouped tests | Complete | 100% | Direct commit on `main`; reused `layout_test.go`; no new test file or branch. |
