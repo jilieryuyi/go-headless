@@ -2192,6 +2192,61 @@ func TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut(t *testing.
 	}
 }
 
+
+func TestLayoutVisibilityHiddenEmptyBFCStopsAncestorMarginCollapse(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+	}{
+		{
+			name:    "hidden BFC descendant",
+			content: `<div class="hidden-bfc"></div>`,
+		},
+		{
+			name:    "nested hidden BFC descendant",
+			content: `<div class="hidden-parent"><div class="hidden-bfc"></div></div>`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.first { overflow: hidden; margin-bottom: 30px; }
+				.first-child, .second-child { height: 10px; }
+				.empty { margin-top: -20px; margin-bottom: 15px; }
+				.hidden-parent { visibility: hidden; }
+				.hidden-bfc { visibility: hidden; overflow: hidden; margin-top: 40px; margin-bottom: -5px; }
+				.second { display: flow-root; margin-top: 25px; }
+			</style></head><body>
+				<div class="first"><div class="first-child"></div></div>
+				<div class="empty">` + tt.content + `</div>
+				<div class="second"><div class="second-child"></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 3 {
+				t.Fatalf("expected three in-flow block children, got %d", len(body.Children))
+			}
+			first, separator, second := body.Children[0], body.Children[1], body.Children[2]
+			if len(separator.Children) != 1 || separator.Content.Height != 0 {
+				t.Fatalf("hidden BFC descendant should retain its zero-height layout box: %+v", separator)
+			}
+			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
+			if gotGap != 35 {
+				t.Fatalf("hidden BFC descendant margins must not escape into the ancestor empty-block strut: gap=%v, want 35; first=%+v separator=%+v second=%+v",
+					gotGap, first, separator, second)
+			}
+		})
+	}
+}
+
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name        string
