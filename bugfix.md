@@ -1345,3 +1345,17 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestDisplayEstablishesBlockFormattingContextLegacyInlineBlock|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Inline-block parent-edge margin barrier regressions (2026-12-22)
+
+- Added leading and trailing `display: inline-block` cases to the existing `TestLayoutInlineContentBlocksParentEdgeMarginCollapse` table.
+- The leading case verifies inline-block content prevents parent/first-child top-margin collapse; the trailing case verifies it prevents last-child/parent bottom-margin collapse.
+- The cases reuse the existing `.inline-block` test style and assert the same layout geometry contract as inline content. No production code changed and no test file was added.
+- Commit: `9cbefb42ae6b1441111b582995efed77dc944d0e`.
+- Validation: committed; local test execution pending. CI ignored.
+- Next commands (PowerShell):
+  ```powershell
+  go test . -run '^(TestLayoutInlineContentBlocksParentEdgeMarginCollapse|TestLayoutInlineContentSeparatesBlockSiblingMargins)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
