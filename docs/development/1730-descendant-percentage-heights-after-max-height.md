@@ -1,0 +1,27 @@
+# Stage 1730 — Descendant percentage heights after max-height clamping
+
+## Scope
+Verify that percentage heights on descendants use the ancestor's final content height after percentage height resolution, max-height clamping, and border-box edge subtraction.
+
+## Regression
+Added `TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight` to the existing `layout_width_constraints_test.go`.
+
+- Layout viewport height: 600px (definite).
+- Parent: `height:60%` = 360px, `min-height:20%` = 120px, `max-height:40%` = 240px. Max-height wins over the specified height; parent border-box height is 240px.
+- Parent width: 400px. Vertical padding is 10% of containing-block width = 40px per side; borders are 2px per side. Final parent content height is 156px.
+- Child `height:50%` resolves against 156px = 78px.
+- Grandchild `height:50%` resolves against child's definite 78px = 39px.
+- Covers LTR/RTL and both modern inline flow-root display keyword orders.
+
+## Progress
+| Item | Status | Progress |
+|---|---|---:|
+| Stage 1729 validation | Awaiting user result | 0% |
+| Add ancestor max-height / descendant percentage-height regression | Implemented | 100% |
+| Assert final containing-block content height | Implemented | 100% |
+| Assert nested percentage-height propagation | Implemented | 100% |
+| Update development plan and stage record | Complete | 100% |
+| Stage 1730 local validation | Awaiting user execution | 0% |
+
+## Validation
+No test command was run for this increment. Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. The earlier Stage 1728 floating-point assertion fix also remains awaiting the user's next test result. Ignore CI entirely.
