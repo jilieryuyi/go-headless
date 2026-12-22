@@ -5462,3 +5462,15 @@ go test ./... -count=1 -v -timeout 300s
 | Verify horizontal border-box conversion and descendant retention | Implemented in regression | 100% | 100px border-box width with 40px horizontal padding per side and 2px borders leaves 16px content width; one block child remains in the tree. |
 | Cover direction/display variants and consolidate tests | Complete | 100% | Extends the existing `layout_width_constraints_test.go`; covers LTR/RTL and both inline flow-root keyword orders. |
 | Validate Stage 1729 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstraintsAndWidthBasedPadding$' -count=1 -v`. The reported full-suite pass predates this increment. CI is ignored. |
+
+
+### Stage 1730 — Resolve descendant percentage heights after ancestor max-height clamping (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1729 validation | Awaiting user result | 0% | No validation result for Stage 1729 has been supplied after its latest test addition. |
+| Cover ancestor percentage height and conflicting min/max-height | Regression test added; validation pending | 100% test implementation | With a 600px definite viewport height, parent height:60% is 360px, min-height:20% is 120px, and max-height:40% is 240px. Max-height clamps the border-box to 240px. |
+| Verify final content height after border-box edge removal | Implemented in regression | 100% | Parent has 40px vertical percentage padding (10% of 400px containing-block width) and 2px borders, leaving 156px content height. |
+| Verify nested descendant percentage heights | Implemented in regression | 100% | Child height:50% resolves to 78px from the parent's final 156px content height; grandchild height:50% resolves to 39px from the child's definite 78px height. |
+| Cover direction/display variants and consolidate tests | Complete | 100% | Extends existing `layout_width_constraints_test.go`; covers LTR/RTL and both inline flow-root keyword orders. |
+| Validate Stage 1730 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. Do not run tests on the user's behalf. CI is ignored. |
