@@ -801,8 +801,8 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
 			child := parent.Children[0]
 			if tc.nonBFC {
-				if parent.Content.Height != 0 || child.Content.Y != 40 {
-					t.Fatalf("non-BFC containment case geometry = parent:%+v child:%+v", parent, child)
+				if parent.Content.Height != 10 || child.Content.Y != 40 {
+					t.Fatalf("non-BFC containment case geometry = parent:%+v child:%+v, want content height 10 and child y=40", parent, child)
 				}
 				return
 			}
