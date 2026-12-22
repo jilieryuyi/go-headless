@@ -13876,3 +13876,14 @@ Status: regression committed; local validation pending.
 - [x] Preserve duplicate-token, malformed-token, and list-item inner-type rejection.
 - [x] Add cases to the existing `TestIsInlineLevelDisplay` table; no new test file.
 - [ ] Run focused display/BFC tests and full local Go suite; record actual results. CI ignored.
+
+
+### Stage 1241 — Complete inline list-item keyword permutation regression matrix
+
+**Status: REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover the remaining valid permutations of `inline`, `flow`/`flow-root`, and `list-item` in the existing inline-display classifier test.
+- [x] Add uppercase multi-keyword coverage to verify case normalization.
+- [x] Add invalid `ruby` + `list-item` combinations as negative grammar controls.
+- [x] Keep all cases in `layout_test.go`; no new test file and no production-code change.
+- [ ] Run focused display/BFC tests and the full local Go suite; record actual results. CI ignored.
