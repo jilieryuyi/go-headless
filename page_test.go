@@ -3066,6 +3066,8 @@ func TestPageNewNavigationSupersedesPausedRedirectCallback(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer browser.Close()
+
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
