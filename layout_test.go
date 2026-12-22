@@ -9272,7 +9272,7 @@ func TestLayoutNestedBFCOverflowAutoHeightWrapperDoesNotResolveGrandchildContent
 
 
 func TestLayoutNestedBFCInlineBlockAutoHeightWrapperDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight(t *testing.T) {
-	for _, display := range []string{"inline-block", "inline flow-root", "flow-root inline"} {
+	for _, display := range []string{"inline-block", "inline flow-root", "flow-root inline", "inline flow-root list-item", "list-item inline flow-root"} {
 		t.Run(display, func(t *testing.T) {
 			testLayoutNestedBFCInlineBlockAutoHeightWrapperDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight(t, display)
 		})
@@ -9518,6 +9518,7 @@ func TestDisplayEstablishesBlockFormattingContextMultiKeywordForms(t *testing.T)
 		{"block list-item", false},
 		{"list-item block", false},
 		{"inline flow-root list-item", true},
+		{"list-item inline flow-root", true},
 		{"inline table flex", false},
 	}
 	for _, tt := range tests {
