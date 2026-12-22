@@ -1386,11 +1386,10 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
 	var workers sync.WaitGroup
-	// Results are buffered for every async script. The Runtime owner publishes
-	// each result only after applying its host completion; the navigation
-	// goroutine consumes those results and owns all subsequent side effects.
-	// The coordinator therefore joins fetch workers only, not a second layer
-	// of per-result delivery goroutines.
+	var deliveries sync.WaitGroup
+	// Each accepted owner completion must produce exactly one terminal result.
+	// The watcher covers the case where shutdown discards a queued completion
+	// before the Runtime owner can apply it.
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
 		go func() {
@@ -1408,27 +1407,44 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					if err == nil {
 						sourceBudgetMu.Lock()
 						bodyBytes := int64(len(fetched.resource.Body))
-						if bodyBytes > remainingBytes-reservedSourceBytes { err = fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
+						if bodyBytes > remainingBytes-reservedSourceBytes {
+							err = fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 						} else { reservedSourceBytes += bodyBytes }
 						sourceBudgetMu.Unlock()
 					}
 					completed := completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
+					delivered := make(chan struct{})
+					var deliverOnce sync.Once
+					deliver := func(result completedScriptFetch) {
+						deliverOnce.Do(func() {
+							results <- result
+							close(delivered)
+						})
+					}
 					completion := pageRuntimeHostCompletion{
 						generation: owner.generation, kind: "async-script-resource",
 						apply: func(_ *headlessjs.Runtime, _ any, completionErr error) {
 							result := completed
 							if completionErr != nil { result.err = completionErr }
-							results <- result
+							deliver(result)
 						},
 					}
 					if enqueueErr := owner.enqueueNextHostCompletion(completion); enqueueErr != nil {
 						completed.err = enqueueErr
-						results <- completed
+						deliver(completed)
 						cancel()
 						return
 					}
-					// Ordinary resource failures belong to this script only. Keep
-					// fetching siblings; cancel the pool only for fatal conditions.
+					deliveries.Add(1)
+					go func(result completedScriptFetch) {
+						defer deliveries.Done()
+						select {
+						case <-owner.done:
+							result.err = errPageRuntimeOwnerClosed
+							deliver(result)
+							case <-delivered:
+						}
+					}(completed)
 					if err != nil && !isRecoverableClassicScriptFailure(err) {
 						cancel()
 						return
@@ -1453,6 +1469,7 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 				script: job.script, completedAt: time.Now(), err: terminalErr,
 			}
 		}
+		deliveries.Wait()
 		cancel()
 		// Report a parent-context error only when the parent cancellation
 		// signal actually fired. Internal worker-pool cancellation is private
