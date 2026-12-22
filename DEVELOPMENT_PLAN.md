@@ -3551,3 +3551,14 @@ Validation remains pending user-run focused test; GitHub source operations canno
 | Prove and fix the production timeout | Awaiting focused local output | 0% | These diagnostics distinguish a fetcher stall from owner-queue saturation or a later lifecycle read stall. No production scheduling behavior changed. |
 
 Validation pending user-run focused test. CI ignored completely.
+
+
+### Stage 1596 — Bound JavaScript context-cancellation regression and capture blocked goroutines (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Bound the infinite-script navigation regression | Implemented | 100% | `TestPageJavaScriptExecutionHonorsContextCancellation` now runs Navigate in a buffered-result goroutine and emits a goroutine dump after a 3-second bound instead of waiting for the package-wide timeout. |
+| Preserve cancellation assertions | Implemented | 100% | The test still requires Navigate to return an error within 2 seconds and verifies the original document remains committed. |
+| Identify the blocked cancellation edge and fix production behavior | Awaiting focused local dump | 0% | Source audit confirms the request watcher calls Runtime.Interrupt and joins before ClearInterrupt; the exact stuck goroutine is not available in the truncated report. No production synchronization was changed without evidence. |
+
+Focused validation: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCancellation$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
