@@ -10,7 +10,7 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Restore parsing/buildability of the block layout implementation | Awaiting validation | 90% | Prior syntax fix is committed; local `go test ./... -count=1 -v -timeout 10s` still needs to be run. |
 | Verify vertical margin-collapse barriers and percentage-height definiteness | In progress | 94% | Bottom-edge collapse checks actual max-height clamping; corrected the initial/explicit `min-height:auto` case so its zero used minimum does not block collapse. Added a grouped regression. |
 | Continue block sizing and min/max-height edge-case coverage | In progress | 34% | Margin-collapse checks now ignore invalid negative min/max values consistently with block sizing. Length and percentage parsers reject NaN and infinities; grouped parser regressions cover non-finite tokens. Existing clamp and min-over-max precedence coverage remains in `layout_test.go`. |
-| Consolidate layout regression coverage | In progress | 70% | Added grouped negative min/max-height margin-collapse regressions and non-finite length/percentage parser cases in the existing `layout_test.go`; no new test file. Local execution remains pending. |
+| Consolidate layout regression coverage | In progress | 70% | Added grouped negative min/max-height margin-collapse regressions and non-finite length/percentage parser cases in the existing `layout_test.go`; corrected the next-sibling Y expectation to include the 20px collapsed top margin, 10px content height, and 30px collapsed bottom margin (60px total). No new test file; local execution remains pending. |
 
 ## Script execution and Runtime scheduling
 
