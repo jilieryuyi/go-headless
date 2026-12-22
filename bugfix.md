@@ -1214,3 +1214,22 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s *> D:\\go-headless-full.log
   ```
 - **Status:** blocked pending user rerun after freeing/relocating disk usage. Do not mark full-suite validation passed or create a source-code bugfix for this infrastructure error. CI remains ignored.
+
+
+## Windows build storage exhaustion — repeat report (2026-12-22)
+
+- **Second user-reported run:** `go test ./... -count=1 -v -timeout 10s` still failed before tests could execute.
+- **Errors:** `js.test.exe` could not be extended by `link.exe`; root package compilation could not write `$WORK\\b127\\_pkg_.a`. Both report insufficient disk space.
+- **Assessment:** same environment/storage blocker as the prior report, now affecting both link output and compiler temporary output. This does not identify a source-code defect. The previous D:-relocation instructions were not sufficient to establish that the active session actually used D: or that D: had adequate free capacity.
+- **Next diagnostic:** in the exact PowerShell session that will run tests, inspect `$env:TEMP`, `$env:TMP`, `go env GOTMPDIR GOCACHE`, and `Get-PSDrive C,D`. Then explicitly set all four variables and use `-p 1` to reduce simultaneous package build artifacts:
+  ```powershell
+  Get-PSDrive C,D | Format-Table Name,@{N="FreeGB";E={[math]::Round($_.Free/1GB,2)}}
+  New-Item -ItemType Directory -Force D:\\go-headless-tmp,D:\\go-headless-cache | Out-Null
+  $env:TEMP="D:\\go-headless-tmp"
+  $env:TMP="D:\\go-headless-tmp"
+  $env:GOTMPDIR="D:\\go-headless-tmp"
+  $env:GOCACHE="D:\\go-headless-cache"
+  $env:TEMP; $env:TMP; go env GOTMPDIR GOCACHE
+  go test -p 1 ./... -count=1 -v -timeout 10s *> D:\\go-headless-full.log
+  ```
+- **Status:** still blocked pending a run whose active temp/cache locations and free space are confirmed. Do not change application code or mark the suite as passed. CI ignored.
