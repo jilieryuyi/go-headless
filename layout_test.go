@@ -5198,3 +5198,71 @@ func TestLayoutInlineContentSeparatesBlockSiblingMargins(t *testing.T) {
 		})
 	}
 }
+
+// Inline content at a parent's block-flow edges prevents first/last-child
+// margin collapse. Whitespace and display:none content remain transparent.
+func TestLayoutInlineContentBlocksParentEdgeMarginCollapse(t *testing.T) {
+	tests := []struct {
+		name, before, after string
+		wantParentY, wantChildOffset, wantParentHeight, wantParentBottomMargin float64
+	}{
+		{
+			name: "leading text blocks first-child collapse",
+			before: "inline text",
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 10, wantParentBottomMargin: 30,
+		},
+		{
+			name: "trailing text blocks last-child collapse",
+			after: "inline text",
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 40, wantParentBottomMargin: 15,
+		},
+		{
+			name: "text on both edges blocks both collapses",
+			before: "leading", after: "trailing",
+			wantParentY: 10, wantChildOffset: 20, wantParentHeight: 40, wantParentBottomMargin: 15,
+		},
+		{
+			name: "whitespace before child preserves collapse",
+			before: "   ",
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 10, wantParentBottomMargin: 30,
+		},
+		{
+			name: "display none after child preserves collapse",
+			after: `<span class="hidden">ignored</span>`,
+			wantParentY: 20, wantChildOffset: 0, wantParentHeight: 10, wantParentBottomMargin: 30,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { margin-top: 10px; margin-bottom: 15px; }
+				.child { height: 10px; margin-top: 20px; margin-bottom: 30px; }
+				.hidden { display: none; }
+			</style></head><body><div class="parent">` + tc.before +
+				`<div class="child"></div>` + tc.after + `</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected layout structure: %+v", boxes)
+			}
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if parent.Content.Y != tc.wantParentY {
+				t.Errorf("parent content y = %v, want %v", parent.Content.Y, tc.wantParentY)
+			}
+			if got := child.Content.Y - parent.Content.Y; got != tc.wantChildOffset {
+				t.Errorf("child top offset = %v, want %v", got, tc.wantChildOffset)
+			}
+			if parent.Content.Height != tc.wantParentHeight {
+				t.Errorf("parent content height = %v, want %v", parent.Content.Height, tc.wantParentHeight)
+			}
+			if parent.MarginBottom != tc.wantParentBottomMargin {
+				t.Errorf("parent bottom margin = %v, want %v", parent.MarginBottom, tc.wantParentBottomMargin)
+			}
+		})
+	}
+}
