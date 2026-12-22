@@ -69,3 +69,18 @@ Implementation commit: `0aaaf56fe33baf20e70a53c686a4691e67de404d`.
 - [x] Preserve previously queued Promise jobs.
 - [ ] Focused JS tests and full local suite.
 - CI ignored.
+
+
+## Stage 1545 — correction: interrupted-turn jobs are discarded
+
+The Stage 1544 queue-retention change introduced a regression. The reported panic originated from the callback deliberately installed by `TestInterruptInWrappedFunction2` to ensure the queued Promise reaction does not run. Retaining the queue allowed that reaction to leak into the next Runtime turn and panic asynchronously.
+
+Restored `r.jobQueue = nil` in `leaveAbrupt()`, while retaining `r.ClearInterrupt()`. The Runtime's documented interruption contract states that jobs queued before an interruption are discarded if the interruption propagates out of the top-level execution. This is required to keep interrupted-turn jobs isolated. The fix for uncatchable interruptions wrapped in GoError remains unchanged.
+
+Stage 1544's job-retention behavior is superseded.
+
+- [x] Discard pending jobs from the interrupted turn.
+- [x] Clear stale interruption state.
+- [x] Keep wrapped GoError interruption uncatchable.
+- [ ] Run focused JS interruption and Promise tests.
+- CI ignored.
