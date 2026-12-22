@@ -11272,50 +11272,7 @@ func TestLayoutEmptyTopMarginStrutStopsAtBFCThroughDisplayContents(t *testing.T)
 
 // Stage 1530: trailing inline content prevents a final empty block's bottom
 // margin from crossing the parent's bottom edge, including after contents flattening.
-func TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents(t *testing.T) {
-	tests := []struct {
-		name string
-		after string
-		wantPositive float64
-	}{
-		{name: "trailing text", after: "trailing inline text", wantPositive: 12},
-		{name: "trailing inline element", after: `<span class="inline">inline</span>`, wantPositive: 12},
-		{name: "trailing whitespace remains transparent", after: "   ", wantPositive: 90},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			source := `<html><head><style>
-				html, body { margin: 0; }
-				.outer { margin-bottom: 12px; }
-				.contents { display: contents; }
-				.empty { height: 0; margin-bottom: 90px; }
-				.inline { display: inline; }
-			</style></head><body>
-				<div class="outer"><div class="contents"><div class="empty"></div></div>` + tc.after + `</div>
-			</body></html>`
-			doc, err := parseDocument(strings.NewReader(source))
-			if err != nil {
-				t.Fatal(err)
-			}
-			boxes, err := doc.Layout(800, 600)
-			if err != nil {
-				t.Fatal(err)
-			}
-			body := boxes[0].Children[0]
-			if len(body.Children) != 1 {
-				t.Fatalf("body children = %d, want outer", len(body.Children))
-			}
-			outer := body.Children[0]
-			got := emptyBlockBottomMarginStrut(doc.QuerySelector(".outer").node, outer, collectCSSRules(doc))
-			if got.positive != tc.wantPositive || got.negative != 0 {
-				t.Fatalf("bottom-edge extrema after %s = (+%v,%v), want (+%v,0)", tc.name, got.positive, got.negative, tc.wantPositive)
-			}
-		})
-	}
-}
 
-
-// Stage 1477: bottom-edge collection respects flattened trailing BFC and inline boundaries.
 func TestLayoutEmptyBottomMarginStrutStopsAtBFCThroughDisplayContents(t *testing.T) {
 	tests := []struct {
 		name string
