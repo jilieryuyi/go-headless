@@ -12298,9 +12298,11 @@ func TestLayoutAdjacentAtomicInlineBoxesKeepTheirOwnMargins(t *testing.T) {
 		got float64
 		want float64
 	}{
-		{name: "block to atomic", got: atomicA.Content.Y - (first.Content.Y + first.Content.Height), want: 18},
-		{name: "atomic to atomic", got: atomicB.Content.Y - (atomicA.Content.Y + atomicA.Content.Height), want: 40},
-		{name: "atomic to block", got: last.Content.Y - (atomicB.Content.Y + atomicB.Content.Height), want: 40},
+		// Separate margins on either side of an inline-level boundary add;
+		// they do not collapse into one adjoining block-margin strut.
+		{name: "block to atomic", got: atomicA.Content.Y - (first.Content.Y + first.Content.Height), want: 30}, // 12px + 18px
+		{name: "atomic to atomic", got: atomicB.Content.Y - (atomicA.Content.Y + atomicA.Content.Height), want: 33}, // 15px + 18px
+		{name: "atomic to block", got: last.Content.Y - (atomicB.Content.Y + atomicB.Content.Height), want: 40}, // 15px + 25px
 	}
 	for _, gap := range gaps {
 		if gap.got != gap.want {
