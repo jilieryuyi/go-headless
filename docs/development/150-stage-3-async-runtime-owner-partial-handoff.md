@@ -127,7 +127,7 @@ The earlier version emitted intentional goroutine snapshots at both controlled c
 ## Remaining work
 
 - [x] Run the focused BF-117 partial-handoff regression 20 times locally.
-- [ ] Run adjacent async fetch/handoff/cancellation regressions locally.
+- [x] Run adjacent async fetch/handoff/cancellation regressions locally. The supplied `bf117-adjacent.log` filtered output shows all listed adjacent tests passing, with no `FAIL`, panic, or timeout marker.
 - [ ] Run the full local Go test suite and `go vet ./...`.
 - [ ] Revisit production code only if one of those tests supplies a reproducible failure and diagnostic stack.
 
