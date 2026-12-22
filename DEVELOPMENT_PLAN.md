@@ -1746,3 +1746,18 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1343 — recursively flatten nested display: contents wrappers without losing promoted sibling order](docs/development/1343-stage-nested-display-contents-promotion.md)
+
+
+### Stage 1344 — keep promoted non-empty blocks as empty-sibling margin-strut boundaries
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add an empty/non-empty/empty block sequence promoted through nested `display: contents` wrappers into a parent `flow-root`.
+- [x] Verify the first adjoining pair collapses to a 6px gap (+18px/-12px).
+- [x] Verify the non-empty middle block's 10px content height prevents its top and bottom margin struts from joining across it.
+- [x] Verify the second adjoining pair independently collapses to a 5px gap (+25px/-20px).
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run Stage 1338–1344 focused tests, adjacent display-contents/empty-block margin regressions, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1344 — keep promoted non-empty blocks as empty-sibling margin-strut boundaries](docs/development/1344-stage-promoted-nonempty-margin-boundaries.md)
