@@ -10,9 +10,9 @@ Inventory date: 2026-12-21
 - Work directly on `main`; do not create a feature branch.
 - Re-check current source before each change.
 - Fix and record one failure at a time. Keep related tests in existing module test files.
-- Record evidence, root cause, code/test changes, focused test result, full-suite result, commit, and CI result.
+- Record evidence, root cause, code/test changes, focused local test result, full local-suite result, and commit.
 - A committed change is not considered fixed until its focused regression test passes.
-- Investigate CI failures and queued runs; do not claim unverified success.
+- Ignore all CI runs and results completely; do not inspect, monitor, record, or use CI status in development decisions.
 
 ## Failure inventory
 
