@@ -1007,3 +1007,12 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 |---|---|---:|---|
 | Verify border-box max-width conversion for auto-width blocks with paired auto margins | Regression added; validation pending | 100% test implementation | Added `TestLayoutBorderBoxAutoWidthMaxWidthCentersAutoMargins` to `layout_test.go`. In an 800px containing block, a 50% border-box max-width yields 376px content width after 24px edges; auto margins should each be 200px and content X=212px. No production change or new test file. |
 | Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
+
+
+### Stage 1261 — percentage border-box min/max and RTL auto margins
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify percentage border-box min-width wins over smaller max-width | Regression added; validation pending | 100% test implementation | Added `TestLayoutPercentageBorderBoxMinOverMaxAndRTLAutoMargins` to `layout_test.go`; 50% min-width wins over 25% max-width in an 800px parent, yielding 376px content width and 200px auto margins after 24px edges. |
+| Verify RTL negative-free-space allocation for paired and single auto margins | Regression added; validation pending | 100% test implementation | The same test checks a 120% width in an RTL parent: paired auto margins resolve to (-160px, 0), while left-auto/right-fixed-10px resolves to (-170px, 10px). |
+| Run focused and full local Go tests | Pending user execution | 0% validation | CI ignored. |
