@@ -2529,3 +2529,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Scope:** Existing test fixture reused; no production code change and no new test file.
 - **Validation:** User-local focused/full tests and vet pending. CI ignored.
 - **Plan:** [Stage 1312](docs/development/1312-stage-inline-flow-root-atomic-bfc-layout-parity.md).
+
+
+## Stage 1323 — non-empty list-item descendant margin struts across adjacent BFCs
+
+- **Coverage gap:** Stage 1322 covered a non-empty list-item's own margins against adjacent BFCs, but did not verify first/last child margins adjoining through that non-BFC list-item.
+- **Regression:** Added `TestLayoutNonEmptyListItemDescendantMarginsCollapseAcrossAdjacentBFCs` to the existing `layout_test.go`. It covers all six block/flow/list-item keyword permutations and positive, negative, and mixed-sign margin chains.
+- **Expected geometry:** The list-item and its non-empty child retain 10px content heights; the measured gap between the adjacent flow-root BFCs includes the collapsed top/bottom descendant margin struts and the list-item content height.
+- **Production code:** Unchanged in this stage; adjust only if local regression results expose a concrete layout defect.
+- **Validation:** User-local focused and full tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1323](docs/development/1323-stage-non-empty-list-item-descendant-margin-struts-adjacent-bfcs.md).
