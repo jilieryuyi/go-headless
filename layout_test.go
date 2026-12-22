@@ -205,18 +205,20 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 	tests := []struct {
 		name string
 		before, emptyTop, emptyBottom, after string
+		emptyStyle string
 		want float64
 	}{
 		{name: "positive", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", want: 40},
 		{name: "negative", before: "-10px", emptyTop: "-20px", emptyBottom: "-30px", after: "-40px", want: -40},
 		{name: "mixed", before: "20px", emptyTop: "-10px", emptyBottom: "-5px", after: "5px", want: 10},
+		{name: "zero percent min-height", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", emptyStyle: "min-height: 0%;", want: 40},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			source := `<html><head><style>
 				.parent { height: 0; }
 				.before { height: 10px; margin-bottom: ` + tc.before + `; }
-				.empty { margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
+				.empty { ` + tc.emptyStyle + ` margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
 				.after { height: 10px; margin-top: ` + tc.after + `; }
 			</style></head><body><div class="parent"><div class="before"></div><div class="empty"></div><div class="after"></div></div></body></html>`
 			doc, err := parseDocument(strings.NewReader(source))
