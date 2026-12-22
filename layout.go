@@ -94,15 +94,13 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
 	firstBlockChild := firstInFlowBlockChild(node, rules)
-	firstMinHeight := strings.TrimSpace(style["min-height"])
-	firstMinHeightValue, firstMinHeightIsLength := layoutLengthValue(firstMinHeight)
-	firstMinHeightIsZero := firstMinHeight == "" || (firstMinHeightIsLength && firstMinHeightValue == 0)
+	minHeightAllowsMarginCollapse := layoutMinHeightAllowsMarginCollapse(style["min-height"], hasDefiniteHeight)
 	collapseFirstChildTop := firstBlockChild != nil &&
 		!establishesBlockFormattingContext(style) &&
 		!establishesBlockFormattingContext(computeNodeStyle(firstBlockChild, rules)) &&
 		box.BorderTop == 0 && box.PaddingTop == 0 &&
 		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto")) &&
-		firstMinHeightIsZero
+		minHeightAllowsMarginCollapse
 	if collapseFirstChildTop {
 		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"])
 		box.Content.Y = y + collapseVerticalMargins(box.MarginTop, firstMargin)
@@ -151,9 +149,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	}
 	contentHeight := cursor - box.Content.Y
 	lastBlockChild := lastInFlowBlockChild(node, rules)
-	minHeight := strings.TrimSpace(style["min-height"])
-	minHeightValue, minHeightIsLength := layoutLengthValue(minHeight)
-	zeroMinHeight := minHeight == "" || (minHeightIsLength && minHeightValue == 0)
+	zeroMinHeight := minHeightAllowsMarginCollapse
 	collapseLastChildBottom := lastBlockChild != nil &&
 		!establishesBlockFormattingContext(style) &&
 		!establishesBlockFormattingContext(computeNodeStyle(lastBlockChild, rules)) &&
@@ -236,6 +232,23 @@ func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 		last = child
 	}
 	return last
+}
+
+// layoutMinHeightAllowsMarginCollapse reports whether min-height contributes
+// a non-zero used minimum. Percentage min-heights are unresolved when the
+// containing block has no definite height, so they do not block margin collapse.
+func layoutMinHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return true
+	}
+	if length, ok := layoutLengthValue(value); ok {
+		return length == 0
+	}
+	if percent, ok := layoutPercentValue(value); ok {
+		return !hasDefiniteHeight || percent == 0
+	}
+	return false
 }
 
 // layoutMarginLength accepts negative px values; padding and border widths do not.
