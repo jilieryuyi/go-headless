@@ -718,3 +718,79 @@ func TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAnces
 		}
 	}
 }
+
+// Stage 1737: max-height on an auto-height containing block does not make
+// that block's content height definite for percentage-height children.
+func TestLayoutModernInlineFlowRootsAutoHeightMaxHeightKeepsChildPercentageAuto(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			for _, constraints := range []struct {
+				name string
+				minHeight string
+				maxHeight string
+				wantParentContentHeight float64
+			}{
+				{name: "max-height-only", maxHeight: "40%", wantParentContentHeight: 156},
+				{name: "min-and-max-height", minHeight: "20%", maxHeight: "40%", wantParentContentHeight: 156},
+			} {
+				t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_")+"/"+constraints.name, func(t *testing.T) {
+					source := fmt.Sprintf(`<html><head><style>
+						html, body { margin: 0; }
+						body { width: 400px; height: 600px; }
+						.parent { display: %s; box-sizing: border-box; width: 400px; height: auto; min-height: %s; max-height: %s; padding: 10%%; border: 2px solid; direction: %s; }
+						.child { height: 50%%; }
+						.grandchild { height: 300px; }
+					</style></head><body><div class="parent"><div class="child"><div class="grandchild"></div></div></div></body></html>`, display, constraints.minHeight, constraints.maxHeight, direction)
+					doc, err := parseDocument(strings.NewReader(source))
+					if err != nil {
+						t.Fatal(err)
+					}
+					boxes, err := doc.Layout(800, 600)
+					if err != nil {
+						t.Fatal(err)
+					}
+					findClass := func(className string) *LayoutBox {
+						var find func([]*LayoutBox) *LayoutBox
+						find = func(items []*LayoutBox) *LayoutBox {
+							for _, item := range items {
+								if item == nil {
+									continue
+								}
+								if item.sourceNode != nil {
+									for _, attr := range item.sourceNode.Attr {
+										if attr.Key == "class" && strings.Contains(" "+attr.Val+" ", " "+className+" ") {
+											return item
+										}
+									}
+								}
+								if found := find(item.Children); found != nil {
+									return found
+								}
+							}
+							return nil
+						}
+						return find(boxes)
+					}
+					parent := findClass("parent")
+					child := findClass("child")
+					grandchild := findClass("grandchild")
+					if parent == nil || child == nil || grandchild == nil {
+						t.Fatalf("layout tree is missing a target box: parent=%v child=%v grandchild=%v", parent != nil, child != nil, grandchild != nil)
+					}
+					if parent.Content.Width != 316 || parent.Content.Height != constraints.wantParentContentHeight {
+						t.Errorf("parent content size = %v x %v, want 316 x %v after percentage max-height clamp", parent.Content.Width, parent.Content.Height, constraints.wantParentContentHeight)
+					}
+					if parent.PaddingTop != 40 || parent.PaddingBottom != 40 || parent.BorderTop != 2 || parent.BorderBottom != 2 {
+						t.Errorf("parent vertical edges padding=%v/%v border=%v/%v, want 40px padding and 2px borders", parent.PaddingTop, parent.PaddingBottom, parent.BorderTop, parent.BorderBottom)
+					}
+					if child.Content.Height != 300 {
+						t.Errorf("child content height = %v, want 300: its 50%% height remains auto because the parent's specified height is auto, despite max-height", child.Content.Height)
+					}
+					if grandchild.Content.Height != 300 {
+						t.Errorf("grandchild content height = %v, want its intrinsic 300px height", grandchild.Content.Height)
+					}
+				})
+			}
+		}
+	}
+}
