@@ -3209,3 +3209,10 @@ Correction commit: `3148b83d855d360e2a315083af4d25b1a39b6f22`. Local validation 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify that changing a middle empty child's positive/negative margins inside a multi-child `overflow:clip` cannot leak into the top/bottom edge extrema of nested ordinary empty wrappers | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedEmptyWrappersKeepClipInteriorMarginsOutOfOuterStruts` to the existing root `layout_test.go`. Compares baseline (+90/-130px) and extreme (+900/-800px) interior margins while checking the outer wrapper, middle wrapper, and clip top/bottom edge extrema independently. Includes nested `display:contents`, hidden extreme-margin nodes, and source DOM/layout-box identity checks. No production change and no new test file. Test commits: `0af3af0c89bc8136e1f778a5f15c9745ffc19315` (regression), `6e7936c3ba8d615daa8116a350d232e0b6065fd6` (unused loop-index cleanup); stage record: `4664555fd017ffdd00980919c35ac73436cfe0e9` (follow-up note: `8fdff61db1fabc68d3d301c8078a33e2e02a6d7e`). Focused/full local validation pending; local clone was blocked because this environment could not resolve github.com; CI ignored. |
+
+
+### Stage 1567 — leading inline content stops top-edge margin collapse through display:contents (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify leading non-whitespace inline content blocks descendant top-margin propagation through nested `display:contents`, while whitespace and `display:none` remain transparent | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyTopMarginStrutStopsAtLeadingInlineContentThroughDisplayContents` to existing `layout_test.go`. Four cases assert +12 for leading text/inline element and +90 for whitespace/display:none. Includes source DOM/layout mapping. No production change or new test file. Test commit: `f2d229fa3f796f8db54c37bc139fbe55c767b0ed`; stage record: `b472583e9eb8663b393c3fa15d320c47d0d70fca`. Focused/full local validation pending; CI ignored. |
