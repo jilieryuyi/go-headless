@@ -14276,3 +14276,15 @@ Status: regression committed; local validation pending.
 - [x] Fix incorrect expected body child count: fixture has two sibling containers.
 - [x] Keep the correction within `layout_test.go`; production code unchanged.
 - [ ] Re-run focused and full local Go tests. CI ignored.
+
+
+### Stage 1263 — nested border-box BFC percentage width propagation
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover constrained border-box flow-root width propagation to nested percentage sizing.
+- [x] Cover `overflow:hidden` BFC descendant percentage min/max-width sizing.
+- [x] Keep tests in `layout_test.go`.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1263 — nested border-box BFC percentage width propagation](development/1263-stage-nested-border-box-bfc-percentage-width.md)
