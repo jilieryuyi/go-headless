@@ -4323,3 +4323,13 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - No production lock changes: the supplied package timeout stack is truncated and does not prove a lock cycle.
 - Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`
 - Local validation pending. CI ignored completely.
+
+
+### BF-137 — Add whole-test watchdog to deferred-fetch async HTTP failure regression
+
+- Updated the existing `TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch` in `page_pipeline_test.go`; no new test file.
+- Preserved its existing 3-second bounds and diagnostics for `executeDocumentScripts` and Runtime-owner lifecycle reads, including fetch paths, active/max fetch counts, completion queue occupancy, and goroutine dumps.
+- Added a 6-second outer watchdog to capture stalls after those checkpoints, particularly deferred cleanup (`session.owner.close` and `candidate.close`) that previously ran in unbounded defers.
+- The user-provided package timeout stack is truncated before the test's blocked frame. This change improves localization but does not establish a production root cause; no scheduler or cleanup behavior was changed.
+- Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`
+- Local validation pending. CI ignored completely.
