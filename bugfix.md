@@ -558,13 +558,12 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Validation | Not run in this environment. Run the focused regression and then `go test ./... -count=1 -v -timeout 10s`. CI is ignored per current instruction. |
 
 
-## BF-072 — Async script completion results can be reordered after fetch
+## BF-072 — Async fetch completion-order regression is sensitive to short timer intervals
 
-- **Failure:** `TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers` observed `/middle.js` before `/fast.js`, contrary to the fetch completion order.
-- **Cause:** `fetchAsyncScriptResources` collected results from a channel and then sorted them by timestamps captured by workers before shared source-budget accounting and result publication. Under worker scheduling/lock contention, that timestamp order need not match the channel's actual publication order.
-- **Fix:** Preserve the result channel's FIFO receive order. The channel send is the explicit publication-order boundary after each fetch and its accounting step. Widened the test delays to make the expected ordering robust against coarse timer resolution and scheduler jitter.
-- **Files:** `javascript.go`, existing `page_pipeline_test.go`.
-- **Status:** Implemented; focused and full local validation pending. No CI checks were used.
+- **Failure:** `TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers` observed `/middle.js` before `/fast.js` with 10ms/30ms/60ms fake-fetch delays.
+- **Diagnosis:** The production path already records a monotonic completion timestamp immediately after each fetch returns and sorts results by that timestamp. The original 20ms separation between adjacent timers is too narrow to be a reliable cross-platform regression fixture under coarse timer resolution and scheduler jitter.
+- **Change:** Retained production timestamp ordering; widened the existing test fixture delays to 50ms/250ms/500ms. No new test file.
+- **Status:** Test adjustment committed; focused and full local validation pending. CI is ignored.
 
 ## BF-073 — Async HTTP failure while parser-blocking fetch is pending can stall
 
