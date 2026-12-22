@@ -1171,3 +1171,11 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 | Conclusion | No deterministic production deadlock was established by static review. Do not change queue semantics or claim a fix without local reproduction. |
 | Validation | Still pending. The last reported blocker was Windows linker temporary-output disk exhaustion, not a Go assertion failure. Redirect Go temp/build cache to a drive with sufficient free space, then repeat BF-117 and BF-121 focused tests. CI ignored. |
 | Tracking | Detailed notes: `docs/development/150-stage-3-async-runtime-owner-partial-handoff.md`. Plan update commit `c82e3e9`; stage audit commit `99bcb41`. |
+
+### BF-117 partial handoff — repeated local validation update (2026-12-22)
+
+- User ran the deterministic focused regression 20 times with `-count=20` and a 60-second package timeout.
+- Supplied filtered output shows 20 individual test `PASS` lines followed by the package `PASS`; no `FAIL`, panic, timeout, or `coordinator waited` marker was present.
+- The first diagnostic checkpoint had previously been captured too early. Commit `8fcb1a3` moved it until after the accepted completion occupies the final Runtime-owner queue slot, so the snapshot now represents the intended accepted-handoff state.
+- **Assessment:** the focused partial-handoff interleaving passed 20 consecutive local executions. This is meaningful targeted validation, not proof that all async handoff paths or the full repository test suite pass. No production scheduling change is justified by the current evidence; the coordinator's queue-full branch is behaving as expected in this repeated test.
+- **Next validation:** run the adjacent async fetch/handoff/cancellation regressions, then the full local Go suite and `go vet ./...`. CI ignored. Tests remain grouped in `page_pipeline_test.go`.
