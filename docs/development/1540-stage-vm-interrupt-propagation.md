@@ -84,3 +84,18 @@ Stage 1544's job-retention behavior is superseded.
 - [x] Keep wrapped GoError interruption uncatchable.
 - [ ] Run focused JS interruption and Promise tests.
 - CI ignored.
+
+
+## Stage 1546 — robust host-error unwrapping
+
+The repeated panic stack points to the Promise callback installed by `TestInterruptInWrappedFunction2`, which must not execute after an uncatchable interruption. The VM's uncatchable check traverses Go error wrappers using `errors.Unwrap`, but `Exception.Unwrap()` previously returned the embedded error only after a JavaScript GoError prototype-chain check. That unnecessary dependency could hide the underlying `InterruptedError` after a host/Callable conversion.
+
+Changed `Exception.Unwrap()` to read the thrown object's `value` property and return it when `Export()` yields a Go `error`. The subsequent `isUncatchableException` check still requires the uncatchable marker, so ordinary Go errors are not promoted to uncatchable exceptions. The interrupted-turn Promise queue cleanup from Stage 1545 remains in place.
+
+Implementation commit: `b14f754d63b425b8321b9edcfa726cc1bc9304ad`.
+
+- [x] Make embedded host errors discoverable without prototype checks.
+- [x] Keep ordinary Go errors catchable.
+- [x] Preserve top-level interruption cleanup semantics.
+- [ ] Run focused tests and full local suite.
+- CI ignored.
