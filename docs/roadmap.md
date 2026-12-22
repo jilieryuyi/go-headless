@@ -14244,3 +14244,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1260 — border-box auto-width max-width centering](development/1260-stage-border-box-auto-width-max-width-centering.md)
+
+
+### Stage 1261 — percentage border-box min/max and RTL auto margins
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover percentage border-box `min-width` overriding a smaller `max-width`.
+- [x] Cover paired and single auto margins with negative free space in an RTL containing block.
+- [x] Assert content widths, used margins, and content origins.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1261 — percentage border-box min/max and RTL auto margins](development/1261-stage-percentage-border-box-minmax-rtl-auto-margins.md)
