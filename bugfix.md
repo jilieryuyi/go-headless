@@ -623,3 +623,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 
 - **Code commit:** 0f25d1d9f60c3bb73588347bfa2f9626dbf470bb.
 - **Regression commit:** e51fe1f95a0a4d24bc20c899f226615bdd3dffc4.
+
+## BF-079 — Separated sibling top margin was applied twice
+
+| Field | Details |
+|---|---|
+| Symptom | The follow-up path introduced for BF-078 added the next block's `margin-top` to the parent cursor, then `layoutBlock` added the same margin again while positioning the child content. |
+| Root cause | The parent block-flow path compensated for the separated margin even though child layout already applies its own top margin when sibling collapsing is disabled. |
+| Fix | Remove the extra cursor adjustment. Keep the existing sibling-adjacency barrier (`hasPreviousBlock = false`); the next child's normal `layoutBlock` positioning applies its top margin exactly once. |
+| Regression | Reuse the expanded `TestLayoutInlineContentSeparatesBlockSiblingMargins` cases for positive, negative, and mixed-sign margins. Expected gaps remain 50px, -50px, and -10px respectively. |
+| Validation | Not run in this environment. Run the focused inline-content regression and adjacent-sibling margin tests, then the full Go suite. CI is ignored. |
+
+- **Code commit:** 664f63fcced8bddfa54ed79e11c4b9775b465e90.
