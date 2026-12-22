@@ -4677,5 +4677,16 @@ go test ./... -count=1 -v -timeout 300s
 | Audit top-level stylesheet and image observer boundaries | Completed | 100% review | Unlike recursive CSS imports, top-level stylesheet loading proceeded to status handling and stylesheet parsing after notifyRequest. Image loading similarly continued through response handling before cancellation was noticed later in the pipeline. |
 | Stop stylesheet and image processing immediately after observers | Implemented; validation pending | 100% implementation | Added navigation-context checks immediately after notifyRequest for top-level stylesheet and image responses. A synchronous Page/Browser close now returns the navigation cancellation error at the resource boundary. |
 | Add grouped regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing with stylesheet and image subtests in existing page_pipeline_test.go. The stylesheet case asserts the parser is never called; both cases assert later observers are skipped and the previously committed Document remains. No new test file. |
-| Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused regression repeatedly and the full local suite. CI remains ignored. |
+| Validate focused regression and full local suite | Completed (user-reported) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1657 changes; no repeat run needed. CI remains ignored. |
 | Keep work on main and group tests by module | Complete | 100% | No new test file; CI ignored. |
+
+
+### Stage 1658 — Stop document parsing when the request observer cancels the caller context (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit the top-level document observer-to-parser boundary | Completed | 100% review | After document OnRequest observers returned, Navigate checked only whether navigationSeq had changed. A callback could cancel the caller's context without starting a replacement navigation, allowing the document parser to be entered with an already-canceled context. |
+| Stop before document parser invocation on cancellation | Implemented; validation pending | 100% implementation | Added an explicit navigationCtx.Err check after the supersession check and before selecting/invoking the HTML document parser. The superseded-navigation error retains precedence when a replacement navigation has already taken over. |
+| Add regression coverage | Implemented; validation pending | 100% implementation | Added TestNavigateStopsDocumentParsingWhenRequestObserverCancelsContext to existing page_pipeline_test.go. It proves the parser is not called a second time, the cancellation error is preserved, and the committed Document remains unchanged. |
+| Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused regression repeatedly and the full local suite. CI remains ignored. |
+| Keep work on main and group tests by module | Complete | 100% | Existing test file reused; CI ignored. |
