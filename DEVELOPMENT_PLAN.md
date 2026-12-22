@@ -2252,3 +2252,16 @@ Record: docs/development/1466-stage-hidden-inline-flow-root-internal-external-ma
 - [x] Ignore CI results as a development gate.
 
 Record: docs/development/1467-stage-hidden-inline-flow-root-nested-empty-margin-propagation.md.
+
+
+### Stage 1468 — two-level nested empty margin extrema
+
+- [x] Add a second nested empty block level to the hidden promoted inline flow-root fixture.
+- [x] Cover positive margins across levels (+7/+11 and +13/+5; expected collapsed edge +13px).
+- [x] Cover negative-only margins across levels (-7/-11 and -5/-13; used atomic content height remains 0px).
+- [x] Preserve Stage 1467 cases and both display keyword orders.
+- [x] Keep tests grouped in layout_test.go; no production code change or new test file.
+- [ ] Run focused regression and full local Go test suite; validation pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-margin-extrema.md.

@@ -14937,3 +14937,12 @@ Status: regression committed; local validation pending.
 | Cover empty descendant margin propagation through multiple nested block levels | Regression cases added; local validation pending | 100% implementation | Added nested empty wrapper chain and +7/+11 positive plus +11/-7 mixed-sign deep margin cases. Existing child-level and external sibling margin cases remain. No production code change or new test file. CI ignored. |
 
 - [Stage 1467 record](development/1467-stage-hidden-inline-flow-root-nested-empty-margin-propagation.md)
+
+
+### Stage 1468 — two-level nested empty margin extrema
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify empty-chain margin extrema across two nested descendant levels | Regression cases added; local validation pending | 100% implementation | Added two nested margin-bearing empty levels: positive margins select the greatest +13px edge; negative-only margins keep used atomic content height at 0px. Existing cases and both display orders remain. No production code change or new test file. CI ignored. |
+
+- [Stage 1468 record](development/1468-stage-hidden-inline-flow-root-two-level-empty-margin-extrema.md)
