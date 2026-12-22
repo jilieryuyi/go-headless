@@ -2716,3 +2716,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reject mismatched or nil layout boxes while walking flattened DOM descendants to determine whether a block subtree is empty | Production fix and regression committed; local validation pending | 100% implementation | `emptyBlockSubtree` previously checked only the child index before recursively pairing a flattened in-flow DOM element with a layout box. It now verifies the box is non-nil and its `TagName` matches the DOM element, preventing unrelated boxes from being treated as empty descendants and corrupting margin-through struts. Added a focused regression in the existing `layout_test.go`. No new test file. Run focused and full local Go tests; CI ignored. |
+
+
+### Stage 1527 — preserve exact DOM identity in layout boxes
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Distinguish same-tag DOM siblings when matching flattened DOM traversal to layout children | Production fix and regression committed; local validation pending | 100% implementation | TagName guards in Stages 1525–1526 still could not detect a layout box belonging to a different DOM node with the same tag. `LayoutBox` now retains an internal `sourceNode` pointer set by `layoutBlock`; a shared matcher checks pointer identity for real layout boxes and retains TagName fallback for manually constructed helper-test boxes. Top/bottom strut traversal, empty-subtree traversal, and last-child bottom-collapse association use the matcher. Added a same-tag sibling mismatch regression in the existing `layout_test.go`. No new test file. Run focused and full local Go tests; CI ignored. |
