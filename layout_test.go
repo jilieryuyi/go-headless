@@ -5752,6 +5752,17 @@ func TestLayoutDisplayContentsPreservesPromotedBFCBoundaries(t *testing.T) {
 			wantParentHeight: 95,
 			wantNextY: 120,
 		},
+		{
+			name: "promoted flow-root positive external margins remain outside descendant margins",
+			wrapperStyle: "display: contents;",
+			innerContents: true,
+			childStyle: "display: flow-root;",
+			promotedMargins: "margin-top: 20px; margin-bottom: 25px;",
+			wantParentY: 10,
+			wantChildY: 60,
+			wantParentHeight: 125,
+			wantNextY: 150,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
