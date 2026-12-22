@@ -497,3 +497,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Regression:** Expanded `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` in `page_pipeline_test.go` to six jobs with a four-worker limit. It verifies that a fatal aggregate source-budget error cancels in-flight siblings and that both queued jobs also receive terminal cancellation results. Added `TestStartAsyncScriptResourceFetchesReturnsQueuedJobsAfterParentCancellation` to hold all four workers in Fetch, cancel the parent context, and verify that all four active plus two queued scripts receive exactly one cancellation result.
 - **Commits:** `d1464fe5c2fa1ef02e6061e53fd9b730e2ae41af` (terminal results for queued jobs), `e02876e8cd48dddb1af68a91c8fe8762888e90cc` (regression coverage), `ef01a756cbedfbb4d1f9577d51cf94470c82903d` and `71995cacce638cd9b1a60fa5ef456a690c3af131` (assert one result per job and make the fatal-budget race deterministic), `9842a4353a5b90096496d7b8d6395c97e1276a0e` (parent-cancellation coverage).
 - **Validation:** Not executed in this environment. Run the focused fatal-budget test repeatedly, async cancellation/owner-race tests, then the full suite and `go vet ./...`.
+
+
+## BF-068 — Fatal async resource-budget failure is masked by sibling cancellation
+
+| ID | Symptom | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-068 | `TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal` reports `context canceled` from `/sibling.js` instead of the expected fatal `errResourceBudgetExceeded` from `/fatal.js`. | When one worker encounters a fatal fetch error, it cancels the worker-pool context. Other in-flight workers consequently publish secondary `context.Canceled` results. The navigation goroutine can consume one of those first and incorrectly surface it before the original fatal result. Ignore those secondary worker-pool cancellation results after checking the navigation execution context, and preserve the first fatal worker error in the coordinator's completion channel. | Implemented; focused and full validation pending |
+
+- **Code:** `javascript.go`; async completion processing no longer lets a sibling's pool-cancellation result mask the fatal result. The coordinator records and returns the first fatal worker error after workers stop.
+- **Regression:** Existing `TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal` covers the reported ordering and asserts that no async resource is committed or executed after the fatal error.
+- **Commits:** `0f78065c9f49dce61a761f979ee8e98ff55fec9f` (ignore secondary sibling cancellation), `ffb849f4cf50e9b478a456bd9e70a0d07563bf44` (propagate first fatal worker error).
+- **Validation:** Not executed in this environment. Run the reported test repeatedly, adjacent async failure/cancellation tests, then the full suite and `go vet ./...`.
