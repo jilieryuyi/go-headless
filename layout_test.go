@@ -14727,7 +14727,11 @@ func TestLayoutEmptyMarginStrutsMatchRepeatedTagNodesAcrossDisplayContents(t *te
 	if len(boxes) != 1 || len(boxes[0].Children) != 1 {
 		t.Fatalf("unexpected root/body layout structure: %+v", boxes)
 	}
-	wrapperBox := boxes[0].Children[0]
+	bodyBox := boxes[0].Children[0]
+	if len(bodyBox.Children) != 1 {
+		t.Fatalf("body layout boxes = %d, want one wrapper", len(bodyBox.Children))
+	}
+	wrapperBox := bodyBox.Children[0]
 	if len(wrapperBox.Children) != 2 {
 		t.Fatalf("promoted in-flow sibling boxes = %d, want 2", len(wrapperBox.Children))
 	}
