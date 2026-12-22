@@ -2951,3 +2951,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Capture async error-event and microtask state at the parser-blocking boundary | Diagnostic refinement committed; local validation pending | 100% diagnostic instrumentation | The previous assertion reported only that `asyncErrorMicrotask` was false, which could mean either the script `error` listener never ran or its queued Runtime job was not checkpointed. The existing test executor now includes both `asyncErrorEvents` and `asyncErrorMicrotask` values in the failure. This is test-only evidence gathering; no production scheduler behavior was changed. Commit: `622fa9396d5355ca8cc3d588e4db1d8eb510f343`. CI ignored. |
+
+
+### BF-118 owner-completion ordering audit (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Trace the async fetch completion from worker publication through Runtime-owner application and navigation result delivery | Source audit complete; root cause unconfirmed | 100% audit | Confirmed workers publish async fetch results only from the Runtime-owner completion's `apply`/`discard` callback. The owner loop currently selects between `o.completions` and `o.requests` in one Go `select`; if both are ready, Go may choose either. Therefore a parser-blocking script request could theoretically be serviced before an already-queued async completion is applied. This is a concrete scheduling hypothesis, not yet proven to be the observed failure. Do not change owner-wide scheduling until the focused test reports its new `error events`/`microtask` diagnostic. CI ignored. |
