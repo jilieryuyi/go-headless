@@ -11739,3 +11739,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 247146d0bda29c869813264f2cc406ca7d880a3d.
 **Validation note:** the GitHub repository connector can update/read source but does not provide a local Go execution environment; do not mark tests passed without a real local run.
+
+
+### Stage 1205 — Zero min-height syntax parity across both collapse edges
+
+**STATUS: REGRESSION MATRIX COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Consolidate zero-min-height margin-collapse coverage into one table-driven test in layout_test.go.
+- [x] Cover unitless zero, 0px, and 0% for both first-child top and last-child bottom margin collapse.
+- [x] Assert child-to-parent offset, parent content height, and bottom-margin transfer.
+- [x] Preserve the existing grouped layout test file; no new test file and no production-code change.
+- [ ] Run the focused zero-min-height matrix and existing min-height/max-height margin-collapse barrier tests.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; record actual local results.
+- [ ] Ignore all CI results.
+
+**Test commit:** 6dfd47030b3c21213459791a58f42e94fdaf7c11.
+**Validation note:** source was committed directly to main. No local Go execution is available through the current GitHub connector, so validation remains pending.
