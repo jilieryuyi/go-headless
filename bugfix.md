@@ -534,3 +534,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Follow-up:** The same reported output persisted after the first channel-contract change. Hardened the coordinator to capture `parentDone := ctx.Done()` before creating the internal worker context and to return a parent error only if that parent signal is actually closed. This makes the separation explicit rather than relying on a late `ctx.Err()` read. **Follow-up commit:** `042395c387ce7c78fd398063d863871cb0d74676`. Local validation remains pending.
 
 - **Reproduction triage (2026-12-22):** Inspected the current `main` source and the exact regression test. The test calls `startAsyncScriptResourceFetches(context.Background(), ...)`; therefore `parentDone` is nil. In commit `042395c387ce7c78fd398063d863871cb0d74676`, the coordinator sends a non-nil error only after observing a non-nil, closed parent `Done` channel. The reported aggregate-budget error on `done` is consequently inconsistent with the current committed source/test pair. Do not add another speculative code workaround. First confirm the local checkout contains this commit and rerun the test against that checkout. Local test execution is unavailable through the GitHub repository interface.
+
+
+## BF-070 — Non-finite signed margin lengths contaminate layout geometry
+
+| Field | Details |
+|---|---|
+| Symptom | `margin-top:NaNpx` or infinite signed margin values could be accepted by `strconv.ParseFloat` and propagate NaN/Inf into computed layout coordinates. |
+| Root cause | `layoutSignedLengthValue` checked parse errors but did not reject non-finite float values, unlike the non-negative length and percentage parsers. |
+| Fix | Reject `math.IsNaN` and `math.IsInf` in the shared signed-length parser. Finite negative margins remain supported. |
+| Regression | Added `TestLayoutSignedMarginParserRejectsNonFiniteValues` to `layout_test.go`, covering NaN/+Inf/-Inf parsing and a layout fixture proving invalid margins resolve to zero without contaminating positions. |
+| Validation | Not run in this environment; focused and full local tests remain pending. CI is ignored per current instruction. |
