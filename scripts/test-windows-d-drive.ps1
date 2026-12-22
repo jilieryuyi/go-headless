@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("Full", "BF117", "BF121", "Adjacent")]
+    [ValidateSet("Full", "BF117", "BF121", "Adjacent", "ResponseBody")]
     [string]$TestMode = "Full",
     [string]$WorkRoot = "D:\go-headless-tmp",
     [string]$CacheRoot = "D:\go-headless-cache",
@@ -47,6 +47,10 @@ switch ($TestMode) {
     "Adjacent" {
         $pattern = "^(TestStartAsyncScriptResourceFetches|TestExecuteDocumentScripts|TestFetchAsyncScriptResources|TestPageRuntimeOwner.*(HostCompletion|PendingHostCompletions|QueuedHostCompletions))"
         $testArgs = @("test", "-p", "1", ".", "-run", $pattern, "-count=3", "-v", "-timeout", "90s")
+    }
+    "ResponseBody" {
+        $pattern = "^TestPageResponseBodyFailuresPreserveCommittedState$/^body_exceeds_navigation_limit$"
+        $testArgs = @("test", "-p", "1", ".", "-run", $pattern, "-count=1", "-v", "-timeout", "30s")
     }
 }
 
