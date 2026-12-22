@@ -3980,3 +3980,11 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Fix:** added an early `execution.Record == nil` check returning `script execution has no record` before reading `External` or `SourceURL`.
 - **Commit:** `a76767378e3065e524745ad7e01edbba1cdad10e`.
 - **Validation:** source edit committed; local full-suite test remains pending. CI ignored.
+
+
+## 2026-12-23 — Typed-nil runtime guard in async execution-failure test
+
+- **Finding:** the parser-blocking branch type-asserted `execution.Runtime` to `*headlessjs.Runtime` and only checked the assertion boolean. An interface can contain a typed-nil pointer while the assertion succeeds; calling `runtime.Get` would then panic.
+- **Fix:** the test executor now rejects both a failed assertion and a nil asserted pointer before dereferencing it.
+- **Commit:** `61e4648f05d5541e9891f45ec723d419114309ed`.
+- **Validation:** source edit committed; local full-suite test remains pending. CI ignored.
