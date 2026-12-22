@@ -6115,6 +6115,56 @@ func TestLayoutDisplayContentsPromotedBorderBoxPercentageMinHeightMarginBarrier(
 	}
 }
 
+// Stage 1455: the promoted percentage-min-height barrier must also
+// remain local to a definite-height parent BFC and not disturb its outer flow.
+func TestLayoutDisplayContentsPromotedPercentageMinHeightInsideParentBFC(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; height: 200px; margin-bottom: 7px; }
+		.contents-one, .contents-two { display: contents; }
+		.before { height: 10px; margin-bottom: 10px; }
+		.empty { min-height: 50%; max-height: 0; margin-top: 20px; margin-bottom: 30px; }
+		.after { height: 10px; margin-top: 40px; }
+		.next { height: 10px; margin-top: 13px; }
+	</style></head><body>
+		<div class="parent">
+			<div class="before"></div>
+			<div class="contents-one"><div class="contents-two"><div class="empty"></div></div></div>
+			<div class="after"></div>
+		</div>
+		<div class="next"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 {
+		t.Fatalf("body children = %d, want parent BFC and following sibling", len(body.Children))
+	}
+	parent, next := body.Children[0], body.Children[1]
+	if len(parent.Children) != 3 {
+		t.Fatalf("parent promoted children = %d, want 3", len(parent.Children))
+	}
+	before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
+	if got := empty.Content.Height; got != 100 {
+		t.Errorf("promoted empty content height = %v, want 100 from definite parent BFC height", got)
+	}
+	if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 160 {
+		t.Errorf("internal sibling gap across promoted percentage-min-height block = %v, want 160", got)
+	}
+	if got := parent.Content.Height; got != 200 {
+		t.Errorf("parent BFC content height = %v, want fixed 200", got)
+	}
+	if got := next.Content.Y - (parent.Content.Y + parent.Content.Height); got != 13 {
+		t.Errorf("external gap after parent BFC = %v, want collapsed max(7px, 13px) = 13", got)
+	}
+}
+
 func TestLayoutEmptyBlockMaxHeightControlsMarginCollapse(t *testing.T) {
 	for _, maxHeight := range []string{"0px", "10px"} {
 		t.Run(maxHeight, func(t *testing.T) {
