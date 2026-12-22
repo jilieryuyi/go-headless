@@ -5114,5 +5114,15 @@ go test ./... -count=1 -v -timeout 300s
 | Cover positive/negative adjoining sibling margins | Implemented; validation pending | 100% implementation | Added `TestLayoutAtomicInlineBFCFlattensMixedSignSiblingMarginsThroughContents` to `layout_test.go`. Two visible block descendants are promoted through nested `display:contents` wrappers, with a hidden block between them. |
 | Verify margin-strut extrema and geometry | Implemented; validation pending | 100% implementation | The first sibling's positive bottom margin and second sibling's negative top margin must collapse to the positive maximum plus the negative minimum. Assertions cover both child coordinates, atomic BFC height, and following block position. |
 | Preserve scope and test organization | Complete | 100% | No production layout change and no new test file; coverage remains within supported block-flow layout. |
-| Validate Stage 1697 regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBFCFlattensMixedSignSiblingMarginsThroughContents$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not run or inspect CI. |
+| Validate Stage 1697 regression and full suite | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Stage 1697 is validated; no duplicate test execution. CI ignored. |
 | Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; direct commits to `main`; no new test file or branch. |
+
+### Stage 1698 — Keep margins separate between adjacent atomic inline boxes (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover adjacent atomic inline siblings | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentAtomicInlineBoxesKeepTheirOwnMargins` to `layout_test.go`. The fixture places two non-empty inline-block boxes between ordinary block siblings inside a flow-root parent. |
+| Verify independent margin boundaries | Implemented; validation pending | 100% implementation | Asserts the block-to-atomic, atomic-to-atomic, and atomic-to-block content gaps. Atomic margins must remain separate rather than collapsing with neighboring block or atomic margins. |
+| Preserve scope and test organization | Complete | 100% | No production code changes and no new test file; test stays in the existing layout suite. |
+| Validate Stage 1698 regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentAtomicInlineBoxesKeepTheirOwnMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not run or inspect CI. |
+| Keep tests grouped and work on main | Complete | 100% | Direct commit to `main`; no new test file or branch. |
