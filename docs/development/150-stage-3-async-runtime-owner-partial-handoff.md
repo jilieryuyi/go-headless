@@ -77,3 +77,26 @@ A third review checked the remaining paths that could otherwise strand the coord
 No deterministic production deadlock was established by this audit. The remaining uncertainty is runtime reproduction of the queue-full/partial-acceptance interleaving, not a demonstrated source defect. Do not change queue semantics or mark BF-117 complete without the focused test result and, if failing, its complete goroutine dump.
 
 The current local validation blocker reported by the user was Windows linker temporary-output disk exhaustion. Redirecting `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` to a drive with sufficient free space is an environment workaround; it does not count as a test result.
+
+## Local Windows reproduction instructions
+
+The last reported failure was linker temporary-output disk exhaustion, not a Go test assertion. Before interpreting another test run, redirect Go's temporary files and build cache to a drive with sufficient free space. In PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force D:\go-headless-tmp, D:\go-headless-cache | Out-Null
+$env:TEMP = "D:\go-headless-tmp"
+$env:TMP = "D:\go-headless-tmp"
+$env:GOTMPDIR = "D:\go-headless-tmp"
+$env:GOCACHE = "D:\go-headless-cache"
+
+go test ./... -run '^TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure$' -count=20 -v -timeout 15s
+```
+
+If this focused run passes, run the related async-fetch regressions and then:
+
+```powershell
+go test ./... -count=1 -v -timeout 10s
+go vet ./...
+```
+
+Do not interpret a linker disk-space failure as a product regression, and do not mark BF-117 validated until the focused test actually completes. Keep the full timeout dump if the focused test fails.
