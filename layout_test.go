@@ -10506,3 +10506,56 @@ func TestLayoutParentBFCContainsThreeLevelEmptyBlockMarginStrut(t *testing.T) {
 		})
 	}
 }
+
+
+// Stage 1340: the same nested signed empty-block strut must be contained when
+// the parent establishes its BFC through overflow or layout containment, not
+// only through display: flow-root.
+func TestLayoutParentBFCContainsNestedEmptyBlockStrutAcrossBFCTriggers(t *testing.T) {
+	tests := []struct {
+		name string
+		bfc string
+		wantHeight float64
+	}{
+		{name: "overflow hidden", bfc: "overflow: hidden;", wantHeight: 10},
+		{name: "contain layout", bfc: "contain: layout;", wantHeight: 10},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { ` + tc.bfc + ` min-height: 50%; margin-bottom: 7px; }
+				.outer { margin-top: 30px; margin-bottom: -12px; }
+				.middle { margin-top: 18px; margin-bottom: -8px; }
+				.inner { margin-top: 25px; margin-bottom: -20px; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body>
+				<div class="parent"><div class="outer"><div class="middle"><div class="inner"></div></div></div></div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if got := parent.Content.Height; got != tc.wantHeight {
+				t.Errorf("parent content height = %v, want %v with %s BFC", got, tc.wantHeight, tc.name)
+			}
+			if got := parent.MarginBottom; got != 7 {
+				t.Errorf("parent bottom margin = %v, want 7", got)
+			}
+			wantNextY := parent.Content.Y + parent.Content.Height + 7
+			if got := next.Content.Y; got != wantNextY {
+				t.Errorf("following sibling Y = %v, want %v; nested strut escaped %s BFC", got, wantNextY, tc.name)
+			}
+		})
+	}
+}
