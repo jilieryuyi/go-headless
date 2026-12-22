@@ -2801,3 +2801,12 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Production changes:** None. The existing flattened-child traversal already promotes this child; this stage locks the behavior down with a regression.
 - **Commit:** `ef243b6`.
 - **Validation:** Local focused and full Go tests remain pending user execution. CI ignored.
+
+
+## Stage 1366 — modern inline flow-root display forms
+
+- **Coverage gap:** Atomic inline layout and margin-boundary behavior had direct coverage for the legacy `inline-block` alias, but not for the modern two-keyword display syntax supported by the display classifiers.
+- **Regression:** Added `TestLayoutModernInlineFlowRootSeparatesAdjacentBlockMargins` to the existing `layout_test.go`, with subtests for `inline flow-root` and `flow-root inline`. Both assert the atomic box retains its block child and keeps independent 18px/40px gaps from adjacent block siblings.
+- **Production changes:** None. Existing parsing/classification code already accepts both keyword orders; this stage protects that behavior.
+- **Commit:** `5ae349b`.
+- **Validation:** Local focused/full Go tests remain pending user execution. CI ignored.
