@@ -4687,3 +4687,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production assessment:** Current select on request context, owner context, stop/done, and the unbuffered request channel implements the required cancellation path. No production defect demonstrated; production code unchanged.
 - **Validation:** Test and documentation committed; local focused and full-suite runs pending. GitHub source operations cannot execute Go tests.
 - **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
+
+
+### BF-153 — Runtime-owner shutdown must reject new requests while active work drains
+
+- **Target:** `pageRuntimeOwner.close` and `doForGeneration` stop-channel handoff.
+- **Risk:** Shutdown publishes the stop signal before waiting for the active callback to finish. New requests during that interval must return `errPageRuntimeOwnerClosed` and must not be dispatched.
+- **Regression:** Added `TestPageRuntimeOwnerRejectsRequestsDuringClose` in existing `page_test.go`. It blocks an active callback, starts close, waits for the stop signal, submits another request, verifies rejection/no callback, releases active work, and verifies close completes.
+- **Production assessment:** Existing stop-channel select and owner drain behavior appear to provide the required rejection semantics. No production defect demonstrated; production code unchanged.
+- **Validation:** Implementation committed; local focused and full-suite test runs pending.
+- **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
