@@ -2234,3 +2234,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Fix:** Corrected the expected child counts to one child under outer (middle), two under middle (inner and filler), and one child in each inner/target level. Geometry assertions are unchanged.
 - **Production code:** No change; this was a regression-test fixture assertion bug.
 - **Validation:** Focused and full local Go tests plus vet remain pending. CI ignored.
+
+
+## Stage 1288 — content-box descendant percentage min-height
+
+- **Coverage gap:** Stage 1287 used a border-box descendant. The same definiteness boundary needs coverage with content-box sizing, where incorrect resolution raises the content box directly to 100px.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveDescendantContentBoxMinHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/inner content heights are 400px/200px/40px; inner vertical padding and borders total 30px. Correct behavior leaves the percentage min-height unresolved and preserves 40px natural content.
+- **Production code:** No change; regression coverage only.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1288](docs/development/1288-stage-content-box-descendant-min-height.md).
