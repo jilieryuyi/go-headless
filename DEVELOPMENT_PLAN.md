@@ -4647,7 +4647,7 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Audit Browser.Close reentrancy from OnRequest | Completed | 100% | Confirmed OnRequest dispatch checks the navigation sequence before each observer. Page.Close increments that sequence and cancels the in-flight navigation, so a reentrant Browser.Close must stop the remaining observer batch and leave the previously committed document intact. |
 | Add regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromOnRequestStopsNavigationDispatch in existing page_test.go. It verifies Browser.Close does not deadlock, the next observer is skipped, Navigate reports pre-commit supersession, and the previous Document remains committed. No new test file or production change required. |
-| Validate focused regression and full local suite | Pending user execution | 0% validation | Run the new regression and full suite. CI remains ignored. |
+| Validate focused regression and full local suite | Completed (user-reported) | 100% validation | User reports `go test ./... -count=1 -v -timeout 300s` passed after this regression was added; no repeat run needed. CI remains ignored. |
 
 
 ### Stage 1655 — Browser.Close during CSS @import response observation (2026-12-23)
@@ -4657,3 +4657,14 @@ go test ./... -count=1 -v -timeout 300s
 | Audit close reentrancy during nested stylesheet loading | Completed | 100% review | CSS imports use the navigation-sequence-aware request observer. Closing Browser from that observer invalidates the candidate navigation and causes the remaining observers to be skipped. Candidate-owned resources and the uncommitted Runtime owner are released when Navigate unwinds. |
 | Add grouped regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromCSSImportObserverStopsCandidate to existing page_pipeline_test.go. It verifies the later observer is skipped, the candidate navigation fails, and the previously committed Document is retained. No new test file and no speculative production change. |
 | Validate focused regression and full local suite | Pending user execution | 0% validation | The user's latest full-suite pass predates this new regression. Run the focused regression and full suite before marking this stage validated. CI remains ignored. |
+
+
+### Stage 1656 — Stop CSS import parsing immediately after observer-triggered cancellation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit post-observer work in recursive CSS import loading | Completed | 100% review | Recursive CSS import loading invoked notifyRequest and then proceeded to status handling and StylesheetProcessor.ParseStylesheet without checking whether a synchronous observer had canceled the navigation. The recursive call checked context only later, allowing avoidable parsing of a response after Browser.Close. |
+| Stop canceled import processing at the observer boundary | Implemented; validation pending | 100% implementation | Added a context check immediately after notifyRequest; cancellation now returns the navigation cancellation error before status handling, parsing, or recursive expansion. |
+| Add regression for suppressed parser invocation | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing to existing page_pipeline_test.go. A recording processor proves /main.css is parsed but the imported /theme.css is not parsed after its observer closes Browser. It also verifies the previously committed Document is preserved. No new test file. |
+| Validate focused regression and full local suite | Awaiting user local run | 0% validation | Run the focused test repeatedly and the full local suite. CI remains ignored. |
+| Keep work on main and group tests by module | Complete | 100% | No new test file; CI ignored. |
