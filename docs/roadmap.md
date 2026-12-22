@@ -13652,5 +13652,5 @@ Status: regression committed; local validation pending.
 - [x] Correct both zero-min-height cases to expect 10px parent content height because the in-flow child has `height: 10px`; a zero minimum does not erase natural content height.
 - [x] Correct the stale test comment so it states that min-height does not prevent first-child top-margin collapse.
 - [x] Keep the correction in the existing `layout_test.go` test table; no new test file.
-- [ ] Reproduce and isolate `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` timeout using the complete goroutine dump; inspect cancellation/interrupt handoff and navigation commit lock ordering before changing runtime code.
+- [ ] Reproduce and isolate `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` timeout using the complete goroutine dump; inspect cancellation/interrupt handoff and navigation commit lock ordering before changing runtime code. The focused test now prints all goroutine stacks on each bounded timeout (diagnostic commit `4b5bc35`).
 - [ ] Run the focused layout regression and the page concurrency test independently, then full Go tests and vet; record actual local results. Ignore CI results.
