@@ -1039,8 +1039,18 @@ func (p *Page) notifyChange(document *Document) {
 
 // notifyChangeSync dispatches callbacks without consulting the Runtime owner.
 // It is used after owner requests have completed and by the navigation commit.
+func (p *Page) isClosed() bool {
+	if p == nil {
+		return true
+	}
+	p.navMu.Lock()
+	closed := p.closed
+	p.navMu.Unlock()
+	return closed
+}
+
 func (p *Page) notifyChangeSync(document *Document) {
-	if p == nil || document == nil {
+	if p == nil || document == nil || p.isClosed() {
 		return
 	}
 	p.jsMu.Lock()
@@ -1051,11 +1061,11 @@ func (p *Page) notifyChangeSync(document *Document) {
 	callbacks := append([]func(*Document){}, p.onChange...)
 	p.jsMu.Unlock()
 	for _, callback := range callbacks {
-		// An earlier callback may synchronously replace the active document.
+		// A callback may replace the active document or close the Page.
 		p.jsMu.Lock()
 		active := p.document == document
 		p.jsMu.Unlock()
-		if !active {
+		if !active || p.isClosed() {
 			return
 		}
 		callback(document)
@@ -1063,7 +1073,7 @@ func (p *Page) notifyChangeSync(document *Document) {
 }
 
 func (p *Page) notifyLoad(document *Document) {
-	if p == nil || document == nil { return }
+	if p == nil || document == nil || p.isClosed() { return }
 	p.jsMu.Lock()
 	if p.document != document {
 		p.jsMu.Unlock()
@@ -1073,12 +1083,12 @@ func (p *Page) notifyLoad(document *Document) {
 	p.jsMu.Unlock()
 
 	for _, callback := range callbacks {
-		// A callback may synchronously navigate. Stop dispatching callbacks
-		// for this document once it is no longer the active page.
+		// A callback may navigate or close the Page. Do not dispatch stale
+		// lifecycle notifications after either transition.
 		p.jsMu.Lock()
 		active := p.document == document
 		p.jsMu.Unlock()
-		if !active { return }
+		if !active || p.isClosed() { return }
 		callback(p)
 	}
 }
