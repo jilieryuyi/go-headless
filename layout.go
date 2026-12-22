@@ -245,6 +245,17 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		contentHeight -= lastChildBox.bottomMarginStrut.value()
 		box.MarginBottom = collapseVerticalMargins(box.MarginBottom, lastChildBox.MarginBottom)
 		box.bottomMarginStrut = box.bottomMarginStrut.addStrut(lastChildBox.bottomMarginStrut)
+		// An unresolved percentage min-height computes to zero. When the
+		// parent's top edge also collapses with its first child, the last
+		// child's bottom margin first collapses into the parent's own bottom
+		// margin. Only that resulting parent margin adjoins the next sibling;
+		// do not leak the child's original positive/negative extrema past the
+		// parent boundary.
+		if collapseFirstChildTop && !hasDefiniteHeight {
+			if _, unresolvedPercentage := layoutPercentValue(style["min-height"]); unresolvedPercentage {
+				box.bottomMarginStrut = newVerticalMarginStrut(box.MarginBottom)
+			}
+		}
 	}
 	if heightSpecified {
 		contentHeight = contentHeightForChildren
