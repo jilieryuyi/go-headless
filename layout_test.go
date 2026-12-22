@@ -10243,3 +10243,59 @@ func TestLayoutIndefinitePercentageMinHeightParentBFCContainsNegativeLastChildBo
 		})
 	}
 }
+
+// Stage 1335: an empty ordinary child collapses its own signed vertical
+// margins into one strut, but the parent BFC must contain that strut.
+func TestLayoutParentBFCContainsEmptyChildSignedMarginStrut(t *testing.T) {
+	tests := []struct {
+		name string
+		bfc  string
+		top  string
+		bottom string
+		wantHeight float64
+	}{
+		{name: "overflow hidden mixed-sign", bfc: "overflow: hidden;", top: "20px", bottom: "-10px", wantHeight: 10},
+		{name: "flow-root mixed-sign", bfc: "display: flow-root;", top: "20px", bottom: "-10px", wantHeight: 10},
+		{name: "overflow hidden negative", bfc: "overflow: hidden;", top: "-20px", bottom: "-10px", wantHeight: -20},
+		{name: "flow-root positive", bfc: "display: flow-root;", top: "20px", bottom: "10px", wantHeight: 20},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { min-height: 50%; margin-bottom: 7px; ` + tc.bfc + ` }
+				.empty { height: 0; margin-top: ` + tc.top + `; margin-bottom: ` + tc.bottom + `; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body>
+				<div class="parent"><div class="empty"></div></div>
+				<div class="next"></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
+			}
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 {
+				t.Fatalf("parent children = %d, want one empty child", len(parent.Children))
+			}
+			if got := parent.Content.Height; got != tc.wantHeight {
+				t.Errorf("parent content height = %v, want %v from contained empty-child margin strut", got, tc.wantHeight)
+			}
+			if got := parent.MarginBottom; got != 7 {
+				t.Errorf("parent bottom margin = %v, want 7", got)
+			}
+			wantNextY := parent.Content.Y + parent.Content.Height + 7
+			if got := next.Content.Y; got != wantNextY {
+				t.Errorf("following sibling Y = %v, want %v after parent BFC boundary", got, wantNextY)
+			}
+		})
+	}
+}
