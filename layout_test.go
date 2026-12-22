@@ -12046,10 +12046,10 @@ func TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins(t
 		firstBottom, atomicTop, atomicBottom, lastTop, childHeight, childMarginTop, childMarginBottom, wantAtomicHeight float64
 		wantLeading, wantTrailing float64
 	}{
-		{name: "positive margins", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 10, wantLeading: 30, wantTrailing: 40},
-		{name: "negative margins", firstBottom: -12, atomicTop: -18, atomicBottom: -15, lastTop: -25, childHeight: 10, wantLeading: -30, wantTrailing: -40},
-		{name: "mixed margins with negative leading gap", firstBottom: 12, atomicTop: -18, atomicBottom: -15, lastTop: 25, childHeight: 10, wantLeading: -6, wantTrailing: 10},
-		{name: "mixed margins with positive leading gap", firstBottom: -12, atomicTop: 18, atomicBottom: 15, lastTop: -25, childHeight: 10, wantLeading: 6, wantTrailing: -10},
+		{name: "positive margins", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 10, wantAtomicHeight: 10, wantLeading: 30, wantTrailing: 40},
+		{name: "negative margins", firstBottom: -12, atomicTop: -18, atomicBottom: -15, lastTop: -25, childHeight: 10, wantAtomicHeight: 10, wantLeading: -30, wantTrailing: -40},
+		{name: "mixed margins with negative leading gap", firstBottom: 12, atomicTop: -18, atomicBottom: -15, lastTop: 25, childHeight: 10, wantAtomicHeight: 10, wantLeading: -6, wantTrailing: 10},
+		{name: "mixed margins with positive leading gap", firstBottom: -12, atomicTop: 18, atomicBottom: 15, lastTop: -25, childHeight: 10, wantAtomicHeight: 10, wantLeading: 6, wantTrailing: -10},
 		{name: "empty atomic child", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, wantAtomicHeight: 0, wantLeading: 30, wantTrailing: 40},
 		{name: "empty child positive margins collapse internally", firstBottom: 12, atomicTop: 18, atomicBottom: 15, lastTop: 25, childHeight: 0, childMarginTop: 7, childMarginBottom: 11, wantAtomicHeight: 11, wantLeading: 30, wantTrailing: 40},
 	}

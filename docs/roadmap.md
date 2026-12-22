@@ -14892,3 +14892,12 @@ Status: regression committed; local validation pending.
 | Verify empty child margins are contained and internally collapsed by a hidden promoted inline flow-root | Regression committed; local validation pending | 100% test implementation | Extended the existing grouped regression in layout_test.go with a zero-height child carrying 7px/11px vertical margins. It asserts the child remains zero-height, the BFC content height is 11px, and external sibling gaps remain 30px/40px for both display keyword orders. No production change or new test file. CI ignored. |
 
 - [Stage 1462 record](development/1462-stage-empty-child-margins-hidden-promoted-inline-flow-root.md)
+
+
+### Stage 1463 — correct atomic inline flow-root height expectations
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix hidden promoted inline flow-root regression expectations after reported geometry assertion failures | Test expectation fix committed; local validation pending | 100% implementation | Explicitly set atomic content height to 10px for each non-empty 10px child case; retain 0px for empty child and 11px for the empty child with 7px/11px margins. Child and container heights are asserted separately. No production code change or new test file. CI ignored. |
+
+- [Stage 1463 record](development/1463-stage-hidden-promoted-inline-flow-root-height-expectations.md)

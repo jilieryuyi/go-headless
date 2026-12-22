@@ -2192,3 +2192,15 @@ Record: docs/development/1461-stage-empty-hidden-promoted-inline-flow-root.md.
 - [x] Ignore CI results as a development gate.
 
 Record: docs/development/1462-stage-empty-child-margins-hidden-promoted-inline-flow-root.md.
+
+
+### Stage 1463 — correct atomic inline flow-root height expectations
+
+- [x] Set expected atomic content height to 10px for the four non-empty 10px child cases.
+- [x] Preserve 0px for the empty child and 11px for the empty child with 7px/11px adjoining margins.
+- [x] Assert atomic container height independently from its child content height.
+- [x] Keep the fix in layout_test.go; no production change or new test file.
+- [ ] Re-run focused regression and full local test suite; validation pending.
+- [x] Ignore CI results as a development gate.
+
+Record: docs/development/1463-stage-hidden-promoted-inline-flow-root-height-expectations.md.
