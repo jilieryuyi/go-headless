@@ -3573,3 +3573,14 @@ Focused validation: `go test . -run '^TestPageJavaScriptExecutionHonorsContextCa
 | Establish the actual production deadlock and apply a behavior fix | Awaiting watchdog output | 0% | The user-provided package timeout stack is truncated and does not identify the blocked test frame. No production lock changes were made without a demonstrated cycle. |
 
 Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
+
+
+### Stage 1598 — Bound deferred-fetch async HTTP failure regression cleanup (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve fetcher and Runtime-owner diagnostics at scheduler checkpoints | Implemented | 100% | Existing 3-second bounds still capture started paths, active/max fetches, completion queue occupancy, and goroutine stacks for script execution and lifecycle reads. |
+| Cover stalls after the assertions, including deferred cleanup | Implemented | 100% | Added a 6-second whole-test watchdog around the existing regression so hangs in deferred Runtime-owner or navigation-candidate cleanup emit a goroutine dump before the package-wide timeout. |
+| Identify and fix the production scheduler/cleanup defect | Awaiting complete focused output | 0% | The supplied package timeout stack is truncated and does not identify whether the stall is in execution, lifecycle read, or deferred cleanup. No production behavior changed without that evidence. |
+
+Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`. Local execution pending. CI ignored completely.
