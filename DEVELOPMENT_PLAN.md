@@ -2458,3 +2458,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Ensure a failed accessor-barrier handoff releases the HTTP handler and leaves time for the test to exit before the repository's 10-second test timeout | Test cleanup bounded; local validation pending | 100% test implementation | The accessor goroutine now defers the once-guarded release on every exit path, its request-arrival wait is 3 seconds, and the navigation sequence context is 6 seconds. This avoids a barrier timeout leaving navigation blocked until the same 10-second deadline used by the full suite. No production code changes and no new test file. Focused repeated and full local tests remain pending. CI ignored.
+
+### Stage 1496 — close page during an in-flight navigation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify `Page.Close()` cancels a streaming candidate navigation, prevents its commit, preserves the last committed accessor snapshot, and rejects later navigation attempts | Regression test added; local validation pending | 100% test implementation | Added `TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot` to the existing `page_test.go`. It establishes a stable document, pauses a candidate response during body streaming, calls `Page.Close()`, verifies navigation and the HTTP handler observe cancellation, checks the stable document/URL/title/status/header remain readable, and confirms subsequent `Navigate` is rejected. Inspection of `Navigate`/`Close` confirms sequence invalidation occurs under `navMu` and commit rechecks the sequence before swapping the document. No production change and no new test file. Focused and full local test runs pending. CI ignored. |
