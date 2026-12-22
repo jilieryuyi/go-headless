@@ -12087,3 +12087,20 @@ Status: regression committed; local validation pending.
 **Validation note:** the GitHub connector cannot execute the local Go test suite; both test commands remain pending in the user's checkout.
 
 **Follow-up regression maintenance:** corrected the grouped test's expected child count after adding the fourth RTL-containing-block case; commit `3eeda5a3eb0dcfd6d6faddcf43d222e374d8b5bb`.
+
+
+### Stage 1234 — RTL over-constraint regression expectation correction
+
+**STATUS: TEST EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING.**
+
+- [x] Re-evaluate the CSS width equation from the reported actual and expected values.
+- [x] Confirm the 400px containing block, 450px width, and 20px/30px margins leave -100px free space.
+- [x] Correct both RTL-containing-block expected left margins from -70px to -80px (20px - 100px).
+- [x] Keep the correction in the existing layout_test.go; no production change and no new test file.
+- [x] Record BF-094 in bugfix.md and update DEVELOPMENT_PLAN.md.
+- [ ] Run `go test ./... -run '^TestLayoutRTLHorizontalAutoMarginsAndOverconstraint$' -count=1 -v`.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s` and report actual output.
+- [ ] Ignore all CI results.
+
+**Regression commit:** ff712e31c712e916ed3115c43c7712d3e5156681.
+**Validation note:** local Go execution is not available through the GitHub connector. The reported arithmetic mismatch is addressed in the expected values; both test commands remain pending.
