@@ -1,6 +1,6 @@
 # Stage 1481 — hidden siblings adjacent to flattened BFC boundaries
 
-- [x] Add top-edge coverage where a hidden leading sibling precedes a BFC promoted through `display:contents`, followed by another in-flow block.
+- [x] Add top-edge coverage where a hidden leading sibling precedes a BFC promoted through nested `display:contents`, followed by another in-flow block.
 - [x] Add bottom-edge coverage where a hidden trailing sibling follows a BFC promoted through `display:contents`, preceded by another in-flow block.
 - [x] Assert hidden siblings do not allow margin-strut collection to skip across the BFC boundary.
 - [x] Use opposing extreme hidden-sibling margins (+500px top / -600px bottom) to verify neither positive nor negative extrema leak into either outer edge.
