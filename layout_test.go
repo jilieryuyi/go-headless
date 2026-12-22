@@ -7004,3 +7004,62 @@ func TestLayoutNestedBFCAndDisplayContentsPercentageWidthReference(t *testing.T)
 		t.Errorf("display:contents promoted target width/x = (%v,%v), want (600,0)", promoted.Content.Width, promoted.Content.X)
 	}
 }
+
+
+// Stage 1263: percentage width constraints use the final content width of
+// constrained border-box BFC ancestors as the containing-block reference.
+func TestLayoutNestedBorderBoxBFCUsesFinalContentWidthForPercentages(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; box-sizing: border-box; width: 1000px; max-width: 75%; padding-left: 20px; padding-right: 20px; border-left: 2px solid; border-right: 2px solid; }
+		.middle { display: flow-root; box-sizing: border-box; width: 50%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; }
+		.target { display: flow-root; box-sizing: border-box; width: 50%; min-width: 75%; max-width: 60%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; height: 10px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 || len(boxes[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested border-box BFC layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	// Outer border-box max-width is 600px; subtracting 44px edges leaves
+	// 556px content. Middle is 50% of 556 = 278px border-box, leaving
+	// 254px content after its 24px edges. Target min-width is 75% of
+	// 254 = 190.5px border-box, leaving 166.5px content after 24px edges.
+	if outer.Content.Width != 556 { t.Errorf("outer content width = %v, want 556", outer.Content.Width) }
+	if middle.Content.Width != 254 { t.Errorf("middle content width = %v, want 254", middle.Content.Width) }
+	if target.Content.Width != 166.5 { t.Errorf("target content width = %v, want 166.5", target.Content.Width) }
+	if target.PaddingLeft != 10 || target.PaddingRight != 10 || target.BorderLeft != 2 || target.BorderRight != 2 {
+		t.Errorf("target edges changed: padding=(%v,%v), border=(%v,%v)", target.PaddingLeft, target.PaddingRight, target.BorderLeft, target.BorderRight)
+	}
+}
+
+// Stage 1263: overflow establishes a BFC without changing the containing
+// block's content-box percentage reference for descendant width constraints.
+func TestLayoutOverflowBFCPercentageMinMaxUsesContentWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; width: 800px; padding-left: 20px; padding-right: 20px; border-left: 2px solid; border-right: 2px solid; }
+		.scroller { overflow: hidden; box-sizing: border-box; width: 50%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; }
+		.target { display: flow-root; box-sizing: border-box; width: 20%; min-width: 75%; max-width: 60%; padding-left: 10px; padding-right: 10px; border-left: 2px solid; border-right: 2px solid; height: 10px; }
+	</style></head><body><div class="parent"><div class="scroller"><div class="target"></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 || len(boxes[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected overflow BFC layout: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	scroller := parent.Children[0]
+	target := scroller.Children[0]
+	// Parent content width is 800px. Scroller border-box width is 400px,
+	// so its content width is 376px. Target min-width is 75% of 376
+	// (282px border-box), less 24px edges = 258px content.
+	if parent.Content.Width != 800 { t.Errorf("parent content width = %v, want 800", parent.Content.Width) }
+	if scroller.Content.Width != 376 { t.Errorf("overflow BFC content width = %v, want 376", scroller.Content.Width) }
+	if target.Content.Width != 258 { t.Errorf("overflow BFC descendant content width = %v, want 258", target.Content.Width) }
+}
