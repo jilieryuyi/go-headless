@@ -2419,3 +2419,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Keep concurrent page-accessor/navigation coverage meaningful without making the full suite spend excessive time repeatedly rebuilding documents and runtimes | Test workload adjusted; local validation pending | 100% test implementation | Reduced the stress test from 40 full navigations and 500 accessor sweeps to 8 navigations and 200 accessor sweeps. The test still runs both goroutines concurrently and checks the final committed page state. This is a bounded regression test, not evidence that a lock deadlock has been ruled out; focused execution with a longer timeout remains required. No production synchronization code changed. CI ignored. |
+
+### Stage 1490 — sample expensive layout accessor during concurrent navigation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep all public page accessors under concurrent navigation while bounding repeated full layout calculations | Test workload refined; local validation pending | 100% test implementation | Reduced accessor sweeps from 200 to 40 and samples `Page.Layout()` every tenth sweep (4 concurrent layout calculations). Other accessors remain exercised on every sweep; navigation remains at 8 iterations. Code inspection confirmed `Page.Layout()` holds `jsMu` while calculating the full document layout, so repeating it 200 times was unnecessary load in this lock-contention regression. No production synchronization changes. CI ignored. |
