@@ -14094,3 +14094,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local tests; record actual results. CI ignored.
 
 - [Stage 1249 — Constrained containing-block width](development/1249-stage-constrained-width-promoted-bfc-margins.md)
+
+
+### Stage 1250 — Percentage margins after max-width clamping
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover auto width constrained by a border-box `max-width` with horizontal padding.
+- [x] Assert the used content width is 360px and promoted BFC percentage margins are 36px/18px.
+- [x] Assert descendant containment, parent auto height, and following sibling geometry.
+- [x] Keep the regression in `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1250 — Percentage margins after max-width clamping](development/1250-stage-percentage-margins-after-max-width.md)
