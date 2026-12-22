@@ -3272,3 +3272,12 @@ No source change in this stage: current evidence is insufficient to safely chang
 |---|---|---:|---|
 | Make `TestPageConcurrentCloseWaitsForCleanup` cover a live idle Runtime owner | Implemented; local validation pending | 100% implementation | Source inspection found the test's fresh Page had `jsOwner == nil`, despite its comment describing Runtime-owner detachment. The existing test now installs an idle owner for generation 1 before holding `jsMu`, so the first Close must stop/wait for the owner before it can proceed to page-state cleanup; the test also asserts `owner.done` is closed after both Close calls return. Changes stay in existing `page_test.go`; no production lock changes or new test files. |
 | Verify focused regression and full suite locally | Awaiting user output | 0% | Run the focused test repeatedly, then the requested full test command. CI ignored. |
+
+
+
+### Stage 1575 — make Runtime-owner-before-jsMu ordering assertion deterministic (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Assert the owner exits while the test still holds `page.jsMu` | Implemented; local validation pending | 100% implementation | Strengthened Stage 1574: after confirming the second Close remains blocked, the test now waits for `owner.done` before releasing `jsMu`. This proves owner shutdown is not serialized behind the page-state lock. The final post-close owner assertion remains as an additional invariant. Existing `page_test.go` only; no production code or new test file. |
+| Focused and full local test validation | Awaiting user output | 0% | Run the focused test repeatedly and then the full test suite. CI ignored. |
