@@ -9983,3 +9983,91 @@ func TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime(t *testing.T) {
 		t.Fatalf("wake checkpoint count = %d, want exactly 1", got)
 	}
 }
+
+
+func TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 66, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 66, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	var firstApply atomic.Int32
+	var firstDiscard atomic.Int32
+	var nextApply atomic.Int32
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 66,
+		kind:       "apply-and-discard-panic",
+		apply: func(*headlessjs.Runtime, any, error) {
+			firstApply.Add(1)
+			panic("apply callback sentinel")
+		},
+		discard: func(err error) {
+			firstDiscard.Add(1)
+			if err == nil || !strings.Contains(err.Error(), "apply callback sentinel") {
+				t.Errorf("discard error = %v, want recovered apply panic", err)
+			}
+			panic("discard callback sentinel")
+		},
+	}); err != nil {
+		t.Fatalf("enqueue panicking completion: %v", err)
+	}
+
+	nextApplied := make(chan struct{}, 1)
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 66,
+		kind:       "after-discard-panic",
+		apply: func(*headlessjs.Runtime, any, error) {
+			nextApply.Add(1)
+			nextApplied <- struct{}{}
+		},
+	}); err != nil {
+		t.Fatalf("enqueue follow-up completion: %v", err)
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not finish")
+	}
+	select {
+	case <-nextApplied:
+	case <-time.After(time.Second):
+		t.Fatal("owner stopped servicing completions after discard callback panic")
+	}
+
+	if got := firstApply.Load(); got != 1 {
+		t.Fatalf("first apply count = %d, want exactly 1", got)
+	}
+	if got := firstDiscard.Load(); got != 1 {
+		t.Fatalf("first discard count = %d, want exactly 1", got)
+	}
+	if got := nextApply.Load(); got != 1 {
+		t.Fatalf("follow-up apply count = %d, want exactly 1", got)
+	}
+}
