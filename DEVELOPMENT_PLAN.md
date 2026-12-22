@@ -4934,3 +4934,14 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve implementation scope | Complete | 100% | This is a regression matrix for already-classified BFC boundaries; it does not claim flex/grid layout algorithms or out-of-flow positioning are implemented. No production behavior changed and no new test file was created. |
 | Validate focused matrix and full local suite | Pending user execution | 0% | Run go test ./... -run '^TestLayoutBFCTriggersContainDescendantMarginsAndPreserveSiblingFlow$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. Do not inspect or report CI. |
 | Keep changes on main and tests grouped | Complete | 100% | Directly updated main; reused layout_test.go. |
+
+
+### Stage 1681 — Accept legacy overlay overflow values in CSS parsing (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose computed-axis regression | Completed | 100% | The overflow-axis computation already handled overlay, but CSS declaration validation rejected it. Invalid declarations were discarded, leaving both axes at their initial visible values. |
+| Fix overflow keyword validation | Implemented; validation pending | 100% implementation | Added the legacy overlay keyword to the accepted values for overflow, overflow-x, and overflow-y. Existing BFC classification and cross-axis computation already treat overlay as a scroll-container value. |
+| Regression coverage | Existing cases retained | 100% | Reuses the two overlay cases in TestLayoutChildlessOverflowClipMarginsUseComputedAxes; no new test file or redundant test added. |
+| Validate focused regression and full suite | Pending user execution | 0% validation | Run go test ./... -run '^TestLayoutChildlessOverflowClipMarginsUseComputedAxes$' -count=1 -v, then go test ./... -count=1 -v -timeout 300s. Ignore CI. |
+| Branch and file discipline | Complete | 100% | Direct main update; production fix in css.go, tests remain grouped in layout_test.go. |
