@@ -1027,7 +1027,7 @@ func validCSSPropertyValue(property, value string) bool {
 	}
 	for _, part := range parts {
 		switch asciiLower(part) {
-		case "visible", "hidden", "clip", "scroll", "auto", "inherit", "initial", "unset":
+		case "visible", "hidden", "clip", "scroll", "auto", "overlay", "inherit", "initial", "unset":
 		default:
 			return false
 		}
