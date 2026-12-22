@@ -2703,3 +2703,36 @@ func TestLayoutHiddenBFCBorderedOrdinaryBlockBetweenBFCs(t *testing.T) {
  }
  if outer.Content.Height != 62 { t.Errorf("outer height = %v, want 62", outer.Content.Height) }
 }
+
+
+// Stage 1155: a positive minimum height separates an ordinary block's margin struts.
+func TestLayoutHiddenBFCMinHeightOrdinaryBlockBetweenBFCs(t *testing.T) {
+ source := `<html><head><style>
+ body { margin: 0; }
+ .outer { visibility: hidden; overflow: hidden; }
+ .before, .after { overflow: hidden; height: 10px; }
+ .before { margin-bottom: 20px; }
+ .middle { margin-top: 30px; margin-bottom: -5px; min-height: 5px; }
+ .after { margin-top: 10px; }
+ </style></head><body><div class="outer">
+ <div class="before"></div><div class="middle"></div><div class="after"></div>
+ </div></body></html>`
+ doc, err := parseDocument(strings.NewReader(source))
+ if err != nil { t.Fatal(err) }
+ boxes, err := doc.Layout(800, 600)
+ if err != nil { t.Fatal(err) }
+ body := boxes[0].Children[0]
+ if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+  t.Fatalf("unexpected layout structure: %+v", body.Children)
+ }
+ outer := body.Children[0]
+ before, middle, after := outer.Children[0], outer.Children[1], outer.Children[2]
+ if middle.Content.Height != 5 { t.Errorf("middle content height = %v, want 5", middle.Content.Height) }
+ if got := middle.Content.Y - (before.Content.Y + before.Content.Height); got != 30 {
+  t.Errorf("before-to-middle gap = %v, want 30", got)
+ }
+ if got := after.Content.Y - (middle.Content.Y + middle.Content.Height); got != 5 {
+  t.Errorf("middle-to-after gap = %v, want 5", got)
+ }
+ if outer.Content.Height != 60 { t.Errorf("outer height = %v, want 60", outer.Content.Height) }
+}
