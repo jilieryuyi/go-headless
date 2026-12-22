@@ -5026,3 +5026,20 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Next investigation if the patch is present:** Determine which path rejects the second async response or terminates the worker pool. Instrument/trace the worker fetch result, `asyncScriptBudget.Used()`, `asyncCommittedSourceBytes`, `committedAggregateBytes`, `candidate.budget.Reserve`, and Runtime-owner completion error; retain the original test's exact byte/resource-count expectations.
 - **Tests:** Existing regression remains in `page_pipeline_test.go`; no new test file.
 - **CI:** Ignored completely.
+
+
+
+### BF-182 — Async sibling reservations incorrectly rejected committed async script execution — CLOSED
+
+- **Symptom:** `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` expected 12,582,947 committed bytes but observed only 4,194,339.
+- **Root cause and implementation:** Async completion execution had reintroduced uncommitted sibling reservations after the commit-time check. Stage 1672 / commit `841232c0dc695bc8db05e21b7326431d73b7671e` separated async execution accounting from required/defer/inline reservation accounting.
+- **Validation:** User subsequently reported the complete local suite `go test ./... -count=1 -v -timeout 300s` passed. The original exact byte-count/resource-count assertion remains intact.
+- **Status:** Closed by user-reported full-suite pass. CI ignored completely.
+
+
+### BF-183 — Repeated required-fetch-wins regression after async execution accounting change — CLOSED
+
+- **Symptom:** The same regression was reported again with 4,194,339 committed bytes instead of 12,582,947.
+- **Investigation:** Current-main code contained the Stage 1672 accounting switch. The failure was left open pending an exact local revision discriminator; no further production edit was made in response to the repeated report.
+- **Validation:** User subsequently reported the complete local suite `go test ./... -count=1 -v -timeout 300s` passed. This closes the reported regression for the current working revision; do not rerun the already-passed suite.
+- **Status:** Closed by user-reported full-suite pass. CI ignored completely.
