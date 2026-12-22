@@ -589,3 +589,11 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 - **Root cause:** The `owner.do(...)` barrier call in `TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary` ended with a bare closing parenthesis. Its error clause and assertion were missing, leaving the following `if got := applied.Load()` syntactically invalid.
 - **Fix:** Restored the `}); err != nil` clause and an explicit `t.Fatalf` for a failed owner barrier. Kept the test in the existing `page_pipeline_test.go`.
 - **Status:** Fix committed; local Go validation pending. CI ignored.
+
+
+## BF-076 — Script error-handler helper call retained an obsolete error clause
+
+- **Failure:** `go test ./... -count=1 -v -timeout 10s` failed to compile at `page_pipeline_test.go:7993` with `nil (untyped nil) is not a type`.
+- **Root cause:** The test had been converted from an inline `owner.do` setup to `installScriptOnErrorHandler`, which returns no value, but the old `); err != nil { ... }` suffix remained after the helper call.
+- **Fix:** Removed the obsolete error clause. The helper itself performs owner validation and fails the test if setup fails.
+- **Status:** Fix committed; local Go validation pending. CI ignored.
