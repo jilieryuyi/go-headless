@@ -12375,3 +12375,15 @@ Status: regression committed; local validation pending.
 - **Fix:** Replaced both guards with stepwise traversal and named checks: document roots, outer → middle (one child), middle → wrapper/filler (two children), wrapper → inner, inner → target, target → content (one child at each step).
 - **Geometry assertions:** Unchanged. **Production layout code:** Unchanged.
 - **Validation:** User-reported full-suite run exposed both guard failures; focused and full reruns after this correction are pending.
+
+### Stage 1291 — transitive definiteness isolation for resolved percentage min-height
+
+- [x] Add `TestLayoutNestedBFCResolvedPercentageMinHeightDoesNotResolveGrandchildPercentageMinHeight` to the existing `layout_test.go`.
+- [x] Cover an intermediate auto-height BFC whose 50% min-height resolves to 200px against a definite 400px ancestor.
+- [x] Add a further auto-height BFC wrapper with 170px natural content to prove its used auto height does not establish definiteness for the inner percentage min-height.
+- [x] Assert outer/middle/wrapper/inner content heights of 400px/200px/170px/40px and 30px inner vertical edges; assert deeper percentage height remains 40px.
+- [x] Keep tests grouped; no new test file and no production layout change.
+- [ ] Run focused regression and full local Go tests.
+- [ ] Run `go vet ./...` and record actual local output.
+- **Status:** regression and tracking docs committed; local validation pending. CI ignored.
+- **Detailed plan:** [1291-stage-transitive-bfc-percentage-min-height.md](1291-stage-transitive-bfc-percentage-min-height.md).
