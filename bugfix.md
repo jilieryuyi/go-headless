@@ -4169,3 +4169,8 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 **Change:** Hardened the existing test in `page_test.go` (no new test file): run the infinite-loop Eval in a goroutine, fail after 2 seconds with `pageTestGoroutineDump()`, require `context.DeadlineExceeded`, bound deferred Browser.Close to 2 seconds, and retain the post-cancellation `40 + 2` recovery assertion.
 
 **Status:** Diagnostic hardening committed; root cause is not yet established. Do not treat this as a production fix. Next step is to run the focused test repeatedly and use the newly emitted complete goroutine dump if it fails.
+
+
+### BF-128 follow-up — distinguish cancellation from Runtime-reuse stalls
+
+Review of the hardened test found that only the initial infinite-loop Eval had a bounded wait. The subsequent `40 + 2` recovery Eval still ran synchronously and could itself account for the package-level timeout. Updated the same test to run recovery Eval in a goroutine with a 2-second deadline and full goroutine dump. This distinguishes a stuck cancellation from a Runtime that fails to become reusable after interruption. No production synchronization change is justified until the specific phase and blocked goroutine are identified.
