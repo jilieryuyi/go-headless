@@ -5687,3 +5687,21 @@ go test ./... -count=1 -v -timeout 300s
 | Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four combinations are consolidated in layout_width_constraints_test.go; no new test file or production-code change. |
 | Validate Stage 1742 | Awaiting user execution | 0% | Run the focused Stage 1742 test; if it passes, run the full suite. CI is ignored. |
 
+
+
+### Stage 1630 — Prove shutdown discard callbacks run outside the completion lock (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit shutdown queue-detach and callback ordering | Complete | 100% | `closePendingHostCompletions` marks the queue closed and detaches pending entries under `completionMu`, then invokes host discard callbacks after unlocking. This prevents host callbacks from deadlocking if they re-enter owner APIs. |
+| Add deterministic reentrant-discard regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerDiscardsCompletionsOutsideLock` to existing `page_test.go`. It holds an active owner request, queues a completion, starts shutdown, and has the discard callback re-enter `enqueueNextHostCompletion`; the nested enqueue must promptly return `errPageRuntimeOwnerClosed`. No new test file and no production behavior change. |
+| Validate focused regression and related completion tests | Awaiting user local run | 0% | Run the new regression with a focused 15s timeout, then the related completion/shutdown tests and full suite with 60s. |
+| Preserve grouped tests and ignore CI | Complete | 100% | All coverage remains in `page_test.go`; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerDiscardsCompletionsOutsideLock$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerDiscardsCompletionsOutsideLock|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
