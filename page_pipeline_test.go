@@ -9340,9 +9340,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 	)
 	if err != nil {
 		close(acceptedRelease)
-	t.Logf("%s", diagnosticDump("first completion accepted; second fetch still gated", results, done))
 		close(rejectedRelease)
-	t.Logf("%s", diagnosticDump("second completion released for queue-full rejection", results, done))
 		close(release)
 		t.Fatalf("start async fetches: %v", err)
 	}
@@ -9368,6 +9366,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	}
 	close(acceptedRelease)
+	t.Logf("%s", diagnosticDump("first completion accepted; second fetch still gated", results, done))
 
 	deadline := time.After(2 * time.Second)
 	for len(owner.completions) != cap(owner.completions) {
@@ -9375,11 +9374,12 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		case <-deadline:
 			close(rejectedRelease)
 			close(release)
-			t.Fatalf("first async completion did not occupy the final queue slot: queued=%d capacity=%d ownerExecuting=%v\n%s", len(owner.completions), cap(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
+			t.Fatalf("first async completion did not occupy the final queue slot: queued=%d capacity=%d ownerExecuting=%v\n%s", len(owner.completions), cap(owner.completions), owner.executing.Load(), diagnosticDump("timeout", results, done))
 		case <-time.After(time.Millisecond):
 		}
 	}
 	close(rejectedRelease)
+	t.Logf("%s", diagnosticDump("second completion released for queue-full rejection", results, done))
 
 	select {
 	case result := <-results:
@@ -9393,7 +9393,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	case <-time.After(2 * time.Second):
 		close(release)
-		t.Fatalf("queue-full result was not delivered: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
+		t.Fatalf("queue-full result was not delivered: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), diagnosticDump("timeout", results, done))
 	}
 
 	// A prior accepted completion is still queued, but a later rejected
@@ -9406,7 +9406,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	case <-time.After(time.Second):
 		close(release)
-		t.Fatalf("coordinator waited for the previously accepted completion after a handoff failure: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
+		t.Fatalf("coordinator waited for the previously accepted completion after a handoff failure: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), diagnosticDump("timeout", results, done))
 	}
 
 	close(release)
@@ -9416,7 +9416,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 			t.Fatalf("blocking Runtime owner request: %v", requestErr)
 		}
 	case <-time.After(time.Second):
-		t.Fatalf("Runtime owner did not finish after release: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
+		t.Fatalf("Runtime owner did not finish after release: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), diagnosticDump("timeout", results, done))
 	}
 	select {
 	case result := <-results:
@@ -9427,6 +9427,6 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 			t.Fatalf("accepted result error = %v, want nil", result.err)
 		}
 	case <-time.After(time.Second):
-		t.Fatalf("previously accepted completion was lost: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
+		t.Fatalf("previously accepted completion was lost: queued=%d ownerExecuting=%v\n%s", len(owner.completions), owner.executing.Load(), diagnosticDump("timeout", results, done))
 	}
 }
