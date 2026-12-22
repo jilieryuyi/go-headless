@@ -2681,3 +2681,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Avoid requiring BFC-establishing overflow wrappers to expose promoted empty descendants as direct layout children | Test assertion corrected; local validation pending | 100% test correction | The wrapper child-count assertion is now applied only when `overflowClipAllowsEmptyThrough` is true. For `clip/clip-visible`, promoted siblings must remain direct wrapper children; for `clip auto`, `clip/scroll`, and `hidden`, the BFC boundary intentionally prevents that direct-child promotion. Margin-strut helpers are still evaluated in every case. No production code change. Re-run focused and full local tests; CI ignored. |
+
+
+### Stage 1522 — keep later sibling margins out of the parent top edge
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Restrict empty-block top-edge strut reconstruction to the first in-flow block child | Production fix and regression committed; local validation pending | 100% implementation | emptyBlockTopMarginStrut previously accumulated top margins from every child, allowing a later sibling with a larger margin-top to incorrectly influence the ancestor top edge. It now follows only the first in-flow block child (while preserving display:none, inline-level, BFC, and single-child overflow:clip boundaries). The existing overflow/display-contents integration fixture raises the second sibling top margin from 18px to 40px; the wrapper top extrema must remain controlled by the first sibling's 30px margin. No new test file. Run focused and full local Go tests; CI ignored. |
