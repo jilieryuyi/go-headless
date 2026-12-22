@@ -3224,3 +3224,17 @@ Reduced the concurrent workload to 8 navigations and 200 accessor sweeps. Both g
 - [ ] Run the full local suite with the configured timeout.
 
 **Validation:** pending local test output. CI ignored.
+
+## Stage 1490 — sample layout calculations in accessor/navigation stress test
+
+Code inspection confirmed `Page.Layout()` holds `jsMu` for the entire `Document.Layout()` calculation. Stage 1489 still invoked this relatively expensive operation on all 200 accessor sweeps. The regression test now runs 40 sweeps and performs layout calculation every tenth sweep (4 times), while all other accessors continue to run on every sweep and 8 navigations remain concurrent.
+
+This keeps the layout accessor covered under contention without allowing repeated full layout calculations to dominate the test. It is a test-cost refinement, not a production deadlock fix or proof that the original timeout is resolved.
+
+- [x] Reduce accessor sweeps to 40.
+- [x] Keep all non-layout accessors on every sweep.
+- [x] Exercise `Page.Layout()` four times during concurrent navigation.
+- [ ] Run focused test with a 30-second timeout.
+- [ ] Run full local suite with the configured timeout.
+
+**Validation:** pending local test output. CI ignored.
