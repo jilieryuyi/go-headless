@@ -3873,3 +3873,24 @@ $env:GOTRACEBACK = "all"
 go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1612 — Attribute async execution-exception/microtask parser-fetch timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch` | Source audit complete | 100% | The regression exercises a 15ms async script that throws, dispatches its element error event, queues a microtask, and a 180ms parser-blocking fetch. It verifies the error event and microtask are processed before the blocking script, then checks parser lifecycle order. |
+| Inspect test-local diagnostics | Source audit complete | 100% | The test already has a 7s watchdog that records the phase, Runtime-owner queue/completion state, fetch activity, and all goroutine stacks. |
+| Attribute the supplied `-timeout 10s` alarm | Aggregate package timeout is plausible; focused result pending | 75% | The supplied stack is truncated and shows the test at `(0s)`. Go's `-timeout` applies to the entire package test binary, not independently to each test. The reported age therefore does not establish a hang in this test. The 7s watchdog would provide test-local evidence if this test remains active long enough. |
+| Verify in isolation and distinguish local deadlock from accumulated suite duration | Awaiting user local run | 0% | Run the exact test alone with a 15s timeout. If it fails, retain the complete watchdog output and goroutine dump before changing scheduler/Runtime-owner code. Then run the full suite with 60s to measure aggregate duration. |
+| Preserve grouped tests and avoid speculative production changes | Complete | 100% | Existing regression remains in `page_pipeline_test.go`; no new test file and no production change without an isolated reproduction. CI ignored completely. |
+
+Recommended PowerShell commands:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+The 60s full-suite timeout is diagnostic only; it is not a code fix. CI ignored completely.
