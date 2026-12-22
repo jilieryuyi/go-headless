@@ -2587,3 +2587,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Fix:** Added `layoutBoxTopMarginStrut` to reconstruct the complete resolved top-edge chain from laid-out boxes. `advanceBlockFlow` now subtracts the complete prior-sibling-plus-top-edge strut before applying the full empty-subtree strut.
 - **Validation:** Committed; local focused/full tests pending. The independent indefinite-percentage-min-height negative-child-margin failure remains under investigation. CI ignored.
 - **Plan:** Stage 1328 in `DEVELOPMENT_PLAN.md`.
+
+
+## Stage 1345 — empty-block margin struts across inline display: contents boundaries
+
+- **Failure:** The grouped `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` regression reported 13px instead of 23px across non-whitespace text/inline-element separators, and -12px instead of 10px when whitespace-only text should remain transparent.
+- **Root cause:** BFC child-flow cursor accounting retained only the prior empty block's bottom/top sibling interaction. It did not carry the complete empty-subtree margin strut through the BFC cursor, nor distinguish a true inline formatting boundary from transparent whitespace after recursively flattening `display: contents`.
+- **Fix:** `layoutBlock` now tracks the prior laid-out block and whether an inline boundary intervened. For adjacent empty blocks in a BFC, it positions the next content edge using the union of complete margin-strut extrema. Across an inline boundary, it adds the independently collapsed strut values. The cursor then retains the complete current strut for the next sibling. Added `shiftLayoutBoxY` to move a repositioned subtree consistently.
+- **Regression placement:** Reuses the Stage 1345 grouped cases in `layout_test.go`; no new test file and no expected-value changes.
+- **Validation:** Implementation committed in two `layout.go` commits; focused and full local Go tests are pending because the GitHub connector cannot execute repository commands. Do not mark fixed until the user-local focused regression and full suite pass. CI ignored per project instruction.
+- **Commits:** `37585178c3af3454faa26180b3f0a631717e1219`, `04ae0254999e86affd2b2a35242c20cc14a0c36e`.
