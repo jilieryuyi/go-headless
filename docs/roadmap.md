@@ -15295,3 +15295,10 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Prevent Promise jobs from an abruptly interrupted turn from running during a later Runtime turn | Corrected; local validation pending | 100% implementation | Reinstated job queue clearing in `leaveAbrupt()`; the reported forbidden callback panic identified the regression introduced in Stage 1544. |
+
+
+### Stage 1546 — robust host-error unwrapping
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure wrapped `InterruptedError` remains detectable across the GoError/Callable boundary | Implemented; local validation pending | 100% implementation | `Exception.Unwrap()` no longer relies on a GoError prototype-chain check; ordinary errors remain catchable because the uncatchable marker is still required. |
