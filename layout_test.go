@@ -16701,7 +16701,7 @@ func TestLayoutNestedWrapperInteriorClipMarginsDoNotMoveOuterFlow(t *testing.T) 
 	for name, boxes := range map[string][3]*LayoutBox{
 		"parent BFC": {base.parent, positive.parent, negative.parent},
 		"preceding sibling": {base.before, positive.before, negative.before},
-		"empty wrapper": {base.wrapper, positive.wrapper, negative.wrapper},
+		"outer wrapper": {base.wrapper, positive.wrapper, negative.wrapper},
 		"overflow clip": {base.clip, positive.clip, negative.clip},
 		"following sibling": {base.after, positive.after, negative.after},
 	} {
@@ -16717,7 +16717,7 @@ func TestLayoutNestedWrapperInteriorClipMarginsDoNotMoveOuterFlow(t *testing.T) 
 
 	for name, boxes := range map[string][3]*LayoutBox{
 		"parent BFC": {base.parent, positive.parent, negative.parent},
-		"empty wrapper": {base.wrapper, positive.wrapper, negative.wrapper},
+		"outer wrapper": {base.wrapper, positive.wrapper, negative.wrapper},
 		"overflow clip": {base.clip, positive.clip, negative.clip},
 	} {
 		for variant, box := range boxes {
@@ -16727,6 +16727,18 @@ func TestLayoutNestedWrapperInteriorClipMarginsDoNotMoveOuterFlow(t *testing.T) 
 		}
 	}
 	for variant, box := range []fixture{base, positive, negative} {
+		for name, item := range map[string]struct {
+			box  *LayoutBox
+			want float64
+		}{
+			"parent BFC": {box.parent, 300},
+			"outer wrapper": {box.wrapper, 100},
+			"overflow clip": {box.clip, 80},
+		} {
+			if item.box.Content.Height != item.want {
+				t.Errorf("variant %d %s content height = %v, want fixed CSS height %vpx", variant, name, item.box.Content.Height, item.want)
+			}
+		}
 		if len(box.clip.Children) != 3 {
 			t.Errorf("variant %d flattened clip child count = %d, want 3", variant, len(box.clip.Children))
 			continue
