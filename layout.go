@@ -602,10 +602,15 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 	if !layoutMinHeightAllowsMarginCollapse(style["min-height"], hasDefiniteHeight) {
 		return false
 	}
-	// max-height only caps a block's natural content height; it cannot
-	// introduce a non-zero minimum. Since this subtree is recursively empty,
-	// neither a resolved length nor a percentage max-height prevents its
-	// adjoining vertical margins from collapsing through it.
+	// A resolved percentage max-height remains a margin-collapse barrier,
+	// including 0%. An unresolved percentage computes as none. Keep this
+	// distinct from length max-height: a length cap alone does not prevent an
+	// otherwise empty block from collapsing its adjoining margins.
+	if hasDefiniteHeight {
+		if _, ok := layoutPercentValue(style["max-height"]); ok {
+			return false
+		}
+	}
 
 	// Descendant percentage heights resolve only when this block has a
 	// definite content height, matching layoutBlock's child sizing input.
