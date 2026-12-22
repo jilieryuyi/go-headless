@@ -3141,3 +3141,8 @@ Added a grouped regression proving that `firstInFlowBlockChild` and `lastInFlowB
 ## Stage 1480 — inline edges in first/last in-flow child discovery
 
 Added table-driven regression coverage for leading inline content (first-child adjacency blocked), trailing inline content (last-child adjacency blocked), whitespace-only text (does not block), and inline content before a later block (the later block remains the last block child). Tests remain grouped in `layout_test.go`. Production layout code unchanged. Local focused/full validation pending; CI ignored.
+
+
+## Stage 1481 — hidden siblings beside flattened BFC boundaries
+
+Added top- and bottom-edge regression cases combining `display:none` siblings, `display:contents` promotion, and a flow-root BFC. The assertions ensure hidden siblings are ignored without allowing the margin-strut collector to cross the first/last flattened BFC boundary. Tests remain in `layout_test.go`; production code unchanged. Local focused/full validation pending; CI ignored.
