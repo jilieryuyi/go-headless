@@ -1964,3 +1964,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Expected geometry:** Nested flow-root: 600px outer border-box → 556px outer content → 278px middle border-box → 254px middle content → 190.5px target min border-box → 166.5px target content. Overflow BFC: 400px scroller border-box → 376px scroller content → 282px descendant min border-box → 258px descendant content.
 - **Production code:** No change made; current `layoutBlock` passes each resolved content width to descendants. Validate locally before changing implementation.
 - **Validation:** Focused and full local Go tests pending. CI ignored.
+
+
+### Stage 1264 — percentage margins across nested BFC and display:contents
+
+- **Coverage gap:** Percentage width constraints had been tested across nested BFCs, but percentage margins (including vertical margins, which also use the containing block inline size) lacked equivalent coverage.
+- **Regression:** Added `TestLayoutNestedBFCPercentageMarginsUseContainingBlockContentWidth` and `TestLayoutDisplayContentsPromotedPercentageMarginsUseRealContainingBlock` to `layout_test.go`.
+- **Expected geometry:** Nested BFC containing width 278px gives 27.8px left/top and 13.9px right/bottom margins; promoted child through contents wrappers uses the real 800px parent's width and gets 80px/40px margins.
+- **Production code:** No change; `layoutBlock` resolves margins using its `availableWidth`, and flattened contents descendants are passed the actual parent's content width. Local tests must confirm this behavior.
+- **Validation:** Focused and full local Go tests pending. CI ignored.
