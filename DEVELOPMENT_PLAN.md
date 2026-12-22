@@ -2786,3 +2786,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify that `display:none` and whitespace remain transparent to first/last block discovery while promoted inline content blocks only its own outer edge | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipEdgeDiscoverySkipsHiddenAndWhitespaceButHonorsInline` to the existing `layout_test.go`. Three cases cover hidden siblings before/between/after empty blocks, whitespace, and leading/trailing inline barriers through `display:contents`. No production change. CI ignored. |
+
+
+### Stage 1537 — promoted BFC roots stop adjacent clip edge collapse
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that nested `flow-root` descendants promoted through `display:contents` stop only the adjacent external margin edge and do not block unrelated outer edges | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutOverflowClipPromotedBFCStopsOnlyItsAdjacentOuterEdge` to the existing `layout_test.go`. Three cases cover a leading BFC, trailing BFC, and an interior BFC between empty siblings; large signed BFC margins must not leak through its boundary. No production change. CI ignored. |
