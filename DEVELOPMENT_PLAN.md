@@ -714,3 +714,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve the exact reported regression input | Added | 100% implementation | `display: inline list-item flow-root` remains in the existing `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse` table. |
 | Keep tests consolidated | Complete | 100% implementation | Only `layout_test.go` is used; no new test file and no production behavior change. |
 | Run focused and full local tests | Pending user execution | 0% validation | Run the commands recorded in `bugfix.md`; record actual local results. CI ignored. |
+
+
+### Stage 1090 — Correct inline BFC guard placement and negative-case expectations (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Remove the misplaced guard from the percentage min/max-height test | Fixed | 100% implementation | The unrelated test table has no `bfc` field; the copied guard was removed so the percentage-height regression remains focused on its own sizing behavior. |
+| Keep inline guard in the BFC geometry test only | Fixed | 100% implementation | Inline display rows branch before block-only layout indexing in `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse`. |
+| Assert positive and negative inline BFC classification | Implemented | 100% implementation | The guard expects `!tc.nonBFC` from both BFC classifiers; added `display: inline list-item flow` as a negative control. |
+| Run focused and full local tests | Pending user execution | 0% validation | Run the commands in `bugfix.md`; CI ignored. |
