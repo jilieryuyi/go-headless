@@ -10955,6 +10955,40 @@ func TestLayoutEmptyInlineFlowRootAutoWidthConstraints(t *testing.T) {
 	}
 }
 
+// Positive minimum dimensions give an otherwise empty atomic inline box geometry.
+func TestLayoutEmptyInlineFlowRootPositiveMinimumSizeIsLaidOut(t *testing.T) {
+	for _, tc := range []struct {
+		name, constraint string
+		wantWidth, wantHeight float64
+	}{
+		{name: "min-width", constraint: "min-width: 18px;", wantWidth: 18},
+		{name: "min-height", constraint: "min-height: 14px;", wantHeight: 14},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; }
+				.atomic { display: inline flow-root; width: auto; height: auto; %s }
+			</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`, tc.constraint)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 {
+				t.Fatalf("parent child boxes = %d, want one empty atomic inline flow-root", len(parent.Children))
+			}
+			atomic := parent.Children[0]
+			if atomic.Content.Width != tc.wantWidth {
+				t.Errorf("content width = %v, want %v", atomic.Content.Width, tc.wantWidth)
+			}
+			if atomic.Content.Height != tc.wantHeight {
+				t.Errorf("content height = %v, want %v", atomic.Content.Height, tc.wantHeight)
+			}
+		})
+	}
+}
+
 func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *testing.T) {
 	// The list-item flag must not change the inline outer boundary. Exercise
 	// every accepted ordering alongside the two-keyword forms.
