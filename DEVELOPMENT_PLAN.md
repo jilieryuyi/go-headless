@@ -5513,3 +5513,14 @@ go test ./... -count=1 -v -timeout 300s
 | Correct fixture containing-block width | Implemented; validation pending | 100% implementation | Set `body { width: 400px; }`; vertical padding now resolves to 40px per side. |
 | Correct border-box width expectation | Implemented; validation pending | 100% implementation | Parent border-box is 400px; content width is 316px after subtracting 80px horizontal padding and 4px borders. |
 | Preserve final height and descendant expectations | Awaiting focused test | 0% validation | Parent content height 156px, child 78px, grandchild 39px. No production code changed. |
+
+
+### Stage 1730 follow-up — Use an explicit definite containing block (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reassess the remaining 8 Stage 1730 failures | Complete | 100% | The test's `body { width: 400px; }` did not reliably establish the intended containing block for the percentage padding. The reported 80px padding showed the 10% reference was still the 800px viewport width. |
+| Give the parent a definite width and height containing block | Implemented; validation pending | 100% implementation | Wrapped the parent in `.outer { display: flow-root; width: 400px; height: 600px; }`. The parent now resolves width-based 10% padding against 400px and percentage height/min-height/max-height against a definite 600px content height. |
+| Preserve the Stage 1730 expected geometry | Implemented in regression | 100% | Parent border-box remains 400px × 240px; 40px padding and 2px borders leave 316px × 156px content. Child and grandchild expected content heights remain 78px and 39px. |
+| Keep tests consolidated and production layout untouched | Complete | 100% | Updated the existing `layout_width_constraints_test.go`; no new test file and no production code change. |
+| Validate corrected Stage 1730 regression | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. CI results are ignored. |
