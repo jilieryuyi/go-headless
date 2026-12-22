@@ -5117,6 +5117,6 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Correction to previous diagnosis:** The earlier fixed child-index path was not reliable for the actual parsed/layout tree. Do not infer semantic element identity from child positions.
 - **Fix:** Recursively locate `.parent` and `.atomic` using each `LayoutBox.sourceNode` class attribute. The assertion now reports `.parent` explicitly and checks its 400px × 200px content box. Existing expected atomic geometry assertions remain unchanged.
 - **Scope:** Test-only change in `layout_width_constraints_test.go`; no production layout code changes and no new test files.
-- **Validation:** Awaiting user execution; no pass claimed.
+- **Validation:** Passed in the user's subsequent full-suite run: `go test ./... -count=1 -v -timeout 300s`.
 - **CI:** Ignored completely.
 - **Test commit:** `81f2ed56e16aa74abd43c4a9bcce9ca79ab65966`.
