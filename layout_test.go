@@ -11007,6 +11007,41 @@ func TestLayoutNestedEmptyBottomMarginStrutStopsAtDescendantBFC(t *testing.T) {
 	}
 }
 
+ 
+// Stage 1474: an intermediate BFC terminates top-edge strut collection.
+func TestLayoutNestedEmptyTopMarginStrutStopsAtDescendantBFC(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.outer { margin-top: 12px; }
+		.isolated { display: flow-root; margin-top: 90px; }
+		.inner { height: 0; margin-top: -40px; }
+	</style></head><body>
+		<div class="outer"><div class="isolated"><div class="inner"></div></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 1 {
+		t.Fatalf("body children = %d, want outer", len(body.Children))
+	}
+	outer := body.Children[0]
+	if len(outer.Children) != 1 || len(outer.Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested BFC structure: outer=%+v", outer)
+	}
+	rules := collectCSSRules(doc)
+	node := doc.QuerySelector(".outer").node
+	got := emptyBlockTopMarginStrut(node, outer, rules)
+	if got.positive != 12 || got.negative != 0 {
+		t.Fatalf("outer top-edge extrema = (+%v,%v), want (+12,0); descendant BFC margins must remain isolated", got.positive, got.negative)
+	}
+}
+
 // Stage 1337: changing an empty descendant's signed margin inside a nested
 // flow-root must change only the containing BFC flow height, not its
 // external sibling margin gaps.
