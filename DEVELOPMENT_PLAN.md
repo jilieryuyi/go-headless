@@ -4027,3 +4027,23 @@ go test ./... -count=1 -v -timeout 60s
 ```
 
 No production code changed. If the isolated test passes, the repeated different-test `(0s)` alarms should be treated as a too-short package-wide 10s deadline, not as independent defects in each named test.
+
+### Stage 1620 — Register Browser cleanup before Page creation in close-concurrency test (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit concurrent Browser.Close regression and implementation | Complete | 100% | The regression already has a 4s test-local watchdog, bounded waits, and explicit page-lock release. `Browser.Close` publishes closed state under its mutex; later callers wait on `closeDone` until the first caller has closed all pages and idle connections. The supplied report contains no blocked stack frame proving a production deadlock. |
+| Close Browser on every test exit | Complete | 100% | Moved the bounded deferred `Browser.Close` registration to immediately after successful `New()`, before `NewPage()`. A Page-construction failure can no longer bypass Browser cleanup. Kept the page-lock release defer registered later, so LIFO order unlocks the Page before Browser.Close. |
+| Classify the reported 10s alarm | Package-wide timeout remains likely; focused validation pending | 85% | The target is reported as running for `(0s)`, while the test's own watchdog fires after 4s. If the package-wide deadline is reached just as this test starts, its watchdog has no time to emit a stage dump. This matches the repeated shifting target names under the same 10s total timeout; it does not prove a Browser.Close hang. |
+| Change production Browser lifecycle | Not justified by supplied evidence | 100% disposition | No production code changed. Preserve the closeDone contract unless an isolated run or watchdog stack demonstrates a concrete blocking path. |
+| Verify focused test and full suite | Awaiting user local run | 0% | Run the named test with 15s and the full suite with 60s; retain complete output if the isolated test fails. |
+| Keep test grouping and CI policy | Complete | 100% | Existing `page_test.go` only; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
