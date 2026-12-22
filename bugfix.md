@@ -2949,3 +2949,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 **Regression coverage:** reused the existing nested positive/mixed signed-margin matrix in `layout_test.go`; no additional test file was created. CI results are intentionally ignored per the current development instructions.
 
 **Next validation:** run `go test ./... -count=1 -v -timeout 10s` locally and provide the output. If failures remain, continue from the first remaining layout assertion without weakening the regression expectations.
+
+
+## Latest failure inventory — BF-063 nested empty bottom-edge strut loss
+
+| ID | Failing test / symptom | Root cause / corrective change | Status |
+|---|---|---|---|
+| BF-063 | Four cases in `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins` still reported atomic content heights of 7px instead of 11px for positive nested margins, and 11px instead of 4px for mixed +11px/-7px margins. | `emptyBlockMarginStrut` trusted only the root box's `bottomMarginStrut`. A zero-height specified intermediate box can be recognized as an empty block for sibling-flow accounting while its normal block-sizing path does not fold the last descendant's bottom strut into the root field. Added a bottom-edge traversal over the actual final in-flow descendant chain, combining resolved bottom margins and stopping at BFC boundaries. Restored the explicit-zero-height parent/child margin-collapse barrier in `layoutHeightAllowsMarginCollapse`; descendant geometry is collected by the empty-chain flow path instead. | Production fix committed; local focused/full validation pending |
+
