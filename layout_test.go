@@ -11009,6 +11009,41 @@ func TestLayoutEmptyInlineFlowRootPercentageMinimumWidthIsLaidOut(t *testing.T) 
 	}
 }
 
+// Percentage min-height promotes an empty atomic inline box only with a definite containing height.
+func TestLayoutEmptyInlineFlowRootPercentageMinimumHeightRequiresDefiniteContainingHeight(t *testing.T) {
+	for _, tc := range []struct {
+		name, parentHeight string
+		wantChild bool
+		wantHeight float64
+	}{
+		{name: "definite containing height", parentHeight: "200px", wantChild: true, wantHeight: 50},
+		{name: "indefinite containing height", parentHeight: "auto", wantChild: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; height: %s; }
+				.atomic { display: inline flow-root; width: auto; height: auto; min-height: 25%%; }
+			</style></head><body><div class="parent"><div class="atomic"></div></div></body></html>`, tc.parentHeight)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent child boxes = %d, want one parent box", len(parent.Children)) }
+			children := parent.Children[0].Children
+			if tc.wantChild {
+				if len(children) != 1 { t.Fatalf("atomic children = %d, want one percentage-min-height box", len(children)) }
+				if got := children[0].Content.Height; got != tc.wantHeight {
+					t.Errorf("content height = %v, want %v", got, tc.wantHeight)
+				}
+			} else if len(children) != 0 {
+				t.Errorf("atomic children = %d, want no layout box for unresolved percentage min-height", len(children))
+			}
+		})
+	}
+}
+
 func TestLayoutModernInlineFlowRootPreservesNegativeSiblingMarginsAsSeparate(t *testing.T) {
 	// The list-item flag must not change the inline outer boundary. Exercise
 	// every accepted ordering alongside the two-keyword forms.
