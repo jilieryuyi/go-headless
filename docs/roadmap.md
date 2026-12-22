@@ -14813,3 +14813,14 @@ Status: regression committed; local validation pending.
 - CI results ignored.
 
 - [Stage 1454 record](development/1454-stage-display-contents-border-box-percentage-min-height.md)
+
+### Stage 1455 — promoted percentage min-height inside a definite parent BFC
+
+- [x] Cover nested `display:contents` promotion inside a definite-height `flow-root` parent.
+- [x] Assert 100px promoted child height, 160px internal sibling gap, and unchanged 200px parent height.
+- [x] Verify the external sibling gap remains 13px after parent/next margin collapse.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests; validation remains pending.
+- CI results ignored.
+
+- [Stage 1455 record](development/1455-stage-promoted-percentage-min-height-parent-bfc.md)
