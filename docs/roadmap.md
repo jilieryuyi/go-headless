@@ -15170,3 +15170,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Verify trailing inline content prevents an empty descendant's bottom margin from crossing the parent's bottom edge through nested `display:contents`, while CSS whitespace remains transparent | Regression committed; local validation pending | 100% test implementation | Added table-driven coverage to the existing `layout_test.go` for trailing text, a trailing inline element, and trailing whitespace. No production change or new test file. CI ignored. |
 
 - [Stage 1530 record](development/1530-stage-trailing-inline-bottom-margin-boundary.md)
+
+
+### Stage 1531 — independent inline boundaries across nested contents wrappers
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify leading/trailing inline content independently blocks the matching parent margin edge after nested `display:contents` flattening, without hidden siblings affecting the result | Regression committed; local validation pending | 100% test implementation | Added a combined integration regression in the existing `layout_test.go`; checks +11px top and +13px bottom authored parent edges despite large descendant/hidden margins. No production change or new test file. CI ignored. |
+
+- [Stage 1531 record](development/1531-stage-promoted-inline-edge-margin-boundaries.md)
