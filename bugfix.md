@@ -2559,3 +2559,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Regression:** Reuses the 18 Stage 1323 real-layout combinations; no new test file.
 - **Validation:** Code committed; user-local focused/full tests and vet pending. CI ignored.
 - **Plan:** [Stage 1325](docs/development/1325-stage-preserve-full-margin-struts-non-empty-descendants.md).
+
+
+## Stage 1326 — correct padded list-item margin containment geometry expectations
+
+- **Failure:** User-local run reported failures in TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs; the displayed cases failed because the test expected a 12px list-item content height.
+- **Root cause:** The test treated padding as if it caused child margins to disappear from the parent's auto content height. Padding prevents parent/child margin collapse, so the child's 40px top margin and 50px bottom margin remain inside the parent's content box around its 10px content: 100px total.
+- **Fix:** Corrected the expected list-item content height from 12px to 100px and the adjacent flow-root sibling gap from 32px to 132px. No production layout code changed.
+- **Regression placement:** Updated the existing layout_test.go test; no new test file.
+- **Validation:** Focused/full tests and vet pending. CI ignored.
+- **Plan:** [Stage 1326](docs/development/1326-stage-correct-padded-list-item-margin-expectations.md).
