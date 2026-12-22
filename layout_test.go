@@ -2541,6 +2541,72 @@ func TestLayoutSignedMarginsCollapseAcrossMultipleEmptyBlocksBetweenBFCs(t *test
 	}
 }
 
+func TestLayoutEmptyListItemMarginStrutAcrossBFCs(t *testing.T) {
+	displays := []string{
+		"block flow list-item",
+		"block list-item flow",
+		"flow block list-item",
+		"flow list-item block",
+		"list-item block flow",
+		"list-item flow block",
+	}
+	tests := []struct {
+		name string
+		firstBottom, firstEmptyTop, firstEmptyBottom string
+		secondEmptyTop, secondEmptyBottom, secondTop string
+		wantGap float64
+	}{
+		{name: "positive and negative chain", firstBottom: "30px", firstEmptyTop: "-20px", firstEmptyBottom: "15px", secondEmptyTop: "40px", secondEmptyBottom: "-5px", secondTop: "25px", wantGap: 20},
+		{name: "negative chain", firstBottom: "-20px", firstEmptyTop: "25px", firstEmptyBottom: "-35px", secondEmptyTop: "10px", secondEmptyBottom: "-45px", secondTop: "-10px", wantGap: -20},
+		{name: "positive chain", firstBottom: "12px", firstEmptyTop: "8px", firstEmptyBottom: "15px", secondEmptyTop: "18px", secondEmptyBottom: "6px", secondTop: "20px", wantGap: 20},
+	}
+	for _, display := range displays {
+		for _, tc := range tests {
+			t.Run(display+"/"+tc.name, func(t *testing.T) {
+				source := `<html><head><style>
+					body { margin: 0; }
+					.first { overflow: hidden; margin-bottom: FIRST_BOTTOM; }
+					.first-child, .second-child { height: 10px; }
+					.empty { display: DISPLAY; }
+					.second { display: flow-root; margin-top: SECOND_TOP; }
+				</style></head><body>
+					<div class="first"><div class="first-child"></div></div>
+					<div class="empty" style="margin-top: FIRST_EMPTY_TOP; margin-bottom: FIRST_EMPTY_BOTTOM;"></div>
+					<div class="empty" style="margin-top: SECOND_EMPTY_TOP; margin-bottom: SECOND_EMPTY_BOTTOM;"></div>
+					<div class="second"><div class="second-child"></div></div>
+				</body></html>`
+				for old, value := range map[string]string{
+					"DISPLAY": display, "FIRST_BOTTOM": tc.firstBottom,
+					"FIRST_EMPTY_TOP": tc.firstEmptyTop, "FIRST_EMPTY_BOTTOM": tc.firstEmptyBottom,
+					"SECOND_EMPTY_TOP": tc.secondEmptyTop, "SECOND_EMPTY_BOTTOM": tc.secondEmptyBottom,
+					"SECOND_TOP": tc.secondTop,
+				} {
+					source = strings.ReplaceAll(source, old, value)
+				}
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				body := boxes[0].Children[0]
+				if len(body.Children) != 4 || len(body.Children[0].Children) != 1 ||
+					len(body.Children[3].Children) != 1 {
+					t.Fatalf("unexpected BFC/list-item structure: %+v", body.Children)
+				}
+				first, firstItem, secondItem, second := body.Children[0], body.Children[1], body.Children[2], body.Children[3]
+				if firstItem.Content.Height != 0 || len(firstItem.Children) != 0 ||
+					secondItem.Content.Height != 0 || len(secondItem.Children) != 0 {
+					t.Fatalf("intervening list-items should be empty: first=%+v second=%+v", firstItem, secondItem)
+				}
+				got := second.Content.Y - (first.Content.Y + first.Content.Height)
+				if got != tc.wantGap {
+					t.Fatalf("collapsed list-item margin chain across BFCs = %v, want %v; display=%q first=%+v items=%+v/%+v second=%+v",
+						got, tc.wantGap, display, first, firstItem, secondItem, second)
+				}
+			})
+		}
+	}
+}
+
 func TestLayoutEmptyBlockPaddingStopsMarginCollapseBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name           string
