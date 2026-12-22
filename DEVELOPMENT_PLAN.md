@@ -5438,3 +5438,15 @@ go test ./... -count=1 -v -timeout 300s
 | Verify descendant padding uses final parent content width | Implemented in regression | 100% | Child 10% padding must resolve to 15.6px on all sides (10% of 156px); its 100px border-box leaves 64.8px × 64.8px content. Covers LTR/RTL, both display keyword orders, parent/child borders and child retention. |
 | Keep module tests grouped | Complete | 100% | Extends existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
 | Validate Stage 1726 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPaddingAfterMaxWidthAndParentPadding$' -count=1 -v`. Do not rerun the full suite already reported passing. |
+
+
+### Stage 1728 — Resolve nested percentage width constraints against final content widths (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1727 validation | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1727. |
+| Cover ancestor max-width clamping with percentage padding | Regression test added; validation pending | 100% test implementation | Parent uses an 80% border-box width capped at 60% of a 400px containing block, plus 5% padding and 2px borders; final content width is expected to be 196px. |
+| Cover descendant conflicting percentage min/max constraints | Regression test added; validation pending | 100% test implementation | Atomic inline flow-root uses 30% width, 60% min-width, 40% max-width and 10% padding. Min-width wins against the final 196px containing-block content width; expected content width is 74.4px and each padding side is 19.6px. |
+| Cover direction and display syntax variants | Implemented in regression | 100% | LTR/RTL and both modern inline flow-root display keyword orders are covered in the existing `layout_width_constraints_test.go`. |
+| Keep related regression tests consolidated | Complete | 100% | Reuses the Stage 1727 test file; no additional test file. |
+| Validate Stage 1728 | Awaiting user execution | 0% | User should run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveNestedPercentageWidthConstraintsAgainstFinalContentWidths$' -count=1 -v`. Full suite was reported passing before this increment; do not claim it includes this new test. CI is ignored. |
