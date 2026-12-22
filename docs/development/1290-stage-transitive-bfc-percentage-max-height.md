@@ -22,3 +22,12 @@ Complement Stage 1289 by checking the descendant percentage max-height path thro
 - CI results ignored.
 
 **Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+
+## Stage 1289/1290 follow-up — make nested BFC tree guards explicit
+
+- **Reported failures:** Both grandchild percentage min-height and max-height regressions failed in their initial deeply chained layout-tree guards.
+- **Cause:** The repeated index/child-count expressions were brittle and obscured which fixture node each count represented. The previous single count swap did not correct every path.
+- **Fix:** Replaced both guards with stepwise traversal and named checks: document roots, outer → middle (one child), middle → wrapper/filler (two children), wrapper → inner, inner → target, target → content (one child at each step).
+- **Geometry assertions:** Unchanged. **Production layout code:** Unchanged.
+- **Validation:** User-reported full-suite run exposed both guard failures; focused and full reruns after this correction are pending.
