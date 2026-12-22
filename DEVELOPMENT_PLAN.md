@@ -2695,3 +2695,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify that the parent bottom-edge strut follows only the last in-flow block child, not an earlier sibling's larger bottom margin | Regression committed; local validation pending | 100% test implementation | Extended the existing promoted-empty-sibling overflow/contents integration fixture by raising the first sibling's bottom margin to 60px while retaining the final sibling's -20px bottom margin. The expected parent bottom extrema remain (+9,-20), proving the earlier sibling's margin does not leak onto the parent's bottom edge. This complements Stage 1522's first-child top-edge regression. No new test file or production change. Run focused and full local Go tests; CI ignored. |
+
+
+### Stage 1524 — stop top-edge collapse at leading inline text
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent a first block descendant's top margin from crossing preceding non-whitespace text | Production fix and regression committed; local validation pending | 100% implementation | `emptyBlockTopMarginStrut` previously skipped all text nodes while searching for the first block child. Non-whitespace text is inline content and prevents parent/child top-edge adjacency, so the helper now stops at such text while continuing across whitespace-only text. Added a nil guard and a regression test in the existing `layout_test.go`. No new test file. Run the focused test and full local Go suite; CI ignored. |
