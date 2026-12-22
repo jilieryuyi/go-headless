@@ -14962,3 +14962,11 @@ Status: regression committed; local validation pending.
 | Recover the current box's own signed bottom margin when its accumulated bottom strut was normalized during ancestor edge collapse | Implementation committed; local validation pending | 100% implementation | Stage 1469's reliance on `box.bottomMarginStrut` alone was insufficient: ancestor edge-collapse normalization can leave the current box's own authored margin absent from that accumulator. `emptyBlockBottomMarginStrut` now unions the computed-style bottom margin (resolved against the box's available content width) with the accumulated strut. This restores the missing outer -10/+20/-20 extrema in the three reported cases while preserving descendant extrema and BFC boundaries. No new test file. CI results ignored. |
 
 - [Stage 1470 record](development/1470-stage-restore-authored-bottom-margin-extrema.md)
+
+### Stage 1471 — preserve resolved authored bottom margin
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve each box's authored bottom margin after resolving it against the actual containing-block width | Implementation committed; local validation pending | 100% implementation | Replaced Stage 1470's reconstruction from computed style plus `box.Content.Width` with a private `LayoutBox.authoredBottomMargin` captured at `layoutBlock` creation using the same `availableWidth` as `MarginBottom`. This avoids resolving percentage margins against the box's own content width, which is not the CSS containing-block reference. Bottom-edge reconstruction unions this stable resolved value with the accumulated extrema. No new test file. CI ignored. |
+
+- [Stage 1471 record](development/1471-stage-preserve-resolved-authored-bottom-margin.md)
