@@ -2200,7 +2200,10 @@ func TestLayoutAtomicInlineBlockContainsDescendantMarginsAndPreservesFollowingFl
 			if len(boxes) != 1 || len(boxes[0].Children) != 1 {
 				t.Fatalf("unexpected document layout: %+v", boxes)
 			}
-			host := boxes[0].Children[0]
+			if len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+				t.Fatalf("unexpected html/body/host layout structure: %+v", boxes)
+			}
+			host := boxes[0].Children[0].Children[0]
 			if len(host.Children) != 2 || len(host.Children[0].Children) != 1 {
 				t.Fatalf("unexpected atomic inline/block sibling structure: %+v", host.Children)
 			}
