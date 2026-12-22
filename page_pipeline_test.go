@@ -9295,7 +9295,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 			close(acceptedRelease)
 			close(rejectedRelease)
 			close(release)
-			t.Fatalf("async fetch workers did not both start: started=%v queued=%d ownerExecuting=%v\\n%s", started, len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
+			t.Fatalf("async fetch workers did not both start: started=%v queued=%d ownerExecuting=%v\n%s", started, len(owner.completions), owner.executing.Load(), pageTestGoroutineDump())
 		case <-time.After(time.Millisecond):
 		}
 	}
