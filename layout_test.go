@@ -16167,11 +16167,15 @@ func TestLayoutNestedEmptyAncestorsStopAtPromotedClipBFC(t *testing.T) {
 	rules := collectCSSRules(doc)
 	top := emptyBlockTopMarginStrut(outerNode, outerBox, rules)
 	bottom := emptyBlockBottomMarginStrut(outerNode, outerBox, rules)
-	if top.positive != 38 || top.negative != 0 {
-		t.Errorf("outer top edge = (+%v,%v), want (+38,0); promoted BFC descendant margins must not escape", top.positive, top.negative)
+	// The ordinary outer/middle/clip edges still collapse together. CSS
+	// margin collapse keeps the greatest positive and most-negative values;
+	// it does not add same-sign margins. The promoted flow-root's +400/-500
+	// margins and its inner descendant's +900/-800 margins must stop here.
+	if top.positive != 20 || top.negative != 0 {
+		t.Errorf("outer top edge = (+%v,%v), want (+20,0); promoted BFC descendant margins must not escape", top.positive, top.negative)
 	}
-	if bottom.positive != 6 || bottom.negative != -47 {
-		t.Errorf("outer bottom edge = (+%v,%v), want (+6,-47); promoted BFC descendant margins must not escape", bottom.positive, bottom.negative)
+	if bottom.positive != 6 || bottom.negative != -30 {
+		t.Errorf("outer bottom edge = (+%v,%v), want (+6,-30); promoted BFC descendant margins must not escape", bottom.positive, bottom.negative)
 	}
 }
 
