@@ -11673,3 +11673,16 @@ Status: regression committed; local validation pending.
 
 **Test commit:** `bbe62e6c9e78020a3c11aa268f8d70f4da119187`.
 **Note:** the Stage 1197 shared helper remains in production code; the restored test deliberately isolates the top-edge percentage behavior. The prior attempted bottom-edge percentage test was removed during cleanup and is not claimed as covered.
+
+### Stage 1200 — Reconcile reported margin-collapse failures with current main
+
+**STATUS: TEST ROBUSTNESS FIX COMMITTED; MAX-HEIGHT FIX ALREADY PRESENT; LOCAL VALIDATION PENDING.**
+
+- [x] Verify current `layout.go` contains the max-height barrier in `collapseLastChildBottom`; the authoritative fix is commit `60ed9f65202ebbb4b22a96b34d61a3485b9d5728`.
+- [x] Verify the current main test was renamed from the broader removed `TestLayoutIndefinitePercentageMinHeightAllowsMarginCollapse` to `TestLayoutIndefinitePercentageMinHeightAllowsTopMarginCollapse`; this explains why the reported test name does not match the current main tree.
+- [x] Remove brittle assumptions about the exact html/body wrapper depth in the current percentage-min-height test. Locate the parent/child boxes by their structural and geometric properties instead.
+- [ ] Synchronize the local checkout with `origin/main` and rerun the exact reported tests before making further production changes; the reported max-height result is consistent with testing a revision predating commit `60ed9f6`.
+- [ ] Run the full test suite and `go vet ./...`; record actual local results.
+
+**Test robustness commit:** `4d18fe2641e96bda1e7ad201779c628ae09c7b32`.
+**Important:** no new production-code change was made in this stage because the max-height barrier is already present in current main. Do not claim local tests passed until the synchronized checkout has actually run them.
