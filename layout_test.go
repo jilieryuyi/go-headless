@@ -7370,10 +7370,13 @@ func TestLayoutNestedBFCMinHeightDoesNotResolveDescendantPercentageHeight(t *tes
 	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
 		len(boxes[0].Children[0].Children) != 1 ||
 		len(boxes[0].Children[0].Children[0].Children) != 1 ||
-		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 {
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
 		t.Fatalf("unexpected nested min-height percentage layout: %+v", boxes)
 	}
-	outer := boxes[0].Children[0]
+	// Document.Layout returns the html box; body is its child, followed by
+	// the three fixture divs (outer, middle, target).
+	outer := boxes[0].Children[0].Children[0]
 	middle := outer.Children[0]
 	target := middle.Children[0]
 	content := target.Children[0]
