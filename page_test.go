@@ -2534,6 +2534,75 @@ func TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner(t *testing.
 	}
 }
 
+
+// TestPageRuntimeOwnerRejectsRequestsDuringClose verifies shutdown rejects
+// newly submitted work while an active callback is still being cleaned up.
+func TestPageRuntimeOwnerRejectsRequestsDuringClose(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 11, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 11, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return "active", nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		close(releaseActive)
+		t.Fatal("active owner request did not start")
+	}
+
+	closeReturned := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeReturned)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		close(releaseActive)
+		t.Fatal("owner close did not publish stop")
+	}
+
+	callbackCalled := false
+	_, err = owner.doForGeneration(context.Background(), 11, func(*headlessjs.Runtime) (any, error) {
+		callbackCalled = true
+		return "unexpected", nil
+	})
+	if !errors.Is(err, errPageRuntimeOwnerClosed) {
+		close(releaseActive)
+		t.Fatalf("request during close error = %v, want %v", err, errPageRuntimeOwnerClosed)
+	}
+	if callbackCalled {
+		close(releaseActive)
+		t.Fatal("request submitted during close executed its callback")
+	}
+
+	close(releaseActive)
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-closeReturned:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not return after active request finished")
+	}
+}
+
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
