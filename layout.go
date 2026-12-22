@@ -515,7 +515,18 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 	if !layoutMinHeightAllowsMarginCollapse(style["min-height"], hasDefiniteHeight) {
 		return false
 	}
-	if strings.TrimSpace(style["max-height"]) != "" { return false }
+	maxHeight := strings.TrimSpace(style["max-height"])
+	if maxHeight != "" && !strings.EqualFold(maxHeight, "none") {
+		if _, ok := layoutLengthValue(maxHeight); ok {
+			return false
+		}
+		if _, ok := layoutPercentValue(maxHeight); !ok || hasDefiniteHeight {
+			// An unresolved percentage max-height computes as none, matching
+			// layoutBlock's rule that percentage max-height needs a definite
+			// containing-block height. A resolved percentage remains a barrier.
+			return false
+		}
+	}
 
 	// Descendant percentage heights resolve only when this block has a
 	// definite content height, matching layoutBlock's child sizing input.
