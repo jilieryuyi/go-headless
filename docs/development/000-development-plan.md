@@ -12032,3 +12032,19 @@ Status: regression committed; local validation pending.
 **Production commit:** cf29a631616dfe07f1d3e49828391101f342dffd.
 **Bugfix ledger commit:** 4327039ea952fba51e6d25f51743669d0ecd87f8.
 **Validation note:** the correction addresses the exact compiler scope errors supplied by the user; local Go execution is unavailable through the repository connector.
+
+
+### Stage 1231 — Percentage margin resolution
+
+**STATUS: IMPLEMENTATION AND GROUPED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Resolve percentage margins on all four sides against the containing block's available width.
+- [x] Preserve negative percentage margins as valid signed margins.
+- [x] Add one grouped regression covering vertical percentages, horizontal percentages, auto-width sizing, and negative percentage margins.
+- [x] Keep coverage in the existing layout_test.go; no new test file.
+- [x] Record the defect and correction as BF-091 in bugfix.md.
+- [ ] Run `go test ./... -run '^TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth$' -count=1 -v`.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`; record actual local output.
+- [ ] Ignore all CI results.
+
+**Validation note:** committed directly to main. The GitHub connector does not provide a local Go runtime; focused and full-suite execution remain pending.
