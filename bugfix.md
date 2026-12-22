@@ -974,3 +974,22 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Extended the existing three-level mixed-sign regression with a hidden descendant carrying +500px/-700px margins. Expected gaps remain unchanged. No production behavior change. |
 | Regression | Extended `TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins` in `layout_test.go`; no new test file. |
 | Validation | Test and tracking committed directly on `main`; local Go tests/vet pending. CI ignored. |
+
+
+## BF-109 — Zero min-height test expected minimum instead of natural content height
+
+| Field | Details |
+|---|---|
+| Symptom | Both zero-min-height cases expected the parent's content height to be 0, but layout returned 10px. |
+| Root cause | The regression confused the minimum constraint with the final used content height. The child is an in-flow block with `height: 10px`; `min-height: 0` permits that natural height and does not collapse it to zero. |
+| Fix | Changed both zero-min-height expectations to 10px and corrected the stale test comment. No production layout behavior change. |
+| Regression | `TestLayoutMinHeightAllowsFirstChildTopMarginCollapse` remains grouped in `layout_test.go`. |
+| Validation | Assertion correction committed directly on `main`; local focused test pending. |
+
+## BF-110 — Page Eval/navigation overlap test timed out
+
+| Field | Details |
+|---|---|
+| Symptom | `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` exceeded its 10-second test timeout while an infinite JavaScript loop was expected to be canceled before navigation commit. |
+| Investigation | Reviewed `Page.Eval`, `pageRuntimeOwner.doForGeneration`, the owner interrupt watcher, `runPageJavaScriptValue`, and navigation's `navMu`/`jsMu` commit order. The cancellation path uses Runtime.Interrupt and waits for the in-flight request result before releasing the Runtime. The supplied output truncates before the relevant goroutine stacks, so it does not yet identify which wait is stuck. |
+| Status | OPEN — do not change synchronization speculatively. Need the complete timeout stack or a focused reproduction to identify the blocked goroutine. |
