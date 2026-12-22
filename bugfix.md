@@ -3318,3 +3318,15 @@ No production code changed: current locking/sequence checks already implement th
 **Regression:** added `TestPageConcurrentCloseWaitsForCleanup` to `page_test.go`. It holds `jsMu` to pause the first closer after the page is marked closed, starts a second Close, verifies the second caller remains blocked, then releases the lock and checks both calls finish.
 
 **Status:** production fix and regression test committed to main; local focused/full validation pending. No additional test file. CI ignored.
+
+## Stage 1499 — TestPageCloseInterruptsInFlightEval timed out
+
+**Reported failure:** `go test ./... -count=1 -v -timeout 10s` timed out in `TestPageCloseInterruptsInFlightEval`.
+
+**Root cause:** Stage 1497 attempted to snapshot `p.jsOwner` by acquiring `jsMu` before calling `owner.close()`. However, `Page.Eval` intentionally holds `jsMu` for the entire synchronous Runtime request. When JavaScript runs an infinite loop, Eval cannot release that mutex until the Runtime is interrupted, while Close cannot issue the interruption until it acquires the same mutex. This was a genuine lock inversion; the previous Stage 1497 comment incorrectly implied that the snapshot did not wait behind Eval.
+
+**Fix:** introduced `Page.ownerMu` to protect publication, snapshot, and detachment of the Runtime owner pointer independently of `jsMu`. Navigation commit publishes the pointer while holding `jsMu` and `ownerMu`. Close snapshots the pointer using only `ownerMu`, releases it, calls `owner.close()` to interrupt the Runtime, then takes `jsMu` and `ownerMu` to detach the same owner. Eval continues to use `jsMu` for document/owner/generation consistency. The locks are never held in the reverse order.
+
+**Regression hardening:** `TestPageCloseInterruptsInFlightEval` now installs a Go callback on the Runtime and waits for JavaScript to invoke it before calling Close. This proves the script has entered JavaScript execution, rather than relying on the owner's `executing` flag which is set immediately before the callback starts.
+
+**Status:** production fix and deterministic test update committed to main; local focused/full validation pending. No additional test file. CI ignored.
