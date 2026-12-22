@@ -625,12 +625,44 @@ func layoutSignedPercentValue(value string) (float64, bool) {
 }
 
 func layoutSignedLengthValue(value string) (float64, bool) {
-	value = trimCSSWhitespace(strings.ToLower(value))
-	if value == "0" { return 0, true }
-	if !strings.HasSuffix(value, "px") { return 0, false }
-	number, err := strconv.ParseFloat(trimCSSWhitespace(strings.TrimSuffix(value, "px")), 64)
-	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
+	value, ok := normalizeLayoutLengthUnit(value)
+	if !ok {
+		return 0, false
+	}
+	if value == "0" {
+		return 0, true
+	}
+	if !strings.HasSuffix(value, "px") {
+		return 0, false
+	}
+	number, err := strconv.ParseFloat(strings.TrimSuffix(value, "px"), 64)
+	if err != nil || math.IsNaN(number) || math.IsInf(number, 0) {
+		return 0, false
+	}
 	return number, true
+}
+
+// normalizeLayoutLengthUnit trims only surrounding CSS whitespace and
+// decodes escapes in the unit identifier. It deliberately leaves whitespace
+// between the numeric token and unit untouched: "10 px" is not a dimension.
+func normalizeLayoutLengthUnit(value string) (string, bool) {
+	value = trimCSSWhitespace(value)
+	if value == "" {
+		return "", false
+	}
+	if i := strings.IndexByte(value, 92); i >= 0 {
+		unitStart := i
+		for unitStart > 0 && ((value[unitStart-1] >= 'a' && value[unitStart-1] <= 'z') ||
+			(value[unitStart-1] >= 'A' && value[unitStart-1] <= 'Z')) {
+			unitStart--
+		}
+		unit, ok := decodeCSSIdentifier(value[unitStart:])
+		if !ok {
+			return "", false
+		}
+		value = value[:unitStart] + unit
+	}
+	return strings.ToLower(value), true
 }
 
 func layoutSizeValue(value string, referenceWidth float64) (float64, bool) {
@@ -647,16 +679,8 @@ func layoutLength(value string) float64 {
 }
 
 func layoutLengthValue(value string) (float64, bool) {
-	// Preserve the numeric token boundary while decoding an escaped unit.
-	if i := strings.IndexByte(value, '\\'); i >= 0 {
-		unitStart := i
-		for unitStart > 0 && (value[unitStart-1] >= 'a' && value[unitStart-1] <= 'z' || value[unitStart-1] >= 'A' && value[unitStart-1] <= 'Z') { unitStart-- }
-		if unit, ok := decodeCSSIdentifier(value[unitStart:]); ok {
-			value = value[:unitStart] + unit
-		}
-	}
-	value = trimCSSWhitespace(strings.ToLower(value))
-	if value == "" || value == "auto" {
+	value, ok := normalizeLayoutLengthUnit(value)
+	if !ok || value == "auto" {
 		return 0, false
 	}
 	if value == "0" {
@@ -665,7 +689,7 @@ func layoutLengthValue(value string) (float64, bool) {
 	if !strings.HasSuffix(value, "px") {
 		return 0, false
 	}
-	number, err := strconv.ParseFloat(trimCSSWhitespace(strings.TrimSuffix(value, "px")), 64)
+	number, err := strconv.ParseFloat(strings.TrimSuffix(value, "px"), 64)
 	if err != nil || number < 0 || math.IsNaN(number) || math.IsInf(number, 0) {
 		return 0, false
 	}
