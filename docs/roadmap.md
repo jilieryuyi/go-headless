@@ -13529,3 +13529,15 @@ Status: regression committed; local validation pending.
 - [x] Add one table-driven regression to the existing layout_test.go layout suite; no new test file.
 - [ ] Run the focused regression, complete layout suite, full Go tests, and vet with 10-second timeouts.
 - Continue to Stage 1209 after recording exact local results; GitHub CI status is informational only.
+
+
+### Stage 1209 — Percentage max-height definiteness in empty-block margin collapse
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Align emptyBlockSubtree max-height barriers with layoutBlock percentage resolution.
+- [x] Treat unresolved percentage max-height as computed none when the containing block height is indefinite.
+- [x] Preserve the max-height barrier for resolved percentages, including 0%, and for explicit lengths.
+- [x] Cover indefinite percentage, definite zero/nonzero percentage, and explicit none in the existing layout_test.go suite.
+- [ ] Run the focused regression, full layout tests, full Go tests, and vet with 10-second timeouts; record actual local results.
+- Continue to Stage 1210 after validation; ignore CI results.
