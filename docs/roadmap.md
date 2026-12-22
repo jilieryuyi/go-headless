@@ -14257,3 +14257,15 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
 
 - [Stage 1261 — percentage border-box min/max and RTL auto margins](development/1261-stage-percentage-border-box-minmax-rtl-auto-margins.md)
+
+
+### Stage 1262 — nested BFC and display:contents percentage width references
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover nested flow-root containing-block widths and percentage min/max-width resolution.
+- [x] Cover nested `display:contents` flattening without introducing a containing block or box edges.
+- [x] Keep regression coverage in `layout_test.go`.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+- [Stage 1262 — nested BFC and display:contents percentage width references](development/1262-stage-nested-bfc-display-contents-percentage-width.md)
