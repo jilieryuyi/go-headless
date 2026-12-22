@@ -4160,3 +4160,22 @@ go test . -run '^TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain$' -coun
 go test . -run '^(TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch)$' -count=1 -v -timeout 15s
 go test ./... -count=1 -v -timeout 60s
 ```
+
+
+### Stage 1628 — Completion ID ordering, deduplication, and expiry (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit explicit completion ID validation | Complete | 100% | Owner applies unique IDs once, permits out-of-order IDs inside the 256-ID deduplication window, and rejects IDs at least 256 behind the highest applied ID. |
+| Add grouped ID-ordering regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs` to existing `page_test.go`. It queues IDs 300, 299, 1, 300 while the owner is held in an active request; expects 300 and 299 to apply in order, and the expired ID plus duplicate ID to be discarded as invalid. |
+| Keep callback and discard observations race-safe | Complete | 100% | Test reports through buffered channels and inspects results after synchronization; no production changes justified by current audit. |
+| Validate ID deduplication and prior completion/owner regressions | Awaiting user local run | 0% | Focused 15s and full-suite 60s commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Existing `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs$' -count=1 -v -timeout 15s
+go test . -run '^(TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs|TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerRejectsRequestsDuringClose)$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
