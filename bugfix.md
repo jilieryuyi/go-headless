@@ -2079,3 +2079,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression coverage only.
 - **Commit:** `b49c5ee5652b49daa491a847b539c0ff9d04face`.
 - **Validation:** Focused and full local tests pending. CI ignored.
+
+
+## Stage 1274 — descendant percentages under clamped specified height
+
+- **Issue:** Descendants were laid out using the ancestor's pre-clamp specified content height. When an explicit height was reduced by max-height (or increased by min-height), descendant percentage heights therefore used the wrong containing-block height.
+- **Fix:** Added `constrainBlockContentHeight` and use the constrained definite content height before laying out descendants. Auto-height boxes still do not establish definite height through min/max constraints alone.
+- **Regression:** `TestLayoutNestedBFCClampedBorderBoxHeightResolvesDescendantPercentageAgainstUsedHeight` verifies 200px border-box height clamped to 100px, 30px vertical edges, 70px used content height, and a 35px descendant at 50%.
+- **Commits:** test `196c22e6a0c485f54dda5e7a44d40d09fb214e4a`; implementation `2ca0937cfb87eb83973dc45971ecd27a2155f692`.
+- **Validation:** Focused and full local tests pending. CI ignored.
