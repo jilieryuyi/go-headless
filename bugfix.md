@@ -2500,3 +2500,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Files:** Existing `layout_test.go`; no new test file.
 - **Validation:** User-local focused/full tests and vet pending. CI ignored.
 - **Plan:** [Stage 1309](docs/development/1309-stage-css-display-outer-root-matrix.md).
+
+
+## Stage 1310 — CSS Display BFC classification matrix
+
+- **Coverage gap:** Root filtering tests covered CSS Display outer types, but the independent BFC classifier had no focused table-driven regression matrix for modern multi-keyword forms and keyword-order permutations.
+- **Change:** Added `TestDisplayEstablishesBlockFormattingContextMultiKeywordForms` covering legacy aliases, inline/block flow-root, table, flex, grid forms in both keyword orders, three-keyword list-item flow-root forms, and negative cases (flow, list-item without flow-root, ruby).
+- **Scope:** Test-only; production BFC classification is unchanged.
+- **Files:** Existing `layout_test.go`; no additional test file.
+- **Validation:** User-local focused/full tests and vet pending. CI ignored.
+- **Plan:** [Stage 1310](docs/development/1310-stage-css-display-bfc-classification-matrix.md).
