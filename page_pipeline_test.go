@@ -9263,20 +9263,6 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	}
 
-	// Wait until both workers are inside Fetch, then release them in a
-	// controlled order. Timing-based delays can invert the intended handoff
-	// order under scheduler load and make this saturation test flaky.
-	startedDeadline := time.After(2 * time.Second)
-	for {
-		fetcher.mu.Lock()
-		started := append([]string(nil), fetcher.fetchStartedPaths...)
-		fetcher.mu.Unlock()
-		if len(started) == 2 {
-			break
-		}
-		select {
-		case <-startedDeadline:
-			close(acceptedRelease)
 			close(rejectedRelease)
 			close(release)
 			t.Fatalf("async fetch workers did not both start: %v", started)
@@ -9298,6 +9284,21 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		close(release)
 		t.Fatalf("start async fetches: %v", err)
 	}
+
+	// Wait until both workers are inside Fetch, then release them in a
+	// controlled order. Timing-based delays can invert the intended handoff
+	// order under scheduler load and make this saturation test flaky.
+	startedDeadline := time.After(2 * time.Second)
+	for {
+		fetcher.mu.Lock()
+		started := append([]string(nil), fetcher.fetchStartedPaths...)
+		fetcher.mu.Unlock()
+		if len(started) == 2 {
+			break
+		}
+		select {
+		case <-startedDeadline:
+			close(acceptedRelease)
 
 	deadline := time.After(2 * time.Second)
 	for len(owner.completions) != cap(owner.completions) {
