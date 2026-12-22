@@ -1896,3 +1896,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify a block-flow atomic inline box promoted through `display:contents` still separates adjacent block margins | Regression added; local validation pending | 100% test authoring | Added `TestLayoutPromotedAtomicInlineBlockSeparatesAdjacentBlockMargins` to the existing layout test file. It checks the promoted inline-block remains a layout child with its internal block content and preserves the independent 18px/40px margins on either side. This covers the `flattenedLayoutChildren` integration without adding another test file or changing production code. CI ignored. |
+
+
+### Stage 1366 — modern inline flow-root display syntax
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify both valid keyword orders for modern inline flow-root display retain atomic inline layout and margin boundaries | Regression added; local validation pending | 100% test authoring | Added a table-driven regression to the existing `layout_test.go` for `display:inline flow-root` and `display:flow-root inline`. Each case verifies the atomic box and its block child remain in the layout tree and that leading/trailing gaps stay 18px/40px. This checks parity with legacy `inline-block`; no production change or new test file. CI ignored. |
