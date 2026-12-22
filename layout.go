@@ -167,6 +167,12 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		collapseLastChildBottom = layoutHeightAllowsMarginCollapse(style["height"], hasDefiniteHeight)
 	}
 	if collapseLastChildBottom {
+		collapseLastChildBottom = !layoutMaxHeightConstrainsContent(
+			style["max-height"], hasDefiniteHeight, availableHeight, contentHeight,
+			borderBox, verticalInnerEdges,
+		)
+	}
+	if collapseLastChildBottom {
 		collapseLastChildBottom = zeroMinHeight
 	}
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
@@ -259,6 +265,27 @@ func layoutHeightAllowsMarginCollapse(value string, hasDefiniteHeight bool) bool
 		return !hasDefiniteHeight
 	}
 	return false
+}
+
+// layoutMaxHeightConstrainsContent reports whether the specified max-height
+// actually clamps the natural content height. An unresolved percentage
+// max-height is treated as none until its containing block is definite.
+func layoutMaxHeightConstrainsContent(value string, hasDefiniteHeight bool, availableHeight, contentHeight float64, borderBox bool, verticalInnerEdges float64) bool {
+	maxHeight, ok := layoutLengthValue(value)
+	if !ok {
+		if !hasDefiniteHeight {
+			return false
+		}
+		percent, percentOK := layoutPercentValue(value)
+		if !percentOK {
+			return false
+		}
+		maxHeight = availableHeight * percent / 100
+	}
+	if borderBox {
+		maxHeight -= verticalInnerEdges
+	}
+	return contentHeight > maxHeight
 }
 
 // layoutMinHeightAllowsMarginCollapse reports whether min-height contributes
