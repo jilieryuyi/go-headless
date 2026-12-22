@@ -10,8 +10,8 @@ The layout classifiers for multi-keyword `display` values and `contain` values u
 
 ## Changes
 
-- [x] Add `trimCSSWhitespace`, trimming only SPACE, TAB, LF, FF, and CR.
-- [x] Add `splitCSSWhitespace`, splitting only on those five CSS whitespace characters.
+- [x] Reuse the existing package-level `trimCSSWhitespace` and `splitCSSWhitespace` implementations from `css.go`; do not redeclare shared helpers in `layout.go`.
+- [x] Keep layout's text-node-specific `isLayoutWhitespaceText` predicate local to `layout.go`.
 - [x] Apply the helpers to atomic inline display, inline-level display, display BFC, and containment BFC classification.
 - [x] Add tests proving CSS whitespace still separates keywords while NBSP neither separates nor trims them.
 - [x] Keep regression tests in the existing `layout_test.go`; no new test file.
@@ -24,4 +24,4 @@ The layout classifiers for multi-keyword `display` values and `contain` values u
 
 ## Status
 
-Implementation and regression tests committed directly to `main`; local runtime validation remains pending.
+Implementation and regression tests committed directly to `main`. A follow-up build failure caused by duplicate helper declarations in `layout.go` was fixed by deleting the duplicate definitions and reusing the shared `css.go` helpers. Source inspection confirms there are no remaining duplicate declarations. Local runtime validation remains pending.
