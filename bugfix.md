@@ -3627,3 +3627,10 @@ The test continues to assert that cancellation preserves the last committed Docu
 Added a grouped regression to the existing `layout_test.go` to check bottom-edge behavior after nested `display:contents` flattening. Trailing non-whitespace text and trailing inline-level elements must prevent the final empty block's +90px bottom margin from escaping through the parent; trailing CSS whitespace must not create that boundary. Expected external bottom-edge positive extrema are +12px for the two inline-content cases and +90px for whitespace-only content.
 
 No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
+
+
+## Stage 1531 — combined promoted inline boundaries
+
+Added a combined integration regression in the existing `layout_test.go` to validate both margin edges in one flattened child sequence. Leading text promoted through nested `display:contents` wrappers blocks the top edge; trailing inline content promoted through nested wrappers blocks the bottom edge. A `display:none` sibling carrying extreme margins must not contaminate either result. Expected edge extrema are +11px top and +13px bottom, matching only the parent's authored margins.
+
+No production change or new test file. Focused and full local Go validation remain pending. CI ignored.
