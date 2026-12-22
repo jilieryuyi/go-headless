@@ -1359,3 +1359,17 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test . -run '^(TestLayoutInlineContentBlocksParentEdgeMarginCollapse|TestLayoutInlineContentSeparatesBlockSiblingMargins)$' -count=1 -v -timeout 30s
   go test ./... -count=1 -v -timeout 10s
   ```
+
+
+## Inline outer display modes misclassified as block-flow children (2026-12-22)
+
+- **Issue:** Block-flow traversal only treated `inline` and `inline-block` as inline-level. Legacy `inline-table`, `inline-flex`, `inline-grid` and modern `inline flex`, `inline grid`, `inline table` could fall through as block children, incorrectly entering block layout and margin-collapse calculations.
+- **Fix:** Added `isInlineLevelDisplay` and reused it in `layoutBlock`, `firstInFlowBlockChild`, and `lastInFlowBlockChild`. Inline outer display values are now consistently treated as inline formatting boundaries in the current block-only layout subset. This does not claim that inline formatting geometry itself is implemented.
+- **Tests:** Added classifier cases plus sibling-margin and parent-edge geometry cases to existing tests in `layout_test.go`; no new test file.
+- **Commits:** production fix `276968cdcea77cade3285b8ddcfe0ee7145e326e`; tests `7dab65e4bd995a0dd997615ac67ccb71adf3bb80`.
+- **Validation:** committed; local tests not run here. CI ignored.
+- **Next commands (PowerShell):**
+  ```powershell
+  go test . -run '^(TestIsInlineLevelDisplay|TestLayoutInlineContentSeparatesBlockSiblingMargins|TestLayoutInlineContentBlocksParentEdgeMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  ```
