@@ -5384,3 +5384,42 @@ func TestLayoutHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		})
 	}
 }
+
+
+// Percentage margins on every side resolve against the containing block's
+// width. Negative percentage margins remain valid signed margin values.
+func TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.wrap { width: 400px; }
+		.percent { height: 10px; margin-top: 5%; margin-right: 5%; margin-bottom: 10%; margin-left: 10%; }
+		.negative { width: 50%; height: 10px; margin-left: -5%; margin-right: auto; }
+	</style></head><body><div class="wrap">
+		<div class="percent"></div><div class="negative"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout structure: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	if len(children) != 2 { t.Fatalf("got %d child boxes, want 2: %+v", len(children), children) }
+
+	percent := children[0]
+	if percent.Content.Width != 340 || percent.MarginTop != 20 ||
+		percent.MarginRight != 20 || percent.MarginBottom != 40 || percent.MarginLeft != 40 {
+		t.Errorf("percentage margins/width = width:%v margins:(%v,%v,%v,%v), want width:340 margins:(20,20,40,40)",
+			percent.Content.Width, percent.MarginTop, percent.MarginRight, percent.MarginBottom, percent.MarginLeft)
+	}
+	if percent.Content.X != 40 || percent.Content.Y != 20 {
+		t.Errorf("percentage-margin content origin = (%v,%v), want (40,20)", percent.Content.X, percent.Content.Y)
+	}
+
+	negative := children[1]
+	if negative.Content.Width != 200 || negative.MarginLeft != -20 || negative.MarginRight != 220 {
+		t.Errorf("negative percentage margin sizing = width:%v left:%v right:%v, want width:200 left:-20 right:220",
+			negative.Content.Width, negative.MarginLeft, negative.MarginRight)
+	}
+}
