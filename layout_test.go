@@ -10880,7 +10880,9 @@ func TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut(t *testing.T) 
 				t.Fatalf("unexpected nested empty block structure: parent=%+v", parent)
 			}
 			if got := parent.Content.Height; got != tc.wantHeight {
-				t.Errorf("parent content height = %v, want %v from nested collapsed margin strut", got, tc.wantHeight)
+				outer, inner := parent.Children[0], parent.Children[0].Children[0]
+				t.Errorf("parent content height = %v, want %v from nested collapsed margin strut; outer=%+v outerBottomStrut=%+v inner=%+v innerBottomStrut=%+v",
+					got, tc.wantHeight, outer, outer.bottomMarginStrut, inner, inner.bottomMarginStrut)
 			}
 			if got := parent.MarginBottom; got != 7 {
 				t.Errorf("parent bottom margin = %v, want 7", got)
