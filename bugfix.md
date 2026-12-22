@@ -3955,3 +3955,11 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Change:** the custom `ScriptExecutorFunc` previously accessed `execution.Record.SourceURL.Path` directly in multiple branches. The URL may be nil on a partial/error execution record, so the test itself could panic before reporting the underlying behavior. It now checks `SourceURL != nil`, stores the path in a local string, and uses that safe value for all path comparisons.
 - **Commit:** `75dcd33134a6a1607e05264152907b59fba59af6`.
 - **Validation:** source change committed; full local `go test ./... -count=1 -v -timeout 10s` remains pending user execution. CI ignored.
+
+
+## 2026-12-23 — Follow-up nil-pointer fix in async execution-failure test
+
+- **Cause:** the previous fix introduced a nil-checked local `path`, but one post-execution branch still directly evaluated `execution.Record.SourceURL.Path` for `/throw-async.js`.
+- **Fix:** that final comparison now uses the nil-safe `path` local as well. All path checks in the custom test executor use the guarded value.
+- **Commit:** `b225fce8082196d7a8f3f772ae1fdecee2cc226f`.
+- **Validation:** source edit committed; local full-suite test remains pending. CI ignored.
