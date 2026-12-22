@@ -831,3 +831,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Change the empty-block count expectation to three while retaining the existing indexes. Replace the RTL compound assertion with explicit checks for root, body, two body children, and four RTL-wrapper children. |
 | Regression | Both corrections remain in the existing layout_test.go. All CSS geometry and margin expectations remain unchanged; no production code change. |
 | Validation | Committed directly to main based on the user's test output. Focused and full local Go execution remain pending; CI is ignored. |
+
+
+## BF-096 — Concurrent defer fetch could consume the async script source budget
+
+| Field | Details |
+|---|---|
+| Symptom | `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` committed fewer than the four async resources before rejecting the defer resource. |
+| Root cause | `fetchRequiredAndPump` launched a parser/defer fetch while async workers were still active, but both paths used the same 16 MiB child `scriptBudget`. A quick defer response could reserve bytes before async workers, making the async resource budget nondeterministic even though async completions are drained and prioritized before required-resource commit. |
+| Fix | Keep the child `scriptBudget` for async fetch workers and sequential fallback. When a required parser/defer fetch overlaps async work, fetch it against the navigation candidate budget instead. After async completions are drained, the existing `totalBytes` check still rejects the required response if committing it would exceed the aggregate script source limit. |
+| Regression | Existing `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` asserts four async resources are committed and `/defer.js` is not. The test remains in `page_pipeline_test.go`; no new test file. |
+| Validation | Production fix committed directly to main. Local focused/full Go execution pending; CI ignored. |
