@@ -427,6 +427,84 @@ func TestLayoutModernInlineFlowRootsKeepDescendantPercentagesWhenHeightWithinMin
 }
 
 
+// Stage 1734: percentage min/max constraints also clamp an auto-height
+// modern inline flow-root using its intrinsic in-flow content height.
+func TestLayoutModernInlineFlowRootsClampAutoHeightWithPercentageMinMax(t *testing.T) {
+	for _, direction := range []string{"ltr", "rtl"} {
+		for _, display := range []string{"inline flow-root", "flow-root inline"} {
+			for _, scenario := range []struct {
+				name       string
+				minHeight  string
+				maxHeight  string
+				childHeight string
+			}{
+				{name: "min-height-expands-auto", minHeight: "40%", maxHeight: "60%", childHeight: "20px"},
+				{name: "max-height-clamps-auto", minHeight: "20%", maxHeight: "40%", childHeight: "500px"},
+			} {
+				t.Run(direction+"/"+strings.ReplaceAll(display, " ", "_")+"/"+scenario.name, func(t *testing.T) {
+					source := fmt.Sprintf(`<html><head><style>
+						html, body { margin: 0; }
+						body { width: 400px; height: 600px; }
+						.parent { display: %s; box-sizing: border-box; width: 400px; height: auto; min-height: %s; max-height: %s; padding: 10%%; border: 2px solid; direction: %s; }
+						.child { height: %s; }
+					</style></head><body><div class="parent"><div class="child"></div></div></body></html>`, display, scenario.minHeight, scenario.maxHeight, direction, scenario.childHeight)
+					doc, err := parseDocument(strings.NewReader(source))
+					if err != nil {
+						t.Fatal(err)
+					}
+					boxes, err := doc.Layout(800, 600)
+					if err != nil {
+						t.Fatal(err)
+					}
+					findClass := func(className string) *LayoutBox {
+						var find func([]*LayoutBox) *LayoutBox
+						find = func(items []*LayoutBox) *LayoutBox {
+							for _, item := range items {
+								if item == nil {
+									continue
+								}
+								if item.sourceNode != nil {
+									for _, attr := range item.sourceNode.Attr {
+										if attr.Key == "class" && strings.Contains(" "+attr.Val+" ", " "+className+" ") {
+											return item
+										}
+									}
+								}
+								if found := find(item.Children); found != nil {
+									return found
+								}
+							}
+							return nil
+						}
+						return find(boxes)
+					}
+					parent := findClass("parent")
+					if parent == nil {
+						t.Fatalf("layout tree = %#v, missing .parent box", boxes)
+					}
+					child := findClass("child")
+					if child == nil {
+						t.Fatalf("layout tree = %#v, missing .child box", boxes)
+					}
+					if parent.Content.Width != 316 || parent.Content.Height != 156 {
+						t.Errorf("parent content size = %v x %v, want 316 x 156 after percentage min/max clamp", parent.Content.Width, parent.Content.Height)
+					}
+					if parent.PaddingTop != 40 || parent.PaddingBottom != 40 || parent.BorderTop != 2 || parent.BorderBottom != 2 {
+						t.Errorf("parent vertical edges padding=%v/%v border=%v/%v, want 40px padding and 2px borders", parent.PaddingTop, parent.PaddingBottom, parent.BorderTop, parent.BorderBottom)
+					}
+					if scenario.name == "min-height-expands-auto" && child.Content.Height != 20 {
+						t.Errorf("intrinsic child height = %v, want 20", child.Content.Height)
+					}
+					if scenario.name == "max-height-clamps-auto" && child.Content.Height != 500 {
+						t.Errorf("intrinsic child height = %v, want 500 (content may overflow the max-height constrained parent)", child.Content.Height)
+					}
+				})
+			}
+		}
+	}
+}
+
+
 // Stage 1730: descendants resolve percentage heights against an ancestor's
 // final content height after max-height clamping and border-box edge removal.
 func TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight(t *testing.T) {
