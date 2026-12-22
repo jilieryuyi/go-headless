@@ -2421,3 +2421,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** Unchanged; regression coverage only.
 - **Validation:** Focused Stage 1300/1301 tests, full local Go tests, and vet pending. CI ignored.
 - **Plan:** [Stage 1301](docs/development/1301-stage-overflow-bfc-percentage-height-isolation.md).
+
+
+## Stage 1302 — inline-block BFC percentage height isolation
+
+- **Coverage gap:** Nested auto-height percentage-height isolation had been tested with flow-root and overflow-established BFC wrappers, but not an inline-level block container that establishes an independent formatting context.
+- **Regression:** Added `TestLayoutNestedBFCInlineBlockAutoHeightWrapperDoesNotResolveGrandchildContentBoxPercentageMinMaxHeight` to existing `layout_test.go`. The nested wrapper uses `display: inline-block; width: 100%`.
+- **Expected geometry:** Outer/middle/wrapper/nested/inner content heights remain 400/200/130/130/40px; inner vertical edges remain 30px. The 60px filler is a direct child of nested wrapper. Inner content-box min-height 60% and max-height 40% must remain unresolved; incorrect resolution against 130px would make min-over-max produce 78px.
+- **Production code:** Unchanged; regression coverage only.
+- **Validation:** Focused Stage 1301/1302 tests, full local Go tests, and vet pending. CI ignored.
+- **Plan:** [Stage 1302](docs/development/1302-stage-inline-block-bfc-percentage-height-isolation.md).
