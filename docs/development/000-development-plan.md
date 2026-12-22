@@ -12048,3 +12048,22 @@ Status: regression committed; local validation pending.
 - [ ] Ignore all CI results.
 
 **Validation note:** committed directly to main. The GitHub connector does not provide a local Go runtime; focused and full-suite execution remain pending.
+
+
+### Stage 1232 — Direction-aware horizontal block-width equations
+
+**STATUS: IMPLEMENTATION, GROUPED REGRESSION, AND BUG LEDGER COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Model CSS direction with initial value ltr and inherited computed style.
+- [x] Resolve fixed-margin over-constraint on the left in RTL and on the right in LTR.
+- [x] For paired auto margins with negative free space, assign zero to the right auto margin in RTL and to the left auto margin in LTR.
+- [x] Add grouped RTL regressions for inherited direction, fixed-margin over-constraint, paired auto margins with negative free space, and a single auto margin.
+- [x] Keep all layout coverage in the existing layout_test.go; no new test file.
+- [x] Record the defect as BF-092 in bugfix.md.
+- [ ] Run go test ./... -run '^TestLayoutRTLHorizontalAutoMarginsAndOverconstraint$' -count=1 -v.
+- [ ] Run go test ./... -count=1 -v -timeout 10s; record actual local output.
+- [ ] Ignore all CI results.
+
+**Production commits:** 34c2eec20ee266cadca98981a625b945c4c285fb and 397040629a1b43625a774706e95c01820dc3bfdc.
+**Regression commit:** ab58ac37eeef97e8a175de719cb40f5cddd3d5f9.
+**Validation note:** source and test changes are committed directly to main; local Go execution is unavailable through the GitHub connector, so focused and full-suite results remain pending.
