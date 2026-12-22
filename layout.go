@@ -583,6 +583,12 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 // an empty, margin-collapsible chain. Non-whitespace text, inline content,
 // padding, borders, and non-zero height constraints stop the chain.
 func establishesBlockFormattingContext(style map[string]string) bool {
+	// Layout and paint containment establish an independent formatting
+	// context. The composite content/strict keywords include those modes;
+	// size and style containment alone do not establish a BFC.
+	if containmentEstablishesBlockFormattingContext(style["contain"]) {
+		return true
+	}
 	// These display modes establish an independent formatting context. Their
 	// complete formatting models are not implemented, but child margins must
 	// not collapse through the container.
@@ -617,6 +623,16 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 		if x == "visible" { x = "auto" } else if x == "clip" { x = "hidden" }
 	}
 	return overflowEstablishesBFC(x) || overflowEstablishesBFC(y)
+}
+
+func containmentEstablishesBlockFormattingContext(value string) bool {
+	for _, token := range strings.Fields(strings.ToLower(strings.TrimSpace(value))) {
+		switch token {
+		case "layout", "paint", "content", "strict":
+			return true
+		}
+	}
+	return false
 }
 
 func normalizedOverflowValue(value string) string {
