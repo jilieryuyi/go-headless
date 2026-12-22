@@ -2545,7 +2545,7 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 
 - **Coverage gap:** Stage 1323 verifies child margins propagate through an unpadded non-empty list-item; it does not verify the padding barrier that must contain those margins.
 - **Regression:** Added `TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs` to `layout_test.go`, covering six block/flow/list-item display permutations.
-- **Expected behavior:** Padding prevents the child's margins from collapsing through the parent, but those margins remain part of the parent's auto content height: 40px top margin + 10px content + 50px bottom margin = 100px. The 1px top/bottom padding is outside that content height. The fixture's adjacent-BFC gap is 132px.
+- **Expected behavior:** Padding prevents the child's margins from collapsing through the parent, but those margins remain part of the parent's auto content height: 40px top margin + 10px content + 50px bottom margin = 100px. The 1px top/bottom padding is outside that content height. The second BFC starts at Y=132 while the first ends at Y=10, so the measured gap is 122px.
 - **Production code:** Unchanged pending local regression results.
 - **Validation:** Focused/full tests and vet pending. The reported local failure text `padded list-item height = 100, want 12` does not match the current `main` test source (`padded list-item content height`, expected 100); synchronize local `main` before treating it as a current regression. CI ignored.
 - **Plan:** [Stage 1324](docs/development/1324-stage-list-item-padding-contains-descendant-margin-struts.md).
@@ -2565,7 +2565,7 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 
 - **Failure:** User-local run reported failures in TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs; the displayed cases failed because the test expected a 12px list-item content height.
 - **Root cause:** The test treated padding as if it caused child margins to disappear from the parent's auto content height. Padding prevents parent/child margin collapse, so the child's 40px top margin and 50px bottom margin remain inside the parent's content box around its 10px content: 100px total.
-- **Fix:** Corrected the expected list-item content height from 12px to 100px and the adjacent flow-root sibling gap from 32px to 132px. No production layout code changed.
+- **Fix:** Corrected the expected list-item content height from 12px to 100px and the adjacent flow-root sibling gap from 32px to 122px. No production layout code changed.
 - **Regression placement:** Updated the existing layout_test.go test; no new test file.
 - **Validation:** Focused/full tests and vet pending. CI ignored.
 - **Plan:** [Stage 1326](docs/development/1326-stage-correct-padded-list-item-margin-expectations.md).
