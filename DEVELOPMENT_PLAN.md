@@ -5330,7 +5330,7 @@ go test ./... -count=1 -v -timeout 300s
 | Cover percentage padding with min/max border-box constraints | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping` to existing `layout_test.go`. Uses 3% horizontal padding against a 260px containing block (7.8px per side), 2px borders, and percentage min/max widths. |
 | Verify content width, edge resolution, margins, and placement | Implemented in regression | 100% | Both directions and both modern display keyword orders assert 136.4px/162.4px content widths, 7.8px padding, fixed 13px/17px margins, and content X including left border and percentage padding. |
 | Keep test organization | Complete | 100% | Extends `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
-| Validate focused and full local tests | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. |
+| Validate focused and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Do not rerun. |
 
 ### Stage 1717 — Resolve vertical percentage padding against containing-block width (2026-12-23)
 
@@ -5339,14 +5339,25 @@ go test ./... -count=1 -v -timeout 300s
 | Implement percentage padding resolution for all four sides | Implemented; focused validation pending | 100% implementation | Added `layoutPaddingLength`; pixel values retain existing handling and percentages resolve against the containing block's available width, including top/bottom padding as required by CSS. |
 | Cover vertical percentage padding on atomic inline flow-roots | Regression added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstContainingWidth` to existing `layout_test.go`; covers both modern display keyword orders and checks percentage edges plus border-box content height. |
 | Keep module tests grouped | Complete | 100% | Existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
-| Validate focused and full local tests | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstContainingWidth$' -count=1 -v`; if it passes, run `go test ./... -count=1 -v -timeout 300s`. Do not use CI results. |
+| Validate focused and full local tests | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. Do not rerun. |
 
 
 ### Stage 1718 — Diagnose RTL percentage-padding loss in atomic inline border-box clamping (2026-12-23)
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Record the user-reported RTL regression | Reproduced from user output; root cause under investigation | 100% report capture | The user reports 8 failures in `TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping`, all in RTL variants. The layout boxes expose 0px left/right padding instead of 7.8px; resulting content widths are 15.6px too large and content X omits the left padding. |
-| Separate CSS cascade from layout geometry | Diagnostic assertion added; awaiting user execution | 100% diagnostic implementation | Added a computed-style check to the existing regression test. It reports whether `.atomic` retains `padding-left: 3%` and `padding-right: 3%` before layout, distinguishing a CSS cascade issue from a layout-stage issue. |
+| Record the user-reported RTL regression | Regression confirmed resolved by user-reported full-suite pass | 100% report capture | The user reports 8 failures in `TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping`, all in RTL variants. The layout boxes expose 0px left/right padding instead of 7.8px; resulting content widths are 15.6px too large and content X omits the left padding. |
+| Separate CSS cascade from layout geometry | Diagnostic assertion added; passed (user-reported) | 100% diagnostic implementation | Added a computed-style check to the existing regression test. It reports whether `.atomic` retains `padding-left: 3%` and `padding-right: 3%` before layout, distinguishing a CSS cascade issue from a layout-stage issue. |
 | Keep tests grouped | Complete | 100% | Diagnostic stays in existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
-| Validate diagnostic and repair | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping$' -count=1 -v`. Do not rerun the already-reported full suite until the focused result identifies the failing layer. |
+| Validate diagnostic and repair | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed, including the previously failing RTL cases. Keep the diagnostic assertion as regression coverage; do not rerun. |
+
+
+### Stage 1719 — Keep vertical percentage padding correct across border-box width clamping (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1716–1718 validation | Passed (user-reported) | 100% | User reports the full `go test ./... -count=1 -v -timeout 300s` suite passes, including the formerly failing RTL percentage-padding clamping cases. No test rerun requested. |
+| Cover vertical percentage padding with percentage min/max border-box widths | Regression test added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsKeepVerticalPercentagePaddingAcrossBorderBoxClamping` to existing `layout_test.go`; covers min-width expansion and max-width contraction in LTR/RTL and both modern display keyword orders. |
+| Verify width and vertical geometry together | Implemented in regression | 100% | Checks resolved content widths 156px/182px and verifies top/bottom padding remain 13px/26px against the 260px containing-block width, with border-box content height 36px and both borders retained. |
+| Keep module tests grouped | Complete | 100% | Existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate Stage 1719 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsKeepVerticalPercentagePaddingAcrossBorderBoxClamping$' -count=1 -v`. Do not rerun the full suite already reported passing. |
