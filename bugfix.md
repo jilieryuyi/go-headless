@@ -5098,3 +5098,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** Awaiting user execution of the focused Stage 1730 test. Do not claim a pass until reported.
 - **CI:** Ignored completely.
 - **Test commit:** `151e9616fe279f4f93ab0302c5398c76fc92b2ca`.
+
+
+### BF-189 — Conflicting percentage-height test selected the body instead of its styled parent
+
+- **Reported failures:** Four LTR/RTL and display-keyword-order variants failed because the selected parent width was 800px instead of 400px.
+- **Root cause:** The fixture's layout tree includes the body between the document root and the `.parent` element. The test selected `boxes[0].Children[0]`, which was the auto-width body. Its content height happened to be 200px from its child, masking the incorrect selection in the height assertion.
+- **Fix:** Select `boxes[0].Children[0].Children[0]` as the styled `.parent`; keep its first child as the atomic inline flow-root box. No production code changes.
+- **Coverage:** Preserve all four LTR/RTL and `inline flow-root` / `flow-root inline` cases in `layout_width_constraints_test.go`.
+- **Validation:** Awaiting focused test result; no pass claimed.
+- **CI:** Ignored completely.
+- **Test commit:** `14a1ffd100b018f0453ad0825e1461aca311d6df`.
