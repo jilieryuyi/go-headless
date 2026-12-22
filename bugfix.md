@@ -4230,3 +4230,13 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
   go test . -run '^FuzzCSSDeclarationStructuralInvariants$' -count=1 -v -timeout 30s
   ```
 - CI: ignored completely.
+
+
+### BF-012 — Runtime owner concurrent close and cleanup completion
+
+- [x] Audit pageRuntimeOwner.run defer order: cleanup handler runs before owner.done closes.
+- [x] Add TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler in existing page_test.go; hold cleanup deliberately and assert both concurrent close callers wait.
+- [ ] Run the focused regression repeatedly and capture local output.
+- [ ] Re-run the relevant package tests and full local suite after focused verification.
+- Current assessment: source ordering is internally consistent; the regression locks in the lifecycle guarantee and does not itself establish the root cause of the previously reported Page/Browser/CSS timeout.
+- CI: ignored completely.
