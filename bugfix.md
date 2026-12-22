@@ -4221,7 +4221,7 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - [x] Inspect `FuzzCSSDeclarationStructuralInvariants` and identify seed #1: `color: fn([broken}); background: blue`.
 - [x] Review `parseCSSDeclarations`, `splitCSSInternal`, `hasCSSComponentCloser`, and `validCSSDeclarationValueForProperty` for the reported seed.
 - [ ] Reproduce with the isolated fuzz target and a 30-second deadline.
-- [x] Add an explicit semantic regression in existing `css_test.go`: malformed `color: fn([broken})` is discarded while following `background: blue` is retained.
+- [x] Add grouped semantic recovery regressions in existing `css_test.go` for four malformed nested-value forms (function mismatch/unclosed, square mismatch, parenthesis mismatch); each requires malformed `color` to be discarded and following `background: blue` retained.
 - [ ] Reproduce the reported package timeout with the isolated fuzz target and a 30-second deadline; the new regression is not evidence that the timeout is fixed.
 - [ ] Re-run the full local suite.
 - Current assessment: no parser infinite loop is proven by source inspection. The reported stack is truncated before relevant goroutine frames, and the package-wide 10-second timeout may occur while the test runner is executing a seed without the seed being the cause.
