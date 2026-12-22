@@ -30,9 +30,9 @@ func TestDocumentBlockLayout(t *testing.T) {
 func TestDisplayContentsFlattensNestedLayoutBoxes(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
 		html, body { margin: 0; }
-		.contents { display: contents; margin-top: 100px; padding: 20px; }
-		.child { height: 10px; margin-bottom: 3px; }
-		.last { height: 20px; }
+		.contents { display: contents; direction: rtl; margin-top: 100px; padding: 20px; }
+		.child { width: 700px; height: 10px; margin-left: auto; margin-right: auto; margin-bottom: 3px; }
+		.last { height: 20px; margin-top: 5px; }
 		.hidden { display: none; height: 999px; }
 	</style></head><body>
 		<div class="contents">
@@ -68,6 +68,17 @@ func TestDisplayContentsFlattensNestedLayoutBoxes(t *testing.T) {
 	}
 	if body.Children[0].PaddingTop != 0 || body.Children[0].MarginTop != 0 {
 		t.Fatalf("display: contents wrapper styles leaked onto child: %+v", body.Children[0])
+	}
+	// Inherited direction still follows the DOM parent even though the
+	// generated layout box is promoted into the formatting parent's children.
+	if body.Children[0].MarginLeft != -60 || body.Children[0].MarginRight != 0 {
+		t.Fatalf("promoted child did not inherit RTL direction: margins left=%v right=%v", body.Children[0].MarginLeft, body.Children[0].MarginRight)
+	}
+	// The two promoted boxes are adjacent in the parent formatting context;
+	// their vertical margins collapse as siblings despite the omitted wrappers.
+	gotGap := body.Children[1].Content.Y - (body.Children[0].Content.Y + body.Children[0].Content.Height)
+	if gotGap != 5 {
+		t.Fatalf("promoted sibling margin gap = %v, want 5", gotGap)
 	}
 }
 
