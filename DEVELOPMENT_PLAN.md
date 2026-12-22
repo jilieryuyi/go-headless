@@ -4284,3 +4284,14 @@ go test ./... -count=1 -v -timeout 60s
 #### Stage 1635 follow-up — Ensure the successful deadline recheck exits the outer wait loop
 
 The deadline branch now uses a labeled break (`break waitForProgress`). In Go, an unlabeled `break` inside the `select` would exit only the select, then re-enter the outer loop after the one-shot timer had been consumed. The labeled exit avoids that second wait and preserves the intended success-on-boundary behavior.
+
+
+### Stage 1636 — Keep explicit and generated completion IDs in one sequence
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit mixed explicit/automatic completion ID publication | Complete | 100% | Explicit-ID publication previously left `completionSequence` unchanged. Publishing explicit ID 1 followed by an automatically assigned ID could therefore publish ID 1 twice, violating the owner's deduplication contract. |
+| Track the published ID high-water mark | Implemented; local validation pending | 100% implementation | Under `completionMu`, successful explicit publications now advance `completionSequence` when their ID exceeds the current high-water mark. Out-of-order explicit IDs remain supported without decreasing the sequence. Failed queue publications still do not consume IDs. |
+| Add mixed-ID regression in the existing test file | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerExplicitCompletionIDsAdvanceGeneratedSequence` to `page_test.go`; it publishes explicit IDs 7 and 5, then verifies the generated ID is 8 and queue order is preserved. |
+| Validate focused completion-ID tests and full suite | Awaiting user local run | 0% validation | Run the new regression with the existing completion ID tests, then the full suite. |
+| Keep test grouping and ignore CI | Complete | 100% | No new test file; CI ignored completely. |
