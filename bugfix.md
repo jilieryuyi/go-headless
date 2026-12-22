@@ -3842,3 +3842,20 @@ Changed the fast-pop condition so it is used only for catchable exceptions. Unca
 - [x] Add active-finally interruption regression in the existing test file.
 - [ ] Run focused and full local Go tests.
 - [x] CI ignored.
+
+
+### Stage 1550 — raw InterruptedError classification and stable try-frame handling
+
+The reported direct-interruption regression exposed a classification gap. vm.exceptionFromValue returns nil for a raw *InterruptedError, while handleThrow previously determined uncatchability only from the converted *Exception. Consequently, direct Runtime.Interrupt panics took the ordinary nil-exception fast-pop path instead of restoring each frame before bypassing JavaScript handlers. This is distinct from the wrapped GoError case exercised by the recursive Callable regression.
+
+handleThrow now checks the original panic value when it is an error, in addition to checking a converted Exception. If the original interruption has no Exception wrapper, it is re-panicked unchanged after unwinding. The try frame is copied by value and mutations are written back by index; this avoids retaining a pointer into tryStack across restoreStacks, which may temporarily append nested try frames while invoking iterator return hooks.
+
+The direct catch/finally regression had a separate test bug: it read globals that had never been initialized and called ToBoolean on a nil Value. All observed flags are now initialized to false before script execution.
+
+- [x] Recognize raw InterruptedError values as uncatchable.
+- [x] Preserve original raw interruption identity when re-panicking.
+- [x] Avoid stale try-frame pointers across nested iterator cleanup.
+- [x] Initialize regression flags to prevent nil Value dereferences.
+- [ ] Run focused JS interruption tests and TestPageEvalContextCancellationAndRuntimeRecovery locally.
+- [ ] Run the complete local Go suite.
+- [x] CI ignored.
