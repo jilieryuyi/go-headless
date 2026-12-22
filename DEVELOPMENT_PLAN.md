@@ -137,3 +137,12 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Align empty-block sibling test child count with its three-element fixture | Corrected; validation pending | 100% implementation | The fixture contains before, empty, and after blocks, so the existing three-child index calculations are retained and the incorrect expected count of four is corrected to three. |
 | Validate RTL fixture hierarchy at each level | Corrected; validation pending | 100% implementation | Assert one html root, one body child, two body children (RTL and LTR wrappers), and four children inside the RTL wrapper. This replaces the incorrect assertion that the RTL wrapper had one child. Margin-value expectations are unchanged. |
 | Keep regression coverage grouped in layout_test.go | Complete | 100% | No new test file and no production layout changes. Local focused/full Go execution pending; CI ignored. |
+
+
+### Concurrent async/defer script source-budget isolation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent required parser/defer fetches from consuming the async script source budget | Implemented; validation pending | 100% implementation | Concurrent async workers retain their dedicated child source budget. A required parser/defer fetch now reserves against the navigation candidate budget, then is revalidated against the navigation-owned `totalBytes` after async completions are drained and immediately before commit. This prevents a fast defer response from stealing the bytes reserved for four async scripts. |
+| Preserve aggregate script-source enforcement | Implemented; validation pending | 100% implementation | The existing `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` continues to assert that all four async resources are committed while the over-budget defer resource is not committed. No new test file. |
+| Resolve reported stale layout test output | Awaiting local synchronization | 0% | Current remote `main` has three-child expectation at layout_test.go:231 and explicit RTL hierarchy checks at line 5452; those exact reported messages correspond to an older local checkout. |
