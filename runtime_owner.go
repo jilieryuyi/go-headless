@@ -126,7 +126,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 	}
 	runtime := headlessjs.New()
 	if o.cleanupHandler != nil {
-		defer o.cleanupHandler(runtime)
+		defer func() { _ = invokePageRuntimeOwnerCallback(func() { o.cleanupHandler(runtime) }) }()
 	}
 	if initialize != nil {
 		// Initialization may execute arbitrary JavaScript. Keep the same
@@ -141,7 +141,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			case <-initializationFinished:
 			}
 		}()
-		initializeErr := initialize(runtime)
+		var initializeErr error
+		if callbackErr := invokePageRuntimeOwnerCallback(func() { initializeErr = initialize(runtime) }); callbackErr != nil {
+			initializeErr = callbackErr
+		}
 		close(initializationFinished)
 		<-initializationWatcherFinished
 		runtime.ClearInterrupt()
@@ -162,7 +165,11 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 	for {
 		select {
 		case completion := <-o.completions:
-			discard := func(err error) { if completion.discard != nil { completion.discard(err) } }
+			discard := func(err error) {
+				if completion.discard != nil {
+					_ = invokePageRuntimeOwnerCallback(func() { completion.discard(err) })
+				}
+			}
 			if completion.generation != o.generation { discard(errPageRuntimeOwnerStaleGeneration); continue }
 			if isClosed(o.stop) || isClosed(ctx.Done()) { discard(errPageRuntimeOwnerClosed); continue }
 			if highestCompletionID > completion.id && highestCompletionID-completion.id >= pageRuntimeOwnerCompletionDedupWindow { discard(errPageRuntimeOwnerInvalidCompletion); continue }
@@ -384,7 +391,7 @@ func (o *pageRuntimeOwner) closePendingHostCompletions() {
 			o.completionMu.Unlock()
 			for _, completion := range pending {
 				if completion.discard != nil {
-					completion.discard(errPageRuntimeOwnerClosed)
+					_ = invokePageRuntimeOwnerCallback(func() { completion.discard(errPageRuntimeOwnerClosed) })
 				}
 			}
 			return
