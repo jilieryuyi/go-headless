@@ -1817,10 +1817,10 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 
 - **Review:** Existing promoted-BFC tests verified descendant-margin containment and zero external margins, but did not combine non-zero external flow-root margins with descendant margins after promotion through nested `display: contents`.
 - **Regression:** Added a case to the existing `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` table in `layout_test.go`; no new test file.
-- **Expected geometry:** Parent top position 10px; promoted flow-root top margin 20px plus descendant top margin 30px places the grandchild at 60px. The descendant's 30px/40px margins remain inside the flow-root, yielding 80px flow-root height; its own 20px top margin makes parent content height 100px. Parent bottom margin 15px collapses with the next sibling's 5px margin, placing that sibling at 125px.
+- **Expected geometry:** Parent top position 10px; promoted flow-root top margin 20px plus descendant top margin 30px places the grandchild at 60px. The descendant's 30px/40px margins remain inside the flow-root, yielding 80px flow-root height. Its external +20px/-5px margins contribute a 95px parent content height; the parent's 15px bottom margin collapses with the next sibling's 5px top margin, placing that sibling at 120px.
 - **Production code:** No change; the new case guards both sides of the promoted BFC boundary.
 - **Commit:** `26594feb575de0bdcc5497ad9dd73f34de67b9ab`.
-- **Validation:** Not run locally in this session. CI ignored.
+- **Geometry correction:** Follow-up review corrected the original 100px/125px expectations to 95px/120px: the flow-root's -5px bottom margin reduces the auto-height parent's content height, and the parent's +15px bottom margin then determines the next sibling offset. Commit: `241f1da10eca6139fdca0a9232ea28147a2575d2`.\n- **Validation:** Not run locally in this session. CI ignored.
 - **PowerShell:**
   ```powershell
   git pull --ff-only origin main
