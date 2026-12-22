@@ -5340,3 +5340,13 @@ go test ./... -count=1 -v -timeout 300s
 | Cover vertical percentage padding on atomic inline flow-roots | Regression added; validation pending | 100% test implementation | Added `TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstContainingWidth` to existing `layout_test.go`; covers both modern display keyword orders and checks percentage edges plus border-box content height. |
 | Keep module tests grouped | Complete | 100% | Existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
 | Validate focused and full local tests | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstContainingWidth$' -count=1 -v`; if it passes, run `go test ./... -count=1 -v -timeout 300s`. Do not use CI results. |
+
+
+### Stage 1718 — Diagnose RTL percentage-padding loss in atomic inline border-box clamping (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record the user-reported RTL regression | Reproduced from user output; root cause under investigation | 100% report capture | The user reports 8 failures in `TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping`, all in RTL variants. The layout boxes expose 0px left/right padding instead of 7.8px; resulting content widths are 15.6px too large and content X omits the left padding. |
+| Separate CSS cascade from layout geometry | Diagnostic assertion added; awaiting user execution | 100% diagnostic implementation | Added a computed-style check to the existing regression test. It reports whether `.atomic` retains `padding-left: 3%` and `padding-right: 3%` before layout, distinguishing a CSS cascade issue from a layout-stage issue. |
+| Keep tests grouped | Complete | 100% | Diagnostic stays in existing `layout_test.go`; no new test file. Direct work on `main`; CI ignored. |
+| Validate diagnostic and repair | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClamping$' -count=1 -v`. Do not rerun the already-reported full suite until the focused result identifies the failing layer. |
