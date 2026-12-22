@@ -1233,3 +1233,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test -p 1 ./... -count=1 -v -timeout 10s *> D:\\go-headless-full.log
   ```
 - **Status:** still blocked pending a run whose active temp/cache locations and free space are confirmed. Do not change application code or mark the suite as passed. CI ignored.
+
+
+## Repeated Windows disk-space failure — add deterministic test runner (2026-12-22)
+
+- **Reports:** repeated `go test ./... -count=1 -v -timeout 10s` failures; `link.exe` cannot extend `js.test.exe`, and the compiler cannot write the root package archive because Windows reports insufficient disk space.
+- **Classification:** build-host storage/temp-path issue, not a demonstrated Go source defect. The error's `C:\\Program Files\\Go\\pkg\\tool\\...\\link.exe` path identifies the linker executable location; it does not prove that `$WORK` itself is on C:.
+- **Repository change:** added `scripts/test-windows-d-drive.ps1` (commit `b309712`). The script explicitly sets `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` for the test process, reports C:/D: free space and effective Go paths, runs package builds serially with `-p 1`, and captures the full output at `D:\\go-headless-full.log`. It deliberately does not delete caches or stale temp directories automatically.
+- **Next action:** from the repository root run `powershell -ExecutionPolicy Bypass -File .\\scripts\\test-windows-d-drive.ps1`. If D: is not the writable volume, provide alternate paths with `-WorkRoot`, `-CacheRoot`, and `-LogPath`.
+- **Status:** implementation complete; local execution pending. Do not alter product code or mark full-suite validation successful until a run completes. CI ignored.
