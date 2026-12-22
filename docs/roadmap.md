@@ -13821,12 +13821,12 @@ Status: regression committed; local validation pending.
 - [x] Keep all cases in the existing grouped BFC margin-collapse test; no new test file or production change.
 - [ ] Run focused BFC and full local Go tests. Stages 1070–1077 have not yet been validated after the latest edits. CI ignored.
 
-### Stage 1236 — Correct size and inline-size containment combination
+### Stage 1236 — Containment size-token grammar correction
 
-**Status: IMPLEMENTATION AND REGRESSION CASES ADDED; FOCUSED VALIDATION PENDING.**
+**Status: CORRECTED IMPLEMENTATION AND REGRESSION CASE; FOCUSED VALIDATION PENDING.**
 
-- [x] Allow the valid `contain: size inline-size` component combination.
-- [x] Keep `size inline-size` alone as a non-BFC case because neither component establishes a BFC.
-- [x] Add `contain: size inline-size layout` as a positive BFC geometry case.
+- [x] Verify the formal grammar: `size` and `inline-size` are alternatives and cannot occur together.
+- [x] Restore mutual exclusion in the containment token validator.
+- [x] Change `contain: size inline-size layout` to an invalid/non-BFC geometry control.
 - [ ] Run focused BFC and full local Go tests. Stages 1070–1078 have not been validated after these changes. CI ignored.
 
