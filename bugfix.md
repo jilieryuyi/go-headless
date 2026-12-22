@@ -1727,3 +1727,20 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## BFC descendant margins through nested contents ancestors (2026-12-22)
+
+- **Regression:** Updated the existing `TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor` in `layout_test.go`.
+- **Structure:** The `overflow: hidden` BFC descendant is now promoted through two nested `display: contents` wrappers inside the ordinary ancestor.
+- **Expected behavior:** Its inner top/bottom margins remain contained by the BFC; the ordinary ancestor content height remains 40px and the measured following-flow gap remains 53px.
+- **Production code:** No change; test-only extension.
+- **Commit:** test `cdcff6d0a8c880fd46e7e3310ccb1c8053916288`.
+- **Validation:** Not executed in this session. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
