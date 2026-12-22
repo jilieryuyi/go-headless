@@ -2457,3 +2457,74 @@ func TestLayoutVisibilityHiddenBFCContainsEmptyNestedBFCMargins(t *testing.T) {
 		t.Errorf("hidden outer BFC content height = %v, want 65", outer.Content.Height)
 	}
 }
+
+
+// Stage 1149: mixed-sign margins on a nested BFC collapse at its sibling edges.
+func TestLayoutVisibilityHiddenNestedBFCMixedSignSiblingMargins(t *testing.T) {
+	tests := []struct {
+		name          string
+		beforeBottom  string
+		innerTop      string
+		innerBottom   string
+		afterTop      string
+		wantBeforeGap float64
+		wantAfterGap  float64
+	}{
+		{
+			name: "negative preceding with positive inner top; negative inner bottom with positive following",
+			beforeBottom: "-12px", innerTop: "8px", innerBottom: "-15px", afterTop: "20px",
+			wantBeforeGap: -4, wantAfterGap: 5,
+		},
+		{
+			name: "positive preceding with negative inner top; positive inner bottom with negative following",
+			beforeBottom: "12px", innerTop: "-8px", innerBottom: "15px", afterTop: "-20px",
+			wantBeforeGap: 4, wantAfterGap: -5,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.outer { visibility: hidden; overflow: hidden; }
+				.before, .inner, .after { overflow: hidden; }
+				.before { margin-bottom: ` + tt.beforeBottom + `; }
+				.inner { margin-top: ` + tt.innerTop + `; margin-bottom: ` + tt.innerBottom + `; }
+				.inner-child { height: 10px; margin-top: 5px; margin-bottom: -2px; }
+				.after { margin-top: ` + tt.afterTop + `; }
+				.before-child, .after-child { height: 10px; }
+			</style></head><body>
+				<div class="outer">
+					<div class="before"><div class="before-child"></div></div>
+					<div class="inner"><div class="inner-child"></div></div>
+					<div class="after"><div class="after-child"></div></div>
+				</div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 3 {
+				t.Fatalf("unexpected nested mixed-sign BFC structure: %+v", body.Children)
+			}
+			outer := body.Children[0]
+			before, inner, after := outer.Children[0], outer.Children[1], outer.Children[2]
+			if len(inner.Children) != 1 {
+				t.Fatalf("inner BFC should contain one child: %+v", inner)
+			}
+			if got := inner.Content.Y - (before.Content.Y + before.Content.Height); got != tt.wantBeforeGap {
+				t.Errorf("preceding-to-inner BFC gap = %v, want %v", got, tt.wantBeforeGap)
+			}
+			if got := after.Content.Y - (inner.Content.Y + inner.Content.Height); got != tt.wantAfterGap {
+				t.Errorf("inner-to-following BFC gap = %v, want %v", got, tt.wantAfterGap)
+			}
+			if inner.Content.Height != 13 {
+				t.Errorf("inner BFC content height = %v, want 13 (contained child margins)", inner.Content.Height)
+			}
+		})
+	}
+}
