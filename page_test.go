@@ -2241,6 +2241,98 @@ func TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle(t *
 }
 
 
+
+func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *testing.T) {
+	bodyStarted := make(chan struct{})
+	handlerCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			w.Header().Set("X-Page-Version", "stable")
+			_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body><p>stable</p></body></html>`))
+		case "/candidate":
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, `<html><head><title>candidate</title></head><body>`)
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+			close(bodyStarted)
+			<-r.Context().Done()
+			close(handlerCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableTitle, err := page.Title()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stableStatus := page.StatusCode()
+	stableHeader := page.ResponseHeaders().Get("X-Page-Version")
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- page.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-bodyStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate response body did not start")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	select {
+	case navigateErr := <-navigationResult:
+		if navigateErr == nil {
+			t.Fatal("in-flight navigation succeeded after Page.Close")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("in-flight navigation did not return after Page.Close")
+	}
+	select {
+	case <-handlerCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("HTTP handler did not observe cancellation after Page.Close")
+	}
+
+	if got := page.Document(); got != stableDocument {
+		t.Fatal("Page.Close allowed an in-flight candidate to replace the committed Document")
+	}
+	if got := page.URL(); got != stableURL {
+		t.Fatalf("committed URL after Close = %q, want %q", got, stableURL)
+	}
+	if got, err := page.Title(); err != nil || got != stableTitle {
+		t.Fatalf("committed title after Close = %q, err = %v; want %q", got, err, stableTitle)
+	}
+	if got := page.StatusCode(); got != stableStatus {
+		t.Fatalf("committed status after Close = %d, want %d", got, stableStatus)
+	}
+	if got := page.ResponseHeaders().Get("X-Page-Version"); got != stableHeader {
+		t.Fatalf("committed response header after Close = %q, want %q", got, stableHeader)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err == nil {
+		t.Fatal("Navigate succeeded after Page.Close")
+	}
+}
+
 // Stage 797: invalid navigation requests are rejected before they can
 // supersede a valid navigation that is already in flight.
 func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.T) {
