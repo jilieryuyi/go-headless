@@ -5657,3 +5657,12 @@ go test ./... -count=1 -v -timeout 300s
 | Verify all child percentage constraints remain auto-like | Implemented in regression | 100% | Since the parent's specified height is auto, its used min/max bounds must not make the containing-block height definite; the child's 300px intrinsic descendant remains 300px rather than being clamped by percentage constraints. The parent's own max-height:60% clamps the parent content box to 276px, so the earlier 156px expectation was incorrect. |
 | Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four combinations are added to the existing `layout_width_constraints_test.go`; no new test file and no production code changes. |
 | Validate Stage 1739 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsAutoHeightKeepsChildPercentageMinMaxAuto$' -count=1 -v`; if it passes, include it in the next full-suite run. CI is ignored. |
+### Stage 1740 — Keep percentage min/max-height auto on nested modern inline flow-roots (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover modern inline flow-root child with percentage height, min-height, and max-height | Regression test added; validation pending | 100% test implementation | The child uses both modern display keyword orders inside a block-level auto-height flow-root parent with min-height:40% and max-height:60%. |
+| Verify intrinsic descendant sizing | Implemented in regression | 100% | The child's percentage height constraints must remain unresolved because the parent's specified height is auto; the 300px grandchild therefore establishes a 300px child content height. |
+| Verify parent max-height geometry | Implemented in regression | 100% | The parent's max-height:60% resolves to a 360px border-box; subtracting 80px vertical padding and 4px borders yields 276px content height. |
+| Cover LTR/RTL and both modern inline flow-root display keyword orders | Complete | 100% | Four combinations are consolidated in layout_width_constraints_test.go; no new test file or production-code change. |
+| Validate Stage 1740 | Awaiting user execution | 0% | Run the focused Stage 1738–1740 tests, then the full suite if they pass. CI is ignored. |
