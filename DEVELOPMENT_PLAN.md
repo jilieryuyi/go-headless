@@ -793,3 +793,13 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
 
 | Verify inherited direction and sibling margin collapse | Added | 100% test coverage | Extended the existing nested contents test with RTL over-constraint resolution and promoted sibling margin collapse. |
+
+
+### Stage 1097 — Empty contents and promoted empty-block margin regressions (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Empty contents wrapper has no generated box or wrapper margins | Covered | 100% test coverage | Added a regression with exaggerated wrapper margins/padding between sibling blocks. |
+| Promoted empty block participates in sibling margin collapse | Covered | 100% test coverage | Added a nested empty block with its own top/bottom margins and checked the collapsed gap. |
+| Keep tests consolidated | Complete | 100% | Added to existing `layout_test.go`; no new test file. |
+| Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
