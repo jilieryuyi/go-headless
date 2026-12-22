@@ -8548,10 +8548,15 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 		if runErr != nil {
 			return nil, runErr
 		}
-		return nil, target.Set("onerror", handler)
+		addEventListener, ok := headlessjs.AssertFunction(target.Get("addEventListener"))
+		if !ok {
+			return nil, errors.New("async script element does not expose addEventListener")
+		}
+		_, listenErr := addEventListener(target, runtime.ToValue("error"), handler)
+		return nil, listenErr
 	})
 	if err != nil {
-		t.Fatalf("install async error handler: %v", err)
+		t.Fatalf("install async error listener: %v", err)
 	}
 
 	// Capture the live scheduler state before the package-level test timeout
