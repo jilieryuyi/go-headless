@@ -13183,3 +13183,48 @@ func TestLayoutFirstAndLastInFlowBlockChildIgnoreDisplayNoneSiblings(t *testing.
 		t.Fatalf("last in-flow child = %v, want visible-last before hidden sibling", last)
 	}
 }
+
+
+// Stage 1480: inline content at an edge prevents block-child margin adjacency,
+// while whitespace and inline content before a later block do not hide that
+// later block from last-child discovery.
+func TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges(t *testing.T) {
+	tests := []struct {
+		name string
+		children string
+		wantFirst string
+		wantLast string
+	}{
+		{name: "leading inline blocks first-child adjacency", children: `<span class="inline">lead</span><div class="block first"></div>`, wantLast: "first"},
+		{name: "trailing inline blocks last-child adjacency", children: `<div class="block first"></div><span class="inline">tail</span>`, wantFirst: "first"},
+		{name: "whitespace does not block either edge", children: "\n  <div class=\"block first\"></div> \n", wantFirst: "first", wantLast: "first"},
+		{name: "inline before later block does not hide last block", children: `<div class="block first"></div><span class="inline">middle</span><div class="block last"></div>`, wantLast: "last"},
+		{name: "inline at both edges blocks both edges", children: `<span class="inline">lead</span><div class="block first"></div><span class="inline">tail</span>`},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.inline { display: inline; }
+				.block { height: 10px; }
+			</style></head><body><div class="outer">` + tc.children + `</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			if _, err := doc.Layout(800, 600); err != nil { t.Fatal(err) }
+			rules := collectCSSRules(doc)
+			outer := doc.QuerySelector(".outer").node
+			first := firstInFlowBlockChild(outer, rules)
+			if tc.wantFirst == "" {
+				if first != nil { t.Fatalf("first in-flow block child = %v, want nil due to leading inline content", first) }
+			} else if first == nil || first != doc.QuerySelector("."+tc.wantFirst).node {
+				t.Fatalf("first in-flow block child = %v, want .%s", first, tc.wantFirst)
+			}
+			last := lastInFlowBlockChild(outer, rules)
+			if tc.wantLast == "" {
+				if last != nil { t.Fatalf("last in-flow block child = %v, want nil due to trailing inline content", last) }
+			} else if last == nil || last != doc.QuerySelector("."+tc.wantLast).node {
+				t.Fatalf("last in-flow block child = %v, want .%s", last, tc.wantLast)
+			}
+		})
+	}
+}
