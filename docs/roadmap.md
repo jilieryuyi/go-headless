@@ -15089,3 +15089,8 @@ Fixed the two Stage 1484 test cases: actual newline characters now appear in the
 | Treat only TAB, LF, FF, CR, and SPACE as collapsible layout whitespace; preserve NBSP and other Unicode spaces as inline content | Implementation and focused unit coverage committed; local execution unavailable | 100% implementation | Added `isLayoutWhitespaceText` and replaced Unicode-aware `strings.TrimSpace` checks at inline-boundary, first/last in-flow child, atomic-inline emptiness, and empty-subtree detection sites. Added unit coverage to the existing `layout_test.go`; no new test file. CI ignored as requested. |
 
 - [Stage 1486 record](development/1486-stage-css-whitespace-layout-boundaries.md)
+
+
+### Stage 1486 follow-up — test fixture correction
+
+The reported `TestLayoutWhitespaceClassificationUsesCSSCharacters/css_spaces` failure was caused by the test fixture encoding escape sequences as literal backslash text. The fixture now constructs actual TAB/LF/FF/CR bytes explicitly; mixed NBSP input explicitly expects non-whitespace. Runtime validation is pending a local rerun. CI remains ignored per instruction.
