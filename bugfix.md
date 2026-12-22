@@ -3403,3 +3403,15 @@ The test checks:
 The current margin-collapse helper classifies positive min-height as a boundary independently of the post-conversion content-box floor, so no production change was indicated. No new test file.
 
 **Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
+
+## Stage 1506 — nested BFC border-box constraints and percentage-height definiteness
+
+Added `TestLayoutNestedBFCBorderBoxMinMaxBelowVerticalEdgesDoesNotResolveDescendantPercentageHeight` to the existing `layout_test.go`.
+
+The nested `display: flow-root` uses border-box sizing, 15px of vertical padding/border, `min-height: 8px`, and `max-height: 4px`. Both constraints lie below the vertical edges; min-height wins over max-height and the used content height floors at zero.
+
+Crucially, the middle BFC's specified height remains `auto`. Its min/max constraints affect used sizing but must not establish a definite containing-block height for the descendant's `height: 50%`. The descendant therefore remains auto-sized by its 40px natural content rather than resolving against an ancestor height.
+
+The regression test checks the 400px definite outer BFC, 15px vertical edges, zero middle content height, and 40px descendant/content heights. No production change or new test file was indicated by source inspection.
+
+**Status:** regression and plan entry committed on `main`; focused/full local validation pending. CI ignored.
