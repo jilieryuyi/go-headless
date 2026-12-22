@@ -15224,3 +15224,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Preserve correct outer-edge discovery across hidden siblings, whitespace, and promoted inline barriers | Regression committed; local validation pending | 100% test implementation | Added a table-driven regression in `layout_test.go`: hidden nodes and whitespace are transparent; leading inline blocks only top-edge discovery; trailing inline blocks only bottom-edge discovery. No production change. CI ignored. |
 
 - [Stage 1536 record](development/1536-stage-clip-edge-discovery-hidden-inline.md)
+
+
+### Stage 1537 — promoted BFC roots stop adjacent clip edge collapse
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve BFC boundaries when `display:contents` exposes nested formatting roots to an `overflow:clip` ancestor | Regression committed; local validation pending | 100% test implementation | Added three table-driven cases in the existing `layout_test.go`: leading, trailing, and interior `flow-root` boundaries with deliberately large positive/negative margins. Checks that only the corresponding outer edge is stopped. No production change. CI ignored. |
+
+- [Stage 1537 record](development/1537-stage-promoted-bfc-clip-edges.md)
