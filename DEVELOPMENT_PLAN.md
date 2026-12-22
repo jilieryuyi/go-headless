@@ -65,3 +65,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover CSS 2.1 horizontal auto-margin and LTR over-constraint cases | Regression tests added; validation pending | 100% test implementation | Added grouped cases to the existing `layout_test.go` for centered fixed width, one auto margin, over-constrained right-margin adjustment, and auto-width behavior. No new test file. Local execution is pending. |
+
+
+### Auto-margin interaction with width constraints
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify auto-margin centering after min/max, percentage, and border-box width resolution | Regression tests added; validation pending | 100% test implementation | Extended the existing horizontal auto-margin test group with four constraint interactions. No new test file or production change. Local execution remains pending. |
