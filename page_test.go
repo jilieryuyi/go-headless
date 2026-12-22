@@ -2464,6 +2464,8 @@ func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *test
 func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.T) {
 	validStarted := make(chan struct{})
 	releaseValid := make(chan struct{})
+	var releaseValidOnce sync.Once
+	releaseValidResponse := func() { releaseValidOnce.Do(func() { close(releaseValid) }) }
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/valid" {
 			http.NotFound(w, r)
@@ -2475,6 +2477,10 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 		_, _ = w.Write([]byte(`<html><head><title>valid navigation</title></head><body><div id="valid"></div></body></html>`))
 	}))
 	defer server.Close()
+	// Always unblock the handler before httptest.Server.Close waits for its
+	// active connections. Otherwise an earlier assertion failure is masked
+	// by a test-timeout panic while the handler waits on releaseValid.
+	defer releaseValidResponse()
 
 	browser, err := New()
 	if err != nil {
@@ -2507,7 +2513,7 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 		t.Fatal("malformed URL Navigate succeeded, want validation error")
 	}
 
-	close(releaseValid)
+	releaseValidResponse()
 	select {
 	case validErr := <-validResult:
 		if validErr != nil {
