@@ -1143,3 +1143,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - The reviewed control flow appears to skip accepted-completion acknowledgements after `handoffFailed`, but this source inspection does not establish why the reported 10-second timeout occurred. No production fix is claimed.
 - Added development record `docs/development/150-stage-3-async-runtime-owner-partial-handoff.md` and linked Stage 150 from the master plan.
 - **Status:** source audit recorded; focused repeated local reproduction and complete goroutine dump remain required. CI ignored.
+
+## BF-120 — Aggregate-budget regression allowed queued jobs to race ahead of the fatal contender
+
+| Field | Details |
+|---|---|
+| Symptom | `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` reported the aggregate-budget error from `/queued-5.js` instead of `/second.js`, and observed two budget failures instead of one. |
+| Root cause | The test gated the two intended budget contenders and the two sibling workers, but left `/queued-5.js` and `/queued-6.js` ungated. When `/first.js` completed successfully, its worker could dequeue `/queued-5.js` before `/second.js` was released and failed. The queued URL's default fixture body exceeded the remaining per-response allowance, creating a second budget error and invalidating the intended ordering. |
+| Fix | Reuse the sibling release gate for both queued URLs. They now remain blocked until the fatal `/second.js` response cancels the worker pool, after which the fetcher returns `context.Canceled`. This keeps the regression focused on the intended single aggregate-budget failure. |
+| Scope | Test-fixture scheduling only. No production fetch or budget accounting behavior changed. Tests remain grouped in `page_pipeline_test.go`; no new test file. |
+| Validation | Updated directly on `main` in commit `1b8babb`. Focused and full local Go validation remain pending; CI ignored. |
