@@ -13372,7 +13372,7 @@ Status: regression committed; local validation pending.
 
 **Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
 
-- [x] Add table-driven coverage in layout_test.go for negative, zero, smaller/larger positive and mixed-sign trailing margins between BFC siblings.
+- [x] Add table-driven coverage in layout_test.go for negative, zero, smaller/larger positive, equal positive and both mixed-sign trailing margin orders, plus two negative margins between BFC siblings.
 - [x] Assert constrained height, leading and trailing content gaps, and enclosing BFC height.
 - [ ] Run `go test . -run '^TestLayoutHiddenBFCMinHeightOverrideTrailingMarginStrut$' -count=1 -timeout 10s` and record actual results.
 - [ ] Continue mixed block/BFC boundary coverage without waiting for CI.
