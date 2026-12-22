@@ -13802,3 +13802,13 @@ Status: regression committed; local validation pending.
 - [x] Keep all cases in the existing grouped BFC margin-collapse test; no new test file or production change.
 - [ ] Run the focused grouped BFC regression and full local Go suite. Stages 1070–1075 postdate the last reported full-suite run. CI ignored.
 
+### Stage 1234 — Validate complete CSS containment token grammar
+
+**Status: IMPLEMENTATION AND REGRESSION CASES ADDED; FOCUSED VALIDATION PENDING.**
+
+- [x] Validate every token in `contain` rather than accepting a recognized BFC token while ignoring invalid trailing tokens.
+- [x] Reject `none` mixed with components, composite `content/strict` mixed with components, duplicate components, and the mutually exclusive `size inline-size` pair.
+- [x] Preserve valid unordered `paint layout` classification.
+- [x] Keep all regression cases in the existing grouped BFC margin-collapse test; no new test file.
+- [ ] Run focused BFC and full local Go tests. Stages 1070–1076 are not yet validated after these changes. CI ignored.
+
