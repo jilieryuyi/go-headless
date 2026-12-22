@@ -17,7 +17,7 @@ import (
 	"net/http/httptest"
 	"net/textproto"
 	"net/url"
-	"runtime/pprof"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -1911,11 +1911,20 @@ func TestPageEvalCanReenterFromOnChangeCallback(t *testing.T) {
 // pageTestGoroutineDump captures all goroutine stacks to make bounded concurrency
 // regressions diagnosable from a single focused test failure.
 func pageTestGoroutineDump() string {
-	var dump strings.Builder
-	if profile := pprof.Lookup("goroutine"); profile != nil {
-		_ = profile.WriteTo(&dump, 2)
+	// A full pprof goroutine profile formats every stack and can itself take
+	// longer than the test deadline when the suite has accumulated thousands
+	// of goroutines. Keep failure diagnostics bounded so they cannot turn a
+	// useful assertion timeout into the package-wide test timeout.
+	const maxDumpBytes = 256 << 10
+	buffer := make([]byte, maxDumpBytes)
+	n := runtime.Stack(buffer, true)
+	if n == len(buffer) {
+		const truncated = "\\n[goroutine dump truncated at 256 KiB]"
+		if len(truncated) < len(buffer) {
+			copy(buffer[len(buffer)-len(truncated):], truncated)
+		}
 	}
-	return dump.String()
+	return string(buffer[:n])
 }
 
 // evalStartSignalContext exposes when Eval's cancellation watcher has subscribed
