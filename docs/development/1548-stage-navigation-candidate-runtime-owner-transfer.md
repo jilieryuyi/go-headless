@@ -39,3 +39,8 @@ The ownership contract is now covered in both directions:
 - committed candidate cleanup preserves a usable owner.
 
 Both tests are in `page_test.go`. No production-only hooks or new test files were introduced. Local validation is pending.
+
+
+## Stage 1549 validation update
+
+The user reported that `go test ./... -count=1 -v -timeout 300s` passed after the two Stage 1549 regression tests were committed. The command was not repeated. Stage 1549's two new tests are therefore included in the reported passing full-suite run.
