@@ -12323,3 +12323,40 @@ func TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightWithContent(t 
 		})
 	}
 }
+
+
+// Stage 1414: min-height precedence must not clamp natural content that already exceeds both percentage limits.
+func TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightAboveNaturalContent(t *testing.T) {
+	for _, boxSizing := range []string{"content-box", "border-box"} {
+		t.Run(boxSizing, func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 240px; height: 200px; }
+				.atomic { display: inline flow-root; width: auto; height: auto;
+					min-height: 75%%; max-height: 50%%; box-sizing: %s;
+					padding-top: 5px; padding-bottom: 5px;
+					border-top: 2px solid; border-bottom: 2px solid; }
+				.content { height: 180px; }
+			</style></head><body><div class="parent"><div class="atomic"><div class="content"></div></div></div></body></html>`, boxSizing)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+				t.Fatalf("unexpected parent/atomic child structure: %+v", parent.Children)
+			}
+			atomic := parent.Children[0]
+			if got := atomic.Content.Height; got != 180 {
+				t.Errorf("atomic content height = %v, want natural 180px content (min-height:75%% must override max-height:50%%)", got)
+			}
+			outerHeight := atomic.Content.Height + atomic.PaddingTop + atomic.PaddingBottom + atomic.BorderTop + atomic.BorderBottom
+			if outerHeight != 194 {
+				t.Errorf("atomic outer height = %v, want 194", outerHeight)
+			}
+			if got := atomic.Children[0].Content.Height; got != 180 {
+				t.Errorf("natural descendant content height = %v, want 180", got)
+			}
+		})
+	}
+}
