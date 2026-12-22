@@ -13954,3 +13954,16 @@ Status: regression committed; local validation pending.
 - [x] Verify a promoted `display: flow-root` box retains its own BFC boundary and contains its descendant margins.
 - [x] Keep coverage in the existing `layout_test.go` layout regression suite.
 - [ ] Run focused BFC/contents tests and the full local suite; record actual results. CI ignored.
+
+
+### Stage 1164 — Same-sign nested BFC sibling margin collapse
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the existing nested visibility-hidden BFC sibling-margin table; keep tests in `layout_test.go`.
+- [x] Verify positive adjoining margins collapse to the largest positive value at both BFC edges.
+- [x] Verify negative adjoining margins collapse to the most negative value at both BFC edges.
+- [x] Retain existing mixed-sign cases in the same grouped regression.
+- [ ] Run focused layout regression, full Go tests, and vet locally.
+- **Commit:** `ceed066c2a6830cf266bd8930df3241fd8e5ce49`.
+- CI ignored; validation status must not be inferred from CI.
