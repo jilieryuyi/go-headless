@@ -2271,7 +2271,7 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Allow zero-height empty blocks to collapse adjoining top/bottom margins inside atomic inline flow-root | Implemented; local validation pending | 100% implementation | `layoutHeightAllowsMarginCollapse` previously treated every explicit length height as a margin-collapse barrier, including `height: 0px`. It now permits a zero used length and a zero percentage while retaining positive definite heights as barriers; unresolved percentages remain auto-like. This corrects nested empty-descendant strut propagation without allowing margins to escape the atomic inline flow-root boundary. Reuses `TestLayoutHiddenPromotedModernInlineFlowRootSeparatesAdjacentBlockMargins` and its existing signed/nested margin matrix in `layout_test.go`; no new test file. User-provided focused/full test execution is pending. CI is intentionally ignored. |
+| Preserve zero-height explicit sizing as a parent/child margin-collapse barrier while retaining empty descendant flow geometry | Superseded by Stage 1469 | 100% implementation | The attempted change to `layoutHeightAllowsMarginCollapse` that allowed explicit zero heights to collapse was reverted because it weakened the CSS height barrier and did not resolve the reported failures. Stage 1469 instead collects top and bottom descendant edge struts independently for empty-chain sibling-flow accounting, without changing the explicit-height barrier. Reuses the existing grouped nested margin matrix in `layout_test.go`; local validation pending. CI ignored. |
 
 
 ### Stage 1469 — nested empty descendant bottom-edge strut collection
