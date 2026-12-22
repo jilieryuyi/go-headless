@@ -13477,3 +13477,13 @@ Status: regression committed; local validation pending.
 - [x] Preserve sibling cancellation and queued terminal results.
 - [ ] Repeat focused aggregate-budget and BF-068 navigation-fatal tests.
 - [ ] Run full Go suite and `go vet ./...`; record local results only.
+
+
+### Stage 1188 — Border-box height constraints below vertical edges
+
+**Status: grouped regression committed; local validation pending.**
+
+- [x] Cover fixed, minimum, and maximum border-box heights smaller than combined vertical padding and borders.
+- [x] Assert zero-clamped content height and preserved vertical edge geometry in `layout_test.go`.
+- [ ] Run the focused test and full local test/vet commands; repair failures and continue.
+- [ ] Ignore GitHub Actions results.
