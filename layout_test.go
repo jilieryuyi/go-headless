@@ -10870,7 +10870,11 @@ func TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts(
 			}
 			gotGap := second.Content.Y - (first.Content.Y + first.Content.Height)
 			if gotGap != tc.wantGap {
-				t.Errorf("empty-block gap across separator = %v, want %v; first=%+v second=%+v", gotGap, tc.wantGap, first, second)
+				firstStrut := newVerticalMarginStrut(first.MarginTop).addStrut(first.bottomMarginStrut)
+				secondStrut := newVerticalMarginStrut(second.MarginTop).addStrut(second.bottomMarginStrut)
+				t.Errorf("empty-block gap across separator = %v, want %v; first=%+v margin-strut=(positive=%v negative=%v value=%v); second=%+v margin-strut=(positive=%v negative=%v value=%v)",
+					gotGap, tc.wantGap, first, firstStrut.positive, firstStrut.negative, firstStrut.value(),
+					second, secondStrut.positive, secondStrut.negative, secondStrut.value())
 			}
 		})
 	}
