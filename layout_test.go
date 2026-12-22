@@ -15443,3 +15443,51 @@ func TestLayoutParentBFCKeepsPromotedOverflowClipSiblingStrutsSeparate(t *testin
 		t.Errorf("last sibling strut = (+%v,%v), want (+25,-8)", lastStrut.positive, lastStrut.negative)
 	}
 }
+
+
+// Stage 1542: promoted overflow:clip participates in adjacent sibling margin
+// collapse by its own edges, while its non-empty child remains inside it.
+func TestLayoutPromotedOverflowClipSiblingMarginCollapseUsesClipEdges(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.contents-one, .contents-two { display: contents; }
+		.first { height: 10px; margin-bottom: 30px; }
+		.clip { overflow: clip; margin-top: 17px; margin-bottom: 19px; }
+		.child { height: 10px; }
+		.last { height: 10px; margin-top: 25px; }
+	</style></head><body>
+		<div class="parent"><div class="contents-one">
+			<div class="first"></div>
+			<div class="contents-two"><div class="clip"><div class="child"></div></div></div>
+			<div class="contents-two"><div class="last"></div></div>
+		</div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected root/body/parent structure: %+v", boxes)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 3 || len(parent.Children[1].Children) != 1 {
+		t.Fatalf("promoted children = %+v, want first/clip/last", parent.Children)
+	}
+	first, clip, last := parent.Children[0], parent.Children[1], parent.Children[2]
+	if first.Content.Height != 10 || clip.Content.Height != 10 || last.Content.Height != 10 {
+		t.Fatalf("sibling heights = %v/%v/%v, want 10/10/10", first.Content.Height, clip.Content.Height, last.Content.Height)
+	}
+	if len(clip.Children) != 1 || clip.Children[0].Content.Height != 10 {
+		t.Fatalf("clip child structure/height = %+v, want one 10px child", clip.Children)
+	}
+	if got := clip.Content.Y - (first.Content.Y + first.Content.Height); got != 30 {
+		t.Errorf("first-to-clip gap = %v, want 30px (max of adjacent 30px and 17px margins)", got)
+	}
+	if got := last.Content.Y - (clip.Content.Y + clip.Content.Height); got != 25 {
+		t.Errorf("clip-to-last gap = %v, want 25px (max of adjacent 19px and 25px margins)", got)
+	}
+	if got := parent.Content.Height; got != 85 {
+		t.Errorf("parent BFC content height = %v, want 85px including sibling gaps", got)
+	}
+}
