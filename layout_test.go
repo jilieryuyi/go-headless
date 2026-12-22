@@ -17774,3 +17774,54 @@ func TestLayoutAdjacentModernInlineFlowRootsKeepMarginsAcrossBoxSizing(t *testin
 		}
 	}
 }
+
+// Stage 1704: vertical auto margins on atomic inline flow-root boxes resolve
+// to zero and do not absorb the neighboring block margins.
+func TestLayoutAdjacentModernInlineFlowRootsTreatVerticalAutoMarginsAsZero(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		for _, promoted := range []bool{false, true} {
+			name := "direct"
+			atomicMarkup := `<div class="atomic"><div class="child"></div></div>`
+			if promoted {
+				name = "nested display contents"
+				atomicMarkup = `<div class="contents"><div class="contents"> + atomicMarkup + `</div></div>`
+			}
+			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.parent { display: flow-root; }
+					.contents { display: contents; }
+					.first { height: 10px; margin-bottom: 12px; }
+					.atomic { display: %s; width: 40px; margin-top: auto; margin-bottom: auto; }
+					.child { height: 10px; }
+					.last { height: 10px; margin-top: 25px; }
+				</style></head><body><div class="parent">
+					<div class="first"></div>
+					%s
+					<div class="last"></div>
+				</div></body></html>`, display, atomicMarkup)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				parent := boxes[0].Children[0].Children[0]
+				if len(parent.Children) != 3 {
+					t.Fatalf("parent child boxes = %d, want first block, atomic inline flow-root, and last block", len(parent.Children))
+				}
+				first, atomic, last := parent.Children[0], parent.Children[1], parent.Children[2]
+				if len(atomic.Children) != 1 || atomic.Content.Height != 10 {
+					t.Fatalf("atomic inline flow-root should retain its child layout: %+v", atomic)
+				}
+				if atomic.MarginTop != 0 || atomic.MarginBottom != 0 {
+					t.Errorf("vertical auto margins = %v/%v, want 0/0", atomic.MarginTop, atomic.MarginBottom)
+				}
+				if got := atomic.Content.Y - (first.Content.Y + first.Content.Height); got != 12 {
+					t.Errorf("leading content gap = %v, want 12; vertical auto margin must resolve to zero", got)
+				}
+				if got := last.Content.Y - (atomic.Content.Y + atomic.Content.Height); got != 25 {
+					t.Errorf("trailing content gap = %v, want 25; vertical auto margin must resolve to zero", got)
+				}
+			})
+		}
+	}
+}
