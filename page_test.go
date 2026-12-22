@@ -2412,7 +2412,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	select {
 	case <-cleanupStarted:
 	case <-time.After(time.Second):
-		close(releaseCleanup)
+		releaseCleanupHandler()
 		t.Fatal("Runtime owner did not enter its cleanup handler")
 	}
 
@@ -2432,7 +2432,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 		}
 	}
 
-	close(releaseCleanup)
+	releaseCleanupHandler()
 	for name, done := range map[string]<-chan struct{}{
 		"first close": firstClose,
 		"second close": secondClose,
