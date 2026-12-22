@@ -9950,3 +9950,49 @@ func TestLayoutNonEmptyListItemDescendantMarginsCollapseAcrossAdjacentBFCs(t *te
 		}
 	}
 }
+
+
+
+func TestLayoutListItemPaddingContainsDescendantMarginsAcrossAdjacentBFCs(t *testing.T) {
+	displays := []string{
+		"block flow list-item", "block list-item flow", "flow block list-item",
+		"flow list-item block", "list-item block flow", "list-item flow block",
+	}
+	for _, display := range displays {
+		t.Run(display, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.first { display: flow-root; margin-bottom: 30px; }
+				.item { display: DISPLAY; margin-top: -20px; margin-bottom: -10px; padding-top: 1px; padding-bottom: 1px; }
+				.item-content { height: 10px; margin-top: 40px; margin-bottom: 50px; }
+				.second { display: flow-root; margin-top: 20px; }
+				.bfc-content { height: 10px; }
+			</style></head><body>
+				<div class="first"><div class="bfc-content"></div></div>
+				<div class="item"><div class="item-content"></div></div>
+				<div class="second"><div class="bfc-content"></div></div>
+			</body></html>`
+			source = strings.ReplaceAll(source, "DISPLAY", display)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 3 || len(body.Children[1].Children) != 1 {
+				t.Fatalf("unexpected adjacent-BFC/list-item structure: %+v", body.Children)
+			}
+			first, item, second := body.Children[0], body.Children[1], body.Children[2]
+			if item.Content.Height != 12 {
+				t.Fatalf("padded list-item height = %v, want 12", item.Content.Height)
+			}
+			if item.Children[0].Content.Height != 10 {
+				t.Fatalf("descendant content height = %v, want 10", item.Children[0].Content.Height)
+			}
+			got := second.Content.Y - (first.Content.Y + first.Content.Height)
+			if got != 32 {
+				t.Fatalf("padding-contained descendant margins changed adjacent BFC gap: got %v, want 32; display=%q first=%+v item=%+v second=%+v",
+					got, display, first, item, second)
+			}
+		})
+	}
+}
