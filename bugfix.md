@@ -406,3 +406,13 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 **Change committed directly to main:** `897345b` — add explicit solid border styles to the vertical border-box constraint fixtures.
 
 **Verification:** no tests were executed in this environment. Run the three focused border-box height tests, then the full suite with the 10-second timeout. Do not mark BF-062 validated until the user-provided test results are reviewed.
+
+
+## Follow-up — border-box vertical edge computed-style diagnosis
+
+- 2026-12-22: The user reran the three Stage 1180–1182 tests after BF-062. All three still report content height 20, content Y 0, and zero border/padding edges. The current `layout_test.go` fixtures already contain `border-style: solid`, so the prior missing-style explanation was insufficient.
+- Added computed-style diagnostics to the three existing tests to print the actual `.box` values for `box-sizing`, border widths/style, padding, and height before layout. This distinguishes stylesheet parsing/cascade failures from layout-box extraction failures; no speculative production change was made.
+- [ ] Review the computed-style output from the next focused test run and fix the responsible parser/cascade/layout layer.
+- [ ] Re-run all three focused tests and the full suite with the 10-second timeout.
+- Diagnostic commit: pending.
+- Validation: pending; BF-062 remains unresolved.
