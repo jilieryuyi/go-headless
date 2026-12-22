@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"errors"
+	"math"
 	"strconv"
 	"strings"
 
@@ -426,7 +427,7 @@ func layoutLengthValue(value string) (float64, bool) {
 		return 0, false
 	}
 	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "px")), 64)
-	if err != nil || number < 0 {
+	if err != nil || number < 0 || math.IsNaN(number) || math.IsInf(number, 0) {
 		return 0, false
 	}
 	return number, true
@@ -436,7 +437,7 @@ func layoutPercentValue(value string) (float64, bool) {
 	value = strings.TrimSpace(value)
 	if !strings.HasSuffix(value, "%") { return 0, false }
 	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "%")), 64)
-	if err != nil || number < 0 { return 0, false }
+	if err != nil || number < 0 || math.IsNaN(number) || math.IsInf(number, 0) { return 0, false }
 	return number, true
 }
 
