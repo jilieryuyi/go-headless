@@ -11918,3 +11918,18 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 2c086d89e9a4989016a063dd58c2d4f1c29ec385.
 **Validation note:** committed directly to `main`. Local Go execution is unavailable through the GitHub connector; expected child offsets have not been execution-verified.
+
+### Stage 1224 — Overflow shorthand reset order
+
+**STATUS: CASCADE-ORDER REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover longhand declarations followed by the overflow shorthand, verifying the later shorthand resets both axes and establishes a BFC.
+- [x] Cover `overflow:hidden; overflow:clip`, verifying the later shorthand removes the BFC boundary and permits child top-margin collapse.
+- [x] Assert computed cascade effects through actual `Document.Layout` child offsets.
+- [x] Keep the cases in the existing `layout_test.go`; no new test file and no production-code change.
+- [ ] Run the focused overflow cascade tests and related BFC/margin-collapse tests.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** 6f7168d2a171ed60f757bd991499cd30a6963b92.
+**Validation note:** committed directly to `main`. Local Go execution is unavailable through the GitHub connector; expected cascade and layout results have not been execution-verified.
