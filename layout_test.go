@@ -8936,12 +8936,13 @@ func TestLayoutNestedBFCResolvedPercentageMinMaxHeightDoesNotResolveGrandchildCo
 	outer := findBox(boxes, "main")
 	middle := findBox(boxes, "section")
 	wrapper := findBox(boxes, "article")
+	wrapperFiller := findBox(boxes, "div")
 	inner := findBox(boxes, "aside")
 	target := findBox(boxes, "nav")
 	content := findBox(boxes, "p")
-	if outer == nil || middle == nil || wrapper == nil || inner == nil || target == nil || content == nil {
-		t.Fatalf("missing fixture layout boxes: outer=%v middle=%v wrapper=%v inner=%v target=%v content=%v",
-			outer, middle, wrapper, inner, target, content)
+	if outer == nil || middle == nil || wrapper == nil || wrapperFiller == nil || inner == nil || target == nil || content == nil {
+		t.Fatalf("missing fixture layout boxes: outer=%v middle=%v wrapper=%v wrapperFiller=%v inner=%v target=%v content=%v",
+			outer, middle, wrapper, wrapperFiller, inner, target, content)
 	}
 	findDirectChild := func(parent, child *LayoutBox) bool {
 		for _, candidate := range parent.Children {
@@ -8952,7 +8953,7 @@ func TestLayoutNestedBFCResolvedPercentageMinMaxHeightDoesNotResolveGrandchildCo
 		return false
 	}
 	if !findDirectChild(outer, middle) || !findDirectChild(middle, wrapper) ||
-		!findDirectChild(wrapper, inner) || !findDirectChild(inner, target) ||
+		!findDirectChild(wrapper, inner) || !findDirectChild(wrapper, wrapperFiller) || !findDirectChild(inner, target) ||
 		!findDirectChild(target, content) {
 		t.Fatalf("fixture layout boxes are not in the expected BFC ancestry")
 	}
