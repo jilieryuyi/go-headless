@@ -12257,6 +12257,56 @@ func TestLayoutParentBFCContainsPromotedEmptySiblingsThroughNestedDisplayContent
 // Stage 1364: atomic inline-level boxes separate adjoining block margins.
 // Their own layout boxes are retained by this block-layout subset, but their
 // inline outer display type prevents margin collapse on both sides.
+// TestLayoutAdjacentAtomicInlineBoxesKeepTheirOwnMargins verifies that
+// adjacent atomic inline boxes remain separate margin boundaries in block flow.
+func TestLayoutAdjacentAtomicInlineBoxesKeepTheirOwnMargins(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { display: flow-root; }
+		.first { height: 10px; margin-bottom: 12px; }
+		.atomic { display: inline-block; width: 40px; height: 10px; margin-top: 18px; margin-bottom: 15px; }
+		.last { height: 10px; margin-top: 25px; }
+	</style></head><body><div class="parent">
+		<div class="first"></div>
+		<div class="atomic"></div>
+		<div class="atomic"></div>
+		<div class="last"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 4 {
+		t.Fatalf("parent child boxes = %d, want first block, two atomic inline-blocks, and last block", len(parent.Children))
+	}
+	first, atomicA, atomicB, last := parent.Children[0], parent.Children[1], parent.Children[2], parent.Children[3]
+	for i, atomic := range []*LayoutBox{atomicA, atomicB} {
+		if atomic.Content.Width != 40 || atomic.Content.Height != 10 {
+			t.Errorf("atomic box %d content size = %vx%v, want 40x10", i, atomic.Content.Width, atomic.Content.Height)
+		}
+	}
+	gaps := []struct {
+		name string
+		got float64
+		want float64
+	}{
+		{name: "block to atomic", got: atomicA.Content.Y - (first.Content.Y + first.Content.Height), want: 18},
+		{name: "atomic to atomic", got: atomicB.Content.Y - (atomicA.Content.Y + atomicA.Content.Height), want: 40},
+		{name: "atomic to block", got: last.Content.Y - (atomicB.Content.Y + atomicB.Content.Height), want: 40},
+	}
+	for _, gap := range gaps {
+		if gap.got != gap.want {
+			t.Errorf("%s content gap = %v, want %v; atomic inline margins must not collapse with adjacent block/atomic margins",
+				gap.name, gap.got, gap.want)
+		}
+	}
+}
+
 func TestLayoutAtomicInlineBlockSeparatesAdjacentBlockMargins(t *testing.T) {
 	source := `<html><head><style>
 		html, body { margin: 0; }
