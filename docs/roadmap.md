@@ -14506,3 +14506,17 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1279 — border-box nested BFC with indefinite percentage min-height](development/1279-stage-border-box-nested-bfc-indefinite-percentage-min-height.md)
+
+
+### Stage 1280 — ancestor max-height does not establish nested percentage definiteness
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a nested border-box percentage max-height under an auto-height ancestor constrained by max-height.
+- [x] Verify the ancestor's max-height clamp does not establish definite specified height.
+- [x] Verify the nested BFC retains natural 140px content height and 30px vertical edges.
+- [x] Verify descendant percentage height remains unresolved.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet. CI ignored.
+
+- [Stage 1280 — ancestor max-height and nested percentage definiteness](development/1280-stage-ancestor-max-height-percentage-definiteness.md)
