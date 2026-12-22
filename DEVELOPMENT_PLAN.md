@@ -975,3 +975,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify the reverse sibling order: an ordinary block followed by empty blocks promoted through nested `display: contents`, then a BFC | Regression test added; local validation pending | 100% test implementation | Added `TestLayoutHiddenBFCOrdinaryBlockBeforeNestedEmptyBlockStrut` to existing `layout_test.go`. The ordinary block bottom margin (+20px), promoted empty margins (+30/-5 and +35/-8), and following BFC top margin (+10px) should collapse to 27px; outer height 47px. No production change or new test file. Commit: `b5e26f430413705dae674dd378c6cd7f9c4ff9c7`. |
+
+
+### Mixed-sign nested empty-block margin strut (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify a promoted empty-block chain preserves positive and negative extrema when adjacent to an ordinary block and a following BFC | Regression test added; local validation pending | 100% test implementation | Added `TestLayoutHiddenBFCOrdinaryBlockBeforeNestedEmptyBlockMixedSignStrut` to existing `layout_test.go`. Margins combine to max positive +25px and minimum negative -30px, yielding a -5px gap; following BFC remains 10px high. No production change or new test file. Commit: `d65b5846642c2742a54821dfeef45200b1f0a025`. |
