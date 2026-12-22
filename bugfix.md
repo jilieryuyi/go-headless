@@ -941,3 +941,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Removed the unused declaration. No behavior change. Confirmed that CSS 2.1 section 8.3.1 keeps first-child top-margin adjacency separate from the non-zero-min-height bottom-edge erratum; existing top-edge regression remains valid. |
 | Regression | Existing min-height tests remain grouped in `layout_test.go`, including `TestLayoutMinHeightAllowsFirstChildTopMarginCollapse`, `TestLayoutDefinitePercentageMinHeightAllowsTopButBlocksBottomMarginCollapse`, and zero/indefinite percentage cases. |
 | Validation | Cleanup and tracking committed directly on `main`; local Go tests/vet pending. CI ignored. |
+
+
+## BF-106 — Obsolete max-height collapse predicate remained unused
+
+| Field | Details |
+|---|---|
+| Symptom | `layoutMaxHeightConstrainsContent` had no callers after max-height was correctly removed as a parent/last-child bottom-margin-collapse barrier. |
+| Root cause | The old helper was retained after the Stage 1212 and Stage 1214 semantic changes. Its behavior no longer participates in layout decisions. |
+| Fix | Removed the dead helper. Kept `layoutMaxHeightAllowsEmptyBlockCollapse` intact because CSS empty-block-through eligibility has a separate max-height rule. No runtime behavior change intended. |
+| Regression | Existing nested empty-block and signed margin-strut tests remain in `layout_test.go`; no duplicate cases or new test file. |
+| Validation | Cleanup and roadmap tracking committed directly on `main`; local Go tests/vet pending. Float-dependent `clear` behavior remains deferred until float layout exists. CI ignored. |
