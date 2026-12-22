@@ -14562,3 +14562,16 @@ Status: regression committed; local validation pending.
 - [ ] Run focused and full local Go tests plus vet. CI ignored.
 
 - [Stage 1283 — multilevel BFC percentage max-height definiteness isolation](development/1283-stage-multilevel-bfc-percentage-max-height-definiteness.md)
+
+
+### Stage 1284 — resolved percentage max-height definiteness boundary
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Verify a percentage max-height resolves and clamps an auto-height BFC when its containing block is definite.
+- [x] Verify the resulting used-size clamp does not propagate definite-height state to nested percentage max-height or descendant percentage height.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1284 — resolved percentage max-height and descendant definiteness](development/1284-stage-resolved-percentage-max-height-definiteness.md)
