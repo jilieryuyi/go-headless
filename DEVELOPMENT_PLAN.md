@@ -1339,3 +1339,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1313 — inline outer display boundaries in empty-block analysis](docs/development/1313-stage-inline-outer-empty-block-boundaries.md)
+
+
+### Stage 1314 — inline flow-root list-item atomic BFC parity
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend atomic inline BFC recognition to valid three-keyword inline `flow-root list-item` forms in either keyword order.
+- [x] Extend the existing nested inline atomic BFC percentage-height regression matrix with both keyword orders.
+- [x] Extend the CSS Display BFC classification matrix for the reversed list-item keyword order.
+- [x] Reuse `layout.go` and `layout_test.go`; no new test file.
+- [ ] Run focused nested inline BFC and display-classification tests, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1314 — inline flow-root list-item atomic BFC parity](docs/development/1314-stage-inline-flow-root-list-item-atomic-bfc-parity.md)
