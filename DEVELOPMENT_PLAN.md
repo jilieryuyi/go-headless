@@ -216,3 +216,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Fix undefined containing-height reference in empty-block subtree classification | Implemented; local validation pending | 100% implementation | `emptyBlockSubtree` now receives the current block's containing height explicitly, and recursive descendants use the parent's natural content height after it is made available before the empty-subtree check. This preserves percentage `max-height` zero/positive resolution rather than dropping the percentage condition to silence the compiler. Commits: `448e6c5`, `ea93e3c`. |
+
+
+### Empty-block sibling-flow percentage max-height resolution
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Pass the actual containing-block height into empty-block sibling-flow classification | Implemented; local validation pending | 100% implementation | `advanceBlockFlow` and `isEmptyBlockForMarginCollapse` now receive the same containing height used by `layoutBlock`. Top-level children receive viewport height; nested children receive the parent's child-sizing height. This prevents a definite positive percentage `max-height` from being evaluated against the empty block's own zero content height. Existing `TestLayoutPercentageMaxHeightEmptyBlockMarginCollapseDefiniteness` covers unresolved, zero, and positive percentage cases. Commit: `22fdde1`. |
