@@ -13146,3 +13146,40 @@ func TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightAboveBothLimit
 		})
 	}
 }
+
+
+// Stage 1479: first/last in-flow child discovery skips hidden siblings after
+// display:contents flattening. These helpers drive parent-edge margin collapse.
+func TestLayoutFirstAndLastInFlowBlockChildIgnoreDisplayNoneSiblings(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.contents-one, .contents-two { display: contents; }
+		.hidden { display: none; margin-top: 500px; margin-bottom: 600px; }
+		.visible-first, .visible-last { height: 10px; }
+		.inline { display: inline; }
+	</style></head><body>
+		<div class="outer">
+			<div class="hidden"></div>
+			<div class="contents-one"><div class="contents-two"><div class="visible-first"></div></div></div>
+			<div class="visible-last"></div>
+			<div class="hidden"></div>
+	</div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doc.Layout(800, 600); err != nil {
+		t.Fatal(err)
+	}
+	rules := collectCSSRules(doc)
+	outer := doc.QuerySelector(".outer").node
+	first := firstInFlowBlockChild(outer, rules)
+	if first == nil || !hasClass(first, "visible-first") {
+		t.Fatalf("first in-flow child = %v, want visible-first after hidden/contents siblings", first)
+	}
+	last := lastInFlowBlockChild(outer, rules)
+	if last == nil || !hasClass(last, "visible-last") {
+		t.Fatalf("last in-flow child = %v, want visible-last before hidden sibling", last)
+	}
+}
