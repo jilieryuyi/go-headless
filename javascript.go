@@ -1000,7 +1000,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		ownerGeneration = navigationSeq
 	}
 	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int) error {
-		if err := execCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
+		// Bound each script independently. The owner request watcher observes
+		// this context, so cancellation and Runtime interruption stay serialized.
+		scriptCtx, cancelScript := context.WithTimeout(execCtx, scriptExecutionLimit)
+		defer cancelScript()
+		if err := scriptCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
 		if script.node != nil && script.node.Parent == nil { return nil }
 		if len(source) > maxScriptBytes {
 			return fmt.Errorf("%w: one script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
@@ -1022,14 +1026,14 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if finalURL, parseErr := url.Parse(sourceURL); parseErr == nil { recordURL = finalURL }
 		}
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
-		_, err := parserSession.owner.doForGeneration(execCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
+		_, err := parserSession.owner.doForGeneration(scriptCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
 			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
 			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
 				return executor.Execute(taskCtx, execution)
 			}); err != nil {
 				return nil, fmt.Errorf("%w: enqueue script task: %v", errScriptExecutionInfrastructure, err)
 			}
-			if ran, err := eventLoop.runNextTask(execCtx); err != nil {
+			if ran, err := eventLoop.runNextTask(scriptCtx); err != nil {
 				label := sourceURL
 				if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
 				return nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
@@ -1045,7 +1049,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			return nil, nil
 		})
 		if err == nil {
-			err = execCtx.Err()
+			err = scriptCtx.Err()
 		}
 		return err
 	}
@@ -1736,29 +1740,14 @@ func runPageJavaScriptValue(ctx context.Context, runtime *headlessjs.Runtime, so
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
-	defer cancel()
-
-	finished := make(chan struct{})
-	watcherDone := make(chan struct{})
-	go func() {
-		defer close(watcherDone)
-		select {
-		case <-execCtx.Done():
-			runtime.Interrupt(execCtx.Err())
-		case <-finished:
-		}
-	}()
+	// The Runtime owner is the single authority for interruption. Its request
+	// watcher interrupts this execution when ctx is canceled and joins that
+	// watcher before clearing the Runtime's interrupt flag. A second watcher
+	// here could race Interrupt against ClearInterrupt and poison the next run.
 	value, err := runtime.RunString(source)
-	close(finished)
-	// Join the interrupt watcher before clearing the interrupt or allowing the
-	// Runtime to be reused. This prevents a late watcher Interrupt from poisoning
-	// the next script execution on the same Runtime.
-	<-watcherDone
-	if err == nil && execCtx.Err() != nil {
-		err = execCtx.Err()
+	if err == nil && ctx.Err() != nil {
+		err = ctx.Err()
 	}
-	runtime.ClearInterrupt()
 	return value, err
 }
 
