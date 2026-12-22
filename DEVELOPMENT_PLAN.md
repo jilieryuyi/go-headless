@@ -2508,3 +2508,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify descendant percentage heights resolve against the parent's used content height after a conflicting border-box min/max-height clamp | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutBorderBoxMinHeightOverrideSetsDescendantPercentageHeight` to the existing `layout_test.go`. The parent has a 100px specified border-box height, 120px min-height, 80px max-height, and 14px vertical padding/border. Its used content height must be 106px, and a 50% child must therefore resolve to 53px. This covers the downstream sizing consequence of min-over-max precedence, not only the parent's own outer size. No production code or new test file. Run focused Stage 1502/1503 tests, then the full local suite. CI ignored. |
+
+### Stage 1504 — floor conflicting border-box min/max constraints at zero content height
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify conflicting border-box min/max constraints that are both smaller than the vertical padding/border edges preserve min-over-max precedence without producing negative content height | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutBorderBoxConflictingMinMaxBelowVerticalEdges` to the existing `layout_test.go`. With 15px of vertical edges, `min-height: 8px` and `max-height: 4px` both convert to negative content-box constraints; min-height must still win, then the used content height must floor at zero, leaving a 15px outer box. No production change or new test file. Run focused Stages 1502–1504 tests and then the full local suite. CI ignored. |
