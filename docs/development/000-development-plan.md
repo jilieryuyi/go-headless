@@ -12799,3 +12799,12 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [ ] Isolate the exact Page cancellation timeout from a fresh focused stack trace before changing synchronization.
 - [ ] Add regression coverage alongside existing Page/owner tests; avoid a new test file.
 - [x] CI ignored; local test execution remains user-run.
+
+
+### Stage 1544 — preserve Promise jobs after interruption
+
+- [x] Identify `leaveAbrupt()` clearing the entire Runtime job queue as the cause of the second `RunString` failure.
+- [x] Change abrupt cleanup to clear the interrupt flag without discarding previously queued jobs.
+- [x] Keep the fix localized to `js/runtime.go`; reuse existing wrapped-interruption regression coverage in `js/runtime_test.go`.
+- [ ] Run focused interruption and Promise tests, then the full suite.
+- [x] CI ignored.
