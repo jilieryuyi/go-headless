@@ -6084,3 +6084,26 @@ go test . -run '^TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic$' -coun
 go test . -run '^(TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic|TestPageRuntimeOwnerContainsCompletionApplyPanic|TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1648:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. A panic in a completion's discard callback is contained, and the owner continues applying later queued completions; no duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1649 — Keep completion processing alive after wake-handler panic (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit completion-to-wake checkpoint exception boundary | Complete | 100% | The apply callback and the post-apply wake handler are separate host callbacks. A wake-handler panic must be contained without discarding an already-applied completion or terminating the owner loop. |
+| Add grouped completion wake-panic regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion` to existing `page_test.go`. It queues two completions while the owner is busy, makes the wake handler panic after each successful apply, and verifies both applies complete exactly once without discard. |
+| Validate completion wake-panic isolation | Pending user local run | 0% validation | Run the focused regression repeatedly, related callback/discard panic tests, and the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; no production change or new test file; CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion|TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic|TestPageRuntimeOwnerContainsWakeAndCleanupPanics|TestPageRuntimeOwnerContainsCompletionApplyPanic)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
