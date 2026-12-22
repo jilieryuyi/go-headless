@@ -4830,3 +4830,16 @@ go test ./... -count=1 -v -timeout 300s
 | Avoid duplicating an already committed source fix | Completed | 100% | Stage 1670 / commit `c86985f` already removed the stale `pendingAsyncSourceBytes` reference. No additional production edit is justified because current `main` is already corrected. |
 | Verify the user's local checkout is at current main and rerun the reported command | Pending user execution | 0% | Run `git pull --ff-only origin main`, confirm `git rev-parse HEAD`, and inspect `git grep -n pendingAsyncSourceBytes -- javascript.go` (expected: no match). Then rerun `go test ./... -count=1 -v -timeout 300s`. If the error persists, provide the exact output of `git rev-parse HEAD` and `git show HEAD:javascript.go` around the reported line; that will distinguish a stale checkout from a different source revision. |
 | Keep changes on main, group tests, and ignore CI | Complete | 100% | No new test file and no CI inspection; the reported issue is a compile-time stale-source mismatch, not a newly evidenced runtime defect. |
+
+
+
+### Stage 1672 — Separate async execution accounting from outstanding sibling reservations (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose required-fetch-wins regression | Completed | 100% | `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` committed the defer resource and then failed after only one async resource (4,194,339 committed bytes). The async commit checkpoint correctly removed uncommitted sibling reservations, but the generic `execute` checkpoint immediately re-added them through `aggregateSourceBytes()`. |
+| Reuse one pending-reservation calculation | Implemented | 100% | Added `pendingAsyncSourceBytes()` and made `aggregateSourceBytes()` use it, keeping required parser/defer checks conservative and consistent. |
+| Use committed-only aggregate at async execution | Implemented | 100% | The script execution closure now explicitly selects whether pending async sibling reservations participate. Async completion passes `false` after its resource has been committed and passed the committed-only aggregate check; parser-blocking, defer, and inline execution retain the full reservation check. |
+| Preserve the 16 MiB aggregate invariant | Implemented; validation pending | 100% implementation | The regression continues to require exactly the defer body plus three 4 MiB async bodies to be committed, with the fourth async response rejected. No assertion was weakened. |
+| Run focused regression and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins$' -count=30 -timeout 300s`, then `go test ./... -count=1 -v -timeout 300s`. CI is ignored. |
+| Keep tests grouped and changes on main | Complete | 100% | Reused existing `page_pipeline_test.go`; production fix is in `javascript.go`; no new test file. |
