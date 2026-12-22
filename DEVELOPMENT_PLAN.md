@@ -2425,3 +2425,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Keep all public page accessors under concurrent navigation while bounding repeated full layout calculations | Test workload refined; local validation pending | 100% test implementation | Reduced accessor sweeps from 200 to 40 and samples `Page.Layout()` every tenth sweep (4 concurrent layout calculations). Other accessors remain exercised on every sweep; navigation remains at 8 iterations. Code inspection confirmed `Page.Layout()` holds `jsMu` while calculating the full document layout, so repeating it 200 times was unnecessary load in this lock-contention regression. No production synchronization changes. CI ignored. |
+
+
+### Stage 1491 — make accessor/navigation overlap deterministic
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Ensure the concurrent accessor regression actually overlaps an in-flight navigation instead of relying on goroutine scheduling | Deterministic request barrier added; local validation pending | 100% test implementation | The test server now pauses the first replacement navigation after it arrives. The accessor goroutine waits for that signal, performs its bounded accessor sweep while navigation is in flight, then releases the response. This makes overlap deterministic while preserving the 8-navigation workload and sampled layout calculations. No production code changes. CI ignored. |
