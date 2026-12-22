@@ -326,6 +326,28 @@ func layoutMaxHeightConstrainsContent(value string, hasDefiniteHeight bool, avai
 	return contentHeight > maxHeight
 }
 
+// layoutMaxHeightAllowsEmptyBlockCollapse implements the max-height part of
+// the CSS empty-block margin-collapse test: the computed value must be none or
+// zero. An unresolved percentage computes as none; a resolved zero percentage
+// is therefore allowed, while any positive used maximum prevents empty-through
+// collapse even when the block's natural content height is zero.
+func layoutMaxHeightAllowsEmptyBlockCollapse(value string, hasDefiniteHeight bool, availableHeight float64) bool {
+	value = strings.TrimSpace(value)
+	if value == "" || strings.EqualFold(value, "none") {
+		return true
+	}
+	if length, ok := layoutLengthValue(value); ok {
+		if length < 0 { return true } // Invalid negative max-height is ignored.
+		return length == 0
+	}
+	if percent, ok := layoutPercentValue(value); ok {
+		if !hasDefiniteHeight { return true }
+		return availableHeight*percent/100 == 0
+	}
+	// Invalid or unsupported declarations are ignored by layoutBlock.
+	return true
+}
+
 // layoutMinHeightAllowsMarginCollapse reports whether min-height contributes
 // a non-zero used minimum. Percentage min-heights are unresolved when the
 // containing block has no definite height, so they do not block margin collapse.
@@ -644,14 +666,8 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDef
 	if !layoutMinHeightAllowsMarginCollapse(style["min-height"], hasDefiniteHeight) {
 		return false
 	}
-	// A resolved percentage max-height remains a margin-collapse barrier,
-	// including 0%. An unresolved percentage computes as none. Keep this
-	// distinct from length max-height: a length cap alone does not prevent an
-	// otherwise empty block from collapsing its adjoining margins.
-	if hasDefiniteHeight {
-		if _, ok := layoutPercentValue(style["max-height"]); ok {
-			return false
-		}
+	if !layoutMaxHeightAllowsEmptyBlockCollapse(style["max-height"], hasDefiniteHeight, availableHeight) {
+		return false
 	}
 
 	// Descendant percentage heights resolve only when this block has a
