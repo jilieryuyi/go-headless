@@ -2081,3 +2081,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Cover the positive percentage min-height case for an empty block whose containing block has a definite height | Regression test committed; local validation pending | 100% implementation | Extended the existing `TestLayoutEmptyBlockMarginCollapsingBetweenSiblings` table with a definite 200px parent and `min-height:50%`. The empty block therefore has a 100px used minimum and must interrupt empty-through margin collapse; the expected gap between the preceding content bottom and following content top is 160px. This complements the existing unresolved-percentage case, which must remain collapsible. Kept tests in `layout_test.go`; no production change or new test file. Local validation pending; CI ignored. |
+
+
+### Stage 1423 — percentage min-height with border-box edges
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify definite percentage min-height keeps the margin-collapse barrier while converting border-box minimum size to content height | Regression coverage committed; local validation pending | 100% implementation | Extended the existing sibling empty-block margin-collapse table with a border-box case: a 200px definite containing block, `min-height:50%`, 5px top/bottom padding, and 2px top/bottom borders. The used border-box minimum is 100px, so content height must be 86px after subtracting 14px of vertical inner edges; adjoining margins remain separated and the sibling gap remains 160px. Also asserts the 100px content-box counterpart. Tests remain grouped in `layout_test.go`; no production change or new test file. Local validation pending; CI ignored. |
