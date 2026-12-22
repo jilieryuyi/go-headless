@@ -307,3 +307,12 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify workers do not start newly dequeued fetches after pool cancellation | Coverage gap identified; implementation pending | 30% | The worker select can observe both `fetchCtx.Done()` and buffered `jobs` as ready; Go may choose the job branch. The existing parent-cancellation regression verifies terminal results but does not assert that queued URLs were never passed to the fetcher. This is a concrete cancellation-boundary risk, not yet established as the aggregate-budget timeout root cause. Next step: add deterministic start tracking and make post-cancellation dequeue publish a cancellation result without invoking the fetcher. |
+
+
+### Container-type formatting-context boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize size and inline-size query containers as BFC roots | Implemented; local validation pending | 100% implementation | `container-type: size` and `inline-size` imply layout containment and must contain descendant margins. `normal`, `scroll-state`, and invalid values remain non-BFC controls. Added grouped geometry cases to the existing `layout_test.go`; no new test file. |
+| Validate the supported container-type keywords | Implemented; local validation pending | 100% implementation | Added the initial computed value `normal` and value validation for `normal`, `size`, `inline-size`, and `scroll-state`. |
+| Run focused BFC, layout, full Go tests, and vet locally | Pending user execution | 0% validation | GitHub file operations cannot execute the local Go suite. CI results are intentionally ignored. |
