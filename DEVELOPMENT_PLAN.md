@@ -2286,3 +2286,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Diagnose remaining `TestLayoutParentBFCContainsNestedEmptyBlockSignedMarginStrut/mixed_signs` height mismatch | Instrumented; local validation pending | 100% diagnostic instrumentation | The remaining mixed-sign case reports 15px instead of 10px while the sibling positive-only and negative-only cases pass. Expanded the existing assertion in `layout_test.go` to print the outer and inner `LayoutBox` geometry and both `bottomMarginStrut` values on failure. No new test file. The additional runtime evidence is needed before changing the collapse algorithm again, to avoid weakening already-passing positive/negative and BFC-boundary cases. CI ignored. |
+
+
+### Stage 1471 — first-child empty margin cursor double-counting
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct nested mixed-sign empty margin height inside parent BFC | Implemented; local validation pending | 100% implementation | Root cause: when a non-BFC block collapses its top edge with its first empty child, `Content.Y` already includes the complete first-child top margin strut. `advanceBlockFlow` reconstructs the empty child's through-strut by subtracting that top edge; without compensating the parent cursor, the same edge is counted again in the parent's content height. After advancing the first child, add its already-collapsed `childTopStrut` back to the cursor only when `collapseFirstChildTop` applies and that child is empty. This keeps BFC boundaries intact and targets the 15px vs 10px mixed-sign regression. Existing grouped tests reused; no new test file. Local validation pending; CI ignored. |
