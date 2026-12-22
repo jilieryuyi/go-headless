@@ -62,3 +62,9 @@ Stages 798–802 pin failures before response buffering and commit, including re
 - The fetch error returns from Page.Navigate before observer callbacks, parsing, script execution, or commit. navigationCandidate.close only cancels the candidate here; no candidate Runtime owner has been created.
 - Conclusion: current source inspection does not explain a 10-second hang. No production code was changed without a demonstrated invariant violation. Exact root cause remains open.
 - Required evidence: run only body_exceeds_navigation_limit with -timeout 30s, retain the entire output, and inspect the goroutine executing that subtest. The timeout alarm goroutine alone is insufficient.
+## Third follow-up — phase-level timeout diagnostics (2026-12-22)
+
+- Added verbose `t.Log` checkpoints around the stable navigation, Runtime seed, candidate navigation, and post-failure Runtime verification phases in the existing `page_test.go` regression. This is intended to identify where the named subtest stalls if the outer reporting layer truncates the timeout dump.
+- Added a `ResponseBody` mode to `scripts/test-windows-d-drive.ps1` to run only the over-limit subtest with serialized package build, one repetition, and a 30-second timeout. The script preserves the full output at `D:\go-headless-responsebody.log` and pins temp/cache paths.
+- Commits: `dc25551` (test checkpoints), `b2e1fc5` (focused runner mode).
+- Execution on the user's Windows host remains pending; no test result is claimed. No production behavior changed.
