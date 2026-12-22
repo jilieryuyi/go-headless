@@ -13842,3 +13842,15 @@ Status: regression committed; local validation pending.
 - [x] Keep all coverage in `layout_test.go`; no new test file and no production behavior change.
 - [ ] Run the focused BFC tests and full local Go suite; record actual results. CI ignored.
 - Next: once validated, continue the BFC trigger audit without treating inline formatting geometry as implemented.
+
+
+### Stage 1238 — Remove misplaced inline BFC guard and validate negative inline cases
+
+**Status: TEST CORRECTION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Remove an accidentally copied `tc.bfc` guard from `TestLayoutPercentageMinMaxHeightRequireDefiniteContainingBlock`, whose table has no `bfc` field and is unrelated to display classification.
+- [x] Keep the inline-only guard exclusively in `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse`, before block-only geometry indexing.
+- [x] Make the guard derive its expected result from `tc.nonBFC`, checking both `displayEstablishesBlockFormattingContext` and `establishesBlockFormattingContext` for positive and negative inline cases.
+- [x] Add `display: inline list-item flow` as a negative inline BFC control in the existing grouped test.
+- [x] Keep all regression coverage in `layout_test.go`; no new test file and no production-code change.
+- [ ] Run focused layout regressions and the full local Go suite; record actual results. CI ignored.
