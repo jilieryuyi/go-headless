@@ -12498,3 +12498,12 @@ Status: regression committed; local validation pending.
 - [x] Keep the regression in the existing grouped test; no new test file and no production change.
 - [ ] Run the focused grouped regression locally; use exact geometry diagnostics before changing layout logic.
 - **Status:** regression refinement committed; local validation pending. CI ignored.
+
+
+### Stage 1362 — inherited visibility through display:contents
+
+- [x] Refine the nested visibility case so `visibility:hidden` is set on a `display:contents` wrapper and inherited by a nested inline descendant.
+- [x] Assert the inherited-hidden inline descendant still separates promoted empty-block struts (23px expected gap).
+- [x] Keep the scenario in the existing grouped regression; no production change or extra test file.
+- [ ] Run the focused grouped regression locally and report exact failing subtests/geometry before any algorithm change.
+- **Status:** regression refinement committed; local validation pending. CI ignored.
