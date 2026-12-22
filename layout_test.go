@@ -14498,7 +14498,7 @@ func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
 				.contents-one, .contents-two { display: contents; }
 				.first { margin-top: 30px; margin-bottom: -12px; }
 				.ignored { display: none; margin-top: 500px; margin-bottom: -500px; }
-				.second { margin-top: 18px; margin-bottom: -20px; }
+				.second { margin-top: 40px; margin-bottom: -20px; }
 			</style></head><body>
 				<div class="wrapper"><div class="contents-one"><div class="contents-two">
 					<div class="first"></div><div class="ignored"></div><div class="second"></div>
