@@ -1274,3 +1274,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1308 — computed inline outer root regression matrix](docs/development/1308-stage-computed-inline-root-regression-matrix.md)
+
+
+### Stage 1309 — CSS Display outer-type root filtering matrix
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the inline-root rejection matrix with `inline ruby`, `ruby inline`, `inline list-item`, and `list-item inline`.
+- [x] Add positive root-layout coverage for block outer display forms: `block flow-root`, `flow-root block`, and block/flex/grid combinations.
+- [x] Reuse `layout_test.go`; no production behavior change and no new test file.
+- [ ] Run focused positive/negative root-display tests, inline-content margin regressions, nested inline-block BFC regression, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1309 — CSS Display outer-type root filtering matrix](docs/development/1309-stage-css-display-outer-root-matrix.md)
