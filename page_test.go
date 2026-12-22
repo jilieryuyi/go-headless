@@ -9377,3 +9377,37 @@ func TestPageRuntimeOwnerInitializationCancellationTakesPrecedence(t *testing.T)
 		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
 	}
 }
+
+
+// TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled verifies that
+// startup cancellation still runs cleanup before constructor handoff.
+func TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	var cleanupRuntime *headlessjs.Runtime
+	cleanupCalls := 0
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ctx,
+		56,
+		nil,
+		nil,
+		func(runtime *headlessjs.Runtime) {
+			cleanupRuntime = runtime
+			cleanupCalls++
+		},
+	)
+	if owner != nil {
+		owner.close()
+		t.Fatal("owner = non-nil, want nil after startup cancellation")
+	}
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("constructor error = %v, want context.Canceled", err)
+	}
+	if cleanupRuntime == nil {
+		t.Fatal("cleanup Runtime = nil, want initialized Runtime")
+	}
+	if cleanupCalls != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
+	}
+}
