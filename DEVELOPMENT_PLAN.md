@@ -2800,3 +2800,11 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reproduce and isolate `TestInterruptInWrappedFunction2Recover` after Stage 1546 host-error unwrapping | VM unwind fix and regression assertions committed; local validation pending | 85% | Root cause: `handleThrow` detected an uncatchable interruption and immediately re-panicked before walking `tryStack`. This bypassed restoration of VM call contexts, stack pointer, lexical environment, iterator/reference stacks, and left JavaScript handlers on the unwind path. It now skips JS catch/finally handlers while continuing to unwind through the panic marker, then re-panics the original uncatchable exception. `runWrapped` retains nested stack cleanup. The existing `js/runtime_test.go` regression now also asserts that `tryStack` and `callStack` are empty after recovery. Focused/full local validation pending; CI ignored. |
+
+
+
+### Stage 1548 — verify uncatchable interruptions bypass JavaScript handlers
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Add direct regression coverage proving uncatchable interruptions unwind VM state without executing JavaScript catch/finally handlers | Regression committed; local validation pending | 100% test implementation | Added `TestUncatchableInterruptSkipsCatchAndFinally` to the existing `js/runtime_test.go`. It triggers a Runtime interruption inside a JavaScript try/catch/finally, verifies the original `InterruptedError` reaches Go, confirms neither JS handler ran, and checks both VM try/call stacks are empty. No new test file or production change in this stage. CI ignored. |
