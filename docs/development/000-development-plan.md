@@ -12363,3 +12363,6 @@ Status: regression committed; local validation pending.
 - [x] Reuse `layout_test.go`; no new test file.
 - [ ] Run focused regression, full local Go tests, and vet.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+- **Stage 1289 follow-up:** Corrected the nested BFC fixture's tree guard: `outer` expects one child and `middle` expects two. Geometry assertions and production code unchanged; focused/full local rerun pending.
