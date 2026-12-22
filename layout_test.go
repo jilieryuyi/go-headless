@@ -18237,3 +18237,32 @@ func TestLayoutModernInlineFlowRootsResolvePercentagePaddingWithBorderBoxClampin
 		}
 	}
 }
+
+// Stage 1717: vertical percentage padding on atomic inline flow-root boxes
+// resolves against the containing block's width and participates in border-box
+// height geometry.
+func TestLayoutModernInlineFlowRootsResolveVerticalPercentagePaddingAgainstContainingWidth(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		t.Run(strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+			source := fmt.Sprintf(`<html><head><style>
+				html, body { margin: 0; }
+				.parent { display: flow-root; width: 260px; }
+				.atomic { display: %s; box-sizing: border-box; width: 100px; height: 80px; padding-top: 5%%; padding-bottom: 10%%; border-top: 2px solid; border-bottom: 3px solid; }
+				.child { height: 10px; }
+			</style></head><body><div class="parent"><div class="atomic"><div class="child"></div></div></div></body></html>`, display)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent child boxes = %d, want one atomic inline flow-root", len(parent.Children)) }
+			atomic := parent.Children[0]
+			if atomic.PaddingTop != 13 || atomic.PaddingBottom != 26 {
+				t.Errorf("vertical percentage padding = %v/%v, want 13/26 (percentages of 260px containing width)", atomic.PaddingTop, atomic.PaddingBottom)
+			}
+			if atomic.Content.Height != 39 {
+				t.Errorf("content height = %v, want 39 after subtracting 13px + 26px padding and 2px + 3px borders from 80px border-box height", atomic.Content.Height)
+			}
+		})
+	}
+}
