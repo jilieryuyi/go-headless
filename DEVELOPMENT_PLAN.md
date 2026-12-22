@@ -1960,3 +1960,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Promote empty atomic inline flow-root boxes when a positive pixel `min-width` or `min-height` gives them observable geometry | Implementation and regression committed; local validation pending | 100% implementation | Extended `shouldLayoutAtomicInlineBlock` to recognize positive pixel minimum dimensions in addition to explicit width/height and non-zero padding/border. Added `TestLayoutEmptyInlineFlowRootPositiveMinimumSizeIsLaidOut` to existing `layout_test.go`, covering independent 18px min-width and 14px min-height cases without padding/border. No new test file. Percentage minimum dimensions and intrinsic sizing remain outside this focused change. See `docs/development/1386-stage-empty-inline-flow-root-minimum-size.md`. CI ignored. |
+
+### Stage 1392 — percentage min-width for empty inline flow-root boxes
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Promote empty atomic inline flow-root boxes whose positive percentage `min-width` resolves to a visible used width | Implementation and regression committed; local validation pending | 100% implementation | Extended the empty-box promotion predicate to recognize positive percentage `min-width` values; the existing width resolver resolves the percentage against the containing block's available inline size. Added `TestLayoutEmptyInlineFlowRootPercentageMinimumWidthIsLaidOut` in existing `layout_test.go`, checking 25% of a 240px containing block produces 60px. No new test file. Percentage `min-height` remains a separate case because it requires a definite containing-block height. See `docs/development/1392-stage-empty-inline-flow-root-percentage-min-width.md`. CI ignored. |
