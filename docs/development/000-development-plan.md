@@ -11406,3 +11406,19 @@ Status: regression committed; local validation pending.
 - [x] Check separated margin gaps and outer height.
 - [ ] Run focused and broader tests with 10-second timeout.
 - [ ] Continue mixed block/BFC boundary coverage.
+
+
+### Stage 1155 — Fatal async budget error with queued sibling scripts
+
+**STATUS: COLOCATED REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Expand the existing navigation-level fatal async resource-budget regression in `page_pipeline_test.go` from two scripts to six.
+- [x] Exceed the four-worker pool limit so the case covers in-flight sibling cancellation and queued-job terminal results.
+- [x] Assert the original `errResourceBudgetExceeded` remains fatal, no async resource is committed or executed, and no fetch worker remains active.
+- [x] Reuse the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused fatal-error test repeatedly with a 10-second timeout.
+- [ ] Run adjacent async cancellation/fatal-budget tests and the full Go test suite; repair failures and continue.
+- [ ] Do not inspect or use GitHub Actions results as a development gate.
+
+**Code/test commit:** `bdcea11b9fa906200dabc672a2a9203c2bc94ddd`.
+**Bug ledger commit:** recorded in the subsequent `bugfix.md` update.
