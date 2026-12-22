@@ -785,3 +785,15 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Resolve percentage margins against the available containing-block width at each layout boundary. Preserve signed percentages so negative percentage margins remain valid. |
 | Regression | Added TestLayoutPercentageMarginsResolveAgainstContainingBlockWidth to the existing layout_test.go, covering all four sides, auto-width sizing, and negative percentage margins. No new test file. |
 | Validation | Source and regression are committed directly to main; local Go execution is not available through the GitHub connector. Run the focused test and full Go suite in the user's checkout. CI is ignored. |
+
+
+## BF-092 — Horizontal block over-constraint ignored RTL direction
+
+| Field | Details |
+|---|---|
+| Scope | CSS 2.1 horizontal block-width equation for RTL containing direction. |
+| Symptom | The width resolver always assigned over-constrained space to the right margin and always set the left auto margin to zero when paired auto margins had negative free space. |
+| Root cause | resolveBlockWidth applied the LTR rule unconditionally and computed style did not model inherited direction. |
+| Fix | Model direction as an inherited CSS property with initial value ltr. Resolve over-constraint on the left in RTL; when both margins are auto and free space is negative, set the right margin to zero and assign the negative remainder to the left margin. |
+| Regression coverage | Added TestLayoutRTLHorizontalAutoMarginsAndOverconstraint to the existing layout_test.go, covering inherited RTL direction, fixed-margin over-constraint, paired auto margins with negative free space, and a single auto margin. |
+| Validation | Source, grouped regression, and tracking documents committed directly to main. Focused and full local Go execution remain pending; CI is ignored. |
