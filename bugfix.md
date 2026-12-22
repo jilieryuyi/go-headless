@@ -2215,3 +2215,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; regression coverage only.
 - **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
 - **Plan:** [Stage 1286](docs/development/1286-stage-resolved-percentage-min-height-descendant-max-height.md).
+
+
+## Stage 1287 — resolved percentage max-height does not resolve descendant percentage min-height
+
+- **Coverage gap:** Stages 1285–1286 covered a resolved percentage min-height ancestor. The cross-constraint case—resolved percentage max-height above a descendant percentage min-height—needed an explicit regression with a measurable border-box difference.
+- **Regression:** Added `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveDescendantPercentageMinHeight` to existing `layout_test.go`.
+- **Expected geometry:** Outer/middle/inner content heights are 400px/200px/40px; inner border-box vertical padding and borders total 30px. An incorrectly resolved 50% inner min-height would raise its content to 70px; correct behavior preserves 40px.
+- **Production code:** No change; regression coverage only.
+- **Validation:** Focused and full local Go tests plus vet pending. CI ignored.
+- **Plan:** [Stage 1287](docs/development/1287-stage-resolved-percentage-max-height-descendant-min-height.md).
