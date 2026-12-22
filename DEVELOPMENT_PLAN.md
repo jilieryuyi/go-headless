@@ -1674,3 +1674,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1338 — preserve nested empty-block bottom margin extrema without double-counting](docs/development/1338-stage-empty-block-bottom-strut-extrema.md)
+
+
+### Stage 1339 — validate three-level empty-block signed margin extrema
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend nested empty-block margin-strut coverage from two levels to three levels inside a parent `display: flow-root` BFC.
+- [x] Place the maximum positive and minimum negative margins on different descendants in two permutations, verifying that the resulting strut is order-independent.
+- [x] Assert the parent content height, its own bottom margin, and the following sibling position so descendant margins cannot escape the BFC.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run the Stage 1338–1339 focused tests, adjacent nested-empty/BFC margin-strut regressions, full local Go tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1339 — validate three-level empty-block signed margin extrema](docs/development/1339-stage-three-level-empty-block-margin-strut.md)
