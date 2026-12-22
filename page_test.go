@@ -2322,8 +2322,19 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Install an idle owner so this test covers both Runtime shutdown and
+	// the subsequent page-state cleanup blocked by jsMu.
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	page.ownerMu.Lock()
+	page.jsOwner = owner
+	page.jsGeneration = 1
+	page.ownerMu.Unlock()
+
 	// Hold the page state lock so the first Close has marked the page closed
-	// but cannot yet finish detaching its Runtime owner.
+	// and stopped its Runtime owner, but cannot yet finish page-state cleanup.
 	page.jsMu.Lock()
 	var unlockStateOnce sync.Once
 	unlockState := func() { unlockStateOnce.Do(page.jsMu.Unlock) }
