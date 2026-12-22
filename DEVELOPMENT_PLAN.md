@@ -2482,3 +2482,9 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Fix the Stage 1497 lock inversion so Close can signal Runtime interruption while Eval is blocked inside JavaScript | Production fix and deterministic regression update committed; local validation pending | 100% implementation | The reported `TestPageCloseInterruptsInFlightEval` suite timeout exposed that Stage 1497 still read `p.jsOwner` by acquiring `jsMu` before calling `owner.close()`. `Eval` holds `jsMu` for the duration of the Runtime request, so Close could never reach the interrupt signal. Added a dedicated `ownerMu` protecting owner pointer publication/snapshot/detachment. Navigation commit updates the owner under `jsMu` plus `ownerMu`; Close snapshots it under `ownerMu` alone, closes it to interrupt active JS, then takes `jsMu` plus `ownerMu` to detach it. The Eval test now installs a Go callback in the Runtime and waits until JavaScript invokes it before calling Close, eliminating the earlier `executing`-flag-before-script-start race. No new test file. Focused and full local tests pending. CI ignored. |
+
+### Stage 1500 — align Browser.Close Eval regression with closed-page semantics
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct `TestBrowserCloseClosesPageRuntimeOwner` post-close Eval expectation | Committed; local validation pending | 100% implementation | `Browser.Close()` closes every managed Page through `Page.Close()`. A subsequent `Page.Eval()` is rejected by the `closed` guard with `goheadless: page is closed`, before checking whether a JavaScript context remains. The test incorrectly expected `no active JavaScript context`, which describes an initialized/open page without an active Runtime. Updated the assertion to expect `page is closed`; production lifecycle semantics remain unchanged. |
