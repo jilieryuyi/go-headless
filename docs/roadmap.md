@@ -15206,3 +15206,12 @@ The reported build failure came from duplicate package-level declarations: `trim
 | Cover positive/negative extrema when inline content blocks one overflow:clip edge and the opposite edge remains collapsible | Regression committed; local validation pending | 100% test implementation | Added four focused cases in the existing `layout_test.go`: leading/trailing inline boundaries with mixed signs and reversed signs. No production change. CI ignored. |
 
 - [Stage 1534 record](development/1534-stage-clip-inline-boundary-signed-extrema.md)
+
+
+### Stage 1535 — interleaved inline content and multiple empty clip siblings
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep sibling-internal margin struts separate from external clip edges when inline content is interleaved between empty block siblings | Regression committed; local validation pending | 100% test implementation | Added an integration regression in the existing `layout_test.go`, with inline and whitespace controls between two empty blocks promoted through `display:contents`. Checks first/last block identity and signed external extrema. No production change. CI ignored. |
+
+- [Stage 1535 record](development/1535-stage-interleaved-inline-clip-sibling-struts.md)
