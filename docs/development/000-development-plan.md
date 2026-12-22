@@ -12865,8 +12865,24 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Add a test that marks a candidate failed, runs candidate cleanup twice, and verifies its Runtime owner rejects subsequent work as closed.
 - [x] Add a paired test that marks a candidate committed, runs candidate cleanup, and verifies its Runtime owner still accepts and executes work.
 - [x] Keep both tests in existing `page_test.go`; add no test file and no production-only hook.
-- [ ] Await local execution of the focused tests and full suite; do not infer success from source edits.
+- [x] Record user-reported successful full-suite execution after both owner-transfer regression tests were added: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Ignore CI completely.
 
 **Implementation:** Commit `99bbbe791f9aa26847d2c9e3f83b48e257916a12`.
-**Validation:** Not run in this editing session.
+**Validation:** User subsequently reported the full local suite passed; the focused tests were included in that run.
+
+
+### Stage 1550 — Page.Close racing after navigation commit
+
+- [x] Record the latest user-reported full local suite success without rerunning it.
+- [x] Trace the commit boundary: new Document/Runtime owner publication occurs under `navMu`; old Runtime shutdown happens after releasing the lock.
+- [x] Identify the post-commit race where `Page.Close` can close the newly published owner while `Navigate` waits for the old owner, after which the navigation incorrectly reports a load-dispatch error.
+- [x] Add `navigationOwnerIsActive` to validate Page open state, Document identity, generation, and active Runtime owner before/after lifecycle dispatch.
+- [x] Preserve the committed-navigation success contract when Page.Close or a newer navigation retires the realm after commit.
+- [x] Add `TestPageCloseAfterNavigationCommitDoesNotFailCommittedNavigation` to existing `page_test.go`; it holds an old-owner request to force the interleaving.
+- [x] Keep tests grouped in `page_test.go`; no new test file.
+- [ ] Await user-run focused/full local validation of this stage's new regression and production fix.
+- [x] Ignore CI results completely.
+
+**Implementation commits:** `9492f91cd252972ad197fb4d98d3b0c0ab46d147`, `38dee785917c9c5025b3ec26ab18a89d739097eb`, `0f0866b7160ee4ce174e910b4bc4660ab032de84`.
+**Validation:** The full-suite success reported in this turn preceded Stage 1550's changes; Stage 1550 itself remains unverified locally.
