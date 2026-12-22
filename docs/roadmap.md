@@ -15419,3 +15419,12 @@ Removed the duplicate declaration of `TestLayoutOverflowClipThreeEmptyChildrenKe
 | Inspect `FuzzCSSDeclarationStructuralInvariants` and seed #1 | Source audit complete | 60% | Existing `css_test.go` fuzz target parses twice and checks deterministic declaration output and structural invariants. Seed #1 is `color: fn([broken}); background: blue`; source review shows a bounded declaration-recovery lookahead, not a proven infinite loop. |
 | Add direct semantic recovery regression in grouped CSS tests | Implemented; local verification pending | 100% | Existing `css_test.go` now covers four malformed nested-value recovery forms; each asserts malformed `color` is rejected while following `background: blue` is recovered. |
 | Isolate seed execution and obtain full stacks if it hangs | Awaiting local output | 0% | Run `go test . -run '^FuzzCSSDeclarationStructuralInvariants$' -count=1 -v -timeout 30s`; see Stage 1589 in [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md#stage-1589--css-declaration-structural-fuzz-seed-timeout). Do not skip the seed or weaken invariants. CI ignored. |
+
+
+### Stage 1590 — Runtime owner concurrent close waits for cleanup completion
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit Runtime owner shutdown order | Complete | 100% | Cleanup handler executes before the owner done channel is closed. |
+| Add grouped regression for two concurrent close callers | Implemented; local verification pending | 100% | Added TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler to existing page_test.go; both callers must wait until the deliberately blocked cleanup handler completes. |
+| Verify repeated focused test and package suite | Awaiting local output | 0% | Run the Stage 1590 command in DEVELOPMENT_PLAN.md. CI is ignored. |
