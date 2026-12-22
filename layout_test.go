@@ -6801,3 +6801,50 @@ func TestLayoutDisplayContentsPromotedBFCMinWidthOverflowKeepsAutoMarginsZero(t 
 		t.Errorf("following sibling Y = %v, want 225", next.Content.Y)
 	}
 }
+
+
+// Stage 1258: min-width overflow must not be assigned to a single auto margin.
+func TestLayoutMinWidthOverflowKeepsIndividualAutoMarginsZero(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { width: 800px; }
+		.left-auto { display: flow-root; min-width: 120%; margin-left: auto; margin-right: 12px; height: 10px; }
+		.right-auto { display: flow-root; min-width: 120%; margin-left: 12px; margin-right: auto; height: 10px; }
+		.both-auto-rtl { display: flow-root; direction: rtl; min-width: 120%; margin-left: auto; margin-right: auto; height: 10px; }
+	</style></head><body><div class="parent">
+		<div class="left-auto"></div>
+		<div class="right-auto"></div>
+		<div class="both-auto-rtl"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected layout tree: %+v", boxes)
+	}
+	children := boxes[0].Children[0].Children[0].Children
+	if len(children) != 3 { t.Fatalf("child count = %d, want 3", len(children)) }
+	cases := []struct {
+		name string
+		left, right, x float64
+	}{
+		{name: "left auto with fixed right", left: 0, right: 12, x: 0},
+		{name: "right auto with fixed left", left: 12, right: 0, x: 12},
+		{name: "both auto in RTL", left: 0, right: 0, x: 0},
+	}
+	for i, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			box := children[i]
+			if box.Content.Width != 960 {
+				t.Errorf("used content width = %v, want 960", box.Content.Width)
+			}
+			if box.MarginLeft != tc.left || box.MarginRight != tc.right {
+				t.Errorf("used horizontal margins = (%v,%v), want (%v,%v)", box.MarginLeft, box.MarginRight, tc.left, tc.right)
+			}
+			if box.Content.X != tc.x {
+				t.Errorf("content X = %v, want %v", box.Content.X, tc.x)
+			}
+		})
+	}
+}
