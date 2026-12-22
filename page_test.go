@@ -9411,3 +9411,48 @@ func TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled(t *testing.T) {
 		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
 	}
 }
+
+// TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent verifies a request's own cancellation remains the reported error
+// when the parent owner context is canceled while the callback is in flight.
+func TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent(t *testing.T) {
+	ownerCtx, cancelOwner := context.WithCancel(context.Background())
+	defer cancelOwner()
+	owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, 57, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	requestCtx, cancelRequest := context.WithCancel(context.Background())
+	defer cancelRequest()
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	requestResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(requestCtx, 57, func(*headlessjs.Runtime) (any, error) {
+			close(callbackStarted)
+			<-releaseCallback
+			return "completed", nil
+		})
+		requestResult <- requestErr
+	}()
+
+	select {
+	case <-callbackStarted:
+	case <-time.After(time.Second):
+		close(releaseCallback)
+		t.Fatal("request callback did not start")
+	}
+	cancelOwner()
+	cancelRequest()
+	close(releaseCallback)
+
+	select {
+	case requestErr := <-requestResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("request error = %v, want request context cancellation", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("request did not finish after both contexts were canceled")
+	}
+}
