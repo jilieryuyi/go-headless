@@ -3105,3 +3105,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct the nested empty ancestor regression's margin-strut expectations using CSS positive/negative extrema rules | Assertion correction committed; local validation pending | 100% test correction | `TestLayoutNestedEmptyAncestorsStopAtPromotedClipBFC` now expects top `(+20,0)` and bottom `(+6,-30)`. Same-sign margins collapse by extrema, not addition; the promoted flow-root's and inner descendant's large margins remain excluded. Reported mismatch was an incorrect test expectation, not a production-code failure. Commit: `615578ef2ad0d6e5f4126637e22600c193bdb09d`; stage record: `8bf1a8b44138cff508dfe0849445afbee8b02350`. Focused/full local validation pending; CI ignored. |
+
+
+### Stage 1560 — promoted BFC margins stay inside nested empty clip ancestors (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Differentially verify that changing a promoted `display:flow-root`'s own margins and its descendant margins cannot move preceding/following siblings or nested empty `overflow:clip` ancestors | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutNestedPromotedClipBFCMarginsDoNotAffectSiblingGeometry` to the existing `layout_test.go`. Compares a small-margin case (flow-root +4/-3px, descendant +20/-15px) against extreme margins (+400/-500px and +900/-800px), while checking parent BFC, preceding/following siblings, outer/middle empty ancestors, clip geometry, and the promoted flow-root's fixed 10px height. Includes a hidden node with extreme margins. No production change and no new test file. Test commit: `3d8c7d9f20de04ef4e428e8832d8b085ae3294b0`. Focused and full local validation pending; CI ignored. |
