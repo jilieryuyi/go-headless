@@ -19,6 +19,8 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Prevent async-script completion handoff stalls | In progress | 98% | Coordinator distinguishes fetch-worker completion from accepted Runtime-owner handoff completion; parent cancellation releases it promptly without dropping queued results. Added a grouped partial-handoff/queue-saturation regression proving a later rejected enqueue cannot strand the coordinator while an earlier completion remains queued. Local focused and full validation remain pending. |
 | Stabilize async fetch completion-order regression and Runtime-owned test setup | Test adjustments committed; validation pending | 100% test update | Retained production ordering by the worker timestamp captured immediately after fetch completion. Expanded the grouped fixture intervals from 10/30/60ms to 50/250/500ms. Audited all `session.bridge.elementValue` uses in `page_pipeline_test.go`; moved seven additional `onerror` handler installations into a shared `installScriptOnErrorHandler` helper that executes through `session.owner.do`. Remaining direct bridge lookups are inside explicit owner callbacks. |
 
+| Repair Runtime completion deduplication boundary test build | Fixed; local validation pending | 100% implementation | Restored the missing `; err != nil` clause and owner-barrier error assertion after `owner.do`, which caused `page_pipeline_test.go:8760: expected operand, found 'if'`. |
+
 ## Validation policy
 
 - Run focused layout tests while iterating, then `go test ./... -count=1 -v -timeout 10s`.
