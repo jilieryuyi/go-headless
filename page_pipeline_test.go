@@ -8766,6 +8766,9 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 			{src: "/accepted-a.js", order: 0},
 			{src: "/accepted-b.js", order: 1},
 			{src: "/accepted-c.js", order: 2},
+			{src: "/accepted-d.js", order: 3},
+			{src: "/accepted-e.js", order: 4},
+			{src: "/accepted-f.js", order: 5},
 		},
 		baseURL, NewResourceBudget(1024), 1024,
 	)
@@ -8775,11 +8778,11 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 	}
 
 	deadline := time.After(time.Second)
-	for len(owner.completions) != 3 {
+	for len(owner.completions) != 6 {
 		select {
 		case <-deadline:
 			close(release)
-			t.Fatal("all fetch completions were not accepted by Runtime owner")
+			t.Fatal("all six fetch completions were not accepted by Runtime owner")
 		case <-time.After(time.Millisecond):
 		}
 	}
@@ -8808,8 +8811,8 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 		t.Fatal("owner request did not finish")
 	}
 
-	seen := make(map[string]bool, 3)
-	for i := 0; i < 3; i++ {
+	seen := make(map[string]bool, 6)
+	for i := 0; i < 6; i++ {
 		select {
 		case result := <-results:
 			if result.err != nil {
@@ -8820,10 +8823,10 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 			}
 			seen[result.script.src] = true
 		case <-time.After(time.Second):
-			t.Fatalf("accepted completion %d/3 was lost after parent cancellation", i+1)
+			t.Fatalf("accepted completion %d/6 was lost after parent cancellation", i+1)
 		}
 	}
-	for _, src := range []string{"/accepted-a.js", "/accepted-b.js", "/accepted-c.js"} {
+	for _, src := range []string{"/accepted-a.js", "/accepted-b.js", "/accepted-c.js", "/accepted-d.js", "/accepted-e.js", "/accepted-f.js"} {
 		if !seen[src] {
 			t.Errorf("accepted completion %q was not delivered", src)
 		}
