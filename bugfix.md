@@ -3912,3 +3912,5 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - 2026-12-23: Added failure-only goroutine and scheduler-state diagnostics to BF-118 on `main`. This is diagnostic instrumentation only, not a production fix. CI remains ignored.
 
 - 2026-12-23 follow-up: made the watchdog goroutine join before the test returns, preventing a failure-only diagnostic log from racing with test teardown. Commit: `e1145cf2e3c06d313ae4ea6731796c260daddf1c`. Validation remains pending.
+
+- 2026-12-23: corrected watchdog output to use real line breaks, so the captured owner/fetcher state and goroutine stacks are readable as separate log sections. Commit: `55cc9ec7d1485675601cb912ff2f5eacdffa1c3e`. Production root cause and local validation remain pending.
