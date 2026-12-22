@@ -17,15 +17,14 @@ Each case verifies that only the two block elements produce promoted block layou
 ## Implementation
 
 - Added `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` to `layout_test.go`.
-- The first broad BFC cursor/repositioning implementation was reverted in `6e2fa84`.
-- The user subsequently reported the same 22 failures after that rollback. The earlier attribution of all 22 failures to the broad patch was therefore premature; the pre-Stage-1345 loop is restored, but Stages 1342–1344 have not been verified as passing on the user's checkout.
-- Before another production patch, confirm the local checkout is current with remote `main` and capture the full 22 failure details. The GitHub connector cannot execute Go tests.
-- No new test file; the existing grouped regression remains in `layout_test.go`.
-- Updated `DEVELOPMENT_PLAN.md` with Stage 1345.
+- In a BFC, the layout loop now retains the previous promoted block and inline-boundary state. When two consecutive promoted blocks are empty, it computes their visible content-edge offset from the complete empty-subtree margin struts.
+- Across non-whitespace inline content, the two independently collapsed strut values are added (18px + 5px = 23px). Across whitespace-only content, the extrema are combined (+30px/-20px = 10px).
+- The generic flow cursor and parent content-height accounting are intentionally unchanged; only the current empty subtree's geometry is shifted.
+- Reuses the grouped regression in `layout_test.go`; no new test file.
 
 ## Validation
 
 - [ ] Run `TestLayoutParentBFCInlineContentThroughDisplayContentsSeparatesEmptyStruts` and adjacent inline/display-contents/empty-block margin regressions.
 - [ ] Run `go test ./... -count=1 -v -timeout 10s` and `go vet ./...`; record actual local results.
-- **Current status:** Stage 1345 remains unresolved. The broad implementation was reverted in commit `6e2fa84db517dfbd935fb8bb7e89a09c1c772013`; the earlier three failures are still pending. The same 22 failures were then reported after rollback, so verify local `HEAD` and isolate the baseline Stage 1342–1344 failures before further code changes. The GitHub connector cannot run Go commands, so this stage is not marked complete.
+- **Current status:** Narrow content-edge correction committed in `d49fd0b6e56ba4bd057e055dc8925d19fa21f8de`; focused and full local validation pending. Do not mark complete until user-local test output confirms the three regressions and adjacent stages pass.
 - CI results are intentionally ignored per project instruction.
