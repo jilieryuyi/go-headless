@@ -4268,3 +4268,14 @@ go test ./... -count=1 -v -timeout 60s
 | Keep callback lifecycle behavior grouped | Complete | 100% | Reuses the existing Runtime-owner test file and panic boundary; no new production abstraction or test file. |
 | Validate callback lifecycle regressions | Awaiting user local run | 0% validation | Run both panic tests and the Runtime-owner test group locally. |
 | Keep test grouping and ignore CI | Complete | 100% | CI ignored completely. |
+
+
+### Stage 1635 — Remove a deadline/select race in the mixed-event progress regression (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose reported mixed-event timeout | Complete | 100% | The supplied failure reported `request=true`, `wake-calls=65/65`, and `completions=64/64`: all required work had completed. The test's `select` could nevertheless choose the timer when both the final event and deadline were ready. |
+| Correct timeout assertion | Implemented; local validation pending | 100% implementation | Recheck the full completion predicate in the timer branch before failing. This preserves the deadline while avoiding a false failure when the timer and final completion become ready together. No production scheduler behavior changed. |
+| Keep test in the existing module test file | Complete | 100% | Updated the existing `TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents` in `page_test.go`; no new test file. |
+| Validate focused and Runtime-owner test groups | Awaiting user local run | 0% validation | Run the mixed-event regression repeatedly, then the Runtime-owner group and full suite. |
+| Keep test grouping and ignore CI | Complete | 100% | CI ignored completely. |
