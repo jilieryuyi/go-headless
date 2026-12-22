@@ -12343,3 +12343,13 @@ Status: regression committed; local validation pending.
 - [x] Reuse `layout_test.go`; no new test file.
 - [ ] Run focused regression, full local Go tests, and vet.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1289 — transitive definiteness isolation through nested auto-height BFCs
+
+- [x] Add `TestLayoutNestedBFCResolvedPercentageMaxHeightDoesNotResolveGrandchildPercentageMinHeight` to existing `layout_test.go`.
+- [x] Verify a resolved percentage max-height does not establish definiteness through an intermediate auto-height BFC wrapper.
+- [x] Verify the grandchild border-box percentage min-height remains unresolved and natural content stays 40px.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused regression, full local Go tests, and vet.
+- **Status:** regression committed; local validation pending. CI ignored.
