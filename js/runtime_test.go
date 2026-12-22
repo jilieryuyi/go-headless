@@ -1836,8 +1836,6 @@ func TestInterruptInWrappedFunctionExpectInteruptError(t *testing.T) {
 
 func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 	rt := New()
-	rt.Set("interruptCatchRan", false)
-	rt.Set("interruptFinallyRan", false)
 	rt.Set("interrupt", rt.ToValue(func() {
 		rt.Interrupt("uncatchable control-flow test")
 	}))
@@ -1846,9 +1844,9 @@ func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 		try {
 			interrupt();
 		} catch (e) {
-			globalThis.interruptCatchRan = true;
+			throw new Error("JavaScript catch handler ran for an uncatchable interruption");
 		} finally {
-			globalThis.interruptFinallyRan = true;
+			throw new Error("JavaScript finally handler ran for an uncatchable interruption");
 		}
 	`)
 	if err == nil {
@@ -1857,12 +1855,6 @@ func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 	var interruptErr *InterruptedError
 	if !errors.As(err, &interruptErr) {
 		t.Fatalf("expected InterruptedError, got %T: %v", err, err)
-	}
-	if rt.Get("interruptCatchRan").ToBoolean() {
-		t.Fatal("JavaScript catch handler ran for an uncatchable interruption")
-	}
-	if rt.Get("interruptFinallyRan").ToBoolean() {
-		t.Fatal("JavaScript finally handler ran for an uncatchable interruption")
 	}
 	if got := len(rt.vm.tryStack); got != 0 {
 		t.Fatalf("VM try stack was not unwound: %d frames remain", got)
@@ -1874,9 +1866,6 @@ func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 
 func TestUncatchableInterruptUnwindsActiveFinally(t *testing.T) {
 	rt := New()
-	rt.Set("innerFinallyStarted", false)
-	rt.Set("outerCatchRan", false)
-	rt.Set("outerFinallyRan", false)
 	rt.Set("interrupt", rt.ToValue(func() {
 		rt.Interrupt("interrupt while finally is active")
 	}))
@@ -1886,13 +1875,12 @@ func TestUncatchableInterruptUnwindsActiveFinally(t *testing.T) {
 			try {
 				// The inner finally is entered before the interruption.
 			} finally {
-				globalThis.innerFinallyStarted = true;
 				interrupt();
 			}
 		} catch (e) {
-			globalThis.outerCatchRan = true;
+			throw new Error("outer JavaScript catch handler ran");
 		} finally {
-			globalThis.outerFinallyRan = true;
+			throw new Error("outer JavaScript finally handler ran");
 		}
 	`)
 	if err == nil {
@@ -1901,15 +1889,6 @@ func TestUncatchableInterruptUnwindsActiveFinally(t *testing.T) {
 	var interruptErr *InterruptedError
 	if !errors.As(err, &interruptErr) {
 		t.Fatalf("expected InterruptedError, got %T: %v", err, err)
-	}
-	if !rt.Get("innerFinallyStarted").ToBoolean() {
-		t.Fatal("expected the inner finally block to start before interruption")
-	}
-	if rt.Get("outerCatchRan").ToBoolean() {
-		t.Fatal("outer JavaScript catch handler ran for an uncatchable interruption")
-	}
-	if rt.Get("outerFinallyRan").ToBoolean() {
-		t.Fatal("outer JavaScript finally handler ran for an uncatchable interruption")
 	}
 	if got := len(rt.vm.tryStack); got != 0 {
 		t.Fatalf("VM try stack was not unwound: %d frames remain", got)
