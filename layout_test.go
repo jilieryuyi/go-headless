@@ -14443,3 +14443,71 @@ func TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents(t *testing.T
 		})
 	}
 }
+
+// Stage 1518: multiple empty siblings promoted through nested display:contents
+// share one signed margin strut in overflow:clip; overflow:hidden contains it.
+func TestLayoutOverflowClipPromotedEmptySiblingMarginStrut(t *testing.T) {
+	tests := []struct {
+		name string
+		overflow string
+		wantTopPositive, wantTopNegative float64
+		wantBottomPositive, wantBottomNegative float64
+		wantThroughPositive, wantThroughNegative float64
+	}{
+		{
+			name: "clip merges promoted empty siblings",
+			overflow: "clip",
+			wantTopPositive: 30, wantTopNegative: -12,
+			wantBottomPositive: 18, wantBottomNegative: -20,
+			wantThroughPositive: 30, wantThroughNegative: -20,
+		},
+		{
+			name: "hidden contains promoted empty siblings",
+			overflow: "hidden",
+			wantTopPositive: 7,
+			wantBottomPositive: 9,
+			wantThroughPositive: 9,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.wrapper { overflow: ` + tt.overflow + `; margin-top: 7px; margin-bottom: 9px; }
+				.contents-one, .contents-two { display: contents; }
+				.first { margin-top: 30px; margin-bottom: -12px; }
+				.second { margin-top: 18px; margin-bottom: -20px; }
+			</style></head><body>
+				<div class="wrapper"><div class="contents-one"><div class="contents-two">
+					<div class="first"></div><div class="second"></div>
+				</div></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 2 {
+				t.Fatalf("unexpected wrapper/promoted sibling structure: %+v", body)
+			}
+			wrapper := body.Children[0]
+			if len(wrapper.Children) != 2 {
+				t.Fatalf("promoted empty sibling boxes = %d, want 2", len(wrapper.Children))
+			}
+			rules := collectCSSRules(doc)
+			node := doc.QuerySelector(".wrapper").node
+			top := emptyBlockTopMarginStrut(node, wrapper, rules)
+			bottom := emptyBlockBottomMarginStrut(node, wrapper, rules)
+			through := emptyBlockMarginStrut(node, wrapper, rules)
+			if top.positive != tt.wantTopPositive || top.negative != tt.wantTopNegative {
+				t.Errorf("promoted siblings top extrema = (+%v,%v), want (+%v,%v)", top.positive, top.negative, tt.wantTopPositive, tt.wantTopNegative)
+			}
+			if bottom.positive != tt.wantBottomPositive || bottom.negative != tt.wantBottomNegative {
+				t.Errorf("promoted siblings bottom extrema = (+%v,%v), want (+%v,%v)", bottom.positive, bottom.negative, tt.wantBottomPositive, tt.wantBottomNegative)
+			}
+			if through.positive != tt.wantThroughPositive || through.negative != tt.wantThroughNegative {
+				t.Errorf("promoted siblings through extrema = (+%v,%v), want (+%v,%v)", through.positive, through.negative, tt.wantThroughPositive, tt.wantThroughNegative)
+			}
+		})
+	}
+}
