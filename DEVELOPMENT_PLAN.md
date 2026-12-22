@@ -5450,3 +5450,15 @@ go test ./... -count=1 -v -timeout 300s
 | Cover direction and display syntax variants | Implemented in regression | 100% | LTR/RTL and both modern inline flow-root display keyword orders are covered in the existing `layout_width_constraints_test.go`. |
 | Keep related regression tests consolidated | Complete | 100% | Reuses the Stage 1727 test file; no additional test file. |
 | Validate Stage 1728 | Awaiting user execution | 0% | User should run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveNestedPercentageWidthConstraintsAgainstFinalContentWidths$' -count=1 -v`. Full suite was reported passing before this increment; do not claim it includes this new test. CI is ignored. |
+
+
+### Stage 1729 — Definite percentage height constraints with width-based vertical padding (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1728 validation | Passed (user-reported) | 100% | User reports the full `go test ./... -count=1 -v -timeout 300s` suite passed after Stage 1728. |
+| Cover conflicting percentage height constraints | Regression test added; validation pending | 100% test implementation | A 200px definite containing-block height makes 50% height, 60% min-height, and 40% max-height resolve to 100px, 120px, and 80px. Min-height wins, yielding a 120px border-box. |
+| Verify vertical percentage padding reference axis | Regression test added; validation pending | 100% test implementation | Child vertical padding is 10% of the 400px containing-block content width (40px each), not 10% of its height. With 2px borders, expected content height is 36px. |
+| Verify horizontal border-box conversion and descendant retention | Implemented in regression | 100% | 100px border-box width with 40px horizontal padding per side and 2px borders leaves 16px content width; one block child remains in the tree. |
+| Cover direction/display variants and consolidate tests | Complete | 100% | Extends the existing `layout_width_constraints_test.go`; covers LTR/RTL and both inline flow-root keyword orders. |
+| Validate Stage 1729 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveConflictingPercentageHeightConstraintsAndWidthBasedPadding$' -count=1 -v`. The reported full-suite pass predates this increment. CI is ignored. |
