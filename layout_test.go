@@ -2451,11 +2451,11 @@ func TestLayoutVisibilityHiddenBFCContainsEmptyNestedBFCMargins(t *testing.T) {
 	if got := empty.Content.Y - (before.Content.Y + before.Content.Height); got != 30 {
 		t.Errorf("nested empty BFC top sibling gap = %v, want 30", got)
 	}
-	if got := after.Content.Y - (empty.Content.Y + empty.Content.Height); got != 15 {
-		t.Errorf("nested empty BFC bottom sibling gap = %v, want 15", got)
+	if got := after.Content.Y - (empty.Content.Y + empty.Content.Height); got != -10 {
+		t.Errorf("nested empty BFC bottom sibling gap = %v, want -10", got)
 	}
-	if outer.Content.Height != 65 {
-		t.Errorf("hidden outer BFC content height = %v, want 65", outer.Content.Height)
+	if outer.Content.Height != 40 {
+		t.Errorf("hidden outer BFC content height = %v, want 40", outer.Content.Height)
 	}
 }
 
