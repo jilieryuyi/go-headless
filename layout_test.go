@@ -14034,3 +14034,69 @@ func TestLayoutNestedBFCOverflowScrollAutoHeightDoesNotResolveDescendantPercenta
 		})
 	}
 }
+
+// Stage 1511: overflow:clip alone is not a BFC trigger, but flow-root still isolates its auto-height descendants.
+func TestLayoutNestedBFCFlowRootOverflowClipAutoHeightDoesNotResolveDescendantPercentageMinMaxHeight(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; height: 400px; }
+		.clipper { display: flow-root; overflow: clip; }
+		.inner { display: flow-root; box-sizing: content-box; min-height: 60%; max-height: 40%; padding: 10px 0; border: 5px solid; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 40px; }
+		.filler { height: 60px; }
+	</style></head><body><main class="outer"><section class="clipper"><article class="inner"><nav class="target"><p class="content"></p></nav><footer class="filler"></footer></article></section></main></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var findBox func([]*LayoutBox, string) *LayoutBox
+	findBox = func(nodes []*LayoutBox, tag string) *LayoutBox {
+		for _, node := range nodes {
+			if node.TagName == tag {
+				return node
+			}
+			if found := findBox(node.Children, tag); found != nil {
+				return found
+			}
+		}
+		return nil
+	}
+	outer := findBox(boxes, "main")
+	clipper := findBox(boxes, "section")
+	inner := findBox(boxes, "article")
+	target := findBox(boxes, "nav")
+	content := findBox(boxes, "p")
+	filler := findBox(boxes, "footer")
+	if outer == nil || clipper == nil || inner == nil || target == nil || content == nil || filler == nil {
+		t.Fatalf("missing flow-root/overflow:clip fixture boxes: outer=%v clipper=%v inner=%v target=%v content=%v filler=%v",
+			outer, clipper, inner, target, content, filler)
+	}
+	if len(outer.Children) != 1 || outer.Children[0] != clipper ||
+		len(clipper.Children) != 1 || clipper.Children[0] != inner ||
+		len(inner.Children) != 2 || inner.Children[0] != target || inner.Children[1] != filler ||
+		len(target.Children) != 1 || target.Children[0] != content {
+		t.Fatal("flow-root/overflow:clip fixture boxes are not in the expected BFC ancestry")
+	}
+	// overflow:clip itself does not establish a BFC; display:flow-root does.
+	// The clipper's auto used height (130px) remains indefinite for percentage
+	// sizing. The inner min/max percentages and target's 50% height stay auto.
+	const epsilon = 1e-9
+	verticalEdges := inner.PaddingTop + inner.PaddingBottom + inner.BorderTop + inner.BorderBottom
+	if math.Abs(outer.Content.Height-400) > epsilon ||
+		math.Abs(clipper.Content.Height-130) > epsilon ||
+		math.Abs(inner.Content.Height-40) > epsilon ||
+		math.Abs(verticalEdges-30) > epsilon ||
+		math.Abs(filler.Content.Height-60) > epsilon {
+		t.Errorf("outer/clipper/inner content/filler/inner edges = %v/%v/%v/%v/%v, want 400/130/40/60/30",
+			outer.Content.Height, clipper.Content.Height, inner.Content.Height, filler.Content.Height, verticalEdges)
+	}
+	if math.Abs(target.Content.Height-40) > epsilon || math.Abs(content.Content.Height-40) > epsilon {
+		t.Errorf("descendant percentage height unexpectedly resolved: target/content = %v/%v, want natural 40/40",
+			target.Content.Height, content.Content.Height)
+	}
+}
