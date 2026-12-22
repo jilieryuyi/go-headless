@@ -13743,6 +13743,6 @@ Status: regression committed; local validation pending.
 
 - [x] Add bounded diagnostic reporting at the first missing terminal result, not only at the final coordinator wait.
 - [x] Include partial result counts, active workers, owner queue length/state, and goroutine profile in the failure.
-- [ ] Run `go test . -run '^TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal$' -count=1 -v -timeout 10s` and inspect the first diagnostic failure.
-- [ ] Confirm and fix the production scheduling/handoff root cause; rerun related async worker cancellation, owner shutdown, and aggregate budget tests. Ignore CI.
+- [x] The regression was included in the latest user-reported full repository run: 4,797 PASS, 0 FAIL, 2 expected SKIP across six packages. No failure or timeout recurred in that run; CI ignored.
+- [ ] Production root cause of the earlier intermittent timeout remains unconfirmed. Do not change coordinator or Runtime-owner scheduling speculatively; reopen only if the regression recurs with its bounded diagnostics and complete goroutine dump. The current regression and related tests passed in the user-reported full suite. Ignore CI.
 
