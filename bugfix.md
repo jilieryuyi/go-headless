@@ -1539,3 +1539,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
   go test ./... -count=1 -v -timeout 10s
   go vet ./...
   ```
+
+
+## Inline ruby must not be classified as a block formatting context (2026-12-22)
+
+- **Finding / audit:** The inline outer-display parser recognizes `ruby` as an inner display type. Ruby establishes a ruby formatting context; that is distinct from the block formatting context triggers tracked by the layout engine. The two classifications must remain separate.
+- **Regression coverage:** Added `inline ruby` and `ruby inline` to the inline classifier tests, and asserted that neither direct nor style-map BFC classification treats them as BFC-establishing.
+- **Scope:** Test-only update in existing `layout_test.go`; no new test file and no production code change.
+- **Commit:** `9a807ff88150e9349c0f3d0d2d131f825b9b6640`.
+- **Validation:** Tests committed but not executed in this session; local validation pending. CI ignored.
+- **Run in PowerShell:**
+  ```powershell
+  git pull --ff-only origin main
+  go test . -run '^(TestIsInlineLevelDisplay|TestInlineOuterDisplayEstablishesBlockFormattingContext|TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse)$' -count=1 -v -timeout 30s
+  go test ./... -count=1 -v -timeout 10s
+  go vet ./...
+  ```
