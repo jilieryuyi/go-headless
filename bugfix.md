@@ -3251,3 +3251,17 @@ Stage 1490 started navigation and accessor goroutines concurrently but did not g
 - [ ] Run the full local suite.
 
 **Validation:** pending local test output. CI ignored.
+
+
+## Stage 1492 — bound deterministic accessor/navigation test handoff
+
+The deterministic overlap test added a request barrier, but its accessor goroutine could wait indefinitely if navigation failed before the first replacement request reached the server. The server handler could also remain blocked if the test exited early.
+
+- Added a 5-second bound while waiting for the first replacement request.
+- Added a navigation completion signal so the accessor goroutine exits if navigation fails before reaching the barrier.
+- Bound the eight-navigation sequence with a 10-second context.
+- Made the server handler observe request cancellation while waiting at the barrier.
+- Added a once-guarded release and arranged defers so the barrier is released before `httptest.Server.Close` waits for handlers.
+- Kept the regression in `page_test.go`; no new test file and no production synchronization change.
+
+**Implementation:** committed. **Focused/full local validation:** pending user execution. CI ignored.
