@@ -4333,3 +4333,13 @@ The reported panic only retained the testing alarm and goroutine 1; the blocked 
 - The user-provided package timeout stack is truncated before the test's blocked frame. This change improves localization but does not establish a production root cause; no scheduler or cleanup behavior was changed.
 - Focused validation: `go test . -run '^TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch$' -count=1 -v -timeout 10s`
 - Local validation pending. CI ignored completely.
+
+
+### BF-138 — Phase-aware diagnostics for recurring Browser.Close timeout
+
+- Reproduced investigation against current `main`: the regression already has bounded waits around the lock acquisition, Browser.closed publication, second Close wait, and both Close completions; it also has a whole-test watchdog.
+- The latest user stack is truncated before the test goroutine and therefore cannot distinguish setup, state publication, lock release, final Eval, or deferred cleanup.
+- Updated the existing test's watchdog from 5 to 4 seconds and added a mutex-protected phase marker. A watchdog failure now identifies the last phase reached before printing the bounded goroutine dump.
+- Preserved the explicit page-lock release and existing cleanup ordering. No new test file and no production lock changes.
+- Focused validation: `go test . -run '^TestBrowserConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 10s`
+- Local validation pending. CI ignored completely.
