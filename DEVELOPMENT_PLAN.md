@@ -1407,3 +1407,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1318 — list-item flow-root descendant margin containment](docs/development/1318-stage-list-item-flow-root-descendant-margin-containment.md)
+
+
+### Stage 1319 — list-item flow empty margin-strut propagation
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add layout-level coverage for all six keyword permutations of block-outer, flow-inner, list-item display (non-flow-root).
+- [x] Verify empty list-item boxes preserve sibling margin-strut collapse for positive, negative, and mixed-sign margins.
+- [x] Reuse `layout_test.go`; no new test file and no production change.
+- [ ] Run focused list-item/empty-block margin tests, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1319 — list-item flow empty margin-strut propagation](docs/development/1319-stage-list-item-flow-empty-margin-strut-propagation.md)
