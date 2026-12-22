@@ -821,6 +821,8 @@ func TestIsInlineLevelDisplay(t *testing.T) {
 		{value: "inline flow flow-root", want: false},
 		{value: "inline list-item list-item", want: false},
 		{value: "inline", want: true},
+		{value: "contents", want: false},
+		{value: "none", want: false},
 		{value: "block", want: false},
 		{value: "flow-root", want: false},
 		{value: "flex", want: false},
@@ -864,6 +866,20 @@ func TestInlineOuterDisplayEstablishesBlockFormattingContext(t *testing.T) {
 			}
 			if !establishesBlockFormattingContext(map[string]string{"display": display}) {
 				t.Fatalf("establishesBlockFormattingContext(%q) = false, want true", display)
+			}
+		})
+	}
+
+	// Box-suppressing display values are neither inline-level boxes nor
+	// BFC triggers. Their actual box-tree flattening/omission is handled by
+	// the layout pipeline, not by this classifier.
+	for _, display := range []string{"contents", "none"} {
+		t.Run(display+" is not an inline BFC", func(t *testing.T) {
+			if isInlineLevelDisplay(display) {
+				t.Fatalf("isInlineLevelDisplay(%q) = true, want false", display)
+			}
+			if displayEstablishesBlockFormattingContext(display) {
+				t.Fatalf("displayEstablishesBlockFormattingContext(%q) = true, want false", display)
 			}
 		})
 	}
