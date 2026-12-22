@@ -27,6 +27,50 @@ func TestDocumentBlockLayout(t *testing.T) {
 	if got := body.Children[1].Content.Height; got != 12 { t.Fatalf("paragraph height = %v, want 12", got) }
 }
 
+func TestDisplayContentsFlattensNestedLayoutBoxes(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.contents { display: contents; margin-top: 100px; padding: 20px; }
+		.child { height: 10px; margin-bottom: 3px; }
+		.last { height: 20px; }
+		.hidden { display: none; height: 999px; }
+	</style></head><body>
+		<div class="contents">
+			<div class="child"></div>
+			<section class="contents">
+				<p class="last"></p>
+				<div class="hidden"><div style="height: 500px"></div></div>
+			</section>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(640, 480)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 {
+		t.Fatalf("unexpected document/body boxes: %#v", boxes)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 {
+		t.Fatalf("body should contain the two promoted block boxes, got %#v", body.Children)
+	}
+	if got := body.Children[0].TagName; got != "div" {
+		t.Fatalf("first promoted box tag = %q, want div", got)
+	}
+	if got := body.Children[1].TagName; got != "p" {
+		t.Fatalf("second promoted box tag = %q, want p", got)
+	}
+	if body.Children[0].Content.Height != 10 || body.Children[1].Content.Height != 20 {
+		t.Fatalf("promoted child geometry = %#v", body.Children)
+	}
+	if body.Children[0].PaddingTop != 0 || body.Children[0].MarginTop != 0 {
+		t.Fatalf("display: contents wrapper styles leaked onto child: %+v", body.Children[0])
+	}
+}
+
 func TestDocumentLayoutSkipsAllInlineOuterDisplayRoots(t *testing.T) {
 	displays := []string{
 		"inline", "inline-block", "inline-table", "inline-flex", "inline-grid",
