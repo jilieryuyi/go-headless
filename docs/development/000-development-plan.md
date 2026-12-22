@@ -11388,3 +11388,12 @@ Status: regression committed; local validation pending.
 - [x] Assert sibling strut and contained child geometry.
 - [ ] Run focused and broader tests with 10-second timeout.
 - [ ] Continue mixed block/BFC boundary coverage.
+
+### Stage 1153 — Padded ordinary block
+
+Status: regression committed; local validation pending.
+
+- [x] Add padded ordinary block regression between BFC siblings.
+- [x] Assert independent margin gaps and outer height.
+- [ ] Run focused and broader tests with 10-second timeout.
+- [ ] Continue mixed block/BFC boundary coverage.
