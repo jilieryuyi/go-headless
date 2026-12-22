@@ -4879,3 +4879,14 @@ go test ./... -count=1 -v -timeout 300s
 | Keep production behavior unchanged | Complete | 100% | This is a coverage-only change; no unsupported float/absolute/fixed positioning behavior was introduced and no production layout semantics were changed. |
 | Validate focused regression and full local suite | Pending user execution | 0% | Run `go test ./... -run '^TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not rerun the full suite until the focused test passes. Ignore CI completely. |
 | Keep tests grouped and work on main | Complete | 100% | Reused `layout_test.go`; no new test file or branch. |
+
+
+### Stage 1676 — Expand BFC trigger classification coverage (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit BFC trigger predicate test matrix | Completed | 100% review | Existing `TestLayoutFloatAndClearFormattingContextBoundaries` covered float/display/clear triggers but omitted several already-implemented independent formatting-context triggers in `establishesBlockFormattingContext`. |
+| Add missing position and containment cases | Implemented | 100% test implementation | Extended the existing table in `layout_test.go` with absolute/fixed versus static/relative positioning; `content-visibility` auto/hidden/visible; size/inline-size/normal container types; and layout/paint/content/strict versus size/style containment. Includes case/whitespace normalization for fixed positioning. |
+| Preserve supported-scope boundaries | Complete | 100% | Predicate-only tests do not claim that absolute/fixed positioning, containment, or container queries have complete layout/rendering implementations. No production code changed. |
+| Validate focused test and full suite | Pending user execution | 0% | Run `go test ./... -run '^TestLayoutFloatAndClearFormattingContextBoundaries$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not repeat prior passing full-suite runs. Ignore CI completely. |
+| Keep tests grouped and changes on main | Complete | 100% | Extended the existing test table in `layout_test.go`; no new test file or branch. |
