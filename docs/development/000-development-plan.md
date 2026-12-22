@@ -12489,3 +12489,12 @@ Status: regression committed; local validation pending.
 - [x] Keep both cases in the existing grouped regression in `layout_test.go`; no new test file and no production change.
 - [ ] Run the focused grouped regression locally; inspect exact geometry before any production adjustment.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1361 — nested visibility:hidden inline content through display:contents
+
+- [x] Replace the redundant plain hidden-text case from Stage 1360 with a nested `display:contents` chain containing a `visibility:hidden` inline descendant.
+- [x] Preserve the expected 23px gap: flattening transparent wrappers must retain the hidden inline descendant as a layout boundary.
+- [x] Keep the regression in the existing grouped test; no new test file and no production change.
+- [ ] Run the focused grouped regression locally; use exact geometry diagnostics before changing layout logic.
+- **Status:** regression refinement committed; local validation pending. CI ignored.
