@@ -14330,3 +14330,16 @@ Status: regression committed; local validation pending.
 - [x] Verify auto-width resolution retains signed horizontal percentage margins.
 - [x] Keep the regression in the existing `layout_test.go`; no new test file.
 - [ ] Run the focused regression and full local Go suite. CI ignored.
+
+
+### Stage 1267 — nested BFC border-box min/max width and percentage margins
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover percentage width/min-width/max-width in a nested BFC.
+- [x] Cover border-box padding/border deductions and signed percentage margins.
+- [x] Assert the LTR over-constraint adjustment against the nested containing-block width.
+- [x] Keep coverage in the existing `layout_test.go`.
+- [ ] Run focused and full local Go tests. CI ignored.
+
+- [Stage 1267 — nested BFC border-box min/max width and percentage margins](development/1267-stage-nested-bfc-border-box-minmax-percentage-margins.md)
