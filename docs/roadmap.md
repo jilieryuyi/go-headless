@@ -13147,3 +13147,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Assert content geometry and outer height.
 - [ ] Run focused and broader layout tests; record actual results.
 - [ ] Continue mixed ordinary-block and BFC boundary coverage.
+
+### Stage 1151 — Ordinary empty block between BFCs
+
+Status: regression committed; local validation pending.
+
+- [x] Add mixed-sign margin strut regression in layout_test.go.
+- [x] Check 25px sibling gap and 45px outer content height.
+- [ ] Run focused and broader tests with 10-second timeout.
+- [ ] Continue mixed ordinary-block and BFC boundary coverage.
