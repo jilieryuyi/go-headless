@@ -1198,6 +1198,10 @@ func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) ve
 	}
 	topStrut := emptyBlockTopMarginStrut(node, box, rules)
 	bottomStrut := emptyBlockBottomMarginStrut(node, box, rules)
+	// Retain any extrema already accumulated while laying out earlier empty
+	// siblings; the explicit descendant walk supplements missing last-child
+	// margins and is idempotent for extrema already present in the box strut.
+	bottomStrut = bottomStrut.addStrut(box.bottomMarginStrut)
 	return topStrut.addStrut(bottomStrut)
 }
 
