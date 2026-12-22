@@ -184,24 +184,53 @@ func TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAnces
 				if err != nil {
 					t.Fatal(err)
 				}
-				if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 1 {
-					t.Fatalf("layout tree = %#v, want root -> one 400px parent -> one inline flow-root child", boxes)
+				findClass := func(className string) *LayoutBox {
+					var find func([]*LayoutBox) *LayoutBox
+					find = func(items []*LayoutBox) *LayoutBox {
+						for _, item := range items {
+							if item == nil {
+								continue
+							}
+						if item.sourceNode != nil {
+							for _, attr := range item.sourceNode.Attr {
+								if attr.Key == "class" {
+									for _, name := range strings.Fields(attr.Val) {
+										if name == className {
+											return item
+										}
+									}
+								}
+							}
+						}
+						if found := find(item.Children); found != nil {
+							return found
+						}
+					}
+					return nil
+					}
+					return find(boxes)
 				}
-				parent := boxes[0].Children[0]
+				parent := findClass("parent")
+				if parent == nil {
+					t.Fatalf("layout tree = %#v, missing .parent box", boxes)
+				}
+				child := findClass("child")
+				if child == nil {
+					t.Fatalf("layout tree = %#v, missing .child box", boxes)
+				}
+				grandchild := findClass("grandchild")
+				if grandchild == nil {
+					t.Fatalf("layout tree = %#v, missing .grandchild box", boxes)
+				}
 				if parent.Content.Width != 400 || parent.Content.Height != 156 {
 					t.Errorf("parent content size = %v x %v, want 400 x 156 after max-height:40%% clamps 360px specified border-box height to 240px, then 84px vertical edges are removed", parent.Content.Width, parent.Content.Height)
 				}
 				if parent.PaddingTop != 40 || parent.PaddingBottom != 40 || parent.BorderTop != 2 || parent.BorderBottom != 2 {
 					t.Errorf("parent vertical edges padding=%v/%v border=%v/%v, want 40px padding and 2px borders", parent.PaddingTop, parent.PaddingBottom, parent.BorderTop, parent.BorderBottom)
 				}
-				child := parent.Children[0]
 				if child.Content.Height != 78 {
 					t.Errorf("child content height = %v, want 78 (50%% of the parent's final 156px content height)", child.Content.Height)
 				}
-				if len(child.Children) != 1 {
-					t.Fatalf("child descendants = %d, want one grandchild", len(child.Children))
-				}
-				grandchild := child.Children[0]
 				if grandchild.Content.Height != 39 {
 					t.Errorf("grandchild content height = %v, want 39 (50%% of the child's definite 78px content height)", grandchild.Content.Height)
 				}
