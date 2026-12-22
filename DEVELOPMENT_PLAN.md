@@ -156,3 +156,12 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Ensure queued Runtime-owner requests observe parent cancellation before handoff | Implemented; local validation pending | 100% implementation | The owner retains its parent context, and `doForGeneration` checks it before request handoff and while waiting to enqueue. Active requests still wait for the owner to finish before returning, preserving Runtime ownership safety. |
 | Update grouped regressions | Implemented; local validation pending | 100% implementation | Updated the existing concurrent async/defer budget test to assert the aggregate budget error; retained all coverage in existing test files. |
 | Run focused and full Go tests | Pending user execution | 0% validation | GitHub operations cannot execute the repository's local Go test suite; CI is intentionally ignored. |
+
+
+### Distinguish per-script and aggregate script source limits
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Keep the 4 MiB per-script limit classified as `errScriptSourceBudgetExceeded` | Implemented; local validation pending | 100% implementation | A single external or inline script exceeding its own limit remains a script-source budget failure. |
+| Classify cumulative 16 MiB script-source exhaustion as `errResourceBudgetExceeded` | Implemented; local validation pending | 100% implementation | When the next script fits the per-script limit but does not fit the remaining navigation-wide script-source allowance, the execution path now returns the aggregate resource-budget sentinel. This keeps required-fetch-wins and async-first ordering tests consistent. |
+| Verify existing race regressions | Pending user execution | 0% validation | Existing `TestExecuteDocumentScriptsSharesSourceBudgetWhenRequiredFetchWins` and `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` assert aggregate resource-budget errors and resource commit ordering. |
