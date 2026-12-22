@@ -3656,3 +3656,21 @@ Use the watchdog phase and goroutine dump to distinguish Runtime owner shutdown,
 - [x] Removed the `sync/atomic` phase tracker from the two diagnostic tests and replaced it with a small `sync.Mutex`-protected string accessor. This avoids the reported `undefined: atomic` build failure and keeps concurrent watchdog reads race-safe.
 - [ ] Await local `go test ./... -count=1 -v -timeout 10s` result; the timeout root cause remains unverified.
 - CI remains ignored.
+
+
+#### Stage 1603 — Localize OnRequest request-metadata snapshot timeout
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect the failing regression and request snapshot/observer dispatch path | Source audit complete | 100% | Reviewed `TestPageOnRequestRequestMetadataSnapshotsAreIsolated`, `Navigate`, `notifyRequest`, and request metadata cloning. The supplied package-timeout stack is truncated before the test goroutine and does not identify the blocked operation. |
+| Add phase-aware diagnostics to the existing test | Implemented | 100% | Added a 6-second watchdog with stage and goroutine dump; no new test file and no assertions removed. |
+| Identify and fix production cause | Awaiting diagnostic | 0% | No production changes without evidence of the blocked lock or callback. |
+| Verify focused and full tests | Awaiting local run | 0% | CI ignored. |
+
+Focused command:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageOnRequestRequestMetadataSnapshotsAreIsolated$' -count=1 -v -timeout 10s *> D:\\onrequest-metadata-snapshot.log
+Get-Content D:\\onrequest-metadata-snapshot.log
+```
