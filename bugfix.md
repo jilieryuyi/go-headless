@@ -4026,3 +4026,14 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Changed file:** `page_pipeline_test.go`.
 - **Commit:** `2872e5ea4a2c98dff2f20742cdafed06908e12b1`.
 - **Validation:** source change committed; local full-suite validation pending. CI ignored.
+
+
+## 2026-12-23 — BF-118 diagnostic: identify whether async error dispatch or its microtask is missing
+
+- **Related test:** `TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch`.
+- **Observed failure:** parser-blocking script enters while `asyncErrorMicrotask` is false.
+- **Why another diagnostic is needed:** this state alone does not distinguish (a) no `error` event listener invocation from (b) listener invocation followed by a missing/unexecuted Runtime job. Prior source inspection confirms the bridge has a listener registration path, target dispatch path, and explicit `performMicrotaskCheckpoint`, but does not prove which path the failing run takes.
+- **Change:** the existing test executor now reports both `asyncErrorEvents` and `asyncErrorMicrotask` values in the failure message, handling absent globals safely.
+- **Changed file:** `page_pipeline_test.go` (no new test file; no production code changed).
+- **Commit:** `622fa9396d5355ca8cc3d588e4db1d8eb510f343`.
+- **Validation:** local focused/full test pending. Use the reported event count to choose the next fix; do not mark BF-118 complete yet. CI ignored.
