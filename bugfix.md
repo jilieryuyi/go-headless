@@ -3191,3 +3191,23 @@ This is regression-only coverage; the current `flattenedLayoutChildren` implemen
 - [ ] Run the full local Go test suite.
 
 **Validation:** pending local test output. CI ignored.
+
+
+## Stage 1488 — exclude hidden subtrees at both flattened edges
+
+Extended the existing `TestLayoutInFlowBlockChildDiscoveryRespectsInlineEdges` table in `layout_test.go`:
+
+- Nested trailing hidden inline content must not invalidate last-child discovery.
+- A hidden block subtree promoted through `display:contents` before the first visible block must be ignored.
+- A hidden block subtree promoted through `display:contents` after the last visible block must be ignored.
+- Hidden subtree margins are deliberately large to expose accidental participation.
+
+No production code and no additional test file.
+
+- [x] Add nested trailing hidden-inline case.
+- [x] Add leading hidden block-subtree case.
+- [x] Add trailing hidden block-subtree case.
+- [ ] Run focused edge-discovery test.
+- [ ] Run full local Go test suite.
+
+**Validation:** pending local test output. CI ignored.
