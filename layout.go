@@ -509,6 +509,15 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool,
 	}
 	if strings.TrimSpace(style["max-height"]) != "" { return false }
 
+	// Descendant percentage heights resolve only when this block has a
+	// definite content height, matching layoutBlock's child sizing input.
+	childHasDefiniteHeight := false
+	if _, ok := layoutLengthValue(style["height"]); ok {
+		childHasDefiniteHeight = true
+	} else if _, ok := layoutPercentValue(style["height"]); ok && hasDefiniteHeight {
+		childHasDefiniteHeight = true
+	}
+
 	boxIndex := 0
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == xhtml.TextNode {
@@ -528,12 +537,6 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool,
 		// Parent/first-child top margins are already collapsed by layoutBlock.
 		// Include each original margin in the subtree strut so it can continue
 		// through the empty chain to an adjoining in-flow sibling.
-		childHasDefiniteHeight := false
-		if _, ok := layoutLengthValue(style["height"]); ok {
-			childHasDefiniteHeight = true
-		} else if _, ok := layoutPercentValue(style["height"]); ok && hasDefiniteHeight {
-			childHasDefiniteHeight = true
-		}
 		if !emptyBlockSubtree(child, childBox, childHasDefiniteHeight, rules) { return false }
 		boxIndex++
 	}
