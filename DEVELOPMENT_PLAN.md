@@ -947,3 +947,10 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify positive top and bottom margins on a flow-root promoted through nested `display: contents` remain external to its descendant-margin containment | Regression test added; local validation pending | 100% test implementation | Extended the existing `TestLayoutDisplayContentsPreservesPromotedBFCBoundaries` table in `layout_test.go`. With promoted margins +20px/+25px and descendant margins +30px/+40px, expected parent height is 125px and following sibling Y is 150px. The grandchild remains at Y=60px. No production change or new test file. Commit: `c2503592d45f35b0a7093413b6154516d27fafe0`. |
+
+
+### Empty-block margin strut through nested display: contents (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify an ordinary empty block promoted through nested `display: contents` remains in the adjoining sibling margin strut | Regression test added; local validation pending | 100% test implementation | Extended `TestLayoutHiddenBFCOrdinaryEmptyBlockBetweenBFCs` in the existing `layout_test.go`: the empty block is now wrapped by two `display: contents` elements. The existing mixed-sign strut expectation remains 25px and outer BFC height remains 45px. No production change or new test file. Commit: `a9ebf0598d9ea51fda12ebe4bd6765681b69a1ff`. |
