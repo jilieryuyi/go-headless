@@ -14954,3 +14954,11 @@ Status: regression committed; local validation pending.
 | Preserve original positive and negative bottom-margin extrema when nested empty blocks are contained by a BFC | Implementation committed; local validation pending | 100% implementation | `emptyBlockBottomMarginStrut` now starts from the box's accumulated `bottomMarginStrut`, not the mutable used `MarginBottom` field. Parent/child collapsing may rewrite `MarginBottom`, but the strut retains the original signed extrema. This addresses the three reported mixed-sign cases without changing BFC boundaries or adding test files. CI results ignored. |
 
 - [Stage 1469 record](development/1469-stage-bfc-empty-bottom-margin-extrema.md)
+
+### Stage 1470 — restore authored bottom margin in nested empty-edge reconstruction
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recover the current box's own signed bottom margin when its accumulated bottom strut was normalized during ancestor edge collapse | Implementation committed; local validation pending | 100% implementation | Stage 1469's reliance on `box.bottomMarginStrut` alone was insufficient: ancestor edge-collapse normalization can leave the current box's own authored margin absent from that accumulator. `emptyBlockBottomMarginStrut` now unions the computed-style bottom margin (resolved against the box's available content width) with the accumulated strut. This restores the missing outer -10/+20/-20 extrema in the three reported cases while preserving descendant extrema and BFC boundaries. No new test file. CI results ignored. |
+
+- [Stage 1470 record](development/1470-stage-restore-authored-bottom-margin-extrema.md)
