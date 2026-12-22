@@ -4339,3 +4339,23 @@ The initialization/shutdown panic test now supplies a non-nil no-op wake handler
 | Synchronize test on shutdown signal before releasing active request | Implemented; local validation pending | 100% implementation | The existing lifecycle test now waits for `owner.stop` to close before releasing the active request. This guarantees the queued completion is still pending when the owner resumes and exercises the shutdown drain/discard path. No production behavior changed. |
 | Keep lifecycle tests grouped and validate | Focused validation complete; full suite pending | 100% focused validation | User ran `go test ./... -run '^TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics
  -count=30 -timeout 120s`; all packages completed successfully and the target test passed 30 repetitions. The full `go test ./... -count=1 -v -timeout 300s` suite remains unverified. CI ignored. |
+
+
+### Stage 1641 — Verify shutdown discard callbacks can safely re-enter the Runtime owner (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit shutdown callback lock boundaries | Complete | 100% review | `closePendingHostCompletions` detaches pending completions and releases `completionMu` before invoking host discard callbacks. This is required because callbacks may re-enter owner APIs. |
+| Add a deterministic re-entrant shutdown regression | Implemented; local validation pending | 100% implementation | Added `TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner` to the existing `page_test.go`. The test holds the owner in an active request, queues a completion, waits until shutdown is signaled, then releases the request. Its discard callback re-enters `enqueueNextHostCompletion` and must receive `errPageRuntimeOwnerClosed`; owner shutdown must complete without deadlock. |
+| Preserve production behavior unless the regression demonstrates a defect | Complete | 100% | No production change: current implementation already invokes discard callbacks after unlocking. |
+| Validate focused regression and related Runtime-owner lifecycle tests | Awaiting user local run | 0% validation | Run the focused test repeatedly, then the Runtime-owner lifecycle group and full suite using the commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Reused `page_test.go`; no new test file. CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner$' -count=30 -v -timeout 30s
+go test . -run '^(TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain|TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics|TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
+
