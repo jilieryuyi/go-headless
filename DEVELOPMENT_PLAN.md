@@ -1095,3 +1095,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1295 — content-box transitive percentage min-height isolation](docs/development/1295-stage-content-box-transitive-percentage-min-height.md)
+
+
+### Stage 1296 — paired content-box percentage min/max isolation
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover paired percentage `min-height: 60%` and `max-height: 40%` on a grandchild content-box BFC behind a resolved percentage max-height ancestor and auto-height wrapper.
+- [x] Verify neither percentage resolves through the wrapper's 130px used auto height.
+- [x] Verify inner content remains 40px; if resolved, min-over-max makes the 78px minimum win over the 52px maximum.
+- [x] Reuse `layout_test.go`; no new test file or production layout change.
+- [ ] Run the focused regression and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1296 — paired content-box percentage min/max isolation](docs/development/1296-stage-paired-content-box-percentage-min-max-isolation.md)
