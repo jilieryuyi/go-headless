@@ -114,3 +114,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Resolve horizontal over-constraint and negative auto-margin free space according to computed direction | Implemented; validation pending | 100% implementation | resolveBlockWidth now adjusts the left margin in RTL and the right margin in LTR. Added inherited direction to the modeled computed-style properties and grouped RTL regressions in the existing layout_test.go for fixed-margin over-constraint, paired auto margins with negative free space, and one auto margin. Local focused/full Go execution remains pending; CI is ignored. |
+
+
+### Containing-block direction for horizontal width equations
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Select the RTL/LTR over-constraint side using the containing block's computed direction, not the child element's own direction | Implemented; validation pending | 100% implementation | layoutBlock now reads direction from the parent element's computed style before calling resolveBlockWidth. Added opposite-direction parent/child regressions to the existing RTL layout test. This corrects the direction source required by CSS 2.1 §10.3.3. Focused and full local Go execution remain pending; CI is ignored. |
