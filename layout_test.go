@@ -13375,6 +13375,34 @@ func TestLayoutCSSValueTrimmingUsesCSSWhitespace(t *testing.T) {
 	}
 }
 
+
+func TestLayoutLengthParsingPreservesDimensionTokenBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		value string
+		parse func(string) (float64, bool)
+		want float64
+		wantOK bool
+	}{
+		{name: "ordinary length", value: "10px", parse: layoutLengthValue, want: 10, wantOK: true},
+		{name: "CSS surrounding whitespace", value: " \t10px\n", parse: layoutLengthValue, want: 10, wantOK: true},
+		{name: "whitespace between number and unit is invalid", value: "10 px", parse: layoutLengthValue},
+		{name: "escaped unit identifier", value: "10p\\78", parse: layoutLengthValue, want: 10, wantOK: true},
+		{name: "escaped unit with terminator whitespace", value: "10p\\78 px", parse: layoutLengthValue},
+		{name: "signed ordinary length", value: "-2px", parse: layoutSignedLengthValue, want: -2, wantOK: true},
+		{name: "signed escaped unit identifier", value: "-2p\\78", parse: layoutSignedLengthValue, want: -2, wantOK: true},
+		{name: "signed whitespace between number and unit is invalid", value: "-2 px", parse: layoutSignedLengthValue},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := tt.parse(tt.value)
+			if ok != tt.wantOK || (ok && got != tt.want) {
+				t.Errorf("parse(%q) = (%v, %v), want (%v, %v)", tt.value, got, ok, tt.want, tt.wantOK)
+			}
+		})
+	}
+}
+
 func TestLayoutCSSKeywordParsingUsesCSSWhitespace(t *testing.T) {
 	tests := []struct {
 		name string
