@@ -13983,3 +13983,16 @@ Status: regression committed; local validation pending.
 
 
 **Follow-up report review:** The user-provided failure log still expects parent height 100px, while the actual layout reports 95px. This is the pre-fix assertion; `241f1da` already corrects the expected parent height to 95px and next sibling Y to 120px on `main`. No runtime fix indicated by this log. Local verification after pulling the corrected commit is pending.
+
+
+### Stage 1166 — Promoted flow-root positive external margins
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Add positive top and bottom external margins to the promoted flow-root scenario.
+- [x] Assert descendant margin containment and resulting parent auto height.
+- [x] Assert following sibling position after parent/sibling margin collapse.
+- [x] Keep coverage in the existing `layout_test.go` table.
+- [ ] Run focused and full local Go tests; record actual output.
+- **Commit:** `c2503592d45f35b0a7093413b6154516d27fafe0`.
+- CI ignored.
