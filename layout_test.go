@@ -15430,16 +15430,16 @@ func TestLayoutParentBFCKeepsPromotedOverflowClipSiblingStrutsSeparate(t *testin
 	if parentBottom.positive != 13 || parentBottom.negative != 0 {
 		t.Errorf("ancestor BFC bottom edge = (+%v,%v), want (+13,0)", parentBottom.positive, parentBottom.negative)
 	}
-	want := []verticalMarginStrut{
-		newVerticalMarginStrut(30).add(-12),
-		newVerticalMarginStrut(40).add(-30),
-		newVerticalMarginStrut(25).add(-8),
+	firstStrut := emptyBlockMarginStrut(firstNode, parent.Children[0], rules)
+	if firstStrut.positive != 30 || firstStrut.negative != -12 {
+		t.Errorf("first sibling strut = (+%v,%v), want (+30,-12)", firstStrut.positive, firstStrut.negative)
 	}
-	for i, node := range []*xhtml.Node{firstNode, clipNode, lastNode} {
-		got := emptyBlockMarginStrut(node, parent.Children[i], rules)
-		if got != want[i] {
-			t.Errorf("sibling %d margin strut = (+%v,%v), want (+%v,%v)",
-				i, got.positive, got.negative, want[i].positive, want[i].negative)
-		}
+	clipStrut := emptyBlockMarginStrut(clipNode, parent.Children[1], rules)
+	if clipStrut.positive != 40 || clipStrut.negative != -30 {
+		t.Errorf("promoted clip through-strut = (+%v,%v), want (+40,-30)", clipStrut.positive, clipStrut.negative)
+	}
+	lastStrut := emptyBlockMarginStrut(lastNode, parent.Children[2], rules)
+	if lastStrut.positive != 25 || lastStrut.negative != -8 {
+		t.Errorf("last sibling strut = (+%v,%v), want (+25,-8)", lastStrut.positive, lastStrut.negative)
 	}
 }
