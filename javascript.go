@@ -978,13 +978,6 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		return total
 	}
-	aggregateSourceBytes := func() int {
-		pending := committedExternalBytes() - executedExternalBytes
-		if pending < 0 { pending = 0 }
-		pendingInline := totalInlineBytes - executedInlineBytes
-		if pendingInline < 0 { pendingInline = 0 }
-		return totalBytes + pending + pendingInline
-	}
 	remainingSourceBytes := maxTotalScriptBytes-priorScriptBytes-totalInlineBytes
 	if remainingSourceBytes < 0 { return nil, fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded) }
 	scriptBudget := newChildResourceBudget(int64(remainingSourceBytes), candidate.budget)
@@ -997,6 +990,19 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	// async resources so required scripts can include queued-but-uncommitted
 	// async responses in their aggregate budget check without double-counting.
 	asyncCommittedSourceBytes := 0
+	aggregateSourceBytes := func() int {
+		pending := committedExternalBytes() - executedExternalBytes
+		if pending < 0 { pending = 0 }
+		pendingInline := totalInlineBytes - executedInlineBytes
+		if pendingInline < 0 { pendingInline = 0 }
+		// Fetch workers reserve async source bytes before publishing their
+		// completion. Include reservations not yet represented by committed
+		// async resources so a concurrently fetched defer/parser script cannot
+		// slip through the aggregate source limit at a scheduler boundary.
+		pendingAsync := int(asyncScriptBudget.Used()) - asyncCommittedSourceBytes
+		if pendingAsync < 0 { pendingAsync = 0 }
+		return totalBytes + pending + pendingInline + pendingAsync
+	}
 	executor := p.pipeline.scriptExecutor
 	if executor == nil { executor = headlessJSScriptExecutor{} }
 	eventLoop := parserSession.eventLoop
