@@ -227,6 +227,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	if contentHeight < 0 { contentHeight = 0 }
+	// Expose the natural content height while checking descendant percentage
+	// max-height values: it is the containing block height for empty children.
+	box.Content.Height = contentHeight
 	if emptyBlockSubtree(node, box, rules, hasDefiniteHeight, availableHeight) {
 		contentHeight = 0
 	}
