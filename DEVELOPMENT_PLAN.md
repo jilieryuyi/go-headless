@@ -5126,3 +5126,11 @@ go test ./... -count=1 -v -timeout 300s
 | Preserve scope and test organization | Complete | 100% | No production code changes and no new test file; test stays in the existing layout suite. |
 | Validate Stage 1698 regression and full suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAdjacentAtomicInlineBoxesKeepTheirOwnMargins$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Do not run or inspect CI. |
 | Keep tests grouped and work on main | Complete | 100% | Direct commit to `main`; no new test file or branch. |
+
+### Atomic inline BFC mixed-sign sibling-margin regression correction (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Align the mixed-sign promoted-sibling regression with atomic inline outer-margin boundaries | Corrected; validation pending | 100% test correction | The atomic box's measured content height is 110px. Its 5px bottom margin and the following block's 15px top margin remain separate across the inline-level boundary, so the following block starts at Y=140, not Y=135. Updated the existing assertion and documented the arithmetic; no production layout behavior changed. |
+| Validate the corrected focused regression and full local suite | Pending user execution | 0% validation | Run `go test ./... -run '^TestLayoutAtomicInlineBFCFlattensMixedSignSiblingMarginsThroughContents$' -count=1 -v`, then `go test ./... -count=1 -v -timeout 300s`. Ignore all CI results. |
+| Preserve main-only workflow and grouped tests | Complete | 100% | Direct change on `main`; reused `layout_test.go`; no new test file or feature branch. |
