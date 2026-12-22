@@ -4461,3 +4461,23 @@ go test . -run '^(TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFli
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1647 — Cover an in-flight Completion panic racing with Close (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit callback panic path during shutdown | Complete | 100% | `invokePageRuntimeOwnerCallback` converts a host callback panic to an error; completion dispatch routes that error to the completion's discard callback and skips the jobs checkpoint. |
+| Add deterministic panic/Close regression | Implemented; local validation pending | 100% implementation | The test blocks inside an in-flight apply callback, signals Close, then releases the callback to panic. It asserts the panic is surfaced to discard exactly once. |
+| Verify shutdown checkpoint suppression | Implemented | 100% implementation | Asserts no wake handler runs after stop, and the owner still completes shutdown. |
+| Validate repeated panic/shutdown regression and lifecycle group | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Added to existing `page_test.go`; no production code change. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerContainsCallbackPanics|TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics)$' -count=30 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
