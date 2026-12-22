@@ -6339,3 +6339,51 @@ func TestLayoutRTLHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		t.Errorf("RTL child in LTR containing block margins = (%v,%v), want (20,-70)", override.MarginLeft, override.MarginRight)
 	}
 }
+
+
+// Stage 1248: percentage margins on a BFC promoted through display: contents
+// resolve against the formatting parent's content width, not the flattened
+// wrapper's absent box or the viewport.
+func TestLayoutDisplayContentsPromotedBFCResolvesPercentageMargins(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { margin-top: 10px; margin-bottom: 15px; }
+		.contents { display: contents; margin: 900px; padding: 40px; }
+		.promoted { display: flow-root; margin-top: 10%; margin-bottom: 5%; }
+		.grandchild { height: 10px; margin-top: 30px; margin-bottom: 40px; }
+		.next { height: 10px; margin-top: 5px; }
+	</style></head><body>
+		<div class="parent"><div class="contents">
+			<div style="display: contents"><section style="display: contents">
+				<div class="promoted"><div class="grandchild"></div></div>
+			</section></div>
+		</div></div>
+		<div class="next"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 || len(boxes[0].Children[0].Children) != 2 {
+		t.Fatalf("unexpected document/body layout: %+v", boxes)
+	}
+	body := boxes[0].Children[0]
+	parent, next := body.Children[0], body.Children[1]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+		t.Fatalf("promoted BFC tree = %+v", parent.Children)
+	}
+	promoted := parent.Children[0]
+	grandchild := promoted.Children[0]
+	if promoted.MarginTop != 80 || promoted.MarginBottom != 40 {
+		t.Errorf("promoted BFC percentage margins = (%v,%v), want (80,40)", promoted.MarginTop, promoted.MarginBottom)
+	}
+	if grandchild.Content.Y != 120 {
+		t.Errorf("descendant content Y = %v, want 120 (promoted BFC top margin plus contained child margin)", grandchild.Content.Y)
+	}
+	if parent.Content.Height != 200 {
+		t.Errorf("parent content height = %v, want 200 (including promoted BFC external margins)", parent.Content.Height)
+	}
+	if next.Content.Y != 225 {
+		t.Errorf("following sibling Y = %v, want 225", next.Content.Y)
+	}
+}
