@@ -4630,3 +4630,12 @@ go test ./... -count=1 -v -timeout 300s
 | Review close-vs-navigation commit and callback reentrancy guarantees | Completed | 100% | Confirmed the commit boundary is preserved: once document/runtime publication occurs, Navigate returns success even if callbacks close or replace the page. Identified a real gap: callback batches checked document identity but not Page.closed, so later OnChange/OnLoad callbacks could still run after an earlier callback called Page.Close. |
 | Fix lifecycle dispatch and add grouped regressions | Implemented; validation pending | 100% implementation | Added Page.isClosed checks before and between OnChange/OnLoad callbacks. Added TestPageCloseStopsRemainingLifecycleCallbacks with OnLoad and OnChange subtests in existing page_test.go. No new test file; no change to committed-navigation success semantics. |
 | Validate focused regressions and full local suite | Pending user execution | 0% validation | Run the new regression and full local suite. CI remains ignored. |
+
+
+### Stage 1554 — Browser.Close reentrancy from Page lifecycle callbacks
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Review Browser.Close invoked from OnLoad and OnChange callbacks | Completed | 100% | Browser.Close snapshots pages and calls Page.Close outside Browser.mu; Page.Close removes itself from the registry after cleanup. The lifecycle dispatcher must then stop the remaining callback batch because the owning page is closed. |
+| Add grouped reentrancy regressions | Implemented; validation pending | 100% implementation | Added TestBrowserCloseStopsRemainingPageLifecycleCallbacks with OnLoad and OnChange subtests in existing page_test.go. Each verifies Browser.Close returns without deadlock, remaining callbacks are suppressed, and the committed Navigate result remains successful. No production change required; Stage 1553 close-state guard supplies the behavior. |
+| Validate focused regressions and full local suite | Pending user execution | 0% validation | Run the new regression and full local suite. CI remains ignored. |
