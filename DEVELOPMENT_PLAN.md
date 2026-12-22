@@ -51,3 +51,10 @@ Update the status and progress when a work item is completed; keep tests grouped
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Preserve both margins across inline sibling separators | Implemented; validation pending | 100% implementation | Removed the extra child-origin compensation after inline separators. The previous block's bottom margin stays in the parent cursor and the following block's normal layout applies its top margin once. Reuses the grouped `TestLayoutInlineContentSeparatesBlockSiblingMargins` regression; local focused/full validation remains pending. |
+
+
+### Inline parent-edge regression test syntax cleanup
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Clarify inline parent-edge test table declarations | Implemented; validation pending | 100% implementation | Expanded grouped struct field declarations in the existing `layout_test.go` regression table into explicit individual fields. All case entries remain keyed; no test files added and no layout behavior changed. Local Go validation remains pending. |
