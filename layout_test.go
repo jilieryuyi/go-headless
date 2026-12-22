@@ -7651,3 +7651,51 @@ func TestLayoutNestedBFCPercentageMinHeightIgnoresAncestorMinHeightDefiniteness(
 			target.Content.Height, content.Content.Height)
 	}
 }
+
+
+// Stage 1277: an ancestor's min-height does not make its auto height definite
+// for a nested percentage max-height or descendant percentage height.
+func TestLayoutNestedBFCPercentageMaxHeightIgnoresAncestorMinHeightDefiniteness(t *testing.T) {
+	source := `<!doctype html><html><head><style>
+		html, body { margin: 0; }
+		.outer { display: flow-root; min-height: 400px; }
+		.middle { display: flow-root; max-height: 50%; }
+		.target { display: flow-root; height: 50%; }
+		.content { height: 140px; }
+	</style></head><body><div class="outer"><div class="middle"><div class="target"><div class="content"></div></div></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children) != 1 ||
+		len(boxes[0].Children[0].Children[0].Children[0].Children[0].Children) != 1 {
+		t.Fatalf("unexpected nested indefinite percentage max-height layout: %+v", boxes)
+	}
+	outer := boxes[0].Children[0].Children[0]
+	middle := outer.Children[0]
+	target := middle.Children[0]
+	content := target.Children[0]
+
+	// outer's min-height constrains its used size to 400px, but its
+	// specified height remains auto. middle's 50% max-height therefore
+	// has no definite containing-block height and behaves as none.
+	// middle's auto height also remains indefinite for target's 50% height.
+	const epsilon = 1e-9
+	if math.Abs(outer.Content.Height-400) > epsilon ||
+		math.Abs(middle.Content.Height-140) > epsilon {
+		t.Errorf("outer/middle content heights = %v/%v, want 400/140",
+			outer.Content.Height, middle.Content.Height)
+	}
+	if math.Abs(target.Content.Height-140) > epsilon ||
+		math.Abs(content.Content.Height-140) > epsilon {
+		t.Errorf("nested percentage height unexpectedly resolved: target/content = %v/%v, want 140/140",
+			target.Content.Height, content.Content.Height)
+	}
+}
