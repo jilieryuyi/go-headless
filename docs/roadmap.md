@@ -14602,3 +14602,17 @@ Status: regression committed; local validation pending.
 - CI results ignored by project instruction.
 
 - [Stage 1286 — resolved percentage min-height and descendant percentage max-height](development/1286-stage-resolved-percentage-min-height-descendant-max-height.md)
+
+
+### Stage 1287 — resolved percentage max-height and descendant min-height
+
+**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover an intermediate auto-height BFC whose percentage max-height resolves and clamps its used height.
+- [x] Verify that used max-height does not establish definiteness for a descendant percentage min-height.
+- [x] Verify border-box edge conversion would expose an incorrect 70px minimum; expected inner content remains 40px.
+- [x] Reuse `layout_test.go`; no new test file.
+- [ ] Run focused and full local Go tests plus vet.
+- CI results ignored by project instruction.
+
+- [Stage 1287 — resolved percentage max-height and descendant percentage min-height](development/1287-stage-resolved-percentage-max-height-descendant-min-height.md)
