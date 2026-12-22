@@ -2578,3 +2578,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Fix:** Added `blockContentWidthForMarginStrut`, which uses the existing `resolveBlockWidth` solver to determine each node's content width before recursively collecting its first-child margin strut.
 - **Validation:** Committed; local focused/full tests pending. The separately reported visibility-hidden empty-strut and indefinite-percentage-min-height failures remain under investigation; no expected values changed. CI ignored.
 - **Plan:** Stage 1327 in `DEVELOPMENT_PLAN.md`.
+
+
+## Stage 1328 — preserve complete top-edge struts when advancing empty nested blocks
+
+- **Failure:** `TestLayoutVisibilityHiddenEmptyBlockMarginsJoinEmptyMarginStrut/nested_hidden_empty_block` reported a -10px gap instead of 20px. The empty separator's top edge included a nested positive margin, but advancing the empty block subtracted only the pairwise-collapsed local top edge while combining the complete subtree strut.
+- **Root cause:** The flow cursor reconstruction did not remove the same complete top-edge strut that had already contributed to the box's `Content.Y`. This left the cursor 20px too high in the nested mixed-sign case.
+- **Fix:** Added `layoutBoxTopMarginStrut` to reconstruct the complete resolved top-edge chain from laid-out boxes. `advanceBlockFlow` now subtracts the complete prior-sibling-plus-top-edge strut before applying the full empty-subtree strut.
+- **Validation:** Committed; local focused/full tests pending. The independent indefinite-percentage-min-height negative-child-margin failure remains under investigation. CI ignored.
+- **Plan:** Stage 1328 in `DEVELOPMENT_PLAN.md`.
