@@ -5474,3 +5474,13 @@ go test ./... -count=1 -v -timeout 300s
 | Verify nested descendant percentage heights | Implemented in regression | 100% | Child height:50% resolves to 78px from the parent's final 156px content height; grandchild height:50% resolves to 39px from the child's definite 78px height. |
 | Cover direction/display variants and consolidate tests | Complete | 100% | Extends existing `layout_width_constraints_test.go`; covers LTR/RTL and both inline flow-root keyword orders. |
 | Validate Stage 1730 | Awaiting user execution | 0% | Run `go test ./... -run '^TestLayoutModernInlineFlowRootsResolveDescendantPercentageHeightsAfterAncestorMaxHeight$' -count=1 -v`. Do not run tests on the user's behalf. CI is ignored. |
+
+
+### Stage 1729 follow-up — Correct root-to-parent box traversal (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose reported height regression failures | Complete | 100% | All direction/display variants used the root-level 800px box as the styled 400px parent. |
+| Correct Stage 1729 layout-tree traversal | Implemented; validation pending | 100% implementation | Assert root -> parent -> atomic child and bind the parent to `boxes[0].Children[0]`. No production code changed. |
+| Correct Stage 1730 fixture traversal proactively | Implemented; validation pending | 100% implementation | Applied the same root -> parent traversal to avoid the identical fixture defect. |
+| Validate corrected percentage-height regressions | Awaiting user execution | 0% | Run the focused command below; do not rerun tests on the user's behalf. CI ignored. |
