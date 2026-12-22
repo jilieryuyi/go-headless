@@ -2758,3 +2758,11 @@ The user reported the same 22 failures again after rollback commit `6e2fa84`. In
 - **Expected behavior:** `visibility:hidden` affects painting, not layout participation. Both cases still generate inline content and therefore keep the two empty-block struts separate (23px expected gap). This contrasts with Stage 1358, where `display:none` content remains transparent and yields 10px.
 - **Production code:** Unchanged; the layout traversal does not currently filter on visibility, which is the expected behavior for this distinction.
 - **Validation:** Focused local Go test not run here; awaiting user-local result. CI ignored.
+
+
+## Stage 1361 — nested visibility:hidden inline descendant
+
+- **Regression refinement:** Replaced the plain hidden-text case from Stage 1360 because it duplicated the inline-element case (a span is inline by default). The replacement places a `visibility:hidden; display:inline` span inside two nested `display:contents` wrappers.
+- **Expected behavior:** The flattened descendant remains a layout participant and preserves the inline boundary between empty promoted blocks (23px expected gap).
+- **Production code:** Unchanged; this is a more discriminating regression for flattening plus visibility behavior.
+- **Validation:** Focused local test pending; CI ignored.
