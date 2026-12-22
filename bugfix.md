@@ -2281,3 +2281,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Fix:** Replaced both guards with stepwise traversal and named checks: document roots, outer → middle (one child), middle → wrapper/filler (two children), wrapper → inner, inner → target, target → content (one child at each step).
 - **Geometry assertions:** Unchanged. **Production layout code:** Unchanged.
 - **Validation:** User-reported full-suite run exposed both guard failures; focused and full reruns after this correction are pending.
+
+
+## Stage 1289/1290 follow-up — make fixture traversal independent of anonymous box ancestry
+
+- **Reported failures:** Both grandchild percentage min-height/max-height tests still failed at the layout-tree guard after the previous child-count correction.
+- **Cause addressed:** The fixture used repeated `div` tags and the assertions assumed fixed html/body wrapper indexes. That made the failing node opaque and coupled the test to incidental root-box construction.
+- **Change:** Give each fixture node a distinct block-level semantic tag and locate it recursively by tag; separately verify the expected direct BFC ancestry. Both tests remain grouped in `layout_test.go`.
+- **Production layout code:** Unchanged pending evidence from geometry assertions.
+- **Validation:** Focused and full local tests pending; CI ignored.
