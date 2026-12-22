@@ -2008,3 +2008,9 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify percentage `max-height` clamping and percentage `min-height` overriding `max-height` on a definite border-box BFC, including descendant percentage-height resolution | Regression coverage committed; local validation pending | 100% test implementation | Added two subcases to existing `layout_test.go`. A 400px definite parent drives percentage constraints; 30px vertical padding/border is subtracted from the clamped 200px border-box, and the child resolves 50% against the resulting 170px content height (85px). Production code unchanged. CI ignored. |
+
+### Stage 1434 — percentage height constraint boundary values in nested BFCs
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover zero, 100%, and greater-than-100% percentage min/max-height boundaries and verify descendant percentage height uses the final used content height | Regression coverage committed; local validation pending | 100% test implementation | Added three boundary cases to existing `layout_test.go`: zero-percent max-height; 100% min-height overriding a 50% max-height; and 150% max-height that must not clamp. Includes border-box vertical edge conversion and a 50% descendant. No production change/new test file. CI ignored. |
