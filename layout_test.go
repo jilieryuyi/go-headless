@@ -17866,6 +17866,45 @@ func TestLayoutAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero(t *
 }
 
 
+// Stage 1706: RTL direction must not cause auto margins on an atomic
+// inline-level flow-root box to absorb free horizontal space.
+func TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero(t *testing.T) {
+	for _, display := range []string{"inline flow-root", "flow-root inline"} {
+		for _, promoted := range []bool{false, true} {
+			name := "direct"
+			atomicMarkup := `<div class="atomic"><div class="child"></div></div>`
+			if promoted {
+				name = "nested display contents"
+				atomicMarkup = `<div class="contents"><div class="contents">` + atomicMarkup + `</div></div>`
+			}
+			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
+				source := fmt.Sprintf(`<html><head><style>
+					html, body { margin: 0; }
+					.parent { display: flow-root; width: 240px; direction: rtl; }
+					.contents { display: contents; }
+					.atomic { display: %s; width: 40px; margin-left: auto; margin-right: auto; }
+					.child { height: 10px; }
+				</style></head><body><div class="parent">%s</div></body></html>`, display, atomicMarkup)
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				parent := boxes[0].Children[0].Children[0]
+				if len(parent.Children) != 1 {
+					t.Fatalf("parent child boxes = %d, want one RTL atomic inline flow-root", len(parent.Children))
+				}
+				atomic := parent.Children[0]
+				if atomic.Content.Width != 40 || atomic.Content.Height != 10 || len(atomic.Children) != 1 {
+					t.Fatalf("atomic inline flow-root content = %+v, children = %d; want 40x10 with one child", atomic.Content, len(atomic.Children))
+				}
+				if atomic.MarginLeft != 0 || atomic.MarginRight != 0 {
+					t.Errorf("RTL horizontal auto margins = %v/%v, want 0/0", atomic.MarginLeft, atomic.MarginRight)
+				}
+			})
+		}
+	}
+}
+
 // Stage 1709: atomic inline auto-margin normalization must preserve fixed
 // margins on the opposite side, regardless of containing-block direction.
 func TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins(t *testing.T) {
@@ -17913,45 +17952,6 @@ func TestLayoutModernInlineFlowRootsPreserveFixedHorizontalMargins(t *testing.T)
 					})
 				}
 			}
-		}
-	}
-}
-
-// Stage 1706: RTL direction must not cause auto margins on an atomic
-// inline-level flow-root box to absorb free horizontal space.
-func TestLayoutRTLAdjacentModernInlineFlowRootsTreatHorizontalAutoMarginsAsZero(t *testing.T) {
-	for _, display := range []string{"inline flow-root", "flow-root inline"} {
-		for _, promoted := range []bool{false, true} {
-			name := "direct"
-			atomicMarkup := `<div class="atomic"><div class="child"></div></div>`
-			if promoted {
-				name = "nested display contents"
-				atomicMarkup = `<div class="contents"><div class="contents">` + atomicMarkup + `</div></div>`
-			}
-			t.Run(name+"/"+strings.ReplaceAll(display, " ", "_"), func(t *testing.T) {
-				source := fmt.Sprintf(`<html><head><style>
-					html, body { margin: 0; }
-					.parent { display: flow-root; width: 240px; direction: rtl; }
-					.contents { display: contents; }
-					.atomic { display: %s; width: 40px; margin-left: auto; margin-right: auto; }
-					.child { height: 10px; }
-				</style></head><body><div class="parent">%s</div></body></html>`, display, atomicMarkup)
-				doc, err := parseDocument(strings.NewReader(source))
-				if err != nil { t.Fatal(err) }
-				boxes, err := doc.Layout(800, 600)
-				if err != nil { t.Fatal(err) }
-				parent := boxes[0].Children[0].Children[0]
-				if len(parent.Children) != 1 {
-					t.Fatalf("parent child boxes = %d, want one RTL atomic inline flow-root", len(parent.Children))
-				}
-				atomic := parent.Children[0]
-				if atomic.Content.Width != 40 || atomic.Content.Height != 10 || len(atomic.Children) != 1 {
-					t.Fatalf("atomic inline flow-root content = %+v, children = %d; want 40x10 with one child", atomic.Content, len(atomic.Children))
-				}
-				if atomic.MarginLeft != 0 || atomic.MarginRight != 0 {
-					t.Errorf("RTL horizontal auto margins = %v/%v, want 0/0", atomic.MarginLeft, atomic.MarginRight)
-				}
-			})
 		}
 	}
 }
