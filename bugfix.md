@@ -3611,3 +3611,12 @@ No test expectations changed and no new test file. Local focused/full Go validat
 The overflow shorthand is expanded by `computeNodeStyle` into `overflow-x` and `overflow-y` candidates before the computed style map is returned. Re-parsing the shorthand in the layout helper duplicated cascade logic and risked disagreeing with BFC detection.
 
 Extracted `computedOverflowAxes` and made both `establishesBlockFormattingContext` and `overflowClipAllowsEmptyThrough` use the same resolved axes and cross-axis adjustment. Added tests in the existing `layout_test.go` for `overflow:clip`, `overflow-x:clip; overflow-y:visible`, clip combined with hidden, and longhand overrides of a shorthand. Local test execution remains pending; CI ignored.
+
+
+## Stage 1529 — redirect callback cancellation regression
+
+The reported timeout was isolated to the redirect-callback regression fixture. Its `CheckRedirect` callback blocked on an independent test channel rather than observing the redirect request context. Updated the callback to wait on `req.Context().Done()` and return `req.Context().Err()`, making caller cancellation the actual unblock mechanism. Added deferred browser/context cleanup so a failed assertion does not leave page/runtime resources open.
+
+The test continues to assert that cancellation preserves the last committed Document, URL, title, status, response headers, callbacks, and JavaScript Runtime. No production code change or additional test file.
+
+**Status:** test and plan documentation committed to `main`; focused and full local Go validation pending. CI ignored.
