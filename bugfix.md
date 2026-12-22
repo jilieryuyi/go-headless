@@ -4076,3 +4076,14 @@ The full Go test command failed during parsing at `js/runtime_test.go:1843`, bef
 - **Scope:** Test-harness-only change in existing `page_test.go`; no production navigation code changed and no new test file created.
 - **Commit:** `13f279904cd5e7343d802d2dd710b85b61b461ad (initial), `e22e9d58076af45dc8ca541c48ac8bf1c82f31dd` (cleanup ordering)`.
 - **Validation:** Local focused and full-suite reruns pending. CI ignored.
+
+
+## BF-122 — Page concurrent-close regression can strand the page lock during test cleanup
+
+- **Related test:** `TestPageConcurrentCloseWaitsForCleanup`.
+- **Symptom:** The full suite reports a package timeout while this concurrency regression is running.
+- **Finding:** The test deliberately holds `page.jsMu` while starting the first `Page.Close`, and registers `defer browser.Close()` before acquiring the lock. If the test exits unexpectedly before its explicit unlock, deferred `Browser.Close` calls `Page.Close` and waits for the already-running close operation, which itself is blocked on the held `jsMu`. This can turn an early test failure into a global timeout.
+- **Fix:** Added a `sync.Once`-guarded unlock closure and deferred it immediately after acquiring `page.jsMu`. Both normal and explicit failure paths use the same closure, so unlock is idempotent and runs before deferred `Browser.Close`.
+- **Scope:** Test-harness-only change in existing `page_test.go`; no production Page/Browser locking behavior changed and no new test file created.
+- **Commit:** `9ab103c82499edd3af8b39ec761f480515435624`.
+- **Validation:** Focused and full local Go test reruns pending. CI ignored.
