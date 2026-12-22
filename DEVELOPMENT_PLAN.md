@@ -1193,3 +1193,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1302 — inline-block BFC percentage height isolation](docs/development/1302-stage-inline-block-bfc-percentage-height-isolation.md)
+
+
+### Stage 1303 — float-established BFC percentage height isolation
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover a nested auto-height BFC established by `float: left; width: 100%`.
+- [x] Verify outer/middle/wrapper/nested/inner content heights remain 400/200/130/130/40px and inner vertical edges remain 30px.
+- [x] Preserve direct-child filler and full BFC ancestry assertions.
+- [x] Reuse `layout_test.go`; no production layout change.
+- [ ] Run focused Stage 1302/1303 regressions, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1303 — float-established BFC percentage height isolation](docs/development/1303-stage-float-bfc-percentage-height-isolation.md)
