@@ -14129,3 +14129,48 @@ func TestEstablishesBlockFormattingContextOverflowAxisValues(t *testing.T) {
 		})
 	}
 }
+
+// Stage 1513: overflow:clip preserves parent/first-child margin collapse; hidden establishes a BFC boundary.
+func TestLayoutOverflowClipPreservesFirstChildTopMarginCollapse(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		overflow string
+		wantOuterGap float64
+		wantChildOffset float64
+		wantContainerHeight float64
+	}{
+		{name: "clip collapses through", overflow: "clip", wantOuterGap: 20, wantChildOffset: 0, wantContainerHeight: 10},
+		{name: "hidden establishes BFC", overflow: "hidden", wantOuterGap: 12, wantChildOffset: 20, wantContainerHeight: 30},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.before { height: 10px; margin-bottom: 12px; }
+				.container { overflow: ` + tc.overflow + `; margin-top: 8px; }
+				.child { height: 10px; margin-top: 20px; }
+			</style></head><body>
+				<div class="before"></div>
+				<div class="container"><div class="child"></div></div>
+			</body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 || len(body.Children[1].Children) != 1 {
+				t.Fatalf("unexpected before/container/child structure: %+v", body.Children)
+			}
+			before, container := body.Children[0], body.Children[1]
+			child := container.Children[0]
+			if got := container.Content.Y - (before.Content.Y + before.Content.Height); got != tc.wantOuterGap {
+				t.Errorf("preceding sibling gap = %v, want %v", got, tc.wantOuterGap)
+			}
+			if got := child.Content.Y - container.Content.Y; got != tc.wantChildOffset {
+				t.Errorf("first-child top offset = %v, want %v", got, tc.wantChildOffset)
+			}
+			if container.Content.Height != tc.wantContainerHeight {
+				t.Errorf("container content height = %v, want %v", container.Content.Height, tc.wantContainerHeight)
+			}
+		})
+	}
+}
