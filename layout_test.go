@@ -4921,3 +4921,35 @@ func TestLayoutInvalidHeightAllowsMarginCollapse(t *testing.T) {
 		}
 	})
 }
+
+
+// max-height only caps content; it does not give an otherwise empty block
+// a non-zero used height or prevent its adjoining margins from collapsing.
+func TestLayoutEmptyBlockMaxHeightAllowsMarginCollapse(t *testing.T) {
+	for _, maxHeight := range []string{"0px", "10px"} {
+		t.Run(maxHeight, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.before { height: 10px; margin-bottom: 10px; }
+				.empty { max-height: ` + maxHeight + `; margin-top: 20px; margin-bottom: 30px; }
+				.after { height: 10px; margin-top: 40px; }
+			</style></head><body><div class="parent">
+				<div class="before"></div><div class="empty"></div><div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 3 { t.Fatalf("parent children = %d, want 3", len(parent.Children)) }
+			before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
+			if empty.Content.Height != 0 { t.Errorf("empty content height = %v, want 0", empty.Content.Height) }
+			if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 40 {
+				t.Errorf("gap across max-height empty block = %v, want 40", got)
+			}
+			if got := parent.Content.Height; got != 60 {
+				t.Errorf("parent content height = %v, want 60", got)
+			}
+		})
+	}
+}
