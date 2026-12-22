@@ -1366,3 +1366,17 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1315 — inline flow-root list-item keyword permutation parity](docs/development/1315-stage-inline-flow-root-list-item-permutation-parity.md)
+
+
+### Stage 1316 — list-item display classifier consistency
+
+**Status: REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add one table-driven cross-classifier matrix for inline outer display, BFC establishment, and atomic inline layout eligibility.
+- [x] Distinguish inline list-item flow forms (inline boundary, not BFC/atomic) from inline list-item flow-root forms (inline boundary, BFC, atomic).
+- [x] Cover block-outer list-item flow-root forms as BFCs without misclassifying them as inline or atomic inline boxes.
+- [x] Keep the coverage in `layout_test.go`; no production change or new test file.
+- [ ] Run focused classifier and nested inline BFC tests, full local tests, and vet; record actual results.
+- CI results ignored by project instruction.
+
+- [Stage 1316 — list-item display classifier consistency](docs/development/1316-stage-list-item-display-classifier-consistency.md)
