@@ -644,7 +644,7 @@ func blockTopMarginStrut(node *xhtml.Node, availableWidth float64, rules []cssRu
 // their own top and bottom margins through to adjacent block siblings.
 func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious bool, node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, availableHeight float64, rules []cssRule) (float64, verticalMarginStrut) {
 	if !isEmptyBlockForMarginCollapse(node, box, hasDefiniteHeight, availableHeight, rules) {
-		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, box.bottomMarginStrut
+		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.bottomMarginStrut.value(), box.bottomMarginStrut
 	}
 
 	collapsed := emptyBlockMarginStrut(node, box, rules)
