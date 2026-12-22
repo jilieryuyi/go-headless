@@ -802,8 +802,9 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 	// A Go callback can return an error produced by a recursively invoked
 	// Callable. That error is exposed to JavaScript as a GoError object, so
 	// exceptionFromValue creates an *Exception even when its underlying Go
-	// error is an uncatchable interruption. Such exceptions must unwind VM
-	// state, but must never enter JavaScript catch or finally blocks.
+	// error is an uncatchable interruption. A direct Runtime.Interrupt,
+	// however, panics with the original error and exceptionFromValue returns
+	// nil. Check both forms so both use the same complete unwind path.
 	uncatchable := ex != nil && isUncatchableException(ex)
 	if !uncatchable {
 		if originalErr, ok := arg.(error); ok {
@@ -811,9 +812,10 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 		}
 	}
 	for len(vm.tryStack) > 0 {
-		tf := &vm.tryStack[len(vm.tryStack)-1]
+		frameIndex := len(vm.tryStack) - 1
+		tf := vm.tryStack[frameIndex]
 		if !uncatchable && (tf.catchPos == -1 && tf.finallyPos == -1 || ex == nil && tf.catchPos != tryPanicMarker) {
-			tf.exception = nil
+			vm.tryStack[frameIndex].exception = nil
 			vm.popTryFrame()
 			continue
 		}
@@ -835,7 +837,7 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 		if uncatchable {
 			// Skip both catch and finally handlers, but continue unwinding
 			// to the enclosing panic marker so stack/context state is restored.
-			tf.exception = nil
+			vm.tryStack[frameIndex].exception = nil
 			vm.popTryFrame()
 			continue
 		}
@@ -843,15 +845,15 @@ func (vm *vm) handleThrow(arg interface{}) *Exception {
 			// exception is caught
 			vm.push(ex.val)
 			vm.pc = int(tf.catchPos)
-			tf.catchPos = -1
+			vm.tryStack[frameIndex].catchPos = -1
 			return nil
 		}
 		if tf.finallyPos >= 0 {
 			// no 'catch' block, but there is a 'finally' block
-			tf.exception = ex
+			vm.tryStack[frameIndex].exception = ex
 			vm.pc = int(tf.finallyPos)
-			tf.finallyPos = -1
-			tf.finallyRet = -1
+			vm.tryStack[frameIndex].finallyPos = -1
+			vm.tryStack[frameIndex].finallyRet = -1
 			return nil
 		}
 	}
