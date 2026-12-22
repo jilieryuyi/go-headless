@@ -9841,3 +9841,86 @@ func TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID(t *testing.
 		t.Fatal("active request did not finish")
 	}
 }
+
+
+func TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 64, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 64, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	type payload struct {
+		value string
+	}
+	wantData := &payload{value: "host-owned-result"}
+	wantErr := errors.New("host operation failed")
+	type appliedResult struct {
+		runtime *headlessjs.Runtime
+		data    any
+		err     error
+	}
+	applied := make(chan appliedResult, 1)
+	var applyCount atomic.Int32
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 64,
+		kind:       "payload-error-forwarding",
+		data:       wantData,
+		err:        wantErr,
+		apply: func(runtime *headlessjs.Runtime, data any, completionErr error) {
+			applyCount.Add(1)
+			applied <- appliedResult{runtime: runtime, data: data, err: completionErr}
+		},
+	}); err != nil {
+		t.Fatalf("enqueue host completion: %v", err)
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish")
+	}
+
+	select {
+	case got := <-applied:
+		if got.runtime == nil {
+			t.Fatal("completion apply received nil Runtime")
+		}
+		if got.data != wantData {
+			t.Fatalf("completion data = %#v, want original payload pointer %#v", got.data, wantData)
+		}
+		if got.err != wantErr {
+			t.Fatalf("completion error = %v, want original error %v", got.err, wantErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("completion apply callback was not invoked")
+	}
+	if got := applyCount.Load(); got != 1 {
+		t.Fatalf("completion apply count = %d, want exactly 1", got)
+	}
+}
