@@ -3708,3 +3708,23 @@ The `TestRuntimeInterruptEscapesJavaScriptTryCatch` regression test was also sim
 - [ ] Focused local JS interruption tests.
 - [ ] Full local Go test suite.
 - CI ignored.
+
+
+## Stage 1543 — Page context-cancellation path audit (not yet resolved)
+
+Reviewed the Page JavaScript cancellation path after the earlier `TestPageJavaScriptExecutionHonorsContextCancellation` timeout:
+
+- `Page.Navigate` passes the navigation-derived execution context into parser script scheduling.
+- Parser-blocking scripts derive `scriptCtx` from the navigation execution context and submit it to `pageRuntimeOwner.doForGeneration`.
+- `Page.Eval` derives `evalCtx` from the caller context and uses the same owner request path.
+- The owner starts one interrupt watcher per active request, waits for that watcher to finish before clearing the Runtime interrupt flag, and only then publishes the request result.
+- `runPageJavaScriptValue` deliberately does not create a second watcher; this avoids racing a second `Interrupt` against the owner's `ClearInterrupt`.
+- The VM checks its interrupt flag in the bytecode loop, so a synchronous JavaScript infinite loop should be interruptible once the owner watcher fires.
+
+No production change is made in this audit because the inspected request/context chain is connected end-to-end and the exact failing stack for the Page timeout is not available in the current report. Changing watcher ownership without that evidence risks reintroducing stale-interrupt races.
+
+- [x] Trace navigation script cancellation from `Navigate` through parser session, owner request, and VM.
+- [x] Trace Eval cancellation through `Page.Eval` and owner request.
+- [ ] Obtain a fresh focused failure/stack for `TestPageJavaScriptExecutionHonorsContextCancellation` or `TestPageEvalMutationBeforeCancellationPersistsAndNotifies`.
+- [ ] Fix the demonstrated blocking point and add/adjust tests in the existing page/owner test files.
+- Local test execution pending; CI ignored.
