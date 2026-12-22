@@ -55,3 +55,9 @@ Verify that a resolved percentage max-height clamp cannot make a grandchild perc
 - Wrapper content height is 70px, not 40px: it contains the inner border-box (40px content + 30px vertical padding/borders). Inner content remains 40px, so its percentage min-height is still unresolved.
 - Updated the existing regression assertion accordingly. Production layout code unchanged.
 - Local focused/full test validation pending; CI ignored.
+
+
+## Follow-up: wrapper box-model assertion
+
+- Current `main` expects wrapper content height 70px: the child inner border-box is 40px content plus 30px vertical padding/borders. The supplied failure still reports the obsolete 40px wrapper expectation, indicating an older test source was run.
+- No production layout change. Focused/full local validation pending; CI ignored.
