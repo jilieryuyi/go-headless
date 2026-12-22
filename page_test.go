@@ -7008,6 +7008,72 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	setStage("finished")
 }
 
+// TestBrowserCloseCancelsInFlightNavigation verifies Browser.Close cancels
+// page-owned navigation work and leaves no registered pages behind.
+func TestBrowserCloseCancelsInFlightNavigation(t *testing.T) {
+	bodyStarted := make(chan struct{})
+	handlerCanceled := make(chan struct{})
+	var startedOnce sync.Once
+	var canceledOnce sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><body>")
+		if flusher, ok := w.(http.Flusher); ok {
+			flusher.Flush()
+		}
+		startedOnce.Do(func() { close(bodyStarted) })
+		<-r.Context().Done()
+		canceledOnce.Do(func() { close(handlerCanceled) })
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- page.Navigate(context.Background(), server.URL)
+	}()
+	select {
+	case <-bodyStarted:
+	case <-time.After(3 * time.Second):
+		_ = browser.Close()
+		t.Fatal("navigation response body did not start")
+	}
+
+	if err := browser.Close(); err != nil {
+		t.Fatalf("Browser.Close: %v", err)
+	}
+	select {
+	case err := <-navigationResult:
+		if err == nil {
+			t.Fatal("navigation succeeded after Browser.Close")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("in-flight navigation did not return after Browser.Close")
+	}
+	select {
+	case <-handlerCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("HTTP handler did not observe cancellation after Browser.Close")
+	}
+
+	browser.mu.Lock()
+	remainingPages := len(browser.pages)
+	browser.mu.Unlock()
+	if remainingPages != 0 {
+		t.Fatalf("registered pages after Browser.Close = %d, want 0", remainingPages)
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("repeated Page.Close after Browser.Close: %v", err)
+	}
+}
+
 func TestBrowserCloseClosesPageRuntimeOwner(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "<html><body><script>globalThis.active = true;</script></body></html>")
