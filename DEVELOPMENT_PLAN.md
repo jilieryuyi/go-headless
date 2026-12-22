@@ -2293,3 +2293,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Correct nested mixed-sign empty margin height inside parent BFC | Implemented; local validation pending | 100% implementation | Root cause: when a non-BFC block collapses its top edge with its first empty child, `Content.Y` already includes the complete first-child top margin strut. `advanceBlockFlow` reconstructs the empty child's through-strut by subtracting that top edge; without compensating the parent cursor, the same edge is counted again in the parent's content height. After advancing the first child, add its already-collapsed `childTopStrut` back to the cursor only when `collapseFirstChildTop` applies and that child is empty. This keeps BFC boundaries intact and targets the 15px vs 10px mixed-sign regression. Existing grouped tests reused; no new test file. Local validation pending; CI ignored. |
+
+
+### Stage 1471 — first-child empty margin cursor compensation (withdrawn)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct nested mixed-sign empty margin height inside parent BFC | Reverted; root-cause diagnosis still open | 100% investigation correction | The proposed cursor compensation after `advanceBlockFlow` was ineffective: for a subtree classified as empty, `layoutBlock` subsequently resets its used content height to zero, so the adjusted local cursor does not survive into the containing parent's flow result. Reverted the production change in `layout.go` rather than retaining an unproven no-op. The existing failure-only outer/inner geometry and strut diagnostics remain in `layout_test.go`. Next step is to use fresh local test output to determine whether the 15px comes from empty-subtree classification, top-edge reconstruction, or the bottom strut. No new test file; CI ignored. |
