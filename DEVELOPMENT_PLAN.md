@@ -2744,3 +2744,10 @@ Record: docs/development/1468-stage-hidden-inline-flow-root-two-level-empty-marg
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify that trailing non-whitespace text or inline elements stop an empty descendant's bottom margin from propagating through a parent after nested `display:contents` flattening, while trailing CSS whitespace remains transparent | Regression committed; local validation pending | 100% test implementation | Added table-driven `TestLayoutEmptyBottomMarginStrutStopsAtTrailingInlineContentThroughDisplayContents` to the existing `layout_test.go`. The cases distinguish trailing text, an inline element, and whitespace-only text. No production change or new test file. Focused and full local Go validation pending; CI ignored. |
+
+
+### Stage 1531 — independent inline boundaries across nested contents wrappers
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify that leading and trailing inline content independently block the corresponding empty-block parent margin edges after nested `display:contents` flattening, while hidden siblings do not affect either edge | Regression committed; local validation pending | 100% test implementation | Added `TestLayoutEmptyMarginStrutsStopAtBothPromotedInlineEdges` to the existing `layout_test.go`. The integration case combines leading text, nested contents wrappers, a hidden extreme-margin sibling, nested last-block wrappers, and trailing inline content; expected external edge extrema remain the parent's authored +11px top and +13px bottom. No production change or new test file. CI ignored. |
