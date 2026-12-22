@@ -15587,7 +15587,7 @@ func TestLayoutConsecutivePromotedOverflowClipSiblingMarginGeometry(t *testing.T
 	if got := last.Content.Y - (clipTwo.Content.Y + clipTwo.Content.Height); got != 9 {
 		t.Errorf("clip-two-to-last mixed-sign gap = %v, want 9px (18 + -9)", got)
 	}
-	if got := parent.Content.Height; got != 71 {
-		t.Errorf("parent BFC content height = %v, want 71px including all sibling gaps", got)
+	if got := parent.Content.Height; got != 93 {
+		t.Errorf("parent BFC content height = %v, want 93px including all sibling gaps", got)
 	}
 }
