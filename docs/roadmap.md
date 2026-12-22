@@ -15103,3 +15103,8 @@ The reported `TestLayoutWhitespaceClassificationUsesCSSCharacters/css_spaces` fa
 | Parse `display` and `contain` keyword lists using CSS whitespace only; NBSP must not split or trim tokens | Implementation and grouped regression coverage committed; local execution pending | 100% implementation | Added `trimCSSWhitespace` and `splitCSSWhitespace`; applied to atomic inline display, inline-level display, display BFC, and containment BFC classifiers. Tests remain in `layout_test.go`. CI ignored. |
 
 - [Stage 1487 record](development/1487-stage-css-whitespace-keyword-tokenization.md)
+
+
+### Stage 1487 follow-up — reuse shared CSS whitespace helpers
+
+The reported build failure came from duplicate package-level declarations: `trimCSSWhitespace` and `splitCSSWhitespace` already exist in `css.go`. Removed the duplicate definitions from `layout.go`; layout keyword classifiers now call the shared CSS parser helpers. The layout-only `isLayoutWhitespaceText` remains local. Source inspection confirms zero duplicate declarations in `layout.go`. Local test rerun is pending; CI remains ignored.
