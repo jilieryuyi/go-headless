@@ -13909,3 +13909,15 @@ Status: regression committed; local validation pending.
 - [ ] Implement `display: contents` box suppression and child-box promotion in the layout tree without introducing a wrapper box.
 - [ ] Add layout geometry regressions for nested contents, inherited styles, and margin adjacency after promotion.
 - [ ] Run focused and full local Go tests; record actual results. CI ignored.
+
+
+### Stage 1244 — Flatten `display: contents` in the block layout tree
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add a shared child traversal that promotes descendants of `display: contents` and skips `display: none` subtrees.
+- [x] Preserve text nodes during flattening so inline-content margin-collapse barriers remain visible.
+- [x] Apply flattened traversal to document roots, block child layout, first/last in-flow child discovery, and empty-block margin analysis.
+- [x] Add a nested-contents regression covering box omission, promoted child order/geometry, hidden descendants, and wrapper margin/padding isolation.
+- [ ] Add focused margin-collapse and inherited-style regressions for promoted descendants.
+- [ ] Run focused and full local Go tests; record actual results. CI ignored.
