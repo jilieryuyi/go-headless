@@ -1148,10 +1148,18 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			return fmt.Errorf("%w: async script fetch returned an incomplete resource", errScriptCommitInfrastructure)
 		}
 		bodyBytes := len(completed.fetched.resource.Body)
-		// The async worker has already reserved this response's bytes in
-		// asyncScriptBudget, so aggregateSourceBytes includes bodyBytes even
-		// before this completion is committed. Do not count it a second time.
-		if aggregateSourceBytes() > maxTotalScriptBytes {
+		// Reservations for every in-flight async fetch are included when a
+		// required parser/defer script is checked. At async commit time, however,
+		// only this completion and already committed sources are authoritative:
+		// counting reservations for slower siblings would reject the first
+		// completion whenever the full worker pool temporarily reserves more
+		// bytes than remain after a required script was committed.
+		pendingAsync := int(asyncScriptBudget.Used()) - asyncCommittedSourceBytes
+		if pendingAsync < 0 {
+			pendingAsync = 0
+		}
+		committedAggregateBytes := aggregateSourceBytes() - pendingAsync
+		if committedAggregateBytes > maxTotalScriptBytes-bodyBytes {
 			return fmt.Errorf("%w: aggregate script source budget exceeded while committing async script", errResourceBudgetExceeded)
 		}
 		if !candidate.budget.Reserve(int64(bodyBytes)) {
