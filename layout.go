@@ -224,9 +224,13 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		// Correct only the visible content edge when two empty promoted blocks
 		// are separated by display:contents inline content, or remain adjacent
 		// through whitespace. The cursor still drives parent content sizing.
-		if previousFlowBox != nil &&
-			previousFlowBox.Content.Height == 0 && childBox.Content.Height == 0 &&
-			len(previousFlowBox.Children) == 0 && len(childBox.Children) == 0 {
+		previousIsEmpty := isEmptyBlockForMarginCollapse(
+			previousFlowNode, previousFlowBox, childHasDefiniteHeight, contentHeightForChildren, rules,
+		)
+		currentIsEmpty := isEmptyBlockForMarginCollapse(
+			child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules,
+		)
+		if previousFlowBox != nil && previousIsEmpty && currentIsEmpty {
 			previousStrut := emptyBlockMarginStrut(previousFlowNode, previousFlowBox, rules)
 			currentStrut := emptyBlockMarginStrut(child, childBox, rules)
 			// The previous content edge is the reference point for the gap
