@@ -228,7 +228,7 @@ func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
 			boxes, err := doc.Layout(800, 600)
 			if err != nil { t.Fatal(err) }
 			children := boxes[0].Children[0].Children[0].Children
-			if len(children) != 3 { t.Fatalf("got %d child boxes, want 3", len(children)) }
+			if len(children) != 4 { t.Fatalf("got %d child boxes, want 4", len(children)) }
 			got := children[2].Content.Y - (children[0].Content.Y + children[0].Content.Height)
 			if got != tc.want { t.Fatalf("collapsed gap = %v, want %v; empty box=%+v", got, tc.want, children[1]) }
 		})
@@ -5435,11 +5435,15 @@ func TestLayoutRTLHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		.overconstrained { width: 450px; margin-left: 20px; margin-right: 30px; }
 		.negative-auto { width: 450px; margin-left: auto; margin-right: auto; }
 		.left-auto { width: 100px; margin-left: auto; margin-right: 50px; }
+		.override-ltr { direction: ltr; width: 450px; margin-left: 20px; margin-right: 30px; }
+		.wrap-ltr { width: 400px; direction: ltr; }
+		.override-rtl { direction: rtl; width: 450px; margin-left: 20px; margin-right: 30px; }
 	</style></head><body><div class="wrap">
 		<div class="overconstrained"></div>
 		<div class="negative-auto"></div>
 		<div class="left-auto"></div>
-	</div></body></html>`
+		<div class="override-ltr"></div>
+	</div><div class="wrap-ltr"><div class="override-rtl"></div></div></body></html>`
 	doc, err := parseDocument(strings.NewReader(source))
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
@@ -5459,6 +5463,7 @@ func TestLayoutRTLHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 		{name: "RTL overconstraint adjusts left margin", width: 450, left: -70, right: 30},
 		{name: "negative free space assigns zero to right auto margin in RTL", width: 450, left: -50, right: 0},
 		{name: "RTL single left auto margin absorbs positive free space", width: 100, left: 250, right: 50},
+		{name: "child LTR override still uses RTL containing block direction", width: 450, left: -70, right: 30},
 	}
 	for i, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -5469,5 +5474,16 @@ func TestLayoutRTLHorizontalAutoMarginsAndOverconstraint(t *testing.T) {
 					tc.width, tc.left, tc.right)
 			}
 		})
+	}
+
+	// A child RTL override must not change the LTR containing block equation.
+	if len(boxes[0].Children[0].Children) != 2 {
+		t.Fatalf("got %d body children, want 2", len(boxes[0].Children[0].Children))
+	}
+	ltrWrapper := boxes[0].Children[0].Children[1]
+	if len(ltrWrapper.Children) != 1 { t.Fatalf("got %d children in LTR wrapper, want 1", len(ltrWrapper.Children)) }
+	override := ltrWrapper.Children[0]
+	if override.MarginLeft != 20 || override.MarginRight != -70 {
+		t.Errorf("RTL child in LTR containing block margins = (%v,%v), want (20,-70)", override.MarginLeft, override.MarginRight)
 	}
 }
