@@ -13587,3 +13587,15 @@ Status: regression committed; local validation pending.
 - [x] Repair the bottom-collapse boolean gate after the Stage 1212 max-height correction.
 - [ ] Run the reported focused regression, related margin-collapse regressions, full Go tests, and vet with 10-second timeouts; record actual local results.
 - Continue the margin-collapse audit after local validation; ignore CI results.
+
+
+### Stage 1214 — Correct min/max-height effects on parent/last-child margin collapse
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Reconcile the bottom-edge collapse gate with CSS 2.1/2.2 margin-collapse rules and the 2012 errata.
+- [x] Remove max-height as a bottom-margin-collapse barrier even when it clamps the used content height.
+- [x] Apply the non-zero min-height exception only when the parent's top margin also collapses with its first in-flow child.
+- [x] Extend the existing grouped constrained-height regression for clamping max-height and positive min-height with a top border; no new test file.
+- [ ] Run focused layout regressions, the full layout suite, full Go tests, and vet with 10-second timeouts; record actual local results.
+- Continue with mixed min/max-height, top-edge, and BFC margin-strut interactions; ignore CI results.
