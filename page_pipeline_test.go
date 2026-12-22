@@ -9263,14 +9263,6 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		}
 	}
 
-			close(rejectedRelease)
-			close(release)
-			t.Fatalf("async fetch workers did not both start: %v", started)
-		case <-time.After(time.Millisecond):
-		}
-	}
-	close(acceptedRelease)
-
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	results, done, err := page.startAsyncScriptResourceFetches(
 		context.Background(), owner,
@@ -9281,6 +9273,8 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		baseURL, NewResourceBudget(1024), 1024,
 	)
 	if err != nil {
+		close(acceptedRelease)
+		close(rejectedRelease)
 		close(release)
 		t.Fatalf("start async fetches: %v", err)
 	}
@@ -9299,17 +9293,24 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 		select {
 		case <-startedDeadline:
 			close(acceptedRelease)
+			close(rejectedRelease)
+			close(release)
+			t.Fatalf("async fetch workers did not both start: %v", started)
+		case <-time.After(time.Millisecond):
+		}
+	}
+	close(acceptedRelease)
 
 	deadline := time.After(2 * time.Second)
 	for len(owner.completions) != cap(owner.completions) {
 		select {
 		case <-deadline:
+			close(rejectedRelease)
 			close(release)
 			t.Fatal("first async completion did not occupy the final queue slot")
 		case <-time.After(time.Millisecond):
 		}
 	}
-
 	close(rejectedRelease)
 
 	select {
