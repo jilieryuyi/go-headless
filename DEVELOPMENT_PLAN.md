@@ -3781,3 +3781,24 @@ The 60s suite timeout is diagnostic only, not a production fix. CI ignored compl
 
 
 **Repeat report (2026-12-23):** The same test again appears as `(0s)` under `go test ./... -timeout 10s`. The existing test still has a 100ms context and a 3s local Navigate watchdog. This repeat does not add evidence of a local cancellation defect. The requested focused command has not yet been supplied; do not keep rerunning the full suite with the same 10s package deadline and interpreting whichever test happens to be active at the alarm as the cause.
+
+
+### Stage 1609 — Attribute concurrent Page.Close cleanup package timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect `TestPageConcurrentCloseWaitsForCleanup` | Source audit complete | 100% | Existing test installs an idle Runtime owner, deliberately holds `jsMu`, starts first Close, verifies `closed`, starts second Close and confirms it waits, then verifies owner shutdown completes independently of `jsMu` before releasing the lock. |
+| Inspect local watchdogs and Close synchronization | Source audit complete | 100% | Test has a 6s watchdog that reports its current phase and goroutine dump. Its individual state-lock, owner-stop, and Close-return waits are bounded (1s). `Page.Close` marks closed and detaches/cancels navigation under `navMu`, closes the Runtime owner before waiting for `jsMu`, then clears owner state and closes `closeDone`; concurrent Close callers wait on `closeDone`. |
+| Attribute supplied 10s panic | Aggregate package timeout is the leading explanation; isolated result pending | 75% | Panic reports this test as `(0s)`, meaning the package test binary's global 10s alarm fired just as the test started. The supplied stack is truncated and does not show the test's 6s phase watchdog firing. |
+| Verify focused test and aggregate suite | Awaiting user local run | 0% | Run focused test with 15s, then full suite with 60s. If focused test fails, capture full watchdog output including phase and goroutine dump. |
+| Preserve test grouping; avoid speculative changes | In progress | 100% | Keep test in existing `page_test.go`; no new test file and no production synchronization changes without a focused reproduction. CI ignored completely. |
+
+Recommended PowerShell commands:
+
+```powershell
+$env:GOTRACEBACK = "all"
+go test . -run '^TestPageConcurrentCloseWaitsForCleanup$' -count=1 -v -timeout 15s
+go test ./... -count=1 -v -timeout 60s
+```
+
+The 60s full-suite limit is diagnostic, not a production fix. CI ignored completely.
