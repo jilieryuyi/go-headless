@@ -8732,6 +8732,9 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 			"/accepted-a.js": time.Millisecond,
 			"/accepted-b.js": time.Millisecond,
 			"/accepted-c.js": time.Millisecond,
+			"/accepted-d.js": time.Millisecond,
+			"/accepted-e.js": time.Millisecond,
+			"/accepted-f.js": time.Millisecond,
 		},
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
