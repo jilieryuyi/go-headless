@@ -12143,3 +12143,22 @@ Status: regression committed; local validation pending.
 
 **Production commit:** 1b0c70bfba41f5aa1274eaac955fdc60cd2eeab8.
 **Validation note:** local Go execution is not available through the GitHub connector. Also, the two reported layout failures still show source lines that differ from remote `main`; verify local synchronization before diagnosing them as current failures.
+
+
+### Stage 1237 — Async budget isolation and Runtime-owner cancellation handoff
+
+**STATUS: IMPLEMENTATION AND REGRESSION UPDATE COMMITTED; LOCAL TEST VALIDATION PENDING.**
+
+- [x] Give concurrent async script fetches a dedicated source budget, separate from parser/defer fetch reservations.
+- [x] Charge each successful async response to the navigation-wide `candidate.budget` on the navigation goroutine before committing it.
+- [x] Preserve the aggregate `totalBytes` check so defer/parser resources cannot exceed `maxTotalScriptBytes` after async resources are committed.
+- [x] Update `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` to assert the aggregate `errResourceBudgetExceeded` result and verify four async resources are committed while defer is not.
+- [x] Retain the Runtime-owner parent context and reject queued requests before entering the unbuffered handoff when cancellation has already occurred.
+- [x] Preserve wait-for-completion behavior for requests already dispatched to the Runtime owner.
+- [x] Keep regression tests in existing module test files; no new test files.
+- [ ] Run focused async/defer and Runtime-owner cancellation tests locally.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`.
+- [ ] Ignore CI results.
+
+**Production commits:** `8977f0cbd2343b545b837cbd329f1e787bd8c883`, `af2822dab123f9c39eb6e019e762002ab67adc37`.
+**Regression commit:** `7733b9933afa54bce8ef31fa1172f43120065ea8`.
