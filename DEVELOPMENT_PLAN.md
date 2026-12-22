@@ -1150,3 +1150,18 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1299 — percentage min-height ancestor isolation](docs/development/1299-stage-percentage-min-height-ancestor-isolation.md)
+
+
+### Stage 1300 — multiple auto-height BFC wrapper isolation
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover two consecutive auto-height BFC wrappers between the constrained ancestor and grandchild content-box percentage min/max constraints.
+- [x] Verify both wrapper used content heights are 130px without resolving the inner percentages.
+- [x] Verify inner content remains 40px with 30px vertical edges.
+- [x] Assert the 60px filler is a direct child of the nested wrapper and preserve full BFC ancestry checks.
+- [x] Reuse `layout_test.go`; no new test file or production layout change.
+- [ ] Run focused Stage 1298–1300 regressions, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1300 — multiple auto-height BFC wrapper isolation](docs/development/1300-stage-multiple-auto-height-bfc-wrapper-isolation.md)
