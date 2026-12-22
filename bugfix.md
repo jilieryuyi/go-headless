@@ -1162,3 +1162,12 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 | Fix | Reduced `TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal` to exactly four scripts for its four active workers: the two gated budget contenders and two gated siblings. It now expects one budget failure (`/second.js`) and two canceled sibling results. Queued-job cancellation remains covered by the dedicated parent-cancellation regression. Corrected timeout diagnostics to report 3 remaining results. |
 | Scope | Test isolation only; no production code changes and no new test file. |
 | Validation | Commits `2af804a` and `bff4f19` directly on `main`. Focused repeated and full local Go tests remain pending. CI ignored. |
+## BF-117 follow-up — Async partial handoff result-channel and shutdown audit
+
+| Field | Details |
+|---|---|
+| Review | Rechecked `javascript.go` result publication, `delivered` acknowledgements, worker cancellation, coordinator job draining, and `runtime_owner.go` apply/discard shutdown paths. |
+| Findings | Each script job has one terminal-result route. Both result/ack channels have capacity `jobCount`; accepted completions cannot exceed that bound. The coordinator joins workers before draining unclaimed jobs and snapshotting accepted handoffs. Owner shutdown discards pending completions, and both apply/discard publish result before acknowledgement. |
+| Conclusion | No deterministic production deadlock was established by static review. Do not change queue semantics or claim a fix without local reproduction. |
+| Validation | Still pending. The last reported blocker was Windows linker temporary-output disk exhaustion, not a Go assertion failure. Redirect Go temp/build cache to a drive with sufficient free space, then repeat BF-117 and BF-121 focused tests. CI ignored. |
+| Tracking | Detailed notes: `docs/development/150-stage-3-async-runtime-owner-partial-handoff.md`. Plan update commit `c82e3e9`; stage audit commit `99bcb41`. |
