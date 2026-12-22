@@ -2555,7 +2555,7 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 
 - **Failure:** User-local full test run reported all 18 Stage 1323 combinations failing. The representative mixed-sign case measured a 55px gap instead of 35px; negative-only measured -55px instead of -35px; positive-only measured 49px instead of 45px.
 - **Root cause:** Parent/first-child and last-child/parent margins were collapsed pairwise into a scalar before adjoining sibling margins were combined. Vertical margin collapse is not associative in that representation; the largest positive and most negative extrema must be retained across the complete adjoining chain.
-- **Fix:** Added blockTopMarginStrut to collect the full first-child margin chain, used complete struts when positioning block siblings, and retained each non-empty box's complete bottom margin strut when advancing block flow. Existing scalar LayoutBox.MarginBottom remains available for box geometry.
+- **Fix:** Added blockTopMarginStrut to collect the full first-child margin chain, used complete struts when positioning block siblings, and retained each non-empty box's complete bottom margin strut when advancing block flow, and excluded that complete strut from parent content-height calculations. Existing scalar LayoutBox.MarginBottom remains available for box geometry.
 - **Regression:** Reuses the 18 Stage 1323 real-layout combinations; no new test file.
 - **Validation:** Code committed; user-local focused/full tests and vet pending. CI ignored.
 - **Plan:** [Stage 1325](docs/development/1325-stage-preserve-full-margin-struts-non-empty-descendants.md).
