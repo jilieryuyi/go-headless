@@ -13700,3 +13700,47 @@ func TestLayoutBorderBoxConflictingMinMaxBelowVerticalEdges(t *testing.T) {
 		t.Errorf("used outer height = %v, want 15 (the vertical edges alone)", outerHeight)
 	}
 }
+
+// Stage 1505: a positive border-box min-height blocks empty-through margin collapse even when its content-box floor is zero.
+func TestLayoutBorderBoxMinHeightBelowVerticalEdgesBlocksEmptyThroughMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.before { height: 10px; margin-bottom: 10px; }
+		.empty {
+			box-sizing: border-box;
+			min-height: 8px; max-height: 4px;
+			padding-top: 6px; padding-bottom: 4px;
+			border-top: 2px solid; border-bottom: 3px solid;
+			margin-top: 20px; margin-bottom: 30px;
+		}
+		.after { height: 10px; margin-top: 40px; }
+	</style></head><body><div class="parent">
+		<div class="before"></div><div class="empty"></div><div class="after"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := boxes[0].Children[0].Children[0]
+	if len(parent.Children) != 3 {
+		t.Fatalf("parent children = %d, want 3", len(parent.Children))
+	}
+	before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
+	verticalEdges := empty.PaddingTop + empty.PaddingBottom + empty.BorderTop + empty.BorderBottom
+	if verticalEdges != 15 {
+		t.Fatalf("vertical edges = %v, want 15", verticalEdges)
+	}
+	if empty.Content.Height != 0 {
+		t.Errorf("empty content height = %v, want 0 after nonnegative floor", empty.Content.Height)
+	}
+	if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 75 {
+		t.Errorf("gap across border-box min-height block = %v, want 75 (20px leading margin + 15px vertical edges + 40px trailing margin)", got)
+	}
+	if parent.Content.Height != 95 {
+		t.Errorf("parent content height = %v, want 95", parent.Content.Height)
+	}
+}
