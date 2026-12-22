@@ -5377,8 +5377,26 @@ func isCSSWideKeywordComponent(value string) bool {
 // to the supported border-width subset.
 func isCSSBorderWidthComponent(value string) bool {
 	// Dimensions and zero are numeric tokens, not CSS identifiers.
-	if width, ok := layoutLengthValue(value); ok && width >= 0 {
-		return true
+	// Decode escapes only in the unit, preserving the numeric token boundary.
+	// Decoding the entire token could turn an escaped digit into part of the number.
+	unit := 0
+	if unit < len(value) && (value[unit] == '+' || value[unit] == '-') { unit++ }
+	for unit < len(value) && value[unit] >= '0' && value[unit] <= '9' { unit++ }
+	if unit < len(value) && value[unit] == '.' {
+		unit++
+		for unit < len(value) && value[unit] >= '0' && value[unit] <= '9' { unit++ }
+	}
+	if unit < len(value) && (value[unit] == 'e' || value[unit] == 'E') {
+		j := unit+1
+		if j < len(value) && (value[j] == '+' || value[j] == '-') { j++ }
+		start := j
+		for j < len(value) && value[j] >= '0' && value[j] <= '9' { j++ }
+		if j > start { unit = j }
+	}
+	if unit > 0 {
+		if decodedUnit, ok := decodeCSSIdentifier(value[unit:]); ok {
+			if width, ok := layoutLengthValue(value[:unit]+decodedUnit); ok && width >= 0 { return true }
+		}
 	}
 	decoded, valid := decodeCSSIdentifier(value)
 	if !valid { return false }
