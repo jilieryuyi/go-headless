@@ -14845,3 +14845,13 @@ Status: regression committed; local validation pending.
 - CI results ignored.
 
 - [Stage 1457 record](development/1457-stage-hidden-promoted-flow-root-bfc.md)
+
+### Stage 1458 — hidden promoted modern inline flow-root margin boundary
+
+- [x] Cover both `inline flow-root` and `flow-root inline` with `visibility:hidden`.
+- [x] Verify nested `display:contents` promotion preserves atomic child geometry and 30px/40px adjacent margin gaps.
+- [x] Reuse `layout_test.go`; no production change or new test file.
+- [ ] Run focused and full local Go tests; validation remains pending.
+- CI results ignored.
+
+- [Stage 1458 record](development/1458-stage-hidden-promoted-modern-inline-flow-root.md)
