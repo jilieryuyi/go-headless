@@ -735,3 +735,14 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 | Preserve valid list-item combinations | Complete | 100% implementation | Positive coverage retains `inline list-item`, `inline list-item flow`, and `inline list-item flow-root`. |
 | Keep tests consolidated | Complete | 100% implementation | Only `layout.go` and the existing `layout_test.go` changed; no new test file. |
 | Run focused and full local tests | Pending user execution | 0% validation | Run commands in `bugfix.md`; CI ignored. |
+
+
+### Stage 1092 — Make inline display classification keyword-order independent (2026-12-22)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize inline outer display after the inner keyword | Implemented | 100% implementation | `isInlineLevelDisplay` now parses all tokens and identifies `inline` regardless of its position. |
+| Preserve valid list-item grammar | Complete | 100% implementation | Optional list-item inner types remain restricted to `flow` and `flow-root`; duplicates and malformed tokens remain rejected. |
+| Add reordered keyword regressions | Added | 100% implementation | Existing `TestIsInlineLevelDisplay` now covers reversed flow-root/flex/grid/table and list-item forms. |
+| Keep tests consolidated | Complete | 100% implementation | Only `layout.go` and `layout_test.go` changed; no new test file. |
+| Run focused and full local tests | Pending user execution | 0% validation | Commands recorded in `bugfix.md`; CI ignored. |
