@@ -11370,3 +11370,12 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [x] Assert independent sibling gaps and outer content height.
 - [ ] Run focused and broader layout tests with 10-second timeouts.
 - [ ] Continue mixed ordinary-block and BFC boundary coverage; CI is not a development gate.
+
+### Stage 1151 — Ordinary empty block between BFCs
+
+Status: regression committed; local validation pending.
+
+- [x] Add mixed-sign margin strut regression in layout_test.go.
+- [x] Check 25px sibling gap and 45px outer content height.
+- [ ] Run focused and broader tests with 10-second timeout.
+- [ ] Continue mixed ordinary-block and BFC boundary coverage.
