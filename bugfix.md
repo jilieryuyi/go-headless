@@ -3805,3 +3805,16 @@ Updated the deferred uncatchable-interruption path to mirror the normal cleanup:
 - [x] Reuse existing `TestInterruptInWrappedFunction2Recover`; no new test file.
 - [ ] Run the focused interruption regression and full local Go suite.
 - [x] CI ignored.
+
+
+### Stage 1547 follow-up — unwind VM frames before propagating uncatchable errors
+
+A deeper trace found the more fundamental defect in `vm.handleThrow`: it detected an uncatchable interruption and immediately re-panicked before walking `tryStack`. That bypassed the normal frame restoration path, leaving VM call contexts, stack pointer, stash/private environment, iterator/reference stacks, and JavaScript handler frames un-unwound. The earlier `runWrapped` cleanup only cleared values above the current stack pointer and could not restore those structures.
+
+`handleThrow` now records whether the exception is uncatchable, walks the try stack and restores each applicable frame, skips both JavaScript `catch` and `finally` handlers for that exception, and re-panics the original exception after reaching the panic marker. The nested `runWrapped` cleanup remains as a final cleanup of temporary values before returning to the Go callback. The existing `TestInterruptInWrappedFunction2Recover` now asserts that both `tryStack` and `callStack` are empty after the interrupted callback has recovered and the script has continued.
+
+- [x] Preserve uncatchable interruption identity and bypass JavaScript catch/finally handlers.
+- [x] Unwind VM frames and restore saved context before re-panicking.
+- [x] Extend the existing interruption regression with try/call stack cleanup assertions.
+- [ ] Run focused and full local Go tests.
+- [x] CI ignored.
