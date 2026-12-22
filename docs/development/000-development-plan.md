@@ -11350,3 +11350,14 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Continue nested BFC boundary coverage; CI is not a development gate.
 
 **Scope:** regression coverage only; no production layout change.
+
+### Stage 1149 — Mixed-sign margins around nested BFC siblings
+
+**STATUS: TABLE-DRIVEN REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Cover negative/positive and positive/negative adjoining margin combinations on both sides of a nested BFC.
+- [x] Verify signed sibling gaps and internal child-margin containment.
+- [ ] Run Stage 1147–1149 focused tests and broader layout tests with 10-second timeouts; record results.
+- [ ] Continue nested BFC boundary coverage without treating CI as a gate.
+
+**Scope:** regression coverage only; no production layout change.
