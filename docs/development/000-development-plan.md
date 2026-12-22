@@ -12517,3 +12517,14 @@ Status: regression committed; local validation pending.
 - [x] Ignore CI results as a development gate, per project instruction.
 
 Implementation commit: `9ee7727756b73c662227d1c48797f4ee9006d1b7`.
+
+
+### Stage 1406 — Unresolved percentage max-height with definite min-height
+
+- [x] Add a grouped regression for an empty atomic inline `flow-root` inside an auto-height containing block.
+- [x] Verify unresolved `max-height: 25%` behaves as `none` and does not clamp `min-height: 40px`.
+- [x] Cover `content-box` and `border-box`, including vertical padding and borders.
+- [ ] Run focused and full local Go tests; record actual output before marking validation complete.
+- [x] Ignore CI results as a development gate.
+
+Implementation commit: `affac58cfad8a65129061c85fff7cd5c3d756b0e`.
