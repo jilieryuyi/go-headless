@@ -4380,3 +4380,23 @@ go test . -run '^(TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackP
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+
+### Stage 1643 — Verify parent-context cancellation drains pending Runtime completions (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit explicit Close and parent-context cancellation paths | Complete | 100% | Both paths leave the owner loop through the same deferred completion drain, but the latter previously lacked a dedicated deterministic regression. |
+| Add parent-cancellation drain regression | Implemented; local validation pending | 100% implementation | Holds an active host callback, queues one completion, cancels the owner context, then releases the callback. It asserts the active request reports cancellation, the queued completion is discarded exactly once with the owner-closed error, and apply is never called. |
+| Preserve queue locking and callback isolation | Complete | 100% | Reuses the existing detach-under-lock / invoke-after-unlock drain implementation. No production change required. |
+| Validate focused lifecycle tests and full package suite | Awaiting user local run | 0% validation | Commands below. |
+| Keep tests grouped and ignore CI | Complete | 100% | Added to existing `page_test.go`; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics|TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner)$' -count=20 -v -timeout 120s
+go test ./... -count=1 -v -timeout 300s
+```
+
