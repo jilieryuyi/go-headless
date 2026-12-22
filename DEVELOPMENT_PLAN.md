@@ -3309,3 +3309,13 @@ No source change in this stage: current evidence is insufficient to safely chang
 - [ ] Run the focused test repeatedly and the full local test command; pending user execution. No production synchronization change is made until a complete goroutine dump identifies the blocked path.
 
 Progress: diagnostic/test hardening committed; underlying intermittent timeout remains unverified.
+
+
+## Stage 1579 — Bound post-cancellation Runtime recovery
+
+- [x] Extend the cancellation regression test's 2-second diagnostic bound to the *second* Eval, not only the initial infinite-loop Eval.
+- [x] Emit a full goroutine dump if the recovery Eval blocks, distinguishing interruption completion from Runtime reuse/recovery failure.
+- [x] Keep the recovery assertion on the same Page and Runtime owner, expecting `40 + 2 == 42`.
+- [ ] Run focused repeated tests and the full local test command; pending user execution.
+
+Progress: both Eval phases now have bounded diagnostics; production behavior remains unchanged pending evidence from a failing goroutine dump.
