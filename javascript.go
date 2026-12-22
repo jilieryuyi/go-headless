@@ -1005,7 +1005,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if len(source) > maxScriptBytes {
 			return fmt.Errorf("%w: one script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
 		}
-		if len(source) > maxTotalScriptBytes-totalBytes {
+		// The source is already represented either by a committed external
+		// resource or by the reserved inline-source total. Validate the full
+		// aggregate before marking it as executed to avoid double-counting it.
+		if aggregateSourceBytes() > maxTotalScriptBytes {
 			return fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 		}
 		totalBytes += len(source)
