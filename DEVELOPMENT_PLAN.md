@@ -3446,3 +3446,20 @@ Get-Content D:\\browser-close-debug.log
 ```
 
 The reported 10-second timeout is recorded as a local test failure, not as a confirmed production deadlock. Do not mark fixed until the focused test and full local suite pass.
+
+
+### Stage 1589 — CSS declaration structural fuzz seed timeout (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Inspect the reported fuzz target and its seed corpus | Source audit complete | 60% | `FuzzCSSDeclarationStructuralInvariants` is in existing `css_test.go`; it parses each input twice and checks deterministic output plus structural invariants. Seed #1 is the malformed nested-value recovery case `color: fn([broken}); background: blue`. The parser's declaration splitter uses a bounded forward recovery scan for this input; source inspection alone does not establish an infinite loop. |
+| Separate a seed-specific parser hang from the package-wide 10-second deadline | Awaiting focused local result | 0% | The supplied output is truncated before the goroutine stacks. A package-wide timeout can fire while Go is running a fuzz seed even if that seed is not the cause; earlier reports have named unrelated tests. Run the focused fuzz target with a longer deadline before changing parser behavior. |
+| Fix a reproduced parser defect and add a grouped regression | Not started; evidence required | 0% | Keep CSS parser tests in existing `css_test.go`. Do not weaken structural invariants or skip the seed merely to hide the timeout. |
+| Verify focused target and full suite | Awaiting local output | 0% | First run the focused target, then the full suite with the user's normal command. CI is ignored. |
+
+PowerShell isolation command:
+```powershell
+go test . -run '^FuzzCSSDeclarationStructuralInvariants$' -count=1 -v -timeout 30s
+```
+
+Do not classify the CSS parser as defective unless the isolated seed reproduces the hang or the complete goroutine dump identifies a parser loop. A package timeout during fuzz seed execution is not, by itself, proof of a seed-specific failure.
