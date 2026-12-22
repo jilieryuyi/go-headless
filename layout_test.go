@@ -14307,13 +14307,13 @@ func TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough(t *testing
 			name: "mixed signs select positive maximum and negative minimum",
 				beforeBottom: "-12px", clipTop: "8px", emptyTop: "-5px",
 				emptyBottom: "-15px", clipBottom: "10px", afterTop: "-20px",
-				wantBeforeGap: -4, wantAfterGap: -5,
+				wantBeforeGap: -4, wantAfterGap: -10,
 			},
 		{
 			name: "all negative margins select most negative value",
 				beforeBottom: "-12px", clipTop: "-8px", emptyTop: "-5px",
 				emptyBottom: "-15px", clipBottom: "-10px", afterTop: "-20px",
-				wantBeforeGap: -5, wantAfterGap: -20,
+				wantBeforeGap: -12, wantAfterGap: -20,
 			},
 		}
 	for _, tt := range tests {
