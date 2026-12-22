@@ -13784,3 +13784,12 @@ Status: regression committed; local validation pending.
 - [x] Keep the cases in the existing grouped BFC test in `layout_test.go`; no new test file or production behavior change.
 - [ ] Run the focused grouped BFC regression and full local Go suite. Stages 1070–1073 postdate the last reported 4,797-pass run. CI ignored.
 
+### Stage 1232 — Complete list-item flow-root display permutation coverage
+
+**Status: REGRESSION CASES ADDED; FOCUSED VALIDATION PENDING.**
+
+- [x] Add the remaining `block flow-root list-item` and `inline flow-root list-item` permutations.
+- [x] Add uppercase reversed `FLEX BLOCK` to exercise case normalization through the CSS parser and layout path.
+- [x] Keep all cases in the existing grouped BFC margin-collapse test; no new test file or production change.
+- [ ] Run the focused grouped BFC regression and full local Go suite. Stages 1070–1074 postdate the last reported full-suite run. CI ignored.
+
