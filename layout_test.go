@@ -4871,3 +4871,53 @@ func TestLayoutHeightParsersRejectNonFiniteValues(t *testing.T) {
 		})
 	}
 }
+
+
+// Invalid height declarations are ignored consistently by block sizing,
+// parent/child margin-collapse checks, and empty-through subtree detection.
+func TestLayoutInvalidHeightAllowsMarginCollapse(t *testing.T) {
+	t.Run("first-child top margin", func(t *testing.T) {
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.parent { height: -1px; }
+			.child { height: 10px; margin-top: 20px; }
+		</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil { t.Fatal(err) }
+		boxes, err := doc.Layout(800, 600)
+		if err != nil { t.Fatal(err) }
+		parent := boxes[0].Children[0].Children[0]
+		if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+		if got := parent.Children[0].Content.Y - parent.Content.Y; got != 0 {
+			t.Errorf("first-child top offset = %v, want 0 because invalid height is ignored", got)
+		}
+		if got := parent.Content.Height; got != 10 {
+			t.Errorf("parent content height = %v, want 10", got)
+		}
+	})
+
+	t.Run("empty-through block", func(t *testing.T) {
+		source := `<html><head><style>
+			html, body { margin: 0; }
+			.before { height: 10px; margin-bottom: 10px; }
+			.empty { height: -1px; margin-top: 20px; margin-bottom: 30px; }
+			.after { height: 10px; margin-top: 40px; }
+		</style></head><body><div class="parent">
+			<div class="before"></div><div class="empty"></div><div class="after"></div>
+		</div></body></html>`
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil { t.Fatal(err) }
+		boxes, err := doc.Layout(800, 600)
+		if err != nil { t.Fatal(err) }
+		parent := boxes[0].Children[0].Children[0]
+		if len(parent.Children) != 3 { t.Fatalf("parent children = %d, want 3", len(parent.Children)) }
+		before, empty, after := parent.Children[0], parent.Children[1], parent.Children[2]
+		if empty.Content.Height != 0 { t.Errorf("empty block height = %v, want 0", empty.Content.Height) }
+		if got := after.Content.Y - (before.Content.Y + before.Content.Height); got != 40 {
+			t.Errorf("gap across invalid-height empty block = %v, want 40", got)
+		}
+		if got := parent.Content.Height; got != 60 {
+			t.Errorf("parent content height = %v, want 60", got)
+		}
+	})
+}
