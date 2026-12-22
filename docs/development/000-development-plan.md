@@ -11819,3 +11819,19 @@ Status: regression committed; local validation pending.
 
 **Test commit:** 69d27dad4ad2b88ac12c76012de6be251faf60de.
 **Validation note:** committed directly to main. The expected negative-margin strut geometry has not been confirmed by local execution; the current GitHub connector does not provide a Go runtime.
+
+
+### Stage 1210 — Negative bottom margin under definite percentage min-height
+
+**STATUS: REGRESSION ASSERTION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Extend the existing definite-percentage min-height margin-collapse matrix with a negative last-child bottom margin.
+- [x] Assert the percentage-constrained parent retains its 100px content height and its own 7px bottom margin.
+- [x] Assert the following sibling remains at the expected Y coordinate, independent of the child's negative margin.
+- [x] Keep the case in layout_test.go; no new test file and no production-code change.
+- [ ] Run the focused definite/indefinite percentage min-height tests and related negative-margin collapse tests.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; record actual local results.
+- [ ] Ignore all GitHub Actions/CI results.
+
+**Test commit:** 5f88055754ddc0c9bc365bfaad83abf3140af89a.
+**Validation note:** committed directly to main. Local Go execution remains unavailable through the current GitHub connector; expected geometry is not execution-verified.
