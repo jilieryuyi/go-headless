@@ -98,25 +98,6 @@ func isLayoutWhitespaceText(value string) bool {
 	return true
 }
 
-// trimCSSWhitespace removes only the whitespace characters recognized by CSS.
-// Unicode spaces such as NBSP are preserved as part of the token.
-func trimCSSWhitespace(value string) string {
-	return strings.Trim(value, " \t\n\f\r")
-}
-
-// splitCSSWhitespace separates CSS component-value tokens on CSS whitespace
-// only; strings.Fields would also split on Unicode whitespace.
-func splitCSSWhitespace(value string) []string {
-	return strings.FieldsFunc(value, func(r rune) bool {
-		switch r {
-		case ' ', '\t', '\n', '\f', '\r':
-			return true
-		default:
-			return false
-		}
-	})
-}
-
 func flattenedLayoutChildren(parent *xhtml.Node, rules []cssRule) []*xhtml.Node {
 	if parent == nil {
 		return nil
