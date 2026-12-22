@@ -187,7 +187,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	if contentHeight < 0 { contentHeight = 0 }
-	if emptyBlockSubtree(node, box, hasDefiniteHeight, rules) {
+	if emptyBlockSubtree(node, box, rules, hasDefiniteHeight) {
 		contentHeight = 0
 	}
 	box.Content.Height = contentHeight
@@ -488,7 +488,7 @@ func overflowEstablishesBFC(value string) bool {
 	}
 }
 
-func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, rules []cssRule) bool {
+func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDefiniteHeight bool) bool {
 	if node == nil || box == nil || box.PaddingTop != 0 || box.PaddingBottom != 0 ||
 		box.BorderTop != 0 || box.BorderBottom != 0 {
 		return false
@@ -545,14 +545,14 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool,
 		// Parent/first-child top margins are already collapsed by layoutBlock.
 		// Include each original margin in the subtree strut so it can continue
 		// through the empty chain to an adjoining in-flow sibling.
-		if !emptyBlockSubtree(child, childBox, childHasDefiniteHeight, rules) { return false }
+		if !emptyBlockSubtree(child, childBox, rules, childHasDefiniteHeight) { return false }
 		boxIndex++
 	}
 	return boxIndex == len(box.Children)
 }
 
 func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, hasDefiniteHeight bool, rules []cssRule) bool {
-	return box != nil && box.Content.Height == 0 && emptyBlockSubtree(node, box, hasDefiniteHeight, rules)
+	return box != nil && box.Content.Height == 0 && emptyBlockSubtree(node, box, rules, hasDefiniteHeight)
 }
 
 // emptyBlockMarginStrut collects every vertical margin in an empty nested
