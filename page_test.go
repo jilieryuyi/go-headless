@@ -2907,6 +2907,74 @@ func TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion(t
 	}
 }
 
+
+func TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy(t *testing.T) {
+	wakeHandled := make(chan struct{}, 4)
+	var wakeCount atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 23, nil, func(*headlessjs.Runtime) {
+		wakeCount.Add(1)
+		wakeHandled <- struct{}{}
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, err := owner.doForGeneration(context.Background(), 23, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- err
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	// While the owner is executing user work, repeated host/job notifications
+	// must collapse into the single buffered wake token rather than blocking.
+	for i := 0; i < 1000; i++ {
+		owner.notify()
+	}
+	if got := len(owner.wake); got != 1 {
+		t.Fatalf("buffered wake notifications = %d, want exactly 1 coalesced token", got)
+	}
+
+	release()
+	select {
+	case err := <-activeResult:
+		if err != nil {
+			t.Fatalf("active request returned error: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-wakeHandled:
+	case <-time.After(time.Second):
+		t.Fatal("coalesced wake notification was not handled")
+	}
+	if got := wakeCount.Load(); got != 1 {
+		t.Fatalf("wake handler calls = %d, want exactly 1 for coalesced notifications", got)
+	}
+
+	// Notifications racing with shutdown are harmless and remain non-blocking.
+	owner.close()
+	for i := 0; i < 1000; i++ {
+		owner.notify()
+	}
+}
+
 func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 	cleanupStarted := make(chan struct{})
 	releaseCleanup := make(chan struct{})
