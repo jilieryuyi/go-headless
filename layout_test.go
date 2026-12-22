@@ -6519,3 +6519,48 @@ func TestLayoutDisplayContentsPromotedBFCPercentageMarginsUseMinWidthContentSize
 		t.Errorf("following sibling Y = %v, want 159", next.Content.Y)
 	}
 }
+
+
+// Stage 1252: when min-width exceeds max-width, the minimum wins and the
+// promoted BFC resolves its percentage margins against that final content size.
+func TestLayoutDisplayContentsPromotedBFCPercentageMarginsMinWidthOverridesMaxWidth(t *testing.T) {
+	source := `<html><head><style>
+		html, body { margin: 0; }
+		.parent { box-sizing: border-box; width: 200px; min-width: 500px; max-width: 400px; padding-left: 20px; padding-right: 20px; margin-top: 10px; margin-bottom: 15px; }
+		.contents { display: contents; padding: 900px; }
+		.promoted { display: flow-root; margin-top: 10%; margin-bottom: 5%; }
+		.grandchild { height: 10px; margin-top: 30px; margin-bottom: 40px; }
+		.next { height: 10px; margin-top: 5px; }
+	</style></head><body>
+		<div class="parent"><div class="contents">
+			<div style="display: contents"><div class="promoted"><div class="grandchild"></div></div></div>
+		</div></div>
+		<div class="next"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[0]
+	parent, next := body.Children[0], body.Children[1]
+	if len(parent.Children) != 1 || len(parent.Children[0].Children) != 1 {
+		t.Fatalf("unexpected promoted BFC layout tree: %+v", parent.Children)
+	}
+	promoted := parent.Children[0]
+	grandchild := promoted.Children[0]
+	if parent.Content.Width != 460 {
+		t.Errorf("parent content width = %v, want 460 because min-width overrides max-width", parent.Content.Width)
+	}
+	if promoted.MarginTop != 46 || promoted.MarginBottom != 23 {
+		t.Errorf("promoted BFC percentage margins = (%v,%v), want (46,23) from final 460px content width", promoted.MarginTop, promoted.MarginBottom)
+	}
+	if grandchild.Content.Y != 86 {
+		t.Errorf("grandchild content Y = %v, want 86", grandchild.Content.Y)
+	}
+	if parent.Content.Height != 149 {
+		t.Errorf("parent content height = %v, want 149", parent.Content.Height)
+	}
+	if next.Content.Y != 174 {
+		t.Errorf("following sibling Y = %v, want 174", next.Content.Y)
+	}
+}
