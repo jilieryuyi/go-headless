@@ -8252,12 +8252,18 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
-	if err := target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value {
-		badErrorEvents++
-		return headlessjs.Undefined()
-	}); err != nil {
-		t.Fatalf("install async error handler: %v", err)
+	_, err = session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
+		target, ok := session.bridge.elementValue(&Element{node: bad, document: doc}).(*headlessjs.Object)
+		if !ok {
+			return nil, errors.New("async script element did not resolve to an EventTarget")
+		}
+		return nil, target.Set("onerror", func(headlessjs.FunctionCall) headlessjs.Value {
+			badErrorEvents++
+			return headlessjs.Undefined()
+		})
+	})
+	if err != nil {
+		t.Fatalf("install async error handler on Runtime owner: %v", err)
 	}
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1014, candidate, session)
