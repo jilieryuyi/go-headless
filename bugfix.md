@@ -4863,3 +4863,14 @@ A follow-up review caught a Go control-flow detail in the initial timeout-race p
 - **Production assessment:** Existing control flow already implements this boundary; no production change made.
 - **Validation:** Focused repeated test and full local suite pending. CI ignored.
 - **Organization:** Existing `page_test.go`; no new test file.
+
+
+### BF-170 — In-flight Completion panic during Close must be contained and discarded once
+
+- **Target:** `pageRuntimeOwner.run` in-flight completion callback error path.
+- **Finding:** A callback already dequeued before shutdown is not part of the pending queue drain. If its host `apply` panics, the panic is converted to a callback error and should be delivered to that completion's discard callback, without running the post-apply jobs checkpoint.
+- **Invariant:** The in-flight apply runs once; its panic invokes its discard callback exactly once; shutdown still finishes; no post-stop wake/checkpoint callback runs.
+- **Regression:** Added `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce` to existing `page_test.go`, synchronizing Close while the apply callback is blocked before panicking.
+- **Production assessment:** Existing panic containment and completion dispatch implement the intended behavior; no production code change made.
+- **Validation:** Repeated focused test and full local suite pending. CI ignored.
+- **Organization:** Existing `page_test.go`; no new test file.
