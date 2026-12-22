@@ -2290,3 +2290,19 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Change:** Give each fixture node a distinct block-level semantic tag and locate it recursively by tag; separately verify the expected direct BFC ancestry. Both tests remain grouped in `layout_test.go`.
 - **Production layout code:** Unchanged pending evidence from geometry assertions.
 - **Validation:** Focused and full local tests pending; CI ignored.
+
+
+## Stage 1289 follow-up — correct wrapper content-box expectation
+
+- **Reported failure:** The height assertion observed outer/middle/wrapper/inner content heights of 400/200/70/40px, with 30px inner vertical padding and borders.
+- **Cause:** The test incorrectly expected the wrapper's content height to equal the inner content height (40px). The wrapper contains the inner border-box, whose total block-size is 40px content + 30px padding/borders = 70px. The inner min-height percentage remains unresolved; the inner content itself correctly remains 40px.
+- **Fix:** Corrected only the wrapper expected height from 40px to 70px. Kept the inner content, edge, and descendant percentage-height assertions unchanged.
+- **Production layout code:** Unchanged; the observed geometry is consistent with the fixture's box model.
+- **Validation:** Focused and full local tests pending. CI ignored.
+
+## Stage 1290 follow-up — reconcile user-reported tree-guard failure
+
+- **Reported failure:** User reports `unexpected nested BFC grandchild percentage max-height layout` at `layout_test.go:8338`.
+- **Current main inspection:** The Stage 1290 test currently uses recursive tag lookup and a direct-child ancestry check; the exact reported error string is not present in the current `main` version of `layout_test.go`.
+- **Action:** No speculative production or assertion change made. Re-run against the latest `main` commit and provide the current failure output if this guard still fails, so the actual active assertion can be fixed.
+- **Validation:** Pending. CI ignored.
