@@ -4648,3 +4648,12 @@ go test ./... -count=1 -v -timeout 300s
 | Audit Browser.Close reentrancy from OnRequest | Completed | 100% | Confirmed OnRequest dispatch checks the navigation sequence before each observer. Page.Close increments that sequence and cancels the in-flight navigation, so a reentrant Browser.Close must stop the remaining observer batch and leave the previously committed document intact. |
 | Add regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromOnRequestStopsNavigationDispatch in existing page_test.go. It verifies Browser.Close does not deadlock, the next observer is skipped, Navigate reports pre-commit supersession, and the previous Document remains committed. No new test file or production change required. |
 | Validate focused regression and full local suite | Pending user execution | 0% validation | Run the new regression and full suite. CI remains ignored. |
+
+
+### Stage 1655 — Browser.Close during CSS @import response observation (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit close reentrancy during nested stylesheet loading | Completed | 100% review | CSS imports use the navigation-sequence-aware request observer. Closing Browser from that observer invalidates the candidate navigation and causes the remaining observers to be skipped. Candidate-owned resources and the uncommitted Runtime owner are released when Navigate unwinds. |
+| Add grouped regression coverage | Implemented; validation pending | 100% implementation | Added TestBrowserCloseFromCSSImportObserverStopsCandidate to existing page_pipeline_test.go. It verifies the later observer is skipped, the candidate navigation fails, and the previously committed Document is retained. No new test file and no speculative production change. |
+| Validate focused regression and full local suite | Pending user execution | 0% validation | The user's latest full-suite pass predates this new regression. Run the focused regression and full suite before marking this stage validated. CI remains ignored. |
