@@ -4375,42 +4375,45 @@ func TestLayoutZeroMinHeightAllowsMarginCollapse(t *testing.T) {
 }
 
 func TestLayoutIndefinitePercentageMinHeightAllowsBottomMarginCollapse(t *testing.T) {
-	source := `<html><head><style>
-		html, body { margin: 0; }
-		.parent { min-height: 50%; }
-		.child { height: 10px; margin-bottom: 20px; }
-		.next { height: 5px; margin-top: 5px; }
-	</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
-	doc, err := parseDocument(strings.NewReader(source))
-	if err != nil { t.Fatal(err) }
-	boxes, err := doc.Layout(800, 600)
-	if err != nil { t.Fatal(err) }
+	tests := []struct {
+		name string
+		childMarginBottom string
+		wantParentMarginBottom float64
+		wantNextY float64
+	}{
+		{name: "positive child margin", childMarginBottom: "20px", wantParentMarginBottom: 20, wantNextY: 30},
+		{name: "negative child margin", childMarginBottom: "-15px", wantParentMarginBottom: -8, wantNextY: 2},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.parent { min-height: 50%; margin-bottom: 7px; }
+				.child { height: 10px; margin-bottom: ` + tc.childMarginBottom + `; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
 
-	var parent *LayoutBox
-	var findParent func([]*LayoutBox)
-	findParent = func(items []*LayoutBox) {
-		for _, item := range items {
-			if item.TagName == "div" && len(item.Children) == 1 &&
-				item.Children[0].TagName == "div" && item.Children[0].Content.Height == 10 {
-				parent = item
-				return
+			body := boxes[0].Children[0]
+			if len(body.Children) != 2 {
+				t.Fatalf("body children = %d, want parent and following sibling", len(body.Children))
 			}
-			findParent(item.Children)
-			if parent != nil { return }
-		}
-	}
-	findParent(boxes)
-	if parent == nil {
-		t.Fatalf("could not find unresolved-percentage parent with its 10px child: %+v", boxes)
-	}
-	if got := parent.Content.Height; got != 10 {
-		t.Errorf("parent content height = %v, want 10 after bottom-margin collapse", got)
-	}
-	if got := parent.MarginBottom; got != 20 {
-		t.Errorf("parent bottom margin = %v, want collapsed 20px child margin", got)
+			parent, next := body.Children[0], body.Children[1]
+			if got := parent.Content.Height; got != 10 {
+				t.Errorf("parent content height = %v, want 10 after bottom-margin collapse", got)
+			}
+			if got := parent.MarginBottom; got != tc.wantParentMarginBottom {
+				t.Errorf("parent bottom margin = %v, want collapsed value %v", got, tc.wantParentMarginBottom)
+			}
+			if got := next.Content.Y; got != tc.wantNextY {
+				t.Errorf("following sibling Y = %v, want %v after collapsed margin strut", got, tc.wantNextY)
+			}
+		})
 	}
 }
-
 func TestLayoutIndefinitePercentageMinHeightAllowsTopMarginCollapse(t *testing.T) {
 	source := `<html><head><style>
 		html, body { margin: 0; }
