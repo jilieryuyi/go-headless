@@ -930,3 +930,14 @@ The user reports that `go vet ./...` produced no output. This indicates no vet d
 | Fix | Removed max-height from the bottom-collapse predicate. Added a focused helper so non-zero min-height blocks bottom collapse only when the parent top edge is also adjoining with the first child's top margin. Fixed-height behavior remains controlled by the computed height gate. |
 | Regression | Extended the existing TestLayoutConstrainedHeightBlocksLastChildMarginCollapse cases in layout_test.go for positive/negative child margins under clamping max-height and positive min-height with a top border. No new test file. |
 | Validation | Source, grouped regression, roadmap, and bugfix tracking updated directly on main. Local focused/full Go tests and vet remain pending; CI ignored. |
+
+
+## BF-105 — Obsolete min-height collapse local remained after predicate refactor
+
+| Field | Details |
+|---|---|
+| Symptom | `layout.go` retained a local `minHeightAllowsMarginCollapse` declaration after the bottom-edge gate was changed to call the dedicated helper directly. The value was no longer read and caused a Go compile error (`declared and not used`). |
+| Root cause | Stage 1214 replaced the old multi-step boolean gate but left behind its former intermediate local. |
+| Fix | Removed the unused declaration. No behavior change. Confirmed that CSS 2.1 section 8.3.1 keeps first-child top-margin adjacency separate from the non-zero-min-height bottom-edge erratum; existing top-edge regression remains valid. |
+| Regression | Existing min-height tests remain grouped in `layout_test.go`, including `TestLayoutMinHeightAllowsFirstChildTopMarginCollapse`, `TestLayoutDefinitePercentageMinHeightAllowsTopButBlocksBottomMarginCollapse`, and zero/indefinite percentage cases. |
+| Validation | Cleanup and tracking committed directly on `main`; local Go tests/vet pending. CI ignored. |
