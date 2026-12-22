@@ -1387,6 +1387,7 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	var reservedSourceBytes int64
 	var acceptedMu sync.Mutex
 	acceptedCompletions := 0
+	handoffFailed := false
 	// Acknowledgements are emitted only after an accepted Runtime-owner
 	// completion has published its apply/discard result to the result stream.
 	// The coordinator uses them to distinguish finished fetches from finished
@@ -1436,6 +1437,9 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					if enqueueErr := owner.enqueueNextHostCompletion(completion); enqueueErr != nil {
 						completed.err = enqueueErr
 						publish(completed)
+						acceptedMu.Lock()
+						handoffFailed = true
+						acceptedMu.Unlock()
 						cancel()
 						return
 					}
@@ -1470,13 +1474,14 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 		var coordinatorErr error
 		acceptedMu.Lock()
 		accepted := acceptedCompletions
+		failedHandoff := handoffFailed
 		acceptedMu.Unlock()
 		// Fetch completion is not Runtime handoff completion. Keep the
 		// coordinator alive until every accepted completion has published its
 		// terminal result, unless the caller cancels first. This lets parent
 		// cancellation promptly release navigation while preserving queued
 		// results for the owner to apply or discard later.
-		for deliveredCount := 0; deliveredCount < accepted; deliveredCount++ {
+		for deliveredCount := 0; !failedHandoff && deliveredCount < accepted; deliveredCount++ {
 			if parentDone == nil {
 				<-delivered
 				continue
