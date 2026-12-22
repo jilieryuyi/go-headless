@@ -14619,6 +14619,65 @@ func TestLayoutOverflowClipEmptyDescendantMarginStrutCollapsesThrough(t *testing
 
 // Stage 1517: nested display:contents wrappers preserve empty margin chains
 // through overflow:clip, while promoted BFC descendants remain boundaries.
+// Stage 1533: overflow:clip may merge an empty descendant's top and
+// bottom margins through both edges only when inline content does not interrupt
+// either edge of the flattened child sequence.
+func TestLayoutOverflowClipEmptyThroughStrutStopsAtPromotedInlineEdges(t *testing.T) {
+	tests := []struct {
+		name string
+		before, after string
+		wantTopPositive, wantBottomPositive float64
+	}{
+		{
+			name: "leading inline blocks top edge but bottom still collapses",
+			before: `<div class="contents"><div class="contents">leading text</div></div>`,
+			wantTopPositive: 8, wantBottomPositive: 90,
+		},
+		{
+			name: "trailing inline blocks bottom edge but top still collapses",
+			after: `<div class="contents"><div class="contents"><span class="inline">trailing</span></div></div>`,
+			wantTopPositive: 20, wantBottomPositive: 10,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				html, body { margin: 0; }
+				.clip { overflow: clip; margin-top: 8px; margin-bottom: 10px; }
+				.contents { display: contents; }
+				.empty { height: 0; margin-top: 20px; margin-bottom: 90px; }
+				.inline { display: inline; }
+			</style></head><body><div class="clip">` + tc.before + `
+				<div class="contents"><div class="contents"><div class="empty"></div></div></div>
+				` + tc.after + `
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			boxes, err := doc.Layout(800, 600)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := boxes[0].Children[0]
+			if len(body.Children) != 1 || len(body.Children[0].Children) != 1 {
+				t.Fatalf("unexpected clip/empty layout structure: %+v", body)
+			}
+			clip := body.Children[0]
+			node := doc.QuerySelector(".clip").node
+			rules := collectCSSRules(doc)
+			top := emptyBlockTopMarginStrut(node, clip, rules)
+			bottom := emptyBlockBottomMarginStrut(node, clip, rules)
+			if top.positive != tc.wantTopPositive || top.negative != 0 {
+				t.Errorf("clip top-edge extrema = (+%v,%v), want (+%v,0)", top.positive, top.negative, tc.wantTopPositive)
+			}
+			if bottom.positive != tc.wantBottomPositive || bottom.negative != 0 {
+				t.Errorf("clip bottom-edge extrema = (+%v,%v), want (+%v,0)", bottom.positive, bottom.negative, tc.wantBottomPositive)
+			}
+		})
+	}
+}
+
 func TestLayoutOverflowClipEmptyMarginsThroughNestedDisplayContents(t *testing.T) {
 	tests := []struct {
 		name string
