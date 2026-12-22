@@ -13807,7 +13807,7 @@ Status: regression committed; local validation pending.
 **Status: IMPLEMENTATION AND REGRESSION CASES ADDED; FOCUSED VALIDATION PENDING.**
 
 - [x] Validate every token in `contain` rather than accepting a recognized BFC token while ignoring invalid trailing tokens.
-- [x] Reject `none` mixed with components, composite `content/strict` mixed with components, duplicate components, and the mutually exclusive `size inline-size` pair.
+- [x] Reject `none` mixed with components, composite `content/strict` mixed with components, duplicate components, and the the valid `size inline-size` pair.
 - [x] Preserve valid unordered `paint layout` classification.
 - [x] Keep all regression cases in the existing grouped BFC margin-collapse test; no new test file.
 - [ ] Run focused BFC and full local Go tests. Stages 1070–1076 are not yet validated after these changes. CI ignored.
@@ -13820,4 +13820,13 @@ Status: regression committed; local validation pending.
 - [x] Add duplicate `layout` and duplicate `paint` negative controls.
 - [x] Keep all cases in the existing grouped BFC margin-collapse test; no new test file or production change.
 - [ ] Run focused BFC and full local Go tests. Stages 1070–1077 have not yet been validated after the latest edits. CI ignored.
+
+### Stage 1236 — Correct size and inline-size containment combination
+
+**Status: IMPLEMENTATION AND REGRESSION CASES ADDED; FOCUSED VALIDATION PENDING.**
+
+- [x] Allow the valid `contain: size inline-size` component combination.
+- [x] Keep `size inline-size` alone as a non-BFC case because neither component establishes a BFC.
+- [x] Add `contain: size inline-size layout` as a positive BFC geometry case.
+- [ ] Run focused BFC and full local Go tests. Stages 1070–1078 have not been validated after these changes. CI ignored.
 
