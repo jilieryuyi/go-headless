@@ -3264,14 +3264,22 @@ func TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics(t *test
 		t.Fatal("blocking request did not start")
 	}
 
-	discardCalled := make(chan struct{}, 1)
+	discardCalled := make(chan string, 2)
 	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 		generation: 42,
 		kind:       "shutdown-discard-panic",
 		apply:      func(*headlessjs.Runtime, any, error) {},
-		discard:    func(error) { discardCalled <- struct{}{}; panic("discard callback failure") },
+		discard:    func(error) { discardCalled <- "panicking"; panic("discard callback failure") },
 	}); err != nil {
-		t.Fatalf("enqueue pending completion: %v", err)
+		t.Fatalf("enqueue panicking pending completion: %v", err)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 42,
+		kind:       "shutdown-discard-after-panic",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard:    func(error) { discardCalled <- "after-panic" },
+	}); err != nil {
+		t.Fatalf("enqueue pending completion after panicking callback: %v", err)
 	}
 	closed := make(chan struct{})
 	go func() { owner.close(); close(closed) }()
@@ -3294,10 +3302,15 @@ func TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics(t *test
 	case <-time.After(time.Second):
 		t.Fatal("owner close was stranded by discard callback panic")
 	}
-	select {
-	case <-discardCalled:
-	default:
-		t.Fatal("pending completion discard callback was not invoked")
+	for _, want := range []string{"panicking", "after-panic"} {
+		select {
+		case got := <-discardCalled:
+			if got != want {
+				t.Fatalf("discard callback order = %q, want %q", got, want)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("pending completion discard callback %q was not invoked", want)
+		}
 	}
 }
 
