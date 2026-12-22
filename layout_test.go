@@ -958,6 +958,8 @@ func TestDisplayListItemClassificationConsistency(t *testing.T) {
 		{name: "flow-root block list-item", display: "flow-root block list-item", bfc: true},
 		{name: "block list-item flow-root", display: "block list-item flow-root", bfc: true},
 		{name: "list-item block flow-root", display: "list-item block flow-root", bfc: true},
+		{name: "flow-root list-item block", display: "flow-root list-item block", bfc: true},
+		{name: "list-item flow-root block", display: "list-item flow-root block", bfc: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1162,7 +1164,10 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 		{name: "flow-root list-item", bfc: "display: flow-root list-item;"},
 		{name: "inline list-item flow-root", bfc: "display: inline list-item flow-root;"},
 		{name: "block list-item flow-root", bfc: "display: block list-item flow-root;"},
+		{name: "list-item block flow-root", bfc: "display: list-item block flow-root;"},
 		{name: "list-item flow-root block keyword order", bfc: "display: list-item flow-root block;"},
+		{name: "flow-root list-item block keyword order", bfc: "display: flow-root list-item block;"},
+		{name: "flow-root block list-item keyword order", bfc: "display: flow-root block list-item;"},
 		{name: "block flow-root list-item keyword order", bfc: "display: block flow-root list-item;"},
 		{name: "uppercase reversed display keywords", bfc: "display: FLEX BLOCK;"},
 		{name: "duplicate outer display keyword is invalid", bfc: "display: block block flow-root;", nonBFC: true},
