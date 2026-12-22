@@ -1208,8 +1208,11 @@ func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) ve
 // bottom strut into that box. The margins remain part of the containing BFC's
 // child geometry and must be retained when the empty chain is advanced.
 func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
+	if node == nil || box == nil {
+		return verticalMarginStrut{}
+	}
 	strut := newVerticalMarginStrut(box.MarginBottom)
-	if node == nil || box == nil || establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
+	if establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
 		return strut
 	}
 	last := lastInFlowBlockChild(node, rules)
@@ -1228,8 +1231,8 @@ func emptyBlockBottomMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRu
 }
 
 // emptyBlockTopMarginStrut collects the top margins along an empty block
-// chain. Bottom margins are deliberately excluded: layoutBlock propagates
-// those separately through LayoutBox.bottomMarginStrut.
+// chain. Bottom margins are collected independently by
+// emptyBlockBottomMarginStrut so both edge extrema survive intermediate boxes.
 func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
 	strut := newVerticalMarginStrut(box.MarginTop)
 	if establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
