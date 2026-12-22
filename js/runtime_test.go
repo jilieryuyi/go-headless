@@ -1838,15 +1838,18 @@ func TestUncatchableInterruptSkipsCatchAndFinally(t *testing.T) {
 	rt := New()
 	catchRan := false
 	finallyRan := false
-	if err := rt.Set("interrupt", rt.ToValue(func() {
+	interruptCallback := rt.ToValue(func() {
 		rt.Interrupt("uncatchable control-flow test")
-	})); err != nil {
+	})
+	if err := rt.Set("interrupt", interruptCallback); err != nil {
 		t.Fatalf("set interrupt callback: %v", err)
 	}
-	if err := rt.Set("markCatch", rt.ToValue(func() { catchRan = true })); err != nil {
+	catchMarker := rt.ToValue(func() { catchRan = true })
+	if err := rt.Set("markCatch", catchMarker); err != nil {
 		t.Fatalf("set catch marker: %v", err)
 	}
-	if err := rt.Set("markFinally", rt.ToValue(func() { finallyRan = true })); err != nil {
+	finallyMarker := rt.ToValue(func() { finallyRan = true })
+	if err := rt.Set("markFinally", finallyMarker); err != nil {
 		t.Fatalf("set finally marker: %v", err)
 	}
 
@@ -1885,18 +1888,22 @@ func TestUncatchableInterruptUnwindsActiveFinally(t *testing.T) {
 	innerFinallyStarted := false
 	outerCatchRan := false
 	outerFinallyRan := false
-	if err := rt.Set("interrupt", rt.ToValue(func() {
+	interruptCallback := rt.ToValue(func() {
 		rt.Interrupt("interrupt while finally is active")
-	})); err != nil {
+	})
+	if err := rt.Set("interrupt", interruptCallback); err != nil {
 		t.Fatalf("set interrupt callback: %v", err)
 	}
-	if err := rt.Set("markInnerFinally", rt.ToValue(func() { innerFinallyStarted = true })); err != nil {
+	innerFinallyMarker := rt.ToValue(func() { innerFinallyStarted = true })
+	if err := rt.Set("markInnerFinally", innerFinallyMarker); err != nil {
 		t.Fatalf("set inner finally marker: %v", err)
 	}
-	if err := rt.Set("markOuterCatch", rt.ToValue(func() { outerCatchRan = true })); err != nil {
+	outerCatchMarker := rt.ToValue(func() { outerCatchRan = true })
+	if err := rt.Set("markOuterCatch", outerCatchMarker); err != nil {
 		t.Fatalf("set outer catch marker: %v", err)
 	}
-	if err := rt.Set("markOuterFinally", rt.ToValue(func() { outerFinallyRan = true })); err != nil {
+	outerFinallyMarker := rt.ToValue(func() { outerFinallyRan = true })
+	if err := rt.Set("markOuterFinally", outerFinallyMarker); err != nil {
 		t.Fatalf("set outer finally marker: %v", err)
 	}
 
