@@ -1248,3 +1248,16 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 - CI results ignored by project instruction.
 
 - [Stage 1306 — inline-block line-boundary and atomic geometry separation](docs/development/1306-stage-inline-block-line-boundary-atomic-geometry.md)
+
+
+### Stage 1307 — inline outer document root filtering
+
+**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+
+- [x] Keep the document-level entry point strictly block-only: skip every inline-outer root, including `inline-block`, rather than promoting it to a root LayoutBox.
+- [x] Preserve atomic inline-block geometry for eligible descendants inside an already-laid-out block; do not change the Stage 1306 line-boundary rules.
+- [x] Reuse `TestDocumentLayoutSkipsAllInlineOuterDisplayRoots` in `layout_test.go`; no new test file.
+- [ ] Run the focused root-display test, the inline-content margin regressions, nested inline-block BFC regression, full local tests, and vet.
+- CI results ignored by project instruction.
+
+- [Stage 1307 — inline outer document root filtering](docs/development/1307-stage-inline-outer-document-root-filtering.md)
