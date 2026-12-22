@@ -1879,3 +1879,13 @@ The focused test diagnoses both wait points: each of the six expected terminal r
 - **Production code:** No change; focused regression only.
 - **Commits:** `b96d9e98b9fdf47cced369fc55d524ed4a9f8b55`, `e3b93ae2d8f6c7b023224b64df85946168e21b98`.
 - **Validation:** Local focused/full Go tests pending; CI ignored.
+
+
+### Stage 1170: ordinary block before nested empty-block strut
+
+- **Coverage gap:** Stage 1169 covered a preceding BFC and following ordinary block. The reverse boundary combination was not covered.
+- **Regression:** Added `TestLayoutHiddenBFCOrdinaryBlockBeforeNestedEmptyBlockStrut` in the existing `layout_test.go`: an ordinary in-flow block precedes two empty blocks promoted through nested `display: contents`; a BFC root follows them.
+- **Expected result:** The ordinary block's +20px bottom margin, empty-block margins (+30px/-5px and +35px/-8px), and following BFC's +10px top margin form a 27px gap. Both empty blocks remain zero-height; outer BFC height is 47px.
+- **Production code:** No change; regression-only.
+- **Commit:** `b5e26f430413705dae674dd378c6cd7f9c4ff9c7`.
+- **Validation:** Local focused/full Go tests pending; CI ignored.
