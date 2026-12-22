@@ -28,8 +28,8 @@ $env:GOTMPDIR = $workFull
 $env:GOCACHE = $cacheFull
 
 Write-Host "=== Disk free space (GB) ==="
-Get-PSDrive -Name C,D -ErrorAction SilentlyContinue |
-    Format-Table Name, @{Name="FreeGB"; Expression={[math]::Round($_.Free / 1GB, 2)}} -AutoSize
+Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue |
+    Format-Table Name, Root, @{Name="FreeGB"; Expression={[math]::Round($_.Free / 1GB, 2)}} -AutoSize
 
 Write-Host "=== Effective Go build paths ==="
 Write-Host "TEMP=$env:TEMP"
