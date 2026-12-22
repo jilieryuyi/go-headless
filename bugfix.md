@@ -4727,3 +4727,13 @@ go test ./... -count=1 -v -timeout 60s
 - **Production assessment:** Existing mutex-serialized allocation/publication and max-value guard appear correct. No production defect demonstrated; production code unchanged.
 - **Validation:** Implementation committed; local focused and full-suite runs pending.
 - **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
+
+
+### BF-157 — Runtime wake notification bursts and shutdown behavior
+
+- **Target:** `pageRuntimeOwner.notify` and the owner wake select case.
+- **Risk:** Bursts of job/host notifications must not block producer goroutines or cause an unbounded wake backlog; notifications after shutdown must remain harmless.
+- **Regression:** Added `TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy` in existing `page_test.go`. It holds the owner in a request, sends 1,000 notifications, checks the capacity-one wake channel contains exactly one token, releases the owner and expects one wake-handler call, then sends another burst after close.
+- **Production assessment:** Existing capacity-one channel and non-blocking send implement coalescing; no production defect demonstrated and production code unchanged.
+- **Validation:** Implementation committed; local focused and full-suite runs pending.
+- **Organization/policy:** No new test file. Focused tests use 15s; full suite uses 60s. CI ignored completely.
