@@ -1713,11 +1713,17 @@ func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budg
 
 // commitFetchedScriptResource applies navigation-visible side effects on the
 // caller's goroutine after a fetch has completed.
-func (p *Page) commitFetchedScriptResource(fetched *fetchedScriptResource, navigationSeq uint64, candidate *navigationCandidate) (string, string, error) {
+func (p *Page) commitFetchedScriptResource(ctx context.Context, fetched *fetchedScriptResource, navigationSeq uint64, candidate *navigationCandidate) (string, string, error) {
+	if ctx == nil {
+		return "", "", fmt.Errorf("%w: script commit context must not be nil", errScriptCommitInfrastructure)
+	}
 	if fetched == nil || fetched.resource == nil || fetched.finalURL == nil {
 		return "", "", fmt.Errorf("%w: fetched script resource is incomplete", errScriptCommitInfrastructure)
 	}
 	p.notifyRequest(fetched.request, fetched.response, fetched.resource.Body, navigationSeq)
+	if err := ctx.Err(); err != nil {
+		return "", "", p.navigationCancellationError(navigationSeq, fetched.finalURL.Redacted(), err)
+	}
 	if fetched.resource.StatusCode < http.StatusOK || fetched.resource.StatusCode >= http.StatusMultipleChoices {
 		return "", "", fmt.Errorf("%w: %d", errScriptHTTPStatus, fetched.resource.StatusCode)
 	}
@@ -1732,7 +1738,7 @@ func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *
 	if err != nil {
 		return "", "", err
 	}
-	return p.commitFetchedScriptResource(fetched, navigationSeq, candidate)
+	return p.commitFetchedScriptResource(ctx, fetched, navigationSeq, candidate)
 }
 
 func runPageJavaScript(ctx context.Context, runtime *headlessjs.Runtime, source string) error {
