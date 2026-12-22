@@ -12442,3 +12442,12 @@ Status: regression committed; local validation pending.
 - [x] Keep coverage in `layout_test.go`; no new test file and no production change.
 - [ ] Run the focused grouped regression and full local Go tests; inspect exact geometry if any subtest fails.
 - **Status:** regression committed; local validation pending. CI ignored.
+
+
+### Stage 1356 — nested inline element across transparent contents siblings
+
+- [x] Add the inline-element counterpart to Stage 1355: whitespace-only `display:contents` siblings surround an inline element nested through contents wrappers.
+- [x] Assert that transparent whitespace wrappers do not erase the inline-element boundary (23px expected gap).
+- [x] Reuse the existing grouped regression in `layout_test.go`; no new test file and no production change.
+- [ ] Run focused and full local Go tests; inspect exact diagnostics before any production adjustment.
+- **Status:** regression committed; local validation pending. CI ignored.
