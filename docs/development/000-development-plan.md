@@ -13047,7 +13047,7 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 - [x] Add decimal significands, signed exponents, and dppx/dpi/x scientific-notation cases to the existing grouped resolution tests.
 - [x] Cover the accepted exponent limit and both adjacent rejected exponents.
-- [ ] Await user local focused/full test result.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1941 verified.
 - [x] Ignore CI completely.
 
 
