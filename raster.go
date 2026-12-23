@@ -398,11 +398,22 @@ func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, kee
 		// avoids overflowing (to-from) for finite endpoints with large opposite
 		// signs, while assigning the clipped coordinate exactly to its plane.
 		other := func(fromValue, toValue float64) float64 {
-			value := fromValue*(1-t) + toValue*t
-			// A convex combination must remain within its endpoint interval.
-			// Floating-point rounding can violate that property by one ULP,
-			// which can move a previously clipped coordinate outside an earlier
-			// clipping plane during a later axis pass.
+			// Prefer difference-based interpolation when the delta is finite.
+			// FMA avoids rounding the product and addition separately, and
+			// avoids combining large absolute coordinates whose weighted sum
+			// can discard the small local displacement.
+			delta := toValue - fromValue
+			value := 0.0
+			if !math.IsInf(delta, 0) {
+				value = math.FMA(delta, t, fromValue)
+			} else {
+				// Opposite-sign finite endpoints can have an overflowing delta.
+				// A convex combination remains bounded in that case.
+				value = fromValue*(1-t) + toValue*t
+			}
+			// A convex interpolation must remain within its endpoint interval.
+			// Clamp a possible one-ULP excursion so later clipping passes do
+			// not move an existing vertex outside an earlier clipping plane.
 			minimum, maximum := math.Min(fromValue, toValue), math.Max(fromValue, toValue)
 			if value < minimum {
 				return minimum
