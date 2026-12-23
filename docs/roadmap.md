@@ -16449,8 +16449,19 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add EncodePNGWithText and Page.ScreenshotPNGWithText using caller-supplied matching shaper and rasterizer.
 - [x] Preserve existing text-free screenshot API.
 - [x] Test PNG decoding, text pixels and backend error propagation in raster_test.go.
-- [ ] Await user-local full-suite validation.
-- [ ] Implement a concrete font backend and verify end-to-end font rendering.
+- [x] User reports full-suite validation passed.
+- [ ] Implement a general-purpose font backend and verify end-to-end font rendering.
 - [x] Work on main; ignore CI.
+
+Implementation: `raster.go`, `raster_test.go`.
+
+## Milestone 3 increment — diagnostic bitmap font
+
+- [x] Add a bounded 3x5 bitmap font implementing both TextShaper and TextRasterizer.
+- [x] Support uppercase ASCII, digits, spaces and integer 6px font-size multiples; reject unsupported characters and sizes.
+- [x] Test metrics, mask bounds, glyph pixels and unsupported inputs in raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [ ] Add a general-purpose font backend with font selection and shaping; bitmap font is diagnostic only.
+- [x] Work directly on main; ignore CI.
 
 Implementation: `raster.go`, `raster_test.go`.
