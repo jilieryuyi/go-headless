@@ -8088,6 +8088,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reject unknown media types before applying query-level `not`, preventing invalid queries from becoming matches.
 - [x] Preserve expected behavior for `all`, `print`, `not print`, and `not all`.
 - [x] Add unknown, negated-unknown, and `only` unknown media-type cases to the existing `TestStylesheetMediaAppliesForViewport` table.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; locally verified by user (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1763 — Recognize the deprecated CSS speech media type (2026-12-23)
+
+- [x] Accept `speech` as a recognized (deprecated) CSS media type.
+- [x] Keep `speech` non-matching in this screen-oriented renderer.
+- [x] Ensure `not speech` matches and `only speech` remains non-matching.
+- [x] Add cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
