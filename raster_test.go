@@ -658,35 +658,57 @@ func TestParseRasterColorFunctionMissingComponentsAcrossSpaces(t *testing.T) {
 	for _, space := range spaces {
 		t.Run(space, func(t *testing.T) {
 			for channel := 0; channel < 3; channel++ {
-				fields := []string{"0.2", "0.3", "0.4"}
-				missing := append([]string(nil), fields...)
-				missing[channel] = "none"
-				withNone := "color(" + space + " " + strings.Join(missing, " ") + ")"
-				zero := append([]string(nil), fields...)
-				zero[channel] = "0"
-				withZero := "color(" + space + " " + strings.Join(zero, " ") + ")"
-				gotNone, err := parseRasterColor(withNone)
-				if err != nil { t.Fatalf("parseRasterColor(%q): %v", withNone, err) }
-				gotZero, err := parseRasterColor(withZero)
-				if err != nil { t.Fatalf("parseRasterColor(%q): %v", withZero, err) }
-				if gotNone != gotZero {
-					t.Errorf("missing channel %d: %q = %#v, explicit zero %q = %#v", channel+1, withNone, gotNone, withZero, gotZero)
+				for _, tc := range []struct {
+					name, zero string
+				}{
+					{"number", "0"},
+					{"percentage", "0%"},
+				} {
+					fields := []string{"0.2", "0.3", "0.4"}
+					if tc.name == "percentage" {
+						fields = []string{"20%", "30%", "40%"}
+					}
+					missingFields := append([]string(nil), fields...)
+					missingFields[channel] = "none"
+					missing := "color(" + space + " " + strings.Join(missingFields, " ") + ")"
+					zeroFields := append([]string(nil), fields...)
+					zeroFields[channel] = tc.zero
+					explicitZero := "color(" + space + " " + strings.Join(zeroFields, " ") + ")"
+					gotMissing, err := parseRasterColor(missing)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", missing, err)
+					}
+					gotZero, err := parseRasterColor(explicitZero)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", explicitZero, err)
+					}
+					if gotMissing != gotZero {
+						t.Errorf("%s channel %d: none %q = %#v, zero %q = %#v", tc.name, channel+1, missing, gotMissing, explicitZero, gotZero)
+					}
 				}
 			}
-			missingAlpha := "color(" + space + " 0.2 0.3 0.4 / none)"
-			zeroAlpha := "color(" + space + " 0.2 0.3 0.4 / 0)"
-			gotNone, err := parseRasterColor(missingAlpha)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", missingAlpha, err) }
-			gotZero, err := parseRasterColor(zeroAlpha)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", zeroAlpha, err) }
-			if gotNone != gotZero {
-				t.Errorf("missing alpha %q = %#v, explicit zero %q = %#v", missingAlpha, gotNone, zeroAlpha, gotZero)
+
+			withNone := "color(" + space + " 0.2 0.3 0.4 / none)"
+			withZero := "color(" + space + " 0.2 0.3 0.4 / 0)"
+			withoutAlpha := "color(" + space + " 0.2 0.3 0.4)"
+			gotNone, err := parseRasterColor(withNone)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", withNone, err)
+			}
+			gotZero, err := parseRasterColor(withZero)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", withZero, err)
+			}
+			gotDefault, err := parseRasterColor(withoutAlpha)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", withoutAlpha, err)
+			}
+			if gotNone.A != 0 || gotZero.A != 0 || gotDefault.A != 255 {
+				t.Errorf("alpha none=%d explicit zero=%d omitted=%d; want 0, 0, 255", gotNone.A, gotZero.A, gotDefault.A)
 			}
 		})
 	}
-}
-
-func TestParseRasterLabMissingComponents(t *testing.T) {
+}func TestParseRasterLabMissingComponents(t *testing.T) {
 	for _, tc := range []struct{ input string; want color.RGBA }{
 		{"lab(none none none)", color.RGBA{A:255}},
 		{"lch(none none none / none)", color.RGBA{}},
@@ -1648,53 +1670,6 @@ func TestParseRasterXYZNeutralGrayscaleRamp(t *testing.T) {
 
 // TestParseRasterColorFunctionMissingComponentsAcrossSpaces verifies that
 // missing color() channels and alpha resolve to zero in every supported space.
-func TestParseRasterColorFunctionMissingComponentsAcrossSpaces(t *testing.T) {
-	spaces := []string{
-		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
-		"rec2020", "xyz", "xyz-d65", "xyz-d50",
-	}
-	for _, space := range spaces {
-		t.Run(space, func(t *testing.T) {
-			for channel := 0; channel < 3; channel++ {
-				for _, tc := range []struct {
-					name, zero string
-				}{
-					{"number", "0"},
-					{"percentage", "0%"},
-				} {
-					fields := []string{"0.2", "0.3", "0.4"}
-					if tc.name == "percentage" {
-						fields = []string{"20%", "30%", "40%"}
-					}
-					fields[channel] = "none"
-					missing := "color(" + space + " " + strings.Join(fields, " ") + ")"
-					fields[channel] = tc.zero
-					explicitZero := "color(" + space + " " + strings.Join(fields, " ") + ")"
-					gotMissing, err := parseRasterColor(missing)
-					if err != nil { t.Fatalf("parseRasterColor(%q): %v", missing, err) }
-					gotZero, err := parseRasterColor(explicitZero)
-					if err != nil { t.Fatalf("parseRasterColor(%q): %v", explicitZero, err) }
-					if gotMissing != gotZero {
-						t.Errorf("%s channel %d: none %q = %#v, zero %q = %#v", tc.name, channel+1, missing, gotMissing, explicitZero, gotZero)
-					}
-				}
-			}
-
-			withNone := "color(" + space + " 0.2 0.3 0.4 / none)"
-			withZero := "color(" + space + " 0.2 0.3 0.4 / 0)"
-			withoutAlpha := "color(" + space + " 0.2 0.3 0.4)"
-			gotNone, err := parseRasterColor(withNone)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", withNone, err) }
-			gotZero, err := parseRasterColor(withZero)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", withZero, err) }
-			gotDefault, err := parseRasterColor(withoutAlpha)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", withoutAlpha, err) }
-			if gotNone.A != 0 || gotZero.A != 0 || gotDefault.A != 255 {
-				t.Errorf("alpha none=%d explicit zero=%d omitted=%d; want 0, 0, 255", gotNone.A, gotZero.A, gotDefault.A)
-			}
-		})
-	}
-}
 
 
 // TestParseRasterColorFunctionCaseInsensitiveAcrossSpaces verifies that CSS
