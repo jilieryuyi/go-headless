@@ -1696,14 +1696,15 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			return valid && cssViewportCompare(bound, rangeFields[1], actual)
 		}
 		if actual, ok := cssViewportRangeLengthFeatureValue(rangeFields[0], width, height); ok {
-			if actual < 0 { return false }
 			bound, valid := cssViewportRangeLength(rangeFields[2])
-			if !valid { return false }
+			// Negative viewport length feature values are invalid for
+			// width/height range matching, regardless of operand position.
+			if !valid || bound < 0 { return false }
 			return cssViewportCompare(actual, rangeFields[1], bound)
 		}
 		if actual, ok := cssViewportRangeLengthFeatureValue(rangeFields[2], width, height); ok {
 			bound, valid := cssViewportRangeLength(rangeFields[0])
-			if !valid { return false }
+			if !valid || bound < 0 { return false }
 			// The feature is the right-hand operand, so preserve the source
 			// comparison direction: -1px < width means bound < actual.
 			return cssViewportCompare(bound, rangeFields[1], actual)
