@@ -13284,10 +13284,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add numeric and percentage `none`-versus-zero channel comparisons for `srgb`, `srgb-linear`, `display-p3`, `a98-rgb`, `prophoto-rgb`, `rec2020`, `xyz`, `xyz-d65`, and `xyz-d50`.
 - [x] Verify `none` alpha and explicit `/ 0` produce alpha 0, while omitted alpha defaults to 255, across all supported `color()` spaces.
 - [x] Keep tests in raster_test.go; no additional test file.
-- [ ] Await user-local full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression coverage committed; tests not executed remotely. CI intentionally ignored.
+**Validation:** User-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
