@@ -5523,3 +5523,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Existing `display_list_test.go`, `DEVELOPMENT_PLAN.md`, and `bugfix.md`.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-233 — pre-line formatter retained trailing collapsible whitespace
+
+- **Failure context:** The mixed-flow pre-line integration fixture continued to request a missing shaping key after the previous fixture-only change.
+- **Root cause:** The formatter flushed its pending trailing collapsible space at end-of-input. For `white-space: pre-line`, that space is at the inline formatting context's trailing edge and must be discarded.
+- **Correction:** Discard the pending terminal space when its originating style is `pre-line`; preserve existing final-space behavior for other modeled white-space modes.
+- **Regression coverage:** Update the existing cross-DOM-boundary formatter test to expect no trailing space after `gamma`; restore the accidentally changed pre-wrap fixture to its original `three` shaping key. Keep the pre-line integration fixture keyed by `three`.
+- **Files:** Existing `inline_text.go`, `inline_text_test.go`, and `display_list_test.go`.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.
