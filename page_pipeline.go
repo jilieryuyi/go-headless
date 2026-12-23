@@ -1005,14 +1005,6 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			bound, valid := cssViewportInteger(fields[0])
 			return valid && cssViewportCompare(bound, fields[1], actual)
 		}
-		if _, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
-			_, valid := cssViewportInteger(fields[2])
-			return valid
-		}
-		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			_, valid := cssViewportInteger(fields[0])
-			return valid
-		}
 		if fields[0] == "resolution" || fields[2] == "resolution" {
 			bound := fields[2]
 			if fields[2] == "resolution" { bound = fields[0] }
@@ -1156,6 +1148,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			bound, valid := cssViewportResolution(fields[0])
 			return valid && cssViewportCompare(bound, fields[1], 1)
 		}
+		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
+			bound, valid := cssViewportInteger(fields[2])
+			return valid && cssViewportCompare(actual, fields[1], bound)
+		}
+		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			bound, valid := cssViewportInteger(fields[0])
+			return valid && cssViewportCompare(bound, fields[1], actual)
+		}
 		if actual, ok := cssViewportFeatureValue(fields[0], width, height); ok {
 			if actual < 0 { return false }
 			bound, ok := cssViewportLength(fields[2])
@@ -1184,6 +1184,13 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			cssViewportCompare(1, fields[3], upper)
 	}
 	if len(fields) == 5 {
+		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			lower, lowerOK := cssViewportInteger(fields[0])
+			upper, upperOK := cssViewportInteger(fields[4])
+			return lowerOK && upperOK &&
+				cssViewportCompare(lower, fields[1], actual) &&
+				cssViewportCompare(actual, fields[3], upper)
+		}
 		actual, ok := cssViewportFeatureValue(fields[2], width, height)
 		if !ok { return false }
 		lower, okLower := cssViewportLength(fields[0])
