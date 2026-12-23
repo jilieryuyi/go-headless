@@ -15215,7 +15215,19 @@ Implementation progress: 100%; validation: pending user confirmation.
 - [x] Verify left/top boundaries include coincident samples and right/bottom boundaries exclude them.
 - [x] Assert the exact 4/16 pixel coverage result.
 - [x] Reuse `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2198 — Antialias fractional solid border strips (2026-12-24)
+
+- [x] Preserve the existing pixel-exact fast path for integer-aligned solid border rectangles and clips.
+- [x] Use the existing 4×4 sample grid when solid border geometry or its clip has fractional edges.
+- [x] Apply half-open rectangle and clip tests per sample, then scale premultiplied source color by geometric coverage before source-over compositing.
+- [x] Add grouped half-pixel strip, fractional clip, and quarter-area regressions to `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; CI failures do not block continued development.
 
 Implementation progress: 100%; validation: pending user confirmation.
