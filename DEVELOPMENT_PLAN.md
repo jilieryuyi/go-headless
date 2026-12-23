@@ -11258,10 +11258,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add exact rational comparison for feature-first, value-first, and chained aspect-ratio range expressions.
 - [x] Preserve existing colon-form approximation compatibility.
 - [x] Add close-decimal and exponent-form regressions in the existing grouped test table.
-- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1934 verified.
+- [ ] Revalidate after the reported single-number decimal ratio compatibility correction.
 - [x] Ignore CI completely.
 
-**Validation:** User-reported full-suite pass.
+**Validation:** Earlier full-suite pass was followed by a user-reported regression; correction pending local retest.
 
 
 ### Stage 1935 — Exact CSS resolution exponent handling
@@ -11274,3 +11274,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local test feedback.
+
+
+### Stage 1936 — Aspect-ratio decimal equality compatibility correction
+
+- [x] Preserve exact rational ordering for all non-equality aspect-ratio range operators.
+- [x] Apply a narrow relative rational tolerance only to range equality, restoring repeating-decimal compatibility for `1.3333333333333333` against a 4:3 viewport.
+- [x] Add adjacent-decimal false-equality controls on both sides in the existing grouped test table.
+- [ ] Await user local test result.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local retest.
