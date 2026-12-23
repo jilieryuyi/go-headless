@@ -6935,3 +6935,7 @@ PowerShell verification:
 go test . -run '^TestNavigateStopsRedirectedCSSImportCycle$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+#### Stage 1689 test-fixture clarification
+
+- The redirect itself necessarily causes the HTTP client to request `/root.css` a second time as the redirect target. The regression therefore expects two root-endpoint hits (the original link request plus the redirect target), one `/alias.css` hit, and successful navigation. The cycle guard is expected to stop parsing/expanding the redirected ancestor response; it cannot eliminate the HTTP request required to follow the redirect.
