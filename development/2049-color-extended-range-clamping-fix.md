@@ -26,3 +26,8 @@ go test ./... -count=1 -v -timeout 300s
 ```
 
 CI results are intentionally ignored.
+
+
+## Legacy test expectation reconciliation
+
+The later full-suite run exposed stale rejection assertions from before extended-range CSS `color()` support. Finite negative/above-one channels and out-of-range alpha are now valid inputs and are clipped during conversion/output. Updated the older tests to reject malformed syntax and non-finite values only, and added a focused acceptance regression test spanning the supported color spaces. Validation remains pending.
