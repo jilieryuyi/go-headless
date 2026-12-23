@@ -109,3 +109,40 @@ func TestParseRasterColorRejectsInvalidHSL(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseRasterColorModernRGBSyntax(t *testing.T) {
+	tests := []struct {
+		name string
+		input string
+		want color.RGBA
+	}{
+		{name:"space separated integer channels", input:"rgb(255 0 128)", want:color.RGBA{R:255, B:128, A:255}},
+		{name:"space separated percentages", input:"rgb(50% 0% 100%)", want:color.RGBA{R:128, B:255, A:255}},
+		{name:"slash decimal alpha", input:"rgb(255 0 0 / 0.5)", want:color.RGBA{R:255, A:128}},
+		{name:"slash percentage alpha", input:"rgb(0 0 255 / 25%)", want:color.RGBA{B:255, A:64}},
+		{name:"rgba modern alias", input:"rgba(0 255 0 / 75%)", want:color.RGBA{G:255, A:191}},
+		{name:"modern rgb without alpha", input:"rgba(255 255 255)", want:color.RGBA{R:255, G:255, B:255, A:255}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil { t.Fatal(err) }
+			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+		})
+	}
+}
+
+func TestParseRasterColorRejectsMalformedModernRGB(t *testing.T) {
+	for _, input := range []string{
+		"rgb(1 2)", "rgb(1 2 3 /)", "rgb(1 2 3 / 0.5 / 0.2)",
+		"rgb(1, 2, 3 / 0.5)", "rgb(1 2 3 0.5)",
+		"rgb(256 0 0)", "rgb(0 0 0 / 101%)", "rgb(0 0 0 / NaN)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
+		})
+	}
+}
