@@ -14969,3 +14969,23 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2176 — Align display-list paint-order coverage with solid corner joins (2026-12-23)
+
+- [x] Update the parent-before-child regression to account for the eight triangular corner commands emitted for a four-sided solid border.
+- [x] Keep the parent background, four straight border strips, and all corner joins grouped before child background/border commands.
+- [x] Reuse the existing `display_list_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2177 — Assert the exact asymmetric left-border corner color (2026-12-23)
+
+- [x] Correct the left-corner pixel assertion to compare against opaque CSS purple `#800080` rather than requiring red to exceed blue.
+- [x] Preserve the top-owned red-corner assertion and all four asymmetric border widths/colors.
+- [x] Reuse the existing `display_list_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
