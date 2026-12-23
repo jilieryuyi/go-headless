@@ -790,13 +790,28 @@ func cssViewportLength(raw string) (float64, bool) {
 			number := strings.TrimSuffix(raw, unit.suffix)
 			if !isCSSViewportNumberToken(number) { return 0, false }
 			value, err := strconv.ParseFloat(number, 64)
-			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
+			// ParseFloat can round a non-zero decimal token below the smallest
+			// representable float64 all the way down to zero without an error.
+			// Preserve explicit zero (including 0e-999), but reject non-zero
+			// tokens that underflow to zero.
+			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) || (value == 0 && cssViewportNumberTokenHasNonZeroDigit(number)) { return 0, false }
 			converted := value * unit.factor
 			if math.IsNaN(converted) || math.IsInf(converted, 0) { return 0, false }
 			return converted, true
 		}
 	}
 	return 0, false
+}
+
+// cssViewportNumberTokenHasNonZeroDigit reports whether a validated CSS
+// number token has a non-zero significand. Exponent digits do not affect
+// whether the represented decimal value is mathematically zero.
+func cssViewportNumberTokenHasNonZeroDigit(raw string) bool {
+	for i := 0; i < len(raw); i++ {
+		if raw[i] == 'e' || raw[i] == 'E' { break }
+		if raw[i] >= '1' && raw[i] <= '9' { return true }
+	}
+	return false
 }
 
 func cssViewportRatioMatches(raw string, width, height int, feature string) bool {
