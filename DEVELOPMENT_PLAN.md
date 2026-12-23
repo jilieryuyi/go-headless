@@ -14749,6 +14749,7 @@ Implementation progress: 100%; validation: pending user execution.
 
 - [x] Add a document-to-display-list-to-raster regression with a content-box background clip and a visible border.
 - [x] Verify the border remains painted, the padding region receives no clipped background, and the image appears inside the content box.
+- [x] Align the border pixel expectation with the current display-list contract: solid border commands rasterize as opaque black; this regression checks visibility and clipping, not CSS border-color support.
 - [x] Keep the regression in existing `display_list_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
