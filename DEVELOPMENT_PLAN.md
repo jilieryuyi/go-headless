@@ -10780,7 +10780,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Remove duplicate local token-slice declaration and ensure the decoder checks for a single CSS escape introducer.
 - [x] Correct invalid Go interpreted-string literals in the existing viewport range regression table by escaping CSS backslashes for Go.
 - [x] Make the reported line 1792 robust against stale/incorrect escape spellings by constructing the CSS `\\78` sequence from separate Go string fragments.
-- [ ] Focused and full local Go test verification after parser fix and Go literal cleanup — awaiting user output. CI ignored.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23; Stage 1915 is verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10843,5 +10843,23 @@ go test ./... -count=1 -v -timeout 300s
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 180s
 go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1916 — Cover escaped aspect-ratio feature identifiers (2026-12-23)
+
+- [x] Extend the existing nested media-condition regression with escaped `aspect-ratio`, `min-aspect-ratio`, and `max-aspect-ratio` identifiers in colon syntax.
+- [x] Cover escaped feature identifiers in ascending and descending Media Queries Level 4 chained ranges.
+- [x] Assert range-identifier decoding independently from feature matching, reusing the existing `TestCSSViewportMediaTypeWithNestedConditions` test group.
+- [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; do not claim pass until reported. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportMediaTypeWithNestedConditions$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
