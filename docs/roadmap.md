@@ -17114,3 +17114,15 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Verify the current `page_pipeline_test.go` corpus uses the supported `Document.QuerySelector("html")` API; it does not call the nonexistent `Document.DocumentElement()` method. The reported line therefore corresponds to a stale or locally divergent checkout, not the current `main` file.
 - [ ] User to sync latest `main` and rerun the local full suite; no tests were run as part of this source correction.
 - [x] Direct `main`; CI results ignored.
+
+
+### P5 — User-reported full-suite verification and malformed image diagnostics (2026-12-24)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed on the previously committed revision; no repeat execution requested.
+- [x] Record that verification separately from subsequent source changes.
+- [x] Treat a successful HTTP response with undecodable raster bytes as a non-fatal image subresource failure and retain a diagnostic in `Page.ResourceErrors()`.
+- [x] Extend the existing `TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors` in `page_pipeline_test.go` to assert both HTTP 404 and malformed-image decode diagnostics; no new test file.
+- [ ] Await user-run full-suite verification for the malformed-image diagnostic change; tests were not executed during this increment.
+- [ ] Continue P5 with stylesheet/subresource failure boundaries and document commit/rollback invariants.
+- [ ] Compare representative output against a reference browser and record explicit tolerances / unsupported differences.
+- [x] Direct `main`; CI results ignored.
