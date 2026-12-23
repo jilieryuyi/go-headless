@@ -7014,3 +7014,9 @@ go test ./... -count=1 -v -timeout 300s
 
 - Stage 1691 exact-limit (128 distinct imports) and over-limit (129 distinct imports) boundary tests are covered in `TestNavigateEnforcesCSSImportCountBoundary`.
 - User reported the full local suite passed. Stage 1691 is locally verified; no production code change was required.
+
+## CSS resource loading and import limits
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct the CSS @import count boundary regression fixture | Implemented; local test confirmation pending | 90% | The generated stylesheet used a raw Go string containing escaped quotes and a literal \\n sequence, so the parser did not receive 128 distinct valid @import statements. Replaced it with a normal Go string that emits valid quoted URLs separated by actual newlines. The production limit remains 128 unique, applicable imports; the 129th is rejected during discovery before the batch fetch. |
