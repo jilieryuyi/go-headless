@@ -3042,3 +3042,54 @@ func TestParseRasterPerceptualNeutralGrayQuantization(t *testing.T) {
 	}
 }
 
+// TestParseRasterPerceptualPolarCartesianHueEquivalence checks that polar
+// LCH/OKLCH coordinates agree with their Cartesian Lab/OKLab equivalents
+// throughout a complete hue rotation, including quadrant boundaries.
+func TestParseRasterPerceptualPolarCartesianHueEquivalence(t *testing.T) {
+	for degrees := 0; degrees < 360; degrees += 15 {
+		hue := float64(degrees) * math.Pi / 180
+		labA, labB := 40*math.Cos(hue), 40*math.Sin(hue)
+		okA, okB := 0.12*math.Cos(hue), 0.12*math.Sin(hue)
+		cases := []struct {
+			name string
+			cartesian string
+			polar string
+		}{
+			{
+				name: "Lab/LCH",
+				cartesian: fmt.Sprintf("lab(65 %.12f %.12f)", labA, labB),
+				polar: fmt.Sprintf("lch(65 40 %ddeg)", degrees),
+			},
+			{
+				name: "OKLab/OKLCH",
+				cartesian: fmt.Sprintf("oklab(0.7 %.12f %.12f)", okA, okB),
+				polar: fmt.Sprintf("oklch(0.7 0.12 %ddeg)", degrees),
+			},
+		}
+		for _, tc := range cases {
+			t.Run(fmt.Sprintf("%s/%03ddeg", tc.name, degrees), func(t *testing.T) {
+				cartesian, err := parseRasterColor(tc.cartesian)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", tc.cartesian, err)
+				}
+				polar, err := parseRasterColor(tc.polar)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", tc.polar, err)
+				}
+				for channel, pair := range [][2]uint8{
+					{cartesian.R, polar.R},
+					{cartesian.G, polar.G},
+					{cartesian.B, polar.B},
+					{cartesian.A, polar.A},
+				} {
+					delta := int(pair[0]) - int(pair[1])
+					if delta < -1 || delta > 1 {
+						t.Errorf("channel %d differs: %d vs %d (±1); %q vs %q",
+							channel, pair[0], pair[1], tc.cartesian, tc.polar)
+					}
+				}
+			})
+		}
+	}
+}
+
