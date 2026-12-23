@@ -16648,7 +16648,20 @@ Implementation progress: `big.Rat.SetFloat64` cannot represent NaN or infinities
 - [x] Test exact clipping of the huge finite triangle to a unit square.
 - [x] Test the smallest-subnormal triangle, whose area correctly rounds to zero in float64.
 - [x] Reuse the existing `raster_test.go`; no additional test file.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the exact shoelace sum is finite as a rational even when its float64 conversion overflows. Since this helper returns normalized coverage capped at one, positive overflow must saturate to one rather than be treated as invalid zero area. The regression also checks that clipping huge finite input coordinates to a small viewport still yields the exact bounded area, while a mathematically positive subnormal-scale area may round to zero at the float64 API boundary.
+
+
+## Stage 2311 — Verify plane-order invariance at extreme coordinate scales (2026-12-24)
+
+- [x] Add a polygon spanning nearly the full finite float64 coordinate range.
+- [x] Clip it to a one-ULP square around 0.5, retaining an exactly representable positive area.
+- [x] Enumerate all 24 permutations of the four clipping planes.
+- [x] Verify both winding directions produce the same exact area for every permutation.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the existing plane-order permutation coverage with a distinct extreme-scale case. The input polygon spans from negative to positive `MaxFloat64`, while the surviving intersection is only one ULP wide in each dimension. The exact rational clipping result must remain invariant across all 24 plane orders and both windings. Stage 2310 is marked verified from the user's full-suite pass.
