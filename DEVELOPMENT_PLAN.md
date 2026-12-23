@@ -10828,3 +10828,20 @@ go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 1
 go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1915 — Recompute chained-range offsets after escaped-unit normalization (2026-12-23)
+
+- [x] Trace the repeated escaped-resolution failure to stale byte offsets: decoding the left dimension changes its length before the middle feature is extracted.
+- [x] Recompute the first comparison-operator position after escaped outer dimension units are decoded, before extracting and decoding the middle feature identifier.
+- [x] Correct the form-feed test's Go interpreted string to use single-backslash Go form-feed escapes, so the runtime query contains actual U+000C whitespace around the literal `or` operator.
+- [x] Keep both regressions in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- Direct `main`; ignore all CI results.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 180s
+go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
