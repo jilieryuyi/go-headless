@@ -8243,8 +8243,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Validate feature values case-insensitively where applicable and reject unsupported values.
 - [x] Cover negation of matching, non-matching, and invalid values without allowing invalid values to match.
 - [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: scan/grid are deterministic output-surface characteristics; configurable display emulation is not implemented.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1772 — Color depth and monochrome media features (2026-12-23)
+
+- [x] Record Stage 1771 complete after the user's full-suite pass report.
+- [x] Support `color`, `min-color`, and `max-color` using the raster output's 8 bits per RGB component.
+- [x] Support `monochrome`, `min-monochrome`, and `max-monochrome` with zero monochrome planes.
+- [x] Support `color-index`, `min-color-index`, and `max-color-index` with zero indexed-color planes.
+- [x] Support equality, reversed comparisons, and chained Media Queries Level 4 ranges for these integer features.
+- [x] Reject negative, fractional, malformed, and overflowing integer values; cover feature-level negation.
+- [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- Limitation: color capability values describe the renderer's 8-bit-per-channel true-color raster surface; configurable display depth is not implemented.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
