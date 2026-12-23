@@ -10810,3 +10810,85 @@ func TestRasterTopLeftSharedDiagonalOwnershipAcrossEquivalentTriangleOrderings(t
 		}
 	}
 }
+
+
+// TestRasterTopLeftSharedEdgeOwnershipAtAdjacentFloatBoundaries verifies
+// shared-edge ownership when square vertices occupy only two ULP steps,
+// including subnormal, binade-boundary, and very large coordinates.
+func TestRasterTopLeftSharedEdgeOwnershipAtAdjacentFloatBoundaries(t *testing.T) {
+	centers := []struct {
+		name  string
+		value float64
+	}{
+		{name: "zero-subnormal", value: 0},
+		{name: "smallest-normal", value: math.SmallestNonzeroFloat64 * 0x0010000000000000},
+		{name: "positive-2^52", value: math.Ldexp(1, 52)},
+		{name: "negative-2^52", value: -math.Ldexp(1, 52)},
+		{name: "positive-2^53", value: math.Ldexp(1, 53)},
+		{name: "negative-2^53", value: -math.Ldexp(1, 53)},
+		{name: "positive-2^100", value: math.Ldexp(1, 100)},
+		{name: "negative-2^100", value: -math.Ldexp(1, 100)},
+	}
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	for _, center := range centers {
+		t.Run(center.name, func(t *testing.T) {
+			x0 := center.value
+			x1 := math.Nextafter(x0, math.Inf(1))
+			x2 := math.Nextafter(x1, math.Inf(1))
+			y0, y1, y2 := x0, x1, x2
+			if !(x0 < x1 && x1 < x2) {
+				t.Fatalf("fixture is not strictly increasing: %.17g, %.17g, %.17g", x0, x1, x2)
+			}
+			triangulations := []struct {
+				name string
+				first, second [3]PaintPoint
+				samples [3]PaintPoint
+			}{
+				{
+					name: "descending-diagonal",
+					first: [3]PaintPoint{{X:x0,Y:y0},{X:x2,Y:y0},{X:x0,Y:y2}},
+					second: [3]PaintPoint{{X:x2,Y:y0},{X:x2,Y:y2},{X:x0,Y:y2}},
+					samples: [3]PaintPoint{{X:x2,Y:y0},{X:x1,Y:y1},{X:x0,Y:y2}},
+				},
+				{
+					name: "ascending-diagonal",
+					first: [3]PaintPoint{{X:x0,Y:y0},{X:x2,Y:y0},{X:x2,Y:y2}},
+					second: [3]PaintPoint{{X:x0,Y:y0},{X:x2,Y:y2},{X:x0,Y:y2}},
+					samples: [3]PaintPoint{{X:x0,Y:y0},{X:x1,Y:y1},{X:x2,Y:y2}},
+				},
+			}
+			for _, split := range triangulations {
+				t.Run(split.name, func(t *testing.T) {
+					for sampleIndex, sample := range split.samples {
+						for leftIndex, leftOrder := range permutations {
+							for rightIndex, rightOrder := range permutations {
+								triangles := [2][3]PaintPoint{split.first, split.second}
+								orders := [2][3]int{leftOrder, rightOrder}
+								owners := 0
+								for triangleIndex, triangle := range triangles {
+									order := orders[triangleIndex]
+									a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+									if edge := rasterTriangleEdge(a, b, c.X, c.Y); edge == 0 {
+										t.Fatalf("degenerate triangle in fixture: %+v", triangle)
+									} else if edge < 0 {
+										b, c = c, b
+									}
+									if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+										owners++
+									}
+								}
+								if owners != 1 {
+									t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
+										sampleIndex, sample.X, sample.Y, leftIndex, rightIndex, owners)
+								}
+							}
+						}
+					}
+				})
+			}
+		})
+	}
+}
