@@ -13924,13 +13924,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add D65 XYZ reference coordinates for sRGB cyan, magenta, and yellow.
 - [x] Verify cross-channel matrix mixing produces the expected 8-bit secondary colors.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+### Stage 2103 — Scaled XYZ secondary-primary precision (2026-12-23)
+
+- [x] Scale D65 XYZ cyan, magenta, and yellow reference coordinates through multiple linear-light intensities.
+- [x] Verify active sRGB channels match each target 8-bit level exactly and inactive channels remain zero.
+- [x] Cover dark, midtone, and highlight levels with the existing XYZ conversion path.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** XYZ secondary-primary matrix regression coverage committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** Scaled XYZ secondary-primary precision regression coverage committed; awaiting user-local execution. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZColorSpacesSecondaryPrimaries$' -count=1 -v
+go test . -run '^TestParseRasterXYZColorSpacesSecondaryPrimariesScaled$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
