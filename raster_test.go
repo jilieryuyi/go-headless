@@ -293,3 +293,47 @@ func TestParseRasterColorSRGBLinearFunction(t *testing.T) {
 		})
 	}
 }
+
+func TestParseRasterColorHWBFunction(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{name: "pure red", input: "hwb(0 0% 0%)", want: color.RGBA{R: 255, A: 255}},
+		{name: "half white red", input: "hwb(0 50% 0%)", want: color.RGBA{R: 255, G: 128, B: 128, A: 255}},
+		{name: "half black red", input: "hwb(0 0% 50%)", want: color.RGBA{R: 128, A: 255}},
+		{name: "whiteness and blackness normalize to gray", input: "hwb(240 60% 60%)", want: color.RGBA{R: 128, G: 128, B: 128, A: 255}},
+		{name: "hue units and alpha", input: "hwb(0.5turn 0% 0% / 25%)", want: color.RGBA{B: 255, A: 64}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestParseRasterColorRejectsMalformedHWBFunction(t *testing.T) {
+	for _, input := range []string{
+		"hwb(0 0%)",
+		"hwb(0 0% 0% 0%)",
+		"hwb(0 0 0%)",
+		"hwb(0 101% 0%)",
+		"hwb(0 0% -1%)",
+		"hwb(0 0% 0% /)",
+		"hwb(0 0% 0% / 0.5 / 0.2)",
+		"hwb(NaN 0% 0%)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
+		})
+	}
+}
