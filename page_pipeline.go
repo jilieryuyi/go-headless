@@ -971,6 +971,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "no-preference" || value == "more" || value == "less" || value == "custom"
 		case "prefers-reduced-transparency":
 			return value == "reduce" || value == "no-preference"
+		case "prefers-reduced-data":
+			return value == "reduce" || value == "no-preference"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1139,6 +1141,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// No platform accessibility/display preference bridge is wired into
 		// the headless renderer. These CSS initial preferences are deterministic.
 		if name == "prefers-contrast" || name == "prefers-reduced-transparency" {
+			return value == "no-preference"
+		}
+		if name == "prefers-reduced-data" {
 			return value == "no-preference"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
