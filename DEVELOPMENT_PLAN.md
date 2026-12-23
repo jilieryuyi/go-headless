@@ -11726,3 +11726,19 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1972 — Keep the exact dppx equality boundary for the `x` resolution alias (2026-12-23)
+
+- [x] Add near-threshold values above and below 1dppx using the `x` alias; both must remain unequal.
+- [x] Cover feature-first and value-first equality operands to ensure alias normalization does not activate the rounded-`dpcm` compatibility window.
+- [x] Reuse `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go`; no new test file or production change.
+- [ ] Await user-local focused and full-suite verification for Stages 1968–1972.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local verification pending. No production changes.
+
+```powershell
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
