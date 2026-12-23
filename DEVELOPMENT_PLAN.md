@@ -1,7 +1,7 @@
-## Stage 2395 — Verify subnormal ownership on a positive-five-thirds-slope shared diagonal (2026-12-24)
+## Stage 2396 — Verify subnormal ownership on a positive-four-thirds-slope shared diagonal (2026-12-24)
 
-- [x] Mark Stage 2394 passed from the user's full-suite feedback; do not rerun the full suite.
-- [x] Add the adjacent-triangle shared-edge fixture with exact slope +5/3.
+- [x] Mark Stage 2395 passed from the user's full-suite feedback; do not rerun the full suite.
+- [x] Add the adjacent-triangle shared-edge fixture with exact slope +4/3.
 - [x] Check symmetric nonzero subnormal coordinate pairs and all four signed-zero X/Y representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every shared-edge sample.
@@ -10,6 +10,21 @@
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The mirrored regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's next local test report.
+
+---
+
+## Stage 2395 — Verify subnormal ownership on a positive-five-thirds-slope shared diagonal (2026-12-24)
+
+- [x] Mark Stage 2394 passed from the user's full-suite feedback; do not rerun the full suite.
+- [x] Add the adjacent-triangle shared-edge fixture with exact slope +5/3.
+- [x] Check symmetric nonzero subnormal coordinate pairs and all four signed-zero X/Y representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every shared-edge sample.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation and validation. The mirrored regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). The user reported the complete Go test suite passed; CI results are intentionally ignored.
 
 ---
 
