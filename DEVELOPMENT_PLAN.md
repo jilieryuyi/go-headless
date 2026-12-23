@@ -12653,3 +12653,19 @@ go test ./... -count=1 -v -timeout 300s
 git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2029 — CSS hue unit adjacency (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2028.
+- [x] Reject whitespace between a hue number and its unit in legacy comma-separated HSL/HSLA; retain valid adjacent units.
+- [x] Add grouped HSL/HWB/LCH/OKLCH malformed-input and valid-hue regressions in existing raster_test.go; no new test file.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Source and regression cases committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterHueUnitAdjacency$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
