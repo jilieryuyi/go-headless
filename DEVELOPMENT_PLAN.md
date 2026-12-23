@@ -10248,7 +10248,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add ascending and descending aspect-ratio range-chain cases to the existing stylesheet media-query test table.
 - [x] Cover inclusive/exclusive upper and lower boundaries, values outside the interval, and unavailable zero-sized viewport dimensions.
 - [x] Reuse `TestStylesheetMediaAppliesForViewport` in `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10284,7 +10284,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover zero-valued monochrome/color-index features, including negative bounds and strict comparisons.
 - [x] Verify fractional and exponent-form integer operands are rejected.
 - [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10301,7 +10301,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Protect the shared request-hit map in `TestNavigateCSSImportMediaUsesViewport` with a mutex because CSS imports are fetched concurrently by the navigation pipeline.
 - [x] Protect post-navigation map reads with the same mutex so the test has an explicit synchronization boundary.
 - [x] Reuse the existing `page_pipeline_test.go`; no additional test file and no production-code change.
-- [ ] Focused and full local Go test verification — awaiting user output; the reported failure is a fatal concurrent map write in the test HTTP handler.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10309,5 +10309,22 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^TestNavigateCSSImportMediaUsesViewport$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1886 — Expand integer display-feature range-chain grammar validation (2026-12-23)
+
+- [x] Extend fractional-bound rejection coverage from `color` to `monochrome`, `color-index`, and horizontal/vertical viewport segment features.
+- [x] Extend exponent-form integer rejection coverage across all integer display-feature families.
+- [x] Add mixed-direction chain rejection for monochrome, color-index, and both viewport segment features.
+- [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
