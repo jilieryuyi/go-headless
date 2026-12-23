@@ -6103,7 +6103,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 
 - **Gap:** Existing exact-midpoint cases covered both traversal directions but only one starting vertex, leaving cyclic input rotation untested.
 - **Coverage:** The existing `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` now tests all three cyclic starting vertices for both windings and all normal/subnormal midpoint fixtures.
-- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
+- **Status:** Regression committed directly to `main`; user confirmed full-suite validation passed.
 - **CI:** Ignored completely.
 
 
@@ -6111,5 +6111,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 
 - **Gap:** Exact midpoint clipping coverage exercised only the X-axis branch, leaving the symmetric Y-axis intersection path without the same focused ties-to-even assertions.
 - **Coverage:** Extended `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` to transpose the fixtures and exercise both axis values. Both windings and every cyclic starting vertex are checked for normal and subnormal positive/negative midpoint cases.
-- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
+- **Status:** Regression committed directly to `main`; user confirmed full-suite validation passed.
 - **CI:** Ignored completely.
