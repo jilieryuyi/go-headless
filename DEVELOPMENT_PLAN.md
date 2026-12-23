@@ -10145,7 +10145,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover zero-sized viewport dimensions with inclusive upper boundaries.
 - [x] Verify both feature evaluability and actual matching, including stylesheet media application.
 - [x] Reuse `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10162,7 +10162,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Fix the reversed negative-bound fast path so a zero width or height is compared as numeric zero rather than treated as unavailable.
 - [x] Keep the change local to the signed negative-lower-bound path; preserve existing boolean/min/max feature semantics.
 - [x] Reuse the existing zero-width and zero-height regression cases in `page_pipeline_test.go`.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10179,7 +10179,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Fix the five-token width/height range-chain path to compare the actual numeric viewport dimension when it is zero.
 - [x] Keep zero-dimension handling specific to range-type width/height features; leave boolean and min/max evaluation semantics unchanged.
 - [x] Reuse the existing zero-width/zero-height chain regression cases in `page_pipeline_test.go`.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10197,7 +10197,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Parse the negative lower-bound magnitude separately and compare against the signed value.
 - [x] Treat zero width/height as a valid numeric value, including inclusive upper-bound comparisons against `0px`.
 - [x] Reuse the existing chain regression tests in `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
