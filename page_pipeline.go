@@ -981,6 +981,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "none" || value == "initial-only" || value == "enabled"
 		case "update":
 			return value == "none" || value == "slow" || value == "fast"
+		case "overflow-block":
+			return value == "none" || value == "scroll" || value == "optional-paged" || value == "paged"
+		case "overflow-inline":
+			return value == "none" || value == "scroll"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1173,6 +1177,12 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// not model slow-refresh or non-updating output devices.
 		if name == "update" {
 			return value == "fast"
+		}
+		// The raster viewport can scroll in both axes, but it is not a
+		// paged-media output device. The renderer does not expose a separate
+		// non-scrollable viewport mode.
+		if name == "overflow-block" || name == "overflow-inline" {
+			return value == "scroll"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
 			return value == "none"
