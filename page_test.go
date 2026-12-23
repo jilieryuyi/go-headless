@@ -186,6 +186,7 @@ func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T)
 	importsRelease := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
 		bodies: map[string][]byte{
+			"/": []byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`),
 			"/root.css": []byte(`@import url("/first.css"); @import url("/second.css"); body { color: black; }`),
 			"/first.css": []byte("p { color: red; }"),
 			"/second.css": []byte("p { background: white; }"),
