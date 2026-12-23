@@ -309,8 +309,19 @@ func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect
 }
 
 func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, keepGreater bool) []PaintPoint {
-	if len(polygon) == 0 {
+	if len(polygon) == 0 || (axis != 0 && axis != 1) ||
+		math.IsNaN(boundary) || math.IsInf(boundary, 0) {
 		return nil
+	}
+	// Clipping assumes an ordered polygon in finite Cartesian space. A
+	// non-finite vertex can poison crossing interpolation or silently turn
+	// into a false inside/outside decision, so reject the whole polygon
+	// rather than returning a partial, potentially misleading shape.
+	for _, point := range polygon {
+		if math.IsNaN(point.X) || math.IsInf(point.X, 0) ||
+			math.IsNaN(point.Y) || math.IsInf(point.Y, 0) {
+			return nil
+		}
 	}
 	coordinate := func(point PaintPoint) float64 {
 		if axis == 0 {
