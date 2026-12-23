@@ -3602,13 +3602,29 @@ func TestRasterizeDashedAndDottedBorders(t *testing.T) {
 }
 
 func TestRasterizeBorderRejectsUnsupportedStyle(t *testing.T) {
- _,err:=RasterizeDisplayList(&DisplayList{
-  Viewport:Rect{Width:4,Height:2},
-  Items:[]PaintCommand{{Kind:PaintBorder,Rect:Rect{Width:4,Height:2},Color:"red",BorderStyle:"wavy",BorderSide:"top"}},
- })
- if err==nil || !strings.Contains(err.Error(),"unsupported border style") {
-  t.Fatalf("unsupported border style error = %v",err)
- }
+	tests := []struct {
+		name string
+		color string
+		clip Rect
+	}{
+		{name: "visible border", color: "red"},
+		{name: "transparent border", color: "transparent"},
+		{name: "fully clipped border", color: "red", clip: Rect{X: 8, Y: 8, Width: 1, Height: 1}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 4, Height: 2},
+				Items: []PaintCommand{{
+					Kind: PaintBorder, Rect: Rect{Width: 4, Height: 2},
+					ClipRect: tc.clip, Color: tc.color, BorderStyle: "wavy", BorderSide: "top",
+				}},
+			})
+			if err == nil || !strings.Contains(err.Error(), "unsupported border style") {
+				t.Fatalf("unsupported border style error = %v", err)
+			}
+		})
+	}
 }
 
 
