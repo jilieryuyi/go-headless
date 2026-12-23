@@ -8224,3 +8224,60 @@ func TestRasterExactClippedPolygonAreaHandlesExtremeFiniteCoordinates(t *testing
 	}
 }
 
+// TestRasterExactClippedPolygonAreaExtremeCoordinatesInvariantToPlaneOrder verifies plane-order invariance when a tiny result is
+// clipped from a polygon spanning nearly the entire finite float64 range.
+func TestRasterExactClippedPolygonAreaExtremeCoordinatesInvariantToPlaneOrder(t *testing.T) {
+	limit := math.MaxFloat64
+	upper := math.Nextafter(0.5, math.Inf(1))
+	side := upper - 0.5
+	points := []PaintPoint{
+		{X: -limit, Y: -limit},
+		{X: limit, Y: -limit},
+		{X: limit, Y: limit},
+		{X: -limit, Y: limit},
+	}
+	planes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.5, keepGreater: true},
+		{axis: 0, boundary: upper, keepGreater: false},
+		{axis: 1, boundary: 0.5, keepGreater: true},
+		{axis: 1, boundary: upper, keepGreater: false},
+	}
+	want := side * side
+	ordered := make([]rasterExactClipPlane, len(planes))
+	used := make([]bool, len(planes))
+	count := 0
+	var visit func(int)
+	visit = func(depth int) {
+		if depth == len(planes) {
+			count++
+			for _, reverse := range []bool{false, true} {
+				input := append([]PaintPoint(nil), points...)
+				if reverse {
+					for left, right := 0, len(input)-1; left < right; left, right = left+1, right-1 {
+						input[left], input[right] = input[right], input[left]
+					}
+				}
+				got := rasterExactClippedPolygonArea(input, ordered)
+				if got != want {
+					t.Errorf("plane order %v, reverse winding %v: area = %.17g, want %.17g",
+						ordered, reverse, got, want)
+				}
+			}
+			return
+		}
+		for i := range planes {
+			if used[i] {
+				continue
+			}
+			used[i] = true
+			ordered[depth] = planes[i]
+			visit(depth + 1)
+			used[i] = false
+		}
+	}
+	visit(0)
+	if count != 24 {
+		t.Fatalf("tested %d plane permutations, want 24", count)
+	}
+}
+
