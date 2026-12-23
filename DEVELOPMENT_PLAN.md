@@ -10775,8 +10775,9 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover escaped `dppx` dimension-unit decoding at both chained-range operands, including a hexadecimal escape whitespace terminator.
 - [x] Keep all cases in `page_pipeline_test.go`; no new test file and no production change unless regressions expose a parser defect.
 - [x] Add escaped resolution and unit range-chain cases in the existing test table.
-- [ ] Correct the regression fixtures: the initial raw strings contained doubled backslashes, which represented escaped backslash characters rather than CSS hexadecimal identifier escapes. Replace them with one backslash per CSS escape.
-- [ ] Focused and full local Go test verification after fixture correction — awaiting user output. CI ignored.
+- [x] Confirm the test fixtures contain one CSS escape introducer; the repeated failure is in production range-feature tokenization, not the Go raw strings.
+- [x] Fix chained-range feature decoding by extracting the identifier between comparison operators before whitespace tokenization, preserving hexadecimal-escape terminator whitespace.
+- [ ] Focused and full local Go test verification after parser fix — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
