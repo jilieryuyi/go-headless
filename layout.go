@@ -1093,6 +1093,16 @@ func htmlImageDimension(value string) float64 {
 	return number
 }
 
+func htmlImageAttributeDimension(node *xhtml.Node, name string) float64 {
+	if node == nil { return 0 }
+	for _, attr := range node.Attr {
+		if strings.EqualFold(attr.Key, name) {
+			return htmlImageDimension(attr.Val)
+		}
+	}
+	return 0
+}
+
 func replacedImageIntrinsicSize(node *xhtml.Node, resources map[*xhtml.Node]image.Image) (float64, float64) {
 	if !isReplacedImageElement(node) { return 0, 0 }
 	if decoded := resources[node]; decoded != nil {
@@ -1101,7 +1111,9 @@ func replacedImageIntrinsicSize(node *xhtml.Node, resources map[*xhtml.Node]imag
 			return float64(bounds.Dx()), float64(bounds.Dy())
 		}
 	}
-	return htmlImageDimension(attribute(node, "width")), htmlImageDimension(attribute(node, "height"))
+	// Read the attributes from the image node itself. These are HTML
+	// presentational dimensions, not computed CSS lengths.
+	return htmlImageAttributeDimension(node, "width"), htmlImageAttributeDimension(node, "height")
 }
 
 // shouldLayoutAtomicInlineBlock selects atomic inline boxes whose geometry
