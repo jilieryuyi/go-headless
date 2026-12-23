@@ -15485,7 +15485,17 @@ Implementation progress: all four border directions are represented in the fract
 - [x] Add horizontal and vertical mirror comparisons, mapping every output pixel back to its source pixel.
 - [x] Use non-grid-aligned vertices so the test focuses on geometric coverage symmetry rather than shared-edge tie ownership.
 - [x] Reuse `raster_test.go`; no new test file and no production rasterizer change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: transformed-geometry regression coverage added; user-confirmed full-suite validation passed.
+
+## Stage 2219 — Verify clipped border-corner winding invariance (2026-12-24)
+
+- [x] Add a fractional triangle with a fractional clip rectangle and compare all six vertex permutations.
+- [x] Verify clipping and top-left edge ownership preserve identical output regardless of triangle winding or starting vertex.
+- [x] Reuse `raster_test.go`; no new test file and no production rasterizer change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: transformed-geometry regression coverage added; validation pending user execution.
+Implementation progress: clipped winding-invariance regression added; validation pending user execution.
