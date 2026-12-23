@@ -88,13 +88,70 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
    continue
   }
   if c.Kind!=PaintBackground && c.Kind!=PaintBorder { return nil,fmt.Errorf("goheadless: unsupported paint command %q",c.Kind) }
-  if c.Kind==PaintBorder && c.BorderStyle!="" && !strings.EqualFold(c.BorderStyle,"solid") { return nil,fmt.Errorf("goheadless: unsupported border style %q",c.BorderStyle) }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   paintRect := c.Rect
   if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 { paintRect = c.ClipRect }
-  rect,ok:=rasterRect(paintRect,canvas.Bounds()); if ok && col.A>0 { premultiplied:=color.RGBA{R:uint8((uint16(col.R)*uint16(col.A)+127)/255),G:uint8((uint16(col.G)*uint16(col.A)+127)/255),B:uint8((uint16(col.B)*uint16(col.A)+127)/255),A:col.A}; draw.Draw(canvas,rect,&image.Uniform{C:premultiplied},image.Point{},draw.Over) }
+  rect,ok:=rasterRect(paintRect,canvas.Bounds())
+  if ok && col.A>0 {
+   if c.Kind==PaintBorder {
+    if err:=rasterBorder(canvas,c,rect,col); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
+   } else {
+    draw.Draw(canvas,rect,&image.Uniform{C:premultipliedRasterColor(col)},image.Point{},draw.Over)
+   }
+  }
  }
  return canvas,nil
+}
+
+
+func premultipliedRasterColor(col color.RGBA) color.RGBA {
+ return color.RGBA{
+  R:uint8((uint16(col.R)*uint16(col.A)+127)/255),
+  G:uint8((uint16(col.G)*uint16(col.A)+127)/255),
+  B:uint8((uint16(col.B)*uint16(col.A)+127)/255),
+  A:col.A,
+ }
+}
+
+// rasterBorder paints solid, dashed, or dotted border strips. Dashed segments
+// use a 3:2 dash-to-gap ratio; dotted segments use width-sized round marks.
+func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
+ style:=strings.ToLower(strings.TrimSpace(command.BorderStyle))
+ if style=="" { style="solid" }
+ if style!="solid" && style!="dashed" && style!="dotted" {
+  return fmt.Errorf("unsupported border style %q",command.BorderStyle)
+ }
+ if style=="solid" {
+  draw.Draw(dst,bounds,&image.Uniform{C:premultipliedRasterColor(col)},image.Point{},draw.Over)
+  return nil
+ }
+ thickness:=math.Min(command.Rect.Width,command.Rect.Height)
+ if thickness<=0 || math.IsNaN(thickness) || math.IsInf(thickness,0) { return nil }
+ horizontal:=strings.EqualFold(command.BorderSide,"top") || strings.EqualFold(command.BorderSide,"bottom")
+ if !horizontal && !strings.EqualFold(command.BorderSide,"left") && !strings.EqualFold(command.BorderSide,"right") {
+  return errors.New("dashed and dotted borders require a valid border side")
+ }
+ axisStart:=command.Rect.X
+ if !horizontal { axisStart=command.Rect.Y }
+ period,mark:=5*thickness,3*thickness
+ if style=="dotted" { period,mark=2*thickness,thickness }
+ source:=image.NewUniform(premultipliedRasterColor(col))
+ for y:=bounds.Min.Y;y<bounds.Max.Y;y++ {
+  for x:=bounds.Min.X;x<bounds.Max.X;x++ {
+   axis:=float64(x)+0.5
+   cross:=float64(y)+0.5
+   if !horizontal { axis,cross=cross,axis }
+   phase:=positiveModuloFloat(axis-axisStart,period)
+   paint:=phase<mark
+   if style=="dotted" {
+    center:=math.Min(phase,period-phase)
+    crossCenter:=thickness/2
+    paint=center*center+(cross-crossCenter)*(cross-crossCenter)<=(thickness/2)*(thickness/2)
+   }
+   if paint { draw.Draw(dst,image.Rect(x,y,x+1,y+1),source,image.Point{},draw.Over) }
+  }
+ }
+ return nil
 }
 
 // EncodeJPEG rasterizes a display list and encodes an opaque JPEG at the default quality.
