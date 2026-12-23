@@ -88,6 +88,7 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
    continue
   }
   if c.Kind!=PaintBackground && c.Kind!=PaintBorder { return nil,fmt.Errorf("goheadless: unsupported paint command %q",c.Kind) }
+  if c.Kind==PaintBorder { if err:=validateRasterBorderStyle(c.BorderStyle); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) } }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   paintRect := c.Rect
   if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 { paintRect = c.ClipRect }
@@ -113,19 +114,33 @@ func premultipliedRasterColor(col color.RGBA) color.RGBA {
  }
 }
 
+// validateRasterBorderStyle rejects unsupported styles before clipping or color
+// transparency can skip the rasterBorder call.
+func validateRasterBorderStyle(value string) error {
+	style := strings.ToLower(strings.TrimSpace(value))
+	if style == "" {
+		style = "solid"
+	}
+	switch style {
+	case "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset":
+		return nil
+	default:
+		return fmt.Errorf("unsupported border style %q", value)
+	}
+}
+
 // rasterBorder paints solid, dashed, dotted, double, and CSS bevel-style borders.
 func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
 	style := strings.ToLower(strings.TrimSpace(command.BorderStyle))
 	if style == "" {
 		style = "solid"
 	}
-	switch style {
-	case "solid":
+	if err := validateRasterBorderStyle(style); err != nil {
+		return err
+	}
+	if style == "solid" {
 		draw.Draw(dst, bounds, &image.Uniform{C: premultipliedRasterColor(col)}, image.Point{}, draw.Over)
 		return nil
-	case "dashed", "dotted", "double", "groove", "ridge", "inset", "outset":
-	default:
-		return fmt.Errorf("unsupported border style %q", command.BorderStyle)
 	}
 
 	thickness := math.Min(command.Rect.Width, command.Rect.Height)
