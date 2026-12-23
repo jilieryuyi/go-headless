@@ -14181,8 +14181,9 @@ Commands:
 - [x] Add PaintImage with optional source crop bounds to the display-list model.
 - [x] Rasterize images using nearest-neighbor scaling, source clipping, viewport clipping, and draw.Over alpha compositing.
 - [x] Add format decode, invalid-data, image scaling/cropping/alpha, and missing-image regressions to existing raster_test.go.
-- [ ] Await user-local focused and full-suite test feedback.
-- [ ] Integrate loaded image resources with HTML/CSS layout and display-list construction; later add animation frame timing.
+- [x] User reports full-suite Go test verification passed for bounded image decoding and low-level image paint operations.
+- [x] HTML `img[src]` fetching and decoding are connected to block-layout display-list image commands in Stage 2118.
+- [ ] Extend inline replaced-element layout/intrinsic sizing and CSS background-image resources; animated GIF frame scheduling remains later.
 - [x] Direct main-branch development; ignore CI.
 
 Validation: Implementation and tests committed; user-local execution pending.
@@ -14191,4 +14192,25 @@ Commands:
 
     git pull --ff-only origin main
     go test . -run '^(TestDecodeRasterImageSupportedFormats|TestRasterizeDisplayListImageScalingCroppingAndAlpha|TestRasterizeDisplayListRejectsMissingImage)$' -count=1 -v
+    go test ./... -count=1 -v -timeout 300s
+
+
+### Stage 2118 — Connect fetched HTML image resources to raster display lists (2026-12-23)
+
+- [x] Preserve the owning DOM node on discovered `img[src]` requests and their fetch requests.
+- [x] Decode valid fetched PNG/JPEG/GIF image payloads during candidate navigation; malformed/unsupported payloads remain non-fatal and are not painted.
+- [x] Keep decoded images on the candidate Document so navigation cancellation/supersession cannot publish stale image state.
+- [x] Emit PaintImage commands in the DOM paint traversal for image elements with supported block layout boxes.
+- [x] Add a real HTTP navigation → PNG fetch → decode → display-list → raster pixel regression and a focused Document display-list regression.
+- [ ] Extend inline replaced-element layout and intrinsic width/height/aspect-ratio sizing.
+- [ ] Discover, fetch, and paint CSS background-image URL resources.
+- [ ] Await user-local focused and full-suite test feedback.
+- [x] Direct main-branch development; ignore CI.
+
+Validation: Implementation and regressions committed; user-local execution pending.
+
+Commands:
+
+    git pull --ff-only origin main
+    go test . -run '^(TestDocumentDisplayListPaintsLoadedBlockImageAtLayoutBounds|TestNavigateDecodesAndPaintsLoadedBlockImage)$' -count=1 -v
     go test ./... -count=1 -v -timeout 300s
