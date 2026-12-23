@@ -1130,6 +1130,56 @@ func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.
 	}
 }
 
+func TestDocumentDisplayListOverflowXDoesNotClipVisibleY(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+<html><body style="margin: 0">
+<div style="width: 20px; height: 20px; overflow-x: hidden; overflow-y: visible">
+  <div style="width: 40px; height: 40px; background-color: blue"></div>
+</div>
+</body></html>`))
+	if err != nil { t.Fatal(err) }
+	list, err := doc.DisplayList(80, 80)
+	if err != nil { t.Fatal(err) }
+	for _, command := range list.Items {
+		if command.Kind != PaintBackground || command.Color != "blue" { continue }
+		want := Rect{X: 0, Y: 0, Width: 20, Height: 80}
+		if command.ClipRect != want {
+			t.Fatalf("overflow-x clip = %+v, want axis-specific clip %+v", command.ClipRect, want)
+		}
+		pixels, err := RasterizeDisplayList(list)
+		if err != nil { t.Fatal(err) }
+		below := color.RGBAModel.Convert(pixels.At(10, 30)).(color.RGBA)
+		if below.B == 0 { t.Fatalf("visible-y descendant pixel = %#v, want blue", below) }
+		return
+	}
+	t.Fatal("missing descendant background command")
+}
+
+func TestDocumentDisplayListOverflowYDoesNotClipVisibleX(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+<html><body style="margin: 0">
+<div style="width: 20px; height: 20px; overflow-x: visible; overflow-y: hidden">
+  <div style="width: 40px; height: 40px; background-color: blue"></div>
+</div>
+</body></html>`))
+	if err != nil { t.Fatal(err) }
+	list, err := doc.DisplayList(80, 80)
+	if err != nil { t.Fatal(err) }
+	for _, command := range list.Items {
+		if command.Kind != PaintBackground || command.Color != "blue" { continue }
+		want := Rect{X: 0, Y: 0, Width: 80, Height: 20}
+		if command.ClipRect != want {
+			t.Fatalf("overflow-y clip = %+v, want axis-specific clip %+v", command.ClipRect, want)
+		}
+		pixels, err := RasterizeDisplayList(list)
+		if err != nil { t.Fatal(err) }
+		right := color.RGBAModel.Convert(pixels.At(30, 10)).(color.RGBA)
+		if right.B == 0 { t.Fatalf("visible-x descendant pixel = %#v, want blue", right) }
+		return
+	}
+	t.Fatal("missing descendant background command")
+}
+
 func TestDocumentDisplayListNestedOverflowClipsIntersect(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><body style="margin: 0">
