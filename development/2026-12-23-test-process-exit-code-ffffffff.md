@@ -5,11 +5,15 @@ Target branch: `main`
 Reported command: `go test ./... -count=1 -v -timeout 300s`  
 Reported process exit code: `4294967295` (`0xFFFFFFFF`, signed 32-bit representation `-1`)
 
+## Latest recurrence (2026-12-23)
+
+The user has reported the same command failing again with exit code `4294967295`, after an intervening user-reported full-suite pass. This reopens the diagnostic item: the failure is intermittent or environment/runner-dependent until evidence shows otherwise. The repeated exit code still does not identify a Go package, test, panic, or source location. No production change has been made.
+
 ## Triage status
 
 - [x] Confirm repository target is `main` and inspect the latest committed source history.
 - [x] Classify the reported value: it is a process exit status, not a Go test assertion or named failing test.
-- [ ] Obtain the actual test-process output / crash evidence.
+- [ ] Obtain the actual test-process output / crash evidence (still required after recurrence).
 - [ ] Determine whether the process exited through an explicit `os.Exit(-1)`, a panic/runtime abort, external termination, or a shell/runner wrapper.
 - [ ] Reproduce with the smallest affected package or test, then implement a code fix only after identifying the responsible path.
 - [ ] Run the focused regression and the full local suite; record user-provided results.
@@ -45,4 +49,4 @@ go list ./... | ForEach-Object {
 
 ## Development-plan status
 
-This is a diagnostic blocker, not a completed implementation item. Progress: evidence collection 50%; root cause 0%; fix 0%; regression validation 0%. Keep the work open until a concrete failure mechanism is identified.
+This is a diagnostic blocker, not a completed implementation item. Progress: evidence collection 25%; root cause 0%; fix 0%; regression validation 0%. The prior full-suite pass did not provide a reproducible root cause and does not close this intermittent failure. Keep the work open until a concrete failure mechanism is identified.
