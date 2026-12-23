@@ -15759,7 +15759,7 @@ Implementation progress: top-left classification now uses scale-independent sign
 - [x] Restore the directed sign after evaluating the canonical edge so reversing endpoints negates the exact same floating-point result.
 - [x] Add shallow-positive and shallow-negative regressions for exact antisymmetry.
 - [x] Reuse the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: reversed shared edges now use a single canonical floating-point evaluation, preventing both adjacent triangles from classifying the same near-edge point as inside; user-confirmed full-suite validation passed.
@@ -15768,7 +15768,7 @@ Implementation progress: reversed shared edges now use a single canonical floati
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Stage 2201 — Fractional double/bevel border shade coverage | Passed in user-reported full suite | 100% | The user reported `go test ./... -count=1 -v -timeout 300s` passed after the fractional border shade coverage work. No CI results are used. |
-| Stage 2202 — Triangle edge coverage at extreme coordinate scales | Passed in user-reported full suite | 100% | Canonical edge evaluation has normalized-coordinate fallback for overflow/underflow; regressions cover `1e160`, `1e-200`, and reversed-edge antisymmetry. User confirmed the full suite passed. |
+| Stage 2202 — Triangle edge coverage at extreme coordinate scales | Passed in user-reported full suite | 100% | Exact rational determinant signs handle ambiguous float64 cases; regressions cover `1e160`, `1e-200`, and reversed-edge antisymmetry. |
 | Stage 2243 — Triangle clipping and coverage invariance under large translations | Passed in user-reported full suite | 100% | Added clipped pixel-area equivalence and translated polygon-intersection regressions at offset `1<<40`; user confirmed the full suite passed. |
 
 ## Stage 2243 — Preserve triangle clipping coverage under large integer translations (2026-12-24)
@@ -15786,7 +15786,7 @@ Implementation progress: large-translation clipped-area and local-intersection r
 - [x] Detect NaN determinants produced by overflow cancellation (Inf - Inf) and route them through normalized-coordinate evaluation.
 - [x] Restrict zero-determinant underflow fallback to tiny coordinate scales where both determinant products vanish; preserve exact collinear zeros at ordinary scales.
 - [x] Add an explicit exact-collinear-zero/top-left ownership regression in the existing raster_test.go.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: both reported raster regressions addressed in the edge evaluator; user-local validation pending.
@@ -15814,3 +15814,15 @@ Implementation progress: exact predicate fallback and focused regressions implem
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: interpolation guard and extreme-scale clipping regressions implemented; validation pending.
+
+
+## Stage 2247 — Reject non-finite polygon clipping inputs (2026-12-24)
+
+- [x] Validate the clipping axis and reject NaN or infinite clipping boundaries.
+- [x] Reject polygons containing NaN or infinite coordinates before interpolation.
+- [x] Add regressions for NaN, positive/negative infinity, and invalid axes.
+- [x] Reuse the existing raster.go and raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: fail-closed validation and focused regressions implemented; validation pending.
