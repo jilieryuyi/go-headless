@@ -9245,12 +9245,30 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert both feature validation and stylesheet matching behavior.
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
 - [x] Record user-reported full-suite success for Stage 1821.
-- [ ] Await user-local focused and full-suite verification for Stage 1822.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1822 verification accepted.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1823 — Negative operands in integer display-feature range chains (2026-12-23)
+
+- [x] Cover signed lower and upper bounds for color, monochrome, color-index, and viewport-segment range features.
+- [x] Cover ascending and descending chain directions, inclusive endpoints, and non-matching negative intervals.
+- [x] Assert syntax validation, direct feature matching, and stylesheet-level matching.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [x] Record user-reported full-suite success for Stage 1822.
+- [ ] Await user-local focused and full-suite verification for Stage 1823.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportIntegerDisplayRangeChainsWithNegativeBounds$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
