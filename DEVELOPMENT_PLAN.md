@@ -9603,3 +9603,19 @@ PowerShell verification:
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1844 — Make normalized resolution equality robust across equivalent units (2026-12-23)
+
+- [x] Add regression cases for equivalent dpcm, dpi, and dppx range equality in both operand orders.
+- [x] Preserve false results for genuinely different and negative resolution values.
+- [x] Use a scale-relative floating-point tolerance for normalized range equality, avoiding a fixed epsilon for small values.
+- [x] Verify feature syntax, matching, and stylesheet integration in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
