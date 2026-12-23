@@ -15763,3 +15763,10 @@ Implementation progress: top-left classification now uses scale-independent sign
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: reversed shared edges now use a single canonical floating-point evaluation, preventing both adjacent triangles from classifying the same near-edge point as inside; user-local validation pending.
+## Raster triangle edge robustness
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Stage 2201 — Fractional double/bevel border shade coverage | Passed in user-reported full suite | 100% | The user reported `go test ./... -count=1 -v -timeout 300s` passed after the fractional border shade coverage work. No CI results are used. |
+| Stage 2202 — Triangle edge coverage at extreme coordinate scales | Implemented; user validation pending | 100% implementation | Canonical edge evaluation now falls back to normalized coordinates when finite inputs overflow or underflow the determinant. Added large-scale (`1e160`) and small-scale (`1e-200`) coverage and reversed-edge antisymmetry regressions in the existing `raster_test.go`. No new test file. User-local full-suite verification is pending; do not rerun until requested. |
+| Next — Triangle clipping and coverage invariance under extreme translations | Planned | 0% | Extend the existing raster geometry regressions to translated finite coordinates, clip-plane intersections, and shared-edge ownership without introducing additional test files. |
