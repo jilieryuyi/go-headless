@@ -6222,3 +6222,36 @@ func TestRasterTrianglePixelIntersectionAreaHonorsFractionalClipGeometry(t *test
 		t.Fatalf("edge-only clip contact produced area %.16g, want 0", got)
 	}
 }
+
+
+// TestRasterTrianglePixelIntersectionAreaWithClipIsWindingInvariant verifies
+// that clipping and area accumulation do not depend on triangle vertex order.
+func TestRasterTrianglePixelIntersectionAreaWithClipIsWindingInvariant(t *testing.T) {
+	triangle := [3]PaintPoint{
+		{X: -0.5, Y: 0.25},
+		{X: 1.75, Y: 0.5},
+		{X: 0.25, Y: 1.75},
+	}
+	clip := Rect{X: 0.125, Y: 0.2, Width: 0.6, Height: 0.55}
+	permutations := [][3]int{
+		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
+	}
+	want := -1.0
+	for _, order := range permutations {
+		got := rasterTrianglePixelIntersectionArea(
+			triangle[order[0]], triangle[order[1]], triangle[order[2]],
+			0, 0, clip, true,
+		)
+		if math.IsNaN(got) || math.IsInf(got, 0) || got <= 0 || got > 1 {
+			t.Fatalf("permutation %v produced invalid intersection area %g", order, got)
+		}
+		if want < 0 {
+			want = got
+			continue
+		}
+		if math.Abs(got-want) > 1e-12 {
+			t.Errorf("permutation %v produced area %.16g, want %.16g", order, got, want)
+		}
+	}
+}
