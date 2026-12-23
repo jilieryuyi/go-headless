@@ -1039,6 +1039,38 @@ func TestDocumentDisplayListResolvesBackgroundPropertiesPerLayer(t *testing.T) {
 	}
 }
 
+// Four-value background-position edge offsets must survive style resolution
+// and reach the generated paint command relative to the selected origin box.
+func TestDocumentDisplayListAppliesBackgroundPositionEdgeOffsets(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		html,body{margin:0} #tile{width:10px;height:8px;
+		background-image:url('/tile.png');background-repeat:no-repeat;
+		background-size:3px 2px;background-position:right 2px bottom 1px;
+		padding:2px;border:1px solid black;background-origin:padding-box}
+	</style></head><body><div id="tile"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node := doc.QuerySelector("#tile").node
+	tile := image.NewRGBA(image.Rect(0, 0, 3, 2))
+	doc.setBackgroundImageResource(node, tile)
+	list, err := doc.DisplayList(20, 16)
+	if err != nil { t.Fatal(err) }
+	var command *PaintCommand
+	for i := range list.Items {
+		item := &list.Items[i]
+		if item.Kind == PaintImage && item.TagName == "div" { command = item; break }
+	}
+	if command == nil { t.Fatal("missing background image paint command") }
+	if command.TileOffsetX != 9 || command.TileOffsetY != 9 {
+		t.Errorf("edge-offset tile position = (%v,%v), want (9,9)", command.TileOffsetX, command.TileOffsetY)
+	}
+	if got, want := command.Rect, (Rect{X:1,Y:1,Width:14,Height:12}); got != want {
+		t.Errorf("positioning area = %+v, want padding box %+v", got, want)
+	}
+	if command.RepeatX || command.RepeatY {
+		t.Errorf("repeat axes = (%v,%v), want (false,false)", command.RepeatX, command.RepeatY)
+	}
+}
+
 // Cover and contain sizing must resolve against the selected background positioning area
 // and carry the centered crop/letterbox offset into the paint command.
 func TestDocumentDisplayListAppliesCSSBackgroundCoverAndContain(t *testing.T) {
