@@ -13903,13 +13903,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify independent clipping at the lower and upper channel boundaries.
 - [x] Verify in-range channel values survive conversion and the D65 alias remains equivalent.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+### Stage 2101 — D50 Bradford adaptation equivalence (2026-12-23)
+
+- [x] Generate D50 XYZ samples by applying the inverse Bradford adaptation to known D65 coordinates.
+- [x] Compare D50 and D65 raster outputs for white, sRGB primary reference values, mixed in-gamut values, and extended-range values.
+- [x] Verify adaptation consistency at the final 8-bit output boundary.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** XYZ matrix gamut-clipping regression coverage committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** D50 Bradford-equivalence regression coverage committed; awaiting user-local execution. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZColorSpacesMatrixGamutClipping$' -count=1 -v
+go test . -run '^TestParseRasterXYZD50BradfordAdaptationMatchesD65$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
