@@ -979,6 +979,11 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if body == "resolution" {
 		return true // One output pixel per CSS pixel (1dppx).
 	}
+	// The headless user agent exposes no browser-chrome navigation controls.
+	// The discrete feature is valid in boolean context, but its value is none.
+	if body == "nav-controls" {
+		return true
+	}
 	if actual, ok := cssViewportDisplayFeatureValue(body); ok {
 		return actual > 0
 	}
@@ -1036,6 +1041,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "progressive" || value == "interlace"
 		case "grid":
 			return value == "0" || value == "1"
+		case "nav-controls":
+			return value == "none" || value == "back"
 		default:
 			if _, _, isDisplayFeature := cssViewportDisplayFeatureName(name); isDisplayFeature {
 				_, valid := cssViewportInteger(value)
@@ -1288,6 +1295,10 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if name == "grid" {
 			return value == "0"
+		}
+		// This renderer has no visible browser chrome or discoverable back button.
+		if name == "nav-controls" {
+			return value == "none"
 		}
 		if _, _, isDisplayFeature := cssViewportDisplayFeatureName(name); isDisplayFeature {
 			return cssViewportDisplayFeatureMatches(name, value)
