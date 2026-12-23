@@ -15583,6 +15583,18 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Recognize bare `(width)` and `(height)` | Implemented; local verification pending | 100% implementation | Case-insensitive feature names. |
 | Require an available non-zero viewport dimension | Implemented; local verification pending | 100% implementation | Missing dimensions remain false, including under feature-level negation. |
 | Cover boolean and unavailable-dimension cases | Implemented; local verification pending | 100% implementation | Reuses the existing viewport media test table. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | User reported all tests passed after Stage 1754 changes; CI ignored. |
 
 - [Stage 1754 record](development/1754-css-media-boolean-width-height.md)
+
+
+### Stage 1755 — Boolean aspect-ratio media feature
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize bare `(aspect-ratio)` | Implemented; local verification pending | 100% implementation | Boolean range context is supported. |
+| Require both viewport dimensions | Implemented; local verification pending | 100% implementation | Missing width or height remains false, including under feature-level negation. |
+| Cover case-insensitive and unavailable-dimension cases | Implemented; local verification pending | 100% implementation | Reuses the existing viewport media test table. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1755 record](development/1755-css-media-boolean-aspect-ratio.md)
