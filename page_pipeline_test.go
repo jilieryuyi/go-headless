@@ -12758,6 +12758,15 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		want    bool
 	}{
 		{name: "aspect ratio equality feature first", feature: "(aspect-ratio = 4/3)", valid: true, want: true},
+		{name: "positive sign in feature-first length", feature: "(width >= +6e2px)", valid: true, want: true},
+		{name: "positive sign in value-first length", feature: "(+600px <= width)", valid: true, want: true},
+		{name: "fractional exponent length", feature: "(width > .5e3px)", valid: true, want: true},
+		{name: "fractional exponent exact equality", feature: "(.8e3px = width)", valid: true, want: true},
+		{name: "unitless zero range bound", feature: "(width >= 0)", valid: true, want: true},
+		{name: "positive unitless zero range bound", feature: "(+0 = width)", valid: true, want: false},
+		{name: "missing numeric significand", feature: "(width >= +px)", valid: false, want: false},
+		{name: "incomplete exponent", feature: "(width >= 1e+px)", valid: false, want: false},
+		{name: "multiple decimal points", feature: "(width >= 1..0px)", valid: false, want: false},
 		{name: "aspect ratio equality value first", feature: "(4/3 = aspect-ratio)", valid: true, want: true},
 		{name: "aspect ratio greater feature first", feature: "(aspect-ratio > 1/1)", valid: true, want: true},
 		{name: "aspect ratio less value first", feature: "(1/1 < aspect-ratio)", valid: true, want: true},
