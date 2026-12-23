@@ -8776,7 +8776,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve the specified false-in-negative-range semantics through colon equality, `min-` / `max-`, simple comparisons, and chained comparisons.
 - [x] Correct the remaining chain-validator restriction so viewport-segment range expressions accept `=` operators consistently.
 - [x] Add positive/negative comparison, reversed comparison, chained range, prefix, and `not` coverage to the existing `TestCSSViewportDisplayFeatureRangeNegation` and viewport-segment tests.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Specification: https://www.w3.org/TR/mediaqueries-5/#media-features
 - Direct `main`; ignore all CI results.
 
@@ -8791,7 +8791,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Validate chained integer display-feature ranges by feature-name recognition, operator validation, and bound parsing, independently of the feature's runtime value.
 - [x] Correct the viewport-segment regression expectations against Media Queries Level 4 grammar: a feature-leading five-token chain is invalid; a feature-middle chain is valid and matches only when both comparisons are true. Remove duplicate cases.
-- [ ] Await user-local focused and full-suite verification after correcting the test expectations.
+- [x] User reported full suite passed after the regression expectation corrections (2026-12-23).
 - Specification: Media Queries Level 4 range-context grammar and Media Queries Level 5 viewport-segment features: https://www.w3.org/TR/mediaqueries-4/#mq-range-context and https://www.w3.org/TR/mediaqueries-5/#horizontal-viewport-segments
 - Direct `main`; ignore all CI results.
 
