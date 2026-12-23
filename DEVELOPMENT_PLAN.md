@@ -8550,3 +8550,19 @@ go test . -run '^TestCSSViewportSegmentCountMediaFeatures$' -count=50 -v -timeou
 go test ./... -count=1 -v -timeout 300s
 ```
 
+### Bugfix 1783-B — Enforce invalid `=` rejection before CSS feature dispatch (2026-12-23)
+
+- [x] Add an early syntax guard in `cssViewportFeatureCanEvaluate` for three-token and chained five-token range expressions containing `=`.
+- [x] Add the same early guard in `cssViewportFeatureMatches`, before specialized and generic feature evaluators.
+- [x] Extend the existing `TestCSSViewportSegmentCountMediaFeatures` table with reversed and chained invalid equality forms; keep tests in `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Follow-up rationale: the first fix relied on the shared operator validator in the expected range branches, but the reported failure demonstrates that another evaluation path can still accept the malformed token. The new guards reject it at the parser-dispatch boundary, independently of feature type or later comparison behavior.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportSegmentCountMediaFeatures$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
