@@ -12972,3 +12972,11 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Add malformed numeric-token controls; no new test file.
 - [ ] Await user local test result.
 - [x] Ignore CI completely.
+
+
+### Stage 1933 — CSS aspect-ratio numeric grammar in media ranges
+
+- [x] Add single-number ratio, exponent, and signed operand cases to existing `page_pipeline_test.go` coverage.
+- [x] Add zero-denominator, negative-numerator, and multiple-separator invalid controls.
+- [ ] Await user local test result; no Go tests run remotely.
+- [x] Ignore CI completely.
