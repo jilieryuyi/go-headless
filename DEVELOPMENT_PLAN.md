@@ -12349,3 +12349,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestParseRasterColorLabLCH|TestParseRasterColorRejectsMalformedLabLCH)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2009 — CSS OKLab and OKLCH raster colors (2026-12-23)
+
+- [x] Fix the HWB switch syntax reported in the previous build (commit b127b12).
+- [x] Parse oklab() and oklch() numeric/percentage components, hue units and optional alpha.
+- [x] Convert OKLab to linear sRGB, then encode and clip to raster gamut.
+- [x] Add grouped valid and malformed regressions in raster_test.go.
+- [ ] Await user-local full-suite validation for Stages 2008–2009.
+- [x] Work on main; ignore CI.
+
+**Validation:** Source and tests committed; no remote Go test execution.
+
+```powershell
+git pull origin main
+go test . -run '^(TestParseRasterColorOKLabOKLCH|TestParseRasterColorRejectsMalformedOKLabOKLCH)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
