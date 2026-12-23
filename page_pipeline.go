@@ -1625,7 +1625,11 @@ func cssViewportResolution(raw string) (float64, bool) {
 		number := strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix))
 		if !isCSSViewportNumberToken(number) { return 0, false }
 		value, err := strconv.ParseFloat(number, 64)
-		if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
+		// Media Queries Level 4 defines resolution as false in the negative
+		// range: negative bounds are valid syntax, but zero is not a valid
+		// <resolution> value. Keep the sign through unit conversion so range
+		// comparisons can apply the feature's negative-range semantics.
+		if err != nil || value == 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
 		converted := value * unit.factor
 		return converted, !math.IsNaN(converted) && !math.IsInf(converted, 0)
 	}
