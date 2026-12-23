@@ -1564,6 +1564,11 @@ func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
 		{"ONLY SCREEN", true}, {"ONLY PRINT", false},
 		{"NOT PRINT", true}, {"NOT SCREEN", false},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", false},
+		{"not/**/ print", true},
+		{"not/**/ screen", false},
+		{"only/**/ screen", true},
+		{"sc/**/reen", true},
+		{"screen/**/and (min-width: 600px)", false},
 		{"PRINT, ONLY SCREEN", true},
 	} {
 		if got := stylesheetMediaApplies(tc.media); got != tc.want {
@@ -1604,6 +1609,8 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		{"NOT SCREEN AND (MIN-WIDTH: 900PX)", 800, 600, true},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", 800, 600, false},
 		{"ONLY SCREEN AND (MIN-WIDTH: 700PX)", 800, 600, true},
+		{"screen /**/ and (min-width: 600px)", 800, 600, true},
+		{"screen/**/and (min-width: 600px)", 800, 600, false},
 		{"screen and (prefers-color-scheme: dark)", 800, 600, false},
 		{"screen and (min-width: 700px)", 0, 0, false},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", 0, 0, false},
