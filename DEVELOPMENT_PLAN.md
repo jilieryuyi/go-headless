@@ -12815,6 +12815,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify the sRGB transfer-curve breakpoint around 0.04045 remains monotonic and continuous at 8-bit raster output.
 - [x] Verify alpha conversion on a mixed-channel Display P3 sample.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-local full-suite validation passed. No Go tests were executed remotely.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterDisplayP3(ReferenceSamples|TransferCurveBoundary)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2041 — Wide-gamut to sRGB gamut-clipping regressions (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2040.
+- [x] Add mixed-channel Display P3 and Rec.2020 samples whose matrix conversion produces negative and above-one linear sRGB components.
+- [x] Assert deterministic clipping at both lower and upper output-gamut boundaries, including alpha preservation.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -12822,6 +12840,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterDisplayP3(ReferenceSamples|TransferCurveBoundary)$' -count=1 -v
+go test . -run '^TestParseRasterWideGamutGamutClipping$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
