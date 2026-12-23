@@ -1898,6 +1898,42 @@ func TestCSSViewportEnvironmentBlendingMediaFeature(t *testing.T) {
 	}
 }
 
+func TestCSSViewportDevicePostureMediaFeature(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
+		{"(device-posture: continuous)", true, true},
+		{"(DEVICE-POSTURE: CONTINUOUS)", true, true},
+		{"(device-posture: folded)", true, false},
+		{"(device-posture: invalid)", false, false},
+		{"(device-posture)", false, false},
+		{"(min-device-posture: continuous)", false, false},
+		{"(device-posture = continuous)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"not (device-posture: folded)", true},
+		{"not (device-posture: continuous)", false},
+		{"screen and (device-posture: continuous)", true},
+		{"screen and (device-posture: folded)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	for _, tc := range []struct {
 		media string
