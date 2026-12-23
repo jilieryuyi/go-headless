@@ -17,7 +17,7 @@ Verify that CSS import depth and count limits reject values beyond the configure
 - [x] Add exact maximum-depth acceptance coverage.
 - [x] Add exact maximum-count acceptance coverage.
 - [x] Assert request counts at both boundaries.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] User reported full-suite verification passed (2026-12-23).
 - [x] CI ignored as requested.
 
 ## Verification
