@@ -14000,6 +14000,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover positive hue wrapping beyond one revolution and equivalent negative angles.
 - [x] Verify output RGB channels remain within one 8-bit code value across equivalent representations.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported full-suite Go test passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterPerceptualHueUnitEquivalence$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2108 — Perceptual lightness monotonicity at fixed hue and chroma (2026-12-23)
+
+- [x] Add increasing-lightness ramps for representative LCH and OKLCH chromatic colors.
+- [x] Convert rasterized sRGB channels back to linear light before comparing relative luminance.
+- [x] Assert output luminance never decreases as perceptual lightness increases and opaque alpha is preserved.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
@@ -14007,6 +14025,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterPerceptualHueUnitEquivalence$' -count=1 -v
+go test . -run '^TestParseRasterPerceptualLightnessMonotonicity$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
