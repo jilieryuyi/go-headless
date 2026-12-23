@@ -1725,10 +1725,10 @@ func cssViewportDecodeFeatureNameAndValue(body string) string {
 	name = strings.TrimSpace(name)
 	value = strings.TrimSpace(value)
 	if decoded, valid := decodeCSSIdentifier(name); valid {
-		name = decoded
+		name = strings.ToLower(decoded)
 	}
 	if decoded, valid := decodeCSSIdentifier(value); valid {
-		value = decoded
+		value = strings.ToLower(decoded)
 	}
 	return name + ": " + value
 }
