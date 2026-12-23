@@ -11223,3 +11223,116 @@ func TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic(t *testing.T) {
 		t.Fatalf("unexpected extra discard callbacks: %d", got)
 	}
 }
+
+func TestPageRuntimeOwnerConcurrentCloseWaitsForPendingDiscardDrain(t *testing.T) {
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		71,
+		nil,
+		nil,
+		func(*headlessjs.Runtime) { cleanupCalls.Add(1) },
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseActiveOnce sync.Once
+	releaseActiveRequest := func() { releaseActiveOnce.Do(func() { close(releaseActive) }) }
+	defer releaseActiveRequest()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 71, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	discardStarted := make(chan struct{})
+	releaseDiscard := make(chan struct{})
+	var releaseDiscardOnce sync.Once
+	releaseDiscardCallback := func() { releaseDiscardOnce.Do(func() { close(releaseDiscard) }) }
+	defer releaseDiscardCallback()
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 71,
+		kind:       "blocked-shutdown-discard",
+		apply:      func(*headlessjs.Runtime, any, error) {},
+		discard: func(error) {
+			close(discardStarted)
+			<-releaseDiscard
+		},
+	}); err != nil {
+		t.Fatalf("enqueue pending completion: %v", err)
+	}
+
+	closeResults := make(chan int, 2)
+	startClose := func(id int) {
+		go func() {
+			owner.close()
+			closeResults <- id
+		}()
+	}
+	startClose(1)
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("first Close call did not signal shutdown")
+	}
+	startClose(2)
+
+	releaseActiveRequest()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after shutdown")
+	}
+	select {
+	case <-discardStarted:
+	case <-time.After(time.Second):
+		t.Fatal("shutdown discard callback did not start")
+	}
+
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup calls while discard callback is blocked = %d, want exactly 1", got)
+	}
+	for i := 0; i < 2; i++ {
+		select {
+		case id := <-closeResults:
+			t.Fatalf("Close caller %d returned before pending discard completed", id)
+		default:
+		}
+	}
+
+	releaseDiscardCallback()
+	seen := make(map[int]bool, 2)
+	for i := 0; i < 2; i++ {
+		select {
+		case id := <-closeResults:
+			if seen[id] {
+				t.Fatalf("Close caller %d returned more than once", id)
+			}
+			seen[id] = true
+		case <-time.After(time.Second):
+			t.Fatal("Close callers did not both return after pending discard completed")
+		}
+	}
+	if !seen[1] || !seen[2] {
+		t.Fatalf("Close caller completion set = %v, want both callers", seen)
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup calls after Close = %d, want exactly once", got)
+	}
+}
