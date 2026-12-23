@@ -2017,6 +2017,13 @@ func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 
 func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
+	// A recognized viewport feature can be syntactically valid while its
+	// runtime dimension is unavailable. Fail closed before any comparison
+	// fast path (including reversed and chained ranges) can treat zero as a
+	// usable numeric viewport value.
+	if !cssViewportFeatureValueAvailable(raw, width, height) {
+		return false
+	}
 	// Media feature names and keyword values are ASCII case-insensitive.
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
 	// Decode a complete body as one identifier when the decoded result
