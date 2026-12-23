@@ -11,16 +11,18 @@ func TestDocumentTextRunsPreserveTextAndComputedInheritedStyle(t *testing.T) {
 body { font-family: sans-serif; font-size: 18px; color: navy; white-space: pre-wrap; }
 strong { font-weight: 700; }
 .hidden { display: none; }
-</style></head><body> first <strong>second</strong><span class="hidden">hidden</span><script>not rendered</script><style>.x { color:red }</style> last
+.invisible { visibility: hidden; }
+.force-visible { visibility: visible; }
+</style></head><body> first <strong>second</strong><span class="hidden">hidden</span><script>not rendered</script><style>.x { color:red }</style><span class="invisible">not shown <b class="force-visible">shown again</b></span> last
 </body></html>`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	runs := doc.TextRuns()
-	if len(runs) != 3 {
+	if len(runs) != 4 {
 		t.Fatalf("text runs = %#v, want three visible DOM text nodes", runs)
 	}
-	if runs[0].Text != " first " || runs[1].Text != "second" || runs[2].Text != " last\n" {
+	if runs[0].Text != " first " || runs[1].Text != "second" || runs[2].Text != "shown again" || runs[3].Text != " last\n" {
 		t.Fatalf("text runs did not preserve DOM text verbatim: %#v", runs)
 	}
 	for _, run := range runs {
@@ -30,6 +32,9 @@ strong { font-weight: 700; }
 	}
 	if runs[1].Style.FontWeight != "700" {
 		t.Fatalf("strong font weight = %q, want 700", runs[1].Style.FontWeight)
+	}
+	if runs[2].Style.Visibility != "visible" {
+		t.Fatalf("visibility override = %q, want visible", runs[2].Style.Visibility)
 	}
 }
 
