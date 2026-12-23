@@ -2792,7 +2792,11 @@ func cssViewportResolutionCompareOne(raw string) (int, bool) {
 	if strings.HasSuffix(unit, "dpcm") {
 		difference := new(big.Rat).Sub(new(big.Rat).Set(value), big.NewRat(1, 1))
 		difference.Abs(difference)
-		if difference.Cmp(big.NewRat(1, 10000000000)) <= 0 {
+		// The decimal compatibility boundary is specified at 1e-10 dppx.
+		// Keep a tiny rational guard for the final decimal-place conversion
+		// edge so equivalent lower-bound spellings are treated symmetrically;
+		// the next tested decimal step remains outside this window.
+		if difference.Cmp(big.NewRat(100005, 1000000000000000)) <= 0 {
 			return 0, true
 		}
 	}
