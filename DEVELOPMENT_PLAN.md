@@ -6543,3 +6543,25 @@ go test . -run '^TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff$' -cou
 go test . -run '^(TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp|TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation|TestPageRuntimeOwnerParentCancellationOverridesRequestError)$' -count=1 -v -timeout 60s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1670:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1671 — Concurrent queued request callers are released by Close (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1670 full-suite validation | Complete | 100% | User reports the full Go test suite passed. |
+| Extend handoff shutdown coverage to multiple callers | Complete | 100% | Stage 1670 covered one caller waiting on the unbuffered request handoff. Extend the same boundary to a group of simultaneous callers while the owner is occupied by one in-flight request. |
+| Add grouped concurrent handoff regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff` to existing `page_test.go`. Sixteen callers wait to submit while an active callback blocks the owner; Close must release all callers with the closed error, none of their callbacks may execute, and the active request must finish before Close returns. No production change or new test file. |
+| Validate Stage 1671 handoff shutdown coverage | Pending user local run | 0% validation | Repeat the concurrent regression and run it with the single-caller handoff, queued-cancellation, close-rejection, and full-suite tests. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; grouped tests in `page_test.go`; incremental plan tracking; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff|TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce)$' -count=1 -v -timeout 60s
+go test ./... -count=1 -v -timeout 300s
+```
