@@ -7,6 +7,7 @@ import (
  "image"
  "image/color"
  "image/draw"
+	"image/gif"
 	"image/jpeg"
  "image/png"
  "math"
@@ -14,6 +15,46 @@ import (
  "regexp"
  "strings"
 )
+
+const maxDecodedImagePixels = 64 * 1024 * 1024
+
+// DecodeRasterImage decodes a PNG, JPEG, or GIF image after checking its
+// declared dimensions against the raster backend's pixel budget. GIF currently
+// yields its first frame; animation timing and compositing are handled later.
+func DecodeRasterImage(data []byte) (image.Image, error) {
+	if len(data) == 0 { return nil, errors.New("goheadless: image data is empty") }
+	config, format, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil { return nil, fmt.Errorf("goheadless: decode image header: %w", err) }
+	if config.Width <= 0 || config.Height <= 0 || int64(config.Width) > maxDecodedImagePixels/int64(config.Height) {
+		return nil, errors.New("goheadless: decoded image exceeds pixel budget")
+	}
+	switch format {
+	case "png", "jpeg", "gif":
+	default:
+		return nil, fmt.Errorf("goheadless: unsupported image format %q", format)
+	}
+	var decoded image.Image
+	switch format {
+	case "png":
+		decoded, err = png.Decode(bytes.NewReader(data))
+	case "jpeg":
+		decoded, err = jpeg.Decode(bytes.NewReader(data))
+	case "gif":
+		var animation *gif.GIF
+		animation, err = gif.DecodeAll(bytes.NewReader(data))
+		if err == nil {
+			if len(animation.Image) == 0 { return nil, errors.New("goheadless: GIF contains no frames") }
+			decoded = animation.Image[0]
+		}
+	}
+	if err != nil { return nil, fmt.Errorf("goheadless: decode %s image: %w", format, err) }
+	if decoded == nil { return nil, errors.New("goheadless: image decoder returned no pixels") }
+	bounds := decoded.Bounds()
+	if bounds.Empty() || int64(bounds.Dx()) > maxDecodedImagePixels/int64(bounds.Dy()) {
+		return nil, errors.New("goheadless: decoded image exceeds pixel budget")
+	}
+	return decoded, nil
+}
 
 // TextRasterizer supplies a coverage mask for one shaped text cluster.
 // Mask bounds are relative to the cluster origin at its baseline (Y grows down).
@@ -39,6 +80,11 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
  if h > 64*1024*1024 || w > (64*1024*1024)/h { return nil, errors.New("goheadless: raster viewport exceeds pixel budget") }
  canvas:=image.NewRGBA(image.Rect(0,0,int(w),int(h)))
  for i,c:=range list.Items {
+  if c.Kind==PaintImage {
+   if c.Image == nil { return nil, fmt.Errorf("goheadless: paint command %d has no image", i) }
+   if err := rasterImage(canvas, c); err != nil { return nil, fmt.Errorf("goheadless: paint command %d: %w", i, err) }
+   continue
+  }
   if c.Kind==PaintText {
    if rasterizer==nil { return nil,fmt.Errorf("goheadless: paint command %d contains text; glyph rasterizer unavailable",i) }
    if err:=rasterText(canvas,c,rasterizer); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
@@ -161,6 +207,25 @@ func EncodePNG(list *DisplayList) ([]byte,error) {
 func (p *Page) ScreenshotPNG() ([]byte,error) {
  list,err:=p.DisplayList(); if err!=nil{return nil,err}
  return EncodePNG(list)
+}
+
+func rasterImage(canvas *image.RGBA, command PaintCommand) error {
+	if canvas == nil || command.Image == nil { return errors.New("goheadless: image paint requires a canvas and image") }
+	target, ok := rasterRect(command.Rect, canvas.Bounds())
+	if !ok { return nil }
+	source := command.SourceRect
+	if source.Empty() { source = command.Image.Bounds() } else { source = source.Intersect(command.Image.Bounds()) }
+	if source.Empty() { return nil }
+	for y := target.Min.Y; y < target.Max.Y; y++ {
+		for x := target.Min.X; x < target.Max.X; x++ {
+			sx := source.Min.X + int(math.Floor((float64(x)+0.5-command.Rect.X)*float64(source.Dx())/command.Rect.Width))
+			sy := source.Min.Y + int(math.Floor((float64(y)+0.5-command.Rect.Y)*float64(source.Dy())/command.Rect.Height))
+			if sx < source.Min.X { sx = source.Min.X }; if sx >= source.Max.X { sx = source.Max.X-1 }
+			if sy < source.Min.Y { sy = source.Min.Y }; if sy >= source.Max.Y { sy = source.Max.Y-1 }
+			draw.Draw(canvas, image.Rect(x,y,x+1,y+1), command.Image, image.Pt(sx,sy), draw.Over)
+		}
+	}
+	return nil
 }
 
 func rasterRect(r Rect,b image.Rectangle)(image.Rectangle,bool) {
