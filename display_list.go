@@ -48,6 +48,8 @@ type PaintCommand struct {
 	RepeatY bool
 	TileOffsetX float64
 	TileOffsetY float64
+	TileWidth float64
+	TileHeight float64
 }
 
 // DisplayList is the deterministic, page-local sequence of paint operations
@@ -162,6 +164,7 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	backgroundImages := backgrounds[box.sourceNode]
 	repeatLayers := splitCSS(style["background-repeat"], ',')
 	positionLayers := splitCSS(style["background-position"], ',')
+	sizeLayers := splitCSS(style["background-size"], ',')
 	for i := len(backgroundImages) - 1; i >= 0; i-- {
 		decoded := backgroundImages[i]
 		if decoded == nil || paddingBox.Width <= 0 || paddingBox.Height <= 0 {
@@ -173,14 +176,17 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 			layer = layer % len(repeatLayers)
 			repeatX, repeatY = cssBackgroundRepeatAxes(repeatLayers[layer])
 		}
+		imageWidth, imageHeight := float64(decoded.Bounds().Dx()), float64(decoded.Bounds().Dy())
+		tileWidth, tileHeight := imageWidth, imageHeight
+		if len(sizeLayers) > 0 { tileWidth, tileHeight = cssBackgroundSize(sizeLayers[i%len(sizeLayers)], paddingBox.Width, paddingBox.Height, imageWidth, imageHeight) }
 		position := "0% 0%"
 		if len(positionLayers) > 0 { position = positionLayers[i%len(positionLayers)] }
-		offsetX, offsetY := cssBackgroundPositionOffset(position, paddingBox.Width, paddingBox.Height, decoded.Bounds().Dx(), decoded.Bounds().Dy())
+		offsetX, offsetY := cssBackgroundPositionOffset(position, paddingBox.Width, paddingBox.Height, tileWidth, tileHeight)
 		list.Items = append(list.Items, PaintCommand{
 			Kind: PaintImage, Rect: paddingBox, Image: decoded,
 			SourceRect: decoded.Bounds(), TagName: box.TagName,
 			TileImage: true, RepeatX: repeatX, RepeatY: repeatY,
-			TileOffsetX: offsetX, TileOffsetY: offsetY,
+			TileOffsetX: offsetX, TileOffsetY: offsetY, TileWidth: tileWidth, TileHeight: tileHeight,
 		})
 	}
 
@@ -328,4 +334,36 @@ func cssBackgroundPositionAxisOffset(value string, freeSpace float64) float64 {
  n, err := strconv.ParseFloat(value, 64)
  if err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) { return n }
  return 0
+}
+
+
+// cssBackgroundSize resolves the supported background-size subset. Zero or
+// invalid dimensions fall back to the image's intrinsic dimensions.
+func cssBackgroundSize(value string, areaWidth, areaHeight, imageWidth, imageHeight float64) (float64, float64) {
+ parts := strings.Fields(strings.ToLower(trimCSSWhitespace(value)))
+ if imageWidth <= 0 || imageHeight <= 0 { return imageWidth, imageHeight }
+ if len(parts) == 0 { return imageWidth, imageHeight }
+ switch parts[0] {
+ case "cover", "contain":
+  sx, sy := areaWidth/imageWidth, areaHeight/imageHeight
+  scale := math.Max(sx,sy); if parts[0] == "contain" { scale = math.Min(sx,sy) }
+  if math.IsNaN(scale) || math.IsInf(scale,0) || scale < 0 { return imageWidth,imageHeight }
+  return imageWidth*scale,imageHeight*scale
+ }
+ width, widthAuto := cssBackgroundSizeAxis(parts[0], areaWidth)
+ height, heightAuto := imageHeight, true
+ if len(parts) > 1 { height,heightAuto = cssBackgroundSizeAxis(parts[1],areaHeight) }
+ if widthAuto && heightAuto { return imageWidth,imageHeight }
+ if widthAuto { width = height*imageWidth/imageHeight }
+ if heightAuto { height = width*imageHeight/imageWidth }
+ if width <= 0 || height <= 0 || math.IsNaN(width) || math.IsNaN(height) || math.IsInf(width,0) || math.IsInf(height,0) { return imageWidth,imageHeight }
+ return width,height
+}
+
+func cssBackgroundSizeAxis(value string, area float64) (float64, bool) {
+ if value == "auto" { return 0,true }
+ value = strings.TrimSpace(value)
+ if strings.HasSuffix(value,"%") { n,err:=strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value,"%")),64); if err==nil { return area*n/100,false }; return 0,true }
+ if strings.HasSuffix(value,"px") { value=strings.TrimSpace(strings.TrimSuffix(value,"px")) }
+ n,err:=strconv.ParseFloat(value,64); if err!=nil { return 0,true }; return n,false
 }
