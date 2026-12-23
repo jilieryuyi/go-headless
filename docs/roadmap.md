@@ -16663,6 +16663,17 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 
 ### Next increment — Preserve stylesheet provenance through nested @import
 
+**Status: implementation committed; awaiting user-local test feedback.**
+
+- [x] Carry each imported stylesheet's final response URL alongside its parsed rules, including nested imports and redirect targets.
+- [x] Resolve relative `url()` references in imported rules against the stylesheet that authored those rules; top-level external and inline stylesheet bases remain unchanged.
+- [x] Preserve import-before-parent source order and existing cascade ordering when combining parsed rules.
+- [x] Extend the existing redirected nested-import integration test with a relative image URL from the deepest imported stylesheet.
+- [ ] User to run focused and full Go tests and report results.
+- [x] CI ignored completely per user instruction.
+
+**Implementation note:** CSS source is still retained in expanded form for diagnostics and stylesheet metadata. In parallel, expansion now retains ordered source segments paired with each segment's final stylesheet URL; CSS rules are parsed from those segments and receive their own `sourceURL`. The navigation-wide import cache stores both expanded text and cloned provenance segments.
+
 **Status: planned; implementation not started.**
 
 - [ ] Carry each imported stylesheet's final response URL alongside its parsed rules, rather than flattening imported rules into the parent stylesheet without origin metadata.
