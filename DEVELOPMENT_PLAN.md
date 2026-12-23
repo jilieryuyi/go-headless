@@ -15269,3 +15269,12 @@ Implementation progress: 100%; validation: pending user confirmation.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% regression implementation; validation: pending user execution.
+
+### Stage 2201 follow-up — compile correction (2026-12-24)
+
+- [x] Fix `raster.go` redeclaration at the dashed/dotted fractional-coverage path by reusing the existing `clipActive` variable with assignment.
+- [x] Preserve the fractional geometry calculation and shared clip-state behavior.
+- [ ] Await user-local full-suite verification after this correction.
+- [x] Direct `main`; CI results ignored.
+
+Implementation progress: 100%; validation: pending user execution.
