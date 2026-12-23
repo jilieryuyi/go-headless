@@ -3117,8 +3117,10 @@ func (d *Document) DiscoverBackgroundImageResources(baseURL *url.URL) []Resource
 			return
 		}
 		style := computeNodeStyle(node, rules)
+		imageBaseURL := computedCSSPropertyBaseURL(node, rules, "background-image")
+		if imageBaseURL == nil { imageBaseURL = baseURL }
 		for _, raw := range parseCSSImageURLs(style["background-image"]) {
-			resolved := resolveResourceURL(baseURL, raw)
+			resolved := resolveResourceURL(imageBaseURL, raw)
 			if resolved == nil {
 				continue
 			}
