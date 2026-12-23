@@ -7822,3 +7822,21 @@ PowerShell verification:
 go test . -run '^TestSplitCSSMediaAndParenthesisBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1747 — Cover escaped CSS delimiters in media-query scanning (2026-12-23)
+
+- [x] Add direct scanner coverage proving an escaped comma is not a media-list separator.
+- [x] Add direct scanner coverage proving an escaped opening parenthesis does not change nesting depth.
+- [x] Add direct scanner coverage for a hexadecimal CSS escape followed by optional whitespace before an actual `and` conjunction.
+- [x] Extend the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: verify CSS escape consumption occurs before media delimiter and parenthesis recognition, including the optional whitespace terminating a hexadecimal escape.
+- Production code is unchanged; this stage expands lexical regression coverage around the existing `consumeCSSEscape` integration.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
