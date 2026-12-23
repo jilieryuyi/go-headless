@@ -5145,3 +5145,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** Awaiting user focused/full test results; no pass claimed.
 - **CI:** Ignored completely.
 - **Production commit:** `2a8f54e5f2a2dd43f376c4f18d6c27a16ee10363`.
+
+
+### BF-193 — Media-list comma test ran with comment-adjacent identifier concatenation
+
+- **Reported failure:** The failing input was `screen/*, print */and (min-width: 600px)`.
+- **Repository check:** The current `main` version of the positive comma-in-comment fixture is `screen /*, print */ and (min-width: 600px)`, with actual whitespace around the comment. The reported input does not match the committed fixture.
+- **CSS tokenization:** Removing the comment from the reported input leaves `screenand (min-width: 600px)`; the comment does not manufacture whitespace between the media type and the `and` operator. This is correctly rejected as an invalid media query.
+- **Regression coverage:** Keep the whitespace-separated positive case and add the exact reported concatenated form as a negative case.
+- **Likely local action:** Pull the latest `main` commit before rerunning; verify `git log -1 --oneline` and confirm the test source has the whitespace-separated positive query.
+- **Validation:** Awaiting user focused/full test results; no pass claimed.
+- **CI:** Ignored completely.
