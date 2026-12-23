@@ -16186,4 +16186,14 @@ Implementation progress: adds a composition-level invariant beyond single-plane 
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: fixes a test-only fixture defect. The keep-less transformation previously negated X even when clipping the Y axis, so the generated input and expected polygons no longer represented the same half-plane geometry. No production clipping code changed.
+Implementation progress: corrected the fixture transform after the first attempted fix introduced a second mistake. The helper swaps X/Y for axis 1 before applying the negative-side reflection, so the selected clipping coordinate is X after that swap for both axes. The prior change negated Y in the already-swapped representation and reproduced the reported failures; this correction restores the consistent transformed-coordinate rule. No production clipping code changed.
+
+## Stage 2277 — Correct reflection after axis normalization in clipping fixtures (2026-12-24)
+
+- [x] Re-evaluate the failing Y-axis/keep-less fixture against the axis-swap transform.
+- [x] Apply the negative-side reflection to the normalized X coordinate after optional X/Y swapping.
+- [x] Keep all clipping directions and existing boundary/degenerate fixtures intact.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: the reported repeated failure was caused by the previous fix reflecting Y after the fixture had already swapped axes. The helper normalizes the selected axis into X first; therefore the keep-less reflection must always negate X. This is a test-fixture correction only.
