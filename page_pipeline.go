@@ -777,6 +777,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			// media type and a following logical operator. Keep this separate
 			// from ordinary identifier joining: e.g. col/*...*/or is "color".
 			identifierStart := cssMediaIdentifierStartBeforeComment(raw, i)
+			joinedEscapedIdentifierOperator := false
 			if identifierStart < i {
 				mediaTypeToken := strings.ToLower(raw[identifierStart:i])
 				// Do not decode a partial identifier ending at a comment to
@@ -784,6 +785,31 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 				// tokenization, so an escaped prefix followed by "and"/"or"
 				// continues the same identifier (for example,
 				// s\\63 reen/**/and becomes screenand), not an operator.
+				// Consume that keyword as part of the joined identifier here;
+				// this also prevents a comment from exposing it to the operator
+				// scanner as a fresh token.
+				if !previousWhitespace && strings.Contains(mediaTypeToken, "\\") {
+					operatorStart := next
+					for operatorStart < len(raw) {
+						commentEnd, anotherComment := skipCSSComment(raw, operatorStart)
+						if !anotherComment {
+							break
+						}
+						if commentEnd < 2 || raw[commentEnd-2:commentEnd] != "*/" {
+							return false
+						}
+						operatorStart = commentEnd
+					}
+					for _, operator := range []string{"and", "or"} {
+						end := operatorStart + len(operator)
+						if end <= len(raw) && strings.EqualFold(raw[operatorStart:end], operator) &&
+							(end == len(raw) || !isCSSMediaIdentifierContinuation(raw[end]) && raw[end] != '\\') {
+							joinedEscapedIdentifierOperator = true
+							i = end - 1
+							break
+						}
+					}
+				}
 				// Keep the missing-whitespace guard for literal media-type
 				// tokens such as screen/**/and.
 				isMediaType := !strings.Contains(mediaTypeToken, "\\") &&
@@ -811,7 +837,9 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			}
 			// Comments disappear but do not create whitespace. Preserve the
 			// preceding source token byte across the comment.
-			i = next - 1
+			if !joinedEscapedIdentifierOperator {
+				i = next - 1
+			}
 			continue
 		}
 
