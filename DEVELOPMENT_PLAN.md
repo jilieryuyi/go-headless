@@ -15359,3 +15359,16 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user-local full-suite result.
+
+
+## Stage 2208 — Align dotted-border regressions with circular coverage (2026-12-24)
+
+- [x] Re-evaluate the vertical 4px-thick dotted border with a 2px-long segment: the circular dot is centered at (2,2), radius 2; pixel (0,0)'s center is outside the circle and must remain clear.
+- [x] Correct the half-pixel dotted strip expectation to 6/16 covered samples (96/255 premultiplied red/alpha); keep dashed half-pixel coverage at 128.
+- [x] Keep the 1.5px-thickness circular-dot expectation at 11/16 (175), matching the current main test and rasterizer.
+- [x] Keep changes within the existing raster_test.go; no new test files.
+- [ ] Obtain the complete output for the one additional failure not included in the user's three displayed examples; current supplied diagnostics do not identify its test name or assertion.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: 100% for the three identified stale dotted-coverage expectations; overall reported batch validation remains pending the fourth failure detail and full-suite rerun. No production raster behavior changed.
