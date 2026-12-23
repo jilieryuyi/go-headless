@@ -16546,4 +16546,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 ## Raster build fix follow-up
 
 - [x] Replace nested bounds expression with four explicit coordinates in font_raster.go to avoid the reported line 74 syntax error.
-- [ ] User-local full-suite validation of this revision.
+- [x] User reports full-suite validation passed after the bounds fix.
+
+## Milestone 3 increment — quadratic contour regression
+
+- [x] Record user-reported full-suite pass after raster build fix.
+- [x] Add an off-curve first-point regression to existing font_test.go.
+- [x] Check changed coverage, preserved inner hole and antialiased edge pixels.
+- [ ] User-local full-suite validation of quadratic regression.
+- [ ] Add full page screenshot integration coverage with SFNT backend.
+- [ ] Continue font selection and broader shaping after integration coverage.
+- [x] Work directly on main; ignore CI.
