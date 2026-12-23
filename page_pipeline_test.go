@@ -3045,13 +3045,23 @@ func TestDiscoverResourcesForViewport(t *testing.T) {
 <link rel="stylesheet" href="/narrow.css" media="screen and (max-width: 699px)">
 <link rel="stylesheet" href="/portrait.css" media="(orientation: portrait)">
 <link rel="stylesheet" href="/unknown.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="/data-default.css" media="screen and (prefers-reduced-data: no-preference)">
+<link rel="stylesheet" href="/data-reduced.css" media="(prefers-reduced-data: reduce)">
+<link rel="stylesheet" href="/contrast-default.css" media="(prefers-contrast: no-preference)">
+<link rel="stylesheet" href="/data-negated.css" media="not (prefers-reduced-data: reduce)">
 </head><body></body></html>`))
 	if err != nil { t.Fatal(err) }
 	base, err := url.Parse("https://example.test/")
 	if err != nil { t.Fatal(err) }
 	got := doc.DiscoverResourcesForViewport(base, 800, 600)
-	if len(got.Resources) != 1 || got.Resources[0].URL.Path != "/wide.css" {
-		t.Fatalf("viewport stylesheet resources = %#v, want only /wide.css", got.Resources)
+	wantPaths := []string{"/wide.css", "/data-default.css", "/contrast-default.css", "/data-negated.css"}
+	if len(got.Resources) != len(wantPaths) {
+		t.Fatalf("viewport stylesheet resources = %#v, want paths %v", got.Resources, wantPaths)
+	}
+	for i, wantPath := range wantPaths {
+		if got.Resources[i].URL.Path != wantPath {
+			t.Errorf("viewport stylesheet resource[%d] = %q, want %q", i, got.Resources[i].URL.Path, wantPath)
+		}
 	}
 }
 
