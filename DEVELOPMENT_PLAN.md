@@ -12057,3 +12057,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1992 — Correct pre-wrap mixed-flow line-count expectation (2026-12-23)
+
+- [x] Investigate the reported failure in `TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren`.
+- [x] Confirm that width 30 forces `one  ` and `two` onto separate soft-wrapped lines (their shaped advances total 38).
+- [x] Confirm the explicit newline then terminates the `two` line, leaving `three` as a third line.
+- [x] Correct the regression to assert all three lines, their text, preserved spaces, and contiguous vertical positions.
+- [x] Reuse the existing `display_list_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Assertion corrected based on the supplied failure output; Go tests were not run remotely.
+
+```powershell
+go test . -run '^TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```

@@ -443,14 +443,22 @@ func TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren(
 		t.Fatalf("inline groups = %d, want leading and trailing groups: %#v", len(div.InlineGroups), div.InlineGroups)
 	}
 	leading := div.InlineGroups[0]
-	if len(leading.Lines) != 2 || leading.Height != 20 {
-		t.Fatalf("pre-wrap group should have a soft-wrapped line and a preserved-break line: %#v", leading)
+	if len(leading.Lines) != 3 || leading.Height != 30 {
+		t.Fatalf("pre-wrap group should contain a soft-wrapped continuation and a preserved-break line (3 lines total): %#v", leading)
 	}
-	if len(leading.Lines[0].Fragments) != 1 || leading.Lines[0].Fragments[0].Text != "one  " {
-		t.Fatalf("pre-wrap collapsed or lost consecutive spaces: %#v", leading.Lines[0].Fragments)
+	wantLineTexts := []string{"one  ", "two", "three"}
+	for i, want := range wantLineTexts {
+		if len(leading.Lines[i].Fragments) != 1 || leading.Lines[i].Fragments[0].Text != want {
+			t.Fatalf("pre-wrap line %d text = %#v, want %q", i, leading.Lines[i].Fragments, want)
+		}
 	}
 	if leading.Lines[0].Width != 23 {
 		t.Fatalf("pre-wrap first line width = %v, want 23 (including both spaces)", leading.Lines[0].Width)
+	}
+	for i := 1; i < len(leading.Lines); i++ {
+		if leading.Lines[i].Y != leading.Lines[i-1].Y+leading.Lines[i-1].Height {
+			t.Fatalf("pre-wrap line %d does not follow previous line: %#v", i, leading.Lines)
+		}
 	}
 	p := div.Children[0]
 	if p.Content.Y < leading.Y+leading.Height {

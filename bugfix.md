@@ -5493,3 +5493,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Added `TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries` and `TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren` in existing test files.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-230 — pre-wrap mixed-flow test expected too few lines
+
+- **Failure:** `TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren` expected two lines, but the actual layout correctly produced three.
+- **Cause:** At a 30px line width, the shaped content `one  two` has a valid break after the preserved spaces: `one  ` (23px) and `two` (15px). The explicit newline after `two` then starts the following `three` line.
+- **Fix:** Update the test to assert the three expected lines, preserve both spaces in the first line, and verify contiguous line Y positions and 30px total group height.
+- **Production behavior:** No production-code change is indicated by this failure; the reported three-line result matches the configured width and break opportunities.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.
