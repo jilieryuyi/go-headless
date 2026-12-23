@@ -10155,3 +10155,20 @@ git pull origin main
 go test . -run '^(TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportRangeChainOperatorValidation)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1877 — Preserve zero-sized viewport values in reversed negative ranges (2026-12-23)
+
+- [x] Fix the reversed negative-bound fast path so a zero width or height is compared as numeric zero rather than treated as unavailable.
+- [x] Keep the change local to the signed negative-lower-bound path; preserve existing boolean/min/max feature semantics.
+- [x] Reuse the existing zero-width and zero-height regression cases in `page_pipeline_test.go`.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportRangeChainOperatorValidation)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
