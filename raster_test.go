@@ -3883,12 +3883,18 @@ func TestRasterizeFractionalSolidBorderCornerSharedDiagonalCompositesOnce(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The two fractional triangles tile the same square. Subpixel samples
-	// exactly on their shared diagonal must be assigned to one triangle only.
+	// The tiled square begins at (0.5, 0.5), so its four pixels have
+	// different geometric coverage. The two triangle contributions are
+	// source-over composited separately; the shared diagonal must not cause
+	// either triangle to claim the same subpixel sample.
+	want := [2][2]color.RGBA{
+		{{R: 31, A: 31}, {R: 64, A: 64}},
+		{{R: 64, A: 64}, {R: 113, A: 113}},
+	}
 	for y := 0; y < 2; y++ {
 		for x := 0; x < 2; x++ {
-			if got, want := img.RGBAAt(x, y), (color.RGBA{R: 128, A: 128}); got != want {
-				t.Errorf("fractional shared-edge pixel (%d,%d) = %#v, want %#v; shared samples must not be composited twice", x, y, got, want)
+			if got := img.RGBAAt(x, y); got != want[y][x] {
+				t.Errorf("fractional shared-edge pixel (%d,%d) = %#v, want coverage-composited %#v", x, y, got, want[y][x])
 			}
 		}
 	}
