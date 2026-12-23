@@ -697,20 +697,20 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 	var previousNonCommentByte byte
 	for i := 0; i < len(raw); i++ {
 		ch := raw[i]
-		if ch == '\\\\' {
+		if ch == '\\' {
 			next := consumeCSSEscape(raw, i)
 			if next <= i+1 || next > len(raw) {
 				return false
 			}
 			i = next - 1
 			previousWhitespace = false
-			previousNonCommentByte = '\\\\'
+			previousNonCommentByte = '\\'
 			continue
 		}
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
-			} else if ch == '\\n' || ch == '\\r' || ch == '\\f' {
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				return false
 			}
 			previousNonCommentByte = ch
@@ -734,7 +734,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 		}
 
 		for _, operator := range []string{"and", "or"} {
-			if i+len(operator) > len(raw) || raw[i:i+len(operator)] != operator {
+			if i+len(operator) > len(raw) || !strings.EqualFold(raw[i:i+len(operator)], operator) {
 				continue
 			}
 			// A keyword embedded in an ordinary identifier is not an operator.
@@ -747,7 +747,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			// as "android" and "order" are not media operators.
 			if i+len(operator) < len(raw) {
 				next := raw[i+len(operator)]
-				if isCSSMediaIdentifierContinuation(next) || next == '\\\\' {
+				if isCSSMediaIdentifierContinuation(next) || next == '\\' {
 					continue
 				}
 			}
