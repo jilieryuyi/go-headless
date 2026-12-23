@@ -8203,8 +8203,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Validate supported keywords case-insensitively and reject unsupported values.
 - [x] Ensure feature-level `not` operates on the recognized preference defaults without turning invalid values into matches.
 - [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: no host-OS preference bridge or per-page preference options exist yet; defaults are deterministic, not a claim about the user's operating-system settings.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1770 — Headless pointing-device media features (2026-12-23)
+
+- [x] Record Stage 1769 complete after the user's full-suite pass report.
+- [x] Recognize `hover` and `any-hover` with supported values `none` and `hover`.
+- [x] Recognize `pointer` and `any-pointer` with supported values `none`, `coarse`, and `fine`.
+- [x] Model the headless environment consistently as having no physical pointing or hover device; only the `none` values match.
+- [x] Validate unsupported keywords without allowing invalid values to match through feature-level `not`.
+- [x] Add regression coverage to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- Limitation: physical input-device emulation and configurable pointer capabilities are not implemented.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
