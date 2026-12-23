@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"errors"
+	"image"
 	"math"
 	"strconv"
 	"strings"
@@ -82,7 +83,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		// Document roots are block-only entry points: even an inline-block root
 		// is not promoted to a root LayoutBox. Atomic inline-block geometry is
 		// supported only when encountered inside an already-laid-out block.
-		if childStyle["display"] == "none" || isInlineLevelDisplay(childStyle["display"]) {
+		if childStyle["display"] == "none" || (isInlineLevelDisplay(childStyle["display"]) && !isReplacedImageElement(child)) {
 			continue
 		}
 		childY := cursor
@@ -90,7 +91,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 			nextTopMargin := layoutMarginLength(childStyle["margin-top"], float64(viewportWidth))
 			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
 		}
-		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules)
+		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules, d.imageResources)
 		if box != nil {
 			boxes = append(boxes, box)
 			cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, box, true, float64(viewportHeight), rules)
@@ -149,7 +150,7 @@ func flattenedLayoutChildren(parent *xhtml.Node, rules []cssRule) []*xhtml.Node 
 	return children
 }
 
-func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64, hasDefiniteHeight bool, rules []cssRule) *LayoutBox {
+func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64, hasDefiniteHeight bool, rules []cssRule, imageResources map[*xhtml.Node]image.Image) *LayoutBox {
 	style := computeNodeStyle(node, rules)
 	display := style["display"]
 	if display == "none" || (isInlineLevelDisplay(display) && !shouldLayoutAtomicInlineBlock(node, display, availableHeight, hasDefiniteHeight, rules)) {
@@ -183,7 +184,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	widthStyle := style
-	atomicInline := isAtomicInlineBlockDisplay(display)
+	replacedImage := isReplacedImageElement(node)
+	intrinsicImageWidth, intrinsicImageHeight := replacedImageIntrinsicSize(node, imageResources)
+	atomicInline := isAtomicInlineBlockDisplay(display) || replacedImage
 	if atomicInline && (strings.EqualFold(trimCSSWhitespace(style["margin-left"]), "auto") ||
 		strings.EqualFold(trimCSSWhitespace(style["margin-right"]), "auto")) {
 		// Do not pass inline-level auto margins into the block-width equation:
@@ -202,7 +205,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 			widthStyle["margin-right"] = "0px"
 		}
 	}
-	emptyAtomicInline := atomicInline && atomicInlineHasNoVisibleContent(node, rules)
+	emptyAtomicInline := atomicInline && !replacedImage && atomicInlineHasNoVisibleContent(node, rules)
 	if emptyAtomicInline {
 		// For an empty atomic inline box, shrink-to-fit has zero preferred
 		// width. Preserve min-width constraints, but do not stretch it like
@@ -213,6 +216,17 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 				widthStyle[key] = value
 			}
 			widthStyle["width"] = "0px"
+		}
+	}
+	if replacedImage && (trimCSSWhitespace(style["width"]) == "" || strings.EqualFold(trimCSSWhitespace(style["width"]), "auto")) {
+		if intrinsicImageWidth > 0 && intrinsicImageHeight > 0 {
+			usedWidth := intrinsicImageWidth
+			if specifiedHeight, ok := layoutLengthValue(style["height"]); ok {
+				usedWidth = specifiedHeight * intrinsicImageWidth / intrinsicImageHeight
+			}
+			widthStyle = make(map[string]string, len(style)+1)
+			for key, value := range style { widthStyle[key] = value }
+			widthStyle["width"] = strconv.FormatFloat(usedWidth, 'f', -1, 64) + "px"
 		}
 	}
 	contentWidth, marginLeft, marginRight := resolveBlockWidth(widthStyle, availableWidth, box, borderBox, horizontalInnerEdges, containingBlockDirection)
@@ -246,6 +260,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	specifiedHeight, heightSpecified := 0.0, false
 	if height, ok := layoutLengthValue(style["height"]); ok {
 		specifiedHeight, heightSpecified = height, true
+	} else if replacedImage && intrinsicImageWidth > 0 && intrinsicImageHeight > 0 && contentWidth >= 0 {
+		specifiedHeight = intrinsicImageHeight * contentWidth / intrinsicImageWidth
+		heightSpecified = true
 	} else if hasDefiniteHeight {
 		if percent, ok := layoutPercentValue(style["height"]); ok {
 			specifiedHeight, heightSpecified = availableHeight*percent/100, true
@@ -313,7 +330,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		} else if collapseFirstChildTop && child == firstBlockChild {
 			childY -= childTopStrut.value()
 		}
-		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
+		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules, imageResources)
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
 		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, childHasDefiniteHeight, contentHeightForChildren, rules)
@@ -1055,6 +1072,24 @@ func isAtomicInlineBlockDisplay(value string) bool {
 	return hasInline && hasFlowRoot
 }
 
+
+func isReplacedImageElement(node *xhtml.Node) bool {
+	return node != nil && node.Type == xhtml.ElementNode && strings.EqualFold(node.Data, "img")
+}
+
+func replacedImageIntrinsicSize(node *xhtml.Node, resources map[*xhtml.Node]image.Image) (float64, float64) {
+	if !isReplacedImageElement(node) { return 0, 0 }
+	if decoded := resources[node]; decoded != nil {
+		bounds := decoded.Bounds()
+		if bounds.Dx() > 0 && bounds.Dy() > 0 {
+			return float64(bounds.Dx()), float64(bounds.Dy())
+		}
+	}
+	width, _ := layoutLengthValue(attribute(node, "width"))
+	height, _ := layoutLengthValue(attribute(node, "height"))
+	return width, height
+}
+
 // shouldLayoutAtomicInlineBlock selects atomic inline boxes whose geometry
 // this block-flow subset can represent: boxes with block-flow descendants, or
 // empty boxes with an explicit width/height. Text/inline-only content remains
@@ -1072,6 +1107,7 @@ func atomicInlineHasNoVisibleContent(node *xhtml.Node, rules []cssRule) bool {
 }
 
 func shouldLayoutAtomicInlineBlock(node *xhtml.Node, display string, availableHeight float64, hasDefiniteHeight bool, rules []cssRule) bool {
+	if node != nil && isReplacedImageElement(node) { return true }
 	if !isAtomicInlineBlockDisplay(display) || node == nil {
 		return false
 	}
