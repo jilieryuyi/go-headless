@@ -3470,6 +3470,9 @@ func TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply(t *t
 	if got := wakeCalls.Load(); got != 0 {
 		t.Fatalf("post-apply wake checkpoint count = %d, want 0 after shutdown", got)
 	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly once after both Close calls return", got)
+	}
 }
 
 func TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs(t *testing.T) {
