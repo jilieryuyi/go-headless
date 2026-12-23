@@ -3604,3 +3604,44 @@ func TestRasterizeBorderRejectsUnsupportedStyle(t *testing.T) {
   t.Fatalf("unsupported border style error = %v",err)
  }
 }
+
+
+func TestRasterizeDoubleBorders(t *testing.T) {
+ tests:=[]struct{
+  name string
+  command PaintCommand
+  painted []image.Point
+  clear []image.Point
+ }{
+  {
+   name:"horizontal double",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:12,Height:6},Color:"red",BorderStyle:"double",BorderSide:"top"},
+   painted:[]image.Point{{0,0},{5,1},{2,4},{11,5}},
+   clear:[]image.Point{{0,2},{5,3}},
+  },
+  {
+   name:"vertical double",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:6,Height:12},Color:"blue",BorderStyle:"double",BorderSide:"left"},
+   painted:[]image.Point{{0,0},{1,5},{4,2},{5,11}},
+   clear:[]image.Point{{2,0},{3,5}},
+  },
+  {
+   name:"narrow double falls back to solid",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:8,Height:2},Color:"green",BorderStyle:"double",BorderSide:"top"},
+   painted:[]image.Point{{0,0},{4,1}},
+   clear:[]image.Point{},
+  },
+ }
+ for _,tc:=range tests {
+  t.Run(tc.name,func(t *testing.T){
+   img,err:=RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:12,Height:12},Items:[]PaintCommand{tc.command}})
+   if err!=nil { t.Fatal(err) }
+   for _,point:=range tc.painted {
+    if got:=img.RGBAAt(point.X,point.Y);got.A==0 { t.Errorf("expected painted pixel %v to be opaque",point) }
+   }
+   for _,point:=range tc.clear {
+    if got:=img.RGBAAt(point.X,point.Y);got.A!=0 { t.Errorf("expected gap pixel %v to remain transparent, got %#v",point,got) }
+   }
+  })
+ }
+}
