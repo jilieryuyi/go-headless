@@ -1400,6 +1400,50 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}
 	})
 
+	t.Run("cached import does not bypass nesting limit", func(t *testing.T) {
+		var sharedHits, branchHits atomic.Int32
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Path {
+			case "/":
+				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/main.css">`))
+			case "/main.css":
+				_, _ = w.Write([]byte(`@import "/shared.css"; @import "/branch/0.css";`))
+			case "/shared.css":
+				sharedHits.Add(1)
+				_, _ = w.Write([]byte(`.cached { color: green; }`))
+			default:
+				if strings.HasPrefix(r.URL.Path, "/branch/") {
+					branchHits.Add(1)
+					n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/branch/"), ".css"))
+					if err != nil { http.NotFound(w, r); return }
+					if n < maxCSSImportDepth-1 {
+						_, _ = w.Write([]byte(`@import "`+strconv.Itoa(n+1)+`.css";`))
+						return
+					}
+					// At this depth, importing /shared.css would hit the cache
+					// but must still be rejected by the nesting limit.
+					_, _ = w.Write([]byte(`@import "/shared.css";`))
+					return
+				}
+				http.NotFound(w, r)
+			}
+		}))
+		defer server.Close()
+		client := server.Client()
+		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-cache-depth-limit-test")}
+		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
+			t.Fatal("Navigate succeeded: cached import bypassed maximum nesting depth")
+		} else if !strings.Contains(err.Error(), "CSS @import nesting exceeds limit") {
+			t.Fatalf("Navigate error = %v, want CSS import nesting limit error", err)
+		}
+		if got := sharedHits.Load(); got != 1 {
+			t.Errorf("cached shared stylesheet requests = %d, want 1", got)
+		}
+		if got, want := branchHits.Load(), int32(maxCSSImportDepth); got != want {
+			t.Errorf("branch stylesheet requests = %d, want %d before rejecting over-depth cached import", got, want)
+		}
+	})
+
 	t.Run("maximum allowed import count", func(t *testing.T) {
 		var imports strings.Builder
 		for i := 0; i < maxCSSImportCount; i++ {
