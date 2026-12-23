@@ -10517,7 +10517,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Decode an escaped unit identifier only after locating the complete leading CSS number token; preserve the numeric parser and unit conversion rules.
 - [x] Add colon-form and range-form regressions for escaped `px` units, including an escape whose terminating whitespace is consumed as part of the identifier.
 - [x] Reuse the existing media-query range and length test groups in `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed; CI ignored.
 - Stage 1895 full-suite verification: user reports `go test ./... -count=1 -v -timeout 300s` passed; marked complete.
 - Direct `main`; ignore all CI results.
 
@@ -10526,5 +10526,22 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1897 — Decode CSS escapes in resolution dimension units (2026-12-23)
+
+- [x] Mark Stage 1896 full-suite verification complete from user feedback.
+- [x] Add a shared dimension-unit normalization helper and apply it consistently to resolution parsing, exact comparison, and non-positive checks.
+- [x] Add regressions for escaped `dppx`, `dpi`, `dpcm`, and `x` suffixes, including range comparisons.
+- [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
