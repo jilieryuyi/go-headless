@@ -5593,3 +5593,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Cause:** The later expanded regression was added without consolidating the earlier test declaration.
 - **Fix:** Merged numeric and percentage channel comparisons and alpha default/zero checks into the original table-driven test; removed the second declaration.
 - **Status:** Fix committed to `main`; awaiting user-local full-suite validation.
+
+
+## Bugfix 2072 — Missing newline between raster tests (2026-12-23)
+
+- **Symptom:** Go parser reported `raster_test.go:711:2: expected ';', found 'func'`.
+- **Cause:** Two adjacent top-level test declarations were concatenated as `}unc` without a line break.
+- **Fix:** Restored a blank line between the closing brace of `TestParseRasterColorFunctionMissingComponentsAcrossSpaces` and the declaration of `TestParseRasterLabMissingComponents`.
+- **Status:** Committed to `main`; awaiting user-local full-suite validation.
