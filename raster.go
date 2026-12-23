@@ -307,18 +307,43 @@ func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect
 			return 0
 		}
 	}
-	polygon := []PaintPoint{a, b, c}
-	left, top := float64(x), float64(y)
+	// Perform clipping in a coordinate frame local to the first vertex.
+	// Keeping the geometry near zero is essential for thin slivers at large
+	// absolute coordinates: interpolating an unconstrained coordinate around
+	// 1e9 quantizes it to the absolute-coordinate ULP before area is measured.
+	// Translate clip and pixel planes by the same origin, and form translated
+	// far clip edges as (near-origin)+extent to avoid losing the extent when
+	// adding it to a large absolute coordinate.
+	origin := a
+	localize := func(point PaintPoint) (PaintPoint, bool) {
+		translated := PaintPoint{X: point.X - origin.X, Y: point.Y - origin.Y}
+		return translated, !math.IsNaN(translated.X) && !math.IsInf(translated.X, 0) &&
+			!math.IsNaN(translated.Y) && !math.IsInf(translated.Y, 0)
+	}
+	la, oka := localize(a)
+	lb, okb := localize(b)
+	lc, okc := localize(c)
+	localX, localY := float64(x)-origin.X, float64(y)-origin.Y
+	if !oka || !okb || !okc || math.IsInf(localX, 0) || math.IsInf(localY, 0) {
+		// Preserve the overflow-safe absolute-coordinate path for geometries
+		// whose finite endpoints cannot be represented in one local frame.
+		la, lb, lc = a, b, c
+		localX, localY = float64(x), float64(y)
+		origin = PaintPoint{}
+	}
+	polygon := []PaintPoint{la, lb, lc}
+	left, top := localX, localY
 	right, bottom := left+1, top+1
 	polygon = clipRasterPolygonAxis(polygon, 0, left, true)
 	polygon = clipRasterPolygonAxis(polygon, 0, right, false)
 	polygon = clipRasterPolygonAxis(polygon, 1, top, true)
 	polygon = clipRasterPolygonAxis(polygon, 1, bottom, false)
 	if clipActive {
-		polygon = clipRasterPolygonAxis(polygon, 0, clip.X, true)
-		polygon = clipRasterPolygonAxis(polygon, 0, clip.X+clip.Width, false)
-		polygon = clipRasterPolygonAxis(polygon, 1, clip.Y, true)
-		polygon = clipRasterPolygonAxis(polygon, 1, clip.Y+clip.Height, false)
+		clipLeft, clipTop := clip.X-origin.X, clip.Y-origin.Y
+		polygon = clipRasterPolygonAxis(polygon, 0, clipLeft, true)
+		polygon = clipRasterPolygonAxis(polygon, 0, clipLeft+clip.Width, false)
+		polygon = clipRasterPolygonAxis(polygon, 1, clipTop, true)
+		polygon = clipRasterPolygonAxis(polygon, 1, clipTop+clip.Height, false)
 	}
 	if len(polygon) < 3 {
 		return 0
