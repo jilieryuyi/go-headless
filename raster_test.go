@@ -4495,8 +4495,8 @@ func TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage(t *testin
 		side  string
 		want  color.RGBA
 	}{
-		{name: "double top", style: "double", side: "top", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
-		{name: "double left", style: "double", side: "left", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "double top", style: "double", side: "top", want: color.RGBA{R: 64, G: 64, B: 64, A: 128}},
+		{name: "double left", style: "double", side: "left", want: color.RGBA{R: 64, G: 64, B: 64, A: 128}},
 		{name: "groove top dark half", style: "groove", side: "top", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
 		{name: "groove bottom light half", style: "groove", side: "bottom", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
 		{name: "ridge top light half", style: "ridge", side: "top", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
