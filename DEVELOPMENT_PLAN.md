@@ -14674,6 +14674,18 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Extend the existing two-layer display-list integration fixture with distinct content-box and padding-box origin/clip values.
 - [x] Assert each layer uses its own positioning area and clipping rectangle, in addition to its existing independent size, position, and repeat settings.
 - [x] Keep coverage grouped in existing `display_list_test.go`; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2151 — Verify background-color clipping in final raster output (2026-12-23)
+
+- [x] Extend the existing multi-layer background clip test to rasterize its complete display list.
+- [x] Verify a transparent image layer preserves the background color inside the selected padding-box clip.
+- [x] Verify pixels outside the background clip remain unaffected, while the border paints independently.
+- [x] Keep coverage in existing `display_list_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
