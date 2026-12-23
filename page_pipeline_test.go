@@ -1630,6 +1630,7 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		{"(-1px <= width <= 800px)", true},
 		{"(900px > width > 700px)", true},
 		{"(900px >= width >= 800px)", true},
+		{"(700px < width)", true},
 		{"(1/1 < aspect-ratio < 2/1)", true},
 		{"(2/1 > aspect-ratio >= 1/1)", true},
 		{"(0.5dppx < resolution < 2dppx)", true},
