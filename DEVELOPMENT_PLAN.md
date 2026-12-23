@@ -12971,13 +12971,32 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a shared finite-intermediate guard for color-space conversion results.
 - [x] Reject overflow from nonlinear Display P3, Adobe RGB, ProPhoto RGB, Rec.2020, and XYZ D50/D65 conversion paths rather than silently clipping non-finite intermediates; linear sRGB's inverse transfer remains finite for finite inputs.
 - [x] Add grouped overflow regression cases to the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported the complete local Go test suite passed.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Implementation and regression tests committed; user-local validation pending. CI intentionally ignored.
+**Validation:** User-reported `go test ./... -count=1 -v -timeout 300s` passed. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionRejectsConversionOverflow$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2051 — CSS color() negative transfer-function extension (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2050.
+- [x] Add negative encoded-component reference cases for Display P3, Adobe RGB, ProPhoto RGB, and Rec.2020.
+- [x] Verify the signed/linear low-end transfer extensions before RGB-to-sRGB matrix conversion.
+- [x] Assert clipped negative output channels, unaffected positive channels, and alpha preservation.
+- [x] Keep all regression coverage in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression tests committed; user-local validation pending. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionNegativeTransferExtension$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
