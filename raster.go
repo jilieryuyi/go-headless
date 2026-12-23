@@ -11,6 +11,7 @@ import (
 	"image/jpeg"
  "image/png"
  "math"
+	"math/big"
  "strconv"
  "regexp"
  "strings"
@@ -391,48 +392,66 @@ func scalePremultipliedRasterColor(source color.RGBA, numerator, denominator int
 // directed edge a-b. Positive values are inside a counter-clockwise triangle.
 func rasterTriangleEdge(a, b PaintPoint, px, py float64) float64 {
 	// Evaluate a geometric edge in one canonical endpoint order. Reversing
-	// the directed edge then negates the exact same floating-point result,
-	// rather than repeating the determinant with a different rounding path.
+	// the directed edge then negates the exact same result.
 	reversed := a.X > b.X || (a.X == b.X && a.Y > b.Y)
 	start, end := a, b
 	if reversed {
 		start, end = b, a
 	}
-	// Keep the ordinary path unchanged for normal viewport coordinates.
-	// At extreme magnitudes the determinant can overflow (or underflow to
-	// zero) even though every input coordinate is finite. Re-evaluate in a
-	// common normalized coordinate space in those cases; only the sign and
-	// exact-zero classification are consumed by triangle coverage.
 	dx, dy := end.X-start.X, end.Y-start.Y
 	qx, qy := px-start.X, py-start.Y
-	scale := math.Max(math.Max(math.Abs(start.X), math.Abs(start.Y)),
-		math.Max(math.Max(math.Abs(end.X), math.Abs(end.Y)),
-			math.Max(math.Abs(px), math.Abs(py))))
 	leftProduct, rightProduct := dx*qy, dy*qx
 	value := leftProduct - rightProduct
-	// A zero determinant is usually an exact point-on-edge result and must
-	// remain zero for the top-left ownership rule. Only treat zero as
-	// underflow when the coordinate scale is tiny and both products vanished.
-	// NaN also needs the normalized path: Inf-Inf is NaN, not Inf.
-	underflowed := value == 0 && scale > 0 && scale < 1e-154 &&
-		leftProduct == 0 && rightProduct == 0
-	if math.IsInf(dx, 0) || math.IsInf(dy, 0) ||
+
+	// Near an edge, floating-point cancellation can turn an exact zero into
+	// a small signed value (or overflow/underflow can erase the determinant).
+	// Resolve only those ambiguous cases using the exact rational values of
+	// the input float64 coordinates. This keeps top-left ownership stable at
+	// ordinary and extreme scales without imposing big-number work on the
+	// common, clearly-inside/clearly-outside path.
+	needsExact := math.IsInf(dx, 0) || math.IsInf(dy, 0) ||
 		math.IsInf(qx, 0) || math.IsInf(qy, 0) ||
 		math.IsInf(leftProduct, 0) || math.IsInf(rightProduct, 0) ||
-		math.IsInf(value, 0) || math.IsNaN(value) || underflowed {
-		if scale != 0 {
-			sx, sy := start.X/scale, start.Y/scale
-			ex, ey := end.X/scale, end.Y/scale
-			px, py = px/scale, py/scale
-			dx, dy = ex-sx, ey-sy
-			qx, qy = px-sx, py-sy
-			value = dx*qy - dy*qx
-		}
+		math.IsInf(value, 0) || math.IsNaN(value) || value == 0
+	if !needsExact {
+		magnitude := math.Max(math.Abs(leftProduct), math.Abs(rightProduct))
+		needsExact = magnitude > 0 && math.Abs(value) <= magnitude*(8*math.Nextafter(1, 2)-8)
+	}
+	if needsExact {
+		value = rasterTriangleExactEdgeSign(start, end, px, py)
 	}
 	if reversed {
 		return -value
 	}
 	return value
+}
+
+// rasterTriangleExactEdgeSign returns the exact determinant sign for the
+// represented float64 coordinates. It is used only for numerically ambiguous
+// edge tests, where preserving exact zero is essential to top-left ownership.
+func rasterTriangleExactEdgeSign(a, b PaintPoint, px, py float64) float64 {
+	var ax, ay, bx, by, x, y big.Rat
+	if ax.SetFloat64(a.X) == nil || ay.SetFloat64(a.Y) == nil ||
+		bx.SetFloat64(b.X) == nil || by.SetFloat64(b.Y) == nil ||
+		x.SetFloat64(px) == nil || y.SetFloat64(py) == nil {
+		return math.NaN()
+	}
+	var dx, dy, qx, qy, left, right, determinant big.Rat
+	dx.Sub(&bx, &ax)
+	dy.Sub(&by, &ay)
+	qx.Sub(&x, &ax)
+	qy.Sub(&y, &ay)
+	left.Mul(&dx, &qy)
+	right.Mul(&dy, &qx)
+	determinant.Sub(&left, &right)
+	switch determinant.Sign() {
+	case -1:
+		return -1
+	case 1:
+		return 1
+	default:
+		return 0
+	}
 }
 
 func rasterTriangleContainsTopLeft(a, b, c PaintPoint, px, py float64) bool {
