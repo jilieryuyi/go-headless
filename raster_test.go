@@ -4373,3 +4373,26 @@ func TestRasterizeBorderCornerFractionalClipHonorsHalfOpenEdges(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterizeBorderCornerFractionalClipUsesHalfOpenSampleBoundaries(t *testing.T) {
+	// The 4×4 sample centers in one pixel are .125, .375, .625, and .875.
+	// A clip ending at .625 must exclude samples exactly on its right/bottom
+	// edges, while including samples exactly on its left/top edges.
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 1, Height: 1},
+		Items: []PaintCommand{{
+			Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+			ClipRect: Rect{X: 0.125, Y: 0.125, Width: 0.5, Height: 0.5},
+			Color: "red", BorderStyle: "solid",
+			BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Exactly four samples (.125/.375 on both axes) lie in the half-open clip.
+	if got := img.RGBAAt(0, 0); got != (color.RGBA{R: 64, A: 64}) {
+		t.Fatalf("half-open sample coverage = %#v, want 4/16 coverage", got)
+	}
+}
