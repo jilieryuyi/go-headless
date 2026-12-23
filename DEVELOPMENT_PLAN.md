@@ -8985,7 +8985,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Require `not` to negate exactly one valid parenthesized media-in-parens operand; reject repeated, missing, or unknown operands.
 - [x] Keep recursive validation separate from matching so invalid negated features cannot become true through inversion.
 - [x] Add focused positive, negative, and malformed-negation cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
