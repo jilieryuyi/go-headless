@@ -17088,3 +17088,11 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Compare representative output against a reference browser and record explicit tolerances / unsupported differences.
 - [ ] Continue with bounded failure diagnostics and malformed-resource cases.
 - [x] Direct `main`; CI results ignored.
+
+
+### P5 — Build feedback correction (2026-12-24)
+
+- [x] Fix the reported compile error in `page.go`: import the standard-library `time` package used by `Page.WaitForSelector` polling.
+- [x] Confirm the import and both `time` references are present on `main`.
+- [ ] Await a fresh local `go test ./... -count=1 -v -timeout 300s` result for the current revision; no test command was run during this correction.
+- [x] Direct `main`; CI results ignored.
