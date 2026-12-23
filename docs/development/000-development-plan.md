@@ -12987,7 +12987,7 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Use exact rational arithmetic for MQ4 range operators, including reversed and chained comparisons.
 - [x] Keep colon-form compatibility unchanged.
 - [x] Add close-decimal/exponent regressions to `page_pipeline_test.go`.
-- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1934 verified.
+- [ ] Revalidate after the reported single-number decimal ratio compatibility correction.
 - [x] Ignore CI completely.
 
 
@@ -12998,4 +12998,13 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Keep dpcm tolerance but remove floating-point shortcut.
 - [x] Add regressions in the existing `page_pipeline_test.go` resolution group.
 - [ ] Await user local validation; Go tests not run remotely.
+- [x] Ignore CI completely.
+
+
+### Stage 1936 — Aspect-ratio decimal equality compatibility correction
+
+- [x] Keep rationally exact ordering operators.
+- [x] Restore a narrow rational equality tolerance for repeating decimal ratio spellings.
+- [x] Add neighboring decimal regressions to the existing test group.
+- [ ] Await user local test result.
 - [x] Ignore CI completely.
