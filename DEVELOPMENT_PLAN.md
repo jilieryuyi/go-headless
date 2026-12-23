@@ -11180,3 +11180,11 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1930 follow-up — Fix Go rune literals in CSS range tokenizer (2026-12-23)
+
+- [x] Correct the backslash, carriage-return, and newline rune literals in `cssViewportRangeFields`; the previous source contained over-escaped rune literals and failed compilation.
+- [x] Keep the fix localized to `page_pipeline.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- Direct `main`; ignore all CI results.
