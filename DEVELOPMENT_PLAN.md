@@ -14379,3 +14379,7 @@ Implementation: committed. The next background-image increment can add CSS `back
 
 Implementation commits: `e3f2fae` (repeat modes and display-list metadata), `2fe2a56` (space rasterization), `ae74161` (round sizing helper), `e61f3d5` (grouped regression coverage). Implementation progress: 100%; validation progress: pending user execution.
 
+### Stage 2130 — Fix background-position test argument types
+- [x] Correct the background-position offset test to convert integer fixture image dimensions to float64, matching the helper signature.
+- [ ] Await user-run full test suite: `go test ./... -count=1 -v -timeout 300s`.
+- CI status is intentionally ignored per project workflow.
