@@ -1041,3 +1041,40 @@ func TestParseRasterXYZD50D65GamutClipping(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterXYZExtendedRangeAndOverflow verifies that XYZ channels may
+// exceed the nominal 0..1 range and are gamut-clipped after conversion, while
+// finite inputs whose matrix conversion overflows are rejected.
+func TestParseRasterXYZExtendedRangeAndOverflow(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"xyz d65 extended red", "color(xyz-d65 1.5 0.5 0.5)", color.RGBA{R: 255, B: 189, A: 255}},
+		{"xyz d65 extended green", "color(xyz 0.5 1.5 0.5)", color.RGBA{G: 255, B: 137, A: 255}},
+		{"xyz d50 extended red", "color(xyz-d50 1.5 0.5 0.5)", color.RGBA{R: 255, B: 217, A: 255}},
+		{"xyz d50 extended green", "color(xyz-d50 0.5 1.5 0.5)", color.RGBA{G: 255, B: 169, A: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+	for _, input := range []string{
+		"color(xyz 1e308 0 0)",
+		"color(xyz-d50 1e308 0 0)",
+	} {
+		t.Run("overflow "+input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
+		})
+	}
+}
