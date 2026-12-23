@@ -14514,3 +14514,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] No production rendering behavior changed; direct `main`; ignore CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2140 follow-up — Make overflow clipping fixtures independent of stylesheet selector matching (2026-12-23)
+
+- [x] Express overflow containers and painted descendants with inline declarations in the focused integration fixtures.
+- [x] Preserve the same 20×20 content areas, 5px padding, 30×30 scrollport clip, and nested 50×50/20×20 clip geometry.
+- [x] Keep raster-pixel assertions for the outer clipping edge.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Test-only change; direct `main`; ignore CI results.
+
+Implementation progress: 100%; validation: pending user execution.
