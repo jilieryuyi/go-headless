@@ -16606,6 +16606,19 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add PaintImage display-list commands with optional source crop rectangle.
 - [x] Rasterize image commands with nearest-neighbor scaling, viewport clipping, source bounds clipping, and alpha compositing.
 - [x] Add grouped decoder and image paint regressions in raster_test.go.
+- [x] User reports full-suite Go test verification passed for image decoding and low-level paint operations.
+- [x] Connect fetched HTML `img[src]` resources to decoded display-list commands for block-layout images.
+- [ ] Extend inline replaced-element layout/intrinsic sizing and CSS background-image resources; animated GIF frame scheduling remains later.
+- [x] Work directly on main; ignore CI.
+
+
+## Milestone 4 increment — HTML image resource painting (2026-12-23)
+
+- [x] Preserve DOM-node identity for `img[src]` resource discovery and fetch requests.
+- [x] Decode valid fetched image bodies into candidate-owned Document image state without making malformed image payloads fatal to navigation.
+- [x] Emit PaintImage commands from block-layout `<img>` boxes in the existing DOM paint traversal.
+- [x] Add real HTTP navigation, PNG decode, display-list, and raster pixel coverage; retain a focused Document display-list test.
+- [ ] Add inline replaced-element layout and intrinsic dimension/aspect-ratio sizing.
+- [ ] Discover/fetch/paint CSS `background-image: url(...)` values.
 - [ ] User-local focused and full-suite verification.
-- [ ] Connect fetched HTML image resources and CSS image values to decoded display-list commands; add animated GIF frame scheduling later.
 - [x] Work directly on main; ignore CI.
