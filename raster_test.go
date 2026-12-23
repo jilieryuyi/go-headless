@@ -7487,7 +7487,58 @@ func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixel(t *testing.T) {
 		{
 			name: "crosses left and bottom with partial triangle",
 			clip: Rect{X: -0.5, Y: 0.5, Width: 1, Height: 1},
-			want: 0,
+			want: 0.125,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				got := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], 0, 0, tc.clip, true,
+				)
+				if math.Abs(got-tc.want) > 1e-12 {
+					t.Errorf("reverse winding %v: clipped area = %.16g, want %.16g",
+						reverse, got, tc.want)
+				}
+			}
+		})
+	}
+}
+
+
+// TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixel verifies that
+// external clip rectangles extending beyond multiple pixel edges are first
+// intersected with the pixel square without changing the exact triangle area.
+func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixel(t *testing.T) {
+	triangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+	tests := []struct {
+		name string
+		clip Rect
+		want float64
+	}{
+		{
+			name: "extends beyond left and top",
+			clip: Rect{X: -0.25, Y: -0.25, Width: 0.75, Height: 0.75},
+			want: 0.25,
+		},
+		{
+			name: "extends beyond right and bottom",
+			clip: Rect{X: 0.25, Y: 0.25, Width: 1, Height: 1},
+			want: 0.125,
+		},
+		{
+			name: "extends beyond all pixel edges",
+			clip: Rect{X: -1, Y: -1, Width: 3, Height: 3},
+			want: 0.5,
+		},
+		{
+			name: "crosses left and bottom with partial triangle",
+			clip: Rect{X: -0.5, Y: 0.5, Width: 1, Height: 1},
+			want: 0.125,
 		},
 	}
 	for _, tc := range tests {
