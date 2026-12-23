@@ -13837,13 +13837,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add large finite positive and negative channel samples for all six supported RGB color spaces.
 - [x] Verify all-negative, all-high, and isolated-primary overflow inputs clip to the expected opaque sRGB endpoints.
 - [x] Reuse `raster_test.go`; no new test file and no production change.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+### Stage 2095 — XYZ extended-range clipping and D50/D65 conversion (2026-12-23)
+
+- [x] Add grouped finite out-of-range XYZ samples for `xyz`, `xyz-d65`, and `xyz-d50`.
+- [x] Cover positive and negative X/Y/Z axes plus all-high and all-negative inputs.
+- [x] Assert channel clipping after matrix conversion and distinguish D50 adaptation from D65.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression coverage committed; user-local execution pending. Stage 2093 marked validated from the user's full-suite pass.
+**Validation:** Regression tests committed; awaiting user-local execution. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterRGBColorSpacesExtendedRangeClipping$' -count=1 -v
+go test . -run '^TestParseRasterXYZColorSpacesExtendedRangeClipping$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
