@@ -10780,7 +10780,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Remove duplicate local token-slice declaration and ensure the decoder checks for a single CSS escape introducer.
 - [x] Correct invalid Go interpreted-string literals in the existing viewport range regression table by escaping CSS backslashes for Go.
 - [x] Make the reported line 1792 robust against stale/incorrect escape spellings by constructing the CSS `\\78` sequence from separate Go string fragments.
-- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23; Stage 1915 is verified. CI ignored.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23; Stage 1914 is verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
