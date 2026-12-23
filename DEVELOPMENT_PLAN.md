@@ -12499,6 +12499,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support color(xyz ...), xyz-d65 and xyz-d50 aliases for normalized components.
 - [x] Convert D50 to D65 with Bradford adaptation, then XYZ to encoded sRGB with gamut clipping.
 - [x] Add grouped valid and malformed cases in raster_test.go.
+- [x] User-local full-suite validation passed.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Implementation and regression cases committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2019 — CSS color() percentage channels (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2018.
+- [x] Accept percentage and mixed numeric/percentage channels in color() across supported spaces.
+- [x] Retain finite, range and malformed-input validation.
+- [x] Add grouped regression cases in raster_test.go.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore CI.
 
