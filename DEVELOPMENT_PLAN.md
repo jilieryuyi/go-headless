@@ -17378,7 +17378,8 @@ Implementation and validation complete: the regression covers 288 ownership comp
 - [x] Independently exercise all six vertex permutations for both adjacent triangles at every sample.
 - [x] Require exactly one owner at each of the seven interior shared-edge samples.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Fix compile errors reported by the user: restore the triangle index in two indexed permutation loops and remove the unused index in the canonical vertex loop.
+- [ ] Await user-local verification after the compile fix: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The new regression adds 504 ownership assertions (two scales × seven interior samples × 36 permutation pairs), detecting localized cracks or double coverage that a midpoint-only check could miss. Validation is pending.
+Implementation progress: 100% test implementation. The new regression adds 504 ownership assertions (two scales × seven interior samples × 36 permutation pairs), detecting localized cracks or double coverage that a midpoint-only check could miss. The user reported three compile errors caused by loop-index mismatches; all three sites are corrected. Awaiting a fresh full-suite result.
