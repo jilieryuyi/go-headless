@@ -8184,12 +8184,32 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Parse `dppx`, `dpi`, and `dpcm` and normalize them to dppx with finite/non-negative validation.
 - [x] Use the renderer's deterministic output mapping of one device pixel per CSS pixel (1dppx / 96dpi); no device-scale-factor setting is implied.
 - [x] Cover equality, min/max, reversed comparisons, chained ranges, equivalent units, malformed values, and invalid unitless values in the existing viewport range test table.
-- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesViewportRangesAndUnits$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1769 — Deterministic user-preference media features (2026-12-23)
+
+- [x] Record Stage 1768 complete after the user's full-suite pass report.
+- [x] Recognize `prefers-color-scheme` with the renderer's deterministic light default.
+- [x] Recognize `prefers-reduced-motion` with the renderer's deterministic `no-preference` default.
+- [x] Validate supported keywords case-insensitively and reject unsupported values.
+- [x] Ensure feature-level `not` operates on the recognized preference defaults without turning invalid values into matches.
+- [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- Limitation: no host-OS preference bridge or per-page preference options exist yet; defaults are deterministic, not a claim about the user's operating-system settings.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
