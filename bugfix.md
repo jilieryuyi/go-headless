@@ -6139,3 +6139,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; this is symmetry regression coverage for the existing exact clipping implementation.
 - **Status:** Test committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2128 — ULP-thin clipping permutation coverage omitted cyclic polygon starts
+
+- **Gap:** The X/Y one-ULP intersection test checked both winding directions and all clipping-plane orders, but always began the polygon at the same vertex.
+- **Coverage:** Extended `TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes` to all four cyclic start vertices. Every axis/start/winding combination exercises all 24 plane orders and checks the exact expected area.
+- **Production behavior:** No change; regression coverage only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
