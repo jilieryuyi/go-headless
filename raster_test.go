@@ -9004,3 +9004,64 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersect
 		}
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes
+// verifies that one-ULP-wide positive intersections are preserved symmetrically on X and Y.
+func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes(t *testing.T) {
+	lower := 0.5
+	upper := math.Nextafter(lower, math.Inf(1))
+	cases := []struct {
+		name string
+		thinAxis int
+	}{
+		{name: "thin on X", thinAxis: 0},
+		{name: "thin on Y", thinAxis: 1},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			planes := []rasterExactClipPlane{
+				{axis: tc.thinAxis, boundary: lower, keepGreater: true},
+				{axis: tc.thinAxis, boundary: upper, keepGreater: false},
+				{axis: 1-tc.thinAxis, boundary: 0.25, keepGreater: true},
+				{axis: 1-tc.thinAxis, boundary: 0.75, keepGreater: false},
+			}
+			polygon := []PaintPoint{
+				{X: 0, Y: 0},
+				{X: 1, Y: 0},
+				{X: 1, Y: 1},
+				{X: 0, Y: 1},
+			}
+			want := (upper - lower) * 0.5
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), polygon...)
+				if reverse {
+					for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+						points[left], points[right] = points[right], points[left]
+					}
+				}
+				permutations := 0
+				var visit func(int)
+				visit = func(index int) {
+					if index == len(planes) {
+						got := rasterExactClippedPolygonArea(points, planes)
+						if got != want {
+							t.Errorf("reverse winding %v, permutation %d: area = %.17g, want %.17g; planes = %#v", reverse, permutations, got, want, planes)
+						}
+						permutations++
+						return
+					}
+					for i := index; i < len(planes); i++ {
+						planes[index], planes[i] = planes[i], planes[index]
+						visit(index + 1)
+						planes[index], planes[i] = planes[i], planes[index]
+					}
+				}
+				visit(0)
+				if permutations != 24 {
+					t.Errorf("reverse winding %v: visited %d plane orders, want 24", reverse, permutations)
+				}
+			}
+		})
+	}
+}
