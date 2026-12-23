@@ -20,7 +20,7 @@ browser, err := goheadless.New(
 )
 ```
 
-Supported configured output formats are JPEG (default) and PNG. Layout geometry is available, but pixel painting, screenshot generation, and image encoding are not implemented yet.
+Supported configured output formats are JPEG (default) and PNG. The raster backend exposes PNG and JPEG encoders; JPEG quality defaults to 90 and can be configured from 1 to 100. Background/border rasterization and text rasterization are available through explicit APIs; broader browser rendering remains incomplete.
 
 ## Architecture at a glance
 
