@@ -3988,3 +3988,49 @@ func TestRasterizeBorderCornerRejectsInvalidPaintRectangles(t *testing.T) {
   })
  }
 }
+
+
+func TestRasterizeBorderCornerRejectsInvalidClipRectangles(t *testing.T) {
+ invalid := []struct {
+  name string
+  clip Rect
+  want string
+ }{
+  {name: "nan x", clip: Rect{X: math.NaN(), Width: 2, Height: 2}, want: "non-finite value"},
+  {name: "infinite y", clip: Rect{Y: math.Inf(-1), Width: 2, Height: 2}, want: "non-finite value"},
+  {name: "infinite width", clip: Rect{Width: math.Inf(1), Height: 2}, want: "non-finite value"},
+  {name: "negative width", clip: Rect{Width: -1, Height: 2}, want: "negative dimension"},
+  {name: "negative height", clip: Rect{Width: 2, Height: -1}, want: "negative dimension"},
+  {name: "overflowing right edge", clip: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 2}, want: "non-finite edge"},
+  {name: "overflowing bottom edge", clip: Rect{Y: math.MaxFloat64, Width: 2, Height: math.MaxFloat64}, want: "non-finite edge"},
+ }
+ for _, tc := range invalid {
+  t.Run(tc.name, func(t *testing.T) {
+   _, err := RasterizeDisplayList(&DisplayList{
+    Viewport: Rect{Width: 4, Height: 4},
+    Items: []PaintCommand{{
+     Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
+     ClipRect: tc.clip, Color: "transparent", BorderStyle: "solid",
+     BorderTriangle: [3]PaintPoint{{0, 0}, {1, 0}, {0, 1}},
+    }},
+   })
+   if err == nil || !strings.Contains(err.Error(), tc.want) {
+    t.Fatalf("expected %q clip-rectangle error, got %v", tc.want, err)
+   }
+  })
+ }
+}
+
+func TestRasterizeBorderCornerAcceptsEmptyClipRect(t *testing.T) {
+ _, err := RasterizeDisplayList(&DisplayList{
+  Viewport: Rect{Width: 2, Height: 2},
+  Items: []PaintCommand{{
+   Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+   ClipRect: Rect{}, Color: "red", BorderStyle: "solid",
+   BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
+  }},
+ })
+ if err != nil {
+  t.Fatalf("empty clip rectangle should mean no clip: %v", err)
+ }
+}
