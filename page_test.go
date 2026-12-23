@@ -13175,3 +13175,68 @@ func TestNavigateResolvesNestedCSSImportsFromRedirectedQueryURL(t *testing.T) {
 		t.Fatal("document did not commit after resolving relative imports from a query-bearing redirect URL")
 	}
 }
+
+
+func TestNavigateNormalizesDotSegmentsInNestedCSSImportURLs(t *testing.T) {
+	var redirectedHits, nestedHits, leafHits atomic.Int32
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/css/components/main.css":
+			redirectedHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("../shared/./theme.css");`))
+		case "/assets/css/shared/theme.css":
+			nestedHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("../../tokens.css");`))
+		case "/assets/tokens.css":
+			leafHits.Add(1)
+			_, _ = w.Write([]byte("p { color: purple; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer finalServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/redirect.css");`))
+		case "/redirect.css":
+			http.Redirect(w, r, finalServer.URL+"/assets/css/components/main.css", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+
+	if err := page.Navigate(context.Background(), originServer.URL+"/"); err != nil {
+		t.Fatalf("Navigate with dot-segment relative CSS imports after redirect: %v", err)
+	}
+	if got := redirectedHits.Load(); got != 1 {
+		t.Fatalf("redirected stylesheet request count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Fatalf("normalized nested stylesheet request count = %d, want 1", got)
+	}
+	if got := leafHits.Load(); got != 1 {
+		t.Fatalf("normalized second-level stylesheet request count = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving dot-segment relative CSS imports")
+	}
+}
