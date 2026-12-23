@@ -379,11 +379,13 @@ func parseRasterAlpha(s string) (uint8, error) {
 	s = strings.TrimSpace(s)
 	if strings.HasSuffix(s, "%") {
 		n, err := parseRasterNumber(strings.TrimSuffix(s, "%"), 64)
-		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 100 { return 0, errors.New("invalid alpha") }
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid alpha") }
+		n = math.Max(0, math.Min(100, n))
 		return uint8(math.Round(n * 255 / 100)), nil
 	}
 	n, err := parseRasterNumber(s, 64)
-	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 1 { return 0, errors.New("invalid alpha") }
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid alpha") }
+	n = math.Max(0, math.Min(1, n))
 	return uint8(math.Round(n * 255)), nil
 }
 
