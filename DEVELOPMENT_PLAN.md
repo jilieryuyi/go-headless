@@ -13748,7 +13748,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression coverage and stage notes committed; user-user-reported full-suite pass (2026-12-23).
+**Validation:** Regression coverage and stage notes committed; user-reported full-suite pass (2026-12-23).
 
 ```powershell
 git pull --ff-only origin main
