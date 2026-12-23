@@ -14604,6 +14604,18 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Accept auto, cover, contain, non-negative px/percentage dimensions, and unitless zero.
 - [x] Reject mixed cover/contain dimensions, negative/non-finite values, unsupported units, excessive tokens, and empty layers.
 - [x] Strip CSS comments and add grouped parser regressions in existing css_test.go; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2145 — Validate background-position layer grammar (2026-12-23)
+
+- [x] Validate comma-separated background-position layers with one/two-value positions and supported three/four-value edge-offset forms.
+- [x] Accept left/right/top/bottom/center keywords and finite px/percentage coordinates; only unitless zero is accepted.
+- [x] Reject duplicate axis edges, malformed edge-offset combinations, unsupported units, excessive components, and empty layers.
+- [x] Strip CSS comments and add grouped declaration-parser coverage in existing css_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
