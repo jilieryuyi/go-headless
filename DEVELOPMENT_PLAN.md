@@ -16898,7 +16898,21 @@ Implementation progress: extends the axis-symmetry regression so the same square
 - [x] Exercise all 24 clipping-plane orders per combination.
 - [x] Assert the exact analytic positive area.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a negative-coordinate counterpart to Stage 2328. The strip spans adjacent representable values around -0.5, while the orthogonal interval has exact unit length. This checks sign-sensitive floating-point spacing without changing the exact clipping implementation. Verified by the user's subsequent successful full-suite run.
+
+
+## Stage 2330 — Verify ULP-thin intersections across coordinate magnitudes (2026-12-24)
+
+- [x] Add adjacent-representable-value strips around six positive and negative coordinate magnitudes.
+- [x] Cover both X and Y thin axes.
+- [x] Check both windings and all four cyclic polygon starting vertices.
+- [x] Exercise all 24 clipping-plane permutations for each combination.
+- [x] Verify the exact analytic strip area at every magnitude.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: adds a negative-coordinate counterpart to Stage 2328. The strip spans adjacent representable values around -0.5, while the orthogonal interval has exact unit length. This checks sign-sensitive floating-point spacing without changing the exact clipping implementation.
+Implementation progress: expands negative-coordinate coverage beyond a single exponent. The test samples -8, -1, -0.5, 0.5, 1, and 8, where adjacent-float spacing differs by magnitude and sign. It keeps the orthogonal clipping interval exactly one unit wide so the expected area is the ULP strip width itself.
