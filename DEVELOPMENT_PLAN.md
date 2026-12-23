@@ -14897,7 +14897,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2169 — Align unsupported border-style regression with CSS support (2026-12-23)
 
@@ -14907,7 +14907,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2170 — Validate border styles before raster clipping (2026-12-23)
 
@@ -14917,7 +14917,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2171 — Derive border thickness from the edge axis (2026-12-23)
 
@@ -14927,7 +14927,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2172 — Prevent overlapping border corner paint (2026-12-23)
 
@@ -14937,7 +14937,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2173 — Preserve asymmetric border widths at corner joins (2026-12-23)
 
@@ -14947,7 +14947,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2174 — Fix border display-list build regression (2026-12-23)
 
@@ -14956,7 +14956,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2175 — Rasterize diagonal transitions at asymmetric solid border corners (2026-12-23)
 
