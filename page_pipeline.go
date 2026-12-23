@@ -729,7 +729,7 @@ func cssMediaIdentifierStartBeforeComment(raw string, end int) int {
 			i++
 			continue
 		}
-		if isCSSWhitespace(ch) || !isCSSMediaIdentifierContinuation(ch) {
+		if isCSSMediaWhitespace(ch) || !isCSSMediaIdentifierContinuation(ch) {
 			tokenStart = i + 1
 		}
 		i++
@@ -1164,7 +1164,7 @@ func cssViewportRangeFields(raw string) []string {
 			if i > hexStart {
 				// A single CSS whitespace character terminates a hex escape;
 				// CRLF is one newline sequence and must be consumed together.
-				if i < len(raw) && isCSSWhitespace(raw[i]) {
+				if i < len(raw) && isCSSMediaWhitespace(raw[i]) {
 					if raw[i] == '\\r' && i+1 < len(raw) && raw[i+1] == '\\n' {
 						i += 2
 					} else {
@@ -1180,7 +1180,7 @@ func cssViewportRangeFields(raw string) []string {
 			}
 			continue
 		}
-		if isCSSWhitespace(raw[i]) {
+		if isCSSMediaWhitespace(raw[i]) {
 			if start >= 0 {
 				fields = append(fields, raw[start:i])
 				start = -1
