@@ -13008,3 +13008,12 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Add neighboring decimal regressions to the existing test group.
 - [ ] Await user local test result.
 - [x] Ignore CI completely.
+
+
+### Stage 1937 — CSS resolution finite-bound and ratio equality regressions
+
+- [x] Reject resolution operands that overflow float64 to infinity while retaining tiny exponent operands.
+- [x] Keep narrow rational equality compatibility for repeating aspect-ratio decimals; cover reversed equality operand order.
+- [x] Keep regression cases grouped in `page_pipeline_test.go`.
+- [ ] Await user local test result.
+- [x] Ignore CI completely.
