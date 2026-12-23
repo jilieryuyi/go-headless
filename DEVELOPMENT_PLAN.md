@@ -8302,7 +8302,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Normalize `min-` and `max-` color-depth feature names to their underlying capability before reading the renderer's display values.
 - [x] Centralize MQ4 equality/reversed/chained comparisons for color-depth features in one matcher.
 - [x] Add direct regression coverage for both `cssViewportFeatureMatches` and `stylesheetMediaAppliesForViewport`, alongside the existing feature table.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Root cause addressed: the display capability lookup recognized only base names, so colon-form `min-/max-` features could not resolve their actual values.
 - Direct `main`; ignore all CI results.
 
@@ -8319,7 +8319,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add one canonical parser for base color-depth feature names and their `min-`/`max-` range aliases.
 - [x] Use the canonical parser in capability lookup, colon-form matching, and syntactic validation rather than substring checks and duplicated name lists.
 - [x] Add validator assertions and explicit `screen and (...)` regression cases for each failing alias.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - This follow-up removes the inconsistent feature-name recognition paths left by Bugfix 1773-A.
 - Direct `main`; ignore all CI results.
 
