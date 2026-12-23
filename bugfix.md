@@ -5928,3 +5928,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Reuse `raster_test.go`; verify all pixels in the tiled region have exactly one half-alpha contribution.
 - **Status:** Regression test committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2105 — Non-finite solid border-corner vertices
+
+- **Problem:** A border-corner triangle containing NaN or infinite coordinates could reach edge-function and subpixel coverage calculations. Floating-point comparisons with NaN do not behave like ordinary geometric comparisons, potentially producing invalid coverage decisions.
+- **Fix:** Validate all triangle vertex coordinates as finite before calculating triangle area or testing coverage; return a descriptive rasterization error for invalid geometry.
+- **Coverage:** Add grouped NaN and positive/negative infinity regressions in the existing `raster_test.go`; no new test file.
+- **Status:** Implementation and tests committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
