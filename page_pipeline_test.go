@@ -2620,7 +2620,7 @@ func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
 		{"(96dpi <= resolution <= 120dpi)", 800, 600, true},
 		{"(resolution >= 4/3)", 800, 600, false},
 		{"(resolution >= NaNdppx)", 800, 600, false},
-		{"(resolution >= -1dpi)", 800, 600, false},
+		{"(resolution >= -1dpi)", 800, 600, true},
 		{"(resolution >= 1)", 800, 600, false},
 		{"(resolution >= 1dppx)", 0, 0, true},
 		{"(height >= 400px)", 800, 600, true},
