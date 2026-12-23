@@ -1657,6 +1657,34 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 }
 
 
+
+func TestCSSViewportIntegerDisplayRangeChainsWithNegativeBounds(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		want    bool
+	}{
+		{"(-1 < color < 9)", true},
+		{"(9 > color > -1)", true},
+		{"(-1 < monochrome <= 0)", true},
+		{"(1 > monochrome >= -1)", true},
+		{"(-1 < color-index < 1)", true},
+		{"(-1 < horizontal-viewport-segments < 2)", true},
+		{"(9 < color < 10)", false},
+		{"(-2 > monochrome > -3)", false},
+	} {
+		if !cssViewportFeatureCanEvaluate(tc.feature, 800, 600) {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = false, want true", tc.feature)
+		}
+		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.want)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.want)
+		}
+	}
+}
+
+
 func TestCSSViewportColorGamutMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
 		feature string
