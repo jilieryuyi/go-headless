@@ -11637,12 +11637,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover tiny and huge converted rational values in ascending, descending, and direct comparisons.
 - [x] Keep all regression cases in `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`.
 - [x] No production changes and no new test file.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Full local test suite passed (user-reported).
+
+```powershell
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1968 — Pin down dpcm equality-tolerance boundaries (2026-12-23)
+
+- [x] Add lower and upper decimal values at the inclusive dpcm-to-dppx equality tolerance boundary.
+- [x] Add immediately outside values on both sides to ensure nearby but distinct resolutions remain unequal.
+- [x] Reuse `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go`.
+- [x] No production changes and no new test file.
 - [ ] Await user-local focused and full-suite verification for this stage.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Regression cases committed; local verification pending.
 
 ```powershell
-go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
