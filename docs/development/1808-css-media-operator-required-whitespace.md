@@ -24,12 +24,13 @@ The failures came from Stage 1806's change that treated an opening parenthesis a
 - [x] Fix the shared operator right-boundary helper.
 - [x] Follow-up Stage 1810: reject malformed operator-plus-parenthesis boundaries so they cannot fall through to permissive media-type parsing.
 - [x] Align regression expectations with the required-whitespace rule.
-- [ ] Verify focused and full local tests after the fix.
-- [x] Commit directly to `main`; CI ignored.
+- [x] Verify focused and full local tests: the user reported `go test ./... -count=1 -v -timeout 300s` passed after the follow-up fixes.n`; CI ignored.
 
 ## Verification
 
-The user's reported command failed before this correction. No claim is made that the current changes have passed tests.
+**User validation:** `go test ./... -count=1 -v -timeout 300s` — passed (reported 2026-12-23). No CI results were inspected or used.
+
+The user subsequently reported `go test ./... -count=1 -v -timeout 300s` passed after the malformed-boundary correction.
 
 ```powershell
 go test . -run '^(TestCSSViewportMediaCommentsAroundModifiersAndOperators|TestCSSViewportNestedMediaConditionOperatorPrecedence|TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries)$' -count=20 -v -timeout 180s
