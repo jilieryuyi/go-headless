@@ -15708,7 +15708,7 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 |---|---|---:|---|
 | Recognize deprecated media type aliases | Implemented | 100% implementation | Supports aural, braille, embossed, handheld, projection, tty, and tv. |
 | Keep legacy types valid but non-matching for screen output | Implemented | 100% implementation | Negation and `only` behavior covered. |
-| Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
+| Focused and full local verification | Passed | 100% validation | User reported full suite passed. |
 
 - [Stage 1764 record](development/1764-css-legacy-media-type-aliases.md)
 
@@ -15719,7 +15719,18 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Cover comments around media query clauses | Implemented | 100% implementation | Leading/trailing and inter-token comments covered. |
 | Preserve CSS token boundaries | Implemented | 100% implementation | Adjacent comments do not synthesize whitespace. |
 | Reject unterminated comments | Implemented | 100% implementation | Fail-closed regression added. |
-| Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
+| Focused and full local verification | Passed | 100% validation | User reported full suite passed. |
 
 - Production behavior unchanged; clarified the media-type validator comment to include deprecated aliases.
 - [Stage 1765 record](development/1765-css-media-query-comment-tokenization.md)
+
+### Stage 1766 — Standalone CSS media feature negation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover standalone feature-level `not` behavior | Implemented | 100% implementation | Tests both true and false underlying feature results. |
+| Reject invalid combinations and unknown features under negation | Implemented | 100% implementation | Invalid and unavailable feature states fail closed. |
+| Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
+
+- Existing evaluator behavior retained; tests added to the current media-query clause table.
+- [Stage 1766 record](development/1766-css-media-feature-negation.md)
