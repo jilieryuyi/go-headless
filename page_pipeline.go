@@ -723,7 +723,7 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 			negated := false
 		negateFirstFeature := false
 		fields := strings.Fields(clause)
-		if len(fields) > 0 && fields[0] == "not" {
+		if len(fields) > 0 && strings.EqualFold(fields[0], "not") {
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
 			fields = strings.Fields(clause)
 			if len(fields) > 0 && strings.HasPrefix(clause, "(") {
@@ -753,7 +753,7 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 				// A query modifier cannot be repeated or nested before a media
 				// type. Treat malformed modifier sequences as invalid, not as
 				// a negated unknown media type (which would incorrectly match).
-				if len(fields) == 0 || fields[0] == "not" || fields[0] == "only" { continue }
+				if len(fields) == 0 || strings.EqualFold(fields[0], "not") || fields[0] == "only" { continue }
 			}
 		} else if len(fields) > 0 && fields[0] == "only" {
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
@@ -926,7 +926,7 @@ func cssViewportMediaConditionCanEvaluate(raw string, width, height int) bool {
 	// It negates exactly one media-in-parens operand, not an arbitrary
 	// unparenthesized sequence.
 	fields := strings.Fields(inner)
-	if len(fields) > 0 && fields[0] == "not" {
+	if len(fields) > 0 && strings.EqualFold(fields[0], "not") {
 		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
 		return len(fields) >= 2 && len(operand) >= 3 &&
 			operand[0] == '(' && operand[len(operand)-1] == ')' &&
@@ -970,7 +970,7 @@ func cssViewportMediaConditionValuesAvailable(raw string, width, height int) boo
 	}
 	inner := strings.TrimSpace(raw[1 : len(raw)-1])
 	fields := strings.Fields(inner)
-	if len(fields) > 0 && fields[0] == "not" {
+	if len(fields) > 0 && strings.EqualFold(fields[0], "not") {
 		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
 		return cssViewportMediaConditionValuesAvailable(operand, width, height)
 	}
@@ -1005,7 +1005,7 @@ func cssViewportMediaConditionMatches(raw string, width, height int) bool {
 	}
 	inner := strings.TrimSpace(raw[1 : len(raw)-1])
 	fields := strings.Fields(inner)
-	if len(fields) > 0 && fields[0] == "not" {
+	if len(fields) > 0 && strings.EqualFold(fields[0], "not") {
 		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
 		// A syntactically valid condition with an unavailable viewport value
 		// must not become a match merely because it is negated.
