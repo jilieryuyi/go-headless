@@ -10883,7 +10883,12 @@ func TestRasterTopLeftSharedEdgeOwnershipAtAdjacentFloatBoundaries(t *testing.T)
 			}
 			for _, split := range triangulations {
 				t.Run(split.name, func(t *testing.T) {
-					for sampleIndex, sample := range split.samples {
+					// The first and last samples are outer square corners as well
+					// as diagonal endpoints. The half-open rule may exclude both
+					// triangles there; only the representable strict-interior
+					// sample is subject to exactly-one-owner shared-edge coverage.
+					for sampleIndex := 1; sampleIndex < len(split.samples)-1; sampleIndex++ {
+						sample := split.samples[sampleIndex]
 						for leftIndex, leftOrder := range permutations {
 							for rightIndex, rightOrder := range permutations {
 								triangles := [2][3]PaintPoint{split.first, split.second}
@@ -10902,7 +10907,7 @@ func TestRasterTopLeftSharedEdgeOwnershipAtAdjacentFloatBoundaries(t *testing.T)
 									}
 								}
 								if owners != 1 {
-									t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
+									t.Errorf("interior sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
 										sampleIndex, sample.X, sample.Y, leftIndex, rightIndex, owners)
 								}
 							}
