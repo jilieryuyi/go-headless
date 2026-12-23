@@ -1267,11 +1267,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	// Discrete integer display features require colon equality. Other
 	// range-type features (width, height, aspect-ratio, resolution) accept "=".
-	fields := strings.Fields(body)
-	if (len(fields) == 3 && fields[1] == "=" &&
-		(isCSSViewportSegmentFeatureToken(fields[0]) || isCSSViewportSegmentFeatureToken(fields[2]))) ||
-		(len(fields) == 5 && isCSSViewportSegmentFeatureToken(fields[2]) &&
-			(fields[1] == "=" || fields[3] == "=")) {
+	rangeFields := strings.Fields(body)
+	if (len(rangeFields) == 3 && rangeFields[1] == "=" &&
+		(isCSSViewportSegmentFeatureToken(rangeFields[0]) || isCSSViewportSegmentFeatureToken(rangeFields[2]))) ||
+		(len(rangeFields) == 5 && isCSSViewportSegmentFeatureToken(rangeFields[2]) &&
+			(rangeFields[1] == "=" || rangeFields[3] == "=")) {
 		return false
 	}
 	// Evaluate display-color ranges before the other range feature families.
@@ -1281,78 +1281,78 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	// Media Queries Level 4 range syntax: width/height lengths and
 	// aspect-ratio values, including reversed and chained comparisons.
-	if len(fields) == 3 {
-		if !isCSSViewportComparisonOperator(fields[1]) {
+	if len(rangeFields) == 3 {
+		if !isCSSViewportComparisonOperator(rangeFields[1]) {
 			return false
 		}
-		if fields[0] == "aspect-ratio" {
+		if rangeFields[0] == "aspect-ratio" {
 			actual, ok := cssViewportAspectRatio(width, height)
-			bound, valid := cssViewportRatio(fields[2])
-			return ok && valid && cssViewportCompare(actual, fields[1], bound)
+			bound, valid := cssViewportRatio(rangeFields[2])
+			return ok && valid && cssViewportCompare(actual, rangeFields[1], bound)
 		}
-		if fields[2] == "aspect-ratio" {
+		if rangeFields[2] == "aspect-ratio" {
 			actual, ok := cssViewportAspectRatio(width, height)
-			bound, valid := cssViewportRatio(fields[0])
-			return ok && valid && cssViewportCompare(bound, fields[1], actual)
+			bound, valid := cssViewportRatio(rangeFields[0])
+			return ok && valid && cssViewportCompare(bound, rangeFields[1], actual)
 		}
-		if fields[0] == "resolution" {
-			bound, valid := cssViewportResolution(fields[2])
-			return valid && cssViewportCompare(1, fields[1], bound)
+		if rangeFields[0] == "resolution" {
+			bound, valid := cssViewportResolution(rangeFields[2])
+			return valid && cssViewportCompare(1, rangeFields[1], bound)
 		}
-		if fields[2] == "resolution" {
-			bound, valid := cssViewportResolution(fields[0])
-			return valid && cssViewportCompare(bound, fields[1], 1)
+		if rangeFields[2] == "resolution" {
+			bound, valid := cssViewportResolution(rangeFields[0])
+			return valid && cssViewportCompare(bound, rangeFields[1], 1)
 		}
-		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
-			bound, valid := cssViewportInteger(fields[2])
-			return valid && cssViewportCompare(actual, fields[1], bound)
+		if actual, ok := cssViewportDisplayFeatureValue(rangeFields[0]); ok {
+			bound, valid := cssViewportInteger(rangeFields[2])
+			return valid && cssViewportCompare(actual, rangeFields[1], bound)
 		}
-		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			bound, valid := cssViewportInteger(fields[0])
-			return valid && cssViewportCompare(bound, fields[1], actual)
+		if actual, ok := cssViewportDisplayFeatureValue(rangeFields[2]); ok {
+			bound, valid := cssViewportInteger(rangeFields[0])
+			return valid && cssViewportCompare(bound, rangeFields[1], actual)
 		}
-		if actual, ok := cssViewportFeatureValue(fields[0], width, height); ok {
+		if actual, ok := cssViewportFeatureValue(rangeFields[0], width, height); ok {
 			if actual < 0 { return false }
-			bound, ok := cssViewportLength(fields[2])
+			bound, ok := cssViewportLength(rangeFields[2])
 			if !ok { return false }
-			return cssViewportCompare(actual, fields[1], bound)
+			return cssViewportCompare(actual, rangeFields[1], bound)
 		}
-		if actual, ok := cssViewportFeatureValue(fields[2], width, height); ok {
-			bound, valid := cssViewportLength(fields[0])
+		if actual, ok := cssViewportFeatureValue(rangeFields[2], width, height); ok {
+			bound, valid := cssViewportLength(rangeFields[0])
 			if !valid { return false }
-			return cssViewportCompare(bound, fields[1], actual)
+			return cssViewportCompare(bound, rangeFields[1], actual)
 		}
 	}
-	if len(fields) == 5 && fields[2] == "aspect-ratio" {
+	if len(rangeFields) == 5 && rangeFields[2] == "aspect-ratio" {
 		actual, ok := cssViewportAspectRatio(width, height)
-		lower, lowerOK := cssViewportRatio(fields[0])
-		upper, upperOK := cssViewportRatio(fields[4])
+		lower, lowerOK := cssViewportRatio(rangeFields[0])
+		upper, upperOK := cssViewportRatio(rangeFields[4])
 		return ok && lowerOK && upperOK &&
-			cssViewportCompare(lower, fields[1], actual) &&
-			cssViewportCompare(actual, fields[3], upper)
+			cssViewportCompare(lower, rangeFields[1], actual) &&
+			cssViewportCompare(actual, rangeFields[3], upper)
 	}
-	if len(fields) == 5 && fields[2] == "resolution" {
-		lower, lowerOK := cssViewportResolution(fields[0])
-		upper, upperOK := cssViewportResolution(fields[4])
+	if len(rangeFields) == 5 && rangeFields[2] == "resolution" {
+		lower, lowerOK := cssViewportResolution(rangeFields[0])
+		upper, upperOK := cssViewportResolution(rangeFields[4])
 		return lowerOK && upperOK &&
-			cssViewportCompare(lower, fields[1], 1) &&
-			cssViewportCompare(1, fields[3], upper)
+			cssViewportCompare(lower, rangeFields[1], 1) &&
+			cssViewportCompare(1, rangeFields[3], upper)
 	}
-	if len(fields) == 5 {
-		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			lower, lowerOK := cssViewportInteger(fields[0])
-			upper, upperOK := cssViewportInteger(fields[4])
+	if len(rangeFields) == 5 {
+		if actual, ok := cssViewportDisplayFeatureValue(rangeFields[2]); ok {
+			lower, lowerOK := cssViewportInteger(rangeFields[0])
+			upper, upperOK := cssViewportInteger(rangeFields[4])
 			return lowerOK && upperOK &&
-				cssViewportCompare(lower, fields[1], actual) &&
-				cssViewportCompare(actual, fields[3], upper)
+				cssViewportCompare(lower, rangeFields[1], actual) &&
+				cssViewportCompare(actual, rangeFields[3], upper)
 		}
-		actual, ok := cssViewportFeatureValue(fields[2], width, height)
+		actual, ok := cssViewportFeatureValue(rangeFields[2], width, height)
 		if !ok { return false }
-		lower, okLower := cssViewportLength(fields[0])
-		upper, okUpper := cssViewportLength(fields[4])
+		lower, okLower := cssViewportLength(rangeFields[0])
+		upper, okUpper := cssViewportLength(rangeFields[4])
 		return okLower && okUpper &&
-			cssViewportCompare(lower, fields[1], actual) &&
-			cssViewportCompare(actual, fields[3], upper)
+			cssViewportCompare(lower, rangeFields[1], actual) &&
+			cssViewportCompare(actual, rangeFields[3], upper)
 	}
 	return false
 }
