@@ -8808,7 +8808,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Apply the same validation to integer display features, width, height, aspect-ratio, and resolution range matching and syntax validation.
 - [x] Reject equality operators inside chained ranges and reject mixed ascending/descending operator directions.
 - [x] Cover valid inclusive/exclusive chains, reversed chains, invalid mixed-direction chains, and negation in the existing page_pipeline_test.go; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Specification: Media Queries Level 4, range-context grammar: https://www.w3.org/TR/mediaqueries-4/#mq-range-context
 - Direct main; ignore all CI results.
 
