@@ -179,6 +179,17 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 See [BF-196 Windows test-process exit diagnosis](development/196-windows-test-process-exit-code-diagnostic.md).
 
+## CSS media-query escaped range feature identifiers — BF-197
+
+**Status: implementation committed; local validation pending.**
+
+- [x] Fix range-feature tokenization so whitespace consumed by a hexadecimal CSS escape terminates the escape but does not prematurely terminate an identifier when another name code point follows.
+- [x] Preserve boundaries before comparison operators and escaped dimension units.
+- [x] Add regression coverage for escaped forward, reversed, and chained feature identifiers, plus an escaped feature combined with an escaped length unit in the existing `page_pipeline_test.go`.
+- [ ] Await targeted and full-suite results from the user's Windows environment.
+
+See [BF-197 escaped media range feature identifier fix](development/197-css-escaped-media-range-feature-identifiers.md).
+
 ## Development records
 
 
