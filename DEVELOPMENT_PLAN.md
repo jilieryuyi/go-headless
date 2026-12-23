@@ -12322,12 +12322,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reuse existing hue-unit and percentage parsers; normalize whiteness/blackness when their sum is at least 100%.
 - [x] Support optional decimal/percentage alpha and reject malformed channel counts, missing percentage units, out-of-range values, and malformed alpha.
 - [x] Add grouped valid/invalid regressions to the existing `raster_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Parser and regression updates committed. Go tests were not executed remotely.
+**Validation:** User-local full-suite validation passed. Go tests were not executed remotely.
 
 ```powershell
 go test . -run '^(TestParseRasterColorHWBFunction|TestParseRasterColorRejectsMalformedHWBFunction)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2008 — CSS Lab and LCH raster colors (2026-12-23)
+
+- [x] Record the user's full-suite pass for Stage 2007.
+- [x] Parse numeric lab() and lch() components, including percentage lightness and axis/chroma scaling.
+- [x] Convert D50 Lab through Bradford-adapted D65 XYZ to encoded sRGB; clip to the raster gamut.
+- [x] Support hue units and optional alpha; reject malformed input.
+- [x] Group valid and invalid regression tests in raster_test.go.
+- [ ] Await user-local full-suite verification.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and tests committed; no remote Go test execution.
+
+```powershell
+go test . -run '^(TestParseRasterColorLabLCH|TestParseRasterColorRejectsMalformedLabLCH)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
