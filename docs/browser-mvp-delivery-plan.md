@@ -291,3 +291,11 @@ Measured inline text is now represented as groups around block children in the o
 ## First raster and PNG increment
 
 A first raster path now paints background and solid-border rectangles, clips to the viewport, composites alpha, and encodes PNG. `Page.ScreenshotPNG` exposes the path for text-free display lists. Glyph rasterization remains outstanding.
+
+
+## P5 compatibility hardening update
+
+- The user reported the full local command `go test ./... -count=1 -v -timeout 300s` passing on the previously committed revision. Per instruction, it was not repeated for this increment.
+- Successful image HTTP responses with malformed or unsupported raster bytes now produce a non-fatal diagnostic through `Page.ResourceErrors()`; the page candidate can still commit.
+- Regression coverage extends the existing image-resource test in `page_pipeline_test.go`, keeping related tests together.
+- This new change is pending local verification. Next: test stylesheet/resource failure boundaries and record reference-browser screenshot comparisons and tolerances.
