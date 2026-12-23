@@ -186,3 +186,8 @@ CGO_ENABLED=0 go vet ./...
 ### 文本显示列表命令
 
 `Document.DisplayListWithTextShaper` 和 `Page.DisplayListWithTextShaper` 可将测量后的文字片段加入有序显示列表，并保留行内内容与块级子元素之间的绘制顺序。该接口需要调用方提供 `TextShaper`；字形光栅化和 PNG 截图仍待实现。详见[实现记录](development/p1-text-display-list-commands.md)。
+
+
+### 初步光栅化与 PNG 输出
+
+`RasterizeDisplayList` 可绘制背景和实线边框；`EncodePNG` 负责编码，`Page.ScreenshotPNG` 提供第一版截图 API。文字绘制命令仍需字形光栅器支持。详见[实现记录](development/p2-first-raster-backend.md)。

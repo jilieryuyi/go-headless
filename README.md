@@ -187,3 +187,8 @@ The optional shaping-backed layout path now exposes measured inline groups betwe
 ### Text display-list commands
 
 `Document.DisplayListWithTextShaper` and `Page.DisplayListWithTextShaper` add measured text fragments to the ordered display list while preserving inline/block paint order. A caller-provided `TextShaper` is required; glyph rasterization and PNG screenshots are still future work. See [the implementation note](development/p1-text-display-list-commands.md).
+
+
+### First raster and PNG output
+
+`RasterizeDisplayList` paints backgrounds and solid borders; `EncodePNG` encodes the result, and `Page.ScreenshotPNG` exposes the first screenshot API. Text paint commands still require a glyph rasterizer. See [the implementation note](development/p2-first-raster-backend.md).

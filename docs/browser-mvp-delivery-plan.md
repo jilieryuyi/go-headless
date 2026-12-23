@@ -276,3 +276,8 @@ Measured inline text is now represented as groups around block children in the o
 ## Text display-list increment
 
 `DisplayListWithTextShaper` now emits measured text fragments as ordered `PaintText` commands interleaved with block backgrounds, borders, and descendants. The existing `DisplayList` remains text-free. Rasterization and PNG encoding remain the next rendering milestones. See [the implementation record](../development/p1-text-display-list-commands.md).
+
+
+## First raster and PNG increment
+
+A first raster path now paints background and solid-border rectangles, clips to the viewport, composites alpha, and encodes PNG. `Page.ScreenshotPNG` exposes the path for text-free display lists. Glyph rasterization remains outstanding.

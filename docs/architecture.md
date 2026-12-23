@@ -158,3 +158,8 @@ The optional shaping-backed layout path splits inline text into measured `Inline
 ## Text display-list commands
 
 The optional `DisplayListWithTextShaper` API emits `PaintText` commands carrying shaped cluster text, CSS text style, measured rectangle, color, and baseline. Inline groups are interleaved with block-child painting by their flow index. The legacy `DisplayList` remains text-free. No glyph rasterizer or image encoder is included yet.
+
+
+## First raster backend
+
+The first raster backend consumes background and solid-border commands, clips to the viewport, composites alpha in display-list order, and encodes PNG with the standard library. Text commands fail explicitly until glyph rasterization is integrated.

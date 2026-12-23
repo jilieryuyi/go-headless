@@ -16405,3 +16405,15 @@ See [the implementation record](../development/p1-interleaved-inline-flow-groups
 - [ ] Add glyph rasterization, clipping, color parsing, and PNG encoding.
 
 See [the implementation record](../development/p1-text-display-list-commands.md).
+
+
+## Milestone 3 increment — first raster and PNG
+
+**Status: implemented, local validation pending**
+
+- [x] Rasterize background and solid-border rectangles.
+- [x] Clip paint rectangles to the viewport and composite alpha.
+- [x] Encode PNG and expose `Page.ScreenshotPNG`.
+- [ ] Add glyph rasterization and broader CSS paint/color support.
+
+See [the implementation record](../development/p2-first-raster-backend.md).
