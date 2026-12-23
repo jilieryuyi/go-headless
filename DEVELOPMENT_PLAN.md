@@ -11247,10 +11247,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add single-number ratio and exponent-notation coverage.
 - [x] Cover explicit positive signs and zero/negative/malformed ratio operands.
 - [x] Reuse existing grouped tests; no new test file.
-- [ ] Await user local test result.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1933 verified.
 - [x] Ignore CI completely.
 
-**Validation:** Pending user local test feedback.
+**Validation:** User-reported full-suite pass.
 
 
 ### Stage 1934 — Exact rational comparison for CSS aspect-ratio ranges
