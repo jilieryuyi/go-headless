@@ -64,7 +64,7 @@ func TestDocumentTextRunsIncludesVisibleBRAsHardBreak(t *testing.T) {
 
 
 func TestDocumentTextRunsOmitsWhitespaceOutsideBody(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<!doctype html>\\n<html>\\n<head></head>\\n<body>content<br>next</body>\\n</html>"))
+	doc, err := parseDocument(strings.NewReader("<!doctype html>\n<html>\n<head></head>\n<body>content<br>next</body>\n</html>"))
 	if err != nil { t.Fatal(err) }
 	runs := doc.TextRuns()
 	if len(runs) != 3 || runs[0].Text != "content" || !runs[1].HardBreak || runs[2].Text != "next" {
@@ -74,7 +74,7 @@ func TestDocumentTextRunsOmitsWhitespaceOutsideBody(t *testing.T) {
 
 
 func TestDocumentTextRunsOnlyTraversesBodyContent(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<!doctype html>\\n<html>\\n<head></head>\\n<body>body text</body>\\n</html>"))
+	doc, err := parseDocument(strings.NewReader("<!doctype html>\n<html>\n<head></head>\n<body>body text</body>\n</html>"))
 	if err != nil { t.Fatal(err) }
 	runs := doc.TextRuns()
 	if len(runs) != 1 || runs[0].Text != "body text" {
