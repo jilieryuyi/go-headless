@@ -6344,3 +6344,63 @@ func TestRasterSharedEdgeTrianglePairConservesClippedArea(t *testing.T) {
 		}
 	}
 }
+
+
+// TestRasterTrianglePixelIntersectionAreaIsStableAcrossClipIntersectionOrder
+// verifies that intersecting multiple clip rectangles in any order, or
+// applying one of them twice, preserves the resulting pixel coverage.
+func TestRasterTrianglePixelIntersectionAreaIsStableAcrossClipIntersectionOrder(t *testing.T) {
+	clips := [3]Rect{
+		{X: 0.25, Y: 0.125, Width: 2.5, Height: 1.75},
+		{X: 0.5, Y: 0.375, Width: 2, Height: 1.5},
+		{X: 0.375, Y: 0.5, Width: 2.25, Height: 1.25},
+	}
+	intersect := func(a, b Rect) Rect {
+		left := math.Max(a.X, b.X)
+		top := math.Max(a.Y, b.Y)
+		right := math.Min(a.X+a.Width, b.X+b.Width)
+		bottom := math.Min(a.Y+a.Height, b.Y+b.Height)
+		return Rect{X: left, Y: top, Width: math.Max(0, right-left), Height: math.Max(0, bottom-top)}
+	}
+	wantClip := intersect(intersect(clips[0], clips[1]), clips[2])
+	const wantTolerance = 1e-12
+	triangle := [3]PaintPoint{
+		{X: -10, Y: -10},
+		{X: 10, Y: -10},
+		{X: 0, Y: 10},
+	}
+	permutations := [][3]int{
+		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
+	}
+	for _, order := range permutations {
+		combined := clips[order[0]]
+		combined = intersect(combined, clips[order[1]])
+		combined = intersect(combined, clips[order[2]])
+		total := 0.0
+		for y := 0; y < 3; y++ {
+			for x := 0; x < 3; x++ {
+				total += rasterTrianglePixelIntersectionArea(
+					triangle[0], triangle[1], triangle[2], x, y, combined, true,
+				)
+			}
+		}
+		want := wantClip.Width * wantClip.Height
+		if math.Abs(total-want) > wantTolerance {
+			t.Errorf("clip order %v: area sum = %.16g, want %.16g", order, total, want)
+		}
+
+		repeated := intersect(combined, clips[order[0]])
+		repeatedTotal := 0.0
+		for y := 0; y < 3; y++ {
+			for x := 0; x < 3; x++ {
+				repeatedTotal += rasterTrianglePixelIntersectionArea(
+					triangle[0], triangle[1], triangle[2], x, y, repeated, true,
+				)
+			}
+		}
+		if math.Abs(repeatedTotal-total) > wantTolerance {
+			t.Errorf("clip order %v: repeated clip changed area from %.16g to %.16g", order, total, repeatedTotal)
+		}
+	}
+}
