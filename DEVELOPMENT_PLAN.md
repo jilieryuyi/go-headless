@@ -11591,7 +11591,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
-**Validation:** Regression cases committed; local verification pending.
+**Validation:** Full local test suite passed (user-reported).
 
 ```powershell
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
@@ -11604,12 +11604,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add equivalent operand-order pairs for representable negative subnormal resolution bounds.
 - [x] Cover strict and inclusive boundary semantics without changing resolution conversion behavior.
 - [x] Reuse `TestCSSViewportRangeComparisonOperandOrder` in `page_pipeline_test.go`; add no test file and make no production changes.
-- [ ] Await user-local focused and full-suite verification for this stage.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Regression cases committed; local verification pending.
 
 ```powershell
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1966 — Exercise resolution range exponent extremes and limits (2026-12-23)
+
+- [x] Cover the smallest supported positive exponent (`1e-400`) in ascending and value-first comparisons.
+- [x] Cover the largest supported positive exponent (`1e400`) in descending and feature-first comparisons.
+- [x] Verify strict boundaries exclude values when the actual resolution lies outside the extreme bound.
+- [x] Verify exponents immediately beyond the supported ±400 limit are rejected.
+- [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; add no test file and make no production changes.
+- [ ] Await user-local focused and full-suite verification for this stage.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local verification pending.
+
+```powershell
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
