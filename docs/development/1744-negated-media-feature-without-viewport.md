@@ -10,7 +10,7 @@ The media-only wrapper delegates with a zero-sized viewport. The width feature t
 
 ## Fix
 
-- When a media query has feature clauses but viewport dimensions are unavailable, reject the clause before applying query-level negation.
+- When a media query has feature clauses that are unsupported, malformed, or lack the specific viewport dimensions they require, reject the clause before applying query-level negation.
 - Preserve normal whole-query negation when a real viewport is available.
 - Add regression cases to the existing media-only and viewport test tables in `page_pipeline_test.go`.
 - No new test file.
