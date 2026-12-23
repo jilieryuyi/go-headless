@@ -16281,6 +16281,8 @@ Implementation progress: adds a two-dimensional area-additivity invariant after 
 Implementation progress: adds direct coverage of the composition between the raster pixel square and the optional command clip rectangle. The fixtures use a right triangle with simple exact areas (1/2 for the full pixel and 3/8 for either half), plus zero-area disjoint/tangent cases. No new test file or production change.
 
 
+
+Correction note: the first fixture used a right triangle with legs of length 2, which contains the entire unit pixel; its correct pixel intersection is 1, not 0.5. The fixture is now the unit right triangle with vertices (0,0), (1,0), (0,1), preserving the intended exact expectations: full pixel 0.5 and either half-clip 0.375. The reported failures were an incorrect test oracle, not a production rasterization defect.
 ## Stage 2285 — Preserve clipped pixel area under signed large translations (2026-12-24)
 
 - [x] Use a triangle and clip rectangle with an analytically exact intersection area.
