@@ -4276,6 +4276,35 @@ func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(
 	}
 }
 
+func TestRasterTriangleTopLeftCoverageIsScaleInvariant(t *testing.T) {
+	base := [3]PaintPoint{
+		{X: 0, Y: 0},
+		{X: 4, Y: 0},
+		{X: 0, Y: 4},
+	}
+	baseInside := rasterTriangleContainsTopLeft(
+		base[0], base[1], base[2], 1, 1,
+	)
+	if !baseInside {
+		t.Fatal("reference point should be inside the triangle")
+	}
+	for _, scale := range []float64{1e-6, 1e-3, 1, 1e3, 1e6} {
+		t.Run(fmt.Sprintf("scale-%g", scale), func(t *testing.T) {
+			scaled := [3]PaintPoint{
+				{X: base[0].X * scale, Y: base[0].Y * scale},
+				{X: base[1].X * scale, Y: base[1].Y * scale},
+				{X: base[2].X * scale, Y: base[2].Y * scale},
+			}
+			got := rasterTriangleContainsTopLeft(
+				scaled[0], scaled[1], scaled[2], scale, scale,
+			)
+			if got != baseInside {
+				t.Fatalf("scaled triangle coverage = %v, want %v", got, baseInside)
+			}
+		})
+	}
+}
+
 func TestRasterTriangleTopLeftRuleAssignsSharedEdgesExactlyOnce(t *testing.T) {
 	edges := []struct {
 		name string
