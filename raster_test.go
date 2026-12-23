@@ -1563,6 +1563,39 @@ func TestParseRasterColorFunctionRejectsInvalidChannelTokens(t *testing.T) {
 // TestParseRasterXYZD50D65PercentageChromaticSample verifies that XYZ channel
 // percentages normalize consistently for D50 and D65 inputs, while alpha
 // percentages retain the expected 8-bit conversion.
+// TestParseRasterColorFunctionRejectsInvalidChannelArityAndSeparators verifies
+// that color() requires exactly three whitespace-separated channels and a
+// supported color-space identifier, with no legacy comma syntax.
+func TestParseRasterColorFunctionRejectsInvalidChannelArityAndSeparators(t *testing.T) {
+	spaces := []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
+		"rec2020", "xyz", "xyz-d65", "xyz-d50",
+	}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for _, tc := range []struct {
+				name, input string
+			}{
+				{"zero-channels", "color(" + space + ")"},
+				{"one-channel", "color(" + space + " 0.2)"},
+				{"two-channels", "color(" + space + " 0.2 0.3)"},
+				{"four-channels", "color(" + space + " 0.2 0.3 0.4 0.5)"},
+				{"comma-separated", "color(" + space + ", 0.2, 0.3, 0.4)"},
+				{"comma-between-channels", "color(" + space + " 0.2, 0.3 0.4)"},
+				{"missing-close-paren", "color(" + space + " 0.2 0.3 0.4"},
+				{"extra-close-paren", "color(" + space + " 0.2 0.3 0.4))"},
+				{"unknown-space", "color(" + space + "-unknown 0.2 0.3 0.4)"},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					if _, err := parseRasterColor(tc.input); err == nil {
+						t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", tc.input)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestParseRasterXYZD50D65PercentageChromaticSample(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
