@@ -18666,3 +18666,27 @@ func TestLayoutInlineImagePreservesAspectRatioForCSSHeight(t *testing.T) {
 		t.Fatalf("height-scaled image content box = %+v, want 40x20", img.Content)
 	}
 }
+
+
+// HTML dimension attributes remain effective when only one intrinsic axis is
+// available (for example, before the image resource has decoded).
+func TestLayoutInlineImageHonorsSingleHTMLDimensionAttribute(t *testing.T) {
+	for _, tc := range []struct {
+		name, attributes string
+		wantWidth, wantHeight float64
+	}{
+		{name: "width only", attributes: "width='48'", wantWidth: 48},
+		{name: "height only", attributes: "height='24'", wantWidth: 320, wantHeight: 24},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader("<html><head><style>html,body{margin:0}</style></head><body><img " + tc.attributes + " src='/not-decoded.png'></body></html>"))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(320, 200)
+			if err != nil { t.Fatal(err) }
+			img := boxes[0].Children[0].Children[0]
+			if img.Content.Width != tc.wantWidth || img.Content.Height != tc.wantHeight {
+				t.Fatalf("image content box = %+v, want %vx%v", img.Content, tc.wantWidth, tc.wantHeight)
+			}
+		})
+	}
+}
