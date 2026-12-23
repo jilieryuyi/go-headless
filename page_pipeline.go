@@ -2030,6 +2030,15 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	body = cssViewportDecodeFeatureNameAndValue(body)
 	body = cssViewportDecodeRangeFeatureIdentifiers(body)
 	body = cssViewportDeviceFeatureAlias(body)
+	// Width and height are non-negative viewport dimensions. A negative
+	// length operand on the right is syntactically parseable but cannot match;
+	// reject it before the specialized and generic range evaluators diverge.
+	if fields := cssViewportRangeFields(body); len(fields) == 3 &&
+		(fields[0] == "width" || fields[0] == "min-width" || fields[0] == "max-width" ||
+			fields[0] == "height" || fields[0] == "min-height" || fields[0] == "max-height") &&
+		isCSSViewportComparisonOperator(fields[1]) && strings.HasPrefix(fields[2], "-") {
+		return false
+	}
 	// Boolean context for range-type media features tests whether the
 	// corresponding viewport dimension is non-zero.
 	if body == "width" {
