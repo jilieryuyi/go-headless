@@ -17105,3 +17105,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Verify both import declarations and references in the latest `main` source.
 - [ ] Await a fresh local full-suite result after syncing the latest `main`; no tests were executed during this correction.
 - [x] Direct `main`; CI results ignored.
+
+
+### Build feedback correction — stale source and consistent JS alias (2026-12-24)
+
+- [x] Normalize `document_test.go` to import the JS runtime as `headlessjs`, matching the package's declared name and the other tests in that file; all three runtime constructions now use `headlessjs.New()`.
+- [x] Verify `page.go` on `main` contains the `time` import and the two polling references.
+- [x] Verify the current `page_pipeline_test.go` corpus uses the supported `Document.QuerySelector("html")` API; it does not call the nonexistent `Document.DocumentElement()` method. The reported line therefore corresponds to a stale or locally divergent checkout, not the current `main` file.
+- [ ] User to sync latest `main` and rerun the local full suite; no tests were run as part of this source correction.
+- [x] Direct `main`; CI results ignored.
