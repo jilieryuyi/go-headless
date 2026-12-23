@@ -14725,6 +14725,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add a two-layer raster integration case with translucent front and back images over an element background color.
 - [x] Verify image commands are emitted back-to-front and final pixels preserve source alpha while compositing in CSS paint order.
 - [x] Verify a no-repeat front layer leaves the back layer visible outside its painted tile.
+- [x] Correct translucent test fixtures to use `SetNRGBA`, ensuring valid premultiplied RGBA storage and meaningful alpha-compositing reference pixels.
 - [x] Keep the regression in existing `display_list_test.go`; no new test file.
 - [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct main; ignore all CI results.
