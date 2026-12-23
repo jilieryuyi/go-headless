@@ -640,7 +640,7 @@ func (BitmapFont) RasterizeText(text string, style TextStyle) (*image.Alpha,erro
  shaped,err:=(BitmapFont{}).ShapeText(text,style); if err!=nil{return nil,err}
  scale,err:=bitmapScale(style); if err!=nil{return nil,err}
  if len(shaped.Clusters)==0{return nil,nil}
- if len(shaped.Clusters)>100000{return nil,errors.New("bitmap font: text too long")}
+ if len(shaped.Clusters)>100000 || len(shaped.Clusters)> (16*1024*1024)/(20*scale*scale) {return nil,errors.New("bitmap font: mask exceeds pixel budget")}
  mask:=image.NewAlpha(image.Rect(0,-5*scale,4*scale*len(shaped.Clusters),0))
  for i,cl:=range shaped.Clusters {
   ch:=[]rune(cl.Text)[0]; glyph:=bitmapGlyphs[ch]
