@@ -1,5 +1,7 @@
 package goheadless
 
+import "strings"
+
 // InlineTextItemKind identifies a text item produced before line construction.
 type InlineTextItemKind uint8
 
@@ -55,7 +57,12 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		if mode == "" {
 			mode = "normal"
 		}
-		mode = trimCSSWhitespace(mode)
+		mode = strings.ToLower(trimCSSWhitespace(mode))
+		switch mode {
+		case "normal", "nowrap", "pre", "pre-wrap", "pre-line", "break-spaces":
+		default:
+			mode = "normal"
+		}
 		allowWrap := mode != "nowrap" && mode != "pre"
 		collapseAll := mode == "normal" || mode == "nowrap" || mode == ""
 		collapseSpaces := collapseAll || mode == "pre-line"
@@ -78,7 +85,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				})
 				continue
 			}
-			if collapseAll && isCSSInlineWhitespace(r) || collapseSpaces && (r == ' ' || r == '\t') {
+			if (collapseAll && isCSSInlineWhitespace(r)) || (collapseSpaces && (r == ' ' || r == '\t')) {
 				if !pendingSpace {
 					pendingSpace = true
 					pendingStyle = run.Style
