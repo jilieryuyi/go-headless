@@ -7988,12 +7988,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Validate ratio operands as finite positive CSS number fractions; reject malformed or zero-denominator ratios.
 - [x] Keep missing viewport dimensions non-matching.
 - [x] Add range, boundary, malformed-ratio, and missing-dimension cases to the existing viewport range test table; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 1756 changes; locally verified (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesViewportRangesAndUnits$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1757 — Support single-number CSS ratios (2026-12-23)
+
+- [x] Accept a single CSS `<ratio>` number with an implicit denominator of 1.
+- [x] Apply the shared ratio parser to valued aspect-ratio features and range comparisons.
+- [x] Accept zero numerators as valid degenerate ratios while rejecting zero denominators and non-finite values.
+- [x] Add single-number, equality, range, and degenerate-ratio regression cases to existing media-query tests; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
