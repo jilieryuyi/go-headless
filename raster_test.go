@@ -11715,3 +11715,63 @@ func TestRasterTopLeftDiagonalSharedEdgeOwnershipIsInvariantToSignedZero(t *test
 		})
 	}
 }
+
+
+// TestRasterTopLeftDiagonalSharedEdgeOwnsSubnormalSamplesAroundSignedZero
+// verifies that every representable subnormal sample around the origin on a
+// diagonal shared edge has exactly one owner, independent of vertex order.
+func TestRasterTopLeftDiagonalSharedEdgeOwnsSubnormalSamplesAroundSignedZero(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	first := [3]PaintPoint{
+		{X: -2, Y: -2}, {X: 2, Y: 2}, {X: 2, Y: -2},
+	}
+	second := [3]PaintPoint{
+		{X: 2, Y: 2}, {X: -2, Y: -2}, {X: -2, Y: 2},
+	}
+	tiny := math.SmallestNonzeroFloat64
+	samples := make([]PaintPoint, 0, 16)
+	for step := -7; step <= 7; step++ {
+		if step == 0 {
+			samples = append(samples,
+				PaintPoint{X: 0, Y: 0},
+				PaintPoint{X: math.Copysign(0, -1), Y: math.Copysign(0, -1)},
+			)
+			continue
+		}
+		value := float64(step) * tiny
+		samples = append(samples, PaintPoint{X: value, Y: value})
+	}
+	for sampleIndex, sample := range samples {
+		t.Run(fmt.Sprintf("subnormal-edge-sample-%02d", sampleIndex), func(t *testing.T) {
+			for firstPermutation, firstOrder := range permutations {
+				for secondPermutation, secondOrder := range permutations {
+					triangles := [2][3]PaintPoint{first, second}
+					orders := [2][3]int{firstOrder, secondOrder}
+					owners := 0
+					for triangleIndex := 0; triangleIndex < len(triangles); triangleIndex++ {
+						triangle := triangles[triangleIndex]
+						order := orders[triangleIndex]
+						a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+						orientation := rasterTriangleEdge(a, b, c.X, c.Y)
+						if orientation == 0 || math.IsNaN(orientation) {
+							t.Fatalf("degenerate diagonal fixture: %+v", triangle)
+						}
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
+					}
+					if owners != 1 {
+						t.Errorf("vertex permutations %d/%d, sample %+v: owners=%d, want exactly one",
+							firstPermutation, secondPermutation, sample, owners)
+					}
+				}
+			}
+		})
+	}
+}
