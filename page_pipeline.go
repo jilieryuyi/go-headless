@@ -1944,6 +1944,15 @@ func cssViewportResolutionCompareOne(raw string) (int, bool) {
 		}
 		factor := new(big.Rat).SetFrac(big.NewInt(unit.numerator), big.NewInt(unit.denominator))
 		value.Mul(value, factor)
+		difference := new(big.Rat).Sub(new(big.Rat).Set(value), big.NewRat(1, 1))
+		difference.Abs(difference)
+		// dpcm values commonly appear as rounded decimal conversions of
+		// 1dppx (for example, 37.7952755906dpcm). Preserve the established
+		// unit-conversion equivalence tolerance for dpcm only; dppx, dpi,
+		// and x retain exact decimal boundary comparisons.
+		if unit.suffix == "dpcm" && difference.Cmp(big.NewRat(1, 10000000000)) <= 0 {
+			return 0, true
+		}
 		return value.Cmp(big.NewRat(1, 1)), true
 	}
 	return 0, false
