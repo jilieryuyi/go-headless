@@ -2715,6 +2715,37 @@ func TestCSSViewportReversedNegativeRangeComparisons(t *testing.T) {
 	}
 }
 
+func TestCSSViewportNegativeLowerBoundRangeChains(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		media string
+		width, height int
+		valid, want bool
+	}{
+		{"width ascending negative lower bound", "(-1px < width < 900px)", 800, 600, true, true},
+		{"width descending negative lower bound", "(900px > width > -1px)", 800, 600, true, true},
+		{"height ascending negative lower bound", "(-1px < height < 700px)", 800, 600, true, true},
+		{"height descending negative lower bound", "(700px > height > -1px)", 800, 600, true, true},
+		{"zero width inclusive upper boundary", "(-1px < width <= 0px)", 0, 600, true, true},
+		{"zero height inclusive upper boundary", "(-1px < height <= 0px)", 800, 0, true, true},
+		{"width outside upper boundary", "(-1px < width < 700px)", 800, 600, true, false},
+		{"height outside upper boundary", "(-1px < height < 500px)", 800, 600, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.media, tc.width, tc.height); got != tc.valid {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+			}
+			if got := cssViewportFeatureMatches(tc.media, tc.width, tc.height); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q, %d, %d) = %v, want %v", tc.media, tc.width, tc.height, got, tc.want)
+			}
+			query := "screen and " + tc.media
+			if got := stylesheetMediaAppliesForViewport(query, tc.width, tc.height); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", query, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	if got, ok := cssViewportRangeLength("-1px"); !ok || got != -1 {
 		t.Fatalf("cssViewportRangeLength(-1px) = %v, %v; want -1, true", got, ok)
