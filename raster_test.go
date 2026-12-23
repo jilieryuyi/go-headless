@@ -4354,6 +4354,44 @@ func TestClipRasterPolygonAxisPinsIntersectionsToBoundary(t *testing.T) {
 	}
 }
 
+func TestClipRasterPolygonAxisRemovesAdjacentDuplicateVertices(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: -1, Y: 0},
+		{X: 0, Y: 0},
+		{X: 2, Y: 0},
+		{X: 2, Y: 2},
+		{X: -1, Y: 2},
+	}
+	got := clipRasterPolygonAxis(polygon, 0, 0, true)
+	if len(got) != 4 {
+		t.Fatalf("clipped polygon has %d vertices, want 4: %v", len(got), got)
+	}
+	for i, point := range got {
+		next := got[(i+1)%len(got)]
+		if point == next {
+			t.Fatalf("clipped polygon contains zero-length edge at %d: %v", i, got)
+		}
+	}
+	if got[0] == got[len(got)-1] {
+		t.Fatalf("clipped polygon repeats its closing vertex: %v", got)
+	}
+}
+
+func TestClipRasterPolygonAxisRemovesClosingDuplicateVertex(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 2, Y: 0},
+		{X: 2, Y: 2},
+		{X: -1, Y: 2},
+	}
+	got := clipRasterPolygonAxis(polygon, 0, 0, true)
+	for i := range got {
+		if got[i] == got[(i+1)%len(got)] {
+			t.Fatalf("clipped polygon contains duplicate adjacent vertices: %v", got)
+		}
+	}
+}
+
 func TestClipRasterPolygonAxisInterpolatesWithoutDeltaOverflow(t *testing.T) {
 	const huge = 1e308
 	polygon := []PaintPoint{
