@@ -1516,14 +1516,13 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 				featureEnd--
 			}
 			feature := raw[featureStart:featureEnd]
-			if strings.Contains(feature, "\\\\") {
+			if strings.Contains(feature, "\\") {
 				if decoded, ok := decodeCSSIdentifier(feature); ok {
 					raw = raw[:featureStart] + strings.ToLower(decoded) + raw[featureEnd:]
 				}
 			}
 		}
 	}
-	tokens := make([]string, 0, 5)
 	tokens := make([]string, 0, 5)
 	for i := 0; i < len(raw); {
 		if isCSSMediaWhitespace(raw[i]) {
