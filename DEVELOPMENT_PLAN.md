@@ -12029,12 +12029,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify provider-declared soft wrapping and an explicit preserved newline produce the expected two-line leading group.
 - [x] Verify the measured leading group shifts the block child and trailing inline group without overlap.
 - [x] Reuse `display_list_test.go`; no additional test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete Go test suite passed, including this regression.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+**Validation:** User-local full-suite validation passed.
 
 ```powershell
 go test . -run '^TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1991 — Trim pre-line whitespace at preserved line edges (2026-12-23)
+
+- [x] Add formatter coverage for collapsed whitespace across adjacent DOM text runs.
+- [x] Discard collapsible leading whitespace at the start of a pre-line line, including after a preserved segment break.
+- [x] Continue collapsing interior spaces and discarding pending spaces immediately before a preserved break.
+- [x] Add mixed block-flow DisplayList coverage for pre-line text before a block child.
+- [x] Verify preserved line count, emitted text, line width, paint order, and block-flow positioning.
+- [x] Reuse `inline_text_test.go` and `display_list_test.go`; no additional test files.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression and formatter fix committed; Go tests were not run remotely. Await user-local validation.
+
+```powershell
+go test . -run '^(TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
