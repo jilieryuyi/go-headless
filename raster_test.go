@@ -3598,7 +3598,7 @@ func TestRasterizeDashedAndDottedBorders(t *testing.T) {
 func TestRasterizeBorderRejectsUnsupportedStyle(t *testing.T) {
  _,err:=RasterizeDisplayList(&DisplayList{
   Viewport:Rect{Width:4,Height:2},
-  Items:[]PaintCommand{{Kind:PaintBorder,Rect:Rect{Width:4,Height:2},Color:"red",BorderStyle:"double",BorderSide:"top"}},
+  Items:[]PaintCommand{{Kind:PaintBorder,Rect:Rect{Width:4,Height:2},Color:"red",BorderStyle:"groove",BorderSide:"top"}},
  })
  if err==nil || !strings.Contains(err.Error(),"unsupported border style") {
   t.Fatalf("unsupported border style error = %v",err)
