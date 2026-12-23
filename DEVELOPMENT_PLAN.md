@@ -8432,7 +8432,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report `scroll` on both axes: the raster viewport supports scrolling; paged-media output is not implemented.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover both features, case-insensitive matching, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: no paged-media output device or separate non-scrollable viewport mode is modeled.
 - Direct `main`; ignore all CI results.
 
@@ -8440,5 +8440,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportOverflowMediaFeatures|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1780 — CSS display-mode media feature (2026-12-23)
+
+- [x] Recognize `display-mode` values `browser`, `minimal-ui`, `standalone`, `fullscreen`, and `window-controls-overlay`.
+- [x] Report `browser`: this headless renderer models ordinary browser presentation, not installed-app or fullscreen display modes.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive matching, direct evaluation, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: there are no installed-app, fullscreen, minimal-UI, or window-controls-overlay presentation modes exposed by the renderer.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportDisplayModeMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
