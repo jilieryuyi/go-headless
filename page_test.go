@@ -13537,7 +13537,9 @@ func TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases(t *testing.
 		"canonical first stylesheet (initial plus redirect cycle target)": canonicalAHits.Load(),
 		"canonical second stylesheet": canonicalBHits.Load(),
 	} {
-		want := int32(1)\n\t\tif name == "canonical first stylesheet (initial plus redirect cycle target)" { want = 2 }\n\t\tif got != want {
+		want := int32(1)
+		if name == "canonical first stylesheet (initial plus redirect cycle target)" { want = 2 }
+		if got != want {
 			t.Errorf("%s request count = %d, want %d", name, got, want)
 		}
 	}
