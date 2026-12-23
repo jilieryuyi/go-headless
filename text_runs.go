@@ -89,7 +89,21 @@ func (d *Document) TextRuns() []TextRun {
 			if visibility == "hidden" || visibility == "collapse" {
 				return
 			}
-			runs = append(runs, TextRun{Text: node.Data, Style: textStyleFromComputed(style)})
+			text := node.Data
+			if node.Parent.Data == "body" {
+				whiteSpace := strings.ToLower(strings.TrimSpace(style["white-space"]))
+				if whiteSpace == "" || whiteSpace == "normal" || whiteSpace == "nowrap" {
+					// The HTML5 parser places document-formatting line breaks
+					// around the body into its leading/trailing text nodes. Under
+					// collapsing white-space modes these edge segment breaks do
+					// not contribute rendered text.
+					text = strings.TrimLeft(text, "\\r\\n\\f")
+					text = strings.TrimRight(text, "\\r\\n\\f")
+				}
+			}
+			if text != "" {
+				runs = append(runs, TextRun{Text: text, Style: textStyleFromComputed(style)})
+			}
 			return
 		}
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
