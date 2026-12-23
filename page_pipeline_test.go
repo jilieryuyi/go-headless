@@ -1760,6 +1760,14 @@ func TestCSSViewportIntegerDisplayFeatureColonSignedOperands(t *testing.T) {
 		{"not (max-monochrome: -1)", true},
 		{"not (horizontal-viewport-segments: -1)", true},
 		{"not (vertical-viewport-segments: -0)", true},
+		{"not (color-index: -1)", true},
+		{"not (color-index: -0)", false},
+		{"not (min-color-index: -1)", false},
+		{"not (max-color-index: -1)", true},
+		{"not (min-horizontal-viewport-segments: 2)", true},
+		{"not (max-horizontal-viewport-segments: 0)", true},
+		{"not (min-vertical-viewport-segments: 1)", false},
+		{"not (max-vertical-viewport-segments: 0)", true},
 	} {
 		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
