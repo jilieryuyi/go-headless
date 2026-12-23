@@ -15333,7 +15333,7 @@ Implementation progress: 100%; validation: passed.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: passed.
 
 
 ## Stage 2206 — Correct dotted coverage regressions after circular rasterization (2026-12-24)
@@ -15346,7 +15346,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: passed.
 
 
 ## Stage 2207 — Correct fractional-thickness circular dotted coverage (2026-12-24)
@@ -15358,7 +15358,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user-local full-suite result.
+Implementation progress: 100%; validation: passed.
 
 
 ## Stage 2208 — Align dotted-border regressions with circular coverage (2026-12-24)
@@ -15380,8 +15380,20 @@ Implementation progress: 100% for the three identified stale dotted-coverage exp
 - [x] Verify the vertical counterpart already carries the matching corrected expectation on main.
 - [x] Confirm the half-pixel dotted strip is 6/16 coverage (96), while dashed half-pixel coverage remains 8/16 (128).
 - [x] Keep all cases in the existing raster_test.go; no production raster change and no new test file.
-- [ ] User must synchronize the local checkout with latest main before rerunning: the supplied vertical and half-pixel expectations (0,0 painted / 128) contradict the already committed main expectations (0,0 clear / 96), indicating the test output came from an older checkout or branch.
+- [x] User synchronized the local checkout with latest `main`; the subsequent full-suite run passed.
 - [ ] Await full-suite verification after synchronization: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: all three reported test expectations are represented correctly on main after this commit; validation remains pending a rerun against the synchronized checkout. No production behavior changed.
+Implementation progress: all three reported test expectations are represented correctly on main after this commit; validation passed against the synchronized checkout. No production behavior changed.
+
+
+## Stage 2210 — Verify dotted-border symmetry on bottom and right sides (2026-12-24)
+
+- [x] Add bottom-side dotted-border regression cases matching the existing top-side dot and gap positions.
+- [x] Add right-side dotted-border regression cases matching the existing left-side dot and gap positions.
+- [x] Assert both painted pixels and transparent gaps to verify side orientation and pattern phase.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: regression coverage added; validation pending user execution.
