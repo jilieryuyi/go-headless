@@ -3386,15 +3386,23 @@ func TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce(t *testing.T
 	if got := wakeCalls.Load(); got != 0 {
 		t.Fatalf("post-apply wake checkpoint count = %d, want 0 after shutdown", got)
 	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly once after both Close calls return", got)
+	}
 }
 
 func TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply(t *testing.T) {
 	var applied atomic.Int32
 	var discarded atomic.Int32
 	var wakeCalls atomic.Int32
-	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 46, nil, func(*headlessjs.Runtime) {
-		wakeCalls.Add(1)
-	})
+	var cleanupCalls atomic.Int32
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		46,
+		nil,
+		func(*headlessjs.Runtime) { wakeCalls.Add(1) },
+		func(*headlessjs.Runtime) { cleanupCalls.Add(1) },
+	)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
 	}
@@ -3426,25 +3434,31 @@ func TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply(t *t
 		t.Fatal("completion apply callback did not start")
 	}
 
-	closeDone := make(chan struct{})
-	go func() {
-		owner.close()
-		close(closeDone)
-	}()
+	closeDone := make(chan struct{}, 2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			owner.close()
+			closeDone <- struct{}{}
+		}()
+	}
 	select {
 	case <-owner.stop:
 	case <-time.After(time.Second):
 		t.Fatal("owner close did not signal stop during apply callback")
 	}
+	if got := cleanupCalls.Load(); got != 0 {
+		t.Fatalf("cleanup calls before in-flight apply returned = %d, want 0", got)
+	}
 
-	// Close cannot preempt arbitrary host Go code. Once it returns, the
-	// in-flight callback is considered applied; only still-queued callbacks
-	// are sent through the shutdown discard path.
+	// Close cannot preempt arbitrary host Go code. Every concurrent Close
+	// caller must wait until the apply callback returns and cleanup completes.
 	release()
-	select {
-	case <-closeDone:
-	case <-time.After(time.Second):
-		t.Fatal("owner close did not finish after in-flight apply returned")
+	for i := 0; i < 2; i++ {
+		select {
+		case <-closeDone:
+		case <-time.After(time.Second):
+			t.Fatalf("owner close caller %d did not finish after in-flight apply returned", i+1)
+		}
 	}
 
 	if got := applied.Load(); got != 1 {
