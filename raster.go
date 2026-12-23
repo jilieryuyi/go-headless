@@ -714,13 +714,17 @@ func rasterTriangleExactEdgeSign(a, b PaintPoint, px, py float64) float64 {
 }
 
 func rasterTriangleContainsTopLeft(a, b, c PaintPoint, px, py float64) bool {
-	// Reject non-finite geometry and sample coordinates before applying the
-	// top-left rule. NaN comparisons are unordered, so allowing them into the
-	// edge loop could otherwise make boundary ownership decide the result.
-	for _, value := range [...]float64{a.X, a.Y, b.X, b.Y, c.X, c.Y, px, py} {
-		if math.IsNaN(value) || math.IsInf(value, 0) {
-			return false
-		}
+	// Check every coordinate explicitly before edge evaluation. Keep both
+	// infinity signs explicit so malformed vertices cannot reach edge ownership.
+	if math.IsNaN(a.X) || math.IsInf(a.X, 1) || math.IsInf(a.X, -1) ||
+		math.IsNaN(a.Y) || math.IsInf(a.Y, 1) || math.IsInf(a.Y, -1) ||
+		math.IsNaN(b.X) || math.IsInf(b.X, 1) || math.IsInf(b.X, -1) ||
+		math.IsNaN(b.Y) || math.IsInf(b.Y, 1) || math.IsInf(b.Y, -1) ||
+		math.IsNaN(c.X) || math.IsInf(c.X, 1) || math.IsInf(c.X, -1) ||
+		math.IsNaN(c.Y) || math.IsInf(c.Y, 1) || math.IsInf(c.Y, -1) ||
+		math.IsNaN(px) || math.IsInf(px, 1) || math.IsInf(px, -1) ||
+		math.IsNaN(py) || math.IsInf(py, 1) || math.IsInf(py, -1) {
+		return false
 	}
 	for _, edge := range [][2]PaintPoint{{a, b}, {b, c}, {c, a}} {
 		start, end := edge[0], edge[1]
@@ -731,10 +735,6 @@ func rasterTriangleContainsTopLeft(a, b, c PaintPoint, px, py float64) bool {
 		if value < 0 {
 			return false
 		}
-		// Use exact zero tests here rather than a fixed epsilon: the edge
-		// function scales quadratically with geometry, while a fixed tolerance
-		// changes coverage when the same triangle is resized. In screen
-		// coordinates, upward edges and rightward horizontal edges are top/left.
 		dx, dy := end.X-start.X, end.Y-start.Y
 		if !(dy < 0 || (dy == 0 && dx > 0)) {
 			return false
