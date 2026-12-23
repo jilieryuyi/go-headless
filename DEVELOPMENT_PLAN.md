@@ -15658,7 +15658,18 @@ Implementation progress: exact polygon intersection now has a focused regression
 - [x] Reflect the triangle and clip horizontally and vertically to cover left, bottom, and top pixel-aligned clip boundaries.
 - [x] Compare complete per-pixel RGBA output against the correspondingly reflected reference, preserving exact coverage and zero-area boundary behavior.
 - [x] Keep all regressions in the existing `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: four-sided pixel-aligned clipping symmetry regression added; user-confirmed full-suite validation passed.
+
+## Stage 2234 — Stabilize exact clipped triangle area at large coordinates (2026-12-24)
+
+- [x] Reproduce the numerical-stability risk in the shoelace area calculation using a small triangle translated to a large coordinate offset.
+- [x] Translate clipped polygon vertices to a local origin before accumulating cross products, reducing cancellation between large products.
+- [x] Compare large-coordinate coverage with the same geometry at the origin.
+- [x] Reuse `raster.go` and `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: four-sided pixel-aligned clipping symmetry regression added; implementation 100%, user-local validation pending.
+Implementation progress: local-origin shoelace accumulation and large-coordinate regression committed; implementation 100%, user-local validation pending.
