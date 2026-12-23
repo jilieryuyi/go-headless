@@ -10808,3 +10808,23 @@ git pull --ff-only origin main
 go test . -run 'TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries|TestCSSViewportIntegerDisplayFeatureColonSignedOperands' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1914 — Decode escaped dimension units before chained-range tokenization (2026-12-23)
+
+- [x] Reproduce the reported escaped resolution operands: `0.5dp\\70 x` and `2dpp\\78`.
+- [x] Decode CSS-escaped units on both outer operands before whitespace tokenization, so hexadecimal escape terminator whitespace remains part of the unit identifier.
+- [x] Preserve the complete second comparison operator, including inclusive `<=` and `>=`, while locating the right operand.
+- [x] Correct the form-feed regression fixture to contain actual U+000C CSS whitespace using Go's interpreted `\\f` escape, rather than CSS identifier escapes `\\for\\f`.
+- [x] Keep regression coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 180s
+go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
