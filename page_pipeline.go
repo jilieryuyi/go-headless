@@ -2284,20 +2284,9 @@ func cssViewportDimensionNumberEnd(raw string) int {
 
 func cssViewportLength(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
-	// A CSS dimension token permits escapes in its unit identifier. Decode
-	// only the identifier suffix after the complete numeric token so escapes
-	// cannot alter the number/unit boundary.
-	if numberEnd := cssViewportDimensionNumberEnd(raw); numberEnd > 0 && numberEnd < len(raw) {
-		unit := raw[numberEnd:]
-		if strings.IndexByte(unit, 92) >= 0 {
-			// The shared identifier decoder expects a delimiter after a terminal
-			// hexadecimal escape. Supply CSS whitespace explicitly, then discard
-			// the decoded delimiter so end-of-token escapes remain valid.
-			if decoded, valid := decodeCSSIdentifier(unit + " "); valid {
-				raw = raw[:numberEnd] + strings.ToLower(strings.TrimSpace(decoded))
-			}
-		}
-	}
+	// Decode the unit as a CSS identifier before matching known dimensions.
+	// The trailing space terminates a hexadecimal escape at end-of-token.
+	raw = cssViewportDecodeDimensionUnit(raw)
 	// CSS permits a unitless zero where a length is expected. Keep other
 	// unitless numbers invalid so values such as "1" are not treated as px.
 	if isCSSViewportNumberToken(raw) {
@@ -2368,14 +2357,17 @@ func cssViewportDecodeDimensionUnit(raw string) string {
 		return raw
 	}
 	unit := raw[numberEnd:]
-	if !strings.ContainsRune(unit, '\\') {
+	if strings.IndexByte(unit, 92) < 0 {
 		return raw
 	}
-	decoded, valid := decodeCSSIdentifier(unit)
+	// A terminal hexadecimal escape is valid without source whitespace. Add a
+	// temporary terminator for the shared decoder, then remove only that
+	// synthetic whitespace from the decoded identifier.
+	decoded, valid := decodeCSSIdentifier(unit + " ")
 	if !valid {
 		return raw
 	}
-	return raw[:numberEnd] + strings.ToLower(decoded)
+	return raw[:numberEnd] + strings.TrimSpace(strings.ToLower(decoded))
 }
 
 func cssViewportResolution(raw string) (float64, bool) {
