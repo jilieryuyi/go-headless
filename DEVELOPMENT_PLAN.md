@@ -7095,7 +7095,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a regression importing the same stylesheet as `/shared.css#first` and `/shared.css#second`.
 - [x] Assert both fragment variants resolve to one stylesheet fetch and navigation commits.
 - [x] Keep the test in the existing `page_test.go`; no new test file.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1697 is locally verified.
 - Purpose: URL fragments identify locations within a resource and must not split the stylesheet cache or trigger duplicate resource downloads.
 - Production audit: `stylesheetURLKey` clones the URL and clears `Fragment` before using it as a cache key; this test locks down that normalization.
 - Direct `main`; CI ignored.
@@ -7104,5 +7104,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateDeduplicatesCSSImportsThatDifferOnlyByFragment$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1698 — Reuse redirected CSS imports by their final URL (2026-12-23)
+
+- [x] Add a sibling-branch regression where `/alias.css` redirects to `/final.css`, while another branch imports `/final.css` directly.
+- [x] Assert the redirect alias and branch are each requested once, and the final stylesheet endpoint is hit only once (as the redirect target).
+- [x] Assert navigation commits after the final-URL cache entry is reused.
+- [x] Keep the regression in the existing `page_test.go`; no new test file.
+- [ ] Await user local test verification.
+- Purpose: verify that successful redirect resolution populates the stylesheet cache under both the requested URL and final response URL, allowing later imports of the final URL to reuse the already-expanded source.
+- Production audit: `expandStylesheetImports` records the expanded source under `plan.key` and `finalKey`; this test covers reuse across a later recursive sibling branch.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateDeduplicatesRedirectedCSSImportByFinalURL$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
