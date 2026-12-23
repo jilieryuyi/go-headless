@@ -977,6 +977,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "srgb" || value == "p3" || value == "rec2020"
 		case "dynamic-range", "video-dynamic-range":
 			return value == "standard" || value == "high"
+		case "scripting":
+			return value == "none" || value == "initial-only" || value == "enabled"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1159,6 +1161,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// It does not expose HDR display or HDR video presentation capabilities.
 		if name == "dynamic-range" || name == "video-dynamic-range" {
 			return value == "standard"
+		}
+		// Page scripts execute throughout navigation and subsequent browser
+		// event-loop checkpoints, so scripting is available and enabled.
+		if name == "scripting" {
+			return value == "enabled"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
 			return value == "none"
