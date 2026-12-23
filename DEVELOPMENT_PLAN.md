@@ -7441,7 +7441,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover multiple top-level `and` features, tab-separated operators, case-insensitive parsing, and the `only` modifier.
 - [x] Verify empty comma alternatives are ignored and a dangling `and` fails closed.
 - [x] Reuse the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1714 is locally verified (2026-12-23).
 - Purpose: lock down media-query OR/AND/NOT composition and prevent clause state from leaking across comma alternatives.
 - Production audit: preserve clause-local negation, top-level-only `and` splitting, and fail-closed handling for unsupported media types or malformed feature clauses.
 - Direct `main`; ignore all CI results.
@@ -7450,5 +7450,26 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1715 — Test CSS media parser parenthesis boundaries (2026-12-23)
+
+- [x] Verify top-level `and` splitting ignores occurrences inside feature parentheses and nested parentheses.
+- [x] Cover the `and` substring inside identifiers such as `android` so it is not treated as an operator.
+- [x] Cover CSS whitespace characters around top-level `and` operators.
+- [x] Verify an unclosed parenthesis prevents later `and` text from being split as a top-level operator.
+- [x] Cover unmatched opening/closing parentheses, extra closing parentheses, and unsupported nested feature wrappers; all must fail closed.
+- [x] Reuse the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: protect the media-query scanner's parenthesis-depth handling and malformed-expression rejection.
+- Production audit: `splitCSSMediaAnd` tracks nesting depth and only recognizes whitespace-delimited `and` at depth zero; feature evaluation rejects malformed wrappers.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestSplitCSSMediaAndParenthesisBoundaries|TestCSSViewportMediaMalformedParenthesisBoundaries)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
