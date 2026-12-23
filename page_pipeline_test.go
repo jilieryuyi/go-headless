@@ -1547,6 +1547,20 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			valid: true,
 		},
 		{
+			name: "escaped quote outside string does not open a string",
+			source: `screen\" and print`,
+			separator: "and",
+			want: []string{`screen\"`, "print"},
+			valid: true,
+		},
+		{
+			name: "escaped backslash before quote leaves quote structural",
+			source: `screen\\" and print", all`,
+			separator: ",",
+			want: []string{`screen\\" and print"`, "all"},
+			valid: true,
+		},
+		{
 			name: "and inside string",
 			source: "screen and (feature: \"word and )\")",
 			separator: "and",
