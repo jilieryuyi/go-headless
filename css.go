@@ -1088,6 +1088,8 @@ func validCSSPropertyValue(property, value string) bool {
 		}
 	}
 	if property == "background-attachment" {
+		// CSS comments are removed before component values are validated.
+		value = removeCSSComments(value)
 		layers := splitCSS(value, ',')
 		if len(layers) == 0 { return false }
 		for _, layer := range layers {
