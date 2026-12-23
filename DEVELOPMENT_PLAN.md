@@ -7670,3 +7670,23 @@ PowerShell verification:
 go test . -run '^TestCSSViewportMediaFeatureThresholdBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1726 — Preserve decimal CSS aspect-ratio approximations (2026-12-23)
+
+- [x] Diagnose the reported regression: a valid decimal approximation of 4/3 was rejected by the overly strict 1e-12 relative equality tolerance.
+- [x] Relax equality tolerance to 1e-10 relative to the compared ratio magnitudes.
+- [x] Keep the Stage 1724 nearby-but-unequal 1/1 regression, whose relative difference remains outside the new tolerance.
+- [x] Add the reported 1.3333333333/1 versus 800/600 case to the existing aspect-ratio table in page_test.go; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: accept ordinary decimal approximations of repeating aspect ratios without restoring the old scale-insensitive absolute epsilon.
+- Reported failure: `TestStylesheetMediaAppliesForViewport` expected `(aspect-ratio: 1.3333333333/1)` to match an 800x600 viewport but received false.
+- Production change: compare relative error against 1e-10 times the larger magnitude; this accommodates the decimal rounding error (~2.5e-11 relative) while still rejecting the Stage 1724 near-equal 1/1 regression (~5e-10 relative).
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesForViewport|TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
