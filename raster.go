@@ -90,7 +90,9 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
   if c.Kind!=PaintBackground && c.Kind!=PaintBorder { return nil,fmt.Errorf("goheadless: unsupported paint command %q",c.Kind) }
   if c.Kind==PaintBorder && c.BorderStyle!="" && !strings.EqualFold(c.BorderStyle,"solid") { return nil,fmt.Errorf("goheadless: unsupported border style %q",c.BorderStyle) }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
-  rect,ok:=rasterRect(c.Rect,canvas.Bounds()); if ok && col.A>0 { premultiplied:=color.RGBA{R:uint8((uint16(col.R)*uint16(col.A)+127)/255),G:uint8((uint16(col.G)*uint16(col.A)+127)/255),B:uint8((uint16(col.B)*uint16(col.A)+127)/255),A:col.A}; draw.Draw(canvas,rect,&image.Uniform{C:premultiplied},image.Point{},draw.Over) }
+  paintRect := c.Rect
+  if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 { paintRect = c.ClipRect }
+  rect,ok:=rasterRect(paintRect,canvas.Bounds()); if ok && col.A>0 { premultiplied:=color.RGBA{R:uint8((uint16(col.R)*uint16(col.A)+127)/255),G:uint8((uint16(col.G)*uint16(col.A)+127)/255),B:uint8((uint16(col.B)*uint16(col.A)+127)/255),A:col.A}; draw.Draw(canvas,rect,&image.Uniform{C:premultiplied},image.Point{},draw.Over) }
  }
  return canvas,nil
 }
@@ -208,7 +210,9 @@ func (p *Page) ScreenshotPNG() ([]byte,error) {
 
 func rasterImage(canvas *image.RGBA, command PaintCommand) error {
 	if canvas == nil || command.Image == nil { return errors.New("goheadless: image paint requires a canvas and image") }
-	target, ok := rasterRect(command.Rect, canvas.Bounds())
+	clipRect := command.Rect
+	if command.ClipRect.Width > 0 && command.ClipRect.Height > 0 { clipRect = command.ClipRect }
+	target, ok := rasterRect(clipRect, canvas.Bounds())
 	if !ok { return nil }
 	source := command.SourceRect
 	if source.Empty() { source = command.Image.Bounds() } else { source = source.Intersect(command.Image.Bounds()) }
