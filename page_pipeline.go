@@ -733,6 +733,11 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 					if !cssViewportMediaConditionCanEvaluate(clause, width, height) {
 						continue
 					}
+					// Query-level negation must validate runtime values before
+					// inversion, just like unary not inside a nested condition.
+					if !cssViewportMediaConditionValuesAvailable(clause, width, height) {
+						continue
+					}
 					if !cssViewportMediaConditionMatches(clause, width, height) {
 						return true
 					}
