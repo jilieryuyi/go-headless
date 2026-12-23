@@ -3085,7 +3085,13 @@ func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 @import "transparency-default.css" screen and (prefers-reduced-transparency: no-preference);
 @import "data-reduced.css" screen and (prefers-reduced-data: reduce);`))
 		case "/wide.css":
-			_, _ = w.Write([]byte(`.wide { color: red; }`))
+			_, _ = w.Write([]byte(`@import "nested-motion.css" screen and (prefers-reduced-motion: no-preference);
+@import "nested-data.css" screen and (prefers-reduced-data: reduce);
+.wide { color: red; }`))
+		case "/nested-motion.css":
+			_, _ = w.Write([]byte(`.nested-motion { transition-duration: 1s; }`))
+		case "/nested-data.css":
+			_, _ = w.Write([]byte(`.nested-data { image-rendering: pixelated; }`))
 		case "/narrow.css":
 			_, _ = w.Write([]byte(`.narrow { color: blue; }`))
 		case "/motion-default.css":
@@ -3114,12 +3120,12 @@ func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 		t.Fatalf("external stylesheet entries = %d, want 1", len(page.document.externalStyleSheets))
 	}
 	for _, source := range page.document.externalStyleSheets {
-		for _, selector := range []string{".wide", ".motion-default", ".scheme-light", ".transparency-default"} {
+		for _, selector := range []string{".wide", ".motion-default", ".scheme-light", ".transparency-default", ".nested-motion"} {
 			if !strings.Contains(source, selector) {
 				t.Errorf("matching import %s missing from stylesheet: %q", selector, source)
 			}
 		}
-		for _, selector := range []string{".narrow", ".data-reduced"} {
+		for _, selector := range []string{".narrow", ".data-reduced", ".nested-data"} {
 			if strings.Contains(source, selector) {
 				t.Errorf("non-matching import %s unexpectedly loaded: %q", selector, source)
 			}
@@ -3127,6 +3133,8 @@ func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 	}
 	for path, want := range map[string]int{
 		"/wide.css": 1,
+		"/nested-motion.css": 1,
+		"/nested-data.css": 0,
 		"/motion-default.css": 1,
 		"/scheme-light.css": 1,
 		"/transparency-default.css": 1,
