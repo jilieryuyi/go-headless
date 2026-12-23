@@ -710,7 +710,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
-			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+		if ch == '"' || ch == 39 {
 				return false
 			}
 			previousNonCommentByte = ch
