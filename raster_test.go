@@ -1589,6 +1589,24 @@ func TestParseRasterXYZMissingComponents(t *testing.T) {
 		if err != nil { t.Fatalf("parseRasterColor(%q): %v", withZero, err) }
 		if gotNone != gotZero { t.Errorf("none alpha %q = %#v, explicit zero alpha %q = %#v", withNone, gotNone, withZero, gotZero) }
 	}
+	// Percentage channels must resolve a missing component to the same zero
+	// used by an explicit 0%, independently of the selected XYZ white point.
+	for _, space := range []string{"xyz-d65", "xyz", "xyz-d50"} {
+		t.Run(space+"-percentage-none", func(t *testing.T) {
+			for channel := 0; channel < 3; channel++ {
+				fields := []string{"20%", "30%", "40%"}
+				fields[channel] = "none"
+				missing := "color(" + space + " " + strings.Join(fields, " ") + ")"
+				fields[channel] = "0%"
+				explicitZero := "color(" + space + " " + strings.Join(fields, " ") + ")"
+				gotMissing, err := parseRasterColor(missing)
+				if err != nil { t.Fatalf("parseRasterColor(%q): %v", missing, err) }
+				gotZero, err := parseRasterColor(explicitZero)
+				if err != nil { t.Fatalf("parseRasterColor(%q): %v", explicitZero, err) }
+				if gotMissing != gotZero { t.Errorf("none percentage channel %q = %#v, explicit 0%% %q = %#v", missing, gotMissing, explicitZero, gotZero) }
+			}
+		})
+	}
 }
 
 // TestParseRasterXYZNeutralGrayscaleRamp checks the neutral axis across
