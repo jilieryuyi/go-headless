@@ -16290,7 +16290,20 @@ Correction note: the first fixture used a right triangle with legs of length 2, 
 - [x] Compare origin coverage with +2^40 and -2^40 translated coverage.
 - [x] Exercise both triangle windings.
 - [x] Keep the regression in raster_test.go; no new test file or production change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends Stage 2284's pixel/clip composition checks into translated coordinate frames. The 0.5-by-0.5 clip lies wholly inside the right-triangle region and pixel, giving an exact area of 0.25 at the origin and both signed 2^40 offsets. This specifically checks that the pixel origin and clip planes remain aligned after localization.
+
+
+## Stage 2286 — Reject empty, inverted, and non-finite external clip rectangles (2026-12-24)
+
+- [x] Cover zero-height clip rectangles in addition to the existing zero-width case.
+- [x] Cover negative-width and negative-height rectangles.
+- [x] Cover NaN clip origins and infinite clip origins/extents.
+- [x] Check zero coverage for every invalid/empty rectangle under both triangle windings.
+- [x] Extend the existing grouped raster_test.go regression; no new test file or production change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the pixel/clip intersection regression with malformed or zero-area external clip rectangles. These cases should produce no polygon area rather than leaking coverage or propagating non-finite geometry. This is regression coverage only; production behavior is unchanged.
