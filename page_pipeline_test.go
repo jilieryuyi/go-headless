@@ -1984,6 +1984,54 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 
 
 
+
+func TestCSSViewportDisplayFeatureRangeNegation(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		valid   bool
+		match   bool
+	}{
+		{"(color > 8)", true, false},
+		{"(color = 8)", true, true},
+		{"(color < 8)", true, false},
+		{"(8 < color)", true, false},
+		{"(7 < color < 9)", true, true},
+		{"(8 < color < 9)", true, false},
+		{"(monochrome = 0)", true, true},
+		{"(monochrome > 0)", true, false},
+		{"(0 <= monochrome <= 0)", true, true},
+		{"(color > invalid)", false, false},
+		{"(7 < color < invalid)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.match)
+		}
+	}
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
+		{"not (color > 8)", true},
+		{"not (color < 8)", true},
+		{"not (color = 8)", false},
+		{"not (7 < color < 9)", false},
+		{"not (8 < color < 9)", true},
+		{"not (monochrome > 0)", true},
+		{"not (monochrome = 0)", false},
+		{"not (color > invalid)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestCSSViewportLegacyDeviceDimensionMediaFeatures(t *testing.T) {
 	for _, tc := range []struct { media string; valid, match bool }{
 		{"(device-width: 800px)", true, true},
