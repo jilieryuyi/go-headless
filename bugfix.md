@@ -5800,3 +5800,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add horizontal-only and vertical-only overflow regressions with raster pixel assertions in the existing `display_list_test.go`.
 - **Status:** Production and grouped test changes committed to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2091 — Reject malformed CSS background-repeat layer lists
+
+- **Problem:** `background-repeat` declarations were not covered by property-specific validation, so malformed values such as unknown keywords, excessive axis tokens, and empty comma-list entries could enter computed styles and paint generation.
+- **Fix:** Validate each comma-separated layer against the supported repeat grammar, including one/two axis forms and the repeat-x/repeat-y aliases.
+- **Coverage:** Add positive and negative declaration-parser cases to existing `css_test.go`.
+- **Status:** Parser validation and tests committed to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
