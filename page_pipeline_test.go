@@ -11970,3 +11970,28 @@ func TestCSSViewportTopLevelNotRequiresAvailableNestedValues(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		query  string
+		width  int
+		height int
+		want   bool
+	}{
+		{name: "screen nested conjunction matches", query: "screen and ((width) and (color: 8))", width: 800, height: 600, want: true},
+		{name: "screen nested conjunction does not match", query: "screen and ((color: 0) and (grid: 0))", width: 800, height: 600, want: false},
+		{name: "screen nested disjunction matches", query: "screen and ((color: 0) or (grid: 0))", width: 800, height: 600, want: true},
+		{name: "print nested condition does not match", query: "print and ((width) and (color: 8))", width: 800, height: 600, want: false},
+		{name: "negated screen nested condition", query: "not screen and ((color: 0) and (grid: 0))", width: 800, height: 600, want: true},
+		{name: "negated nested condition unavailable width", query: "not screen and ((width) and (color: 8))", width: 0, height: 600, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v",
+					tc.query, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
