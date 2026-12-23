@@ -3546,12 +3546,14 @@ func TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	for name, got := range map[string]int32{
-		"alias A": aliasA.Load(), "alias B": aliasB.Load(),
-		"canonical stylesheet": canonical.Load(), "nested stylesheet": nested.Load(),
+	for name, check := range map[string]struct{ got, want int32 }{
+		"alias A": {aliasA.Load(), 1}, "alias B": {aliasB.Load(), 1},
+		// Both aliases must be fetched to discover their redirects. The
+		// canonical response is therefore observed twice, but its nested
+		// stylesheet must only be traversed and fetched once.
+		"canonical stylesheet": {canonical.Load(), 2}, "nested stylesheet": {nested.Load(), 1},
 	} {
-		want := int32(1)
-		if got != want { t.Errorf("%s requests = %d, want %d", name, got, want) }
+		if check.got != check.want { t.Errorf("%s requests = %d, want %d", name, check.got, check.want) }
 	}
 	style, err := page.Document().ComputedStyle(".target")
 	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
