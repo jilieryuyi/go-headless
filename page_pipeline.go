@@ -698,15 +698,23 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 				continue
 			}
 			negated := false
+		negateFirstFeature := false
 		fields := strings.Fields(clause)
 		if len(fields) > 0 && fields[0] == "not" {
-			negated = true
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
 			fields = strings.Fields(clause)
-			// A query modifier cannot be repeated or nested before a media
-			// type. Treat malformed modifier sequences as invalid, not as a
-			// negated unknown media type (which would incorrectly match).
-			if len(fields) == 0 || fields[0] == "not" || fields[0] == "only" { continue }
+			if len(fields) > 0 && strings.HasPrefix(clause, "(") {
+				// Media Queries Level 4 permits a feature-level "not".
+				// It negates the first condition only, so a following "and"
+				// remains outside the negation.
+				negateFirstFeature = true
+			} else {
+				negated = true
+				// A query modifier cannot be repeated or nested before a media
+				// type. Treat malformed modifier sequences as invalid, not as
+				// a negated unknown media type (which would incorrectly match).
+				if len(fields) == 0 || fields[0] == "not" || fields[0] == "only" { continue }
+			}
 		} else if len(fields) > 0 && fields[0] == "only" {
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
 			fields = strings.Fields(clause)
@@ -722,8 +730,12 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		}
 		matches := mediaType == "all" || mediaType == "screen"
 		if matches {
-			for _, feature := range parts {
-				if !cssViewportFeatureMatches(strings.TrimSpace(feature), width, height) {
+			for i, feature := range parts {
+				featureMatches := cssViewportFeatureMatches(strings.TrimSpace(feature), width, height)
+				if negateFirstFeature && i == 0 {
+					featureMatches = !featureMatches
+				}
+				if !featureMatches {
 					matches = false
 					break
 				}
@@ -732,7 +744,7 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		// The media-only wrapper has no viewport dimensions. A feature
 		// condition cannot be evaluated in that mode, so do not let a
 		// leading "not" turn an unavailable/unknown feature into a match.
-		if negated && len(parts) > 0 {
+		if (negated || negateFirstFeature) && len(parts) > 0 {
 			canEvaluate := true
 			for _, feature := range parts {
 				if !cssViewportFeatureCanEvaluate(strings.TrimSpace(feature), width, height) {
