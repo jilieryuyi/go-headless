@@ -1287,6 +1287,54 @@ background-attachment:fixed,scroll;background-repeat:no-repeat;background-size:2
 }
 
 
+// Background image layers composite back-to-front with source alpha preserved.
+// The front no-repeat layer covers only the first pixel; the second pixel
+// exposes the translucent back layer over the element background color.
+func TestDocumentDisplayListRasterizesLayeredBackgroundAlphaInPaintOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0} #tile{width:2px;height:1px;background-color:#00ff00;
+background-image:url('/front.png'),url('/back.png');
+background-repeat:no-repeat;background-position:left top;
+background-size:1px 1px,2px 1px}
+</style></head><body><div id="tile"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node := doc.QuerySelector("#tile").node
+	front := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	front.SetRGBA(0, 0, color.RGBA{R: 255, A: 128})
+	back := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	back.SetRGBA(0, 0, color.RGBA{B: 255, A: 128})
+	doc.setBackgroundImageResource(node, front)
+	doc.setBackgroundImageResource(node, back)
+
+	list, err := doc.DisplayList(2, 1)
+	if err != nil { t.Fatal(err) }
+	var layers []PaintCommand
+	for _, command := range list.Items {
+		if command.Kind == PaintImage && command.TagName == "div" { layers = append(layers, command) }
+	}
+	if len(layers) != 2 { t.Fatalf("background image commands = %d, want 2", len(layers)) }
+	if layers[0].Image != back || layers[1].Image != front {
+		t.Fatal("background image commands are not emitted back-to-front")
+	}
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+
+	// Build reference pixels with the required CSS order: background color,
+	// back image, then front image. draw.Over also checks alpha accumulation.
+	want := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	draw.Draw(want, want.Bounds(), &image.Uniform{C: color.RGBA{G: 255, A: 255}}, image.Point{}, draw.Src)
+	draw.Draw(want, image.Rect(0, 0, 2, 1), back, image.Point{}, draw.Over)
+	draw.Draw(want, image.Rect(0, 0, 1, 1), front, image.Point{}, draw.Over)
+	for x := 0; x < 2; x++ {
+		got := color.RGBAModel.Convert(pixels.At(x, 0)).(color.RGBA)
+		expected := want.RGBAAt(x, 0)
+		if got != expected {
+			t.Errorf("pixel x=%d = %#v, want %#v (background, back layer, front layer)", x, got, expected)
+		}
+	}
+}
+
+
 func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><body style="margin: 0">
