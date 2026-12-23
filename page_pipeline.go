@@ -232,6 +232,7 @@ type ResourceRequest struct {
 	Method string
 	Header http.Header
 	node *xhtml.Node
+	nodes []*xhtml.Node
 }
 
 // ResourceResponse is an immutable-by-convention snapshot returned by a loader.
@@ -3097,6 +3098,44 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 	}
 	walk(d.root)
 	return result
+}
+
+
+// DiscoverBackgroundImageResources resolves url() references from computed
+// background-image values after stylesheet preparation. Repeated canonical
+// URLs share one request while retaining all consuming elements.
+func (d *Document) DiscoverBackgroundImageResources(baseURL *url.URL) []ResourceRequest {
+	if d == nil || d.root == nil || baseURL == nil {
+		return nil
+	}
+	rules := collectCSSRules(d)
+	byURL := make(map[string]int)
+	requests := make([]ResourceRequest, 0)
+	order := 0
+	walk(d.root, func(node *xhtml.Node) {
+		if node == nil || node.Type != xhtml.ElementNode || isInsideHTMLTemplate(node) {
+			return
+		}
+		style := computeNodeStyle(node, rules)
+		for _, raw := range parseCSSImageURLs(style["background-image"]) {
+			resolved := resolveResourceURL(baseURL, raw)
+			if resolved == nil {
+				continue
+			}
+			key := stylesheetURLKey(resolved)
+			if index, ok := byURL[key]; ok {
+				requests[index].nodes = append(requests[index].nodes, node)
+				continue
+			}
+			byURL[key] = len(requests)
+			requests = append(requests, ResourceRequest{
+				URL: resolved, Kind: ResourceKindImage, Initiator: "css-background-image",
+				Order: order, node: node, nodes: []*xhtml.Node{node},
+			})
+			order++
+		}
+	})
+	return requests
 }
 
 func attributeValue(node *xhtml.Node, name string) string {
