@@ -423,7 +423,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	// Expose the natural content height while checking descendant percentage
 	// max-height values: it is the containing block height for empty children.
 	box.Content.Height = contentHeight
-	if emptyBlockSubtree(node, box, rules, hasDefiniteHeight, availableHeight) {
+	if !replacedImage && emptyBlockSubtree(node, box, rules, hasDefiniteHeight, availableHeight) {
 		contentHeight = 0
 	}
 	box.Content.Height = contentHeight
@@ -1082,6 +1082,17 @@ func isReplacedImageElement(node *xhtml.Node) bool {
 	return node != nil && node.Type == xhtml.ElementNode && strings.EqualFold(node.Data, "img")
 }
 
+// htmlImageDimension parses the non-negative integer pixel dimensions used
+// by HTML img width/height attributes. Unlike CSS dimensions, HTML dimension
+// attributes do not require a "px" suffix.
+func htmlImageDimension(value string) float64 {
+	value = trimCSSWhitespace(value)
+	if value == "" { return 0 }
+	number, ok := parseLayoutCSSNumber(value)
+	if !ok || number < 0 || math.Trunc(number) != number { return 0 }
+	return number
+}
+
 func replacedImageIntrinsicSize(node *xhtml.Node, resources map[*xhtml.Node]image.Image) (float64, float64) {
 	if !isReplacedImageElement(node) { return 0, 0 }
 	if decoded := resources[node]; decoded != nil {
@@ -1090,9 +1101,7 @@ func replacedImageIntrinsicSize(node *xhtml.Node, resources map[*xhtml.Node]imag
 			return float64(bounds.Dx()), float64(bounds.Dy())
 		}
 	}
-	width, _ := layoutLengthValue(attribute(node, "width"))
-	height, _ := layoutLengthValue(attribute(node, "height"))
-	return width, height
+	return htmlImageDimension(attribute(node, "width")), htmlImageDimension(attribute(node, "height"))
 }
 
 // shouldLayoutAtomicInlineBlock selects atomic inline boxes whose geometry
