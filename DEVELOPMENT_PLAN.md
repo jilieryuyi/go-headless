@@ -7953,6 +7953,23 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Match boolean context when the corresponding viewport dimension is available and non-zero.
 - [x] Keep missing viewport dimensions non-matching, including under feature-level `not` (fail closed).
 - [x] Add case-insensitive and unavailable-dimension regressions to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 1754 changes; locally verified (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1755 — Support boolean aspect-ratio media feature (2026-12-23)
+
+- [x] Recognize bare `(aspect-ratio)` as a boolean range-type media feature.
+- [x] Match only when both viewport dimensions are available and non-zero.
+- [x] Keep missing-dimension cases false, including under feature-level `not`.
+- [x] Add case-insensitive and unavailable-viewport regression cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
