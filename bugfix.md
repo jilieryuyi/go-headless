@@ -5809,3 +5809,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add positive and negative declaration-parser cases to existing `css_test.go`.
 - **Status:** Parser validation and tests committed to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2092 — Correct single-axis overflow clip test geometry
+
+- **Failure:** The horizontal-only and vertical-only overflow tests expected clip rectangles extending to the full 80px viewport on the visible axis, but the descendant background paint box is only 40px on that axis.
+- **Root cause:** The effective command clip is the intersection of the inherited overflow clip and the descendant command's own paint bounds. A visible overflow axis must not be clipped by the ancestor, but the command still cannot paint beyond its own 40px background box.
+- **Fix:** Expect 20×40 for `overflow-x: clip; overflow-y: visible` and 40×20 for `overflow-x: visible; overflow-y: clip`.
+- **Coverage:** Preserve the raster checks at y=30 and x=30, respectively, which prove that descendant paint remains visible beyond the parent's clipped axis.
+- **Status:** Test-only geometry correction committed to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
