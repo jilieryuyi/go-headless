@@ -16134,3 +16134,15 @@ Implementation progress: protects clipping from dependence on which polygon vert
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the exact rational intersection rounding regression to the Y-axis path as well as X-axis clipping, while preserving the existing sign, subnormal, winding, and cyclic-rotation coverage.
+
+
+## Stage 2273 — Verify exact midpoint rounding for both clipping half-planes (2026-12-24)
+
+- [x] Cover keep-greater and keep-less clipping branches.
+- [x] Exercise both X and Y axes with positive, negative, and subnormal halfway intersections.
+- [x] Preserve both polygon windings and every cyclic starting vertex.
+- [x] Reuse the existing regression in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: completes the paired half-plane coverage for the exact rational intersection conversion, ensuring the less-than/equal branch is tested alongside the already-covered greater-than/equal branch.
