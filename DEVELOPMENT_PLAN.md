@@ -14249,3 +14249,11 @@ Commands:
 
 - [x] Remove the obsolete `image` import from `page.go`; decoded image storage is now accessed through `Document.setImageResource`, so the page implementation does not need the package directly.
 - [ ] User-local full-suite verification.
+
+
+### Stage 2119 follow-up — single-axis HTML image dimensions (2026-12-23)
+
+- [x] Honor a lone HTML `width` attribute when decoded intrinsic height is unavailable.
+- [x] Honor a lone HTML `height` attribute when decoded intrinsic width is unavailable.
+- [x] Add grouped regressions to the existing `layout_test.go`.
+- [ ] User-local focused and full-suite verification.
