@@ -2189,7 +2189,13 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	reversedNegativeLowerBoundChain := len(rangeFields) == 5 &&
 		cssViewportRangeLengthFeature(rangeFields[2]) &&
 		strings.HasPrefix(rangeFields[0], "-")
+	descendingNegativeLowerBoundChain := len(rangeFields) == 5 &&
+		cssViewportRangeLengthFeature(rangeFields[2]) &&
+		(rangeFields[1] == ">" || rangeFields[1] == ">=") &&
+		(rangeFields[3] == ">" || rangeFields[3] == ">=") &&
+		strings.HasPrefix(rangeFields[4], "-")
 	if !reversedLengthRange && !reversedNegativeLowerBoundChain &&
+		!descendingNegativeLowerBoundChain &&
 		!cssViewportFeatureValueAvailable(raw, width, height) {
 		return false
 	}
