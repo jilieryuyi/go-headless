@@ -7743,7 +7743,7 @@ func TestRasterExactClippedPolygonAreaConservesULPSliverPartitions(t *testing.T)
 			}
 			wholePlanes := append([]rasterExactClipPlane(nil), base...)
 			wholePlanes = append(wholePlanes, rasterExactClipPlane{axis: 0, boundary: 0.5, keepGreater: false})
-			want := 0.5 * delta * delta
+			want := 0.5 * width * width
 			for _, reverse := range []bool{false, true} {
 				points := append([]PaintPoint(nil), triangle...)
 				if reverse {
