@@ -12266,6 +12266,10 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 		{name: "escaped reversed range feature identifier", query: "screen and (900px > min-\\77 idth)", width: 800, height: 600, want: true},
 		{name: "escaped chained range feature identifier", query: "screen and (600px < min-\\77 idth < 900px)", width: 800, height: 600, want: true},
 		{name: "escaped range feature and escaped length unit", query: "screen and (min-\\77 idth >= 600p\\78)", width: 800, height: 600, want: true},
+		{name: "escaped legacy device width boolean alias", query: "screen and (dev\\69 ce-width)", width: 800, height: 600, want: true},
+		{name: "escaped legacy minimum device width range alias", query: "screen and (600px < min-dev\\69 ce-width)", width: 800, height: 600, want: true},
+		{name: "escaped legacy device aspect ratio chained alias", query: "screen and (1/1 < dev\\69 ce-aspect-ratio < 2/1)", width: 800, height: 600, want: true},
+		{name: "escaped reversed legacy device aspect ratio alias", query: "screen and (2/1 > dev\\69 ce-aspect-ratio >= 1/1)", width: 800, height: 600, want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if tc.name == "escaped boolean feature identifier" {
