@@ -5723,38 +5723,55 @@ func expandCSSDeclaration(property, value string) map[string]string {
 		if len(parts) == 2 { y = parts[1] }
 		return map[string]string{"overflow-x": x, "overflow-y": y, property: value}
 	}
-	// Expand side border shorthands to their width longhand.
-	for _, side := range []string{"top", "right", "bottom", "left"} {
-		if property != "border-"+side { continue }
-		width := ""
+	// Expand side and all-edge border shorthands into the supported
+	// width, style, and color longhands. Unknown tokens keep the shorthand
+	// intact rather than partially applying an invalid declaration.
+	borderStyle := func(part string) bool {
+		switch asciiLower(part) {
+		case "none", "hidden", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset":
+			return true
+		}
+		return false
+	}
+	borderColor := func(part string) bool {
+		if strings.EqualFold(part, "currentcolor") { return true }
+		_, err := parseRasterColor(part)
+		return err == nil
+	}
+	expandBorder := func(sides []string) map[string]string {
+		width, style, color := "", "", ""
 		for _, part := range parts {
 			if isCSSWideKeywordComponent(part) { return map[string]string{property: value} }
-			if isCSSBorderWidthComponent(part) {
+			switch {
+			case isCSSBorderWidthComponent(part):
 				if width != "" { return map[string]string{property: value} }
 				width = part
-			}
-		}
-		if width != "" { return map[string]string{"border-"+side+"-width": width} }
-	}
-	if property == "border" {
-		for _, part := range parts {
-			if isCSSWideKeywordComponent(part) {
+			case borderStyle(part):
+				if style != "" { return map[string]string{property: value} }
+				style = part
+			case borderColor(part):
+				if color != "" { return map[string]string{property: value} }
+				color = part
+			default:
 				return map[string]string{property: value}
 			}
 		}
-		width := ""
-		for _, part := range parts {
-			if isCSSBorderWidthComponent(part) {
-				if width != "" {
-					return map[string]string{property: value}
-				}
-				width = part
-			}
+		result := make(map[string]string, len(sides)*3)
+		for _, side := range sides {
+			if width != "" { result["border-"+side+"-width"] = width }
+			if style != "" { result["border-"+side+"-style"] = style }
+			if color != "" { result["border-"+side+"-color"] = color }
 		}
-		if width != "" {
-			return map[string]string{"border-top-width":width,"border-right-width":width,
-				"border-bottom-width":width,"border-left-width":width}
+		if len(result) == 0 { return map[string]string{property: value} }
+		return result
+	}
+	for _, side := range []string{"top", "right", "bottom", "left"} {
+		if property == "border-"+side {
+			return expandBorder([]string{side})
 		}
+	}
+	if property == "border" {
+		return expandBorder([]string{"top", "right", "bottom", "left"})
 	}
 	return map[string]string{property:value}
 }
