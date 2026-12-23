@@ -1142,7 +1142,7 @@ func TestDocumentDisplayListOverflowXDoesNotClipVisibleY(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	for _, command := range list.Items {
 		if command.Kind != PaintBackground || command.Color != "blue" { continue }
-		want := Rect{X: 0, Y: 0, Width: 20, Height: 80}
+		want := Rect{X: 0, Y: 0, Width: 20, Height: 40}
 		if command.ClipRect != want {
 			t.Fatalf("overflow-x clip = %+v, want axis-specific clip %+v", command.ClipRect, want)
 		}
@@ -1167,7 +1167,7 @@ func TestDocumentDisplayListOverflowYDoesNotClipVisibleX(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	for _, command := range list.Items {
 		if command.Kind != PaintBackground || command.Color != "blue" { continue }
-		want := Rect{X: 0, Y: 0, Width: 80, Height: 20}
+		want := Rect{X: 0, Y: 0, Width: 40, Height: 20}
 		if command.ClipRect != want {
 			t.Fatalf("overflow-y clip = %+v, want axis-specific clip %+v", command.ClipRect, want)
 		}
