@@ -1282,3 +1282,49 @@ func TestParseRasterColorFunctionNegativeTransferExtension(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterColorFunctionAlphaRoundingAndClamping verifies modern
+// color() alpha conversion at byte-rounding boundaries and outside [0,1].
+// Both normalized and percentage forms must produce identical 8-bit alpha.
+func TestParseRasterColorFunctionAlphaRoundingAndClamping(t *testing.T) {
+	spaces := []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
+		"rec2020", "xyz", "xyz-d65", "xyz-d50",
+	}
+	values := []struct {
+		name, numeric, percent string
+		want uint8
+	}{
+		{"zero", "0", "0%", 0},
+		{"quarter", "0.25", "25%", 64},
+		{"below-half-byte", "0.49999", "49.999%", 127},
+		{"above-half-byte", "0.50001", "50.001%", 128},
+		{"half", "0.5", "50%", 128},
+		{"three-quarters", "0.75", "75%", 191},
+		{"one", "1", "100%", 255},
+		{"negative-clamped", "-0.25", "-25%", 0},
+		{"above-one-clamped", "1.25", "125%", 255},
+	}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for _, value := range values {
+				t.Run(value.name, func(t *testing.T) {
+					numeric := "color(" + space + " 0.2 0.3 0.4 / " + value.numeric + ")"
+					percent := "color(" + space + " 20% 30% 40% / " + value.percent + ")"
+					gotNumeric, err := parseRasterColor(numeric)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", numeric, err)
+					}
+					gotPercent, err := parseRasterColor(percent)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", percent, err)
+					}
+					if gotNumeric.A != value.want || gotPercent.A != value.want {
+						t.Fatalf("alpha numeric=%d percent=%d, want %d", gotNumeric.A, gotPercent.A, value.want)
+					}
+				})
+			}
+		})
+	}
+}
