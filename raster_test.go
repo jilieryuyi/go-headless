@@ -584,3 +584,18 @@ func TestParseRasterColorFunctionPercentChannels(t *testing.T) {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
 	}
 }
+
+func TestParseRasterColorFunctionMissingComponents(t *testing.T) {
+	for _, tc := range []struct{ input string; want color.RGBA }{
+		{"color(srgb none 50% none)", color.RGBA{G:128,A:255}},
+		{"color(srgb none none none / none)", color.RGBA{}},
+		{"color(srgb 1 none 0 / none)", color.RGBA{R:255}},
+		{"color(srgb-linear none 1 none / 50%)", color.RGBA{G:255,A:128}},
+		{"color(xyz none none none)", color.RGBA{A:255}},
+	} {
+		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+	}
+	for _, input := range []string{"color(srgb nones 0 0)", "color(srgb none% 0 0)", "color(srgb 0 0 0 / nones)", "color(srgb 0 0 0 / none / none)"} {
+		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+	}
+}
