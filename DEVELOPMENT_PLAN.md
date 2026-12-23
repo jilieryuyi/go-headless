@@ -14559,3 +14559,16 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2142 — Validate CSS background-repeat layer grammar (2026-12-23)
+
+- [x] Validate comma-separated background-repeat layers instead of accepting arbitrary tokens.
+- [x] Support one- and two-axis keywords: repeat, no-repeat, space, and round.
+- [x] Support the single-token repeat-x and repeat-y aliases; reject combining those aliases with a second axis keyword.
+- [x] Strip CSS comments before validation and reject empty layers, extra tokens, unknown keywords, and mixed CSS-wide keywords.
+- [x] Add grouped valid/invalid declaration tests in the existing `css_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
