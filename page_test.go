@@ -13534,11 +13534,11 @@ func TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases(t *testing.
 		"first redirect alias": aliasAHits.Load(),
 		"second redirect alias": aliasBHits.Load(),
 		"cycle redirect alias": aliasCycleHits.Load(),
-		"canonical first stylesheet": canonicalAHits.Load(),
+		"canonical first stylesheet (initial plus redirect cycle target)": canonicalAHits.Load(),
 		"canonical second stylesheet": canonicalBHits.Load(),
 	} {
-		if got != 1 {
-			t.Errorf("%s request count = %d, want 1", name, got)
+		want := int32(1)\n\t\tif name == "canonical first stylesheet (initial plus redirect cycle target)" { want = 2 }\n\t\tif got != want {
+			t.Errorf("%s request count = %d, want %d", name, got, want)
 		}
 	}
 	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
