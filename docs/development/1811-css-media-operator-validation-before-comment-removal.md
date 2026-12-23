@@ -22,13 +22,14 @@ Removing comments first erased the lexical evidence needed to reject the malform
 
 - [x] Trace the comment-removal-before-validation regression.
 - [x] Add original-source operator-boundary validation, including nested groups.
+- [x] Replace the ineffective splitter-based guard with a dedicated lexical boundary pass after the failure reproduced.
 - [x] Add regression coverage for a comment adjacent to nested `or`.
 - [ ] Verify focused and full local tests after the fix.
 - [x] Commit directly to `main`; CI ignored.
 
 ## Verification
 
-The user-reported full-suite run failed before this correction. The current fix has been committed, but no passing test result is claimed until the user runs the commands below.
+The user-reported full-suite run failed before this correction. The dedicated lexical-pass correction has been committed, but no passing test result is claimed until the user runs the commands below.
 
 ```powershell
 go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=20 -v -timeout 180s
