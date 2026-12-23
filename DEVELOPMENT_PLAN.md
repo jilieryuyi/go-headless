@@ -15704,7 +15704,18 @@ Implementation progress: polygon clipping now emits a compact vertex sequence wi
 - [x] Verify applying horizontal and vertical clipping planes in either order produces the same intersection area.
 - [x] Assert both clipping orders avoid adjacent duplicate vertices.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: idempotence and clipping-axis order invariance regressions added; user-confirmed full-suite validation passed.
+
+## Stage 2238 — Verify triangle coverage winding invariance and degenerate intersections (2026-12-24)
+
+- [x] Verify all vertex permutations of a triangle produce identical pixel-intersection coverage.
+- [x] Verify collinear triangle geometry produces zero intersection area.
+- [x] Verify a zero-width clipping rectangle produces zero intersection area.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production code change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: idempotence and clipping-axis order invariance regressions added; implementation 100%, user-local validation pending.
+Implementation progress: winding/permutation invariance and degenerate-geometry regressions added; implementation 100%, user-local validation pending.
