@@ -12402,6 +12402,14 @@ func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
 		{name: "one beyond limit fails before fetching imports", imports: maxCSSImportCount + 1, wantErr: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			var rootCSS strings.Builder
+			for i := 0; i < tc.imports; i++ {
+				_, _ = fmt.Fprintf(&rootCSS, "@import url(/i%d.css);", i)
+			}
+			if got := len(parseCSSImportPrelude(rootCSS.String())); got != tc.imports {
+				t.Fatalf("CSS import parser found %d imports, want %d", got, tc.imports)
+			}
+
 			var importHits atomic.Int32
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "text/css; charset=utf-8")
@@ -12411,11 +12419,7 @@ func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
 					return
 				}
 				if r.URL.Path == "/root.css" {
-					var source strings.Builder
-					for i := 0; i < tc.imports; i++ {
-						_, _ = fmt.Fprintf(&source, "@import url(\"/i%d.css\");\n", i)
-					}
-					_, _ = w.Write([]byte(source.String()))
+					_, _ = w.Write([]byte(rootCSS.String()))
 					return
 				}
 				var index int
