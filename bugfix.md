@@ -6213,3 +6213,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; regression coverage only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2136 — Vet rejects integer expected value in normalized-area assertion
+
+- **Symptom:** `go test ./... -count=1 -v -timeout 300s` stopped during vet with `raster_test.go:9443:88: (*testing.common).Errorf format %.17g has arg want of wrong type int`.
+- **Root cause:** Stage 2334 declared `const want = 1`, which inferred an integer type, while the diagnostic formats the expected area using the floating-point `%.17g` verb.
+- **Fix:** Declare the expectation explicitly as `const want float64 = 1`; the assertion semantics are unchanged.
+- **Production behavior:** No change; test diagnostic type correction only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
