@@ -422,7 +422,7 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 	for i, channel := range channels {
 		v := strings.TrimSpace(channel)
 		percent := strings.HasSuffix(v, "%")
-		if percent { v = strings.TrimSpace(strings.TrimSuffix(v, "%")) }
+		if percent { v = strings.TrimSuffix(v, "%") }
 		n, err := parseRasterNumber(v, 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
@@ -439,7 +439,7 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 	if alpha != "" {
 		v := strings.TrimSpace(alpha)
 		percent := strings.HasSuffix(v, "%")
-		if percent { v = strings.TrimSpace(strings.TrimSuffix(v, "%")) }
+		if percent { v = strings.TrimSuffix(v, "%") }
 		n, err := parseRasterNumber(v, 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
