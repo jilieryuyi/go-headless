@@ -15505,6 +15505,16 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 |---|---|---:|---|
 | Verify escaped commas and parentheses are consumed before delimiter handling | Implemented; local verification pending | 100% implementation | Direct cases added to the existing lexical-boundary test table. |
 | Verify hexadecimal escapes and their optional whitespace do not fabricate an `and` token | Implemented; local verification pending | 100% implementation | Confirms only the later real top-level conjunction is split. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
 
 - [Stage 1747 record](development/1747-css-media-escaped-delimiters.md)
+
+### Stage 1748 — Logical whitespace across CSS escapes
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent escaped newline and hex-escape terminator whitespace from creating false `and` boundaries | Implemented; local verification pending | 100% implementation | Scanner now tracks logical whitespace instead of the preceding raw byte. |
+| Add regression cases to the existing CSS media scanner test table | Implemented; local verification pending | 100% implementation | No new test file. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1748 record](development/1748-logical-css-media-whitespace.md)
