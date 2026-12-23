@@ -11810,3 +11810,18 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1978 — Fix malformed Go escape in resolution regression fixture (2026-12-23)
+
+- [x] Correct the dpcm escaped-unit test fixture to encode the CSS escape as a Go string literal (`\\70`).
+- [x] Keep the regression in the existing `page_pipeline_test.go`; no additional test file.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Corrected the compile-blocking Go string escape. Local Go tests remain pending.
+
+```powershell
+go test . -run 'TestCSSViewport' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
