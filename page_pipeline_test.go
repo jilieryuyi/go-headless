@@ -1781,6 +1781,47 @@ func TestCSSViewportUpdateMediaFeature(t *testing.T) {
 	}
 }
 
+func TestCSSViewportOverflowMediaFeatures(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		wantValid bool
+		wantMatch bool
+	}{
+		{"(overflow-block: scroll)", true, true},
+		{"(OVERFLOW-BLOCK: SCROLL)", true, true},
+		{"(overflow-block: none)", true, false},
+		{"(overflow-block: optional-paged)", true, false},
+		{"(overflow-block: paged)", true, false},
+		{"(overflow-inline: scroll)", true, true},
+		{"(overflow-inline: none)", true, false},
+		{"(overflow-inline: paged)", false, false},
+		{"(overflow-block: invalid)", false, false},
+		{"(overflow-inline)", false, false},
+		{"(min-overflow-block: scroll)", false, false},
+		{"(overflow-block = scroll)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.wantValid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.wantValid)
+		}
+		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.wantMatch {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.wantMatch)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != tc.wantMatch {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.wantMatch)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"not (overflow-block: none)", true},
+		{"not (overflow-inline: none)", true},
+		{"screen and (overflow-block: scroll)", true},
+		{"screen and (overflow-inline: none)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	for _, tc := range []struct {
 		media string
