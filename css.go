@@ -211,6 +211,74 @@ func parseCSSImportPrelude(source string) []CSSImport {
 
 // cssImportURLClose finds the closing parenthesis of a url() token while
 // respecting quoted strings and CSS escapes.
+// parseCSSImageURLs extracts url() image references from a computed CSS
+// image value. It skips strings/comments, decodes CSS escapes, and leaves
+// unsupported image functions (for example gradients) untouched.
+func parseCSSImageURLs(value string) []string {
+	var urls []string
+	for i := 0; i < len(value); {
+		if next, comment := skipCSSComment(value, i); comment {
+			if next <= i { break }
+			i = next
+			continue
+		}
+		if value[i] == '"' || value[i] == '\'' {
+			quote := value[i]
+			i++
+			for i < len(value) {
+				if value[i] == '\\' {
+					next := consumeCSSEscape(value, i)
+					if next <= i+1 { i = len(value); break }
+					i = next
+					continue
+				}
+				if value[i] == quote { i++; break }
+				i++
+			}
+			continue
+		}
+		if value[i] == '\\' {
+			next := consumeCSSEscape(value, i)
+			if next <= i+1 { break }
+			i = next
+			continue
+		}
+		if !isCSSNameChar(value[i]) && value[i] != '-' {
+			i++
+			continue
+		}
+		start := i
+		for i < len(value) && (isCSSNameChar(value[i]) || value[i] == '-' || value[i] == '\\') {
+			if value[i] == '\\' {
+				next := consumeCSSEscape(value, i)
+				if next <= i+1 { i = len(value); break }
+				i = next
+			} else {
+				i++
+			}
+		}
+		if i > len(value) { break }
+		name, ok := decodeCSSIdentifier(value[start:i])
+		if !ok || !strings.EqualFold(name, "url") { continue }
+		open := i
+		for open < len(value) && isCSSWhitespace(value[open]) { open++ }
+		if open >= len(value) || value[open] != '(' { continue }
+		close := cssImportURLClose(value[open+1:])
+		if close < 0 { break }
+		raw := trimCSSWhitespace(value[open+1 : open+1+close])
+		var decoded string
+		valid := false
+		if len(raw) >= 2 && (raw[0] == '"' || raw[0] == '\'') && raw[len(raw)-1] == raw[0] {
+			decoded, valid = decodeCSSString(raw[1:len(raw)-1])
+		} else if raw != "" {
+			decoded, valid = decodeCSSURLToken(raw)
+		}
+		if valid && decoded != "" { urls = append(urls, decoded) }
+		i = open + 1 + close + 1
+	}
+	return urls
+}
+
 func cssImportURLClose(source string) int {
 	var quote byte
 	for i := 0; i < len(source); i++ {
