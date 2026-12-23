@@ -20,11 +20,14 @@ const (
 	// PaintBorder paints one CSS border edge. The raster backend currently
 	// supports solid, dashed, dotted, double, groove, ridge, inset, and outset styles.
 	PaintBorder PaintCommandKind = "border"
+	PaintBorderCorner PaintCommandKind = "border-corner"
 	// PaintText emits one shaped text cluster at its measured baseline.
 	PaintText PaintCommandKind = "text"
 	// PaintImage draws a decoded image into Rect, scaling and clipping it.
 	PaintImage PaintCommandKind = "image"
 )
+
+type PaintPoint struct { X, Y float64 }
 
 // PaintCommand is one ordered, CSS-pixel paint operation. Rect describes the
 // image positioning area or ordinary paint geometry; ClipRect optionally
@@ -40,6 +43,7 @@ type PaintCommand struct {
 	BorderStyle string
 	TagName string
 	BorderSide string
+	BorderTriangle [3]PaintPoint
 	Text string
 	TextStyle TextStyle
 	Baseline float64
@@ -262,51 +266,69 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		})
 	}
 
+	borderStyle := func(side string) string {
+		value := strings.TrimSpace(style["border-"+side+"-style"])
+		if value == "" { value = "solid" }
+		return strings.ToLower(value)
+	}
+	borderColor := func(side string) string {
+		value := strings.TrimSpace(style["border-"+side+"-color"])
+		if value == "" || strings.EqualFold(value, "currentcolor") {
+			value = strings.TrimSpace(style["color"])
+			if value == "" { value = "black" }
+		}
+		return value
+	}
 	appendBorder := func(side string, rect Rect, width float64) {
-		if width <= 0 || rect.Width <= 0 || rect.Height <= 0 {
-			return
-		}
-		styleValue := strings.TrimSpace(style["border-"+side+"-style"])
-		if styleValue == "" {
-			// The current CSS cascade expands border shorthands to widths only.
-			// Until border-style is modeled, a positive layout border width is
-			// painted as a solid edge in the initial display-list subset.
-			styleValue = "solid"
-		}
-		if strings.EqualFold(styleValue, "none") || strings.EqualFold(styleValue, "hidden") {
-			return
-		}
-		color := strings.TrimSpace(style["border-"+side+"-color"])
-		if color == "" || strings.EqualFold(color, "currentcolor") {
-			color = strings.TrimSpace(style["color"])
-			if color == "" { color = "black" }
-		}
-		list.Items = append(list.Items, PaintCommand{
-			Kind: PaintBorder,
-			Rect: rect,
-			Color: color,
-			BorderStyle: styleValue,
-			TagName: box.TagName,
-			BorderSide: side,
-		})
+		if width <= 0 || rect.Width <= 0 || rect.Height <= 0 { return }
+		styleValue := borderStyle(side)
+		if styleValue == "none" || styleValue == "hidden" { return }
+		list.Items = append(list.Items, PaintCommand{Kind:PaintBorder,Rect:rect,Color:borderColor(side),BorderStyle:styleValue,TagName:box.TagName,BorderSide:side})
+	}
+	appendCorner := func(side string, triangle [3]PaintPoint) {
+		minX,maxX:=triangle[0].X,triangle[0].X
+		minY,maxY:=triangle[0].Y,triangle[0].Y
+		for _,point:=range triangle[1:] { minX=math.Min(minX,point.X);maxX=math.Max(maxX,point.X);minY=math.Min(minY,point.Y);maxY=math.Max(maxY,point.Y) }
+		if maxX<=minX||maxY<=minY{return}
+		list.Items=append(list.Items,PaintCommand{Kind:PaintBorderCorner,Rect:Rect{X:minX,Y:minY,Width:maxX-minX,Height:maxY-minY},Color:borderColor(side),BorderStyle:"solid",BorderSide:side,BorderTriangle:triangle,TagName:box.TagName})
 	}
 
-	// CSS border edges are emitted clockwise. Their rectangles are non-
-	// overlapping strips so a simple raster backend can fill them directly.
-	borderLeft := box.Content.X - box.PaddingLeft - box.BorderLeft
-	borderTop := box.Content.Y - box.PaddingTop - box.BorderTop
-	borderRight := box.Content.X + box.Content.Width + box.PaddingRight
-	borderBottom := box.Content.Y + box.Content.Height + box.PaddingBottom
-	outerWidth := box.BorderLeft + paddingBox.Width + box.BorderRight
-	// Horizontal edges own the four corner regions. Keep vertical edges
-	// inside the top/bottom border bands so adjacent side commands never
-	// overwrite one another at rectangular corners.
-	verticalEdgeY := borderTop + box.BorderTop
-	verticalEdgeHeight := paddingBox.Height
-	appendBorder("top", Rect{X: borderLeft, Y: borderTop, Width: outerWidth, Height: box.BorderTop}, box.BorderTop)
-	appendBorder("right", Rect{X: borderRight, Y: verticalEdgeY, Width: box.BorderRight, Height: verticalEdgeHeight}, box.BorderRight)
-	appendBorder("bottom", Rect{X: borderLeft, Y: borderBottom, Width: outerWidth, Height: box.BorderBottom}, box.BorderBottom)
-	appendBorder("left", Rect{X: borderLeft, Y: verticalEdgeY, Width: box.BorderLeft, Height: verticalEdgeHeight}, box.BorderLeft)
+	// Solid borders use diagonal triangular corner joins; patterned or hidden
+	// borders retain the established rectangular fallback until their corner
+	// pattern semantics are implemented.
+	borderLeft:=box.Content.X-box.PaddingLeft-box.BorderLeft
+	borderTop:=box.Content.Y-box.PaddingTop-box.BorderTop
+	borderRight:=box.Content.X+box.Content.Width+box.PaddingRight
+	borderBottom:=box.Content.Y+box.Content.Height+box.PaddingBottom
+	outerRight:=borderRight+box.BorderRight
+	outerBottom:=borderBottom+box.BorderBottom
+	innerLeft,innerRight:=borderLeft+box.BorderLeft,borderRight
+	innerTop,innerBottom:=borderTop+box.BorderTop,borderBottom
+	allSolid:=true
+	for _,side:=range []string{"top","right","bottom","left"} { if borderStyle(side)!="solid" { allSolid=false } }
+	allVisible:=box.BorderTop>0&&box.BorderRight>0&&box.BorderBottom>0&&box.BorderLeft>0
+	if allSolid&&allVisible {
+		appendBorder("top",Rect{X:innerLeft,Y:borderTop,Width:innerRight-innerLeft,Height:box.BorderTop},box.BorderTop)
+		appendBorder("right",Rect{X:innerRight,Y:innerTop,Width:box.BorderRight,Height:innerBottom-innerTop},box.BorderRight)
+		appendBorder("bottom",Rect{X:innerLeft,Y:innerBottom,Width:innerRight-innerLeft,Height:box.BorderBottom},box.BorderBottom)
+		appendBorder("left",Rect{X:borderLeft,Y:innerTop,Width:box.BorderLeft,Height:innerBottom-innerTop},box.BorderLeft)
+		appendCorner("top",[3]PaintPoint{{borderLeft,borderTop},{innerLeft,borderTop},{innerLeft,innerTop}})
+		appendCorner("left",[3]PaintPoint{{borderLeft,borderTop},{innerLeft,innerTop},{borderLeft,innerTop}})
+		appendCorner("top",[3]PaintPoint{{innerRight,borderTop},{outerRight,borderTop},{innerRight,innerTop}})
+		appendCorner("right",[3]PaintPoint{{innerRight,borderTop},{outerRight,innerTop},{innerRight,innerTop}})
+		appendCorner("right",[3]PaintPoint{{innerRight,innerBottom},{outerRight,innerBottom},{outerRight,outerBottom}})
+		appendCorner("bottom",[3]PaintPoint{{innerRight,innerBottom},{outerRight,outerBottom},{innerRight,outerBottom}})
+		appendCorner("bottom",[3]PaintPoint{{borderLeft,innerBottom},{innerLeft,innerBottom},{innerLeft,outerBottom}})
+		appendCorner("left",[3]PaintPoint{{borderLeft,innerBottom},{innerLeft,innerBottom},{borderLeft,outerBottom}})
+	} else {
+		outerWidth:=box.BorderLeft+paddingBox.Width+box.BorderRight
+		verticalEdgeY:=borderTop+box.BorderTop
+		verticalEdgeHeight:=paddingBox.Height
+		appendBorder("top",Rect{X:borderLeft,Y:borderTop,Width:outerWidth,Height:box.BorderTop},box.BorderTop)
+		appendBorder("right",Rect{X:borderRight,Y:verticalEdgeY,Width:box.BorderRight,Height:verticalEdgeHeight},box.BorderRight)
+		appendBorder("bottom",Rect{X:borderLeft,Y:borderBottom,Width:outerWidth,Height:box.BorderBottom},box.BorderBottom)
+		appendBorder("left",Rect{X:borderLeft,Y:verticalEdgeY,Width:box.BorderLeft,Height:verticalEdgeHeight},box.BorderLeft)
+	}
 
 	if decoded, ok := images[box.sourceNode]; ok && strings.EqualFold(box.TagName, "img") && decoded != nil {
 		target := box.Content
