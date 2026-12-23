@@ -6718,3 +6718,26 @@ PowerShell verification:
 go test . -run '^TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1678:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1679 — Do not let pre-canceled navigation intents supersede active work (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1678 full-suite validation | Complete | 100% | User reports the full Go test suite passed after adding nil-context navigation coverage. |
+| Audit cancellation before navigation-intent publication | Complete | 100% | `Page.Navigate` rejected nil contexts but accepted an already-canceled non-nil context far enough to increment `navSeq` and cancel the previous candidate. A request that cannot start should not supersede an active navigation. |
+| Reject pre-canceled context before mutating navigation state | Complete | 100% implementation | Added a `ctx.Err()` preflight after URL validation and before creating/publishing the candidate. The returned error wraps the original context error for `errors.Is` compatibility. |
+| Extend existing rejected-intent regression | Complete | 100% implementation | Extended `TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation` to attempt a pre-canceled navigation while a valid request is blocked, assert `context.Canceled`, and then verify the original valid navigation still commits. No new test file or test function. |
+| Validate Stage 1679 regression | Pending user local run | 0% validation | Run the focused regression repeatedly and then the full Go suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests grouped in `page_test.go`; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
