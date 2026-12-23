@@ -12722,10 +12722,33 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Record user-local full-suite pass for Stage 2032.
 - [x] Reject non-finite intermediate XYZ-to-sRGB conversion results.
 - [x] Add grouped overflow regressions in raster_test.go.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** User-local full-suite validation passed. No remote Go tests executed.
+
+### Stage 2034 — Wide-gamut neutral midtone conversion regressions
+
+- [x] Record user-local full-suite pass for Stage 2033.
+- [x] Add grouped neutral-midpoint checks for Display P3, Adobe RGB, ProPhoto RGB, Rec.2020, XYZ D65, and linear sRGB.
+- [x] Verify that transfer curves and RGB/XYZ matrices preserve neutral channel equality at representative midtone values.
+- [x] Keep all regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore CI.
 
-**Validation:** Source and tests committed; no remote Go tests executed.
+**Validation:** Regression cases committed. No Go tests were executed remotely; user-local focused and full-suite validation pending.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorWideGamutNeutralMidtones
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+ -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
 
 ```powershell
 git pull --ff-only origin main
