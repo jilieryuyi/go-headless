@@ -394,21 +394,21 @@ func rasterTriangleEdge(a, b PaintPoint, px, py float64) float64 {
 }
 
 func rasterTriangleContainsTopLeft(a, b, c PaintPoint, px, py float64) bool {
-	const epsilon = 1e-9
 	for _, edge := range [][2]PaintPoint{{a, b}, {b, c}, {c, a}} {
 		start, end := edge[0], edge[1]
 		value := rasterTriangleEdge(start, end, px, py)
-		if value > epsilon {
+		if value > 0 {
 			continue
 		}
-		if value < -epsilon {
+		if value < 0 {
 			return false
 		}
-		// In screen coordinates (positive Y downward), upward edges and
-		// rightward horizontal edges are top/left edges. Reversing a shared
-		// edge flips ownership, so adjacent triangles cannot both include it.
+		// Use exact zero tests here rather than a fixed epsilon: the edge
+		// function scales quadratically with geometry, while a fixed tolerance
+		// changes coverage when the same triangle is resized. In screen
+		// coordinates, upward edges and rightward horizontal edges are top/left.
 		dx, dy := end.X-start.X, end.Y-start.Y
-		if !(dy < 0 || (math.Abs(dy) <= epsilon && dx > 0)) {
+		if !(dy < 0 || (dy == 0 && dx > 0)) {
 			return false
 		}
 	}
