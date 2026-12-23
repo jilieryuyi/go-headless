@@ -12131,3 +12131,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1996 — Cover trailing inline-boundary shaping input in mixed-flow fixtures (2026-12-23)
+
+- [x] Revisit both reported failures: pre-wrap and pre-line mixed-flow DisplayList tests fail at inline item 2, despite their visible output expectations correctly omitting the trailing space.
+- [x] Align each shaper fixture with the raw inline item sent to the text shaper: `three ` (word plus trailing collapsible space).
+- [x] Supply distinct word and space clusters (20px + 4px) so line construction can apply the appropriate line-edge whitespace behavior.
+- [x] Keep painted-text and line-fragment expectations unchanged; this is fixture coverage, not a change to visible whitespace semantics.
+- [x] Reuse the existing `display_list_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Updated both fixture maps from the common missing shaping request at item 2. Go tests were not run remotely.
+
+```powershell
+go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
