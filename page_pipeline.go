@@ -1788,7 +1788,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		// Matching is handled separately by cssViewportResolutionMatches.
 		if name == "resolution" || name == "min-resolution" || name == "max-resolution" {
 			bound, valid := cssViewportResolution(value)
-			return valid && bound != 0
+			return valid && !cssViewportResolutionIsZero(value)
 		}
 		switch name {
 		case "min-width", "max-width", "width":
@@ -1858,7 +1858,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			// Keep syntax validation separate from matching: negative values
 			// are valid feature operands, although equality cannot match them.
 			// Zero remains invalid for colon-form <resolution> values.
-			return valid && bound != 0
+			return valid && !cssViewportResolutionIsZero(value)
 		}
 		return false
 	}
@@ -2579,24 +2579,43 @@ func cssViewportDecodeDimensionUnit(raw string) string {
 }
 
 func cssViewportResolution(raw string) (float64, bool) {
+	value, valid := cssViewportResolutionRational(raw)
+	if !valid {
+		return 0, false
+	}
+	converted, _ := value.Float64()
+	// Keep the float return for existing callers that only need syntax
+	// validation. Range ordering and zero checks use the exact rational value.
+	return converted, true
+}
+
+// cssViewportResolutionRational parses a resolution dimension and converts it
+// to dppx without passing through float64. This preserves valid decimal
+// exponents that underflow to zero or overflow to infinity as float64.
+func cssViewportResolutionRational(raw string) (*big.Rat, bool) {
 	raw = cssViewportDecodeDimensionUnit(raw)
-	units := []struct { suffix string; factor float64 }{
-		{"dppx", 1}, {"dpi", 1.0 / 96.0}, {"dpcm", 2.54 / 96.0}, {"x", 1},
+	units := []struct {
+		suffix string
+		numerator, denominator int64
+	}{
+		{"dppx", 1, 1}, {"dpi", 1, 96}, {"dpcm", 127, 4800}, {"x", 1, 1},
 	}
 	for _, unit := range units {
-		if !strings.HasSuffix(raw, unit.suffix) { continue }
+		if !strings.HasSuffix(raw, unit.suffix) {
+			continue
+		}
 		number := strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix))
-		if !isCSSViewportNumberToken(number) { return 0, false }
-		value, err := strconv.ParseFloat(number, 64)
-		// Media Queries Level 4 defines resolution as false in the negative
-		// range: negative bounds are valid syntax, but zero is not a valid
-		// <resolution> value. Keep the sign through unit conversion so range
-		// comparisons can apply the feature's negative-range semantics.
-		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
-		converted := value * unit.factor
-		return converted, !math.IsNaN(converted) && !math.IsInf(converted, 0)
+		if !isCSSViewportNumberToken(number) {
+			return nil, false
+		}
+		value, ok := new(big.Rat).SetString(number)
+		if !ok {
+			return nil, false
+		}
+		factor := new(big.Rat).SetFrac(big.NewInt(unit.numerator), big.NewInt(unit.denominator))
+		return value.Mul(value, factor), true
 	}
-	return 0, false
+	return nil, false
 }
 
 func cssViewportResolutionMatches(raw, feature string) bool {
@@ -2626,47 +2645,21 @@ func cssViewportResolutionMatches(raw, feature string) bool {
 // exact decimal arithmetic. This avoids treating nearby but distinct decimal
 // values as equal due to a broad floating-point tolerance.
 func cssViewportResolutionCompareOne(raw string) (int, bool) {
-	raw = cssViewportDecodeDimensionUnit(raw)
-	units := []struct {
-		suffix string
-		numerator, denominator int64
-	}{
-		{"dppx", 1, 1}, {"dpi", 1, 96}, {"dpcm", 127, 4800}, {"x", 1, 1},
+	value, valid := cssViewportResolutionRational(raw)
+	if !valid {
+		return 0, false
 	}
-	for _, unit := range units {
-		if !strings.HasSuffix(raw, unit.suffix) {
-			continue
-		}
-		number := strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix))
-		// Use the same floating-point conversion as the legacy resolution
-		// parser for the deliberately tolerant dpcm compatibility case.
-		// Some decimal dpcm spellings are rounded approximations of 1dppx;
-		// the rational path below remains authoritative for all other values.
-		if unit.suffix == "dpcm" {
-			if parsed, err := strconv.ParseFloat(number, 64); err == nil &&
-				!math.IsNaN(parsed) && !math.IsInf(parsed, 0) &&
-				math.Abs(parsed*(2.54/96.0)-1) <= 1e-10 {
-				return 0, true
-			}
-		}
-		value, ok := new(big.Rat).SetString(number)
-		if !ok {
-			return 0, false
-		}
-		factor := new(big.Rat).SetFrac(big.NewInt(unit.numerator), big.NewInt(unit.denominator))
-		value.Mul(value, factor)
+	unit := cssViewportDecodeDimensionUnit(raw)
+	// Preserve compatibility for rounded decimal dpcm spellings of 1dppx,
+	// but make the tolerance decision exclusively with exact rational math.
+	if strings.HasSuffix(unit, "dpcm") {
 		difference := new(big.Rat).Sub(new(big.Rat).Set(value), big.NewRat(1, 1))
 		difference.Abs(difference)
-		// dpcm values commonly appear as rounded decimal conversions of
-		// 1dppx (for example, 37.7952755906dpcm). Preserve the established
-		// unit-conversion equivalence tolerance for dpcm only; dppx, dpi,
-		// and x retain exact decimal boundary comparisons.
-		if unit.suffix == "dpcm" && difference.Cmp(big.NewRat(1, 10000000000)) <= 0 {
+		if difference.Cmp(big.NewRat(1, 10000000000)) <= 0 {
 			return 0, true
 		}
-		return value.Cmp(big.NewRat(1, 1)), true
 	}
-	return 0, false
+	return value.Cmp(big.NewRat(1, 1)), true
 }
 
 // cssViewportCompareOrdering applies a range operator to an exact ordering
@@ -2688,14 +2681,13 @@ func cssViewportCompareOrdering(comparison int, operator string) bool {
 }
 
 func cssViewportResolutionIsNonPositive(raw string) bool {
-	raw = cssViewportDecodeDimensionUnit(raw)
-	for _, suffix := range []string{"dppx", "dpi", "dpcm", "x"} {
-		if strings.HasSuffix(raw, suffix) {
-			value, ok := new(big.Rat).SetString(strings.TrimSpace(strings.TrimSuffix(raw, suffix)))
-			return !ok || value.Sign() <= 0
-		}
-	}
-	return true
+	value, valid := cssViewportResolutionRational(raw)
+	return !valid || value.Sign() <= 0
+}
+
+func cssViewportResolutionIsZero(raw string) bool {
+	value, valid := cssViewportResolutionRational(raw)
+	return !valid || value.Sign() == 0
 }
 
 func cssViewportAspectRatio(width, height int) (float64, bool) {
