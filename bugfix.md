@@ -5503,3 +5503,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No production-code change is indicated by this failure; the reported three-line result matches the configured width and break opportunities.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-231 — pre-line integration fixture lacks empty hard-break metrics
+
+- **Failure:** `TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren` fails with `shape hard-break metrics at inline item 1: missing shaping fixture`.
+- **Cause:** The hard-break shaping path requests metrics using an empty text key; the pre-line fixture omitted that key even though the analogous pre-wrap fixture supplies it.
+- **Fix:** Add `"": {Ascent: 8, Descent: 2}` to the pre-line test's `fixtureTextShaper` results.
+- **Related report:** The pre-wrap error message supplied by the user still names the old two-line assertion. Current `main` at `56021b2` expects three lines; sync the local checkout with `git pull --ff-only origin main` before rerunning.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.

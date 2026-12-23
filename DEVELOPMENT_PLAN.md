@@ -12075,3 +12075,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1993 — Supply hard-break shaping metrics in pre-line integration fixture (2026-12-23)
+
+- [x] Trace `shape hard-break metrics at inline item 1: missing shaping fixture` to the test shaper lookup for the empty hard-break item.
+- [x] Add the same empty-text ascent/descent fixture already used by the pre-wrap integration test.
+- [x] Verify the pre-wrap test on `main` already expects three lines; the user's reported two-line assertion text is from an older local checkout and requires syncing to commit `56021b2`.
+- [x] Reuse existing `display_list_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Fixture correction committed; tests were not run remotely.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```

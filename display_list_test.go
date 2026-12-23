@@ -477,6 +477,7 @@ func TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren(t *t
 		t.Fatal(err)
 	}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"": {Ascent: 8, Descent: 2},
 		"one two": {Clusters: []ShapedCluster{
 			{Text: "one", Advance: 15},
 			{Text: " ", Advance: 4},
