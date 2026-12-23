@@ -7061,12 +7061,30 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the media-budget regression with one applicable `screen` import alongside 129 non-matching `print` imports.
 - [x] Assert the parser recognizes all 130 declarations while only the applicable screen stylesheet is fetched.
 - [x] Assert navigation still succeeds, proving skipped print imports do not consume the import budget and do not suppress applicable imports.
-- [ ] Await user local test verification for the mixed-media extension.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; the mixed-media extension is locally verified.
 - Test remains in `page_test.go`; no new test file. Direct `main`; CI ignored.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting$' -count=20 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1696 — Deduplicate a nested CSS import shared by sibling branches (2026-12-23)
+
+- [x] Add a navigation regression where two sibling stylesheets both import the same absolute nested stylesheet URL.
+- [x] Assert the shared nested stylesheet is fetched exactly once and navigation commits.
+- [x] Keep coverage in the existing `page_test.go`; no new test file.
+- [ ] Await user local test verification.
+- Purpose: verify the navigation-wide stylesheet cache is shared across recursive sibling branches, not merely within one sibling batch; repeated cross-branch imports must not trigger redundant network requests or consume the count budget twice.
+- Production audit: recursive expansion is sequential after each sibling response is parsed, and the same cache map is passed into each recursive call. This regression locks down that cross-branch cache-sharing contract.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateDeduplicatesCSSImportsSharedAcrossSiblingBranches$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
