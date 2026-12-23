@@ -9492,7 +9492,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify commas and unmatched delimiters inside comments do not affect media-list tokenization.
 - [x] Cover comments inside feature values, malformed comment termination, and required operator whitespace.
 - [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9508,7 +9508,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Retain a negative OR-list case using `not screen, not all`, where both alternatives are false.
 - [x] Add a direct regression case asserting `not print` matches the screen medium.
 - [x] Keep the correction in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9525,7 +9525,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify both true and false outcomes for nested logical groups and their alternative branches.
 - [x] Reject mixed top-level `and`/`or` operators at the same media-condition grammar level.
 - [x] Keep all regression cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9543,7 +9543,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ensure negation does not turn an unavailable viewport feature into a match.
 - [x] Reject malformed nested operands under unary `not`.
 - [x] Keep regression coverage in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9662,7 +9662,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add feature-first and value-first near-distinct ratio equality regressions.
 - [x] Verify strict and inclusive comparison ordering around the near-distinct boundary.
 - [x] Exercise syntax validation, matching, and stylesheet integration in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9679,7 +9679,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add focused regressions for fractional and scaled viewports, plus a less-precise non-matching value.
 - [x] Keep strict range equality tolerance unchanged so near-distinct MQ4 range operands remain distinguishable.
 - [x] Keep regression tests in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9695,7 +9695,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve the near-distinct equality rejection cases in both operand orders.
 - [x] Widen only legacy colon-form decimal aspect-ratio approximation tolerance to `1e-9`; keep MQ4 range equality at `1e-15`.
 - [x] Keep legacy decimal compatibility separate from range comparison ordering and equality semantics.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9710,7 +9710,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Compare the reported failing expression with the current `main` test source.
 - [x] Confirm current `main` uses `(aspect-ratio > 1.3333333333333)` and `(aspect-ratio >= 1.3333333333333)`, not the stale reported bound `1.33333333333334`.
 - [x] Preserve mathematically correct range ordering; do not weaken the MQ4 comparator to satisfy an incorrect greater-than expectation.
-- [ ] User to synchronize the local checkout with `main`, then rerun the full test suite.
+- [x] User to synchronize the local checkout with `main`, then rerun the full test suite.
 
 The reported failure is from a checkout that does not contain the Stage 1849 test update (commit `a73c9024cdd18fc196f1138bbd132d81e0061a0e`).
 
@@ -9729,7 +9729,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Tighten only legacy colon-form decimal compatibility back to `1e-10`, which still accepts the established `1.3333333333` approximation to 4/3.
 - [x] Add a regression case for `(aspect-ratio: 1/1)` at a 2,000,000,000 × 2,000,000,001 viewport; it must remain unequal.
 - [x] Keep MQ4 range equality tolerance at `1e-15` and do not change range ordering.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9745,6 +9745,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Compare integer ratio operands against integer viewport dimensions using arbitrary-precision cross multiplication, avoiding both floating-point tolerance and integer overflow.
 - [x] Retain the existing decimal compatibility tolerance for decimal approximations of repeating ratios such as `1.3333333333`.
 - [x] Reuse the existing grouped regression in `page_test.go` for the 2,000,000,000 × 2,000,000,001 viewport; no new test file.
+- [x] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1853 — Verify arbitrary-precision integer aspect-ratio operands (2026-12-23)
+
+- [x] Extend the existing aspect-ratio boundary table with numerator and denominator values larger than the exact-integer range of float64.
+- [x] Verify a large scaled integer ratio matches its exact viewport dimensions.
+- [x] Verify the same ratio does not match a viewport with an adjacent height, even when floating-point conversion could collapse the distinction.
+- [x] Keep regression cases in the existing `page_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
