@@ -5225,3 +5225,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Production change in `page_pipeline.go`; regression fixture in the existing `page_pipeline_test.go`. No new test file.
 - **Validation:** Awaiting user focused/full Go test results; no pass claimed.
 - **CI:** Ignored completely.
+
+
+### BF-201 — Repeated escaped-resolution range failure and form-feed fixture still encoded as literal escapes
+
+- **Repeated failures:** `TestCSSViewportResolutionNegativeRange` still rejected `(0.5dp\\\\70 x < resolution < 2dpp\\\\78)`; the form-feed disjunction subtest still received literal backslash sequences.
+- **Resolution root cause:** The previous change decoded the left dimension operand before tokenization, shortening the source string, but reused the pre-decode byte offset when locating the second comparison and middle feature identifier. This stale offset corrupted subsequent parsing.
+- **Resolution fix:** Recompute the first comparison-operator offset against the normalized string before extracting the middle feature identifier. The right operand boundary also accounts for a possible inclusive operator.
+- **Form-feed root cause:** The Go test source still contained doubled backslashes, so its runtime value included literal `\\f` text instead of U+000C.
+- **Form-feed fix:** Use Go's single-backslash interpreted escape `\\f` on each side of the literal `or` keyword.
+- **Files:** `page_pipeline.go`, existing `page_pipeline_test.go`; no new test file.
+- **Validation:** Awaiting user focused/full Go test output; no pass claimed.
+- **CI:** Ignored completely.
