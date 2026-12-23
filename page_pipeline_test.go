@@ -1811,7 +1811,7 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		{"(700px <)", false},
 		{"(700px < unknown-feature < 900px)", false},
 	} {
-		if strings.Contains(tc.feature, "40p\\78") && !strings.Contains(tc.feature, ":") {
+		if strings.Contains(tc.feature, "40p\\78") && strings.Contains(tc.feature, " width ") && (strings.Contains(tc.feature, " < ") || strings.Contains(tc.feature, " > ")) {
 			if got := cssViewportDecodeDimensionUnit("p\\78"); got != "px" {
 				t.Fatalf("cssViewportDecodeDimensionUnit(%q) = %q, want px", "p\\78", got)
 			}
