@@ -933,6 +933,43 @@ func cssViewportMediaConditionCanEvaluate(raw string, width, height int) bool {
 // cssViewportMediaConditionMatches evaluates a previously validated nested
 // condition. Validation is deliberately separate so an invalid disjunct
 // cannot be hidden by a sibling that happens to match.
+// cssViewportMediaConditionValuesAvailable recursively checks that every
+// feature participating in a negated media condition has a runtime value.
+// Syntax validity is checked separately by cssViewportMediaConditionCanEvaluate.
+func cssViewportMediaConditionValuesAvailable(raw string, width, height int) bool {
+	raw = strings.TrimSpace(raw)
+	if cssViewportFeatureCanEvaluate(raw, width, height) {
+		return cssViewportFeatureValueAvailable(raw, width, height)
+	}
+	if len(raw) < 4 || raw[0] != '(' || raw[len(raw)-1] != ')' {
+		return false
+	}
+	inner := strings.TrimSpace(raw[1 : len(raw)-1])
+	fields := strings.Fields(inner)
+	if len(fields) > 0 && fields[0] == "not" {
+		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
+		return cssViewportMediaConditionValuesAvailable(operand, width, height)
+	}
+	orParts, orBalanced := splitCSSMediaTopLevel(inner, "or")
+	andParts, andBalanced := splitCSSMediaTopLevel(inner, "and")
+	if !orBalanced || !andBalanced || (len(orParts) > 1 && len(andParts) > 1) {
+		return false
+	}
+	parts := orParts
+	if len(parts) == 1 {
+		parts = andParts
+	}
+	if len(parts) <= 1 {
+		return false
+	}
+	for _, part := range parts {
+		if !cssViewportMediaConditionValuesAvailable(part, width, height) {
+			return false
+		}
+	}
+	return true
+}
+
 func cssViewportMediaConditionMatches(raw string, width, height int) bool {
 	raw = strings.TrimSpace(raw)
 	if cssViewportFeatureCanEvaluate(raw, width, height) {
@@ -946,6 +983,11 @@ func cssViewportMediaConditionMatches(raw string, width, height int) bool {
 	fields := strings.Fields(inner)
 	if len(fields) > 0 && fields[0] == "not" {
 		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
+		// A syntactically valid condition with an unavailable viewport value
+		// must not become a match merely because it is negated.
+		if !cssViewportMediaConditionValuesAvailable(operand, width, height) {
+			return false
+		}
 		return !cssViewportMediaConditionMatches(operand, width, height)
 	}
 	orParts, _ := splitCSSMediaTopLevel(inner, "or")
