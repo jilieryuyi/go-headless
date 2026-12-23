@@ -13775,6 +13775,8 @@ func TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries(t *testing.T) 
 		{name: "malformed exponent rejected", query: "(aspect-ratio: 1e+/9)", width: 1600, height: 900, want: false},
 		{name: "underflowing numerator rejected", query: "(aspect-ratio: 1e-999/9)", width: 1600, height: 900, want: false},
 		{name: "overflowing denominator rejected", query: "(aspect-ratio: 16/1e999)", width: 1600, height: 900, want: false},
+		{name: "ratio quotient underflow rejected", query: "(aspect-ratio: 1e-300/1e300)", width: 1600, height: 900, want: false},
+		{name: "ratio quotient overflow rejected", query: "(max-aspect-ratio: 1e300/1e-300)", width: 1600, height: 900, want: false},
 		{name: "zero viewport width", query: "(min-aspect-ratio: 16/9)", width: 0, height: 900, want: false},
 		{name: "zero viewport height", query: "(min-aspect-ratio: 16/9)", width: 1600, height: 0, want: false},
 	}
