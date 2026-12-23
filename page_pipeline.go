@@ -968,6 +968,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "none" || value == "hover"
 		case "pointer", "any-pointer":
 			return value == "none" || value == "coarse" || value == "fine"
+		case "scan":
+			return value == "progressive" || value == "interlace"
+		case "grid":
+			return value == "0" || value == "1"
 		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
 			if width <= 0 || height <= 0 { return false }
 			_, valid := cssViewportRatio(value)
@@ -1070,6 +1074,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if name == "pointer" || name == "any-pointer" {
 			return value == "none"
+		}
+		// The output surface is a raster bitmap with progressive updates,
+		// not a character-cell grid or an interlaced display.
+		if name == "scan" {
+			return value == "progressive"
+		}
+		if name == "grid" {
+			return value == "0"
 		}
 		if name == "min-width" || name == "max-width" || name == "width" {
 			return cssViewportLengthMatches(value, width, name)
