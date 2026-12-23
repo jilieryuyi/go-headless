@@ -321,7 +321,47 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
 		return err
 	}
 	if style == "solid" {
-		draw.Draw(dst, bounds, &image.Uniform{C: premultipliedRasterColor(col)}, image.Point{}, draw.Over)
+		fractional := command.Rect.X != math.Trunc(command.Rect.X) ||
+			command.Rect.Y != math.Trunc(command.Rect.Y) ||
+			command.Rect.Width != math.Trunc(command.Rect.Width) ||
+			command.Rect.Height != math.Trunc(command.Rect.Height)
+		clipActive := command.ClipRect != (Rect{})
+		if clipActive {
+			clip := command.ClipRect
+			fractional = fractional || clip.X != math.Trunc(clip.X) ||
+				clip.Y != math.Trunc(clip.Y) ||
+				clip.Width != math.Trunc(clip.Width) ||
+				clip.Height != math.Trunc(clip.Height)
+		}
+		if !fractional {
+			draw.Draw(dst, bounds, &image.Uniform{C: premultipliedRasterColor(col)}, image.Point{}, draw.Over)
+			return nil
+		}
+		const samplesPerAxis = 4
+		source := premultipliedRasterColor(col)
+		right, bottom := command.Rect.X+command.Rect.Width, command.Rect.Y+command.Rect.Height
+		clipRight, clipBottom := command.ClipRect.X+command.ClipRect.Width, command.ClipRect.Y+command.ClipRect.Height
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				coverage := 0
+				for sy := 0; sy < samplesPerAxis; sy++ {
+					for sx := 0; sx < samplesPerAxis; sx++ {
+						px := float64(x) + (float64(sx)+0.5)/samplesPerAxis
+						py := float64(y) + (float64(sy)+0.5)/samplesPerAxis
+						inside := px >= command.Rect.X && px < right && py >= command.Rect.Y && py < bottom
+						if clipActive {
+							inside = inside && px >= command.ClipRect.X && px < clipRight &&
+								py >= command.ClipRect.Y && py < clipBottom
+						}
+						if inside { coverage++ }
+					}
+				}
+				if coverage > 0 {
+					covered := scalePremultipliedRasterColor(source, coverage, samplesPerAxis*samplesPerAxis)
+					draw.Draw(dst, image.Rect(x, y, x+1, y+1), &image.Uniform{C: covered}, image.Point{}, draw.Over)
+				}
+			}
+		}
 		return nil
 	}
 
