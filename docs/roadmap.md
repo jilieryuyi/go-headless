@@ -15560,6 +15560,17 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Distinguish `not (feature)` from query-level `not screen` | Implemented; local verification pending | 100% implementation | Feature-level negation applies only to the first feature condition. |
 | Enforce standalone feature-level `not` grammar | Implemented; local verification pending | 100% implementation | Rejects appended `and` conditions after feature-level `not`. |
 | Cover viewport and unavailable-dimension cases | Implemented; local verification pending | 100% implementation | Reuses the existing viewport test table. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | User reported all tests passed after Stage 1752 changes; CI ignored. |
 
 - [Stage 1752 record](development/1752-css-media-feature-level-not.md)
+
+
+### Stage 1753 — Unitless zero in CSS viewport lengths
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Accept unitless zero as a CSS length | Implemented; local verification pending | 100% implementation | Zero is accepted without a unit; non-zero unitless values remain invalid. |
+| Cover equality, range, and chained-range forms | Implemented; local verification pending | 100% implementation | Cases added to the existing viewport-range test table. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1753 record](development/1753-css-media-unitless-zero.md)
