@@ -10934,3 +10934,11 @@ git pull --ff-only origin main
 go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1920 follow-up — Correct CSS lexical regression fixtures (2026-12-23)
+
+- [x] Replace the escaped punctuation fixture with explicit CSS hexadecimal escapes for comma and parentheses, including their terminating whitespace.
+- [x] Balance both opening parentheses in the nested-comment fixture; the comment-contained closing parenthesis remains non-structural.
+- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- Keep the correction in the existing `page_pipeline_test.go`; no new test file.
