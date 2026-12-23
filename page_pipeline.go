@@ -723,6 +723,11 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		}
 		if clause == "" { continue }
 		parts := splitCSSMediaAnd(clause)
+		// The Media Queries grammar permits a standalone feature-level
+		// "not" condition; it cannot be combined with "and" at this level.
+		if negateFirstFeature && len(parts) != 1 {
+			continue
+		}
 		mediaType := "all"
 		if len(parts) > 0 && !strings.HasPrefix(strings.TrimSpace(parts[0]), "(") {
 			mediaType = strings.TrimSpace(parts[0])
