@@ -6,6 +6,7 @@ import (
  "image"
  "errors"
  "image/png"
+ "strconv"
  "testing"
 )
 
