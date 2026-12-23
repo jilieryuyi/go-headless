@@ -16849,3 +16849,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Group malformed rectangle regressions in the existing `raster_test.go`.
 - [ ] User-local full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
+
+
+### Raster border-corner clip validation (2026-12-23)
+
+- [x] Treat the all-zero clip rectangle as the no-clip sentinel.
+- [x] Reject malformed corner clip rectangles (non-finite values, negative dimensions, and overflowing edges) before intersection.
+- [x] Add grouped invalid and compatibility tests in the existing `raster_test.go`.
+- [ ] User-local full-suite verification pending.
+- [x] Direct `main`; ignore CI results.
