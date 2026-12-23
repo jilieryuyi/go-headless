@@ -667,3 +667,103 @@ func TestRasterizeCSSBackgroundSizeScalesTiles(t *testing.T) {
  red:=color.RGBAModel.Convert(pixels.At(0,0)).(color.RGBA); blue:=color.RGBAModel.Convert(pixels.At(3,0)).(color.RGBA)
  if red.R==0||blue.B==0 {t.Fatalf("scaled tile endpoints = red %#v, blue %#v",red,blue)}
 }
+
+
+func TestCSSBackgroundRepeatSpaceAndRoundModes(t *testing.T) {
+	cases := []struct {
+		value string
+		wantX, wantY string
+	}{
+		{value: "space", wantX: "space", wantY: "space"},
+		{value: "round", wantX: "round", wantY: "round"},
+		{value: "space no-repeat", wantX: "space", wantY: "no-repeat"},
+		{value: "round space", wantX: "round", wantY: "space"},
+		{value: "repeat-x", wantX: "repeat", wantY: "no-repeat"},
+		{value: "repeat-y", wantX: "no-repeat", wantY: "repeat"},
+		{value: "invalid repeat", wantX: "repeat", wantY: "repeat"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.value, func(t *testing.T) {
+			x, y := cssBackgroundRepeatModes(tc.value)
+			if x != tc.wantX || y != tc.wantY {
+				t.Fatalf("modes=(%q,%q), want (%q,%q)", x, y, tc.wantX, tc.wantY)
+			}
+		})
+	}
+}
+
+func TestCSSBackgroundSpaceAxis(t *testing.T) {
+	cases := []struct {
+		name string
+		area, tile, positioned float64
+		wantGap float64
+		wantRepeat bool
+		wantOffset float64
+	}{
+		{name: "multiple whole tiles", area: 8, tile: 3, positioned: 2, wantGap: 2, wantRepeat: true, wantOffset: 0},
+		{name: "single tile keeps position", area: 5, tile: 3, positioned: 1, wantGap: 0, wantRepeat: false, wantOffset: 1},
+		{name: "tile larger than area keeps position", area: 2, tile: 3, positioned: -0.5, wantGap: 0, wantRepeat: false, wantOffset: -0.5},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			gap, repeat, offset := cssBackgroundSpaceAxis(tc.area, tc.tile, tc.positioned)
+			if gap != tc.wantGap || repeat != tc.wantRepeat || offset != tc.wantOffset {
+				t.Fatalf("space axis=(gap %v, repeat %v, offset %v), want (%v,%v,%v)", gap, repeat, offset, tc.wantGap, tc.wantRepeat, tc.wantOffset)
+			}
+		})
+	}
+}
+
+func TestCSSBackgroundRoundTileSize(t *testing.T) {
+	cases := []struct { area, tile, want float64 }{
+		{area: 10, tile: 3, want: 10.0 / 3.0},
+		{area: 8, tile: 3, want: 4},
+		{area: 2, tile: 3, want: 2},
+		{area: 0, tile: 3, want: 3},
+	}
+	for _, tc := range cases {
+		if got := cssBackgroundRoundTileSize(tc.area, tc.tile); got != tc.want {
+			t.Errorf("round tile size(%v,%v) = %v, want %v", tc.area, tc.tile, got, tc.want)
+		}
+	}
+}
+
+func TestRasterizeCSSBackgroundSpaceTiles(t *testing.T) {
+	tile := image.NewRGBA(image.Rect(0, 0, 3, 1))
+	for x := 0; x < 3; x++ { tile.Set(x, 0, color.RGBA{R: 255, A: 255}) }
+	list := &DisplayList{
+		Viewport: Rect{Width: 8, Height: 1},
+		Items: []PaintCommand{{
+			Kind: PaintImage, Rect: Rect{Width: 8, Height: 1}, Image: tile,
+			SourceRect: tile.Bounds(), TileImage: true, RepeatX: true,
+			TileWidth: 3, TileHeight: 1, SpaceX: true, TileGapX: 2,
+		}},
+	}
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	for x := 0; x < 8; x++ {
+		got := color.RGBAModel.Convert(pixels.At(x, 0)).(color.RGBA).A > 0
+		want := x < 3 || x >= 5
+		if got != want { t.Errorf("pixel x=%d painted=%v, want %v", x, got, want) }
+	}
+}
+
+func TestRasterizeCSSBackgroundRoundTiles(t *testing.T) {
+	tile := image.NewRGBA(image.Rect(0, 0, 3, 1))
+	for x := 0; x < 3; x++ { tile.Set(x, 0, color.RGBA{G: 255, A: 255}) }
+	width := cssBackgroundRoundTileSize(10, 3)
+	list := &DisplayList{
+		Viewport: Rect{Width: 10, Height: 1},
+		Items: []PaintCommand{{
+			Kind: PaintImage, Rect: Rect{Width: 10, Height: 1}, Image: tile,
+			SourceRect: tile.Bounds(), TileImage: true, RepeatX: true,
+			TileWidth: width, TileHeight: 1,
+		}},
+	}
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	for x := 0; x < 10; x++ {
+		got := color.RGBAModel.Convert(pixels.At(x, 0)).(color.RGBA).A > 0
+		if !got { t.Errorf("round tile left pixel x=%d unpainted", x) }
+	}
+}
