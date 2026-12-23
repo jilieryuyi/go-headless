@@ -984,6 +984,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if body == "nav-controls" {
 		return true
 	}
+	// The renderer outputs a bitmap (grid: 0); bare boolean context is valid.
+	if body == "grid" {
+		return true
+	}
 	// The output surface is a conventional rectangular raster viewport.
 	if body == "shape" {
 		return true
@@ -1210,6 +1214,10 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	if body == "resolution" {
 		return true
+	}
+	if body == "grid" {
+		// The output is a bitmap, so grid has its false boolean value (0).
+		return false
 	}
 	if body == "shape" {
 		// shape is discrete and has the initial value rect; boolean context
