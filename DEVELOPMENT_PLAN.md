@@ -13694,10 +13694,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add grouped tests for very large finite degree, gradian, radian, and turn hue values.
 - [x] Verify LCH and OKLCH parse equivalence with their normalized degree values.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change was needed because hue values are already reduced before unit conversion.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression tests committed; local execution pending.
+**Validation:** Regression tests committed; user-reported full-suite pass (2026-12-23).
 
 ```powershell
 go test . -run '^(TestParseRasterHueLargeFiniteUnits|TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits)$' -count=1 -v
@@ -13711,10 +13711,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover dark, low, middle, high, and full-scale neutral inputs.
 - [x] Allow at most one byte of channel spread for floating-point matrix rounding.
 - [x] Reuse `raster_test.go`; no new test file or production change.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression tests committed; local execution pending.
+**Validation:** Regression tests committed; user-reported full-suite pass (2026-12-23).
 
 ```powershell
 go test . -run '^TestParseRasterRGBColorSpacesPreserveNeutralAxis$' -count=1 -v
@@ -13728,10 +13728,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Correct the expectation to use the actual float64 remainder `math.Mod(1e308, 400) * 0.9`; do not assume exact decimal divisibility at this magnitude.
 - [x] Update LCH and OKLCH comparison inputs to the equivalent normalized hue (302.4deg).
 - [x] Keep the regression tests grouped in `raster_test.go`; no production code change or new test file.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Corrected regression expectations committed; local execution pending.
+**Validation:** Corrected regression expectations committed; user-reported full-suite pass (2026-12-23).
 
 ```powershell
 go test . -run '^(TestParseRasterHueLargeFiniteUnits|TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits)$' -count=1 -v
@@ -13745,13 +13745,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Exercise red, green, and blue primary axes around transfer breakpoints or low-end reference intervals.
 - [x] Assert monotonic corresponding output channels and limit adjacent jumps to one byte.
 - [x] Reuse `raster_test.go`; no production changes and no new test file.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression coverage and stage notes committed; user-local execution pending.
+**Validation:** Regression coverage and stage notes committed; user-user-reported full-suite pass (2026-12-23).
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterRGBTransferCurvePrimaryMonotonicity$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2090 — Chromatic reference samples across RGB color spaces (2026-12-23)
+
+- [x] Record user-reported full-suite success after Stage 2089 and close local validation for Stages 2086–2089.
+- [x] Add mixed-channel reference samples for sRGB, linear sRGB, Display P3, A98 RGB, ProPhoto RGB, and Rec. 2020.
+- [x] Include chromatic samples that exercise matrix channel mixing and final sRGB gamut clipping.
+- [x] Reuse `raster_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression coverage committed; user-local execution pending. Stages 2086–2089 are marked validated from the user-reported full-suite pass.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterRGBColorSpacesChromaticReferenceSamples$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
