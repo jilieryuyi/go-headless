@@ -7533,3 +7533,23 @@ PowerShell verification:
 go test . -run '^TestCSSViewportLengthConversionPrecisionAndOverflow$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+
+### Stage 1719 — Reject CSS viewport numeric underflow to zero (2026-12-23)
+
+- [x] Distinguish an explicit zero significand from a non-zero decimal token that rounds to float64 zero.
+- [x] Reject non-zero numeric tokens such as `1e-999px` when parsing underflows to zero, while preserving valid `0px`, `-0px`, and `0e-999px`.
+- [x] Keep representable small positive values such as `1e-300px` valid; retain existing finite-value and post-unit-conversion overflow checks.
+- [x] Reuse the existing `page_pipeline.go` parser and `page_test.go` table; no new source or test files.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: prevent a non-zero CSS length from silently becoming zero when decimal-to-float conversion underflows, without incorrectly rejecting mathematical zero.
+- Production change: after CSS number-token grammar validation and `ParseFloat`, detect a zero result with a non-zero significand; exponent digits are deliberately excluded from the significand check.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthNumberTokenGrammar$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
