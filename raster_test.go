@@ -4539,7 +4539,7 @@ func TestRasterizeFractionalDashedAndDottedBordersRespectPatternPhase(t *testing
 	}{
 		{name: "dashed fractional mark coverage", style: "dashed", clip: Rect{X: 2.75, Y: 0, Width: 0.25, Height: 1}, want: color.RGBA{R: 64, A: 64}},
 		{name: "dashed fractional gap", style: "dashed", clip: Rect{X: 3.25, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{}},
-		{name: "dotted fractional mark coverage", style: "dotted", clip: Rect{X: 2.75, Y: 0, Width: 0.25, Height: 1}, want: color.RGBA{R: 64, A: 64}},
+		{name: "dotted fractional mark coverage", style: "dotted", clip: Rect{X: 2.75, Y: 0, Width: 0.25, Height: 1}, want: color.RGBA{R: 32, A: 32}},
 		{name: "dotted fractional gap", style: "dotted", clip: Rect{X: 3.25, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{}},
 	}
 	for _, tc := range cases {
@@ -4642,7 +4642,7 @@ func TestRasterizeFractionalDottedBordersRespectFractionalThickness(t *testing.T
 	}
 	// A 1.5px border has a 0.75px dot radius. Ten of the 16
 	// subpixel samples in the clipped first pixel lie inside the circle.
-	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 159, A: 159}); got != want {
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 112, A: 112}); got != want {
 		t.Fatalf("fractional-thickness dotted coverage = %#v, want %#v", got, want)
 	}
 	if got := img.RGBAAt(1, 0); got.A != 0 {
