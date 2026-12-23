@@ -1,9 +1,9 @@
 # Browser MVP Delivery Plan
 
-> Status: planning baseline
+> Status: active execution; rendering vertical slice implemented in source, local validation pending
 > Baseline branch: `main`
-> Baseline commit: `3809452e364c187c2ba8fcf81aa5a54d63a2584b`
-> Baseline date: 2026-12-23
+> Baseline commit: `68c9386fa86d8e799505daad40e622515486f343`
+> Baseline date: 2026-12-24
 > Purpose: turn the current experimental engine into the first genuinely usable, screenshot-capable headless browser without expanding standards coverage indefinitely.
 
 This document is an execution guide above the fine-grained stage log. It does not replace [the development roadmap](roadmap.md), [the architecture](architecture.md), or individual implementation-stage records. The roadmap remains the detailed implementation ledger; this document defines product outcomes, sequencing, and the gates that determine whether the browser is usable.
@@ -37,9 +37,9 @@ A caller can:
 2. Navigate to an HTTP or HTTPS page.
 3. Wait for the implemented loading lifecycle to complete.
 4. Inspect the DOM and computed/layout information.
-5. Capture a non-empty PNG screenshot containing visible text and common page styling.
+5. Capture a PNG/JPEG screenshot for the supported paint subset; text rendering uses explicit matching font backends.
 6. Re-run the same fixture and obtain deterministic output within documented tolerances.
-7. Exercise a small automation surface for querying elements, clicking, typing, and waiting for observable conditions.
+7. Exercise a small automation surface for querying elements, clicking, typing, and waiting for observable conditions (not yet implemented).
 8. Receive bounded, inspectable errors for failed navigation, resource limits, unsupported behavior, and rendering failures.
 
 The MVP should be judged by this end-to-end behavior, not by the number of stages, commits, parser edge cases, or roadmap checkboxes.
@@ -56,18 +56,18 @@ This is a qualitative baseline, not a percentage-complete claim.
 - Initial embedded and external CSS loading, selector matching, cascade and computed-style subset.
 - Initial block-flow geometry, box model, dimensions, margins, and a growing set of margin-collapse/BFC cases.
 - An in-tree pure-Go ECMAScript runtime for supported classic inline/external scripts and persistent page evaluation.
-- A shared bounded resource-loading foundation for the main document and implemented resource types; image response bytes can be retained even though decoding and painting are not yet available.
-- Viewport and output-format configuration types exist, but configuration must not be confused with actual image output support.
+- A shared bounded resource loader for the main document, external stylesheets and recursive `@import`, classic scripts, and HTML `img[src]`; supported PNG/JPEG/GIF images are decoded, retained on the candidate document, and painted for supported block and atomic inline-image boxes.
+- Text extraction, whitespace preprocessing, measured line construction, optional shaping-backed block/inline-flow integration, and ordered text display-list commands are implemented. `SFNTShaper` and a bitmap font backend provide concrete bounded paths; callers supply matching shaping/rasterization backends for text screenshots.
+- An ordered display list, pure-Go rasterization for supported backgrounds, borders, text, and images, viewport clipping/alpha compositing, PNG/JPEG encoders, and `Page.Screenshot*` APIs are present. This is a bounded renderer, not complete browser painting or CSS layout.
 
 ### Critical missing product capability
 
-- No complete display-list / paint-order pipeline.
-- No end-user-visible pixel rasterization.
-- No implemented PNG/JPEG image encoding or working screenshot API.
-- No inline text formatting, line breaking, or reliable font measurement/rendering pipeline.
-- No sufficiently complete automation API or representative real-page compatibility gate.
+- No stable locator/wait/click/text-input automation surface for callers.
+- The text and inline formatting path remains optional and bounded; it is not a complete CSS inline formatting implementation (bidi, shaping substitutions/positioning, fallback, full line-box behavior, etc. remain incomplete).
+- The renderer supports a defined subset; complete stacking contexts, transforms, filters, SVG/canvas, advanced compositing, and full CSS paint semantics remain out of scope.
+- No compact representative page corpus with documented reference-browser comparisons has been established as the MVP acceptance gate.
 
-Therefore the main product blocker is **rendering**, not another isolated parser or selector edge case. Existing APIs/configuration for output formats are not evidence that image output works.
+The immediate product blocker has moved from the first rendering vertical slice to **basic interaction and representative end-to-end compatibility**. The screenshot APIs are implemented, but exact-revision local validation has not been run in this editing session.
 
 ### Important baseline caveat
 
@@ -75,11 +75,11 @@ Some roadmap checkboxes and milestone summaries may lag behind capabilities alre
 
 ## 3. Delivery sequence and priority
 
-Work in the following order. Each phase should deliver a coherent, testable increment. Do not allow low-priority standards edge cases to displace the rendering vertical slice.
+Work in the following order. P0–P3 have substantial source implementations; their exact-head local validation and end-to-end acceptance remain to be recorded. Continue with P4, while fixing only concrete rendering/resource defects exposed by focused tests or representative fixtures. Do not allow low-priority standards edge cases to displace product acceptance.
 
 ### P0 — Rendering contracts and a minimal display list
 
-**Outcome:** the engine has a stable internal representation of what must be painted, independent of the raster backend.
+**Status: implemented in source; exact-head local validation pending.** The ordered display-list model is connected to layout and supports backgrounds, borders, text fragments, and replaced images.
 
 Work:
 - Define the display-list item model and coordinate conventions (CSS pixels, viewport origin, clipping bounds).
@@ -94,7 +94,7 @@ Exit gate:
 
 ### P1 — Text layout and font measurement
 
-**Outcome:** ordinary text is measured, wrapped, and positioned well enough to render readable pages.
+**Status: partially implemented in source; exact-head local validation pending.** Text extraction, whitespace normalization, measured line construction, optional block/inline-flow integration, and text paint commands exist. Full browser inline formatting and full shaping/font fallback remain incomplete.
 
 Work:
 - Introduce text runs and inline formatting contexts for the initial supported inline subset.
@@ -109,7 +109,7 @@ Exit gate:
 
 ### P2 — First raster backend and PNG screenshot
 
-**Outcome:** the first complete page screenshot works.
+**Status: implemented as a bounded renderer in source; exact-head local validation pending.** PNG/JPEG encoding, rasterization, image painting, and configured `Page.Screenshot()` APIs exist; text screenshots require caller-supplied matching shaper and rasterizer.
 
 Work:
 - Implement a pure-Go raster backend for the initial display-list primitives.
@@ -126,7 +126,7 @@ Exit gate:
 
 ### P3 — Minimum page resource and lifecycle behavior
 
-**Outcome:** common pages do not render before required resources are ready or fail opaquely.
+**Status: core resource-loading path implemented in source; exact-head local validation pending.** Main document, external stylesheets/imports, classic scripts, and HTML image resources use the shared bounded loader; resource readiness remains the explicitly supported navigation lifecycle, not full browser `load` semantics.
 
 Work:
 - Verify external stylesheet and image resource discovery, ordering, cancellation, and navigation-wide budgets.
@@ -237,24 +237,26 @@ Use these gates:
 
 | Gate | Observable result | Status at baseline |
 | --- | --- | --- |
-| G0 — Navigation | HTTP(S) page becomes a committed DOM | Foundation exists |
-| G1 — Styled geometry | CSS subset produces deterministic block geometry | Partial |
-| G2 — Text layout | Inline text becomes measured line boxes | Not complete |
-| G3 — Display list | Page becomes an ordered set of paint commands | Not complete |
-| G4 — Pixels | Display list becomes raster pixels | Not complete |
-| G5 — Screenshot | Public API returns a valid PNG | Not complete |
-| G6 — Basic interaction | Locator/wait/click/type works for supported controls | Not complete |
-| G7 — MVP corpus | Representative fixtures pass with documented limits | Not complete |
+| G0 — Navigation | HTTP(S) page becomes a committed DOM | Implemented; local validation pending |
+| G1 — Styled geometry | CSS subset produces deterministic block geometry | Partial; local validation pending |
+| G2 — Text layout | Inline text becomes measured line boxes | Partial implementation; local validation pending |
+| G3 — Display list | Page becomes an ordered set of paint commands | Implemented; local validation pending |
+| G4 — Pixels | Display list becomes raster pixels | Bounded implementation; local validation pending |
+| G5 — Screenshot | Public API returns a valid PNG | API/encoding implemented; end-to-end validation pending |
+| G6 — Basic interaction | Locator/wait/click/type works for supported controls | Not implemented |
+| G7 — MVP corpus | Representative fixtures pass with documented limits | Not established |
 
 A gate is complete only when its acceptance test exists and passes on the exact code revision being reported.
 
 ## 8. Immediate next work
 
-**P0's first vertical slice is now implemented:** the engine exposes an ordered display-list model, connects it to the current block layout, and emits parent-before-descendant background and border commands. Structural fixtures cover paint order, basic geometry, hidden-subtree exclusion, and viewport handling. This is not yet a pixel renderer; text and image commands, rasterization, encoders, and screenshots remain open.
+**P0 is implemented in source:** layout produces ordered background/border commands, while shaping-backed display lists interleave text fragments and replaced-image commands in paint order. Structural regressions are grouped in the existing module test files.
 
-**P1 now has a fourth foundation:** `BuildTextLines()` in `text_layout.go` consumes normalized items and a caller-provided `TextShaper`, wraps only at measured backend-provided opportunities, honors hard breaks and nowrap boundaries, and emits positioned line fragments with baselines and line metrics. Empty lines from leading/consecutive/trailing hard breaks are retained. No concrete font backend is bundled, and these lines are not yet integrated into block layout or text painting. Next, connect line construction to block content widths and expose text fragments in the display list. Font discovery, glyph rasterization, bidi visual ordering, and stable browser-level inline layout remain incomplete.
+**P1 is partially implemented:** text extraction and whitespace processing feed `BuildTextLines()` through a caller-supplied `TextShaper`; measured lines attach to eligible block boxes and interleaved inline-flow groups. This is not full CSS inline layout; complete bidi, advanced OpenType shaping, font fallback, and all inline formatting rules remain deferred.
 
-Keep each increment narrow, commit it independently, and record local validation as pending when it has not been run.
+**P2/P3 have a bounded implementation:** `RasterizeDisplayListWithText` paints supported background/border/text/image commands with clipping and alpha composition; PNG/JPEG encoders and `Page.Screenshot()`, `Page.ScreenshotWithText()`, and format-specific variants are present. Navigation fetches and decodes supported HTML image resources through the shared bounded loader. Text screenshots require matching caller-provided shaping and glyph rasterization backends.
+
+**Next planned phase — P4 minimum automation surface:** first audit existing DOM/Element and JavaScript bridge operations, then add a small stable locator/wait/click/text-input API only where public behavior is missing. Group related tests in existing module test files; do not create one test file per small case. Record focused/full local test results separately. CI results are ignored and must not change task status.
 
 ## 9. Source documents
 
