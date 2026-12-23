@@ -16,3 +16,6 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+**Compatibility correction:** User-reported regression showed that the decimal single-number ratio `1.3333333333333333` must retain the existing repeating-ratio equality behavior for a 4:3 viewport. Range equality now uses a narrowly bounded relative rational tolerance (`5e-17`) only for `=`; `<`, `<=`, `>`, and `>=` remain exact. Adjacent decimal values on either side remain unequal. Awaiting user retest.
