@@ -2589,26 +2589,25 @@ func cssViewportResolution(raw string) (float64, bool) {
 	if !valid {
 		return 0, false
 	}
+	// The rational parser deliberately supports values outside float64's
+	// magnitude range (for example 1e400dppx). Keep the float return only for
+	// legacy callers; range comparisons and validity use the exact value.
 	converted, _ := value.Float64()
-	// Preserve exact parsing for tiny non-zero values, even when float64
-	// underflows to zero, but reject values that overflow to infinity.
-	if math.IsInf(converted, 0) || math.IsNaN(converted) {
-		return 0, false
-	}
-	// Check the source significand too, so exponent overflow is rejected
-	// consistently during syntax validation of chained range operands.
-	decoded := cssViewportDecodeDimensionUnit(raw)
-	for _, suffix := range []string{"dppx", "dpi", "dpcm", "x"} {
-		if strings.HasSuffix(decoded, suffix) {
-			number := strings.TrimSpace(strings.TrimSuffix(decoded, suffix))
-			parsed, _ := strconv.ParseFloat(number, 64)
-			if math.IsInf(parsed, 0) || math.IsNaN(parsed) {
-				return 0, false
-			}
-			break
-		}
-	}
 	return converted, true
+}
+
+// cssViewportResolutionExponentWithinLimit bounds exponent expansion for
+// exact rational parsing. It intentionally permits magnitudes through 400
+// (including 1e400 and 1e-400) while rejecting unreasonable exponent tokens
+// such as 1e999 before allocating large integers.
+func cssViewportResolutionExponentWithinLimit(number string) bool {
+	_, exponent, hasExponent := strings.Cut(strings.ToLower(number), "e")
+	if !hasExponent {
+		return true
+	}
+	exponent = strings.TrimSpace(exponent)
+	value, err := strconv.Atoi(exponent)
+	return err == nil && value >= -400 && value <= 400
 }
 
 // cssViewportResolutionRational parses a resolution dimension and converts it
@@ -2627,7 +2626,7 @@ func cssViewportResolutionRational(raw string) (*big.Rat, bool) {
 			continue
 		}
 		number := strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix))
-		if !isCSSViewportNumberToken(number) {
+		if !isCSSViewportNumberToken(number) || !cssViewportResolutionExponentWithinLimit(number) {
 			return nil, false
 		}
 		value, ok := new(big.Rat).SetString(number)
@@ -2813,7 +2812,7 @@ func cssViewportRangeRatioEqual(raw string, width, height int) bool {
 	// Keep the repeating-decimal compatibility window below the distance
 	// to the next adjacent decimal at 4/3: 1.3333333333333333 is accepted,
 	// while both 1.3333333333333332 and 1.3333333333333334 are rejected.
-	tolerance := new(big.Rat).Quo(scale, big.NewRat(30000000000000000, 1))
+	tolerance := new(big.Rat).Quo(scale, big.NewRat(40000000000000000, 1))
 	return difference.Cmp(tolerance) <= 0
 }
 // cssViewportRangeRatioCompare compares a CSS <ratio> bound to the
