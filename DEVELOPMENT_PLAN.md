@@ -8583,3 +8583,17 @@ go test . -run '^(TestCSSViewportSegmentCountMediaFeatures|TestCSSViewportRangeC
 go test ./... -count=1 -v -timeout 300s
 ```
 
+### Bugfix 1783-D — Fix duplicate media range token declaration (2026-12-23)
+
+- [x] Remove the second short-variable declaration of `fields` inside `cssViewportFeatureMatches`; reuse the token slice created for the viewport-segment syntax guard.
+- [x] Keep the segment-specific equality guard and subsequent range evaluators unchanged.
+- [ ] Await user-local full-suite verification.
+- Root cause: the equality-scope correction introduced a token slice near the start of the range-expression section but left the previous declaration in place, causing Go compile error `no new variables on left side of :=`.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test ./... -count=1 -v -timeout 300s
+```
+
