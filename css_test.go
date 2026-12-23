@@ -30692,6 +30692,41 @@ func TestCSSBackgroundRepeatValueValidation(t *testing.T) {
 	}
 }
 
+func TestCSSBackgroundPositionValueValidation(t *testing.T) {
+	valid := []string{
+		"left", "right", "top", "bottom", "center", "0", "0px", "25%", "-10px",
+		"left top", "center center", "right 10px", "25% 75%", "top left",
+		"left 10px top", "top 10px left", "right 10px bottom 20px",
+		"bottom 5% right 12px", "left, center", "left top, right bottom",
+		"center /* x */, bottom",
+	}
+	for _, value := range valid {
+		if !validCSSPropertyValue("background-position", value) {
+			t.Errorf("valid background-position %q was rejected", value)
+		}
+		declarations := parseCSSDeclarations("background-position: " + value + ";")
+		want := removeCSSComments(value)
+		if got, ok := declarations["background-position"]; !ok || got.value != want {
+			t.Errorf("declaration %q parsed as %#v (present=%v), want %q", value, got, ok, want)
+		}
+	}
+	invalid := []string{
+		"", "middle", "left right", "top bottom", "left top right",
+		"left top bottom", "left 10px right 20px", "top 10px bottom 20px",
+		"10", "10em", "10px 20px 30px 40px 50px", "left,",
+		", center", "left,,right", "left bogus", "inherit, left",
+	}
+	for _, value := range invalid {
+		if validCSSPropertyValue("background-position", value) {
+			t.Errorf("invalid background-position %q was accepted", value)
+		}
+		declarations := parseCSSDeclarations("background-position: " + value + ";")
+		if _, ok := declarations["background-position"]; ok {
+			t.Errorf("invalid declaration %q was retained", value)
+		}
+	}
+}
+
 func TestCSSBackgroundSizeValueValidation(t *testing.T) {
 	valid := []string{
 		"auto", "cover", "contain", "0", "0px", "0%",
