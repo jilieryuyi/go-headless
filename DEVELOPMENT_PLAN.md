@@ -17240,3 +17240,16 @@ Implementation progress: adds 4,428 ownership combinations over 41 exponent scal
 
 Implementation progress: adds 8,856 ownership combinations across 82 positive/negative translated exponent fixtures. This complements Stage 2353's origin-centered exponent sweep by testing cancellation-sensitive coordinates near large positive and negative offsets, with geometry sized in representable ULP steps. Stage 2353 remains implemented but awaits its own user-local verification.
 
+## Stage 2355 — Verify shared-edge ownership in every direction octant (2026-12-24)
+
+- [x] Mark Stages 2353 and 2354 verified from the user's full-suite feedback.
+- [x] Add adjacent-triangle fixtures for twelve directed edge orientations spanning all eight octants plus horizontal and vertical directions.
+- [x] Use an exact integral midpoint on each shared edge and construct opposite-side third vertices with a perpendicular offset.
+- [x] Exercise all six vertex permutations independently for both triangles.
+- [x] Assert exactly one owner at every shared-edge midpoint.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: adds 432 deterministic ownership combinations across twelve edge directions. This isolates the directional half-open predicate from exponent and translation effects, checking both signs and shallow/steep slopes as well as horizontal and vertical shared boundaries.
+
