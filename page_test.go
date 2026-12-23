@@ -40,6 +40,78 @@ func (c *observedErrContext) Err() error {
 	return c.Context.Err()
 }
 
+func TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder(t *testing.T) {
+	started := make(chan string, 3)
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseStylesheets := func() { releaseOnce.Do(func() { close(release) }) }
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head>
+<link rel="stylesheet" href="/a.css">
+<link rel="stylesheet" href="/b.css">
+<link rel="stylesheet" href="/c.css">
+</head><body><p>ready</p></body></html>`))
+			return
+		}
+		started <- r.URL.Path
+		select {
+		case <-release:
+		case <-r.Context().Done():
+			return
+		}
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		_, _ = w.Write([]byte("body { color: red; }"))
+	}))
+	defer server.Close()
+	defer releaseStylesheets()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	var observedStylesheets []string
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request != nil && request.URL != nil && strings.HasSuffix(request.URL.Path, ".css") {
+			observedStylesheets = append(observedStylesheets, request.URL.Path)
+		}
+	})
+	navigationDone := make(chan error, 1)
+	go func() { navigationDone <- page.Navigate(context.Background(), server.URL) }()
+
+	for i := 0; i < 3; i++ {
+		select {
+		case <-started:
+		case <-time.After(2 * time.Second):
+			releaseStylesheets()
+			select {
+			case navErr := <-navigationDone:
+				t.Fatalf("stylesheet requests did not overlap; navigation error = %v", navErr)
+			case <-time.After(2 * time.Second):
+				t.Fatal("navigation did not stop after stylesheet gate was released")
+			}
+		}
+	}
+	releaseStylesheets()
+	select {
+	case navErr := <-navigationDone:
+		if navErr != nil { t.Fatalf("Navigate: %v", navErr) }
+	case <-time.After(3 * time.Second):
+		t.Fatal("navigation did not finish after stylesheet responses were released")
+	}
+
+	if got, want := strings.Join(observedStylesheets, ","), "/a.css,/b.css,/c.css"; got != want {
+		t.Fatalf("stylesheet OnRequest order = %q, want %q", got, want)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after concurrent stylesheet loading")
+	}
+}
+
 func TestNavigateAndInspectDocument(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got := r.Header.Get("User-Agent"); got != defaultUserAgent {
