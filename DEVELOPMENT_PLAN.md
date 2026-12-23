@@ -15474,10 +15474,10 @@ Implementation progress: remote fix verified; user synchronized the checkout and
 - [x] Extend the existing exact fractional shade-coverage table to cover missing bottom/right cases for `double`, `groove`, `ridge`, `inset`, and `outset`.
 - [x] Verify expected dark/light orientation on opposite edges while retaining the existing fractional clip and alpha coverage.
 - [x] Reuse `raster_test.go`; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: all four border directions are represented in the fractional exact-shading regression table; validation pending user execution.
+Implementation progress: all four border directions are represented in the fractional exact-shading regression table; user-confirmed full-suite validation passed.
 
 ## Stage 2218 — Verify border-corner coverage under rotation and mirroring (2026-12-24)
 
