@@ -14304,13 +14304,13 @@ Validation: Code and regression coverage committed; user-local verification pend
 ## Stage 2123 — CSS background-image resource discovery and paint (2026-12-23)
 
 - [x] Implement CSS `url()` image-reference extraction from computed image values, skipping strings/comments and decoding quoted/unquoted CSS escapes.
-- [ ] Resolve extracted relative URLs against the stylesheet/document base URL; unsupported image functions are ignored by the extractor.
-- [ ] Deduplicate canonical image URLs while retaining every element that consumes the resource; preserve deterministic resource order.
-- [ ] Fetch through the existing bounded navigation resource pipeline and decode through the existing raster image decoder; failed optional background images remain non-fatal.
-- [ ] Store decoded background resources on the candidate Document so cancelled/superseded navigation cannot publish stale state.
+- [x] Resolve extracted relative URLs against the document base URL after stylesheet preparation; reject non-HTTP(S) targets and skip inert template content. Stylesheet-origin base URLs remain a follow-up.
+- [x] Deduplicate canonical image URLs while retaining every consuming element and deterministic discovery order.
+- [x] Feed discovered background requests into the existing bounded image-fetch batch and decode path; optional image fetch/decode failures remain non-fatal.
+- [x] Store decoded images on the candidate Document and associate shared URLs with every consuming element; publication remains gated by the existing navigation commit.
 - [ ] Emit background PaintImage commands in correct element background paint order and clip to the supported background painting area.
 - [ ] Add discovery, URL resolution, fetch/decode, and raster pixel regressions to existing resource/display-list/raster test files; avoid new test files unless module separation requires them.
 - [ ] Run user-local focused and full-suite verification.
 - [x] Direct main branch; ignore CI.
 
-Next implementation increment: connect the tested URL extractor to computed-style resource discovery and stylesheet/document base-URL resolution, then bounded fetch/decode and painting.
+Next implementation increment: paint decoded CSS background images in the display list, add pixel-level coverage, and then correct URL resolution for external stylesheet origins.
