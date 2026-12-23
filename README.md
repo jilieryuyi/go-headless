@@ -206,4 +206,4 @@ Use `Page.Screenshot()` to encode the current page using `RenderConfig.OutputFor
 
 ### HTML image painting
 
-Navigation already discovers and fetches HTML `img[src]` resources through the shared bounded resource loader. Successfully decoded PNG, JPEG, and GIF (first frame) images are now retained on the candidate document and emitted as `PaintImage` commands for supported block-layout image boxes. Inline replaced-element layout, intrinsic sizing, and CSS `background-image` URL loading are not yet implemented.
+Navigation already discovers and fetches HTML `img[src]` resources through the shared bounded resource loader. Successfully decoded PNG, JPEG, and GIF (first frame) images are now retained on the candidate document and emitted as `PaintImage` commands for supported block-layout image boxes. Inline images now expose atomic replaced-element boxes and decoded intrinsic sizing (including aspect-ratio preservation when one CSS dimension is auto). Full horizontal inline line-box placement/mixed text flow and CSS `background-image` URL loading are not yet implemented.
