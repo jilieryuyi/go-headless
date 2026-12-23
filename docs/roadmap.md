@@ -16327,3 +16327,22 @@ PowerShell verification:
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+# Stage 1975 — Define the P1 font shaping and line-metric contract (2026-12-23)
+
+- [x] Define the `TextShaper` interface and shaped-cluster contract, including measured advances and backend-provided soft-wrap opportunities.
+- [x] Carry ascent, descent, and line-gap metrics from the font backend.
+- [x] Validate exact cluster text reconstruction and finite non-negative measurements.
+- [x] Resolve `normal`, unitless, and px line-height values without estimating glyph widths.
+- [x] Add focused regression tests for contract validation and line-height resolution.
+- [ ] Await user-local focused and full-suite Go test results; tests were not run during remote editing.
+- [x] Work directly on `main`; do not treat CI as a validation gate.
+
+**Implementation:** `text_metrics.go`, `text_metrics_test.go`.
+**Development record:** [P1 font shaping and line-metric contract](../development/p1-font-shaping-metrics-contract.md).
+
+PowerShell verification:
+
+    go test . -run '^(TestValidateShapedText|TestResolveTextLineHeight)' -count=1 -v -timeout 180s
+    go test ./... -count=1 -v -timeout 300s
