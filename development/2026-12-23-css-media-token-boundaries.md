@@ -44,3 +44,8 @@ The grouped regression tests cover both valid and invalid adjacency cases; focus
 ## Follow-up — escaped logical-keyword spellings
 
 The user confirmed the full local suite passed after the prior batch. The next grouped regression batch now checks that CSS escapes cannot turn an identifier spelling into an unescaped `and` / `or` operator, that escaped whitespace remains part of an identifier token, and that a trailing incomplete escape fails closed. These cases are kept in the existing `TestCSSViewportMediaCommentsAroundModifiersAndOperators` table. Production code remains unchanged until a failing regression demonstrates a scanner defect.
+
+
+## Follow-up — CSS whitespace code-point boundaries
+
+The next grouped regression batch extends the same operator-boundary table to CSS whitespace characters: tab, line feed, carriage return, and form feed are accepted around logical operators, while vertical tab is not CSS whitespace. An uppercase `AND` case also verifies the operator's ASCII case-insensitive spelling. These are test-only additions; the latest escaped-keyword batch has not yet received a user test result, and no production behavior is claimed as newly validated.
