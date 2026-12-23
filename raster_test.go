@@ -8389,3 +8389,53 @@ func TestRasterExactClippedPolygonAreaHandlesVertexAndEdgeCoincidence(t *testing
 	}
 }
 
+// TestRasterExactClippedPolygonAreaConservesVertexAlignedGridPartitions verifies adjacent exact clips conserve area when grid boundaries
+// pass through existing polygon vertices and along existing polygon edges.
+func TestRasterExactClippedPolygonAreaConservesVertexAlignedGridPartitions(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 2, Y: 0},
+		{X: 2, Y: 2},
+		{X: 0, Y: 2},
+	}
+	cells := []struct {
+		name string
+		xmin, xmax, ymin, ymax float64
+		want float64
+	}{
+		{name: "lower-left", xmin: 0, xmax: 1, ymin: 0, ymax: 1, want: 1},
+		{name: "lower-right", xmin: 1, xmax: 2, ymin: 0, ymax: 1, want: 1},
+		{name: "upper-left", xmin: 0, xmax: 1, ymin: 1, ymax: 2, want: 1},
+		{name: "upper-right", xmin: 1, xmax: 2, ymin: 1, ymax: 2, want: 1},
+	}
+	for _, reverse := range []bool{false, true} {
+		points := append([]PaintPoint(nil), polygon...)
+		if reverse {
+			for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+				points[left], points[right] = points[right], points[left]
+			}
+		}
+		whole := rasterExactClippedPolygonArea(points, nil)
+		if whole != 1 {
+			t.Errorf("reverse winding %v: normalized whole area = %.17g, want 1", reverse, whole)
+		}
+		total := 0.0
+		for _, cell := range cells {
+			planes := []rasterExactClipPlane{
+				{axis: 0, boundary: cell.xmin, keepGreater: true},
+				{axis: 0, boundary: cell.xmax, keepGreater: false},
+				{axis: 1, boundary: cell.ymin, keepGreater: true},
+				{axis: 1, boundary: cell.ymax, keepGreater: false},
+			}
+			got := rasterExactClippedPolygonArea(points, planes)
+			if got != cell.want {
+				t.Errorf("reverse winding %v, cell %s: area = %.17g, want %.17g", reverse, cell.name, got, cell.want)
+			}
+			total += got
+		}
+		if total != 4 {
+			t.Errorf("reverse winding %v: unnormalized cell sum = %.17g, want 4", reverse, total)
+		}
+	}
+}
+
