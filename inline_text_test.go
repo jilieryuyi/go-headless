@@ -43,7 +43,7 @@ func TestFormatTextRunsPreLineKeepsBreaksButCollapsesSpaces(t *testing.T) {
 	want := []InlineTextItem{
 		{Kind: InlineTextContent, Text: "a b", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
 		{Kind: InlineTextHardBreak, Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
-		{Kind: InlineTextContent, Text: " c", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "c", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("FormatTextRuns() = %#v, want %#v", got, want)

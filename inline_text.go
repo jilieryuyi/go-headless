@@ -87,8 +87,8 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 			}
 
 			if preserveBreaks && isSegmentBreak {
-				// CSS pre-line discards collapsible spaces immediately before
-				// a segment break; the line formatter handles line-edge trimming.
+				// CSS pre-line discards collapsible spaces at both sides of
+				// preserved segment breaks.
 				pendingSpace = false
 				atLineStart = true
 				items = append(items, InlineTextItem{
