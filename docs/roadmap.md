@@ -16904,3 +16904,9 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - Add pixel-level no-paint regressions for collinear, repeated-vertex, and near-zero-area solid corner triangles.
 - Keep the existing degeneracy threshold and production behavior unchanged.
 - Reuse `raster_test.go`; user-local full-suite verification pending.
+
+
+### Stage 2191 — Transparent corner compositing
+
+- Verify transparent solid border corners leave existing opaque pixels unchanged, with and without clipping.
+- Reuse `raster_test.go`; user-local full-suite verification pending.
