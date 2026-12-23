@@ -7,7 +7,7 @@ import (
 )
 
 // GlyphOutline reads unhinted TrueType outlines, including composite glyphs
-// with XY component offsets. Point-matched components are not yet supported.
+// with XY offsets or point-to-point attachment.
 func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
  return f.glyphOutline(glyph,make(map[uint16]bool),0)
 }
@@ -40,14 +40,14 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  for {
   if pos+4>len(b){return GlyphOutline{},bad}
   flags,id:=u16(b[pos:]),u16(b[pos+2:]);pos+=4
-  if flags&2==0{return GlyphOutline{},errors.New("goheadless: point-matched composite glyph not supported")}
   var dx,dy float64
+  var parentPoint,childPoint int
   if flags&1!=0{
    if pos+4>len(b){return GlyphOutline{},bad}
-   dx=float64(int16(u16(b[pos:])));dy=float64(int16(u16(b[pos+2:])));pos+=4
+   if flags&2!=0{dx=float64(int16(u16(b[pos:])));dy=float64(int16(u16(b[pos+2:])))}else{parentPoint=int(u16(b[pos:]));childPoint=int(u16(b[pos+2:]))};pos+=4
   }else{
    if pos+2>len(b){return GlyphOutline{},bad}
-   dx=float64(int8(b[pos]));dy=float64(int8(b[pos+1]));pos+=2
+   if flags&2!=0{dx=float64(int8(b[pos]));dy=float64(int8(b[pos+1]))}else{parentPoint=int(b[pos]);childPoint=int(b[pos+1])};pos+=2
   }
   a,d,c,e:=1.0,1.0,0.0,0.0
   read:=func()(float64,bool){if pos+2>len(b){return 0,false};v:=float64(int16(u16(b[pos:])))/16384;pos+=2;return v,true}
@@ -65,6 +65,12 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   if flags&0x800!=0{dx,dy=a*dx+e*dy,c*dx+d*dy}
   if flags&4!=0{dx=math.Round(dx);dy=math.Round(dy)}
   child,err:=f.glyphOutline(id,active,depth+1);if err!=nil{return GlyphOutline{},err}
+  if flags&2==0{
+   pointAt:=func(o GlyphOutline,n int)(GlyphPoint,bool){for _,c:=range o.Contours{if n<len(c){return c[n],true};n-=len(c)};return GlyphPoint{},false}
+   p,ok:=pointAt(out,parentPoint);if !ok{return GlyphOutline{},bad}
+   q,ok:=pointAt(child,childPoint);if !ok{return GlyphOutline{},bad}
+   dx=float64(p.X)-(a*float64(q.X)+e*float64(q.Y));dy=float64(p.Y)-(c*float64(q.X)+d*float64(q.Y))
+  }
   for _,contour:=range child.Contours{
    total+=len(contour);if total>1<<20{return GlyphOutline{},bad}
    dst:=make([]GlyphPoint,len(contour))
