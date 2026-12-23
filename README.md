@@ -114,7 +114,7 @@ A successful subsequent navigation installs a fresh JavaScript realm for the new
 - Query elements by simple tag, ID, or class selectors.
 - Compute an initial subset of CSS styles from embedded `<style>` blocks and inline `style` attributes, including basic specificity, source order, `!important`, and inheritance.
 - Inspect response status, final URL, and headers.
-- Inspect the initial block-flow paint model with `Document.DisplayList(width, height)` or `Page.DisplayList()`; it emits background and border commands in parent-before-descendant order; the raster backend paints solid, dashed, and dotted border edges.
+- Inspect the initial block-flow paint model with `Document.DisplayList(width, height)` or `Page.DisplayList()`; it emits background and border commands in parent-before-descendant order; the raster backend paints solid, dashed, dotted, and double border edges.
 
 The JavaScript environment is an initial subset: classic scripts execute sequentially after HTML parsing; module scripts, parser-time execution, event-loop tasks, timers, workers, fetch/XHR and full browser APIs are not implemented. `async` and `defer` scheduling semantics are not modeled. Script source and execution time are bounded, and script errors fail navigation without replacing the previous document. The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only an early block-flow subset; pixel rendering is not implemented yet.
 
@@ -191,7 +191,7 @@ The optional shaping-backed layout path now exposes measured inline groups betwe
 
 ### First raster and PNG output
 
-`RasterizeDisplayList` paints backgrounds and solid borders; `EncodePNG` encodes the result, and `Page.ScreenshotPNG` exposes the first screenshot API. Text paint commands still require a glyph rasterizer. See [the implementation note](development/p2-first-raster-backend.md).
+`RasterizeDisplayList` paints backgrounds and solid, dashed, dotted, and double borders; `EncodePNG` encodes the result, and `Page.ScreenshotPNG` exposes the first screenshot API. Text paint commands still require a glyph rasterizer. See [the implementation note](development/p2-first-raster-backend.md).
 
 
 ### Screenshot output
