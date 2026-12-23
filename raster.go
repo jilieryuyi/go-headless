@@ -408,10 +408,18 @@ func rasterTriangleEdge(a, b PaintPoint, px, py float64) float64 {
 	scale := math.Max(math.Max(math.Abs(start.X), math.Abs(start.Y)),
 		math.Max(math.Max(math.Abs(end.X), math.Abs(end.Y)),
 			math.Max(math.Abs(px), math.Abs(py))))
-	value := dx*qy - dy*qx
+	leftProduct, rightProduct := dx*qy, dy*qx
+	value := leftProduct - rightProduct
+	// A zero determinant is usually an exact point-on-edge result and must
+	// remain zero for the top-left ownership rule. Only treat zero as
+	// underflow when the coordinate scale is tiny and both products vanished.
+	// NaN also needs the normalized path: Inf-Inf is NaN, not Inf.
+	underflowed := value == 0 && scale > 0 && scale < 1e-154 &&
+		leftProduct == 0 && rightProduct == 0
 	if math.IsInf(dx, 0) || math.IsInf(dy, 0) ||
 		math.IsInf(qx, 0) || math.IsInf(qy, 0) ||
-		math.IsInf(value, 0) || (value == 0 && scale != 0) {
+		math.IsInf(leftProduct, 0) || math.IsInf(rightProduct, 0) ||
+		math.IsInf(value, 0) || math.IsNaN(value) || underflowed {
 		if scale != 0 {
 			sx, sy := start.X/scale, start.Y/scale
 			ex, ey := end.X/scale, end.Y/scale
