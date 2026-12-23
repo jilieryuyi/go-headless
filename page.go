@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"image"
 	"mime/multipart"
 	"math/big"
 	"net/http"
@@ -365,6 +366,12 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			model.Source = expandedSource
 			candidate.stylesheets = append(candidate.stylesheets, model)
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
+			if imageRequestNode := imageRequests[i].node; imageRequestNode != nil {
+				if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
+					if doc.imageResources == nil { doc.imageResources = make(map[*xhtml.Node]image.Image) }
+					doc.imageResources[imageRequestNode] = decoded
+				}
+			}
 			if stylesheet.node != nil {
 				doc.externalStyleSheets[stylesheet.node] = model.Source
 				doc.parsedStyleSheets[stylesheet.node] = model.rules
@@ -434,7 +441,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		imageURLs = append(imageURLs, cloneURL(imageRequest.URL))
 		imageRequests = append(imageRequests, ResourceRequest{
 			URL: cloneURL(imageRequest.URL), Kind: ResourceKindImage,
-			Initiator: imageRequest.Initiator, Order: imageRequest.Order,
+			Initiator: imageRequest.Initiator, Order: imageRequest.Order, node: imageRequest.node,
 			Method: http.MethodGet,
 			Header: http.Header{"Accept": []string{"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"}},
 		})
