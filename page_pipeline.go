@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"math/big"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -1950,13 +1951,38 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	case "min-aspect-ratio": return actual >= expected
 	case "max-aspect-ratio": return actual <= expected
 	default:
-		// Colon-form aspect-ratio values historically accept finite decimal
-		// approximations of repeating ratios (for example 1.3333333333 for 4/3).
-		// Keep that compatibility tolerance local to this legacy matching path;
-		// MQ4 range equality uses the tighter shared comparator below.
+		// Integer ratios can be compared exactly. Do this before applying the
+		// legacy decimal approximation tolerance: at very large viewport sizes,
+		// adjacent integer dimensions can differ by less than that tolerance.
+		if equal, handled := cssViewportIntegerRatioEquals(raw, width, height); handled {
+			return equal
+		}
+		// Colon-form decimal values historically accept finite approximations
+		// of repeating ratios (for example 1.3333333333 for 4/3).
 		const ratioDecimalCompatibilityTolerance = 1e-10
 		return math.Abs(actual-expected) <= ratioDecimalCompatibilityTolerance*math.Max(math.Abs(actual), math.Abs(expected))
 	}
+}
+
+// cssViewportIntegerRatioEquals compares an integer <ratio> to integer
+// viewport dimensions without floating-point rounding or multiplication
+// overflow. handled is false for decimal/exponent operands, which retain the
+// legacy decimal compatibility path.
+func cssViewportIntegerRatioEquals(raw string, width, height int) (equal, handled bool) {
+	numerator, denominator, hasDenominator := strings.Cut(strings.TrimSpace(raw), "/")
+	if !hasDenominator {
+		denominator = "1"
+	}
+	numerator = strings.TrimSpace(numerator)
+	denominator = strings.TrimSpace(denominator)
+	n, okN := new(big.Int).SetString(numerator, 10)
+	d, okD := new(big.Int).SetString(denominator, 10)
+	if !okN || !okD || n.Sign() < 0 || d.Sign() <= 0 {
+		return false, false
+	}
+	left := new(big.Int).Mul(big.NewInt(int64(width)), d)
+	right := new(big.Int).Mul(big.NewInt(int64(height)), n)
+	return left.Cmp(right) == 0, true
 }
 
 func cssViewportCompare(left float64, operator string, right float64) bool {
