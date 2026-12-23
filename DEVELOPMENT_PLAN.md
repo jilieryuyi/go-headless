@@ -12524,3 +12524,18 @@ go test ./... -count=1 -v -timeout 300s
 git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2020 — XYZ white-point regression fix (2026-12-23)
+
+- [x] Diagnose the XYZ D65 white-point failure: Z=1.08905775 was rejected by the shared normalized RGB range check.
+- [x] Allow nonnegative XYZ components above 1 while retaining normalized RGB bounds and finite-value validation.
+- [x] Keep XYZ conversion and output gamut clipping; existing XYZ regression covers D65 white.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source fix committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
