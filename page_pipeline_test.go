@@ -1744,6 +1744,43 @@ func TestCSSViewportScriptingMediaFeature(t *testing.T) {
 	}
 }
 
+func TestCSSViewportUpdateMediaFeature(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		wantValid bool
+		wantMatch bool
+	}{
+		{"(update: fast)", true, true},
+		{"(UPDATE: FAST)", true, true},
+		{"(update: slow)", true, false},
+		{"(update: none)", true, false},
+		{"(update: invalid)", false, false},
+		{"(update)", false, false},
+		{"(min-update: fast)", false, false},
+		{"(update = fast)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.wantValid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.wantValid)
+		}
+		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.wantMatch {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.wantMatch)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != tc.wantMatch {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.wantMatch)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"not (update: slow)", true},
+		{"not (update: invalid)", false},
+		{"screen and (update: fast)", true},
+		{"screen and (update: none)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	for _, tc := range []struct {
 		media string
