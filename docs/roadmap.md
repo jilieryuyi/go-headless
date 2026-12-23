@@ -16674,3 +16674,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 **Reason:** The current background-image implementation tracks the final URL of an external stylesheet, but the recorded BF-2081 limitation states that flattened `@import` expansions lose per-import source URL provenance. This is the next bounded correctness increment for CSS background resource loading.
 
 **Validation policy:** Follow the user's local Go test feedback. Ignore all CI results; do not run or use CI as a development gate.
+
+
+### Stage 2082 — Navigation-level CSS background resource integration
+
+**Status: verified by user (2026-12-23).**
+
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; no repeat run requested.
+- [x] Treat navigation discovery, fetch retention, display-list image painting, and raster pixel coverage for CSS background images as verified by that full-suite result.
+- [ ] Next: preserve per-import stylesheet URL provenance through recursive `@import` expansion so relative `url()` values resolve against the stylesheet that authored each rule.
+- [ ] Keep regressions grouped in existing CSS/page-pipeline test files.
+- [x] CI ignored completely per user instruction.
