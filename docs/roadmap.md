@@ -17070,3 +17070,21 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Local focused/full test verification pending for the exact current revision. The prior user-reported full-suite pass predates these changes.
 - [ ] Next: define observable interaction readiness and decide whether wait conditions beyond selector presence are needed; then move to representative end-to-end browser fixtures.
 - [x] Direct `main`; CI results ignored.
+
+
+### P4 — User-reported full-suite verification (2026-12-24)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed on the revision containing selector wait, synthetic click, and text control fill.
+- [x] P4 basic interaction implementation is considered verified on that revision; semantics remain intentionally synthetic and bounded.
+- [x] No CI result was used.
+
+### P5 — Representative page fixture corpus (2026-12-24)
+
+- [x] Add one table-driven end-to-end corpus in the existing `page_pipeline_test.go`; no new test file.
+- [x] Cover article, documentation, landing-page, form, and image-heavy page structures.
+- [x] Exercise shared external stylesheet and classic script loading, committed DOM assertions, configured PNG screenshot encoding/dimensions, and a deterministic CSS background pixel.
+- [x] Verify the image-heavy fixture requests both image resources.
+- [ ] Run the new corpus and full local suite on the exact current revision; user-reported test pass predates this change.
+- [ ] Compare representative output against a reference browser and record explicit tolerances / unsupported differences.
+- [ ] Continue with bounded failure diagnostics and malformed-resource cases.
+- [x] Direct `main`; CI results ignored.
