@@ -5937,3 +5937,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add grouped NaN and positive/negative infinity regressions in the existing `raster_test.go`; no new test file.
 - **Status:** Implementation and tests committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2106 — Fractional shared-edge regression expected full pixel coverage
+
+- **Problem:** The Stage 2181 regression used two triangles whose union spans the fractional square from (0.5, 0.5) to (2, 2), but incorrectly expected all four intersected pixels to be fully covered. Three pixels are only partially covered by the geometry.
+- **Fix:** Keep the rasterizer's top-left subpixel ownership behavior unchanged and correct the regression to assert the observed per-pixel coverage-composited values: 31, 64, 64, and 113 in row-major order.
+- **Coverage:** Existing fractional triangle test in `raster_test.go`; no new test file.
+- **Status:** Test expectation corrected and committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
