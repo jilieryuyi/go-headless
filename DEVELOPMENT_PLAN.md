@@ -9209,7 +9209,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add corresponding reversed height checks to ensure width and height share the same operand-order behavior.
 - [x] Keep all cases in `TestStylesheetMediaAppliesForViewport` in the existing `page_pipeline_test.go`; no new test file.
 - [x] Record user-reported full-suite success for Stage 1817, Stage 1818, and Stage 1819.
-- [ ] Await user-local focused and full-suite verification for Stage 1820.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1820 verification accepted.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1821 — Chained viewport width and height range boundaries (2026-12-23)
+
+- [x] Add ascending and descending chained width comparisons using legal operator directions.
+- [x] Cover strict and inclusive lower/upper endpoints, including equality at the viewport boundary.
+- [x] Cover negative lower bounds in ascending width and height chains.
+- [x] Keep all regressions in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [x] Record user-reported full-suite success for Stage 1820.
+- [ ] Await user-local focused and full-suite verification for Stage 1821.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
