@@ -16736,3 +16736,11 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Initialize an isolated cache when a caller omits the optional argument.
 - [ ] Await user-local full-suite verification after syncing main.
 - [x] CI ignored completely.
+
+
+### Stage 2128 verification correction — repeat-y expectation (2026-12-23)
+
+- [x] Correct the repeat-y raster fixture: repeat only on Y; do not paint beyond the tile's intrinsic width on X.
+- [x] Keep production raster clipping unchanged; it correctly implements the no-repeat horizontal axis.
+- [ ] Await user-local full-suite verification.
+- [x] CI ignored completely.
