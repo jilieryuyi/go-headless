@@ -16695,14 +16695,14 @@ Implementation progress: adds targeted degeneracy coverage for exact Sutherland�
 ## Stage 2314 — Verify area conservation across vertex-aligned clipping grids (2026-12-24)
 
 - [x] Partition a square into four adjacent exact clipping cells.
-- [x] Align grid boundaries with existing polygon edges and generated intersections.
+- [x] Align grid boundaries with existing polygon vertices and generated intersections.
 - [x] Verify each cell's area independently and the sum of all cells.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: adds a complementary area-conservation invariant for exact clipping. Four adjacent cells tile the input square without gaps or positive-area overlap; their individual coverage and total area must match the exact geometric partition in either winding direction. Stage 2313 is marked verified from the user's successful full-suite result.
+Implementation progress: adds a complementary area-conservation invariant for exact clipping. Four adjacent cells tile the input square without gaps or positive-area overlap; their individual coverage and total area match the exact geometric partition in either winding direction. Verified by the user's subsequent successful full-suite run.
 
 
 ## Stage 2315 — Correct full-polygon coverage expectation in edge-coincidence test (2026-12-24)
@@ -16711,10 +16711,10 @@ Implementation progress: adds a complementary area-conservation invariant for ex
 - [x] Align its expected result with the helper's documented normalized coverage cap of one.
 - [x] Preserve both winding-direction assertions and the existing clipping constraints.
 - [x] Reuse the existing `raster_test.go`; production clipping behavior is unchanged.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Root cause: the failing case clips a 2-by-2 square while retaining the entire polygon. Its geometric area is 4, but `rasterExactClippedPolygonArea` returns normalized coverage capped at 1. The test incorrectly expected raw area 4. The expected value is corrected to 1; no production algorithm change is warranted. Stage 2314 remains pending full-suite confirmation because the reported run failed.
+Root cause: the failing case clips a 2-by-2 square while retaining the entire polygon. Its geometric area is 4, but `rasterExactClippedPolygonArea` returns normalized coverage capped at 1. The test incorrectly expected raw area 4. The expected value was corrected to 1; no production algorithm change was warranted. Verified by the user's subsequent successful full-suite run.
 
 
 ## Stage 2316 — Verify area conservation across the 0.5 binade boundary (2026-12-24)
@@ -16724,7 +16724,21 @@ Root cause: the failing case clips a 2-by-2 square while retaining the entire po
 - [x] Verify each half's exact area and that the partition sum equals the whole.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no production change or new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a precision-focused area-conservation regression around the floating-point binade boundary. The test covers both sides of 0.5, where adjacent representable values have different spacing, and confirms that splitting a two-ULP square at its representable midpoint preserves each half's area and the total in either winding direction. Stages 2314 and 2315 are also verified by the user's full-suite pass.
+
+
+## Stage 2317 — Verify translated ULP-scale clipping area conservation (2026-12-24)
+
+- [x] Add two-ULP square partitions at positive and negative coordinate offsets.
+- [x] Cover unit-scale and large-coordinate translations.
+- [x] Verify whole, left-half, and right-half exact areas against representable analytic expectations.
+- [x] Check both polygon winding directions and partition-sum conservation.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: adds a precision-focused area-conservation regression around the floating-point binade boundary. The test covers both sides of 0.5, where adjacent representable values have different spacing, and confirms that splitting a two-ULP square at its representable midpoint preserves each half's area and the total in either winding direction. Stages 2314 and 2315 remain pending user-local full-suite verification.
+Implementation progress: adds a translation-invariance regression for exact polygon clipping. Identical two-ULP partition geometry is placed at positive and negative offsets, at both unit and larger coordinate scales. The helper must preserve the analytic area of the whole square and each half regardless of translation or winding direction.
+
