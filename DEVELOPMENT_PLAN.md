@@ -12990,6 +12990,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify the signed/linear low-end transfer extensions before RGB-to-sRGB matrix conversion.
 - [x] Assert clipped negative output channels, unaffected positive channels, and alpha preservation.
 - [x] Keep all regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported `go test ./... -count=1 -v -timeout 300s` passed. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionNegativeTransferExtension$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2052 — CSS color() alpha byte rounding and clamping (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2051.
+- [x] Add numeric and percentage alpha equivalence checks for all nine supported color() spaces.
+- [x] Cover values immediately below and above the 8-bit half-byte rounding threshold.
+- [x] Verify zero/one endpoints and finite out-of-range alpha clamping to [0,1].
+- [x] Keep regression coverage grouped in raster_test.go; no new test file.
 - [ ] Await user-local focused and full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -12997,6 +13016,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterColorFunctionNegativeTransferExtension$' -count=1 -v
+go test . -run '^TestParseRasterColorFunctionAlphaRoundingAndClamping$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
