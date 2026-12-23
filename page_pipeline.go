@@ -654,7 +654,7 @@ func removeCSSMediaComments(raw string) (string, bool) {
 			i++
 			continue
 		}
-		if ch == '"' || ch == '\'' {
+		if ch == '"' || ch == 39 {
 			quote = ch
 			out.WriteByte(ch)
 			i++
