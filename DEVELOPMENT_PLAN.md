@@ -11984,3 +11984,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1988 — Verify soft-wrapped inline groups around block children (2026-12-23)
+
+- [x] Add an end-to-end mixed-flow regression where both leading and trailing inline groups wrap at shaping-provider break opportunities.
+- [x] Verify text paint order across both wrapped groups and the intervening block child.
+- [x] Verify each group's measured line count, line progression, and total height.
+- [x] Verify the block child and trailing group do not overlap their preceding flow content.
+- [x] Reuse `display_list_test.go`; no additional test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+
+```powershell
+go test . -run '^TestDisplayListWithTextShaperWrapsInlineGroupsAroundBlockChildren$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```

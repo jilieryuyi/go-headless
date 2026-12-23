@@ -5456,3 +5456,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Added `TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries` to existing `display_list_test.go`.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-226 — Soft-wrapped inline groups need mixed block-flow integration coverage
+
+- **Gap:** Soft wrapping was covered in the line builder, but not end-to-end when inline groups occur before and after a block child.
+- **Expected behavior:** Provider-declared break opportunities produce multiple measured lines; their heights shift the intervening block and trailing inline group without overlap, while DisplayList preserves DOM paint order.
+- **Coverage:** Added `TestDisplayListWithTextShaperWrapsInlineGroupsAroundBlockChildren` to existing `display_list_test.go`.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.

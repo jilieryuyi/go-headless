@@ -283,3 +283,63 @@ func TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries(t *te
 		}
 	}
 }
+
+
+func TestDisplayListWithTextShaperWrapsInlineGroupsAroundBlockChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{width:30px} p{height:10px;background-color:red}</style></head><body><div>one two<p>middle</p>three four</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"one two": {Clusters: []ShapedCluster{
+			{Text: "one", Advance: 15},
+			{Text: " ", Advance: 4, BreakAfter: true},
+			{Text: "two", Advance: 15},
+		}, Ascent: 8, Descent: 2},
+		"middle": {Clusters: []ShapedCluster{{Text: "middle", Advance: 24}}, Ascent: 8, Descent: 2},
+		"three four": {Clusters: []ShapedCluster{
+			{Text: "three", Advance: 15},
+			{Text: " ", Advance: 4, BreakAfter: true},
+			{Text: "four", Advance: 15},
+		}, Ascent: 8, Descent: 2},
+	}}
+	list, err := doc.DisplayListWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var painted []string
+	for _, item := range list.Items {
+		if item.Kind == PaintText {
+			painted = append(painted, item.Text)
+		}
+	}
+	if got, want := strings.Join(painted, "|"), "one |two|middle|three |four"; got != want {
+		t.Fatalf("wrapped mixed-flow text paint order = %q, want %q", got, want)
+	}
+	boxes, err := doc.LayoutWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	div := boxes[0].Children[0].Children[0]
+	if len(div.InlineGroups) != 2 {
+		t.Fatalf("inline groups = %d, want 2: %#v", len(div.InlineGroups), div.InlineGroups)
+	}
+	for i, group := range div.InlineGroups {
+		if len(group.Lines) != 2 {
+			t.Fatalf("inline group %d has %d lines, want 2: %#v", i, len(group.Lines), group.Lines)
+		}
+		if group.Height != 20 {
+			t.Fatalf("inline group %d height = %v, want 20", i, group.Height)
+		}
+		if group.Lines[1].Y != group.Lines[0].Y+group.Lines[0].Height {
+			t.Fatalf("inline group %d line positions are discontinuous: %#v", i, group.Lines)
+		}
+	}
+	p := div.Children[0]
+	if p.Content.Y < div.InlineGroups[0].Y+div.InlineGroups[0].Height {
+		t.Fatalf("block child overlaps wrapped leading group: p=%+v group=%+v", p, div.InlineGroups[0])
+	}
+	if div.InlineGroups[1].Y < p.Content.Y+p.Content.Height {
+		t.Fatalf("wrapped trailing group overlaps block child: group=%+v p=%+v", div.InlineGroups[1], p)
+	}
+}
