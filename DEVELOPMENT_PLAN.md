@@ -8886,3 +8886,12 @@ PowerShell verification:
 go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1801 — Make resolution colon-form validation explicit (2026-12-23)
+
+- [x] Add an explicit colon-form dispatch for `resolution`, `min-resolution`, and `max-resolution` before the general feature switch.
+- [x] Treat finite non-zero negative operands as syntactically valid; leave matching semantics to `cssViewportResolutionMatches`.
+- [x] Preserve `min-resolution` negative-bound matching, `max-resolution` negative-bound non-matching, and negation behavior.
+- [x] Keep regression coverage grouped in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
