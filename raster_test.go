@@ -6771,9 +6771,9 @@ func TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection(t *test
 // once, including when the input contains repeated or degenerate geometry.
 func TestClipRasterPolygonAxisHandlesBoundaryVerticesAndDegeneratePolygons(t *testing.T) {
 	cases := []struct {
-		name       string
-		polygon    []PaintPoint
-		want       []PaintPoint
+		name    string
+		polygon []PaintPoint
+		want    []PaintPoint
 	}{
 		{
 			name: "boundary vertex between inside vertices",
@@ -6811,35 +6811,66 @@ func TestClipRasterPolygonAxisHandlesBoundaryVerticesAndDegeneratePolygons(t *te
 			want: []PaintPoint{{X: 0, Y: 1}, {X: 0, Y: 4}},
 		},
 	}
+	transform := func(point PaintPoint, axis int, keepGreater bool) PaintPoint {
+		if axis == 1 {
+			point.X, point.Y = point.Y, point.X
+		}
+		if !keepGreater {
+			point.X = -point.X
+		}
+		return point
+	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			for _, reverse := range []bool{false, true} {
-				input := append([]PaintPoint(nil), tc.polygon...)
-				if reverse && len(input) > 2 {
-					for left, right := 1, len(input)-1; left < right; left, right = left+1, right-1 {
-						input[left], input[right] = input[right], input[left]
+			for _, axis := range []int{0, 1} {
+				for _, keepGreater := range []bool{true, false} {
+					direction := "keep-greater"
+					if !keepGreater {
+						direction = "keep-less"
 					}
-				}
-				got := clipRasterPolygonAxis(input, 0, 0, true)
-				want := append([]PaintPoint(nil), tc.want...)
-				if reverse && len(want) > 2 {
-					for left, right := 1, len(want)-1; left < right; left, right = left+1, right-1 {
-						want[left], want[right] = want[right], want[left]
-					}
-				}
-				if len(got) != len(want) {
-					t.Fatalf("reverse=%v: clipped vertex count = %d, want %d; vertices=%+v", reverse, len(got), len(want), got)
-				}
-				for i := range want {
-					if got[i] != want[i] {
-						t.Errorf("reverse=%v: vertex %d = %+v, want %+v; vertices=%+v", reverse, i, got[i], want[i], got)
-					}
-					if got[i].X < 0 {
-						t.Errorf("reverse=%v: vertex %d violates kept half-plane: %+v", reverse, i, got[i])
-					}
-					if len(got) > 1 && got[i] == got[(i+1)%len(got)] {
-						t.Errorf("reverse=%v: duplicate adjacent/closing vertex at %d: %+v", reverse, i, got)
-					}
+					t.Run(fmt.Sprintf("axis-%d/%s", axis, direction), func(t *testing.T) {
+						polygon := make([]PaintPoint, len(tc.polygon))
+						want := make([]PaintPoint, len(tc.want))
+						for i, point := range tc.polygon {
+							polygon[i] = transform(point, axis, keepGreater)
+						}
+						for i, point := range tc.want {
+							want[i] = transform(point, axis, keepGreater)
+						}
+						for _, reverse := range []bool{false, true} {
+							input := append([]PaintPoint(nil), polygon...)
+							expected := append([]PaintPoint(nil), want...)
+							if reverse && len(input) > 2 {
+								for left, right := 1, len(input)-1; left < right; left, right = left+1, right-1 {
+									input[left], input[right] = input[right], input[left]
+								}
+							}
+							if reverse && len(expected) > 2 {
+								for left, right := 1, len(expected)-1; left < right; left, right = left+1, right-1 {
+									expected[left], expected[right] = expected[right], expected[left]
+								}
+							}
+							got := clipRasterPolygonAxis(input, axis, 0, keepGreater)
+							if len(got) != len(expected) {
+								t.Fatalf("reverse=%v: clipped vertex count = %d, want %d; vertices=%+v", reverse, len(got), len(expected), got)
+							}
+							for i := range expected {
+								if got[i] != expected[i] {
+									t.Errorf("reverse=%v: vertex %d = %+v, want %+v; vertices=%+v", reverse, i, got[i], expected[i], got)
+								}
+								value := got[i].X
+								if axis == 1 {
+									value = got[i].Y
+								}
+								if keepGreater && value < 0 || !keepGreater && value > 0 {
+									t.Errorf("reverse=%v: vertex %d violates clipping half-plane: %+v", reverse, i, got[i])
+								}
+								if len(got) > 1 && got[i] == got[(i+1)%len(got)] {
+									t.Errorf("reverse=%v: duplicate adjacent/closing vertex at %d: %+v", reverse, i, got)
+								}
+							}
+						}
+					})
 				}
 			}
 		})
