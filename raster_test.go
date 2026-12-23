@@ -4186,7 +4186,7 @@ func TestRasterizeBorderCornerDegenerateTrianglesPaintNothing(t *testing.T) {
 		},
 		{
 			name: "near zero area",
-			triangle: [3]PaintPoint{{0, 0}, {4, 4}, {4, 4 + 1e-12}},
+			triangle: [3]PaintPoint{{0, 0}, {3, 3}, {3, 3 + 1e-12}},
 		},
 	}
 	for _, tc := range triangles {
