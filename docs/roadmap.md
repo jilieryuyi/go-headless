@@ -16652,3 +16652,10 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 
 - [x] Remove the unused `image` import from `page.go` after image registration was centralized on Document.
 - [ ] User-local full-suite verification pending.
+
+
+### Inline image dimension fallback (2026-12-23)
+
+- [x] Preserve a single HTML width/height attribute when the corresponding decoded intrinsic axis is unavailable.
+- [x] Add coverage in the existing layout test file.
+- [ ] User-local verification pending.
