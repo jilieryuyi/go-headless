@@ -2007,6 +2007,57 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 
 
 
+func TestCSSViewportResolutionNegativeRange(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
+		{"(resolution > -1dppx)", true, true},
+		{"(resolution >= -1dppx)", true, true},
+		{"(resolution = -1dppx)", true, false},
+		{"(resolution < -1dppx)", true, false},
+		{"(resolution <= -1dppx)", true, false},
+		{"(-1dppx < resolution)", true, true},
+		{"(-1dppx <= resolution)", true, true},
+		{"(-1dppx > resolution)", true, false},
+		{"(-1dppx >= resolution)", true, false},
+		{"(-2dppx < resolution < 2dppx)", true, true},
+		{"(-2dppx < resolution <= 0.5dppx)", true, false},
+		{"(resolution: -1dppx)", true, false},
+		{"(min-resolution: -1dppx)", true, true},
+		{"(max-resolution: -1dppx)", true, false},
+		{"(resolution: 0dppx)", false, false},
+		{"(resolution > 0dppx)", true, true},
+		{"(resolution > -96dpi)", true, true},
+		{"(resolution > -2.54dpcm)", true, true},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct {
+		media string
+		want bool
+	}{
+		{"not (resolution = -1dppx)", true},
+		{"not (resolution < -1dppx)", true},
+		{"not (resolution > -1dppx)", false},
+		{"not (resolution: 0dppx)", false},
+		{"not (resolution: -1dppx)", true},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestCSSViewportDisplayFeatureRangeNegation(t *testing.T) {
 	for _, tc := range []struct {
 		feature string
