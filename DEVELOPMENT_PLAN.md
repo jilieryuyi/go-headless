@@ -12229,10 +12229,61 @@ go test ./... -count=1 -v -timeout 300s
 - [x] User reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Test-only coverage added. Go tests were not run remotely.
+**Validation:** The user subsequently reported the complete Go test suite passing, covering this regression. No tests were executed remotely.
 
 ```powershell
-go test . -run '^TestRasterizeDisplayListAlphaPreservesTransparencyOnEmptyCanvas$' -count=1 -v
+go test . -run '^TestRasterizeDisplayListAlphaPreservesTransparencyOnEmptyCanvas -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2002 — Correct break-spaces segment-break test input (2026-12-23)
+
+- [x] Trace the failure output to the actual Go test string: it contained the two-character sequence `\\n`, not a line-feed character.
+- [x] Change the fixture to a Go `\n` escape so the runtime input contains a real segment break.
+- [x] Keep the intended assertions for preserved spaces, tabs, line-edge whitespace, and the hard-break item.
+- [x] Reuse `inline_text_test.go`; no new test file and no production-code change.
+- [x] User reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** The user subsequently reported the complete Go test suite passing. The test fixture correction is validated by that run; no tests were executed remotely.
+
+```powershell
+go test . -run '^TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+### Stage 2003 — Reconcile break-spaces failure with current main fixture (2026-12-23)
+
+- [x] Inspect the reported formatter failure and the current `inline_text.go` implementation.
+- [x] Inspect the exact source characters in the current `inline_text_test.go` fixture rather than relying on escaped diagnostic rendering.
+- [x] Confirm current `main` contains the Go string literal `"a  \tb\n c"`: the tab and segment break are represented by Go escapes and evaluate to actual tab/newline characters; there is no literal backslash before the segment break.
+- [x] Confirm the expected output remains one content item, one hard-break item, and the leading-space-preserving trailing content item.
+- [x] Avoid changing production behavior or duplicating the already-correct Stage 2002 fixture fix.
+- [x] User synchronized the local checkout and reported the complete Go test suite passing.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Remote source inspection only; no Go tests were executed remotely. The current remote fixture is already correct. The reported runtime value containing a literal backslash immediately before a newline is inconsistent with the current source and indicates the local checkout/test input differs from the inspected `main` version.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks$' -count=1 -v
+```
+### Stage 2004 — Verify layered alpha compositing over a transparent raster canvas (2026-12-23)
+
+- [x] Record the user's full-suite pass as validation for the current main snapshot, including Stages 2001–2003.
+- [x] Add a grouped regression for two translucent paint layers composited over the initially transparent canvas.
+- [x] Assert exact premultiplied RGBA output after source-over composition, including the resulting non-opaque alpha channel.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification for this new regression.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression added; no Go tests were executed remotely.
+
+```powershell
+go test . -run '^TestRasterizeDisplayListAlphaCompositesTranslucentLayersOnTransparentCanvas$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+ -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
 
