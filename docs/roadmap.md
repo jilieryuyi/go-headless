@@ -16417,3 +16417,12 @@ See [the implementation record](../development/p1-text-display-list-commands.md)
 - [ ] Add glyph rasterization and broader CSS paint/color support.
 
 See [the implementation record](../development/p2-first-raster-backend.md).
+
+
+## Raster color regression — OKLab / OKLCH inverse transform (2026-12-23)
+
+- [x] Correct the S-channel inverse transform to use a cubic rather than a square.
+- [x] Retain existing OKLab/OKLCH regression cases and alpha handling.
+- [ ] Await local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+
+**Implementation:** `raster.go` (existing tests in `raster_test.go`).
