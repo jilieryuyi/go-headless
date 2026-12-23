@@ -2632,3 +2632,59 @@ func TestParseRasterXYZColorSpacesExtendedRangeClipping(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZColorSpacesReferencePrimaries verifies standard sRGB
+// primary and white-point XYZ reference values for D65 and Bradford-adapted
+// D50 input spaces. It complements clipping tests with in-gamut conversions.
+func TestParseRasterXYZColorSpacesReferencePrimaries(t *testing.T) {
+	cases := []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"red-primary", "0.4124564 0.2126729 0.0193339", color.RGBA{R: 255, A: 255}},
+		{"green-primary", "0.3575761 0.7151522 0.1191920", color.RGBA{G: 255, A: 255}},
+		{"blue-primary", "0.1804375 0.0721750 0.9503041", color.RGBA{B: 255, A: 255}},
+		{"white-point", "0.95047 1 1.08883", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"mid-neutral", "0.20344 0.21404 0.23305", color.RGBA{R: 127, G: 127, B: 127, A: 255}},
+	}
+	for _, space := range []string{"xyz", "xyz-d65"} {
+		t.Run(space, func(t *testing.T) {
+			for _, tc := range cases {
+				t.Run(tc.name, func(t *testing.T) {
+					input := "color(" + space + " " + tc.input + ")"
+					got, err := parseRasterColor(input)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", input, err)
+					}
+					if got != tc.want {
+						t.Errorf("parseRasterColor(%q) = %#v, want %#v", input, got, tc.want)
+					}
+				})
+			}
+		})
+	}
+
+	d50Cases := []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"red-primary", "0.4360747 0.2225045 0.0139322", color.RGBA{R: 255, A: 255}},
+		{"green-primary", "0.3850649 0.7168786 0.0971045", color.RGBA{G: 255, A: 255}},
+		{"blue-primary", "0.1430804 0.0606169 0.7141733", color.RGBA{B: 255, A: 255}},
+		{"white-point", "0.96422 1 0.82521", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+	}
+	for _, tc := range d50Cases {
+		t.Run("xyz-d50/"+tc.name, func(t *testing.T) {
+			input := "color(xyz-d50 " + tc.input + ")"
+			got, err := parseRasterColor(input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", input, err)
+			}
+			if got != tc.want {
+				t.Errorf("parseRasterColor(%q) = %#v, want %#v", input, got, tc.want)
+			}
+		})
+	}
+}
