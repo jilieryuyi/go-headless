@@ -8504,7 +8504,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report one segment on each axis for the conventional non-foldable viewport.
 - [x] Support boolean context and integer comparison/range syntax through the shared display-feature evaluator.
 - [x] Cover exact values, aliases, comparisons, invalid/fractional/negative values, stylesheet integration, and `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: foldable multi-segment geometry is not modeled; both axes report one segment.
 - Direct `main`; ignore all CI results.
 
@@ -8512,5 +8512,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportSegmentCountMediaFeatures|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1784 — CSS video-color-gamut media feature (2026-12-23)
+
+- [x] Recognize `video-color-gamut` values `srgb`, `p3`, and `rec2020`.
+- [x] Report `srgb`, matching the renderer's supported raster/video color pipeline; wider P3 and Rec. 2020 output are not advertised.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive matching, direct evaluation, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: video color conversion/output is currently limited to sRGB; this feature does not add video decoding or HDR support.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportVideoColorGamutMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
