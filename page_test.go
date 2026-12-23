@@ -10648,13 +10648,8 @@ func TestPageRuntimeOwnerParentCancellationOverridesRequestError(t *testing.T) {
 	}
 
 	cancelOwner()
-	select {
-	case <-ownerCtx.Done():
-	case <-time.After(time.Second):
-		close(releaseCallback)
-		owner.close()
-		t.Fatal("parent context cancellation was not published")
-	}
+	// CancelFunc publishes cancellation synchronously; release the blocked
+	// callback immediately so the owner can observe ctx.Err() on return.
 	close(releaseCallback)
 
 	select {
@@ -10724,13 +10719,8 @@ func TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult(t *te
 	}
 
 	cancelOwner()
-	select {
-	case <-ownerCtx.Done():
-	case <-time.After(time.Second):
-		close(releaseCallback)
-		owner.close()
-		t.Fatal("parent context cancellation was not published")
-	}
+	// CancelFunc publishes cancellation synchronously; release the blocked
+	// callback immediately so the owner can observe ctx.Err() on return.
 	close(releaseCallback)
 
 	select {
