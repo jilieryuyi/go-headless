@@ -1421,7 +1421,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		_, upperOK := cssViewportResolution(fields[4])
 		return lowerOK && upperOK
 	}
-	if len(fields) == 5 && (fields[2] == "width" || fields[2] == "height") {
+	if len(fields) == 5 && cssViewportRangeLengthFeature(fields[2]) {
 		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
 		_, lowerOK := cssViewportRangeLength(fields[0])
 		_, upperOK := cssViewportRangeLength(fields[4])
