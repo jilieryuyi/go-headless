@@ -1045,6 +1045,15 @@ func isCSSViewportNumberToken(raw string) bool {
 
 func cssViewportLength(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
+	// CSS permits a unitless zero where a length is expected. Keep other
+	// unitless numbers invalid so values such as "1" are not treated as px.
+	if isCSSViewportNumberToken(raw) {
+		value, err := strconv.ParseFloat(raw, 64)
+		if err == nil && value == 0 && !math.IsNaN(value) && !math.IsInf(value, 0) {
+			return 0, true
+		}
+		return 0, false
+	}
 	// Keep absolute-unit conversions as rational numerator/denominator pairs.
 	// Computing the factor at runtime avoids accidental integer constant
 	// division (for example, 96/72 becoming 1 instead of 4/3).
