@@ -12771,6 +12771,7 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		{name: "range exponent ratio exact equality", feature: "(aspect-ratio = 4e0/3e0)", valid: true, want: true},
 		{name: "range exponent ratio exact upper bound", feature: "(aspect-ratio < 4.1e0/3e0)", valid: true, want: true},
 		{name: "single-number ratio uses implicit denominator", feature: "(aspect-ratio = 1.3333333333333333)", valid: true, want: true},
+		{name: "single-number ratio equality value first", feature: "(1.3333333333333333 = aspect-ratio)", valid: true, want: true},
 		{name: "single-number ratio equality does not absorb next decimal", feature: "(aspect-ratio = 1.3333333333333334)", valid: true, want: false},
 		{name: "single-number ratio equality does not absorb previous decimal", feature: "(aspect-ratio = 1.3333333333333332)", valid: true, want: false},
 		{name: "exponent ratio numerator and denominator", feature: "(aspect-ratio = 4e0/3e0)", valid: true, want: true},
