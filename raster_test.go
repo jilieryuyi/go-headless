@@ -1,14 +1,14 @@
 package goheadless
 
 import (
- "bytes"
- "fmt"
- "strings"
- "image/color"
- "image"
- "errors"
- "image/png"
- "testing"
+	"bytes"
+	"errors"
+	"fmt"
+	"image"
+	"image/color"
+	"image/png"
+	"strings"
+	"testing"
 )
 
 func TestRasterizeDisplayListClipsAndPaintsInOrder(t *testing.T) {
