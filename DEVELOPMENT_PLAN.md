@@ -12235,3 +12235,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestRasterizeDisplayListAlphaPreservesTransparencyOnEmptyCanvas$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2002 — Correct break-spaces segment-break test input (2026-12-23)
+
+- [x] Trace the failure output to the actual Go test string: it contained the two-character sequence `\\n`, not a line-feed character.
+- [x] Change the fixture to a Go `\n` escape so the runtime input contains a real segment break.
+- [x] Keep the intended assertions for preserved spaces, tabs, line-edge whitespace, and the hard-break item.
+- [x] Reuse `inline_text_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** The user's failure output proves the old test input contained literal backslash+n and therefore correctly produced one content item. This is a test-fixture correction, not a formatter behavior change. Go tests were not run remotely.
+
+```powershell
+go test . -run '^TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
