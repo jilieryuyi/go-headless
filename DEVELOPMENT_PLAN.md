@@ -1,3 +1,19 @@
+## Stage 2416 — Verify exact subnormal samples on the negative-twenty-sevenths shared edge (2026-12-24)
+
+- [x] Mark Stage 2415 passed from the user's full-suite feedback; do not rerun the full suite.
+- [x] Mark Stage 2414 passed from the user's full-suite feedback; do not rerun the full suite.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=-20x/7.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification after this change.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (7k,-20k), which lie exactly on the negative-twenty-sevenths shared edge. Validation passed: the user confirmed the complete Go test suite passed.
+
+---
+
 ## Stage 2415 — Verify exact subnormal samples on the negative-nineteen-fifths shared edge (2026-12-24)
 
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=-19x/5.
@@ -8,7 +24,7 @@
 - [ ] Await user-local verification after this change.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (5k,-19k), which lie exactly on the negative-nineteen-fifths shared edge. Stage 2414 remains awaiting explicit test feedback; this step does not assume its validation passed.
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (5k,-19k), which lie exactly on the negative-nineteen-fifths shared edge. Validation passed: the user confirmed the complete Go test suite passed.
 
 ---
 
