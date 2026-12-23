@@ -10214,3 +10214,59 @@ func TestRasterExactClippedPolygonAreaConservesPartitionsAcrossBinadeEdges(t *te
 		}
 	}
 }
+
+// TestRasterExactClippedPolygonAreaIsMonotonicAsConstraintsTighten verifies
+// that adding axis-aligned half-plane constraints never increases coverage.
+func TestRasterExactClippedPolygonAreaIsMonotonicAsConstraintsTighten(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: -0.25, Y: -0.125},
+		{X: 1.25, Y: 0.25},
+		{X: 0.25, Y: 1.25},
+	}
+	planes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.125, keepGreater: true},
+		{axis: 0, boundary: 0.875, keepGreater: false},
+		{axis: 1, boundary: 0.125, keepGreater: true},
+		{axis: 1, boundary: 0.875, keepGreater: false},
+	}
+	permutationCount := 0
+	var visit func(int)
+	visit = func(index int) {
+		if index == len(planes) {
+			permutationCount++
+			for rotation := range polygon {
+				for _, reverse := range []bool{false, true} {
+					points := make([]PaintPoint, len(polygon))
+					for i := range points {
+						points[i] = polygon[(rotation+i)%len(polygon)]
+					}
+					if reverse {
+						for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+							points[left], points[right] = points[right], points[left]
+						}
+					}
+					previous := rasterExactClippedPolygonArea(points, nil)
+					for prefix := 1; prefix <= len(planes); prefix++ {
+						got := rasterExactClippedPolygonArea(points, planes[:prefix])
+						if got > previous {
+							t.Errorf("plane order %d, rotation %d, reverse %v, prefix %d: coverage increased from %.17g to %.17g",
+								permutationCount, rotation, reverse, prefix, previous, got)
+						}
+						previous = got
+					}
+				}
+			}
+			return
+		}
+		for i := index; i < len(planes); i++ {
+			planes[index], planes[i] = planes[i], planes[index]
+			visit(index + 1)
+			planes[index], planes[i] = planes[i], planes[index]
+		}
+	}
+	visit(0)
+	if permutationCount != 24 {
+		t.Fatalf("checked %d plane orders, want 24", permutationCount)
+	}
+}
+
