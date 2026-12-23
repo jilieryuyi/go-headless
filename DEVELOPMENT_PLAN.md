@@ -13368,3 +13368,21 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterSRGBLinearNeutralRampMatchesEncodedSRGB$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2075 — Linear and encoded sRGB chromatic equivalence (2026-12-23)
+
+- [x] Add asymmetric RGB samples with independent channel values in both encoded srgb and linear-light srgb-linear.
+- [x] Cover low, midtone, and bright channel values in different channel positions to catch channel-order or per-channel transfer regressions.
+- [x] Assert exact 8-bit RGB output for both representations.
+- [x] Keep tests grouped in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterSRGBLinearChromaticSamplesMatchEncodedSRGB$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
