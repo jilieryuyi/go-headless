@@ -13009,7 +13009,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover values immediately below and above the 8-bit half-byte rounding threshold.
 - [x] Verify zero/one endpoints and finite out-of-range alpha clamping to [0,1].
 - [x] Keep regression coverage grouped in raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported the complete local Go test suite passed.
 - [x] Work directly on main; ignore all CI results.
 
 **Validation:** Regression tests committed; user-local validation pending. CI intentionally ignored.
@@ -13017,5 +13017,23 @@ go test ./... -count=1 -v -timeout 300s
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionAlphaRoundingAndClamping$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2053 — CSS color() alpha token validation (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2052.
+- [x] Reject empty, malformed, non-finite, and overflowing alpha tokens across all nine supported color spaces.
+- [x] Reject repeated slash separators and trailing alpha tokens.
+- [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression tests committed; user-local validation pending. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionRejectsInvalidAlphaTokens$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
