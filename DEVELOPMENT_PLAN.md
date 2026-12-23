@@ -15318,6 +15318,18 @@ Implementation progress: 100%; validation: passed.
 - [x] Preserve the existing period of two border thicknesses and center each dot within its mark interval.
 - [x] Add a fractional-geometry regression asserting exact 4×4 supersampled coverage at a circular edge.
 - [x] Keep regression coverage in `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Commit directly to `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: passed.
+
+
+## Stage 2205 — Validate fractional dotted thickness and clipping (2026-12-24)
+
+- [x] Add a 1.5px dotted-border regression to verify radius derives from the actual fractional border thickness.
+- [x] Assert exact 4×4 circular sample coverage at the clipped edge pixel.
+- [x] Verify the fractional clip prevents painting the adjacent pixel.
+- [x] Reuse `raster_test.go`; no new test file or production change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; ignore all CI results.
 
