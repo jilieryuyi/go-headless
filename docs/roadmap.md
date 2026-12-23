@@ -17058,3 +17058,15 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Local focused/full test verification pending for this increment. The preceding user-reported full-suite pass applies to the previous revision and is not treated as verification of these new changes.
 - [ ] Next: add supported text input/value semantics and input/change event coverage.
 - [x] Direct `main`; CI results ignored.
+
+
+### P4 — Text control filling (2026-12-24)
+
+- [x] Add `Element.Value()` / `SetValue()` for text/search/email/url/tel/password inputs and `textarea`.
+- [x] Expose supported control values through the JavaScript DOM bridge's `value` property.
+- [x] Add `Page.Fill(ctx, selector, value)`; dispatch bubbling synthetic `input` then `change` events.
+- [x] Reject unsupported controls (including checkbox/radio/file/select) rather than implying native browser behavior.
+- [x] Group value/bridge tests in `document_test.go` and interaction tests in `page_test.go`; no new test files.
+- [ ] Local focused/full test verification pending for the exact current revision. The prior user-reported full-suite pass predates these changes.
+- [ ] Next: define observable interaction readiness and decide whether wait conditions beyond selector presence are needed; then move to representative end-to-end browser fixtures.
+- [x] Direct `main`; CI results ignored.
