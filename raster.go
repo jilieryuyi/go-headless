@@ -217,8 +217,8 @@ func rasterImage(canvas *image.RGBA, command PaintCommand) error {
 		for x := target.Min.X; x < target.Max.X; x++ {
 			var sx, sy int
 			if command.TileImage {
-				sx = source.Min.X + int(math.Floor(float64(x)+0.5-command.Rect.X))
-				sy = source.Min.Y + int(math.Floor(float64(y)+0.5-command.Rect.Y))
+				sx = source.Min.X + int(math.Floor(float64(x)+0.5-command.Rect.X-command.TileOffsetX))
+				sy = source.Min.Y + int(math.Floor(float64(y)+0.5-command.Rect.Y-command.TileOffsetY))
 				if command.RepeatX {
 					sx = source.Min.X + positiveModulo(sx-source.Min.X, source.Dx())
 				} else if sx < source.Min.X || sx >= source.Max.X { continue }
