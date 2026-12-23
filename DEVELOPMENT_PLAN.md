@@ -11662,3 +11662,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1968 — Complete resolution exponent-boundary coverage for all unit aliases (2026-12-23)
+
+- [x] Add the minimum supported exponent (`1e-400`) and maximum supported exponent (`1e400`) cases for the `x` alias.
+- [x] Cover ascending, descending, feature-first, and value-first comparison paths for extreme converted values.
+- [x] Verify exponent overflow/underflow rejection at `±401` for `dpi`, `dpcm`, and `x`, complementing the existing `dppx` boundary cases.
+- [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; add no test file and make no production changes.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local verification pending.
+
+```powershell
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
