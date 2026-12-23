@@ -8281,3 +8281,48 @@ func TestRasterExactClippedPolygonAreaExtremeCoordinatesInvariantToPlaneOrder(t 
 	}
 }
 
+// TestRasterExactClippedPolygonAreaIsIdempotentForRepeatedPlanes verifies reapplying clipping half-planes cannot change coverage.
+func TestRasterExactClippedPolygonAreaIsIdempotentForRepeatedPlanes(t *testing.T) {
+	upper := math.Nextafter(0.5, math.Inf(1))
+	planes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.5, keepGreater: true},
+		{axis: 0, boundary: upper, keepGreater: false},
+		{axis: 1, boundary: 0.5, keepGreater: true},
+		{axis: 1, boundary: upper, keepGreater: false},
+	}
+	points := []PaintPoint{
+		{X: -1, Y: -1},
+		{X: 2, Y: -1},
+		{X: 2, Y: 2},
+		{X: -1, Y: 2},
+	}
+	want := (upper - 0.5) * (upper - 0.5)
+	cases := []struct {
+		name   string
+		planes []rasterExactClipPlane
+	}{
+		{name: "single pass", planes: append([]rasterExactClipPlane(nil), planes...)},
+		{name: "each plane repeated", planes: append(append([]rasterExactClipPlane(nil), planes...), planes...)},
+		{name: "repeated sequence three times", planes: append(append(append([]rasterExactClipPlane(nil), planes...), planes...), planes...)},
+		{name: "duplicate planes interleaved", planes: []rasterExactClipPlane{
+			planes[0], planes[0], planes[1], planes[2], planes[2], planes[3], planes[1], planes[3],
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, reverse := range []bool{false, true} {
+				input := append([]PaintPoint(nil), points...)
+				if reverse {
+					for left, right := 0, len(input)-1; left < right; left, right = left+1, right-1 {
+						input[left], input[right] = input[right], input[left]
+					}
+				}
+				got := rasterExactClippedPolygonArea(input, tc.planes)
+				if got != want {
+					t.Errorf("reverse winding %v: area = %.17g, want %.17g", reverse, got, want)
+				}
+			}
+		})
+	}
+}
+
