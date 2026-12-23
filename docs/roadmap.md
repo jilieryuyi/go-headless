@@ -16346,3 +16346,23 @@ PowerShell verification:
 
     go test . -run '^(TestValidateShapedText|TestResolveTextLineHeight)' -count=1 -v -timeout 180s
     go test ./... -count=1 -v -timeout 300s
+
+
+# Stage 1976 — Build measured inline text lines (2026-12-23)
+
+- [x] Add `BuildTextLines()` consuming normalized inline items and a caller-provided `TextShaper`.
+- [x] Wrap only at backend-provided cluster opportunities using actual advances.
+- [x] Preserve earlier break opportunities before nowrap segments; nowrap segments do not introduce soft breaks.
+- [x] Preserve leading, consecutive, and terminal hard breaks, including measured empty-line metrics.
+- [x] Emit line Y/width/height/baseline and positioned, style-aware fragments.
+- [x] Add regression tests for wrapping, overflow, hard breaks, fragment merging, invalid inputs, and shaper errors.
+- [ ] Await user-local focused and full-suite Go test results; tests were not run during remote editing.
+- [x] Work directly on `main`; do not use CI as a validation gate.
+
+**Implementation:** `text_layout.go`, `text_layout_test.go`.
+**Development record:** [P1 measured inline line construction](../development/p1-measured-inline-line-construction.md).
+
+PowerShell verification:
+
+    go test . -run '^TestBuildTextLines' -count=1 -v -timeout 180s
+    go test ./... -count=1 -v -timeout 300s
