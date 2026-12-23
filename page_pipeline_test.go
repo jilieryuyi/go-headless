@@ -1623,6 +1623,8 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		{"screen and (prefers-color-scheme: dark)", 800, 600, false},
 		{"screen and (min-width: 700px)", 0, 0, false},
 		{"not (min-width: 700px)", 0, 0, false},
+		{"not (width)", 0, 600, false},
+		{"not (height)", 800, 0, false},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", 0, 0, false},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", 0, 600, false},
 		{"NOT SCREEN AND (MIN-HEIGHT: 700PX)", 800, 0, false},
@@ -1641,6 +1643,11 @@ func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
 		width, height int
 		want bool
 	}{
+		{"(width)", 800, 600, true},
+		{"(height)", 800, 600, true},
+		{"(width)", 0, 600, false},
+		{"(height)", 800, 0, false},
+		{"(WIDTH)", 800, 600, true},
 		{"(width >= 600px)", 800, 600, true},
 		{"(width >= 0)", 800, 600, true},
 		{"(width = 0)", 800, 600, false},
