@@ -2,6 +2,8 @@ package goheadless
 
 import (
 	"strings"
+	"image"
+	"image/color"
 	"testing"
 )
 
@@ -523,4 +525,24 @@ func TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren(t *t
 	if len(trailing.Lines) != 1 || trailing.Y < p.Content.Y+p.Content.Height {
 		t.Fatalf("trailing text should follow block child: %#v, p=%+v", trailing, p)
 	}
+}
+
+func TestDocumentDisplayListPaintsLoadedBlockImageAtLayoutBounds(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body{margin:0} img{display:block;width:2px;height:1px;margin:0}</style></head><body><img id='photo' src='/photo.png'></body></html>"))
+	if err != nil { t.Fatal(err) }
+	source := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	source.Set(0, 0, color.RGBA{R:255, A:255})
+	source.Set(1, 0, color.RGBA{G:255, A:255})
+	node := findFirst(doc.root, func(n *xhtml.Node) bool { return n.Type == xhtml.ElementNode && n.Data == "img" })
+	if node == nil { t.Fatal("image node missing") }
+	doc.imageResources = map[*xhtml.Node]image.Image{node: source}
+	list, err := doc.DisplayList(4, 2)
+	if err != nil { t.Fatal(err) }
+	if len(list.Items) != 1 || list.Items[0].Kind != PaintImage { t.Fatalf("display list = %#v, want one image command", list.Items) }
+	command := list.Items[0]
+	if command.Rect.Width != 2 || command.Rect.Height != 1 { t.Fatalf("image rect = %+v, want 2x1", command.Rect) }
+	got, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	if c := color.RGBAModel.Convert(got.At(0,0)).(color.RGBA); c.R != 255 || c.G != 0 { t.Fatalf("first pixel = %#v", c) }
+	if c := color.RGBAModel.Convert(got.At(1,0)).(color.RGBA); c.G != 255 || c.R != 0 { t.Fatalf("second pixel = %#v", c) }
 }
