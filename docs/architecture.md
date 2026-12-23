@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-go-headless is an independent, headless web engine written in Go. The current goal is an incremental headless web engine: HTML/CSS parsing, an initial JavaScript execution subset, style calculation and layout, with pixel rendering still under development.
+go-headless is an independent, headless web engine written in Go. The current goal is an incremental headless web engine: HTML/CSS parsing, an initial JavaScript execution subset, style calculation and layout, and a bounded pure-Go pixel-rendering/screenshot path that remains under active development.
 
 The current implementation is experimental: HTTP(S) navigation, HTML5 parsing, DOM inspection/mutation, an initial embedded/inline CSS cascade subset, and an early block-flow geometry pass. It executes classic inline and external scripts through a pure-Go ECMAScript runtime, but does not yet implement the full browser JavaScript environment or paint pixels.
 
@@ -77,9 +77,9 @@ The request hook receives an independent response snapshot with a readable body 
 
 ## Static rendering pipeline
 
-The current executable pipeline reaches an initial, inspectable display-list stage. `Document.DisplayList(width, height)` and `Page.DisplayList()` convert the supported block-flow layout tree into deterministic CSS-pixel paint commands. The initial builder emits each element's padding-box background, then its border strips in clockwise order, then descendant commands in DOM/layout order. It currently does not emit text, inline content, replaced elements, images, or SVG, and does not rasterize pixels or encode images.
+The executable rendering pipeline now extends beyond the display-list stage. `Document.DisplayList(width, height)` and `Page.DisplayList()` convert supported layout into deterministic CSS-pixel paint commands; shaping-backed variants add measured text fragments and supported replaced-image commands while preserving paint order. The pure-Go raster backend paints supported backgrounds, borders, text masks, and images, applies viewport/overflow clipping and alpha compositing, and encodes PNG or JPEG. `Page.Screenshot()` uses the configured output format; text-bearing pages use `Page.ScreenshotWithText(shaper, rasterizer)` with matching caller-supplied font backends. This remains a bounded renderer: complete inline formatting, SVG, stacking contexts, transforms, filters, and full CSS paint semantics are not implemented.
 
-The CSS cascade currently expands border shorthands to width longhands only. Until border style/color semantics are modeled, a positive layout border width is represented as a solid edge using the element's computed `color` (or supported border longhand values when present). This is an explicitly bounded intermediate behavior, not full CSS border conformance.
+The CSS cascade and paint model still implement only a bounded subset of border semantics. The raster backend supports several border styles and corner geometry where represented by paint commands, but this does not imply complete CSS border shorthand/style/color conformance.
 
 ```text
 Navigation -> HTML5 parser -> DOM tree
@@ -90,13 +90,11 @@ Navigation -> HTML5 parser -> DOM tree
                                       Block layout
                                            |
                                 Display-list builder
-                              (backgrounds + borders)
+                         (backgrounds, borders, text, images)
                                            |
-                                  [future] Text / images
+                                  Pure-Go rasterizer
                                            |
-                                  [future] Rasterization
-                                           |
-                                  [future] PNG / JPEG
+                                      PNG / JPEG
 ```
 
 ## Layer boundaries
