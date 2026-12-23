@@ -4528,3 +4528,38 @@ func TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage(t *testin
 		})
 	}
 }
+
+
+func TestRasterizeFractionalDashedAndDottedBordersRespectPatternPhase(t *testing.T) {
+	cases := []struct {
+		name  string
+		style string
+		clip  Rect
+		want  color.RGBA
+	}{
+		{name: "dashed fractional mark coverage", style: "dashed", clip: Rect{X: 2.75, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{R: 64, A: 64}},
+		{name: "dashed fractional gap", style: "dashed", clip: Rect{X: 3.25, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{}},
+		{name: "dotted fractional mark coverage", style: "dotted", clip: Rect{X: 2.75, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{R: 64, A: 64}},
+		{name: "dotted fractional gap", style: "dotted", clip: Rect{X: 3.25, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 5, Height: 1},
+				Items: []PaintCommand{{
+					Kind: PaintBorder, Rect: Rect{Width: 8, Height: 1},
+					ClipRect: tc.clip, BorderSide: "top", BorderStyle: tc.style, Color: "red",
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := img.RGBAAt(2, 0); got != tc.want {
+				t.Fatalf("fractional %s pattern pixel = %#v, want %#v", tc.name, got, tc.want)
+			}
+			if got := img.RGBAAt(3, 0); got.A != 0 {
+				t.Fatalf("fractional %s pattern escaped clip: %#v", tc.name, got)
+			}
+		})
+	}
+}
