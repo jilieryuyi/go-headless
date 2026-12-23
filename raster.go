@@ -311,25 +311,25 @@ func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect
 	// Keeping the geometry near zero is essential for thin slivers at large
 	// absolute coordinates: interpolating an unconstrained coordinate around
 	// 1e9 quantizes it to the absolute-coordinate ULP before area is measured.
-	// Translate clip and pixel planes by the same origin, and form translated
-	// far clip edges as (near-origin)+extent to avoid losing the extent when
+	// Translate clip and pixel planes by the same baseOrigin, and form translated
+	// far clip edges as (near-baseOrigin)+extent to avoid losing the extent when
 	// adding it to a large absolute coordinate.
-	origin := a
+	baseOrigin := a
 	localize := func(point PaintPoint) (PaintPoint, bool) {
-		translated := PaintPoint{X: point.X - origin.X, Y: point.Y - origin.Y}
+		translated := PaintPoint{X: point.X - baseOrigin.X, Y: point.Y - baseOrigin.Y}
 		return translated, !math.IsNaN(translated.X) && !math.IsInf(translated.X, 0) &&
 			!math.IsNaN(translated.Y) && !math.IsInf(translated.Y, 0)
 	}
 	la, oka := localize(a)
 	lb, okb := localize(b)
 	lc, okc := localize(c)
-	localX, localY := float64(x)-origin.X, float64(y)-origin.Y
+	localX, localY := float64(x)-baseOrigin.X, float64(y)-baseOrigin.Y
 	if !oka || !okb || !okc || math.IsInf(localX, 0) || math.IsInf(localY, 0) {
 		// Preserve the overflow-safe absolute-coordinate path for geometries
 		// whose finite endpoints cannot be represented in one local frame.
 		la, lb, lc = a, b, c
 		localX, localY = float64(x), float64(y)
-		origin = PaintPoint{}
+		baseOrigin = PaintPoint{}
 	}
 	polygon := []PaintPoint{la, lb, lc}
 	left, top := localX, localY
@@ -339,7 +339,7 @@ func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect
 	polygon = clipRasterPolygonAxis(polygon, 1, top, true)
 	polygon = clipRasterPolygonAxis(polygon, 1, bottom, false)
 	if clipActive {
-		clipLeft, clipTop := clip.X-origin.X, clip.Y-origin.Y
+		clipLeft, clipTop := clip.X-baseOrigin.X, clip.Y-baseOrigin.Y
 		polygon = clipRasterPolygonAxis(polygon, 0, clipLeft, true)
 		polygon = clipRasterPolygonAxis(polygon, 0, clipLeft+clip.Width, false)
 		polygon = clipRasterPolygonAxis(polygon, 1, clipTop, true)
