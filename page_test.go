@@ -13298,3 +13298,66 @@ func TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T) {
 		t.Fatal("document did not commit after resolving protocol-relative CSS imports")
 	}
 }
+
+
+func TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports(t *testing.T) {
+	var mainHits, nestedHits atomic.Int32
+	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/styles/themes/theme dark.css":
+			mainHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/styles/themes/theme%20dark.css" {
+				t.Errorf("escaped main stylesheet path = %q, want /styles/themes/theme%%20dark.css", got)
+			}
+			_, _ = w.Write([]byte(`@import url("../tokens/color%20palette.css");`))
+		case "/styles/tokens/color palette.css":
+			nestedHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/styles/tokens/color%20palette.css" {
+				t.Errorf("escaped nested stylesheet path = %q, want /styles/tokens/color%%20palette.css", got)
+			}
+			_, _ = w.Write([]byte("p { color: navy; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cssServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = fmt.Fprintf(w, `@import url("%s/styles/themes/theme%%20dark.css");`, cssServer.URL)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+
+	if err := page.Navigate(context.Background(), originServer.URL+"/"); err != nil {
+		t.Fatalf("Navigate with percent-encoded recursive CSS import paths: %v", err)
+	}
+	if got := mainHits.Load(); got != 1 {
+		t.Fatalf("percent-encoded main stylesheet request count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Fatalf("percent-encoded nested stylesheet request count = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving percent-encoded CSS import paths")
+	}
+}
