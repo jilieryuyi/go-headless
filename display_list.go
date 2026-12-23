@@ -299,10 +299,15 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	borderBottom := box.Content.Y + box.Content.Height + box.PaddingBottom
 	outerWidth := box.BorderLeft + paddingBox.Width + box.BorderRight
 	outerHeight := box.BorderTop + paddingBox.Height + box.BorderBottom
+	// Horizontal edges own the four corner regions. Keep vertical edges
+	// inside the top/bottom border bands so adjacent side commands never
+	// overwrite one another at rectangular corners.
+	verticalEdgeY := borderTop + box.BorderTop
+	verticalEdgeHeight := paddingBox.Height
 	appendBorder("top", Rect{X: borderLeft, Y: borderTop, Width: outerWidth, Height: box.BorderTop}, box.BorderTop)
-	appendBorder("right", Rect{X: borderRight, Y: borderTop, Width: box.BorderRight, Height: outerHeight}, box.BorderRight)
+	appendBorder("right", Rect{X: borderRight, Y: verticalEdgeY, Width: box.BorderRight, Height: verticalEdgeHeight}, box.BorderRight)
 	appendBorder("bottom", Rect{X: borderLeft, Y: borderBottom, Width: outerWidth, Height: box.BorderBottom}, box.BorderBottom)
-	appendBorder("left", Rect{X: borderLeft, Y: borderTop, Width: box.BorderLeft, Height: outerHeight}, box.BorderLeft)
+	appendBorder("left", Rect{X: borderLeft, Y: verticalEdgeY, Width: box.BorderLeft, Height: verticalEdgeHeight}, box.BorderLeft)
 
 	if decoded, ok := images[box.sourceNode]; ok && strings.EqualFold(box.TagName, "img") && decoded != nil {
 		target := box.Content
