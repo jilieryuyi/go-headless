@@ -12624,3 +12624,17 @@ go test ./... -count=1 -v -timeout 300s
 git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2027 — CSS number regexp correction
+
+- [x] Fix decimal point escaping in the CSS number regexp; the previous pattern rejected valid decimal fractions.
+- [x] Verify main contains the HSLA empty-alpha rejection from Stage 2026.
+- [ ] Await user-local full-suite validation; reported HSLA failures may be from an older checkout.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source inspected; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
