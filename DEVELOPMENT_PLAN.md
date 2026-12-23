@@ -14989,3 +14989,13 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2178 — Prevent translucent overdraw on solid border corner diagonals (2026-12-23)
+
+- [x] Apply a consistent top-left fill rule to solid border-corner triangles after normalizing triangle winding.
+- [x] Ensure a pixel center on a shared diagonal is owned by only one adjoining triangle, preventing duplicate alpha compositing.
+- [x] Add a grouped raster regression covering the shared diagonal and pixels on both sides in the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
