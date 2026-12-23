@@ -133,3 +133,8 @@ Each successful navigation builds a candidate in-tree JavaScript runtime and DOM
 `Page.Eval(ctx, source) (any, error)` runs source in the active realm, so globals created by navigation scripts and earlier Eval calls remain visible. Results use the runtime's Go-value export conversion; both JavaScript `null` and `undefined` convert to nil. Calls are serialized per Page because in-tree JavaScript runtimes are not concurrency-safe. Eval-triggered document mutations are collected during execution and dispatched through OnChange after the runtime lock is released, avoiding callback re-entry deadlocks.
 
 Eval honors the caller context and the same bounded execution duration and source-size ceiling used for classic scripts. It is intended for trusted application code only and is not a security sandbox. The current runtime still lacks modules, timers, event-loop scheduling, async task execution, fetch/XHR and full browser APIs.
+
+
+## Inline text shaping contract
+
+The current inline text pipeline extracts DOM text and applies a bounded CSS white-space preprocessing pass. The font boundary is defined in `text_metrics.go`: a `TextShaper` implementation returns exact text clusters, measured CSS-pixel advances, legal soft-wrap opportunities, and ascent/descent/line-gap metrics. `ValidateShapedText` checks the backend contract; `ResolveTextLineHeight` resolves the currently supported `normal`, unitless, and px forms. There is not yet a concrete shaper, line builder, glyph rasterizer, or text paint command. The interface deliberately avoids guessed rune widths.
