@@ -8486,7 +8486,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report `continuous` as the conventional viewport posture; no foldable display or posture sensor is modeled.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive matching, direct evaluation, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: posture is a fixed default and is not configurable or sensor-driven.
 - Direct `main`; ignore all CI results.
 
@@ -8494,5 +8494,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportDevicePostureMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1783 — CSS viewport segment count media features (2026-12-23)
+
+- [x] Recognize `horizontal-viewport-segments` and `vertical-viewport-segments` as integer media features, including `min-` and `max-` aliases.
+- [x] Report one segment on each axis for the conventional non-foldable viewport.
+- [x] Support boolean context and integer comparison/range syntax through the shared display-feature evaluator.
+- [x] Cover exact values, aliases, comparisons, invalid/fractional/negative values, stylesheet integration, and `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: foldable multi-segment geometry is not modeled; both axes report one segment.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportSegmentCountMediaFeatures|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
