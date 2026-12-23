@@ -12408,6 +12408,15 @@ func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
 		{name: "escaped comma does not split media list", query: `print, screen\, screen`, width: 800, height: 600, want: false},
 		{name: "escaped comma cannot expose matching trailing alternative", query: `print, screen\, screen and (min-width: 600px)`, width: 800, height: 600, want: false},
 		{name: "commented comma and false alternatives remain false", query: "screen and ((min-width: 900px) or (orientation: portrait))/*, screen */, print", width: 800, height: 600, want: false},
+		{name: "false disjunction followed by false media type", query: "((min-width: 900px) or (orientation: portrait)), print", width: 800, height: 600, want: false},
+		{name: "false disjunction does not suppress later matching media type", query: "((min-width: 900px) or (orientation: portrait)), screen", width: 800, height: 600, want: true},
+		{name: "matching disjunction before nonmatching media type", query: "((min-width: 900px) or (orientation: landscape)), print", width: 800, height: 600, want: true},
+		{name: "invalid disjunction is isolated from later matching list item", query: "((min-width: 900px) or (unknown-feature: x)), screen", width: 800, height: 600, want: true},
+		{name: "invalid disjunction alone remains nonmatching", query: "((min-width: 900px) or (unknown-feature: x))", width: 800, height: 600, want: false},
+		{name: "independent disjunctions across list items", query: "((min-width: 900px) or (orientation: portrait)), ((min-width: 900px) or (color: 8))", width: 800, height: 600, want: true},
+		{name: "all disjunction list items remain false", query: "((min-width: 900px) or (orientation: portrait)), ((min-width: 900px) or (color: 0))", width: 800, height: 600, want: false},
+		{name: "media type conjunction with nested disjunction before list separator", query: "screen and ((min-width: 900px) or (orientation: landscape)), print", width: 800, height: 600, want: true},
+		{name: "nested disjunction after nonmatching media type", query: "print, ((min-width: 900px) or (orientation: landscape))", width: 800, height: 600, want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
