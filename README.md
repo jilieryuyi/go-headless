@@ -202,3 +202,8 @@ Use `Page.Screenshot()` to encode the current page using `RenderConfig.OutputFor
 ### Raster image input
 
 `DecodeRasterImage(data)` decodes PNG, JPEG, and GIF image data after validating the declared dimensions against the raster pixel budget. GIF currently returns its first frame. A `PaintImage` display-list command accepts a decoded `image.Image`, an output rectangle, and an optional source crop rectangle; the raster backend applies nearest-neighbor scaling, clipping, and alpha compositing. HTML `<img>` and CSS image-resource discovery/loading are not yet connected to this low-level raster API.
+
+
+### HTML image painting
+
+Navigation already discovers and fetches HTML `img[src]` resources through the shared bounded resource loader. Successfully decoded PNG, JPEG, and GIF (first frame) images are now retained on the candidate document and emitted as `PaintImage` commands for supported block-layout image boxes. Inline replaced-element layout, intrinsic sizing, and CSS `background-image` URL loading are not yet implemented.
