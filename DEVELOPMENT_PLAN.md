@@ -12210,12 +12210,28 @@ go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossB
 - [x] Assert consecutive spaces, tabs, and leading whitespace after a preserved segment break remain intact.
 - [x] Assert the segment break remains a hard-break item and all emitted items retain soft-wrap permission.
 - [x] Reuse `inline_text_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification of this new regression.
+- [x] User reported the complete Go test suite passes.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** The prior complete suite was reported passing by the user. Stage 2000 adds a new regression and has not been run remotely.
+**Validation:** User-local full-suite validation passed.
 
 ```powershell
 go test . -run '^TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2001 — Verify alpha preservation on a transparent raster canvas (2026-12-23)
+
+- [x] Add grouped raster regressions for half-alpha and quarter-alpha functional colors over the initially transparent canvas.
+- [x] Assert exact premultiplied RGBA channel values, including output alpha, to guard against accidental double-premultiplication or loss of transparency.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Test-only coverage added. Go tests were not run remotely.
+
+```powershell
+go test . -run '^TestRasterizeDisplayListAlphaPreservesTransparencyOnEmptyCanvas$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
