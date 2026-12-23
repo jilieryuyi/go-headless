@@ -11258,7 +11258,19 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add exact rational comparison for feature-first, value-first, and chained aspect-ratio range expressions.
 - [x] Preserve existing colon-form approximation compatibility.
 - [x] Add close-decimal and exponent-form regressions in the existing grouped test table.
-- [ ] Await user local focused/full test result.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1934 verified.
+- [x] Ignore CI completely.
+
+**Validation:** User-reported full-suite pass.
+
+
+### Stage 1935 — Exact CSS resolution exponent handling
+
+- [x] Parse resolution dimensions and unit conversions with exact rational arithmetic.
+- [x] Keep exponent values valid even when float64 would underflow or overflow.
+- [x] Keep dpcm compatibility tolerance, but evaluate it using rational arithmetic only.
+- [x] Add underflow/overflow regressions to the existing resolution test group.
+- [ ] Await user local test result.
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local test feedback.
