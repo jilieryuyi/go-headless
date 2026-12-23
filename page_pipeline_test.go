@@ -12331,3 +12331,30 @@ func TestCSSViewportRangeEqualityToleranceAtLargeRatios(t *testing.T) {
 		})
 	}
 }
+
+func TestCSSViewportRangeEqualityRejectsNearDistinctRatios(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		feature string
+		want    bool
+	}{
+		{name: "exact repeating ratio remains equal", feature: "(aspect-ratio = 4/3)", want: true},
+		{name: "nearby decimal ratio is not equal", feature: "(aspect-ratio = 1.33333333333334)", want: false},
+		{name: "nearby value first is not equal", feature: "(1.33333333333334 = aspect-ratio)", want: false},
+		{name: "nearby strict greater comparison remains true", feature: "(aspect-ratio > 1.33333333333334)", want: true},
+		{name: "nearby inclusive greater boundary remains true", feature: "(aspect-ratio >= 1.33333333333334)", want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); !got {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = false, want true", tc.feature)
+			}
+			if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q, 800, 600) = %v, want %v", tc.feature, got, tc.want)
+			}
+			query := "screen and " + tc.feature
+			if got := stylesheetMediaAppliesForViewport(query, 800, 600); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", query, got, tc.want)
+			}
+		})
+	}
+}
