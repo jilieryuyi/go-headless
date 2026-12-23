@@ -8326,3 +8326,66 @@ func TestRasterExactClippedPolygonAreaIsIdempotentForRepeatedPlanes(t *testing.T
 	}
 }
 
+// TestRasterExactClippedPolygonAreaHandlesVertexAndEdgeCoincidence covers cuts that pass through existing vertices or coincide
+// with polygon edges, including vertices created by earlier clipping passes.
+func TestRasterExactClippedPolygonAreaHandlesVertexAndEdgeCoincidence(t *testing.T) {
+	square := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 2, Y: 0},
+		{X: 2, Y: 2},
+		{X: 0, Y: 2},
+	}
+	tests := []struct {
+		name   string
+		planes []rasterExactClipPlane
+		want   float64
+	}{
+		{
+			name: "coincident lower edges and cuts through opposite vertices",
+			planes: []rasterExactClipPlane{
+				{axis: 0, boundary: 0, keepGreater: true},
+				{axis: 1, boundary: 0, keepGreater: true},
+				{axis: 0, boundary: 1, keepGreater: false},
+				{axis: 1, boundary: 1, keepGreater: false},
+			},
+			want: 1,
+		},
+		{
+			name: "cuts meet at a vertex created by prior clipping",
+			planes: []rasterExactClipPlane{
+				{axis: 0, boundary: 1, keepGreater: true},
+				{axis: 1, boundary: 1, keepGreater: true},
+				{axis: 0, boundary: 2, keepGreater: false},
+				{axis: 1, boundary: 2, keepGreater: false},
+			},
+			want: 1,
+		},
+		{
+			name: "edge coincident constraints preserve full polygon",
+			planes: []rasterExactClipPlane{
+				{axis: 0, boundary: 0, keepGreater: true},
+				{axis: 0, boundary: 2, keepGreater: false},
+				{axis: 1, boundary: 0, keepGreater: true},
+				{axis: 1, boundary: 2, keepGreater: false},
+			},
+			want: 4,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), square...)
+				if reverse {
+					for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+						points[left], points[right] = points[right], points[left]
+					}
+				}
+				got := rasterExactClippedPolygonArea(points, tc.planes)
+				if got != tc.want {
+					t.Errorf("reverse winding %v: area = %.17g, want %.17g", reverse, got, tc.want)
+				}
+			}
+		})
+	}
+}
+
