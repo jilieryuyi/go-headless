@@ -13881,13 +13881,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add equivalent scaled D50 white-point samples through Bradford adaptation.
 - [x] Assert neutral channel agreement within one output code value and monotonic red-channel luminance.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+### Stage 2099 — XYZ neutral gray quantization precision (2026-12-23)
+
+- [x] Add representative 8-bit gray levels spanning dark values, midtones, and highlights.
+- [x] Generate D65 and D50 XYZ inputs from the corresponding linear-light sRGB neutral values.
+- [x] Assert all three output channels remain within one 8-bit code value of the requested gray level.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Neutral-axis regression coverage committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** XYZ neutral-gray quantization regression coverage committed; awaiting user-local execution. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZColorSpacesNeutralAxisMonotonic$' -count=1 -v
+go test . -run '^TestParseRasterXYZColorSpacesNeutralGrayQuantization$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
