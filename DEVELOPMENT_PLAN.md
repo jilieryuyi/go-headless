@@ -11163,3 +11163,20 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1930 — Evaluate negative viewport length bounds in feature-first ranges (2026-12-23)
+
+- [x] Replace the blanket rejection of negative right-hand width/height range bounds with signed range parsing and normal comparison.
+- [x] Make feature-first negative bounds symmetric with the already-supported reversed form, preserving escaped units such as `-1r\\65 m`.
+- [x] Keep regression coverage in the existing `TestCSSViewportRangeComparisonOperandOrder` table; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
