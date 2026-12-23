@@ -7399,7 +7399,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover square-viewport orientation behavior and non-positive viewport dimensions.
 - [x] Verify negative CSS lengths and unsupported units fail closed.
 - [x] Reuse the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1712 is locally verified (2026-12-23).
 - Purpose: lock down comparison boundaries and fail-closed behavior in the bounded viewport media-query evaluator.
 - Production audit: preserve inclusive `min-/max-` comparisons, strict range operators, and rejection of invalid lengths or unavailable viewport dimensions.
 - Direct `main`; ignore all CI results.
@@ -7408,5 +7408,26 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportMediaFeatureThresholdBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1713 — Test CSS absolute length units and aspect-ratio boundaries (2026-12-23)
+
+- [x] Cover CSS absolute length conversions for `px`, `rem`, `em`, `in`, `cm`, `mm`, `q`, `pt`, and `pc` using equivalent 96 CSS-pixel values.
+- [x] Cover exact `aspect-ratio`, `min-aspect-ratio`, and `max-aspect-ratio` equality at 16:9.
+- [x] Verify values immediately above and below the ratio threshold for minimum and maximum features.
+- [x] Cover whitespace around ratio components and malformed, zero, negative, and non-numeric ratios.
+- [x] Verify aspect-ratio features fail closed when either viewport dimension is unavailable.
+- [x] Reuse the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: protect CSS absolute-unit normalization and ratio comparison boundaries without expanding the supported unit model.
+- Production audit: the viewport evaluator uses 96 CSS px per inch and rejects non-positive or non-finite ratio components and unavailable viewport dimensions.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
