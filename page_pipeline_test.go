@@ -1587,6 +1587,20 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			valid: true,
 		},
 		{
+			name: "escaped closing parenthesis does not change depth",
+			source: "screen\\) and print",
+			separator: "and",
+			want: []string{"screen\\)", "print"},
+			valid: true,
+		},
+		{
+			name: "escaped closing parenthesis inside nested group stays escaped",
+			source: "(feature: \\\\)) and print",
+			separator: "and",
+			want: []string{"(feature: \\\\))", "print"},
+			valid: true,
+		},
+		{
 			name: "hex escape optional whitespace does not create conjunction",
 			source: "screen\\61 nd and (min-width: 1px)",
 			separator: "and",
