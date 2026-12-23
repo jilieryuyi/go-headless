@@ -1954,7 +1954,7 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 		// approximations of repeating ratios (for example 1.3333333333 for 4/3).
 		// Keep that compatibility tolerance local to this legacy matching path;
 		// MQ4 range equality uses the tighter shared comparator below.
-		const ratioDecimalCompatibilityTolerance = 1e-9
+		const ratioDecimalCompatibilityTolerance = 1e-10
 		return math.Abs(actual-expected) <= ratioDecimalCompatibilityTolerance*math.Max(math.Abs(actual), math.Abs(expected))
 	}
 }
