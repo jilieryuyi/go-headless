@@ -120,6 +120,11 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 			atLineStart = false
 		}
 	}
+	// CSS pre-line discards collapsible whitespace at the end of the
+	// inline formatting context, just as it does at a preserved line break.
+	if pendingSpace && strings.EqualFold(trimCSSWhitespace(pendingStyle.WhiteSpace), "pre-line") {
+		pendingSpace = false
+	}
 	flushSpace()
 	return items
 }
