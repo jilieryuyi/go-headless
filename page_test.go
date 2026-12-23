@@ -13361,3 +13361,66 @@ func TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports(t *testing.T) 
 		t.Fatal("document did not commit after resolving percent-encoded CSS import paths")
 	}
 }
+
+
+func TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImportPaths(t *testing.T) {
+	var mainHits, nestedHits atomic.Int32
+	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/styles/theme#dark?v1.css":
+			mainHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/styles/theme%23dark%3Fv1.css" {
+				t.Errorf("escaped main stylesheet path = %q, want /styles/theme%%23dark%%3Fv1.css", got)
+			}
+			_, _ = w.Write([]byte("@import url(\"../tokens/color%3Bpalette.css\");"))
+		case "/tokens/color;palette.css":
+			nestedHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/tokens/color%3Bpalette.css" {
+				t.Errorf("escaped nested stylesheet path = %q, want /tokens/color%%3Bpalette.css", got)
+			}
+			_, _ = w.Write([]byte("p { color: maroon; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cssServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte("<!doctype html><html><head><link rel=\"stylesheet\" href=\"/root.css\"></head><body><p>ready</p></body></html>"))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = fmt.Fprintf(w, "@import url(\"%s/styles/theme%%23dark%%3Fv1.css\");", cssServer.URL)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+
+	if err := page.Navigate(context.Background(), originServer.URL+"/"); err != nil {
+		t.Fatalf("Navigate with escaped reserved characters in recursive CSS import paths: %v", err)
+	}
+	if got := mainHits.Load(); got != 1 {
+		t.Fatalf("escaped main stylesheet request count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Fatalf("escaped nested stylesheet request count = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving escaped reserved characters in CSS import paths")
+	}
+}
