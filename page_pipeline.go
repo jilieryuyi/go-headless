@@ -737,6 +737,12 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			if i+len(operator) > len(raw) || raw[i:i+len(operator)] != operator {
 				continue
 			}
+			// A keyword embedded in an ordinary identifier is not an operator.
+			// A preceding comment is deliberately not treated as an identifier
+			// byte: comments disappear but cannot manufacture required space.
+			if i > 0 && isCSSMediaIdentifierContinuation(raw[i-1]) {
+				continue
+			}
 			// Only inspect complete identifier tokens. Longer identifiers such
 			// as "android" and "order" are not media operators.
 			if i+len(operator) < len(raw) {
