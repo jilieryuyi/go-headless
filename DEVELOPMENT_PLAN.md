@@ -9688,3 +9688,19 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportColonRatioDecimalApproximationCompatibility|TestCSSViewportRangeEqualityRejectsNearDistinctRatios)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1849 — Correct aspect-ratio comparison expectations and widen legacy decimal compatibility (2026-12-23)
+
+- [x] Correct the near-distinct strict/inclusive greater-than test operands so the actual viewport ratio is mathematically greater than the bound.
+- [x] Preserve the near-distinct equality rejection cases in both operand orders.
+- [x] Widen only legacy colon-form decimal aspect-ratio approximation tolerance to `1e-9`; keep MQ4 range equality at `1e-15`.
+- [x] Keep legacy decimal compatibility separate from range comparison ordering and equality semantics.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportColonRatioDecimalApproximationCompatibility|TestCSSViewportRangeEqualityRejectsNearDistinctRatios|TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
