@@ -1058,6 +1058,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	}
 	if len(fields) == 5 {
 		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
+				return false
+			}
 			lower, lowerOK := cssViewportInteger(fields[0])
 			upper, upperOK := cssViewportInteger(fields[4])
 			return lowerOK && upperOK &&
@@ -1081,8 +1084,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 }
 
 func isCSSViewportComparisonOperator(operator string) bool {
+	// Media Queries Level 4 range syntax permits ordering comparisons.
+	// Equality is expressed with the colon form (feature: value), not "=".
 	switch operator {
-	case ">", ">=", "<", "<=", "=":
+	case ">", ">=", "<", "<=":
 		return true
 	}
 	return false
@@ -1250,6 +1255,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	// aspect-ratio values, including reversed and chained comparisons.
 	fields := strings.Fields(body)
 	if len(fields) == 3 {
+		if !isCSSViewportComparisonOperator(fields[1]) {
+			return false
+		}
 		if fields[0] == "aspect-ratio" {
 			actual, ok := cssViewportAspectRatio(width, height)
 			bound, valid := cssViewportRatio(fields[2])
