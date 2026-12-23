@@ -4305,6 +4305,26 @@ func TestRasterTriangleTopLeftCoverageIsScaleInvariant(t *testing.T) {
 	}
 }
 
+func TestRasterTriangleEdgeIsAntisymmetricForReversedEndpoints(t *testing.T) {
+	edges := []struct {
+		name string
+		a, b PaintPoint
+		p    PaintPoint
+	}{
+		{"shallow-positive", PaintPoint{X: 0, Y: 1}, PaintPoint{X: 4, Y: 1 + 1e-10}, PaintPoint{X: 2, Y: 1 + 5e-11}},
+		{"shallow-negative", PaintPoint{X: 0, Y: 1}, PaintPoint{X: 4, Y: 1 - 1e-10}, PaintPoint{X: 2, Y: 1 - 5e-11}},
+	}
+	for _, tc := range edges {
+		t.Run(tc.name, func(t *testing.T) {
+			forward := rasterTriangleEdge(tc.a, tc.b, tc.p.X, tc.p.Y)
+			reverse := rasterTriangleEdge(tc.b, tc.a, tc.p.X, tc.p.Y)
+			if reverse != -forward {
+				t.Fatalf("reversed edge values = (%g, %g), want exact opposites", forward, reverse)
+			}
+		})
+	}
+}
+
 func TestRasterTriangleTopLeftRuleAssignsSharedEdgesExactlyOnce(t *testing.T) {
 	edges := []struct {
 		name string
