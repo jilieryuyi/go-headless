@@ -837,7 +837,10 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	switch feature {
 	case "min-aspect-ratio": return actual >= expected
 	case "max-aspect-ratio": return actual <= expected
-	default: return math.Abs(actual-expected) <= 1e-9
+	default:
+		// Equality needs a relative tolerance: an absolute epsilon can make
+		// distinct small ratios compare equal merely because their scale is small.
+		return math.Abs(actual-expected) <= 1e-12*math.Max(math.Abs(actual), math.Abs(expected))
 	}
 }
 
