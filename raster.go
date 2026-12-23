@@ -497,7 +497,16 @@ func rasterExactClippedPolygonArea(points []PaintPoint, planes []rasterExactClip
 	twiceArea.Abs(&twiceArea)
 	twiceArea.Quo(&twiceArea, big.NewRat(2, 1))
 	area, _ := twiceArea.Float64()
-	if math.IsNaN(area) || math.IsInf(area, 0) {
+	if math.IsNaN(area) {
+		return 0
+	}
+	// The helper reports normalized coverage capped at one. A finite exact
+	// rational area can overflow float64 during conversion; that is saturated
+	// coverage, not an invalid or zero-area polygon.
+	if math.IsInf(area, 1) {
+		return 1
+	}
+	if math.IsInf(area, -1) {
 		return 0
 	}
 	return math.Min(1, area)
