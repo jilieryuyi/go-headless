@@ -6719,20 +6719,25 @@ func TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection(t *test
 				{X: -1, Y: 0},
 			}
 			for _, reverse := range []bool{false, true} {
-				input := append([]PaintPoint(nil), polygon...)
+				winding := append([]PaintPoint(nil), polygon...)
 				if reverse {
-					input[1], input[2] = input[2], input[1]
+					winding[1], winding[2] = winding[2], winding[1]
 				}
-				clipped := clipRasterPolygonAxis(input, 0, 0, true)
-				found := false
-				for _, point := range clipped {
-					if point.X == 0 && point.Y == tc.want {
-						found = true
-						break
+				for start := range winding {
+					input := append([]PaintPoint(nil), winding[start:]...)
+					input = append(input, winding[:start]...)
+					clipped := clipRasterPolygonAxis(input, 0, 0, true)
+					found := false
+					for _, point := range clipped {
+						if point.X == 0 && point.Y == tc.want {
+							found = true
+							break
+						}
 					}
-				}
-				if !found {
-					t.Errorf("reverse=%v: expected ties-to-even crossing (0, %.17g) not found: %+v", reverse, tc.want, clipped)
+					if !found {
+						t.Errorf("reverse=%v start=%d: expected ties-to-even crossing (0, %.17g) not found: %+v",
+							reverse, start, tc.want, clipped)
+					}
 				}
 			}
 		})
