@@ -438,24 +438,59 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
 	if style == "dotted" {
 		period, mark = 2*thickness, thickness
 	}
-	source := image.NewUniform(premultipliedRasterColor(col))
+	// Fractional dashed/dotted strips use the same 4×4 coverage grid as
+	// solid borders. Keep the integer pixel-center path unchanged.
+	fractional := command.Rect.X != math.Trunc(command.Rect.X) ||
+		command.Rect.Y != math.Trunc(command.Rect.Y) ||
+		command.Rect.Width != math.Trunc(command.Rect.Width) ||
+		command.Rect.Height != math.Trunc(command.Rect.Height)
+	clipActive := command.ClipRect != (Rect{})
+	if clipActive {
+		clip := command.ClipRect
+		fractional = fractional || clip.X != math.Trunc(clip.X) ||
+			clip.Y != math.Trunc(clip.Y) ||
+			clip.Width != math.Trunc(clip.Width) ||
+			clip.Height != math.Trunc(clip.Height)
+	}
+	sourceColor := premultipliedRasterColor(col)
+	right, bottom := command.Rect.X+command.Rect.Width, command.Rect.Y+command.Rect.Height
+	clipRight, clipBottom := command.ClipRect.X+command.ClipRect.Width, command.ClipRect.Y+command.ClipRect.Height
+	const samplesPerAxis = 4
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			axis, cross := float64(x)+0.5, float64(y)+0.5
-			if !horizontal {
-				axis, cross = cross, axis
+			coverage := 0
+			sampleCount := 1
+			if fractional { sampleCount = samplesPerAxis }
+			for sy := 0; sy < sampleCount; sy++ {
+				for sx := 0; sx < sampleCount; sx++ {
+					px, py := float64(x)+0.5, float64(y)+0.5
+					if fractional {
+						px = float64(x)+(float64(sx)+0.5)/samplesPerAxis
+						py = float64(y)+(float64(sy)+0.5)/samplesPerAxis
+					}
+					inside := px >= command.Rect.X && px < right && py >= command.Rect.Y && py < bottom
+					if clipActive {
+						inside = inside && px >= command.ClipRect.X && px < clipRight &&
+							py >= command.ClipRect.Y && py < clipBottom
+					}
+					if !inside { continue }
+					axis, cross := px, py
+					if !horizontal { axis, cross = py, px }
+					cross -= crossStart
+					phase := positiveModuloFloat(axis-axisStart, period)
+					paint := phase < mark
+					if style == "dotted" {
+						crossOffset := cross-thickness/2
+						paint = phase >= 0 && phase < thickness &&
+							math.Abs(crossOffset) <= (thickness-1)/2+0.5
+					}
+				if paint { coverage++ }
+				}
 			}
-			cross -= crossStart
-			phase := positiveModuloFloat(axis-axisStart, period)
-			paint := phase < mark
-			if style == "dotted" {
-				crossOffset := cross - thickness/2
-				paint = phase >= 0 && phase < thickness &&
-					math.Abs(crossOffset) <= (thickness-1)/2+0.5
-			}
-			if paint {
-				draw.Draw(dst, image.Rect(x, y, x+1, y+1), source, image.Point{}, draw.Over)
-			}
+			if coverage == 0 { continue }
+			denominator := sampleCount*sampleCount
+			covered := scalePremultipliedRasterColor(sourceColor, coverage, denominator)
+			draw.Draw(dst, image.Rect(x, y, x+1, y+1), &image.Uniform{C: covered}, image.Point{}, draw.Over)
 		}
 	}
 	return nil
