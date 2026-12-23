@@ -7358,7 +7358,7 @@ go test . -run '^TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases
 - [x] Include a print-only nested import and assert it is not fetched under the default screen navigation environment.
 - [x] Assert applicable imports are each fetched exactly once and the document commits.
 - [x] Reuse the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1710 is locally verified (2026-12-23).
 - Purpose: protect comma-list OR semantics in `stylesheetMediaAppliesForViewport` as used by recursive `@import` expansion, including avoiding fetches for non-matching nested media.
 - Production audit: media filtering occurs before URL resolution, import counting, and batch fetch; preserve that ordering for every recursive level.
 - Direct `main`; ignore all CI results.
@@ -7367,5 +7367,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateEvaluatesCSSImportMediaListsAtEveryRecursiveLevel$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1711 — Evaluate only/not media qualifiers in recursive CSS imports (2026-12-23)
+
+- [x] Add root-level imports qualified by `only screen` and `not print`, and verify both apply in the default screen environment.
+- [x] Add nested imports with the same qualifiers to verify qualifier handling remains consistent during recursive expansion.
+- [x] Add a nested `not screen` import and assert it is skipped without a network request.
+- [x] Assert all applicable stylesheet resources are fetched exactly once and navigation commits.
+- [x] Reuse the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: protect media-type qualifier semantics and negation at every recursive CSS import depth.
+- Production audit: `stylesheetMediaAppliesForViewport` strips the optional `only` modifier and negates each `not` clause before OR-ing comma-separated alternatives; preserve clause-local negation.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateEvaluatesOnlyAndNotQualifiersForRecursiveCSSImports$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
