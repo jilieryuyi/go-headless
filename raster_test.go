@@ -693,3 +693,21 @@ func TestParseRasterHueUnitAdjacency(t *testing.T) {
   })
  }
 }
+
+func TestParseRasterPercentageUnitAdjacency(t *testing.T) {
+ for _, input := range []string{
+  "rgb(50 % 0% 0%)", "rgb(0 0 0 / 50 %)",
+  "hsl(0, 100 %, 50%)", "hsl(0 100% 50 %)",
+  "hwb(0 0% 0% / 50 %)", "lab(50 % 0 0)",
+  "color(srgb 50 % 0 0)",
+ } {
+  t.Run(input, func(t *testing.T) {
+   if _, err := parseRasterColor(input); err == nil { t.Fatalf("expected error for %q", input) }
+  })
+ }
+ for _, input := range []string{"rgb(50% 0% 0% / 50%)", "hsl(0, 100%, 50%)"} {
+  t.Run(input, func(t *testing.T) {
+   if _, err := parseRasterColor(input); err != nil { t.Fatal(err) }
+  })
+ }
+}
