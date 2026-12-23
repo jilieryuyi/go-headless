@@ -24,7 +24,7 @@ It asserts that:
 - [x] Cover a redirect target matching an active ancestor URL.
 - [x] Verify request counts and retained cascade declarations.
 - [x] Reuse the existing test file; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] User reported full-suite verification passed (2026-12-23).
 - [x] CI ignored as requested.
 
 ## Verification
