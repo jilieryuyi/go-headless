@@ -15478,3 +15478,14 @@ Implementation progress: remote fix verified; user synchronized the checkout and
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: all four border directions are represented in the fractional exact-shading regression table; validation pending user execution.
+
+## Stage 2218 — Verify border-corner coverage under rotation and mirroring (2026-12-24)
+
+- [x] Add a fractional triangle regression that compares raster coverage after 90°, 180°, and 270° rotations.
+- [x] Add horizontal and vertical mirror comparisons, mapping every output pixel back to its source pixel.
+- [x] Use non-grid-aligned vertices so the test focuses on geometric coverage symmetry rather than shared-edge tie ownership.
+- [x] Reuse `raster_test.go`; no new test file and no production rasterizer change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: transformed-geometry regression coverage added; validation pending user execution.
