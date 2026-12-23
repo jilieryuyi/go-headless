@@ -1498,7 +1498,43 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 	// two comparison operators. Decode that span before whitespace tokenizing:
 	// the optional whitespace after a hexadecimal escape (for example,
 	// "\\72 esolution") terminates the escape but remains inside the identifier.
+	// Decode escaped dimension units in the two outer operands before
+	// whitespace tokenization. A hexadecimal escape's optional terminator
+	// whitespace belongs to the unit identifier (for example, "dp\70 x"),
+	// and must not split one range operand into multiple fields.
 	firstOperator := strings.IndexAny(raw, "<>=")
+	if firstOperator >= 0 {
+		firstOperatorEnd := firstOperator + 1
+		if firstOperatorEnd < len(raw) && raw[firstOperatorEnd] == '=' {
+			firstOperatorEnd++
+		}
+		relativeSecondOperator := strings.IndexAny(raw[firstOperatorEnd:], "<>=")
+		if relativeSecondOperator >= 0 {
+			secondOperator := firstOperatorEnd + relativeSecondOperator
+			leftStart, leftEnd := 0, firstOperator
+			for leftStart < leftEnd && isCSSMediaWhitespace(raw[leftStart]) {
+				leftStart++
+			}
+			for leftEnd > leftStart && isCSSMediaWhitespace(raw[leftEnd-1]) {
+				leftEnd--
+			}
+			rightStart, rightEnd := secondOperator+1, len(raw)
+			for rightStart < rightEnd && isCSSMediaWhitespace(raw[rightStart]) {
+				rightStart++
+			}
+			for rightEnd > rightStart && isCSSMediaWhitespace(raw[rightEnd-1]) {
+				rightEnd--
+			}
+			left, right := raw[leftStart:leftEnd], raw[rightStart:rightEnd]
+			if strings.Contains(left, "\\") {
+				left = cssViewportDecodeDimensionUnit(left)
+			}
+			if strings.Contains(right, "\\") {
+				right = cssViewportDecodeDimensionUnit(right)
+			}
+			raw = raw[:leftStart] + left + raw[leftEnd:rightStart] + right + raw[rightEnd:]
+		}
+	}
 	if firstOperator >= 0 {
 		firstOperatorEnd := firstOperator + 1
 		if firstOperatorEnd < len(raw) && raw[firstOperatorEnd] == '=' {
