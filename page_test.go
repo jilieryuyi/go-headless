@@ -13240,3 +13240,61 @@ func TestNavigateNormalizesDotSegmentsInNestedCSSImportURLs(t *testing.T) {
 		t.Fatal("document did not commit after resolving dot-segment relative CSS imports")
 	}
 }
+
+
+func TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T) {
+	var mainHits, nestedHits atomic.Int32
+	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/css/main.css":
+			mainHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("nested/theme.css");`))
+		case "/assets/css/nested/theme.css":
+			nestedHits.Add(1)
+			_, _ = w.Write([]byte("p { color: teal; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cssServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			protocolRelativeURL := strings.TrimPrefix(cssServer.URL, "http:")
+			_, _ = fmt.Fprintf(w, `@import url("%s/assets/css/main.css");`, protocolRelativeURL)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+
+	if err := page.Navigate(context.Background(), originServer.URL+"/"); err != nil {
+		t.Fatalf("Navigate with protocol-relative CSS import: %v", err)
+	}
+	if got := mainHits.Load(); got != 1 {
+		t.Fatalf("protocol-relative stylesheet request count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Fatalf("nested stylesheet request count on protocol-relative origin = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving protocol-relative CSS imports")
+	}
+}
