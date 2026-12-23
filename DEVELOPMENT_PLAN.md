@@ -5,9 +5,9 @@
 - [x] Include all four signed-zero X/Y representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every shared-edge sample.
-- [x] Reuse the existing \`raster_test.go\`; no new test file and no production-code change.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite verification.
-- [x] Direct \`main\`; ignore all CI results.
+- [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression covers 396 ownership decisions (11 subnormal/zero samples × 36 permutation pairs). Validation remains pending until the user reports local test results.
 
