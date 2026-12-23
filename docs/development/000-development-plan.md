@@ -13082,6 +13082,7 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 - [x] Add q/mm/cm/pt/pc exact-conversion cases to the existing length-equivalence tests.
 - [x] Cover scientific notation, signed significands, uppercase exponent/unit spelling, and a near-but-distinct negative case.
+- [x] Correct the escaped `em` fixture to compare 50em (800px), preserving the 16px-per-em conversion; no production fix was needed.
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
 - [ ] Await user local focused/full-suite validation.
 - [x] Ignore CI completely.
