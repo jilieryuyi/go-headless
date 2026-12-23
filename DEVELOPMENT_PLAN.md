@@ -8944,3 +8944,19 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1805 — Reconcile negative-dpi resolution range regression expectation (2026-12-23)
+
+- [x] Fix the stale `TestStylesheetMediaAppliesViewportRangesAndUnits` expectation for `(resolution >= -1dpi)` from false to true.
+- [x] Keep implementation semantics unchanged: CSS MQ4 defines resolution as false in the negative range for `=`, `<`, and `<=` comparisons against negative values; `>` and `>=` are true when the mathematical relationship holds.
+- [x] Keep the regression grouped in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local full-suite verification; the reported failure was an outdated expectation, not an implementation regression.
+- Specification: https://www.w3.org/TR/mediaqueries-4/#mq-range-context
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
