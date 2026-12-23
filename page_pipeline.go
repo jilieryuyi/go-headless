@@ -1026,6 +1026,13 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		name = cssViewportDeviceFeatureAlias(name)
+		// Resolution colon forms have their own syntax rule: every finite,
+		// non-zero resolution operand is valid, including negative values.
+		// Matching is handled separately by cssViewportResolutionMatches.
+		if name == "resolution" || name == "min-resolution" || name == "max-resolution" {
+			bound, valid := cssViewportResolution(value)
+			return valid && bound != 0
+		}
 		switch name {
 		case "min-width", "max-width", "width":
 			_, valid := cssViewportLength(value)
