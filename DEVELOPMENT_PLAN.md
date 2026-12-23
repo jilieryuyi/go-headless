@@ -15552,3 +15552,15 @@ Implementation progress: viewport-edge clipping now has explicit triangle covera
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: right/bottom viewport-edge clipping now has a dedicated coverage regression complementing Stage 2223; validation pending.
+
+
+## Stage 2225 — Preserve partial border-corner coverage when the viewport cuts an integer triangle (2026-12-24)
+
+- [x] Reproduce the failure where integer-aligned triangle vertices extend beyond the viewport and a viewport-edge pixel center lies exactly on the diagonal.
+- [x] Enable the existing 4×4 subpixel coverage path when any triangle vertex lies outside the destination viewport, even if all triangle and clip coordinates are integers.
+- [x] Preserve the ordinary pixel-center path for integer-aligned triangles fully contained by the viewport.
+- [x] Keep the regression in the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: viewport-truncated integer triangles now use subpixel area coverage; implementation 100%, local validation pending.
