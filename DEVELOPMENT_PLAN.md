@@ -15790,3 +15790,15 @@ Implementation progress: large-translation clipped-area and local-intersection r
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: both reported raster regressions addressed in the edge evaluator; user-local validation pending.
+
+
+## Stage 2245 — Resolve ambiguous triangle edges with exact float64 predicates (2026-12-24)
+
+- [x] Replace normalized determinant fallback for ambiguous cases with exact rational determinant-sign evaluation of the represented float64 coordinates.
+- [x] Preserve exact collinear zero so non-top-left boundary samples are excluded from fractional coverage.
+- [x] Add regressions for all three diagonal 4x4 sample positions and for all three edges at scale 1e160.
+- [x] Reuse the existing raster.go and raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: exact predicate fallback and focused regressions implemented; validation pending.
