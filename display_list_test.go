@@ -639,6 +639,28 @@ func TestCSSBackgroundPositionOffsets(t *testing.T) {
  for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { x,y:=cssBackgroundPositionOffset(tc.value,tc.width,tc.height,float64(tc.imageWidth),float64(tc.imageHeight)); if x!=tc.wantX || y!=tc.wantY { t.Errorf("offset=(%v,%v), want (%v,%v)",x,y,tc.wantX,tc.wantY) } }) }
 }
 
+func TestCSSBackgroundPositionEdgeOffsets(t *testing.T) {
+	cases := []struct {
+		name, value string
+		wantX, wantY float64
+	}{
+		{name: "four value right bottom offsets", value: "right 10px bottom 20px", wantX: -4, wantY: -14},
+		{name: "four value left bottom offsets", value: "left 10px bottom 20px", wantX: 10, wantY: -14},
+		{name: "four value reversed axis order", value: "bottom 5px right 2px", wantX: 4, wantY: 1},
+		{name: "percentage edge offsets", value: "right 25% bottom 50%", wantX: 4.5, wantY: 3},
+		{name: "three value horizontal edge offset", value: "right 10px bottom", wantX: -4, wantY: 6},
+		{name: "three value vertical edge offset", value: "top 5px left", wantX: 0, wantY: 5},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			x, y := cssBackgroundPositionOffset(tc.value, 10, 8, 4, 2)
+			if x != tc.wantX || y != tc.wantY {
+				t.Errorf("offset for %q = (%v, %v), want (%v, %v)", tc.value, x, y, tc.wantX, tc.wantY)
+			}
+		})
+	}
+}
+
 func TestRasterizeCSSBackgroundPosition(t *testing.T) {
  tile:=image.NewRGBA(image.Rect(0,0,1,1)); tile.Set(0,0,color.RGBA{R:255,A:255})
  x,y:=cssBackgroundPositionOffset("right bottom",3,2,1,1)
