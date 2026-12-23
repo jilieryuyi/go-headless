@@ -15950,3 +15950,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
 - [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
 - [Stage 1806 record](development/1806-cached-css-import-depth-limit.md)
+
+## Current incremental focus — CSS Media Queries Level 4 (Stage 1863)
+
+The current detailed work queue and per-item verification state are maintained in the root `DEVELOPMENT_PLAN.md`. The latest increment extends recursive unary-`not` regression coverage for nested conditions, boolean composition, case-insensitive keywords, and fail-closed unknown features. Tests remain grouped in `page_pipeline_test.go`; local focused/full-suite verification is awaiting user output. Continue on `main` and ignore CI entirely.
