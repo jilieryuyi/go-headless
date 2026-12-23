@@ -10499,7 +10499,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover hexadecimal CSS escapes with optional whitespace terminators and escaped non-matching values.
 - [x] Verify syntax recognition, direct feature matching, and stylesheet media application through the existing `TestCSSViewportEscapedMediaFeatureIdentifiersAndValues` test in `page_pipeline_test.go`.
 - [x] Keep all tests in the existing module test file; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed; CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10507,5 +10507,24 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^TestCSSViewportEscapedMediaFeatureIdentifiersAndValues$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1896 — Decode CSS escapes in media-query length dimension units (2026-12-23)
+
+- [x] Identify that media-query length parsing accepted ordinary unit suffixes but did not decode CSS escapes inside dimension-token unit identifiers.
+- [x] Decode an escaped unit identifier only after locating the complete leading CSS number token; preserve the numeric parser and unit conversion rules.
+- [x] Add colon-form and range-form regressions for escaped `px` units, including an escape whose terminating whitespace is consumed as part of the identifier.
+- [x] Reuse the existing media-query range and length test groups in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- Stage 1895 full-suite verification: user reports `go test ./... -count=1 -v -timeout 300s` passed; marked complete.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
