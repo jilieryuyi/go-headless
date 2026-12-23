@@ -13029,3 +13029,77 @@ func TestNavigateResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects
 		t.Fatal("document did not commit after resolving the multi-hop redirected stylesheet's relative import")
 	}
 }
+
+func TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL(t *testing.T) {
+	var firstAliasHits, secondAliasHits, intermediateHits, finalHits atomic.Int32
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/assets/css/shared.css" {
+			http.NotFound(w, r)
+			return
+		}
+		finalHits.Add(1)
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		_, _ = w.Write([]byte("p { color: red; }"))
+	}))
+	defer finalServer.Close()
+
+	intermediateServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/hop.css" {
+			intermediateHits.Add(1)
+			http.Redirect(w, r, finalServer.URL+"/assets/css/shared.css", http.StatusFound)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer intermediateServer.Close()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/first.css"); @import url("/second.css");`))
+		case "/first.css":
+			firstAliasHits.Add(1)
+			http.Redirect(w, r, intermediateServer.URL+"/hop.css", http.StatusFound)
+		case "/second.css":
+			secondAliasHits.Add(1)
+			http.Redirect(w, r, finalServer.URL+"/assets/css/shared.css", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with two aliases resolving to the same final CSS URL: %v", err)
+	}
+	if got := firstAliasHits.Load(); got != 1 {
+		t.Fatalf("first redirect alias request count = %d, want 1", got)
+	}
+	if got := secondAliasHits.Load(); got != 1 {
+		t.Fatalf("second redirect alias request count = %d, want 1", got)
+	}
+	if got := intermediateHits.Load(); got != 1 {
+		t.Fatalf("intermediate redirect request count = %d, want 1", got)
+	}
+	if got := finalHits.Load(); got != 1 {
+		t.Fatalf("shared final stylesheet request count = %d, want 1 across both redirect chains", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after reusing the final stylesheet cache entry")
+	}
+}
