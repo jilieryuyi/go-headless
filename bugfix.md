@@ -5201,5 +5201,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Scope:** Strengthen CSS Media Queries resolution feature coverage at the identifier and range-token layers.
 - **Coverage added:** Escaped `resolution` in colon syntax, ascending and descending chained ranges, and escaped resolution units in chained range operands.
 - **Implementation:** Test-only unless the new cases expose a parser defect. Reuse `TestCSSViewportResolutionNegativeRange` in `page_pipeline_test.go`.
+- **Validation:** User reported `go test ./... -count=1 -v -timeout 300s` passed after adding the escaped cases. Closed.
+- **CI:** Ignored completely.
+
+
+### BF-199 — Escaped integer display-feature identifiers need colon and range coverage
+
+- **Scope:** Add regression coverage for CSS-escaped integer-valued display feature names across both colon syntax and range syntax.
+- **Coverage added:** Escaped `color`, `monochrome`, and `horizontal-viewport-segments`; includes a prefixed `min-monochrome` colon feature and signed integer operands.
+- **Implementation:** Test-only, reusing `TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries` and `TestCSSViewportIntegerDisplayFeatureColonSignedOperands` in `page_pipeline_test.go`.
 - **Validation:** Awaiting user local test result; do not claim a pass.
 - **CI:** Ignored completely.
