@@ -14555,10 +14555,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Preserve the viewport extent on an axis whose computed overflow remains visible, since raster output is already viewport-bounded.
 - [x] Intersect the axis-specific clip with inherited ancestor clips.
 - [x] Add grouped horizontal-only and vertical-only raster regressions in the existing `display_list_test.go`.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2142 — Validate CSS background-repeat layer grammar (2026-12-23)
@@ -14594,5 +14594,17 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Add grouped valid/invalid parser cases to existing `css_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2144 — Validate background-size layer grammar (2026-12-23)
+
+- [x] Validate each comma-separated background-size layer as one/two supported size components.
+- [x] Accept auto, cover, contain, non-negative px/percentage dimensions, and unitless zero.
+- [x] Reject mixed cover/contain dimensions, negative/non-finite values, unsupported units, excessive tokens, and empty layers.
+- [x] Strip CSS comments and add grouped parser regressions in existing css_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
