@@ -984,6 +984,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if body == "nav-controls" {
 		return true
 	}
+	// The output surface is a conventional rectangular raster viewport.
+	if body == "shape" {
+		return true
+	}
 	if actual, ok := cssViewportDisplayFeatureValue(body); ok {
 		return actual > 0
 	}
@@ -1043,6 +1047,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "0" || value == "1"
 		case "nav-controls":
 			return value == "none" || value == "back"
+		case "shape":
+			return value == "rect" || value == "round"
 		default:
 			if _, _, isDisplayFeature := cssViewportDisplayFeatureName(name); isDisplayFeature {
 				_, valid := cssViewportInteger(value)
@@ -1205,6 +1211,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if body == "resolution" {
 		return true
 	}
+	if body == "shape" {
+		return true // The renderer uses a rectangular output surface.
+	}
 	if actual, ok := cssViewportDisplayFeatureValue(body); ok {
 		return actual > 0
 	}
@@ -1299,6 +1308,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// This renderer has no visible browser chrome or discoverable back button.
 		if name == "nav-controls" {
 			return value == "none"
+		}
+		if name == "shape" {
+			return value == "rect"
 		}
 		if _, _, isDisplayFeature := cssViewportDisplayFeatureName(name); isDisplayFeature {
 			return cssViewportDisplayFeatureMatches(name, value)
