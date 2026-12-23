@@ -12196,26 +12196,6 @@ func TestCSSViewportTopLevelNotRequiresAvailableNestedValues(t *testing.T) {
 			if !cssViewportMediaConditionCanEvaluate(strings.TrimPrefix(tc.query, "not "), tc.width, tc.height) {
 				t.Fatalf("operand of %q should be syntactically valid", tc.query)
 			}
-			if tc.name == "escaped boolean feature identifier stage checks" {
-			if !cssMediaOperatorBoundariesValid(tc.query) {
-				t.Fatal("cssMediaOperatorBoundariesValid rejected escaped boolean feature query")
-			}
-			clauses, balanced := splitCSSMediaList(tc.query)
-			if !balanced || len(clauses) != 1 {
-				t.Fatalf("splitCSSMediaList(%q) = %#v, %v", tc.query, clauses, balanced)
-			}
-			parts := splitCSSMediaAnd(clauses[0])
-			if len(parts) != 2 || strings.TrimSpace(parts[0]) != "screen" {
-				t.Fatalf("splitCSSMediaAnd(%q) = %#v", clauses[0], parts)
-			}
-			feature := strings.TrimSpace(parts[1])
-			if !cssViewportFeatureCanEvaluate(feature, tc.width, tc.height) {
-				t.Fatalf("feature validation rejected %q", feature)
-			}
-			if !cssViewportFeatureMatches(feature, tc.width, tc.height) {
-				t.Fatalf("feature matching rejected %q", feature)
-			}
-		}
 		if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
 				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v",
 					tc.query, tc.width, tc.height, got, tc.want)
@@ -12267,7 +12247,6 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 		{name: "escaped nested not accepts non-matching feature", query: "screen and (n\\6ft (min-width: 900px))", width: 800, height: 600, want: true},
 		{name: "escaped nested not rejects unavailable value", query: "screen and (n\\6ft (min-width: 600px))", width: 0, height: 600, want: false},
 		{name: "escaped boolean feature identifier", query: "screen and (\\77 idth)", width: 800, height: 600, want: true},
-		{name: "escaped boolean feature identifier stage checks", query: "screen and (\\\\77 idth)", width: 800, height: 600, want: true},
 		{name: "escaped colon feature identifier", query: "screen and (min-\\77 idth: 600px)", width: 800, height: 600, want: true},
 		{name: "escaped feature identifier preserves comparison", query: "screen and (min-\\77 idth: 900px)", width: 800, height: 600, want: false},
 		{name: "escaped range feature identifier", query: "screen and (min-\\77 idth >= 600px)", width: 800, height: 600, want: true},
@@ -12276,6 +12255,26 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 		{name: "escaped range feature and escaped length unit", query: "screen and (min-\\77 idth >= 600p\\78)", width: 800, height: 600, want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.name == "escaped boolean feature identifier" {
+				if !cssMediaOperatorBoundariesValid(tc.query) {
+					t.Fatal("cssMediaOperatorBoundariesValid rejected escaped boolean feature query")
+				}
+				clauses, balanced := splitCSSMediaList(tc.query)
+				if !balanced || len(clauses) != 1 {
+					t.Fatalf("splitCSSMediaList(%q) = %#v, %v", tc.query, clauses, balanced)
+				}
+				parts := splitCSSMediaAnd(clauses[0])
+				if len(parts) != 2 || strings.TrimSpace(parts[0]) != "screen" {
+					t.Fatalf("splitCSSMediaAnd(%q) = %#v", clauses[0], parts)
+				}
+				feature := strings.TrimSpace(parts[1])
+				if !cssViewportFeatureCanEvaluate(feature, tc.width, tc.height) {
+					t.Fatalf("feature validation rejected %q", feature)
+				}
+				if !cssViewportFeatureMatches(feature, tc.width, tc.height) {
+					t.Fatalf("feature matching rejected %q", feature)
+				}
+			}
 			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
 				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v",
 					tc.query, tc.width, tc.height, got, tc.want)
