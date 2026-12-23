@@ -8071,7 +8071,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ensure feature-level negation does not turn an invalid orientation value into a match.
 - [x] Ensure unavailable viewport dimensions remain fail-closed under negation.
 - [x] Reuse `TestStylesheetMediaAppliesForViewport` in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - Implementation review: production matching already lowercases the complete feature expression and validates only `landscape`/`portrait`; this stage adds missing regression coverage without changing production behavior.
 - Direct `main`; ignore all CI results.
 
@@ -9318,7 +9318,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover color, monochrome, min-/max-prefixed features, and horizontal/vertical viewport-segment counts.
 - [x] Verify the stylesheet-level result so valid false matches are negated while syntax-invalid features remain invalid.
 - [x] Keep all cases in the existing `TestCSSViewportIntegerDisplayFeatureColonSignedOperands` test in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9334,7 +9334,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover `min-`/`max-` comparisons for horizontal and vertical viewport-segment counts under query-level `not`.
 - [x] Assert both true and false outcomes for valid feature expressions, including signed zero.
 - [x] Keep coverage in the existing `TestCSSViewportIntegerDisplayFeatureColonSignedOperands` test in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9350,7 +9350,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep boolean and colon-form range features syntactically valid when viewport dimensions are zero; matching remains false when no usable viewport exists.
 - [x] Apply the same separation to reversed comparisons and chained width/height/aspect-ratio ranges, including legacy device-dimension aliases.
 - [x] Add regression coverage to the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9366,7 +9366,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify deprecated `device-*` aliases retain the same syntax-validity and negation behavior.
 - [x] Ensure invalid feature names and malformed operands do not become matches through negation.
 - [x] Keep regression cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9382,7 +9382,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Prevent feature-level `not` and media-type-level `not` from inverting an unavailable viewport value into a match.
 - [x] Cover boolean, colon-form, reversed, chained, and legacy device-dimension features at zero-sized viewports.
 - [x] Correct Stage 1829 regression expectations: valid syntax with unavailable viewport values must fail closed under negation.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9889,7 +9889,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify `min-resolution` and `max-resolution` preserve the same narrow dpcm conversion-equivalence behavior.
 - [x] Cover exponent notation and case-insensitive resolution unit suffixes across legacy feature forms.
 - [x] Keep cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9907,7 +9907,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add uppercase and mixed-case nested `not` regressions, including an unknown-feature operand that must continue to fail closed.
 - [x] Keep all regressions in the existing `page_pipeline_test.go`; no new test file.
 - [x] Commit directly to `main`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - Ignore all CI results.
 
 PowerShell verification:
@@ -11369,7 +11369,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve valid signed-zero and negative subnormal length operands.
 - [x] Extend the existing `TestCSSViewportRangeLengthSignedZeroAndSubnormal` table with the malformed `-+0px` case alongside `--0px`.
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results completely; work directly on `main`.
 
 **Validation:** Fix and regression coverage committed; local test feedback pending.
@@ -11407,7 +11407,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Compare right-hand signed bounds using the parsed signed value, including negative zero and negative subnormal values.
 - [x] Preserve normal numeric comparison semantics: positive viewport dimensions are greater than negative bounds, while less-than comparisons remain false.
 - [x] Reuse `TestCSSViewportRangeLengthSignedZeroAndSubnormal` in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Fix committed; local test feedback pending.
@@ -11426,7 +11426,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Parse the signed bound with `cssViewportRangeLength` and compare it against the actual viewport dimension without dropping its sign.
 - [x] Support both feature-left and feature-right forms, including legacy device dimension aliases.
 - [x] Extend the existing signed-zero/subnormal test table with an exponent-form negative zero case.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Direct comparison path and regression case committed; local verification pending.
@@ -11443,7 +11443,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve the established signed-zero and negative-subnormal comparison cases.
 - [x] Keep reversed value-first comparisons on their existing signed-bound path.
 - [x] Reuse existing regressions for `-1px`, escaped `-1rem`, and signed subnormal values in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Production fix committed; local verification pending.
@@ -11460,7 +11460,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Validate the original negative RHS token by parsing its positive magnitude, so escaped units such as `-1r\\65 m` cannot bypass the ordinary-negative-bound rule.
 - [x] Preserve negative zero and representable negative subnormal range operands.
 - [x] Reuse the existing viewport range and operator-boundary tests; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Production fix committed; local verification pending.
@@ -11476,7 +11476,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Gate every viewport feature comparison through the shared runtime-value availability check before entering fast paths.
 - [x] Ensure zero-width/zero-height viewports fail closed consistently for feature-first, reversed, and chained comparisons.
 - [x] Reuse `cssViewportFeatureValueAvailable` rather than duplicating dimension checks across comparison branches.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Production fix committed; local verification pending.
@@ -11493,7 +11493,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep feature-first width/height comparisons fail-closed when the corresponding viewport dimension is zero.
 - [x] Keep ordinary non-range features and chained range expressions behind the shared availability check.
 - [x] Reuse existing reversed-negative-range and operator-boundary regressions; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Production fix committed; local verification pending.
@@ -11510,7 +11510,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve reversed comparisons such as `(-1px < height)` and chained comparisons such as `(-1px < width <= 0px)` at zero dimensions.
 - [x] Keep feature-first comparisons and unrelated feature forms behind the shared availability check.
 - [x] Reuse the existing reversed-negative-range and negative-lower-bound-chain tests; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Production fix committed; local verification pending.
@@ -11670,7 +11670,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover ascending, descending, feature-first, and value-first comparison paths for extreme converted values.
 - [x] Verify exponent overflow/underflow rejection at `±401` for `dpi`, `dpcm`, and `x`, complementing the existing `dppx` boundary cases.
 - [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; add no test file and make no production changes.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Regression cases committed; local verification pending.
@@ -11888,7 +11888,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Avoid flattening text around a block child that owns visible text; keep shaping scoped to that child subtree.
 - [x] Correct the TextRuns whitespace regression fixture to use actual HTML line breaks rather than literal backslash-n characters.
 - [x] Keep all regression tests in existing `layout_text_test.go` and `text_runs_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Changes committed; no tests run locally.
@@ -12048,7 +12048,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add mixed block-flow DisplayList coverage for pre-line text before a block child.
 - [x] Verify preserved line count, emitted text, line width, paint order, and block-flow positioning.
 - [x] Reuse `inline_text_test.go` and `display_list_test.go`; no additional test files.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Regression and formatter fix committed; Go tests were not run remotely. Await user-local validation.
@@ -12066,7 +12066,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Confirm the explicit newline then terminates the `two` line, leaving `three` as a third line.
 - [x] Correct the regression to assert all three lines, their text, preserved spaces, and contiguous vertical positions.
 - [x] Reuse the existing `display_list_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Assertion corrected based on the supplied failure output; Go tests were not run remotely.
@@ -12083,7 +12083,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add the same empty-text ascent/descent fixture already used by the pre-wrap integration test.
 - [x] Verify the pre-wrap test on `main` already expects three lines; the user's reported two-line assertion text is from an older local checkout and requires syncing to commit `56021b2`.
 - [x] Reuse existing `display_list_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Fixture correction committed; tests were not run remotely.
@@ -12102,7 +12102,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Change the integration fixture key from `three` to `three ` and provide separate word/space clusters with matching advances.
 - [x] Keep the regression's painted-text expectation unchanged; line construction remains responsible for trimming line-edge whitespace from visible paint output.
 - [x] Reuse `display_list_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Fixture updated based on the formatter's existing output contract. Go tests were not run remotely.
@@ -12122,7 +12122,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Update the existing formatter regression to expect `gamma` without a trailing space.
 - [x] Keep the pre-line DisplayList shaping fixture keyed by `three`, matching the corrected formatter output.
 - [x] Reuse `inline_text.go`, `inline_text_test.go`, and `display_list_test.go`; no new test files.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Code and regression expectations updated from source-level tracing. Tests were not run remotely.
@@ -12140,7 +12140,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Supply distinct word and space clusters (20px + 4px) so line construction can apply the appropriate line-edge whitespace behavior.
 - [x] Keep painted-text and line-fragment expectations unchanged; this is fixture coverage, not a change to visible whitespace semantics.
 - [x] Reuse the existing `display_list_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Updated both fixture maps from the common missing shaping request at item 2. Go tests were not run remotely.
@@ -12176,7 +12176,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Correct the pre-line fixture: terminal collapsible whitespace is discarded by `FormatTextRuns`, so the shaper lookup key must also be `three`.
 - [x] Remove the incorrect `three ` fixtures and their synthetic trailing-space clusters from both tests.
 - [x] Reuse `display_list_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** The reported item index maps to the third normalized inline item (the text after the hard break). Source inspection confirms its exact shaping input is `three`, not `three `. Go tests were not run remotely.
@@ -14072,7 +14072,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover each individual `none` component in OKLab and OKLCH.
 - [x] Compare every missing-component result with the corresponding explicit-zero input.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Regression test committed; awaiting user-local execution. CI intentionally ignored.
@@ -14090,7 +14090,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Clamp finite percentage alpha values to `[0, 100]` before 8-bit conversion.
 - [x] Continue rejecting malformed, NaN, and infinite alpha values.
 - [x] Reuse existing shared alpha parser; no additional test file.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Fix committed; awaiting user-local execution. CI intentionally ignored.
@@ -14107,7 +14107,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add direct unit coverage for finite numeric and percentage alpha clamping.
 - [x] Preserve rejection tests for malformed, NaN, infinite, and overflowing values.
 - [x] Include the alpha token and underlying parse error in Lab/LCH and OKLab/OKLCH failures for actionable diagnostics.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Diagnostic improvement and focused regression tests committed; awaiting user-local execution. CI intentionally ignored.
@@ -14124,7 +14124,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Remove out-of-range alpha values from HSL/Lab/OKLab malformed-input rejection tables; they are valid CSS values whose alpha is clamped.
 - [x] Add cross-syntax regression coverage for HSL, Lab, LCH, OKLab, OKLCH, and `color()`.
 - [x] Verify both lower and upper alpha clamping at parser integration level.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Test expectations corrected to match CSS alpha clamping; awaiting user-local execution. CI intentionally ignored.
@@ -14239,7 +14239,7 @@ Commands:
 - [x] Use decoded image dimensions as intrinsic width and height; fall back to valid HTML width/height attributes when no decoded image is available.
 - [x] Preserve the intrinsic aspect ratio when CSS supplies only width or only height.
 - [x] Add grouped layout regressions to the existing layout_test.go; no new test file.
-- [ ] User-local focused and full-suite verification.
+- [x] User reports focused/full-suite verification passed; the latest full-suite run covers the inline image sizing regression set.
 - [ ] Complete true inline line-box placement and mixed text/image horizontal flow; this increment exposes image geometry but does not claim full inline formatting.
 - [ ] Continue with CSS background-image URL discovery, bounded loading, and paint commands.
 - [x] Work directly on main; ignore CI.
@@ -14248,7 +14248,7 @@ Commands:
 ### Stage 2119 compile follow-up — unused import (2026-12-23)
 
 - [x] Remove the obsolete `image` import from `page.go`; decoded image storage is now accessed through `Document.setImageResource`, so the page implementation does not need the package directly.
-- [ ] User-local full-suite verification.
+- [x] User reports the full Go test suite passed.
 
 
 ### Stage 2119 follow-up — single-axis HTML image dimensions (2026-12-23)
@@ -14256,7 +14256,7 @@ Commands:
 - [x] Honor a lone HTML `width` attribute when decoded intrinsic height is unavailable.
 - [x] Honor a lone HTML `height` attribute when decoded intrinsic width is unavailable.
 - [x] Add grouped regressions to the existing `layout_test.go`.
-- [ ] User-local focused and full-suite verification.
+- [x] User reports focused/full-suite verification passed; the latest full-suite run covers the inline image sizing regression set.
 
 
 ## Stage 2120 — Preserve intrinsic height for inline replaced images (2026-12-23)
@@ -14265,7 +14265,7 @@ Commands:
 - [x] Trace the zero-height overwrite to emptyBlockSubtree: it treated childless replaced elements as empty blocks after intrinsic sizing had correctly computed their height.
 - [x] Exclude replaced image elements from empty-block margin-collapse classification; keep their intrinsic content height intact.
 - [x] Reuse the two existing inline-image regressions in layout_test.go; no new test file or duplicate test cases.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [ ] Continue with remaining inline replaced-element sizing cases and true inline line-box placement.
 - [x] Work directly on main; ignore all CI results.
 
@@ -14284,7 +14284,7 @@ Commands:
 - [x] Add a dedicated HTML image dimension parser and use it only for the HTML attributes.
 - [x] Explicitly prevent the final empty-block height cleanup from running on replaced images.
 - [x] Add parser boundary coverage to the existing `layout_test.go`; retain the grouped intrinsic sizing and single-axis attribute regressions.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [ ] Continue inline line-box placement and CSS background-image resource loading.
 - [x] Direct main-branch development; ignore all CI results.
 
@@ -14296,6 +14296,21 @@ Validation: Code and regression coverage committed; user-local verification pend
 - [x] Re-examine the two remaining single-axis failures after the HTML dimension parser was added.
 - [x] Make HTML presentational-dimension lookup explicitly scan the image node's own attributes rather than relying on the generic DOM attribute accessor.
 - [x] Extend the existing single-axis image regression to assert the parsed image node exposes the expected HTML attribute value before layout.
-- [ ] Await user-local focused and full-suite verification; the new assertion distinguishes HTML parsing/attribute retention from layout sizing.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed, including the parsed-attribute and single-axis layout regressions.
 - [ ] If attribute assertions pass but geometry fails, continue tracing the replaced-image width/height used-value path; if they fail, repair the HTML parser/DOM normalization boundary.
 - [x] Direct main branch; ignore CI.
+
+
+## Stage 2123 — CSS background-image resource discovery and paint (2026-12-23)
+
+- [ ] Discover `url()` image references from computed `background-image` values after all active embedded/external stylesheets and imports are prepared.
+- [ ] Resolve relative URLs against the stylesheet/document base URL with CSS string/URL escape handling and ignore unsupported image functions safely.
+- [ ] Deduplicate canonical image URLs while retaining every element that consumes the resource; preserve deterministic resource order.
+- [ ] Fetch through the existing bounded navigation resource pipeline and decode through the existing raster image decoder; failed optional background images remain non-fatal.
+- [ ] Store decoded background resources on the candidate Document so cancelled/superseded navigation cannot publish stale state.
+- [ ] Emit background PaintImage commands in correct element background paint order and clip to the supported background painting area.
+- [ ] Add discovery, URL resolution, fetch/decode, and raster pixel regressions to existing resource/display-list/raster test files; avoid new test files unless module separation requires them.
+- [ ] Run user-local focused and full-suite verification.
+- [x] Direct main branch; ignore CI.
+
+Next implementation increment: begin with CSS `url()` token extraction and base-URL resolution tests, then connect discovery/fetch and painting in bounded steps.
