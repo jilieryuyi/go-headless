@@ -16622,7 +16622,19 @@ Implementation progress: strengthens the polygon-representation invariant by rot
 - [x] Check each case with no clipping planes and with a finite bounded clipping region.
 - [x] Exercise both input winding directions.
 - [x] Keep tests in the existing `raster_test.go`; no production-code changes or additional test files.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a direct zero-area invariant. A degenerate input polygon must remain zero-area after clipping; finite half-plane intersections must not manufacture area from repeated, collinear, or otherwise lower-dimensional vertex sequences. This complements Stage 2304's zero-area intersection cases by testing degeneracy in the input polygon itself.
+
+
+## Stage 2309 — Reject non-finite coordinates in exact polygon clipping (2026-12-24)
+
+- [x] Validate every input vertex coordinate before converting it to `big.Rat`.
+- [x] Return zero for NaN and positive/negative infinity in either coordinate.
+- [x] Add regression cases for all six non-finite coordinate combinations, with and without clipping planes.
+- [x] Keep regression coverage in the existing `raster_test.go`; no additional test file.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: `big.Rat.SetFloat64` cannot represent NaN or infinities and returns nil for those inputs. The exact clipping helper now rejects such vertices before constructing rational points, preventing invalid rational state and potential nil dereferences. This makes the fallback's invalid-coordinate behavior explicit and consistent with the float polygon clipping helper.
