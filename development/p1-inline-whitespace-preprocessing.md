@@ -46,4 +46,4 @@ line-box records. Do not use a rune-count width approximation.
 
 ## Follow-up status
 
-`FormatTextRuns()` is now implemented in `inline_text.go`. Regression coverage includes cross-run whitespace collapsing, preserved whitespace and CR/LF/FF hard breaks, `pre-line`, `nowrap`, `pre`, unknown-mode fallback, and NBSP preservation. This remains preprocessing only: no glyph metrics, line breaking, or line boxes are produced. Local validation is still pending.
+`FormatTextRuns()` is now implemented in `inline_text.go`. Regression coverage includes cross-run whitespace collapsing, explicit `<br>` breaks, preserved whitespace and CR/LF/FF hard breaks, `pre-line`, `nowrap`, `pre`, unknown-mode fallback, and NBSP preservation. This remains preprocessing only: no glyph metrics, line breaking, or line boxes are produced. Local validation is still pending.
