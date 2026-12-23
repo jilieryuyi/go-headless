@@ -467,7 +467,12 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 	var rgb [3]uint8
 	var channels [3]float64
 	for i, field := range fields[1:] {
-		n, err := strconv.ParseFloat(field, 64)
+		// CSS color() permits percentages as well as normalized numbers.
+		number := field
+		percent := strings.HasSuffix(number, "%")
+		if percent { number = strings.TrimSuffix(number, "%") }
+		n, err := strconv.ParseFloat(number, 64)
+		if percent { n /= 100 }
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 1 {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
 		}
