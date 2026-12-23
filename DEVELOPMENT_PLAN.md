@@ -14898,3 +14898,13 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2169 — Align unsupported border-style regression with CSS support (2026-12-23)
+
+- [x] Update the unsupported-style regression to use `wavy`, which is not a valid CSS border style.
+- [x] Keep `groove` covered by the bevel-style raster tests as a supported style.
+- [x] Reuse the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
