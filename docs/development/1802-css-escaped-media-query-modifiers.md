@@ -17,12 +17,12 @@ Recognize valid CSS escapes in the leading `not` and `only` media-query modifier
 - [x] Recognize escaped `not` and `only` spellings.
 - [x] Cover matching and non-matching media types, repeated modifiers, and malformed escapes.
 - [x] Record the previous Stage 1801 full-suite pass reported by the user.
-- [ ] Verify this stage's changes with focused and full local tests.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after this stage.
 - [x] Commit directly to `main`; CI ignored.
 
 ## Verification
 
-The user reported the full suite passed after Stage 1801. That result predates Stage 1802 and is not counted as validation of this stage.
+User-reported validation: `go test ./... -count=1 -v -timeout 300s` — all tests passed (2026-12-23).
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers$' -count=50 -v -timeout 180s
