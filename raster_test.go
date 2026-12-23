@@ -5963,3 +5963,38 @@ func TestClipRasterPolygonAxisPreservesSubnormalCrossing(t *testing.T) {
 	}
 }
 
+func TestClipRasterPolygonAxisRejectsNonFiniteGeometry(t *testing.T) {
+	valid := []PaintPoint{
+		{X: -1, Y: -1},
+		{X: 2, Y: -1},
+		{X: 2, Y: 2},
+		{X: -1, Y: 2},
+	}
+	invalidPoints := []struct {
+		name  string
+		point PaintPoint
+	}{
+		{name: "nan x", point: PaintPoint{X: math.NaN(), Y: 0}},
+		{name: "nan y", point: PaintPoint{X: 0, Y: math.NaN()}},
+		{name: "positive infinity", point: PaintPoint{X: math.Inf(1), Y: 0}},
+		{name: "negative infinity", point: PaintPoint{X: 0, Y: math.Inf(-1)}},
+	}
+	for _, tc := range invalidPoints {
+		t.Run(tc.name, func(t *testing.T) {
+			polygon := append([]PaintPoint(nil), valid...)
+			polygon[1] = tc.point
+			if got := clipRasterPolygonAxis(polygon, 0, 0, true); got != nil {
+				t.Fatalf("non-finite polygon returned partial geometry: %+v", got)
+			}
+		})
+	}
+	for _, boundary := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if got := clipRasterPolygonAxis(valid, 0, boundary, true); got != nil {
+			t.Errorf("non-finite boundary %v returned geometry: %+v", boundary, got)
+		}
+	}
+	if got := clipRasterPolygonAxis(valid, 2, 0, true); got != nil {
+		t.Errorf("invalid axis returned geometry: %+v", got)
+	}
+}
+
