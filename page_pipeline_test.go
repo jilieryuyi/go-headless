@@ -12157,8 +12157,8 @@ func TestCSSViewportNestedMediaConditionOperatorPrecedence(t *testing.T) {
 		{name: "comments inside nested feature names preserve matching", query: "screen and ((min-width: 600px) and ((orient/* feature */ation: landscape) or (color: 8)))", want: true},
 		{name: "closing parenthesis may directly precede nested operators", query: "screen and ((min-width: 600px)and ((orientation: landscape)or (color: 8)))", want: true},
 		{name: "closing parenthesis may directly precede disjunction keyword", query: "screen and ((min-width: 900px)or (orientation: landscape))", want: true},
-		{name: "comments allow adjacent conjunction and opening parenthesis", query: "screen and ((min-width: 600px)/* left */and/* right */(orientation: landscape))", want: true},
-		{name: "comments allow adjacent disjunction and opening parenthesis", query: "screen and ((min-width: 900px)/* left */or/* right */(orientation: landscape))", want: true},
+		{name: "comments do not replace required whitespace after conjunction", query: "screen and ((min-width: 600px)/* left */and/* right */(orientation: landscape))", want: false},
+		{name: "comments do not replace required whitespace after disjunction", query: "screen and ((min-width: 900px)/* left */or/* right */(orientation: landscape))", want: false},
 		{name: "adjacent identifier remains unsplit across comments", query: "screen and ((min-width: 600px)/* join */andrew (orientation: landscape))", want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
