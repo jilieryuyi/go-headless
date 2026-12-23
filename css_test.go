@@ -30656,3 +30656,36 @@ func TestComputedStyleIgnoresTemplateContainedStyles(t *testing.T) {
 		t.Fatalf("template style leaked into live document: color = %q, want initial black", got)
 	}
 }
+
+
+func TestCSSBackgroundAttachmentValueValidation(t *testing.T) {
+	valid := []string{
+		"scroll", "fixed", "local", "FIXED",
+		"fixed, scroll", "local, fixed, scroll",
+		"fixed /* layer one */, scroll",
+	}
+	for _, value := range valid {
+		if !validCSSPropertyValue("background-attachment", value) {
+			t.Errorf("valid background-attachment %q was rejected", value)
+		}
+		declarations := parseCSSDeclarations("background-attachment: " + value + ";")
+		if got, ok := declarations["background-attachment"]; !ok || got.value != value {
+			t.Errorf("declaration %q parsed as %#v (present=%v)", value, got, ok)
+		}
+	}
+
+	invalid := []string{
+		"", "none", "fixed scroll", "fixed,",
+		",scroll", "fixed,,scroll", "inherit, fixed",
+		"sticky", "viewport", "fixed, bogus",
+	}
+	for _, value := range invalid {
+		if validCSSPropertyValue("background-attachment", value) {
+			t.Errorf("invalid background-attachment %q was accepted", value)
+		}
+		declarations := parseCSSDeclarations("background-attachment: " + value + ";")
+		if _, ok := declarations["background-attachment"]; ok {
+			t.Errorf("invalid declaration %q was retained: %#v", value, declarations["background-attachment"])
+		}
+	}
+}
