@@ -714,6 +714,14 @@ func rasterTriangleExactEdgeSign(a, b PaintPoint, px, py float64) float64 {
 }
 
 func rasterTriangleContainsTopLeft(a, b, c PaintPoint, px, py float64) bool {
+	// Reject non-finite geometry and sample coordinates before applying the
+	// top-left rule. NaN comparisons are unordered, so allowing them into the
+	// edge loop could otherwise make boundary ownership decide the result.
+	for _, value := range [...]float64{a.X, a.Y, b.X, b.Y, c.X, c.Y, px, py} {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return false
+		}
+	}
 	for _, edge := range [][2]PaintPoint{{a, b}, {b, c}, {c, a}} {
 		start, end := edge[0], edge[1]
 		value := rasterTriangleEdge(start, end, px, py)
