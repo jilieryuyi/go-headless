@@ -7139,6 +7139,12 @@ func TestRasterTrianglePixelIntersectionAreaCombinesPixelAndClipRect(t *testing.
 		{name: "clip outside pixel", clip: Rect{X: 1, Y: 1, Width: 1, Height: 1}, active: true, want: 0},
 		{name: "clip tangent at pixel right edge", clip: Rect{X: 1, Y: 0, Width: 1, Height: 1}, active: true, want: 0},
 		{name: "zero width clip", clip: Rect{X: 0.25, Y: 0, Width: 0, Height: 1}, active: true, want: 0},
+		{name: "zero height clip", clip: Rect{X: 0, Y: 0.25, Width: 1, Height: 0}, active: true, want: 0},
+		{name: "negative width clip", clip: Rect{X: 0.75, Y: 0, Width: -0.5, Height: 1}, active: true, want: 0},
+		{name: "negative height clip", clip: Rect{X: 0, Y: 0.75, Width: 1, Height: -0.5}, active: true, want: 0},
+		{name: "NaN clip origin", clip: Rect{X: math.NaN(), Y: 0, Width: 1, Height: 1}, active: true, want: 0},
+		{name: "infinite clip origin", clip: Rect{X: 0, Y: math.Inf(1), Width: 1, Height: 1}, active: true, want: 0},
+		{name: "infinite clip extent", clip: Rect{X: 0, Y: 0, Width: math.Inf(1), Height: 1}, active: true, want: 0},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
