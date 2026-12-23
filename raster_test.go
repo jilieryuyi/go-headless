@@ -1644,3 +1644,54 @@ func TestParseRasterXYZNeutralGrayscaleRamp(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterColorFunctionMissingComponentsAcrossSpaces verifies that
+// missing color() channels and alpha resolve to zero in every supported space.
+func TestParseRasterColorFunctionMissingComponentsAcrossSpaces(t *testing.T) {
+	spaces := []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
+		"rec2020", "xyz", "xyz-d65", "xyz-d50",
+	}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for channel := 0; channel < 3; channel++ {
+				for _, tc := range []struct {
+					name, zero string
+				}{
+					{"number", "0"},
+					{"percentage", "0%"},
+				} {
+					fields := []string{"0.2", "0.3", "0.4"}
+					if tc.name == "percentage" {
+						fields = []string{"20%", "30%", "40%"}
+					}
+					fields[channel] = "none"
+					missing := "color(" + space + " " + strings.Join(fields, " ") + ")"
+					fields[channel] = tc.zero
+					explicitZero := "color(" + space + " " + strings.Join(fields, " ") + ")"
+					gotMissing, err := parseRasterColor(missing)
+					if err != nil { t.Fatalf("parseRasterColor(%q): %v", missing, err) }
+					gotZero, err := parseRasterColor(explicitZero)
+					if err != nil { t.Fatalf("parseRasterColor(%q): %v", explicitZero, err) }
+					if gotMissing != gotZero {
+						t.Errorf("%s channel %d: none %q = %#v, zero %q = %#v", tc.name, channel+1, missing, gotMissing, explicitZero, gotZero)
+					}
+				}
+			}
+
+			withNone := "color(" + space + " 0.2 0.3 0.4 / none)"
+			withZero := "color(" + space + " 0.2 0.3 0.4 / 0)"
+			withoutAlpha := "color(" + space + " 0.2 0.3 0.4)"
+			gotNone, err := parseRasterColor(withNone)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", withNone, err) }
+			gotZero, err := parseRasterColor(withZero)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", withZero, err) }
+			gotDefault, err := parseRasterColor(withoutAlpha)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", withoutAlpha, err) }
+			if gotNone.A != 0 || gotZero.A != 0 || gotDefault.A != 255 {
+				t.Errorf("alpha none=%d explicit zero=%d omitted=%d; want 0, 0, 255", gotNone.A, gotZero.A, gotDefault.A)
+			}
+		})
+	}
+}
