@@ -14220,7 +14220,7 @@ Commands:
 
 - [x] Investigate `TestRasterizeDisplayListImageScalingCroppingAndAlpha`: the semi-transparent blue test pixel was constructed as `color.RGBA{B:255,A:128}`, which violates Go's premultiplied-alpha contract for `image.RGBA`.
 - [x] Correct the fixture to `image.NRGBA` / `color.NRGBA`, expressing straight-alpha blue as intended; keep the renderer's standard `draw.Over` compositing path unchanged.
-- [ ] User-local focused and full-suite test verification.
+- [x] User reports the full suite passed after the alpha fixture correction.
 
 
 
@@ -14229,7 +14229,7 @@ Commands:
 - [x] Centralize decoded image registration in `Document.setImageResource`, keeping DOM-node ownership and lazy map initialization inside Document.
 - [x] Update navigation's image response loop to use the Document setter; the `imageRequests` slice is only referenced inside its declaration/fetch scope.
 - [x] Remove the test's direct `xhtml` package dependency by using the Document setter after obtaining the queried node.
-- [ ] User-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed after the compile regression fixes.
 
 
 
