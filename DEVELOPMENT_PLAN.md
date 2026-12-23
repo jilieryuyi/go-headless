@@ -8394,7 +8394,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report `enabled`, reflecting that page JavaScript executes during navigation and browser event-loop checkpoints.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive matching, direct evaluation, stylesheet media integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: scripting capability is currently fixed to enabled; there is no browser option to disable JavaScript or restrict it to initial-only execution.
 - Direct `main`; ignore all CI results.
 
@@ -8402,5 +8402,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportScriptingMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1778 — CSS update media feature (2026-12-23)
+
+- [x] Record Stage 1777 complete after the user's reported full-suite pass.
+- [x] Recognize `update` with the discrete values `none`, `slow`, and `fast`.
+- [x] Report `fast` because the renderer supports prompt event-driven visual updates; it does not emulate slow-refresh or non-updating devices.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive matching, direct evaluation, stylesheet media integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: the feature describes the renderer's event-driven update capability, not a physical display refresh-rate measurement.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportUpdateMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
