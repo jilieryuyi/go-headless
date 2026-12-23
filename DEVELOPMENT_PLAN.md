@@ -15136,10 +15136,10 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add regression coverage for fully transparent corner colors over an opaque background.
 - [x] Cover both no-clip sentinel and a non-empty clip; compare complete pixel buffers.
 - [x] Reuse existing `raster_test.go`; production behavior unchanged.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user confirmation.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Bugfix 2117 — Keep near-zero-area test geometry inside paint bounds
@@ -15147,4 +15147,13 @@ Implementation progress: 100%; validation: pending user confirmation.
 - [x] Fix Stage 2190 test fixture: the third vertex exceeded the 4×4 paint rectangle, so validation rejected it before the area check.
 - [x] Use an interior near-collinear triangle with area below the rasterizer threshold.
 - [x] Preserve production bounds validation; no production code changes.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+
+## Stage 2192 — Verify translucent corner compositing over existing pixels (2026-12-24)
+
+- [x] Add a regression for a translucent solid corner over an opaque background, checking both covered and uncovered pixels.
+- [x] Reuse `raster_test.go`; no new test file or production behavior change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user confirmation.
