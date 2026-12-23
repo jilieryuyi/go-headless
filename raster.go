@@ -98,6 +98,9 @@ func parseRasterColor(s string) (color.RGBA, error) {
 	if strings.HasPrefix(s, "hwb(") {
 		return parseRasterHWB(s)
 	}
+	if strings.HasPrefix(s, "oklab(") || strings.HasPrefix(s, "oklch(") {
+		return parseRasterOKLab(s)
+	}
 	if strings.HasPrefix(s, "lab(") || strings.HasPrefix(s, "lch(") {
 		return parseRasterLab(s)
 	}
@@ -472,6 +475,64 @@ func parseRasterLab(s string) (color.RGBA, error) {
 		R: encode(3.2409699419*xd - 1.5373831776*yd - 0.4986107603*zd),
 		G: encode(-0.9692436363*xd + 1.8759675015*yd + 0.0415550574*zd),
 		B: encode(0.0556300797*xd - 0.2039769589*yd + 1.0569715142*zd),
+		A: opacity,
+	}, nil
+}
+
+// parseRasterOKLab converts CSS OKLab/OKLCH to clipped encoded sRGB.
+func parseRasterOKLab(s string) (color.RGBA, error) {
+	bad := func() (color.RGBA, error) { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+	if !strings.HasSuffix(s, ")") { return bad() }
+	body := strings.TrimSpace(s[strings.IndexByte(s, '(')+1:len(s)-1])
+	alpha := ""
+	if i := strings.IndexByte(body, '/'); i >= 0 {
+		alpha = strings.TrimSpace(body[i+1:])
+		body = strings.TrimSpace(body[:i])
+		if alpha == "" || strings.Contains(alpha, "/") { return bad() }
+	}
+	f := strings.Fields(body)
+	if len(f) != 3 { return bad() }
+	number := func(v string, scale float64) (float64, bool) {
+		if strings.HasSuffix(v, "%") { v = strings.TrimSuffix(v, "%"); scale /= 100 } else { scale = 1 }
+		n, err := strconv.ParseFloat(v, 64)
+		n *= scale
+		return n, err == nil && !math.IsNaN(n) && !math.IsInf(n, 0)
+	}
+	l, ok := number(f[0], 1)
+	if !ok { return bad() }
+	l = math.Max(0, math.Min(1, l))
+	a, ok := number(f[1], 0.4)
+	if !ok { return bad() }
+	var b float64
+	if strings.HasPrefix(s, "oklch(") {
+		h, err := parseRasterHue(f[2])
+		if err != nil || math.IsNaN(h) || math.IsInf(h, 0) { return bad() }
+		chroma := math.Max(0, a)
+		a, b = chroma*math.Cos(h*math.Pi/180), chroma*math.Sin(h*math.Pi/180)
+	} else {
+		b, ok = number(f[2], 0.4)
+		if !ok { return bad() }
+	}
+	opacity := uint8(255)
+	if alpha != "" {
+		var err error
+		opacity, err = parseRasterAlpha(alpha)
+		if err != nil { return bad() }
+	}
+	ll := l + 0.3963377774*a + 0.2158037573*b
+	mm := l - 0.1055613458*a - 0.0638541728*b
+	ss := l - 0.0894841775*a - 1.2914855480*b
+	ll, mm, ss = ll*ll*ll, mm*mm*mm, ss*ss
+	encode := func(v float64) uint8 {
+		if math.IsNaN(v) || v <= 0 { return 0 }
+		if v >= 1 { return 255 }
+		if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
+		return uint8(math.Round(v*255))
+	}
+	return color.RGBA{
+		R: encode(4.0767416621*ll - 3.3077115913*mm + 0.2309699292*ss),
+		G: encode(-1.2684380046*ll + 2.6097574011*mm - 0.3413193965*ss),
+		B: encode(-0.0041960863*ll - 0.7034186147*mm + 1.7076147010*ss),
 		A: opacity,
 	}, nil
 }
