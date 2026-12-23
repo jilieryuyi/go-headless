@@ -2315,3 +2315,58 @@ func TestParseRasterRGBColorSpacesPreserveNeutralAxis(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterRGBTransferCurvePrimaryMonotonicity verifies that each
+// supported RGB encoding remains monotonic along its primary axes around
+// low-end transfer-curve transitions. Checking all three axes catches channel
+// ordering mistakes that neutral-only samples cannot expose.
+func TestParseRasterRGBTransferCurvePrimaryMonotonicity(t *testing.T) {
+	type boundary struct {
+		space  string
+		values [3]string
+	}
+	boundaries := []boundary{
+		{space: "srgb", values: [3]string{"0.040449", "0.04045", "0.040451"}},
+		{space: "srgb-linear", values: [3]string{"0.0031307", "0.0031308", "0.0031309"}},
+		{space: "display-p3", values: [3]string{"0.040449", "0.04045", "0.040451"}},
+		{space: "a98-rgb", values: [3]string{"0.0099999", "0.01", "0.0100001"}},
+		{space: "prophoto-rgb", values: [3]string{"0.0312499", "0.03125", "0.0312501"}},
+		{space: "rec2020", values: [3]string{"0.0812427582986352", "0.0812428582986352", "0.0812429582986352"}},
+	}
+	channelNames := []string{"red", "green", "blue"}
+	for _, boundary := range boundaries {
+		t.Run(boundary.space, func(t *testing.T) {
+			for primary := 0; primary < 3; primary++ {
+				t.Run(channelNames[primary], func(t *testing.T) {
+					var previous uint8
+					for sampleIndex, value := range boundary.values {
+						components := [3]string{"0", "0", "0"}
+						components[primary] = value
+						input := "color(" + boundary.space + " " +
+							components[0] + " " + components[1] + " " + components[2] + ")"
+						got, err := parseRasterColor(input)
+						if err != nil {
+							t.Fatalf("parseRasterColor(%q): %v", input, err)
+						}
+						channels := []uint8{got.R, got.G, got.B}
+						current := channels[primary]
+						if sampleIndex > 0 {
+							if current < previous {
+								t.Errorf("%s primary decreased across transfer boundary: %d -> %d (%q)",
+									channelNames[primary], previous, current, input)
+							}
+							if int(current)-int(previous) > 1 {
+								t.Errorf("%s primary jumped across transfer boundary: %d -> %d (%q)",
+									channelNames[primary], previous, current, input)
+							}
+						}
+						if got.A != 255 {
+							t.Errorf("opaque primary input alpha = %d, want 255", got.A)
+						}
+						previous = current
+					}
+				})
+			}
+		})
+	}
+}
