@@ -12402,6 +12402,8 @@ func TestNavigateEnforcesCSSImportDepthBoundary(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var stylesheetHits atomic.Int32
+			var hitMu sync.Mutex
+			stylesheetPaths := make(map[string]int)
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.URL.Path == "/" {
 					w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -12414,6 +12416,9 @@ func TestNavigateEnforcesCSSImportDepthBoundary(t *testing.T) {
 					return
 				}
 				stylesheetHits.Add(1)
+				hitMu.Lock()
+				stylesheetPaths[r.URL.Path]++
+				hitMu.Unlock()
 				w.Header().Set("Content-Type", "text/css; charset=utf-8")
 				if index < tc.deepest {
 					_, _ = fmt.Fprintf(w, `@import url("/s%d.css");`, index+1)
@@ -12443,7 +12448,7 @@ func TestNavigateEnforcesCSSImportDepthBoundary(t *testing.T) {
 				t.Fatalf("Navigate at exact depth limit: %v", err)
 			}
 			if got := stylesheetHits.Load(); got != tc.wantStyles {
-				t.Fatalf("stylesheet fetch count = %d, want %d", got, tc.wantStyles)
+				t.Fatalf("stylesheet fetch count = %d, want %d; per-path requests: %v", got, tc.wantStyles, stylesheetPaths)
 			}
 			if !tc.wantErr {
 				if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
