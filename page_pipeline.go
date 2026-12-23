@@ -1055,7 +1055,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "rect" || value == "round"
 		default:
 			if _, _, isDisplayFeature := cssViewportDisplayFeatureName(name); isDisplayFeature {
-				_, valid := cssViewportInteger(value)
+				_, valid := cssViewportMediaInteger(name, value)
 				return valid
 			}
 		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
@@ -1092,11 +1092,11 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return valid && width > 0 && height > 0
 		}
 		if _, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
-			_, valid := cssViewportInteger(fields[2])
+			_, valid := cssViewportMediaInteger(fields[0], fields[2])
 			return valid
 		}
 		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			_, valid := cssViewportInteger(fields[0])
+			_, valid := cssViewportMediaInteger(fields[2], fields[0])
 			return valid
 		}
 		if fields[0] == "resolution" || fields[2] == "resolution" {
@@ -1127,8 +1127,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 				!isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
 				return false
 			}
-			_, lowerOK := cssViewportInteger(fields[0])
-			_, upperOK := cssViewportInteger(fields[4])
+			_, lowerOK := cssViewportMediaInteger(fields[2], fields[0])
+			_, upperOK := cssViewportMediaInteger(fields[2], fields[4])
 			return lowerOK && upperOK
 		}
 	}
@@ -1173,11 +1173,11 @@ func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 			return false, false
 		}
 		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
-			bound, valid := cssViewportInteger(fields[2])
+			bound, valid := cssViewportMediaInteger(fields[0], fields[2])
 			return valid && cssViewportCompare(actual, fields[1], bound), true
 		}
 		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			bound, valid := cssViewportInteger(fields[0])
+			bound, valid := cssViewportMediaInteger(fields[2], fields[0])
 			return valid && cssViewportCompare(bound, fields[1], actual), true
 		}
 	}
@@ -1186,8 +1186,8 @@ func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 			if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
 				return false, true
 			}
-			lower, lowerOK := cssViewportInteger(fields[0])
-			upper, upperOK := cssViewportInteger(fields[4])
+			lower, lowerOK := cssViewportMediaInteger(fields[2], fields[0])
+			upper, upperOK := cssViewportMediaInteger(fields[2], fields[4])
 			return lowerOK && upperOK &&
 				cssViewportCompare(lower, fields[1], actual) &&
 				cssViewportCompare(actual, fields[3], upper), true
@@ -1484,8 +1484,24 @@ func cssViewportDisplayFeatureValue(name string) (float64, bool) {
 	}
 }
 
+
+func cssViewportMediaInteger(feature, raw string) (float64, bool) {
+	if isCSSViewportSegmentFeatureToken(feature) {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			return 0, false
+		}
+		value, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil {
+			return 0, false
+		}
+		return float64(value), true
+	}
+	return cssViewportInteger(raw)
+}
+
 func cssViewportDisplayFeatureMatches(name, raw string) bool {
-	bound, valid := cssViewportInteger(raw)
+	bound, valid := cssViewportMediaInteger(name, raw)
 	if !valid {
 		return false
 	}
