@@ -74,8 +74,8 @@ html, body { margin: 0; }
 	if outer[0].Kind != PaintBackground || outer[0].TagName != "div" || outer[0].Color != "red" {
 		t.Fatalf("outer background command = %+v", outer[0])
 	}
-	if outer[0].Rect.Width != 108 || outer[0].Rect.Height != 68 {
-		t.Fatalf("outer padding-box background rect = %+v, want 108x68", outer[0].Rect)
+	if outer[0].Rect.Width != 112 || outer[0].Rect.Height != 72 || outer[0].ClipRect != outer[0].Rect {
+		t.Fatalf("outer border-box background rect = %+v clip=%+v, want 112x72", outer[0].Rect, outer[0].ClipRect)
 	}
 	for i, side := range []string{"top", "right", "bottom", "left"} {
 		command := outer[i+1]
@@ -754,6 +754,66 @@ func TestCSSBackgroundSpaceAxis(t *testing.T) {
 				t.Fatalf("space axis=(gap %v, repeat %v, offset %v), want (%v,%v,%v)", gap, repeat, offset, tc.wantGap, tc.wantRepeat, tc.wantOffset)
 			}
 		})
+	}
+}
+
+
+func TestCSSBackgroundOriginAndClipGeometry(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0}
+.box{width:20px;height:10px;padding:4px;border:2px solid black;
+ background-color:red;background-image:url('/tile.png');
+ background-origin:content-box;background-clip:padding-box}
+</style></head><body><div class="box"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(100, 80)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 { t.Fatalf("layout boxes = %d, want 1", len(boxes)) }
+	tile := image.NewRGBA(image.Rect(0, 0, 2, 2))
+	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+	list := &DisplayList{Viewport: Rect{Width: 100, Height: 80}}
+	appendLayoutPaintCommands(list, boxes[0], collectCSSRules(doc), nil, map[*xhtml.Node][]image.Image{boxes[0].sourceNode: {tile}})
+	var background, imageCommand *PaintCommand
+	for i := range list.Items {
+		switch list.Items[i].Kind {
+		case PaintBackground: background = &list.Items[i]
+		case PaintImage: imageCommand = &list.Items[i]
+		}
+	}
+	if background == nil || imageCommand == nil { t.Fatalf("background commands missing: %+v", list.Items) }
+	if got, want := background.ClipRect, (Rect{X: 0, Y: 0, Width: 28, Height: 18}); got != want {
+		t.Fatalf("background color clip = %+v, want padding box %+v", got, want)
+	}
+	if got, want := imageCommand.Rect, (Rect{X: 6, Y: 6, Width: 20, Height: 10}); got != want {
+		t.Fatalf("background image positioning area = %+v, want content box %+v", got, want)
+	}
+	if got, want := imageCommand.ClipRect, (Rect{X: 0, Y: 0, Width: 28, Height: 18}); got != want {
+		t.Fatalf("background image clip = %+v, want padding box %+v", got, want)
+	}
+}
+
+func TestRasterizeBackgroundImageRespectsClipRect(t *testing.T) {
+	tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+	list := &DisplayList{
+		Viewport: Rect{Width: 6, Height: 6},
+		Items: []PaintCommand{{
+			Kind: PaintImage,
+			Rect: Rect{X: 1, Y: 1, Width: 4, Height: 4},
+			ClipRect: Rect{X: 2, Y: 2, Width: 2, Height: 2},
+			Image: tile, SourceRect: tile.Bounds(), TileImage: true, RepeatX: true, RepeatY: true,
+			TileWidth: 1, TileHeight: 1,
+		}},
+	}
+	got, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	for y := 0; y < 6; y++ {
+		for x := 0; x < 6; x++ {
+			_, _, _, alpha := got.At(x, y).RGBA()
+			inside := x >= 2 && x < 4 && y >= 2 && y < 4
+			if inside && alpha == 0 { t.Fatalf("pixel (%d,%d) was clipped inside clip rect", x, y) }
+			if !inside && alpha != 0 { t.Fatalf("pixel (%d,%d) escaped clip rect", x, y) }
+		}
 	}
 }
 
