@@ -6859,3 +6859,17 @@ PowerShell verification:
 go test . -run '^TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1686 follow-up — expose premature navigation completion (2026-12-23)
+
+- The user's subsequent full-suite run still reports no Fetch calls in `TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder`, even after making the root path explicit. This means the current failure output is masking an earlier `Navigate` return; the test previously waited until its deadline without checking the navigation result.
+- Updated the polling loop to check `navigationDone` while waiting for both sibling imports. If navigation exits early, the failure now reports the actual navigation error and the paths observed, instead of misleadingly reporting only an empty started-path list.
+- This is a diagnostic-strengthening correction in the existing `page_test.go`; no new test file and no production behavior change. Keep Stage 1686 validation pending until the focused test and full suite pass.
+
+Verification:
+
+```powershell
+go test . -run '^TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
