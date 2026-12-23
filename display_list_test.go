@@ -966,6 +966,48 @@ func TestDocumentDisplayListAppliesCSSBackgroundRepeatModes(t *testing.T) {
 }
 
 
+// Cover and contain sizing must resolve against the selected background positioning area
+// and carry the centered crop/letterbox offset into the paint command.
+func TestDocumentDisplayListAppliesCSSBackgroundCoverAndContain(t *testing.T) {
+	cases := []struct {
+		name, size string
+		wantWidth, wantHeight, wantX, wantY float64
+	}{
+		{name: "cover", size: "cover", wantWidth: 160, wantHeight: 80, wantX: -30, wantY: 0},
+		{name: "contain", size: "contain", wantWidth: 100, wantHeight: 50, wantX: 0, wantY: 15},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><head><style>
+				html,body{margin:0} #tile{width:100px;height:80px;
+				background-image:url('/tile.png');background-repeat:no-repeat;
+				background-size:`+tc.size+`;background-position:center center}
+			</style></head><body><div id="tile"></div></body></html>`))
+			if err != nil { t.Fatal(err) }
+			node := doc.QuerySelector("#tile").node
+			tile := image.NewRGBA(image.Rect(0, 0, 40, 20))
+			doc.setBackgroundImageResource(node, tile)
+			list, err := doc.DisplayList(100, 80)
+			if err != nil { t.Fatal(err) }
+			var command *PaintCommand
+			for i := range list.Items {
+				if list.Items[i].Kind == PaintImage && list.Items[i].TagName == "div" {
+					command = &list.Items[i]
+					break
+				}
+			}
+			if command == nil { t.Fatal("background image paint command not found") }
+			if command.TileWidth != tc.wantWidth || command.TileHeight != tc.wantHeight {
+				t.Errorf("tile size=(%v,%v), want (%v,%v)", command.TileWidth, command.TileHeight, tc.wantWidth, tc.wantHeight)
+			}
+			if command.TileOffsetX != tc.wantX || command.TileOffsetY != tc.wantY {
+				t.Errorf("tile offset=(%v,%v), want (%v,%v)", command.TileOffsetX, command.TileOffsetY, tc.wantX, tc.wantY)
+			}
+			if command.RepeatX || command.RepeatY { t.Errorf("cover/contain no-repeat metadata = (%v,%v), want (false,false)", command.RepeatX, command.RepeatY) }
+		})
+	}
+}
+
 // Zero-sized CSS background images are valid but have no painted area. They
 // must not fall back to the decoded image's intrinsic dimensions.
 func TestDocumentDisplayListSkipsZeroSizedCSSBackgroundImages(t *testing.T) {
