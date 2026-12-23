@@ -181,12 +181,13 @@ See [BF-196 Windows test-process exit diagnosis](development/196-windows-test-pr
 
 ## CSS media-query escaped range feature identifiers — BF-197
 
-**Status: implementation committed; local validation pending.**
+**Status: first tokenizer fix committed; follow-up regression reported; root cause isolation in progress.**
 
-- [x] Fix range-feature tokenization so whitespace consumed by a hexadecimal CSS escape terminates the escape but does not prematurely terminate an identifier when another name code point follows.
+- [x] Fix range-feature tokenization so whitespace consumed by a hexadecimal CSS escape does not prematurely terminate an identifier.
 - [x] Preserve boundaries before comparison operators and escaped dimension units.
 - [x] Add regression coverage for escaped forward, reversed, and chained feature identifiers, plus an escaped feature combined with an escaped length unit in the existing `page_pipeline_test.go`.
-- [ ] Await targeted and full-suite results from the user's Windows environment.
+- [x] Add stage-isolation assertions for decoded token output, syntax validation, and direct feature matching.
+- [ ] Use the user's next test output to determine whether failure is in token decoding/matching or outer media-query splitting/evaluation; then make a cause-specific fix.
 
 See [BF-197 escaped media range feature identifier fix](development/197-css-escaped-media-range-feature-identifiers.md).
 
