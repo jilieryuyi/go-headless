@@ -10568,7 +10568,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Trace failing range-chain cases to the length-unit decoder path: terminal hexadecimal escapes such as `p\\78` were passed to the shared identifier decoder without an explicit terminator.
 - [x] Supply a CSS whitespace terminator to the decoder and trim the decoded delimiter, preserving the resulting `px` unit.
 - [x] Reuse the existing `TestCSSViewportRangeChainOperatorValidation` cases; no new test file created.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 PowerShell verification:
 
@@ -10583,7 +10583,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Re-examine the repeated range-chain failure against the current `main` source; the previous change had left length parsing on a separate decoding path while the shared dimension-unit helper still decoded terminal hex escapes without a terminator.
 - [x] Route `cssViewportLength` through `cssViewportDecodeDimensionUnit` and make that helper supply a temporary CSS whitespace terminator before decoding the unit identifier.
 - [x] Keep the existing range-chain regression cases in `page_pipeline_test.go`; no additional test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 PowerShell verification:
 
@@ -10598,7 +10598,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Trace repeated escaped-length range failures to `cssViewportDecodeRangeFeatureIdentifiers`: the tokenizer consumed the hexadecimal escape's whitespace terminator but continued appending the following comparison operator to the same token.
 - [x] End the current operand token when `consumeCSSEscape` consumes a CSS whitespace terminator; the outer tokenizer then skips that separator and reads the comparison operator independently.
 - [x] Reuse `TestCSSViewportRangeChainOperatorValidation`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 PowerShell verification:
 
@@ -10643,7 +10643,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Apply the same decoding rule in syntax validation and runtime matching.
 - [x] Correct the CRLF regression fixture so the CSS hex escape `\\78` is followed by an actual CRLF terminator, not literal backslash-r/backslash-n escapes.
 - [x] Keep tests in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 Details: [Stage 1904 record](docs/development/1904-escaped-boolean-media-feature-and-crlf-range.md).
 
@@ -10679,7 +10679,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add escaped `only` and `not` modifier cases, including both negation outcomes.
 - [x] Cover escaped media type plus viewport-feature conjunction.
 - [x] Keep all cases in the existing `TestCSSViewportMediaListModifierCombinations` table; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 Details: [Stage 1906 record](docs/development/1906-escaped-media-types-and-modifiers.md).
 
@@ -10696,7 +10696,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reproduce the reported root cause from the failing assertion: a zero-length numeric prefix caused an early return before CSS identifier decoding.
 - [x] Allow `cssViewportDecodeDimensionUnit` to decode a standalone escaped unit while preserving complete dimension parsing.
 - [x] Reuse the existing range-chain stage-isolation assertions; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 Details: [Stage 1907 record](docs/development/1907-standalone-escaped-dimension-units.md).
 
@@ -10713,7 +10713,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Record that Stage 1907 did not resolve the repeated user-reported failure; Stage 1907 is not marked verified.
 - [x] Change dimension-unit decoding to pass the original escaped unit token directly to `decodeCSSIdentifier`, without synthetic trailing whitespace.
 - [x] Preserve optional numeric-prefix handling for standalone unit tokens and complete dimensions.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 Details: [Stage 1908 record](docs/development/1908-direct-terminal-unit-escape-decoding.md).
 
@@ -10729,7 +10729,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Trace the reported two-token result to a colon-form `min-width: 40p\\78` case.
 - [x] Restrict the five-token assertion to range expressions; colon-form features retain their correct two-token shape.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 Details: [Stage 1909 record](docs/development/1909-range-tokenization-assertion-scope.md).
 
@@ -10798,7 +10798,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the existing integer display colon signed-operand table with escaped feature names, including a `min-*` alias.
 - [x] Preserve positive/negative numeric boundaries and verify syntax validity, feature matching, and stylesheet application through the existing test helpers.
 - [x] Keep all additions in `page_pipeline_test.go`; no new test file and no production change unless a regression is exposed.
-- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10817,7 +10817,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve the complete second comparison operator, including inclusive `<=` and `>=`, while locating the right operand.
 - [x] Correct the form-feed regression fixture to contain actual U+000C CSS whitespace using Go's interpreted `\\f` escape, rather than CSS identifier escapes `\\for\\f`.
 - [x] Keep regression coverage in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10924,7 +10924,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify comments do not turn ordinary or escaped identifier fragments into logical operators.
 - [x] Cover escaped media-type identifiers adjacent to comments and preserve valid whitespace-separated operator cases.
 - [x] Keep tests in `page_pipeline_test.go`; no new test file and no production code change.
-- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10940,7 +10940,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Replace the escaped punctuation fixture with explicit CSS hexadecimal escapes for comma and parentheses, including their terminating whitespace.
 - [x] Balance both opening parentheses in the nested-comment fixture; the comment-contained closing parenthesis remains non-structural.
-- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 - Keep the correction in the existing `page_pipeline_test.go`; no new test file.
 
 
@@ -10950,13 +10950,13 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Correct the remaining escaped-comma/parentheses assertion to expect the original raw CSS source spelling. `splitCSSMediaTopLevel` is a lexical splitter and preserves source slices; it does not decode CSS identifiers or escapes.
 - [x] Keep the correction in `page_pipeline_test.go`; no production parser change and no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 ### Stage 1920 follow-up 2 — Correct escaped-token and nested-group assertions (2026-12-23)
 
 - [x] Correct the nested-comment expected segment to retain both structural closing parentheses.
 - [x] Use one CSS escape introducer in escaped media-type and identifier fixtures (not a doubled literal backslash).
 - [x] Assert lexical splitting behavior rather than treating a non-operator token sequence as a grammar error: escaped identifiers plus comments remain one unsplit segment.
-- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 - Existing test file only; no production code changes.
 
 
@@ -10965,7 +10965,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Fix the operator-boundary guard so it does not decode a media-type prefix ending immediately before a comment. CSS comments do not create token boundaries; an escaped prefix such as `s\\63 reen/**/and` continues into one identifier rather than becoming a media type followed by a logical operator.
 - [x] Retain the literal-token guard for cases such as `screen/**/and`, where the existing malformed-boundary regression remains applicable.
 - [x] Keep all regression coverage in `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; verified. CI ignored.
 
 
 ### Escaped media identifiers across CSS comments
@@ -10987,3 +10987,20 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reject escaped identifier + comment + `and(`/`or(` token joining | Implemented; validation pending | 100% implementation | Removed the overly narrow requirement that the escaped prefix decode to a recognized media type. Once comments are removed, the escaped identifier and operator spelling are one identifier; an immediately following `(` cannot repair the missing operator boundary. Covers space/tab/CRLF escape terminators. Local validation pending; CI ignored. |
+
+
+### Stage 1921 — Cover Tab and CRLF terminators in escaped media-feature identifiers and values (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportEscapedMediaFeatureIdentifiersAndValues` table with escaped feature-name and preference-value cases whose hexadecimal escapes terminate with Tab.
+- [x] Add equivalent CRLF-terminated hexadecimal escape cases, verifying CRLF is consumed as one CSS escape terminator.
+- [x] Keep coverage in `page_pipeline_test.go`; no new test file and no production-code change unless a regression exposes a parser defect.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportEscapedMediaFeatureIdentifiersAndValues$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
