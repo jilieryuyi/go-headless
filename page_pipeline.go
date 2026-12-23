@@ -1938,6 +1938,17 @@ func cssViewportResolutionCompareOne(raw string) (int, bool) {
 			continue
 		}
 		number := strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix))
+		// Use the same floating-point conversion as the legacy resolution
+		// parser for the deliberately tolerant dpcm compatibility case.
+		// Some decimal dpcm spellings are rounded approximations of 1dppx;
+		// the rational path below remains authoritative for all other values.
+		if unit.suffix == "dpcm" {
+			if parsed, err := strconv.ParseFloat(number, 64); err == nil &&
+				!math.IsNaN(parsed) && !math.IsInf(parsed, 0) &&
+				math.Abs(parsed*(2.54/96.0)-1) <= 1e-10 {
+				return 0, true
+			}
+		}
 		value, ok := new(big.Rat).SetString(number)
 		if !ok {
 			return 0, false
