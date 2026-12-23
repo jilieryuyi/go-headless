@@ -342,17 +342,61 @@ func cssBackgroundSpaceAxis(area, tile, positionedOffset float64) (gap float64, 
 }
 
 
-// cssBackgroundPositionOffset resolves the supported CSS background-position
-// subset against the free space between the positioning area and intrinsic tile.
+// cssBackgroundPositionOffset resolves one- through four-value background-position
+// syntax against the free space between the positioning area and the image tile.
 // Percentages apply to that free space, not to the area dimensions.
 func cssBackgroundPositionOffset(value string, areaWidth, areaHeight float64, imageWidth, imageHeight float64) (float64, float64) {
- parts := strings.Fields(strings.ToLower(trimCSSWhitespace(value)))
- if len(parts) == 0 { return 0, 0 }
- xPart, yPart := "50%", "50%"
- if len(parts) == 1 {
-  if parts[0] == "top" || parts[0] == "bottom" { yPart = parts[0] } else { xPart = parts[0] }
- } else { xPart, yPart = parts[0], parts[1] }
- return cssBackgroundPositionAxisOffset(xPart, areaWidth-float64(imageWidth)), cssBackgroundPositionAxisOffset(yPart, areaHeight-float64(imageHeight))
+	parts := strings.Fields(strings.ToLower(trimCSSWhitespace(value)))
+	freeX, freeY := areaWidth-imageWidth, areaHeight-imageHeight
+	if len(parts) == 0 {
+		return cssBackgroundPositionAxisOffset("0%", freeX), cssBackgroundPositionAxisOffset("0%", freeY)
+	}
+	if len(parts) <= 2 {
+		xPart, yPart := "50%", "50%"
+		if len(parts) == 1 {
+			if parts[0] == "top" || parts[0] == "bottom" { yPart = parts[0] } else { xPart = parts[0] }
+		} else { xPart, yPart = parts[0], parts[1] }
+		return cssBackgroundPositionAxisOffset(xPart, freeX), cssBackgroundPositionAxisOffset(yPart, freeY)
+	}
+
+	x, y := float64(0), float64(0)
+	xSet, ySet := false, false
+	for i := 0; i < len(parts); i++ {
+		part := parts[i]
+		switch part {
+		case "left", "right":
+			offset := "0"
+			if i+1 < len(parts) && cssBackgroundPositionIsOffset(parts[i+1]) { i++; offset = parts[i] }
+			x = cssBackgroundPositionEdgeOffset(part, offset, freeX)
+			xSet = true
+		case "top", "bottom":
+			offset := "0"
+			if i+1 < len(parts) && cssBackgroundPositionIsOffset(parts[i+1]) { i++; offset = parts[i] }
+			y = cssBackgroundPositionEdgeOffset(part, offset, freeY)
+			ySet = true
+		case "center":
+			if !xSet { x = freeX/2; xSet = true } else if !ySet { y = freeY/2; ySet = true }
+		default:
+			if !xSet { x = cssBackgroundPositionAxisOffset(part, freeX); xSet = true
+			} else if !ySet { y = cssBackgroundPositionAxisOffset(part, freeY); ySet = true }
+		}
+	}
+	if !xSet { x = freeX/2 }
+	if !ySet { y = freeY/2 }
+	return x, y
+}
+
+func cssBackgroundPositionIsOffset(value string) bool {
+	if value == "left" || value == "right" || value == "top" || value == "bottom" || value == "center" { return false }
+	if strings.HasSuffix(value, "%") || strings.HasSuffix(value, "px") { return true }
+	_, err := strconv.ParseFloat(value, 64)
+	return err == nil
+}
+
+func cssBackgroundPositionEdgeOffset(edge, offset string, freeSpace float64) float64 {
+	value := cssBackgroundPositionAxisOffset(offset, freeSpace)
+	if edge == "right" || edge == "bottom" { return freeSpace-value }
+	return value
 }
 
 func cssBackgroundPositionAxisOffset(value string, freeSpace float64) float64 {
