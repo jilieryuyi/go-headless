@@ -13066,3 +13066,13 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
 - [ ] Await user local focused/full-suite validation.
 - [x] Ignore CI completely.
+
+
+### Stage 1944 — CSS viewport length-unit normalization boundaries
+
+- [x] Add uppercase px/rem/in unit cases to the existing length-equivalence test group.
+- [x] Cover escaped px/rem/em units, operand order, and strict/inclusive equality behavior.
+- [x] Add a near-but-distinct uppercase-unit negative control.
+- [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
+- [ ] Await user local focused/full-suite validation.
+- [x] Ignore CI completely.
