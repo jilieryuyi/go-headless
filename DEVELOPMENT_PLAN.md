@@ -16471,7 +16471,20 @@ Stage 2297 follow-up (2026-12-24): the first exact-rational fallback still retur
 - [x] Make the new rectangle exercise both near and far boundaries on both axes while retaining the analytically expected triangular cap area.
 - [x] Check both triangle windings using the existing exact relative-area assertion.
 - [x] Keep the added case in the existing raster_test.go regression; do not create a test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the ULP fallback regression beyond the one-axis clip shapes. The corner fixture starts one ULP below the diagonal on the x-axis, clips from y=0.5, and uses finite far edges on both axes. Its surviving intersection remains a right triangle with area delta²/2. This checks that sequential clipping against multiple represented planes does not merge exact rational vertices or lose the positive area.
+
+
+
+## Stage 2299 — Exact clipped area is invariant to clipping-plane order (2026-12-24)
+
+- [x] Add a grouped regression for all 24 permutations of four near/far X/Y clip planes.
+- [x] Exercise one-ULP and eight-ULP diagonal slivers in both triangle windings.
+- [x] Assert the analytically expected positive area, not merely nonzero output.
+- [x] Reuse raster_test.go; do not create another test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: directly exercises the exact-rational clipping fallback with the same four represented clip boundaries in every possible order. This isolates the mathematical order-invariance contract from the production fast-path trigger and detects mutable-rational aliasing, duplicate-vertex, or boundary-intersection errors introduced by successive clipping passes.
