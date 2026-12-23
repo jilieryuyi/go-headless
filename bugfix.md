@@ -5946,3 +5946,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Existing fractional triangle test in `raster_test.go`; no new test file.
 - **Status:** Test expectation corrected and committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2107 — Border-corner triangle could escape its paint rectangle
+
+- **Problem:** Finite but out-of-rectangle triangle vertices could reach edge-function and subpixel calculations. Extremely large finite coordinates could also overflow the signed area calculation.
+- **Fix:** Require every triangle vertex to lie within the command's original paint rectangle and reject a non-finite computed area before rasterization.
+- **Coverage:** Add grouped left, right, top, and bottom out-of-bounds vertex cases to the existing `raster_test.go`; no new test file.
+- **Status:** Implementation and tests committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
