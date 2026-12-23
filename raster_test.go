@@ -3575,6 +3575,18 @@ func TestRasterizeDashedAndDottedBorders(t *testing.T) {
    clear:[]image.Point{{0,6},{1,9}},
   },
   {
+   name:"horizontal bottom dashed",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Y:7,Width:12,Height:2},Color:"red",BorderStyle:"dashed",BorderSide:"bottom"},
+   painted:[]image.Point{{0,7},{5,8},{10,7},{11,8}},
+   clear:[]image.Point{{6,7},{9,8}},
+  },
+  {
+   name:"vertical right dashed",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{X:7,Width:2,Height:12},Color:"blue",BorderStyle:"dashed",BorderSide:"right"},
+   painted:[]image.Point{{7,0},{8,5},{7,10}},
+   clear:[]image.Point{{7,6},{8,9}},
+  },
+  {
    name:"horizontal dotted",
    command:PaintCommand{Kind:PaintBorder,Rect:Rect{Y:3,Width:8,Height:2},Color:"green",BorderStyle:"dotted",BorderSide:"top"},
    painted:[]image.Point{{0,3},{1,4},{4,3},{5,4}},
