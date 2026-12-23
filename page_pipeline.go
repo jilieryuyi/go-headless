@@ -2235,7 +2235,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			actual = float64(height)
 		}
 		bound, valid := cssViewportRangeLength(rangeFields[2])
-		return valid && cssViewportCompare(actual, rangeFields[1], bound)
+		return valid && bound >= 0 && cssViewportCompare(actual, rangeFields[1], bound)
 	}
 	// Viewport-segment counts are range features and accept equality comparisons.
 	// Evaluate display-color ranges before the other range feature families.
