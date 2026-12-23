@@ -13246,6 +13246,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify each XYZ tristimulus channel accepts `none` as zero independently for `xyz-d65`, the `xyz` alias, and `xyz-d50`.
 - [x] Verify `none` alpha matches the omitted-alpha default in all three XYZ forms.
 - [x] Keep coverage in the existing raster_test.go; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZMissingComponents$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2066 — CSS XYZ neutral grayscale ramp (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2065.
+- [x] Add neutral-axis regression samples at encoded sRGB levels 32, 64, 128, 188, and 225.
+- [x] Exercise `xyz-d65`, the `xyz` alias, and Bradford-adapted `xyz-d50` at every level.
+- [x] Assert all three output channels remain equal and match the expected encoded gray value.
+- [x] Keep the regression in the existing raster_test.go; no new test file.
 - [ ] Await user-local focused and full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -13253,6 +13272,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZMissingComponents$' -count=1 -v
+go test . -run '^TestParseRasterXYZNeutralGrayscaleRamp$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
