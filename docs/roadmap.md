@@ -15558,7 +15558,7 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Distinguish `not (feature)` from query-level `not screen` | Implemented; local verification pending | 100% implementation | Feature-level negation applies only to the first feature condition. |
-| Preserve conjunction precedence for `not (A) and (B)` | Implemented; local verification pending | 100% implementation | Evaluates as `(!A) && B`, not `!(A && B)`. |
+| Enforce standalone feature-level `not` grammar | Implemented; local verification pending | 100% implementation | Rejects appended `and` conditions after feature-level `not`. |
 | Cover viewport and unavailable-dimension cases | Implemented; local verification pending | 100% implementation | Reuses the existing viewport test table. |
 | Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
 
