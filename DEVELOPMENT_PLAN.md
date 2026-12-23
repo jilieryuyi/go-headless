@@ -9119,6 +9119,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Exercise comparison operators and chained range syntax with uppercase units and feature names.
 - [x] Include equality-boundary and just-outside-boundary expectations at the 800×600 viewport and 1dppx output resolution.
 - [x] Keep regression cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1816 — Negative range operands and comparison direction (2026-12-23)
+
+- [x] Extend negative-resolution operand coverage to uppercase feature names, units, and chained comparisons.
+- [x] Verify directional comparison behavior against the renderer's fixed 1dppx resolution.
+- [x] Cover negative width bounds and ensure invalid negative viewport dimensions do not become matches.
+- [x] Cover query-level negation of negative-resolution comparisons.
+- [x] Keep regression cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
