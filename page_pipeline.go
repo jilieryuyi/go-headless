@@ -1024,7 +1024,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		case "overflow-inline":
 			return value == "none" || value == "scroll"
 		case "display-mode":
-			return value == "browser" || value == "minimal-ui" || value == "standalone" || value == "fullscreen" || value == "window-controls-overlay"
+			return value == "browser" || value == "minimal-ui" || value == "standalone" || value == "fullscreen" || value == "window-controls-overlay" || value == "picture-in-picture"
 		case "environment-blending":
 			return value == "opaque" || value == "additive" || value == "subtractive"
 		case "device-posture":
