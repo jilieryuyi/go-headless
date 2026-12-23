@@ -1213,6 +1213,30 @@ func TestParseRasterXYZD50D65EquivalentNeutralMidpoint(t *testing.T) {
 	}
 }
 
+// TestParseRasterXYZD50D65EquivalentChromaticSample verifies that a
+// non-neutral sRGB color represented under either XYZ reference white converts
+// back to the same RGB result after D50-to-D65 chromatic adaptation.
+func TestParseRasterXYZD50D65EquivalentChromaticSample(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"d65", "color(xyz-d65 0.284830765230 0.161664809902 0.141914004627)", color.RGBA{R: 204, G: 51, B: 102, A: 255}},
+		{"d50", "color(xyz-d50 0.295069360579 0.166134293550 0.106502683450)", color.RGBA{R: 204, G: 51, B: 102, A: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
 // TestParseRasterWideGamutNeutralRamps verifies neutral-channel preservation
 // and monotonic output across the supported wide-gamut RGB transfer pipelines.
 func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
