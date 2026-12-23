@@ -6062,3 +6062,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Change:** `clipRasterPolygonAxis` now calculates the crossing parameter and interpolated coordinate with `math/big.Rat` from the exact rational values of the represented float64 inputs, converting to float64 only once at the final coordinate. Exact arithmetic is only used for generated clipping intersections.
 - **Commit:** `deeea88d6955fd3c637aa98da4ea93959dad3af8`, directly on `main`.
 - **Validation:** User confirmed `go test ./... -count=1 -v -timeout 300s` passed. Marked validated. CI ignored.
+
+
+## Bugfix 2119 — Rounded crossing parameter shifted an intersection by one ULP
+
+- **Gap:** The exact-rational clipping implementation needed a focused regression proving that it rounds the final unconstrained coordinate only once.
+- **Fixture:** A represented-float64 edge whose rounded crossing parameter plus FMA yields `11885.092942591633`, while the correctly rounded exact rational intersection is `11885.092942591631`.
+- **Coverage:** `TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce` checks the exact expected coordinate for both polygon traversal directions in the existing `raster_test.go`.
+- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
+- **Previous fix validation:** User confirmed the full suite passed after commit `deeea88`, resolving the large-coordinate near-apex cap and pixel-split failures.
+- **CI:** Ignored completely.
