@@ -14006,3 +14006,72 @@ func TestCSSViewportLengthConversionPrecisionAndOverflow(t *testing.T) {
 		})
 	}
 }
+
+
+// TestPageWaitForSelectorFindsExistingElement verifies immediate selector resolution.
+func TestPageWaitForSelectorFindsExistingElement(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><button id="ready">go</button></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	element, err := page.WaitForSelector(context.Background(), "#ready")
+	if err != nil { t.Fatal(err) }
+	if got := element.TagName(); got != "button" { t.Fatalf("TagName() = %q, want button", got) }
+}
+
+// TestPageWaitForSelectorHonorsContextAndValidatesArguments covers cancellation
+// while waiting, nil contexts, and empty selectors.
+func TestPageWaitForSelectorHonorsContextAndValidatesArguments(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	if _, err := page.WaitForSelector(ctx, "#missing"); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("WaitForSelector missing selector error = %v, want deadline exceeded", err)
+	}
+	if _, err := page.WaitForSelector(nil, "#missing"); err == nil {
+		t.Fatal("WaitForSelector accepted nil context")
+	}
+	if _, err := page.WaitForSelector(context.Background(), " "); err == nil {
+		t.Fatal("WaitForSelector accepted an empty selector")
+	}
+}
+
+// TestPageClickDispatchesSyntheticBubblingEvent verifies click listeners and
+// documents that the API dispatches an event rather than native pointer input.
+func TestPageClickDispatchesSyntheticBubblingEvent(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><div id="parent"><button id="target">go</button></div><output id="result">0</output>
+<script>
+document.querySelector("#parent").addEventListener("click", function(event) {
+  if (event.target.id === "target") document.querySelector("#result").textContent = "clicked";
+});
+</script></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Click(context.Background(), "#target"); err != nil { t.Fatal(err) }
+	if got := page.Document().QuerySelector("#result").TextContent(); got != "clicked" {
+		t.Fatalf("click listener result = %q, want clicked", got)
+	}
+	if err := page.Click(context.Background(), "#missing"); err == nil {
+		t.Fatal("Click accepted a selector that matches no element")
+	}
+	if err := page.Click(nil, "#target"); err == nil {
+		t.Fatal("Click accepted nil context")
+	}
+}
