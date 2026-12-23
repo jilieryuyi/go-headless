@@ -14310,7 +14310,7 @@ Validation: Code and regression coverage committed; user-local verification pend
 - [x] Store decoded images on the candidate Document and associate shared URLs with every consuming element; publication remains gated by the existing navigation commit.
 - [x] Emit CSS background layers above background color and below borders/content, back-to-front, using the element padding box as the initial painting area.
 - [x] Add discovery and raster pixel/layer-order regressions to existing `page_pipeline_test.go` and `display_list_test.go`; no new test files.
-- [ ] Run user-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed, covering the background layer ordering regression.
 - [x] Fix compile-time byte/rune mismatch in the CSS `url()` scanner by explicitly converting byte values at both CSS name-character checks.
 - [x] Direct main branch; ignore CI.
 
@@ -14320,7 +14320,7 @@ Next implementation increment: correct relative URL resolution against external 
 ## Stage 2124 — CSS URL scanner compile correction (2026-12-23)
 
 - [x] Fix both `isCSSNameChar` calls in `parseCSSImageURLs` to pass rune values rather than bytes.
-- [ ] User-local full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed after the CSS URL scanner compile correction.
 - [x] Direct main branch; CI ignored.
 
 
@@ -14329,5 +14329,17 @@ Next implementation increment: correct relative URL resolution against external 
 - [x] Trace the blue-frontmost regression to a test fixture whose resource-association order did not match production discovery order.
 - [x] Preserve append-based storage in CSS discovery order (first declared/frontmost layer first).
 - [x] Correct the raster regression fixture to associate the first CSS layer before subsequent back layers; retain reverse display-list emission for source-over compositing.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed after correcting the layer-order regression fixture.
+- [x] Direct main branch; CI ignored.
+
+
+## Stage 2126 — Resolve CSS background URLs against stylesheet origins (2026-12-23)
+
+- [x] Retain the final URL for each prepared external stylesheet and the document URL for embedded style blocks.
+- [x] Attach stylesheet-origin metadata to collected CSS rules and identify the winning direct `background-image` declaration for each element.
+- [x] Resolve relative URLs from external stylesheet declarations against that stylesheet's final URL; keep inline declarations and inline style blocks anchored to the document URL.
+- [x] Add regression coverage for an external stylesheet URL and an inline-style override in the existing `page_pipeline_test.go`.
 - [ ] User-local focused and full-suite verification.
 - [x] Direct main branch; CI ignored.
+
+Known follow-up: imported stylesheet declarations are currently expanded into their parent stylesheet source; preserving each imported file's individual origin requires retaining import-source segments rather than flattening them.
