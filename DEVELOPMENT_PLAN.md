@@ -10092,7 +10092,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Restore valid reversed comparisons such as `-1px < width` and `-1px < height`.
 - [x] Keep comparison direction intact and retain rejection of `width >= -1px` / `height >= -1px`.
 - [x] Reuse existing tests in `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10110,7 +10110,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve signed bound parsing and source comparison direction (for example, `-1px < width`).
 - [x] Keep rejection of negative upper bounds such as `width >= -1px`.
 - [x] Reuse existing regression assertions in `page_pipeline_test.go`; no additional test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10127,7 +10127,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add grouped regression cases for all four comparison operators with a negative bound on the left of `width` and `height`.
 - [x] Cover zero-sized viewport dimensions against a negative lower bound.
 - [x] Keep the cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10135,5 +10135,23 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestStylesheetMediaAppliesForViewport)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1876 — Validate negative lower bounds in chained viewport ranges (2026-12-23)
+
+- [x] Add ascending and descending chained comparisons for both `width` and `height` with a negative lower bound.
+- [x] Cover zero-sized viewport dimensions with inclusive upper boundaries.
+- [x] Verify both feature evaluability and actual matching, including stylesheet media application.
+- [x] Reuse `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^(TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportRangeChainOperatorValidation)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
