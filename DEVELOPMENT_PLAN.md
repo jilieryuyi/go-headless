@@ -13376,10 +13376,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover low, midtone, and bright channel values in different channel positions to catch channel-order or per-channel transfer regressions.
 - [x] Assert exact 8-bit RGB output for both representations.
 - [x] Keep tests grouped in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** Regression cases committed; user-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
