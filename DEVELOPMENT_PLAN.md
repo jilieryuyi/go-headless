@@ -8172,21 +8172,6 @@ go test ./... -count=1 -v -timeout 300s
 PowerShell verification:
 
 ```powershell
-go test . -run '^TestStylesheetMediaAppliesForViewport
-
-PowerShell verification:
-
-```powershell
-go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
-go test ./... -count=1 -v -timeout 300s
-```
- -count=50 -v -timeout 180s
-go test ./... -count=1 -v -timeout 300s
-```
-
-PowerShell verification:
-
-```powershell
-go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
