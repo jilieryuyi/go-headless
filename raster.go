@@ -185,7 +185,7 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
 					factor = 0.65
 				}
 				shaded := premultipliedRasterColor(shadeRasterBorderColor(col, factor))
-				dst.SetRGBA(x, y, shaded)
+				draw.Draw(dst, image.Rect(x, y, x+1, y+1), &image.Uniform{C: shaded}, image.Point{}, draw.Over)
 			}
 		}
 		return nil
