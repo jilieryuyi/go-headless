@@ -12987,5 +12987,15 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Use exact rational arithmetic for MQ4 range operators, including reversed and chained comparisons.
 - [x] Keep colon-form compatibility unchanged.
 - [x] Add close-decimal/exponent regressions to `page_pipeline_test.go`.
-- [ ] Await user local test result; no Go tests run remotely.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1934 verified.
+- [x] Ignore CI completely.
+
+
+### Stage 1935 — Exact CSS resolution exponent handling
+
+- [x] Use rational parsing and unit conversion for resolution operands.
+- [x] Accept valid exponent values independently of float64 range; retain exact zero/sign semantics.
+- [x] Keep dpcm tolerance but remove floating-point shortcut.
+- [x] Add regressions in the existing `page_pipeline_test.go` resolution group.
+- [ ] Await user local validation; Go tests not run remotely.
 - [x] Ignore CI completely.
