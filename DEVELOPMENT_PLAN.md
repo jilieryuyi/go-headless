@@ -7482,7 +7482,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover chained ranges, strict and inclusive boundaries, reversed chained comparisons, and mixed inclusive bounds.
 - [x] Cover width and height features, unsupported operators, malformed chained equality, non-finite bounds, and unavailable viewport dimensions.
 - [x] Reuse the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1716 is locally verified (2026-12-23).
 - Purpose: verify Media Queries Level 4 comparison direction and inclusive/exclusive boundary semantics.
 - Production audit: the evaluator supports the five standard comparison operators and validates range operands before comparing; unsupported operators fail closed.
 - Direct `main`; ignore all CI results.
@@ -7491,5 +7491,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportRangeComparisonOperatorBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1717 — Validate CSS viewport length numeric tokens (2026-12-23)
+
+- [x] Enforce CSS number-token syntax before converting viewport length values; reject Go-specific hexadecimal float syntax.
+- [x] Preserve valid integers, decimals, explicit signs, scientific notation, and case-insensitive CSS units.
+- [x] Reject whitespace between the numeric token and its unit, malformed exponents, unitless values, unknown/duplicated units, and non-finite or out-of-range values.
+- [x] Cover zero and negative-zero values and verify fractional conversion precision.
+- [x] Reuse the existing `page_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: ensure viewport length parsing follows CSS numeric-token grammar rather than accepting every syntax supported by Go `strconv.ParseFloat`.
+- Production change: add a small CSS number-token validator and require the number and unit to be contiguous before parsing.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthNumberTokenGrammar$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
