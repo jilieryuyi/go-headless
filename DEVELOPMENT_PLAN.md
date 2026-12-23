@@ -10836,7 +10836,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Recompute the first comparison-operator position after escaped outer dimension units are decoded, before extracting and decoding the middle feature identifier.
 - [x] Correct the form-feed test's Go interpreted string to use single-backslash Go form-feed escapes, so the runtime query contains actual U+000C whitespace around the literal `or` operator.
 - [x] Keep both regressions in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23; Stage 1915 is verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 ```powershell
