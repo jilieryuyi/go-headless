@@ -13468,3 +13468,30 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionAlphaRoundingAndClamping$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2079 validation update — CSS color() alpha byte-rounding boundaries (2026-12-23)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 2079.
+- [x] Mark Stage 2079 implementation and full-suite validation complete.
+- [x] Continue without repeating the already-passed full suite.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+
+### Stage 2080 — Cross-function alpha byte-rounding consistency (2026-12-23)
+
+- [x] Add one grouped regression test to existing `raster_test.go` for RGB, HSL, HWB, Lab, LCH, OKLab, and OKLCH alpha handling.
+- [x] Cover values immediately below and above output-byte half-step thresholds 64, 128, and 192.
+- [x] Compare normalized numeric and percentage alpha forms across every function.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterAlphaByteRoundingAcrossColorFunctions$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
