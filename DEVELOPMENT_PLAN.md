@@ -7639,7 +7639,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep exact/effectively equal ratios stable across different numeric magnitudes.
 - [x] Add a regression where a very large viewport ratio is close to, but not equal to, 1/1 and must not match.
 - [x] Reuse the existing aspect-ratio table in page_test.go; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1724 is locally verified (2026-12-23).
 - Purpose: prevent the former absolute 1e-9 tolerance from treating distinct ratios as equal, especially when their difference is small relative to large viewport dimensions.
 - Production change: compare the absolute difference against 1e-12 times the larger ratio magnitude.
 - Direct main; ignore all CI results.
@@ -7648,5 +7648,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1725 — Apply case-insensitive matching to CSS media features (2026-12-23)
+
+- [x] Normalize media feature expressions to lowercase before evaluating feature names and values.
+- [x] Cover uppercase and mixed-case width feature names.
+- [x] Cover uppercase range-syntax feature names.
+- [x] Cover uppercase and mixed-case orientation keywords.
+- [x] Reuse the existing viewport media threshold table in page_test.go; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: CSS media feature names and keyword values are ASCII case-insensitive; reject no valid query merely because its casing differs.
+- Production change: lowercase the trimmed feature body before colon-form and range-form evaluation; numeric values and unit parsing remain compatible.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaFeatureThresholdBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
