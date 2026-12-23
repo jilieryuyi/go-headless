@@ -4320,10 +4320,10 @@ func TestRasterizeBorderCornerFractionalClipUsesSubpixelCoverage(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
 		Items: []PaintCommand{{
-			Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+			Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
 			ClipRect: Rect{X: 0.5, Y: 0.5, Width: 1, Height: 1},
 			Color: "red", BorderStyle: "solid",
-			BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
+			BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
 		}},
 	})
 	if err != nil {
