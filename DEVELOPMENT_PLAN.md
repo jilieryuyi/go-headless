@@ -1,3 +1,18 @@
+## Stage 2371 — Verify subnormal ownership on a slope-two shared diagonal (2026-12-24)
+
+- [x] Add a second diagonal shared-edge fixture with slope 2 rather than unit slope.
+- [x] Check every integer multiple from -7 through +7 of the smallest positive subnormal along the edge.
+- [x] Include all four signed-zero X/Y representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every shared-edge sample.
+- [x] Reuse the existing \`raster_test.go\`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Direct \`main\`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression covers 648 ownership decisions (18 subnormal/zero samples × 36 permutation pairs). Validation remains pending until the user reports local test results.
+
+---
+
 ## Stage 2370 — Cover subnormal samples around zero on a diagonal shared edge (2026-12-24)
 
 - [x] Add a diagonal shared-edge regression using the smallest positive and negative subnormal offsets around the origin.
@@ -5,11 +20,11 @@
 - [x] Include both +0/+0 and -0/-0 sample representations at the exact origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every tested shared-edge sample.
-- [x] Reuse the existing \`raster_test.go\`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification.
-- [x] Direct \`main\`; ignore all CI results.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 576 ownership decisions (16 subnormal/zero samples × 36 permutation pairs). Validation remains pending until the user reports local test results.
+Implementation progress: 100% test implementation. The regression covers 576 ownership decisions (16 subnormal/zero samples × 36 permutation pairs). Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
 ---
 
@@ -20,10 +35,10 @@ Implementation progress: 100% test implementation. The regression covers 576 own
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own the shared-edge sample for every combination.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 144 ownership decisions (4 signed-zero coordinate combinations × 36 permutation pairs). Validation remains pending until the user reports local test results.
+Implementation progress: 100% test implementation. The regression covers 144 ownership decisions (4 signed-zero coordinate combinations × 36 permutation pairs). Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
 ---
 
