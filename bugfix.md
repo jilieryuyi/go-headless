@@ -5849,3 +5849,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Scope:** The validator follows the currently implemented one- through four-token position subset; calc() and non-px units remain unsupported.
 - **Status:** Parser validation and tests committed to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2096 — Restore CSS background validator function boundaries
+
+- **Problem:** The background-position helper block was inserted before validCSSPropertyValue had closed, leaving subsequent validator functions nested in an unfinished function and causing Go syntax errors.
+- **Fix:** Keep background-position and background-size helpers at package scope; restore their dispatch inside validCSSPropertyValue after the container-type branch.
+- **Verification:** Source structure checked after the correction. Await the user's local full-suite run; no test command was rerun.
+- **CI:** Ignored completely.
