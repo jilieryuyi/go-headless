@@ -2,6 +2,8 @@ package goheadless
 
 import (
  "encoding/binary"
+ "bytes"
+ "image/png"
  "testing"
 )
 
@@ -187,7 +189,16 @@ func TestSFNTRasterizer(t *testing.T) {
  if mask.AlphaAt(5,-7).A!=255{t.Fatalf("interior=%v",mask.AlphaAt(5,-7))}
  empty,err:=s.RasterizeText("",style);if err!=nil||empty!=nil{t.Fatalf("empty=%v err=%v",empty,err)}
  if _,err=(SFNTRasterizer{}).RasterizeText("A",style);err==nil{t.Fatal("accepted nil font")}
- // Two oppositely wound rectangles: the inner contour must remain a hole.
+ // Exercise the same font through display-list compositing and PNG encoding.
+ list:=&DisplayList{Viewport:Rect{Width:20,Height:20},Items:[]PaintCommand{
+  {Kind:PaintBackground,Rect:Rect{Width:20,Height:20},Color:"white"},
+  {Kind:PaintText,Rect:Rect{X:2},Baseline:16,Text:"A",Color:"red",TextStyle:style},
+ }}
+ pngData,err:=EncodePNGWithText(list,s);if err!=nil{t.Fatal(err)}
+ img,err:=png.Decode(bytes.NewReader(pngData));if err!=nil{t.Fatal(err)}
+ red,green,blue,alpha:=img.At(7,9).RGBA()
+ if red!=65535||green!=0||blue!=0||alpha!=65535{t.Fatalf("PNG glyph pixel=%d,%d,%d,%d",red,green,blue,alpha)}
+  // Two oppositely wound rectangles: the inner contour must remain a hole.
  ring:=make([]byte,24+32)
  binary.BigEndian.PutUint16(ring,2)
  binary.BigEndian.PutUint16(ring[10:],3);binary.BigEndian.PutUint16(ring[12:],7)
