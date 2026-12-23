@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"testing"
 )
@@ -14,7 +15,7 @@ type fixtureTextShaper struct {
 func (s fixtureTextShaper) ShapeText(text string, style TextStyle) (ShapedText, error) {
 	if s.err != nil { return ShapedText{}, s.err }
 	result, ok := s.results[text]
-	if !ok { return ShapedText{}, errors.New("missing shaping fixture") }
+	if !ok { return ShapedText{}, fmt.Errorf("missing shaping fixture for text %q (white-space=%q, font-size=%q, line-height=%q)", text, style.WhiteSpace, style.FontSize, style.LineHeight) }
 	return result, nil
 }
 
