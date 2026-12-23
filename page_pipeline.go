@@ -1217,9 +1217,10 @@ func cssMediaWhitespaceBoundaryAfter(raw string, index int) (bool, bool) {
 	for index < len(raw) {
 		next, comment := skipCSSComment(raw, index)
 		if !comment {
-			// A parenthesis is also a token boundary for the next
-			// media-in-parens operand; comments do not add whitespace.
-			return isCSSMediaWhitespace(raw[index]) || raw[index] == '(', true
+			// Media-query "and"/"or" operators require actual CSS
+			// whitespace after the keyword. A following parenthesis alone
+			// is not a substitute, and comments do not create whitespace.
+			return isCSSMediaWhitespace(raw[index]), true
 		}
 		if next < 2 || raw[next-2:next] != "*/" {
 			return false, false
