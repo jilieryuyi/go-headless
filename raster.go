@@ -522,7 +522,7 @@ func parseRasterOKLab(s string) (color.RGBA, error) {
 	ll := l + 0.3963377774*a + 0.2158037573*b
 	mm := l - 0.1055613458*a - 0.0638541728*b
 	ss := l - 0.0894841775*a - 1.2914855480*b
-	ll, mm, ss = ll*ll*ll, mm*mm*mm, ss*ss
+	ll, mm, ss = ll*ll*ll, mm*mm*mm, ss*ss*ss
 	encode := func(v float64) uint8 {
 		if math.IsNaN(v) || v <= 0 { return 0 }
 		if v >= 1 { return 255 }
