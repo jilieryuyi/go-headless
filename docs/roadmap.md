@@ -16471,7 +16471,9 @@ Implementation: `raster.go`, `raster_test.go`.
 - [x] Record previous full-suite pass.
 - [x] Add bounded single-face TrueType/OpenType directory inspection with defensive copies.
 - [x] Group directory validation and ownership tests in font_test.go.
-- [ ] Await local full-suite validation.
-- [ ] Parse font metrics, character maps and outlines; implement general-purpose shaping and rasterization.
+- [x] User reports full-suite validation passed for the SFNT container.
+- [x] Parse font-wide metrics and Unicode cmap formats 4 and 12; add grouped regression tests.
+- [ ] Await local full-suite validation for metrics and cmap.
+- [ ] Parse horizontal advances and glyph outlines; implement general-purpose shaping and rasterization.
 - [ ] Support font collections and web fonts separately.
 - [x] Work on main; ignore CI.
