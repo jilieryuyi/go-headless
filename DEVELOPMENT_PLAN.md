@@ -9227,12 +9227,30 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover negative lower bounds in ascending width and height chains.
 - [x] Keep all regressions in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
 - [x] Record user-reported full-suite success for Stage 1820.
-- [ ] Await user-local focused and full-suite verification for Stage 1821.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1821 verification accepted.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1822 — Validate legal and malformed CSS range-chain operators (2026-12-23)
+
+- [x] Add direct syntax-validity checks for ascending and descending chains across width, aspect-ratio, resolution, and integer display features.
+- [x] Reject mixed-direction operator pairs, equality operators inside chains, malformed equality tokens, excess operands, missing feature values, and unknown features.
+- [x] Assert both feature validation and stylesheet matching behavior.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [x] Record user-reported full-suite success for Stage 1821.
+- [ ] Await user-local focused and full-suite verification for Stage 1822.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
