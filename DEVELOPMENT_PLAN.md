@@ -14054,6 +14054,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify zero, fractional, percentage, and fully opaque alpha values.
 - [x] Verify low/high alpha clamping does not alter converted RGB channels.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported full-suite Go test passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterPerceptualAlphaIndependence$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2111 — Individual missing components in perceptual color functions (2026-12-23)
+
+- [x] Cover each individual `none` component in Lab and LCH.
+- [x] Cover each individual `none` component in OKLab and OKLCH.
+- [x] Compare every missing-component result with the corresponding explicit-zero input.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
@@ -14061,6 +14079,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterPerceptualAlphaIndependence$' -count=1 -v
+go test . -run '^TestParseRasterPerceptualIndividualNoneComponents$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
