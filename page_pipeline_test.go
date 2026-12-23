@@ -2397,6 +2397,10 @@ func TestCSSViewportResolutionNegativeRange(t *testing.T) {
 		match bool
 	}{
 		{"(resolution > -1dppx)", true, true},
+		{`(\\72 esolution: 1dppx)`, true, true},
+		{`(0.5dppx < \\72 esolution < 2dppx)`, true, true},
+		{`(2dppx > \\72 esolution >= 0.5dppx)`, true, true},
+		{`(0.5dp\\70 x < resolution < 2dpp\\78)`, true, true},
 		{"(resolution >= -1dppx)", true, true},
 		{"(resolution = -1dppx)", true, false},
 		{"(resolution < -1dppx)", true, false},
