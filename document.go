@@ -12,6 +12,17 @@ import (
 )
 
 // Document is the parsed HTML document for a Page.
+// setImageResource associates a decoded image with its owning DOM element.
+func (d *Document) setImageResource(node *xhtml.Node, decoded image.Image) {
+	if d == nil || node == nil || decoded == nil {
+		return
+	}
+	if d.imageResources == nil {
+		d.imageResources = make(map[*xhtml.Node]image.Image)
+	}
+	d.imageResources[node] = decoded
+}
+
 type Document struct {
 	root *xhtml.Node
 	onChange func()
