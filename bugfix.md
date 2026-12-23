@@ -6194,3 +6194,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; corrected regression assertions only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2134 — Normalized coverage saturation must survive clipping permutations
+
+- **Risk:** A clipping-order or polygon-order regression could return raw geometric area above one instead of normalized coverage.
+- **Coverage:** Added `TestRasterExactClippedPolygonAreaPreservesNormalizedCapAcrossPlaneOrders`; the clipped rectangle has geometric area 8, and the test checks the capped result across four cyclic starts, both windings, and all 24 plane orders.
+- **Production behavior:** No change; regression coverage only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
