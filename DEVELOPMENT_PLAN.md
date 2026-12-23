@@ -14373,7 +14373,7 @@ Implementation: committed. The next background-image increment can add CSS `back
 - [x] Implement `space` placement with evenly distributed gaps when at least two whole tiles fit; preserve `background-position` when only one tile fits.
 - [x] Implement `round` tile sizing by adjusting the tile dimension to an integer repetition count along each rounded axis.
 - [x] Preserve existing per-layer repeat selection, background-size scaling, and positioned no-repeat behavior.
-- [x] Add grouped parser, axis geometry, tile-size, and raster pixel regressions to existing `display_list_test.go`; no new test file.
+- [x] Add grouped parser, axis geometry, tile-size, raster pixel, and computed-style-to-display-list integration regressions to existing `display_list_test.go`; no new test file.
 - [ ] User-local focused and full-suite validation; do not rerun the already reported passing suite in this session.
 - [x] Work directly on `main`; ignore all CI results.
 
