@@ -953,6 +953,12 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	fields := strings.Fields(body)
 	if len(fields) == 3 {
 		if !isCSSViewportComparisonOperator(fields[1]) { return false }
+		if fields[0] == "aspect-ratio" || fields[2] == "aspect-ratio" {
+			bound := fields[2]
+			if fields[2] == "aspect-ratio" { bound = fields[0] }
+			_, valid := cssViewportRatio(bound)
+			return valid && width > 0 && height > 0
+		}
 		feature := fields[0]
 		bound := fields[2]
 		if feature != "width" && feature != "height" {
@@ -961,6 +967,12 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		if feature != "width" && feature != "height" { return false }
 		_, valid := cssViewportLength(bound)
 		return valid && ((feature == "width" && width > 0) || (feature == "height" && height > 0))
+	}
+	if len(fields) == 5 && fields[2] == "aspect-ratio" {
+		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
+		_, lowerOK := cssViewportRatio(fields[0])
+		_, upperOK := cssViewportRatio(fields[4])
+		return lowerOK && upperOK && width > 0 && height > 0
 	}
 	if len(fields) == 5 && (fields[2] == "width" || fields[2] == "height") {
 		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
@@ -1011,10 +1023,20 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		return false
 	}
-	// Media Queries Level 4 range syntax: (width >= 600px),
-	// (600px < width), and chained ranges such as (600px < width < 1200px).
+	// Media Queries Level 4 range syntax: width/height lengths and
+	// aspect-ratio values, including reversed and chained comparisons.
 	fields := strings.Fields(body)
 	if len(fields) == 3 {
+		if fields[0] == "aspect-ratio" {
+			actual, ok := cssViewportAspectRatio(width, height)
+			bound, valid := cssViewportRatio(fields[2])
+			return ok && valid && cssViewportCompare(actual, fields[1], bound)
+		}
+		if fields[2] == "aspect-ratio" {
+			actual, ok := cssViewportAspectRatio(width, height)
+			bound, valid := cssViewportRatio(fields[0])
+			return ok && valid && cssViewportCompare(bound, fields[1], actual)
+		}
 		if actual, ok := cssViewportFeatureValue(fields[0], width, height); ok {
 			if actual < 0 { return false }
 			bound, ok := cssViewportLength(fields[2])
@@ -1026,6 +1048,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			if !valid { return false }
 			return cssViewportCompare(bound, fields[1], actual)
 		}
+	}
+	if len(fields) == 5 && fields[2] == "aspect-ratio" {
+		actual, ok := cssViewportAspectRatio(width, height)
+		lower, lowerOK := cssViewportRatio(fields[0])
+		upper, upperOK := cssViewportRatio(fields[4])
+		return ok && lowerOK && upperOK &&
+			cssViewportCompare(lower, fields[1], actual) &&
+			cssViewportCompare(actual, fields[3], upper)
 	}
 	if len(fields) == 5 {
 		actual, ok := cssViewportFeatureValue(fields[2], width, height)
@@ -1114,6 +1144,33 @@ func cssViewportNumberTokenHasNonZeroDigit(raw string) bool {
 		if raw[i] >= '1' && raw[i] <= '9' { return true }
 	}
 	return false
+}
+
+func cssViewportAspectRatio(width, height int) (float64, bool) {
+	if width <= 0 || height <= 0 {
+		return 0, false
+	}
+	return float64(width) / float64(height), true
+}
+
+func cssViewportRatio(raw string) (float64, bool) {
+	numerator, denominator, ok := strings.Cut(raw, "/")
+	if !ok {
+		return 0, false
+	}
+	numerator = strings.TrimSpace(numerator)
+	denominator = strings.TrimSpace(denominator)
+	if !isCSSViewportNumberToken(numerator) || !isCSSViewportNumberToken(denominator) {
+		return 0, false
+	}
+	n, errN := strconv.ParseFloat(numerator, 64)
+	d, errD := strconv.ParseFloat(denominator, 64)
+	if errN != nil || errD != nil || n <= 0 || d <= 0 ||
+		math.IsNaN(n) || math.IsNaN(d) || math.IsInf(n, 0) || math.IsInf(d, 0) {
+		return 0, false
+	}
+	ratio := n / d
+	return ratio, ratio > 0 && !math.IsNaN(ratio) && !math.IsInf(ratio, 0)
 }
 
 func cssViewportRatioMatches(raw string, width, height int, feature string) bool {
