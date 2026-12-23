@@ -9460,12 +9460,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Track syntax validity separately from the boolean match result for media-type queries.
 - [x] Do not invert an invalid feature or nested condition when applying query-level `not`.
 - [x] Add regression cases for unknown features, malformed nested operands, invalid ranges, and invalid discrete values in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1835 is validated.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportNegatedMediaTypeRejectsInvalidConditions$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1836 — Verify comma-separated media lists with not/only modifier combinations (2026-12-23)
+
+- [x] Add coverage for independent comma-separated alternatives using `not` and `only`.
+- [x] Verify an invalid media type or invalid condition does not suppress a separate valid alternative.
+- [x] Cover empty list entries, all-failing alternatives, and first-match behavior.
+- [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
