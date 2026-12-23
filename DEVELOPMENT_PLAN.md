@@ -6696,3 +6696,25 @@ PowerShell verification:
 go test . -run '^(TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose|TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff)$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1677:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1678 — Reject nil navigation contexts without superseding active work (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1677 full-suite validation | Complete | 100% | User reports the full Go test suite passed after the Runtime-owner handoff precedence change. |
+| Audit rejected navigation-intent coverage | Complete | 100% | Existing `TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation` already proves unsupported schemes and malformed URLs do not cancel an in-flight valid navigation. The same preflight invariant also applies to a nil context, which is explicitly rejected by `Page.Navigate` before navigation sequence allocation. |
+| Extend the existing grouped navigation regression | Complete | 100% implementation | Added a nil-context navigation attempt to the existing test in `page_test.go`; it asserts the context validation error while the valid navigation remains blocked and subsequently commits normally. No new test file or test function was created. |
+| Validate Stage 1678 regression | Pending user local run | 0% validation | Run the focused navigation-intent regression and full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests grouped in `page_test.go`; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
