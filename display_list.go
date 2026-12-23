@@ -64,7 +64,7 @@ func (d *Document) DisplayList(viewportWidth, viewportHeight int) (*DisplayList,
 	list := &DisplayList{Viewport: Rect{Width: float64(viewportWidth), Height: float64(viewportHeight)}}
 	rules := collectCSSRules(d)
 	for _, box := range boxes {
-		appendLayoutPaintCommands(list, box, rules, d.imageResources)
+		appendLayoutPaintCommands(list, box, rules, d.imageResources, d.backgroundImageResources)
 	}
 	return list, nil
 }
@@ -83,7 +83,7 @@ func (d *Document) DisplayListWithTextShaper(viewportWidth, viewportHeight int, 
 	list := &DisplayList{Viewport: Rect{Width: float64(viewportWidth), Height: float64(viewportHeight)}}
 	rules := collectCSSRules(d)
 	for _, box := range boxes {
-		appendLayoutPaintCommandsWithText(list, box, rules, d.imageResources)
+		appendLayoutPaintCommandsWithText(list, box, rules, d.imageResources, d.backgroundImageResources)
 	}
 	return list, nil
 }
@@ -120,15 +120,15 @@ func (p *Page) DisplayList() (*DisplayList, error) {
 	return p.document.DisplayList(p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
 }
 
-func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRule, images map[*xhtml.Node]image.Image) {
-	appendLayoutPaintCommandsInternal(list, box, rules, false, images)
+func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRule, images map[*xhtml.Node]image.Image, backgrounds map[*xhtml.Node][]image.Image) {
+	appendLayoutPaintCommandsInternal(list, box, rules, false, images, backgrounds)
 }
 
-func appendLayoutPaintCommandsWithText(list *DisplayList, box *LayoutBox, rules []cssRule, images map[*xhtml.Node]image.Image) {
-	appendLayoutPaintCommandsInternal(list, box, rules, true, images)
+func appendLayoutPaintCommandsWithText(list *DisplayList, box *LayoutBox, rules []cssRule, images map[*xhtml.Node]image.Image, backgrounds map[*xhtml.Node][]image.Image) {
+	appendLayoutPaintCommandsInternal(list, box, rules, true, images, backgrounds)
 }
 
-func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules []cssRule, includeText bool, images map[*xhtml.Node]image.Image) {
+func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules []cssRule, includeText bool, images map[*xhtml.Node]image.Image, backgrounds map[*xhtml.Node][]image.Image) {
 	if list == nil || box == nil || box.sourceNode == nil {
 		return
 	}
@@ -146,6 +146,20 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 			Rect: paddingBox,
 			Color: background,
 			TagName: box.TagName,
+		})
+	}
+
+	// CSS paints background images above the background color and below
+	// borders and element contents. The first CSS layer is topmost, so emit
+	// layers in reverse order for back-to-front raster compositing.
+	for i := len(backgrounds[box.sourceNode]) - 1; i >= 0; i-- {
+		decoded := backgrounds[box.sourceNode][i]
+		if decoded == nil || paddingBox.Width <= 0 || paddingBox.Height <= 0 {
+			continue
+		}
+		list.Items = append(list.Items, PaintCommand{
+			Kind: PaintImage, Rect: paddingBox, Image: decoded,
+			SourceRect: decoded.Bounds(), TagName: box.TagName,
 		})
 	}
 
@@ -202,7 +216,7 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 
 	if !includeText {
 		for _, child := range box.Children {
-			appendLayoutPaintCommandsInternal(list, child, rules, false, images)
+			appendLayoutPaintCommandsInternal(list, child, rules, false, images, backgrounds)
 		}
 		return
 	}
@@ -212,7 +226,7 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 			appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
 			groupIndex++
 		}
-		appendLayoutPaintCommandsInternal(list, child, rules, true, images)
+		appendLayoutPaintCommandsInternal(list, child, rules, true, images, backgrounds)
 	}
 	for groupIndex < len(box.InlineGroups) {
 		appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
