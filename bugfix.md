@@ -6078,5 +6078,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 
 - **Gap:** The exact-rational intersection regression covered a one-ULP discrepancy but did not explicitly lock down exact halfway cases during the final float64 conversion.
 - **Coverage:** `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` constructs positive and negative midpoints between adjacent float64 values and checks that conversion chooses the even endpoint. Both polygon traversal directions are covered in the existing `raster_test.go`.
-- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
+- **Status:** Regression committed directly to `main`; user confirmed full-suite validation passed.
 - **CI:** Ignored completely.
