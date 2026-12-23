@@ -10189,3 +10189,21 @@ git pull origin main
 go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportRangeChainOperatorValidation)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1879 — Evaluate negative lower bounds in chained viewport ranges (2026-12-23)
+
+- [x] Add an early dedicated path for five-token width/height chains whose lower operand is negative.
+- [x] Parse the negative lower-bound magnitude separately and compare against the signed value.
+- [x] Treat zero width/height as a valid numeric value, including inclusive upper-bound comparisons against `0px`.
+- [x] Reuse the existing chain regression tests in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportRangeChainOperatorValidation)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
