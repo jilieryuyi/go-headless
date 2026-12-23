@@ -16527,3 +16527,15 @@ Implementation progress: extends the one-dimensional conservation regression to 
 - [x] Direct main; ignore all CI results.
 
 Root cause: a broad text replacement while adjusting Stage 2300's partition midpoint changed the expected-area expression in an unrelated Stage 2298 test and left the Stage 2300 expected value inconsistent with its documented cap width. Both expressions are now scoped to their respective fixtures. Await user-local full-suite verification after syncing this correction.
+
+## Stage 2302 — Ignore redundant constraints in exact ULP-scale clipping (2026-12-24)
+
+- [x] Add duplicate clip-plane constraints to the one/eight-ULP diagonal-cap regression.
+- [x] Add nonrestrictive near/far X/Y planes and verify they do not alter the clipped area.
+- [x] Compare the baseline, redundant-plane, and reversed-plane-sequence areas.
+- [x] Check both triangle winding orders.
+- [x] Reuse raster_test.go; no additional test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a metamorphic check around the exact-rational clipping helper. The reference cap has area 2delta²; duplicate and looser half-planes must leave that area unchanged, including when the complete constraint sequence is reversed. This complements Stage 2299's permutation coverage and Stage 2300–2301's area-conservation checks by verifying idempotence and harmlessness of redundant constraints. Production code remains unchanged.
