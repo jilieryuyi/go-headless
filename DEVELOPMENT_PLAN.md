@@ -7027,7 +7027,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add aggregate-budget coverage with 64 direct imports plus 64 nested imports; navigation must succeed at exactly 128 total imports.
 - [x] Add aggregate-budget coverage with 64 direct imports plus 65 nested imports; navigation must return the count-limit error and issue no nested stylesheet fetches.
 - [x] Keep the regression in the existing `page_test.go`; do not create a separate test file.
-- [ ] Await user local full-suite verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1693 is locally verified.
 - Production audit: `expandStylesheetImports` passes one navigation-wide count pointer through recursive expansion. The new regression protects this invariant and ensures nested imports cannot reset the budget.
 - Direct `main`; CI ignored.
 
@@ -7035,5 +7035,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets$' -count=20 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1694 — Skip non-matching media-qualified CSS imports before budgeting (2026-12-23)
+
+- [x] Add a regression with 129 distinct `@import ... print` rules under the default screen viewport.
+- [x] Assert the CSS parser recognizes all 129 declarations, navigation succeeds, and none of the print-only stylesheets is fetched.
+- [x] Keep the test in the existing `page_test.go`; no new test file.
+- [ ] Await user local test verification.
+- Purpose: media-inapplicable imports must be skipped before they consume the navigation-wide `maxCSSImportCount` budget or enter the fetch batch.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting$' -count=20 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
