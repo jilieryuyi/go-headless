@@ -15917,7 +15917,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert the shared imported resource is fetched once.
 - [x] Assert imported rules remain effective in both cascade positions.
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reported full-suite verification passed (2026-12-23). CI ignored.
 - [Stage 1803 record](development/1803-shared-css-import-cache-across-stylesheets.md)
 
 
@@ -15930,3 +15930,13 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
 - [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
 - [Stage 1804 record](development/1804-canonical-css-import-cache-after-redirects.md)
+
+
+### Stage 1805 — Redirect-to-ancestor CSS import cycle coverage (2026-12-23)
+
+- [x] Cover a nested import alias that redirects back to the active top-level stylesheet.
+- [x] Assert redirect alias and destination request counts, proving cycle detection uses the final URL.
+- [x] Assert the valid root and intermediate stylesheet declarations remain applied.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [Stage 1805 record](development/1805-redirect-to-ancestor-css-import-cycle.md)
