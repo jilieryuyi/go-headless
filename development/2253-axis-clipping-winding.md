@@ -18,6 +18,6 @@ Clipping a simple polygon against axis-aligned half-planes should preserve its v
 - [x] Add grouped winding-preservation regression.
 - [x] Update `DEVELOPMENT_PLAN.md`.
 - [x] Commit directly to `main`; ignore CI results.
-- [ ] Await user-local validation: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reported full-suite validation passed: `go test ./... -count=1 -v -timeout 300s`.
 
-Implementation progress: 100%; validation pending.
+Implementation and validation progress: 100%.
