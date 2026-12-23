@@ -16782,6 +16782,15 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add per-layer `fixed` attachment selection.
 - [x] Position fixed background images against the viewport and continue clipping them to the element's background clip.
 - [x] Add grouped integration and pixel regressions in the existing display-list test file.
-- [ ] User-local full-suite verification pending.
+- [x] User reports full-suite verification passed; no rerun.
 - [ ] Follow-up: implement `local` attachment when scroll-container offsets and overflow clipping are represented.
+- [x] Direct `main`; ignore CI results.
+
+
+### Stage 2138 — Per-layer fixed and scroll background attachment
+
+- [x] Confirm attachment values are selected independently for each comma-separated background image layer.
+- [x] Cover mixed `fixed` and `scroll` layers, including reversed paint order.
+- [x] Keep the integration regression in `display_list_test.go`.
+- [ ] User-local full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
