@@ -1,4 +1,4 @@
-# Stage 1793 — Signed integer bounds for viewport-segment media features
+# Stage 1793 — Signed integers and equality ranges for viewport-segment media features
 
 ## Behavior
 
@@ -8,7 +8,8 @@
 
 - Added `cssViewportMediaInteger` to select signed parsing only for viewport-segment features.
 - Reused it for colon equality, `min-` / `max-` comparisons, MQ4 simple ranges, and chained ranges.
-- Expanded the existing `TestCSSViewportSegmentCountMediaFeatures` table with signed bounds, overflow, range and negation cases.
+- Removed the incorrect restriction on `=` operators: viewport-segment features are range features and support equality in simple and chained comparison syntax.
+- Expanded the existing `TestCSSViewportSegmentCountMediaFeatures` table with signed bounds, overflow, equality/reversed/chained range and negation cases.
 - Updated the plan and roadmap; Stage 1792 full-suite verification is recorded from the user's report.
 
 ## Verification
