@@ -116,6 +116,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 	var groups []InlineFlowGroup
 	insertedHeight := 0.0
 	var previousBlock *LayoutBox
+	suppressInlineAroundContentBlock := false
 	blockChildIndex := 0
 	flush := func() error {
 		if len(pending) == 0 {
@@ -142,7 +143,6 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 		}
 		height := 0.0
 		for i := range lines {
-			lines[i].Y += height
 			height += lines[i].Height
 		}
 		y := box.Content.Y
@@ -165,7 +165,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 			if child.Parent != nil && child.Parent.Type == xhtml.ElementNode {
 				style := computeNodeStyleCached(child.Parent, rules, cache)
 				visibility := strings.ToLower(strings.TrimSpace(style["visibility"]))
-				if visibility != "hidden" && visibility != "collapse" {
+				if !suppressInlineAroundContentBlock && visibility != "hidden" && visibility != "collapse" {
 					pending = append(pending, TextRun{Text: child.Data, Style: textStyleFromComputed(style)})
 				}
 			}
@@ -197,7 +197,13 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 			pending = append(pending, collectLayoutBoxTextRuns(child, rules, cache)...)
 			continue
 		}
-		if err := flush(); err != nil {
+		if childBox := boxByNode[child]; childBox != nil && layoutSubtreeHasVisibleText(child, rules, cache) {
+			// When a block child owns text content, its surrounding inline text
+			// remains outside this bounded block-only model. Do not flatten or
+			// shape those sibling runs as though they belonged to the child.
+			pending = nil
+			suppressInlineAroundContentBlock = true
+		} else if err := flush(); err != nil {
 			return err
 		}
 		if childBox := boxByNode[child]; childBox != nil {
@@ -225,6 +231,34 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 	// bounded and does not claim full CSS height constraint recomputation.
 	addAutoFlowHeight(box, insertedHeight, rules, cache)
 	return nil
+}
+
+
+func layoutSubtreeHasVisibleText(node *xhtml.Node, rules []cssRule, cache map[*xhtml.Node]map[string]string) bool {
+	if node == nil {
+		return false
+	}
+	if node.Type == xhtml.TextNode {
+		return !isLayoutWhitespaceText(node.Data)
+	}
+	if node.Type == xhtml.ElementNode {
+		tag := strings.ToLower(node.Data)
+		if tag == "head" || tag == "script" || tag == "style" || tag == "template" || tag == "noscript" {
+			return false
+		}
+		style := computeNodeStyleCached(node, rules, cache)
+		if strings.EqualFold(strings.TrimSpace(style["display"]), "none") ||
+			strings.EqualFold(strings.TrimSpace(style["visibility"]), "hidden") ||
+			strings.EqualFold(strings.TrimSpace(style["visibility"]), "collapse") {
+			return false
+		}
+	}
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if layoutSubtreeHasVisibleText(child, rules, cache) {
+			return true
+		}
+	}
+	return false
 }
 
 // LayoutWithTextShaper lays out the current page using its configured
