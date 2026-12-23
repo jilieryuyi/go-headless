@@ -9885,3 +9885,96 @@ func TestClipRasterPolygonAxisPreservesWindingAcrossPlaneOrders(t *testing.T) {
 		t.Fatalf("checked %d clipping orders, want 24", checked)
 	}
 }
+
+
+// TestClipRasterPolygonAxisPreservesWindingAcrossLargeTranslations verifies
+// signed-area orientation when the same clipped polygon is represented around
+// large positive and negative coordinate origins.
+func TestClipRasterPolygonAxisPreservesWindingAcrossLargeTranslations(t *testing.T) {
+	type clipPlane struct {
+		axis        int
+		boundary    float64
+		keepGreater bool
+	}
+	localPlanes := []clipPlane{
+		{axis: 0, boundary: 0, keepGreater: true},
+		{axis: 0, boundary: 1, keepGreater: false},
+		{axis: 1, boundary: 0, keepGreater: true},
+		{axis: 1, boundary: 1, keepGreater: false},
+	}
+	localPolygon := []PaintPoint{
+		{X: -0.25, Y: 0.5},
+		{X: 0.5, Y: -0.25},
+		{X: 1.25, Y: 0.5},
+		{X: 0.5, Y: 1.25},
+	}
+	signedArea := func(points []PaintPoint) float64 {
+		if len(points) < 3 {
+			return 0
+		}
+		origin := points[0]
+		sum := 0.0
+		for i, point := range points {
+			next := points[(i+1)%len(points)]
+			px, py := point.X-origin.X, point.Y-origin.Y
+			nx, ny := next.X-origin.X, next.Y-origin.Y
+			sum += px*ny - nx*py
+		}
+		return sum * 0.5
+	}
+	const wantMagnitude = 0.875
+	const tolerance = 1e-12
+	for _, offset := range []float64{float64(1 << 40), -float64(1 << 40)} {
+		t.Run(fmt.Sprintf("offset-%g", offset), func(t *testing.T) {
+			polygon := make([]PaintPoint, len(localPolygon))
+			for i, point := range localPolygon {
+				polygon[i] = PaintPoint{X: point.X + offset, Y: point.Y + offset}
+			}
+			planes := append([]clipPlane(nil), localPlanes...)
+			for i := range planes {
+				planes[i].boundary += offset
+			}
+			checked := 0
+			var visit func(int)
+			visit = func(index int) {
+				if index == len(planes) {
+					for _, reverse := range []bool{false, true} {
+						winding := append([]PaintPoint(nil), polygon...)
+						if reverse {
+							for left, right := 0, len(winding)-1; left < right; left, right = left+1, right-1 {
+								winding[left], winding[right] = winding[right], winding[left]
+							}
+						}
+						for start := range winding {
+							input := append([]PaintPoint(nil), winding[start:]...)
+							input = append(input, winding[:start]...)
+							clipped := append([]PaintPoint(nil), input...)
+							for _, plane := range planes {
+								clipped = clipRasterPolygonAxis(clipped, plane.axis, plane.boundary, plane.keepGreater)
+							}
+							want := wantMagnitude
+							if reverse {
+								want = -wantMagnitude
+							}
+							if got := signedArea(clipped); math.Abs(got-want) > tolerance {
+								t.Errorf("reverse=%v start=%d order=%d: signed area %.17g, want %.17g; polygon=%+v",
+									reverse, start, checked, got, want, clipped)
+							}
+						}
+					}
+					checked++
+					return
+				}
+				for i := index; i < len(planes); i++ {
+					planes[index], planes[i] = planes[i], planes[index]
+					visit(index + 1)
+					planes[index], planes[i] = planes[i], planes[index]
+				}
+			}
+			visit(0)
+			if checked != 24 {
+				t.Fatalf("checked %d clipping orders, want 24", checked)
+			}
+		})
+	}
+}
