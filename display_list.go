@@ -50,6 +50,10 @@ type PaintCommand struct {
 	TileOffsetY float64
 	TileWidth float64
 	TileHeight float64
+	SpaceX bool
+	SpaceY bool
+	TileGapX float64
+	TileGapY float64
 }
 
 // DisplayList is the deterministic, page-local sequence of paint operations
@@ -170,23 +174,37 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		if decoded == nil || paddingBox.Width <= 0 || paddingBox.Height <= 0 {
 			continue
 		}
-		repeatX, repeatY := cssBackgroundRepeatAxes("repeat")
+		repeatModeX, repeatModeY := "repeat", "repeat"
 		if len(repeatLayers) > 0 {
-			layer := i
-			layer = layer % len(repeatLayers)
-			repeatX, repeatY = cssBackgroundRepeatAxes(repeatLayers[layer])
+			repeatModeX, repeatModeY = cssBackgroundRepeatModes(repeatLayers[i%len(repeatLayers)])
 		}
 		imageWidth, imageHeight := float64(decoded.Bounds().Dx()), float64(decoded.Bounds().Dy())
 		tileWidth, tileHeight := imageWidth, imageHeight
 		if len(sizeLayers) > 0 { tileWidth, tileHeight = cssBackgroundSize(sizeLayers[i%len(sizeLayers)], paddingBox.Width, paddingBox.Height, imageWidth, imageHeight) }
+		if repeatModeX == "round" {
+			count := math.Max(1, math.Round(paddingBox.Width/tileWidth))
+			tileWidth = paddingBox.Width/count
+		}
+		if repeatModeY == "round" {
+			count := math.Max(1, math.Round(paddingBox.Height/tileHeight))
+			tileHeight = paddingBox.Height/count
+		}
 		position := "0% 0%"
 		if len(positionLayers) > 0 { position = positionLayers[i%len(positionLayers)] }
 		offsetX, offsetY := cssBackgroundPositionOffset(position, paddingBox.Width, paddingBox.Height, tileWidth, tileHeight)
+		repeatX, repeatY := repeatModeX == "repeat" || repeatModeX == "round", repeatModeY == "repeat" || repeatModeY == "round"
+		spaceX, spaceY := repeatModeX == "space", repeatModeY == "space"
+		gapX, repeatSpaceX, spaceOffsetX := cssBackgroundSpaceAxis(paddingBox.Width, tileWidth, offsetX)
+		gapY, repeatSpaceY, spaceOffsetY := cssBackgroundSpaceAxis(paddingBox.Height, tileHeight, offsetY)
+		if spaceX { repeatX, offsetX = repeatSpaceX, spaceOffsetX }
+		if spaceY { repeatY, offsetY = repeatSpaceY, spaceOffsetY }
 		list.Items = append(list.Items, PaintCommand{
 			Kind: PaintImage, Rect: paddingBox, Image: decoded,
 			SourceRect: decoded.Bounds(), TagName: box.TagName,
 			TileImage: true, RepeatX: repeatX, RepeatY: repeatY,
 			TileOffsetX: offsetX, TileOffsetY: offsetY, TileWidth: tileWidth, TileHeight: tileHeight,
+			SpaceX: spaceX && repeatSpaceX, SpaceY: spaceY && repeatSpaceY,
+			TileGapX: gapX, TileGapY: gapY,
 		})
 	}
 
@@ -281,28 +299,39 @@ func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group Inl
 // cssBackgroundRepeatAxes returns the supported repeat axes for one background
 // layer. Unsupported repeat keywords conservatively fall back to CSS's initial
 // repeat/repeat behavior rather than changing the image's paint area.
-func cssBackgroundRepeatAxes(value string) (bool, bool) {
+func cssBackgroundRepeatModes(value string) (string, string) {
 	parts := strings.Fields(strings.ToLower(trimCSSWhitespace(value)))
-	if len(parts) == 0 { return true, true }
-	if len(parts) >= 2 {
-		if (parts[0] == "repeat" || parts[0] == "no-repeat") &&
-			(parts[1] == "repeat" || parts[1] == "no-repeat") {
-			return parts[0] == "repeat", parts[1] == "repeat"
+	if len(parts) == 0 { return "repeat", "repeat" }
+	if len(parts) == 1 {
+		switch parts[0] {
+		case "repeat-x": return "repeat", "no-repeat"
+		case "repeat-y": return "no-repeat", "repeat"
+		case "repeat", "space", "round", "no-repeat": return parts[0], parts[0]
+		default: return "repeat", "repeat"
 		}
-		return true, true
 	}
-	switch parts[0] {
-	case "repeat":
-		return true, true
-	case "no-repeat":
-		return false, false
-	case "repeat-x":
-		return true, false
-	case "repeat-y":
-		return false, true
-	default:
-		return true, true
+	if len(parts) == 2 {
+		valid := func(v string) bool { return v == "repeat" || v == "space" || v == "round" || v == "no-repeat" }
+		if valid(parts[0]) && valid(parts[1]) { return parts[0], parts[1] }
 	}
+	return "repeat", "repeat"
+}
+
+func cssBackgroundRepeatAxes(value string) (bool, bool) {
+	x, y := cssBackgroundRepeatModes(value)
+	return x == "repeat" || x == "space" || x == "round", y == "repeat" || y == "space" || y == "round"
+}
+
+// cssBackgroundSpaceAxis computes the gap and origin for space repetition.
+// When fewer than two whole tiles fit, CSS places one positioned image.
+func cssBackgroundSpaceAxis(area, tile, positionedOffset float64) (gap float64, repeat bool, offset float64) {
+	if area <= 0 || tile <= 0 || math.IsNaN(area) || math.IsNaN(tile) || math.IsInf(area, 0) || math.IsInf(tile, 0) {
+		return 0, false, positionedOffset
+	}
+	count := math.Floor(area / tile)
+	if count < 2 { return 0, false, positionedOffset }
+	gap = (area - count*tile) / (count - 1)
+	return gap, true, 0
 }
 
 
