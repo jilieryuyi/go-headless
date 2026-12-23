@@ -14894,7 +14894,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Apply the same bevel geometry to top, right, bottom, and left border strips.
 - [x] Preserve source alpha while shading and premultiplying colors.
 - [x] Add grouped horizontal/vertical and alpha regressions to the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
