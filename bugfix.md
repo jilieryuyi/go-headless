@@ -6148,3 +6148,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; regression coverage only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2129 — Negative-coordinate ULP-thin clipping lacked direct coverage
+
+- **Gap:** One-ULP positive-area clipping regressions used a strip above positive 0.5; the different representable spacing and sign handling around negative coordinates were not directly exercised.
+- **Coverage:** Added `TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections` in `raster_test.go`. It checks negative strips on both axes, both windings, all cyclic starts, all 24 plane orders, and the exact analytic area.
+- **Production behavior:** No change; regression coverage only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
