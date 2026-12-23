@@ -11485,3 +11485,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeComparisonOperatorBoundaries$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1958 — Preserve reversed negative-bound comparisons at zero dimensions (2026-12-23)
+
+- [x] Scope the viewport-value availability guard so reversed length ranges retain their established zero-dimension comparison semantics.
+- [x] Keep feature-first width/height comparisons fail-closed when the corresponding viewport dimension is zero.
+- [x] Keep ordinary non-range features and chained range expressions behind the shared availability check.
+- [x] Reuse existing reversed-negative-range and operator-boundary regressions; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Production fix committed; local verification pending.
+
+```powershell
+go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportRangeComparisonOperatorBoundaries)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
