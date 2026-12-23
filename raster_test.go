@@ -11512,3 +11512,85 @@ func TestRasterTopLeftSharedVertexOwnershipIsPermutationInvariant(t *testing.T) 
 		})
 	}
 }
+
+
+// TestRasterTopLeftSharedEdgeInteriorHasExactlyOneOwnerAcrossItsLength
+// verifies ownership at every interior ULP/subnormal step of a shared edge,
+// not only at its midpoint.
+func TestRasterTopLeftSharedEdgeInteriorHasExactlyOneOwnerAcrossItsLength(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	tiny := math.SmallestNonzeroFloat64
+	base := math.Ldexp(1, 500)
+	step := math.Nextafter(base, math.Inf(1)) - base
+	fixtures := []struct {
+		name string
+		square [4]PaintPoint
+		sharedSamples []PaintPoint
+	}{
+		{
+			name: "subnormal-square",
+			square: [4]PaintPoint{
+				{X: 0, Y: 0}, {X: 8 * tiny, Y: 0},
+				{X: 8 * tiny, Y: 8 * tiny}, {X: 0, Y: 8 * tiny},
+			},
+			sharedSamples: []PaintPoint{
+				{X: tiny, Y: tiny}, {X: 2 * tiny, Y: 2 * tiny},
+				{X: 3 * tiny, Y: 3 * tiny}, {X: 4 * tiny, Y: 4 * tiny},
+				{X: 5 * tiny, Y: 5 * tiny}, {X: 6 * tiny, Y: 6 * tiny},
+				{X: 7 * tiny, Y: 7 * tiny},
+			},
+		},
+		{
+			name: "large-translated-ulp-square",
+			square: [4]PaintPoint{
+				{X: base, Y: base}, {X: base + 8*step, Y: base},
+				{X: base + 8*step, Y: base + 8*step}, {X: base, Y: base + 8*step},
+			},
+			sharedSamples: []PaintPoint{
+				{X: base + step, Y: base + step},
+				{X: base + 2*step, Y: base + 2*step},
+				{X: base + 3*step, Y: base + 3*step},
+				{X: base + 4*step, Y: base + 4*step},
+				{X: base + 5*step, Y: base + 5*step},
+				{X: base + 6*step, Y: base + 6*step},
+				{X: base + 7*step, Y: base + 7*step},
+			},
+		},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			triangles := [2][3]PaintPoint{
+				{fixture.square[0], fixture.square[1], fixture.square[2]},
+				{fixture.square[0], fixture.square[2], fixture.square[3]},
+			}
+			for sampleIndex, sample := range fixture.sharedSamples {
+				for firstPermutation, firstOrder := range permutations {
+					for secondPermutation, secondOrder := range permutations {
+						owners := 0
+						for triangleIndex, order := range [2][3]int{firstOrder, secondOrder} {
+							original := triangles[triangleIndex]
+							a, b, c := original[order[0]], original[order[1]], original[order[2]]
+							orientation := rasterTriangleEdge(a, b, c.X, c.Y)
+							if orientation == 0 || math.IsNaN(orientation) {
+								t.Fatalf("triangle %d unexpectedly degenerate", triangleIndex)
+							}
+							if orientation < 0 {
+								b, c = c, b
+							}
+							if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+								owners++
+							}
+						}
+						if owners != 1 {
+							t.Errorf("sample %d (%g,%g), permutations %d/%d: got %d owners, want exactly one",
+								sampleIndex, sample.X, sample.Y, firstPermutation, secondPermutation, owners)
+						}
+					}
+				}
+			}
+		})
+	}
+}
