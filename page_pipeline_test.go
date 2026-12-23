@@ -13067,6 +13067,51 @@ func TestCSSViewportLengthNumericRangeBoundaries(t *testing.T) {
 	}
 }
 
+func TestCSSViewportRangeLengthSignedZeroAndSubnormal(t *testing.T) {
+	for _, tc := range []struct {
+		raw  string
+		want bool
+		neg  bool
+	}{
+		{"-0px", true, true},
+		{"-0e+100px", true, true},
+		{"+0px", true, false},
+		{"-1e-320px", true, true},
+		{"-1e-400px", false, false},
+		{"--0px", false, false},
+	} {
+		t.Run(tc.raw, func(t *testing.T) {
+			got, ok := cssViewportRangeLength(tc.raw)
+			if ok != tc.want {
+				t.Fatalf("cssViewportRangeLength(%q) = (%v, %v), want valid=%v", tc.raw, got, ok, tc.want)
+			}
+			if ok && math.Signbit(got) != tc.neg {
+				t.Fatalf("cssViewportRangeLength(%q) = %v (signbit=%v), want negative=%v", tc.raw, got, math.Signbit(got), tc.neg)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		feature string
+		want    bool
+	}{
+		{"(width > -1e-320px)", true},
+		{"(width < -1e-320px)", false},
+		{"(width >= -0px)", true},
+		{"(width < -0px)", false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, 1, 600); !got {
+			t.Fatalf("cssViewportFeatureCanEvaluate(%q) = false, want true", tc.feature)
+		}
+		if got := cssViewportFeatureMatches(tc.feature, 1, 600); got != tc.want {
+			t.Errorf("cssViewportFeatureMatches(%q, 1, 600) = %v, want %v", tc.feature, got, tc.want)
+		}
+		if got := stylesheetMediaAppliesForViewport("screen and "+tc.feature, 1, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.want)
+		}
+	}
+}
+
 func TestCSSViewportRangeEqualityToleranceAtLargeRatios(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
