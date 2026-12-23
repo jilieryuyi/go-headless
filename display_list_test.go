@@ -760,7 +760,7 @@ func TestCSSBackgroundSpaceAxis(t *testing.T) {
 func TestCSSBackgroundRoundTileSize(t *testing.T) {
 	cases := []struct { area, tile, want float64 }{
 		{area: 10, tile: 3, want: 10.0 / 3.0},
-		{area: 8, tile: 3, want: 4},
+		{area: 8, tile: 3, want: 8.0 / 3.0},
 		{area: 2, tile: 3, want: 2},
 		{area: 0, tile: 3, want: 3},
 	}
