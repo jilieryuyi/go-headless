@@ -16448,3 +16448,15 @@ Implementation progress: extends the existing near-apex and thin-triangle covera
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: combines Stage 2295's ULP-scale sliver checks with Stage 2294's signed large-coordinate translations. The clip is positioned next to the triangle hypotenuse at the translated half-coordinate, and its width is based on the actual float64 spacing at that coordinate. Expected area is derived from the represented local width, accounting for potentially different adjacent-float spacing at positive and negative offsets. Regression-only change; production code is unchanged pending verification.
+
+
+## Stage 2297 — Retain rational area for unrepresentable clipping intersections (2026-12-24)
+
+- [x] Reproduce the one-ULP diagonal sliver collapse reported in Stage 2295.
+- [x] Keep the ordinary float64 clipping and shoelace fast path for normal intersections.
+- [x] Add an exact-rational clipping/area fallback when float64 clipping collapses the polygon or its shoelace area to zero.
+- [x] Preserve the original represented float64 clip planes while retaining rational intersection vertices through the area sum.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: the failure occurs because a true intersection coordinate can lie exactly between adjacent float64 values. Rounding that coordinate during polygon clipping can merge distinct vertices and erase a positive-area sliver. The fallback now performs Sutherland–Hodgman clipping with big.Rat coordinates and computes the shoelace area exactly, converting to float64 only once at the end. The existing float64 path remains the fast path; exact arithmetic is used only when the polygon collapses or the computed area is zero.
