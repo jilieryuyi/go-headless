@@ -12409,3 +12409,18 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterColorCSSNamedColors$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2013 — Correct stale Display P3 regression fixtures (2026-12-23)
+
+- [x] Diagnose the obsolete rejection of display-p3 after Stage 2011 added support; use an unsupported color space instead.
+- [x] Correct the half-intensity P3 red expected output to 140: decode sRGB transfer, apply P3-to-sRGB matrix, encode and round.
+- [x] Keep both corrections in raster_test.go; no production changes or new test files.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and conversion math inspected; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
