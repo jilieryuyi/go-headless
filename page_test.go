@@ -12390,6 +12390,75 @@ func TestNavigateStopsRedirectedCSSImportCycle(t *testing.T) {
 }
 
 
+
+func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		imports    int
+		wantErr    bool
+		wantFetched int32
+	}{
+		{name: "exact limit succeeds", imports: maxCSSImportCount, wantFetched: maxCSSImportCount},
+		{name: "one beyond limit fails before fetching imports", imports: maxCSSImportCount + 1, wantErr: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var importHits atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "text/css; charset=utf-8")
+				if r.URL.Path == "/" {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+					_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+					return
+				}
+				if r.URL.Path == "/root.css" {
+					var source strings.Builder
+					for i := 0; i < tc.imports; i++ {
+						_, _ = fmt.Fprintf(&source, `@import url("/i%d.css");\n`, i)
+					}
+					_, _ = w.Write([]byte(source.String()))
+					return
+				}
+				var index int
+				if _, err := fmt.Sscanf(r.URL.Path, "/i%d.css", &index); err != nil || index < 0 || index >= tc.imports {
+					http.NotFound(w, r)
+					return
+				}
+				importHits.Add(1)
+				_, _ = w.Write([]byte("p { color: red; }"))
+			}))
+			defer server.Close()
+
+			browser, err := New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer browser.Close()
+			page, err := browser.NewPage()
+			if err != nil {
+				t.Fatal(err)
+			}
+			page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+			err = page.Navigate(context.Background(), server.URL+"/")
+			if tc.wantErr {
+				if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("CSS @import count exceeds limit %d", maxCSSImportCount)) {
+					t.Fatalf("Navigate error = %v, want CSS import count limit error", err)
+				}
+			} else if err != nil {
+				t.Fatalf("Navigate at exact import count limit: %v", err)
+			}
+			if got := importHits.Load(); got != tc.wantFetched {
+				t.Fatalf("import stylesheet fetch count = %d, want %d", got, tc.wantFetched)
+			}
+			if !tc.wantErr {
+				if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+					t.Fatal("document did not commit at the exact CSS import count limit")
+				}
+			}
+		})
+	}
+}
+
 func TestNavigateEnforcesCSSImportDepthBoundary(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
