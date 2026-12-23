@@ -9421,7 +9421,7 @@ func TestRasterExactClippedPolygonAreaPreservesNormalizedCapAcrossPlaneOrders(t 
 	}
 	// The clipped rectangle has geometric area 8, but this helper returns
 	// normalized coverage capped at one.
-	const want = 1
+	const want float64 = 1
 	for rotation := range polygon {
 		for _, reverse := range []bool{false, true} {
 			points := make([]PaintPoint, len(polygon))
