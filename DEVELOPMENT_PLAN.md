@@ -16912,7 +16912,21 @@ Implementation progress: adds a negative-coordinate counterpart to Stage 2328. T
 - [x] Exercise all 24 clipping-plane permutations for each combination.
 - [x] Verify the exact analytic strip area at every magnitude.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: expands negative-coordinate coverage beyond a single exponent. The test samples -8, -1, -0.5, 0.5, 1, and 8, where adjacent-float spacing differs by magnitude and sign. It keeps the orthogonal clipping interval exactly one unit wide so the expected area is the ULP strip width itself. Verified by the user's subsequent successful full-suite run.
+
+
+## Stage 2331 — Verify ULP-thin intersections from subnormal to extreme finite coordinates (2026-12-24)
+
+- [x] Add adjacent-float strips at zero/min-subnormal, minimum-normal, and exponents -500, 500, and 1022.
+- [x] Include positive and negative centers wherever representable.
+- [x] Cover both X and Y clipping axes, both windings, and every cyclic polygon start.
+- [x] Exercise all 24 clipping-plane permutations per combination.
+- [x] Verify the exact positive strip area, including subnormal-sized results.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: expands negative-coordinate coverage beyond a single exponent. The test samples -8, -1, -0.5, 0.5, 1, and 8, where adjacent-float spacing differs by magnitude and sign. It keeps the orthogonal clipping interval exactly one unit wide so the expected area is the ULP strip width itself.
+Implementation progress: pushes ULP-thin coverage beyond ordinary coordinate magnitudes. The fixtures span the minimum subnormal interval at zero, minimum-normal values, very small and large powers of two, and large finite values near the top of the binary64 range. The orthogonal interval remains exactly one unit wide so the expected area is the adjacent-float spacing itself.
