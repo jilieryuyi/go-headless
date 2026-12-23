@@ -91,7 +91,7 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
   if c.Kind==PaintBorder || c.Kind==PaintBorderCorner { if err:=validateRasterBorderStyle(c.BorderStyle); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) } }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   paintRect := c.Rect
-  if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 { paintRect = c.ClipRect }
+  if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 { paintRect = intersectPaintClip(paintRect, c.ClipRect) }
   rect,ok:=rasterRect(paintRect,canvas.Bounds())
   if ok && col.A>0 {
    if c.Kind==PaintBorderCorner {
