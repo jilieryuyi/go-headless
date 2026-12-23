@@ -12339,10 +12339,11 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Convert D50 Lab through Bradford-adapted D65 XYZ to encoded sRGB; clip to the raster gamut.
 - [x] Support hue units and optional alpha; reject malformed input.
 - [x] Group valid and invalid regression tests in raster_test.go.
-- [ ] Await user-local full-suite verification.
+- [x] Fix invalid Go switch syntax in the HWB conversion after user-reported build failure.
+- [ ] Await user-local full-suite verification after the syntax fix.
 - [x] Work directly on main; ignore CI.
 
-**Validation:** Source and tests committed; no remote Go test execution.
+**Validation:** User reported a build failure at raster.go:372; syntax corrected. Full-suite verification pending; no remote Go test execution.
 
 ```powershell
 go test . -run '^(TestParseRasterColorLabLCH|TestParseRasterColorRejectsMalformedLabLCH)$' -count=1 -v
