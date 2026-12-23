@@ -791,7 +791,9 @@ func cssViewportLength(raw string) (float64, bool) {
 			if !isCSSViewportNumberToken(number) { return 0, false }
 			value, err := strconv.ParseFloat(number, 64)
 			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
-			return value * unit.factor, true
+			converted := value * unit.factor
+			if math.IsNaN(converted) || math.IsInf(converted, 0) { return 0, false }
+			return converted, true
 		}
 	}
 	return 0, false
