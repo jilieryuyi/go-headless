@@ -9458,3 +9458,71 @@ func TestRasterExactClippedPolygonAreaPreservesNormalizedCapAcrossPlaneOrders(t 
 		}
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaPreservesValuesAroundNormalizedCap verifies
+// the exact transition immediately below, at, and above unit normalized coverage.
+func TestRasterExactClippedPolygonAreaPreservesValuesAroundNormalizedCap(t *testing.T) {
+	below := math.Nextafter(1, 0)
+	above := math.Nextafter(1, math.Inf(1))
+	cases := []struct {
+		name  string
+		width float64
+		want  float64
+	}{
+		{name: "one-ulp-below", width: below, want: below},
+		{name: "exactly-one", width: 1, want: 1},
+		{name: "one-ulp-above", width: above, want: 1},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			polygon := []PaintPoint{
+				{X: 0, Y: 0},
+				{X: tc.width, Y: 0},
+				{X: tc.width, Y: 1},
+				{X: 0, Y: 1},
+			}
+			planesBase := []rasterExactClipPlane{
+				{axis: 0, boundary: 0, keepGreater: true},
+				{axis: 0, boundary: tc.width, keepGreater: false},
+				{axis: 1, boundary: 0, keepGreater: true},
+				{axis: 1, boundary: 1, keepGreater: false},
+			}
+			for rotation := range polygon {
+				for _, reverse := range []bool{false, true} {
+					points := make([]PaintPoint, len(polygon))
+					for i := range points {
+						points[i] = polygon[(rotation+i)%len(polygon)]
+					}
+					if reverse {
+						for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+							points[left], points[right] = points[right], points[left]
+						}
+					}
+					planes := append([]rasterExactClipPlane(nil), planesBase...)
+					permutations := 0
+					var visit func(int)
+					visit = func(index int) {
+						if index == len(planes) {
+							got := rasterExactClippedPolygonArea(points, planes)
+							if got != tc.want {
+								t.Errorf("rotation %d, reverse %v, permutation %d: normalized area = %.17g, want %.17g", rotation, reverse, permutations, got, tc.want)
+							}
+							permutations++
+							return
+						}
+						for i := index; i < len(planes); i++ {
+							planes[index], planes[i] = planes[i], planes[index]
+							visit(index + 1)
+							planes[index], planes[i] = planes[i], planes[index]
+						}
+					}
+					visit(0)
+					if permutations != 24 {
+						t.Errorf("rotation %d, reverse %v: visited %d plane orders, want 24", rotation, reverse, permutations)
+					}
+				}
+			}
+		})
+	}
+}
