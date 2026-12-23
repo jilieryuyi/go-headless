@@ -7,6 +7,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"image/jpeg"
 	"math"
 	"strings"
 	"testing"
@@ -3405,3 +3406,32 @@ func TestParseRasterAlphaClampsAcrossColorFunctions(t *testing.T) {
 	}
 }
 
+
+func TestEncodeJPEGAndQualityValidation(t *testing.T) {
+	list := &DisplayList{Viewport: Rect{Width: 2, Height: 1}, Items: []PaintCommand{
+		{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "red"},
+	}}
+	for _, quality := range []int{1, 50, 90, 100} {
+		data, err := EncodeJPEGWithQuality(list, quality)
+		if err != nil { t.Fatalf("quality %d: %v", quality, err) }
+		img, err := jpeg.Decode(bytes.NewReader(data))
+		if err != nil { t.Fatalf("decode quality %d: %v", quality, err) }
+		if img.Bounds().Dx() != 2 || img.Bounds().Dy() != 1 { t.Fatalf("quality %d bounds = %v", quality, img.Bounds()) }
+	}
+	if _, err := EncodeJPEG(list); err != nil { t.Fatalf("EncodeJPEG: %v", err) }
+	for _, quality := range []int{0, 101, -1} {
+		if _, err := EncodeJPEGWithQuality(list, quality); err == nil { t.Errorf("quality %d: expected validation error", quality) }
+	}
+}
+
+func TestEncodeJPEGCompositesTransparencyOverWhite(t *testing.T) {
+	list := &DisplayList{Viewport: Rect{Width: 1, Height: 1}, Items: []PaintCommand{
+		{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "rgba(0, 0, 0, 0)"},
+	}}
+	data, err := EncodeJPEGWithQuality(list, 100)
+	if err != nil { t.Fatal(err) }
+	img, err := jpeg.Decode(bytes.NewReader(data))
+	if err != nil { t.Fatal(err) }
+	got := color.RGBAModel.Convert(img.At(0, 0)).(color.RGBA)
+	if got.R < 245 || got.G < 245 || got.B < 245 { t.Fatalf("transparent pixel should composite over white, got %#v", got) }
+}
