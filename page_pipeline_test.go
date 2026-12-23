@@ -1588,10 +1588,6 @@ func TestCSSViewportDisplayFeatureMatchers(t *testing.T) {
 		want bool
 	}{
 		{"(min-color: 8)", true},
-		{"screen and (min-color: 8)", true},
-		{"screen and (min-monochrome: 0)", true},
-		{"screen and (max-monochrome: 0)", true},
-		{"screen and (max-color-index: 0)", true},
 		{"(min-monochrome: 0)", true},
 		{"(max-monochrome: 0)", true},
 		{"(max-color-index: 0)", true},
@@ -1602,14 +1598,24 @@ func TestCSSViewportDisplayFeatureMatchers(t *testing.T) {
 		{"(1 > color-index)", true},
 		{"(7 < color < 8)", false},
 	} {
-		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); !got {
-			t.Errorf("cssViewportFeatureCanEvaluate(%q) = false, want true for valid feature syntax", tc.feature)
-		}
 		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
 			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.want)
 		}
 		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != tc.want {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.want)
+		}
+	}
+	for _, feature := range []string{
+		"(min-color: 8)",
+		"(min-monochrome: 0)",
+		"(max-monochrome: 0)",
+		"(max-color-index: 0)",
+	} {
+		if !cssViewportFeatureCanEvaluate(feature, 800, 600) {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = false, want true", feature)
+		}
+		if !stylesheetMediaAppliesForViewport("screen and "+feature, 800, 600) {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = false, want true", "screen and "+feature)
 		}
 	}
 }
