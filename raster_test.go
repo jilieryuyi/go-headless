@@ -448,3 +448,18 @@ func TestEncodePNGWithText(t *testing.T) {
  if _,err:=EncodePNGWithText(l,nil);err==nil{t.Fatal("expected missing rasterizer error")}
  if _,err:=EncodePNGWithText(l,testCoverageRasterizer{fail:true});err==nil{t.Fatal("expected backend error")}
 }
+
+func TestBitmapFontShapingAndRaster(t *testing.T) {
+ f:=BitmapFont{}
+ style:=TextStyle{FontSize:"6px"}
+ shaped,err:=f.ShapeText("A 1",style);if err!=nil{t.Fatal(err)}
+ if err:=ValidateShapedText("A 1",shaped);err!=nil{t.Fatal(err)}
+ if shaped.Ascent!=5 || shaped.Descent!=1 || len(shaped.Clusters)!=3 || !shaped.Clusters[1].BreakAfter || shaped.Clusters[0].Advance!=4 {t.Fatalf("shape=%+v",shaped)}
+ mask,err:=f.RasterizeText("A 1",style);if err!=nil{t.Fatal(err)}
+ if mask.Bounds()!=image.Rect(0,-5,12,0) || mask.AlphaAt(1,-5).A!=255 || mask.AlphaAt(4,-5).A!=0 {t.Fatal("unexpected glyph mask")}
+ l:=&DisplayList{Viewport:Rect{Width:12,Height:6},Items:[]PaintCommand{{Kind:PaintText,Rect:Rect{Width:12,Height:6},Baseline:5,Text:"A 1",Color:"red",TextStyle:style}}}
+ img,err:=RasterizeDisplayListWithText(l,f);if err!=nil{t.Fatal(err)}
+ if img.RGBAAt(1,0)!=(color.RGBA{R:255,A:255}) {t.Fatal("missing glyph pixel")}
+ for _,s:=range []string{"a","中","!"} {if _,err:=f.ShapeText(s,style);err==nil{t.Fatalf("accepted %q",s)}}
+ if _,err:=f.ShapeText("A",TextStyle{FontSize:"13px"});err==nil{t.Fatal("accepted unsupported size")}
+}
