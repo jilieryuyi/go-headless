@@ -7255,3 +7255,22 @@ PowerShell verification:
 go test . -run '^TestNavigateNormalizesDotSegmentsInNestedCSSImportURLs$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1705 — Resolve protocol-relative recursive CSS imports (2026-12-23)
+
+- [x] Add a navigation regression where a root stylesheet imports a CSS resource using a protocol-relative URL (`//host/path`).
+- [x] Verify the protocol-relative URL inherits the document stylesheet's scheme while switching to the explicitly specified host.
+- [x] Verify a nested relative import resolves against the protocol-relative stylesheet's directory and origin.
+- [x] Assert the protocol-relative stylesheet and nested stylesheet are each fetched exactly once and navigation commits.
+- [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: protect network-path reference handling in CSS imports and ensure recursive URL bases follow the imported stylesheet's origin.
+- Production audit: `resolveResourceURL` resolves network-path references against the parent URL; `expandStylesheetImports` then uses each loaded stylesheet's final URL for nested imports.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs$' -count=50 -v -timeout 180s
+```
