@@ -11195,3 +11195,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Replace backslash, CR, and LF rune comparisons in `cssViewportRangeFields` with byte constants (`0x5c`, `0x0d`, `0x0a`) to eliminate source-escaping ambiguity in the affected scanner.
 - [x] Keep the change localized; no new test files.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+
+
+### Stage 1930 follow-up 2 — Avoid rune-literal escaping in CSS byte scanner (2026-12-23)
+
+- [x] Replace backslash, CR, and LF rune comparisons in `cssViewportRangeFields` with byte constants (`0x5c`, `0x0d`, `0x0a`) to avoid rune-literal escaping ambiguity.
+- [x] Keep the change localized; no new test files.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
