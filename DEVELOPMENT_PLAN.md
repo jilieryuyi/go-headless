@@ -6915,3 +6915,23 @@ PowerShell verification:
 go test . -run '^TestNavigateStopsRecursiveCSSImportCycles$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1688:** The user reports `go test ./... -count=1 -v -timeout 300s` passed. Recursive CSS import cycle termination and the grouped regression are treated as validated. No duplicate test execution was performed.
+
+### Stage 1689 — Stop redirected CSS imports that resolve to an ancestor (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit redirect-aware cycle detection | Complete | 100% | Cycle detection must compare the fetched response's final URL against the current ancestor set, not only the requested alias URL. `expandStylesheetImports` already records both requested and final URL keys and skips a response whose final URL is an ancestor. |
+| Add redirect-cycle regression | Complete | 100% implementation | Added `TestNavigateStopsRedirectedCSSImportCycle` to the existing `page_test.go`. The root stylesheet imports an alias that redirects back to the root stylesheet; the test asserts the root and alias are each requested once and navigation commits instead of recursively expanding the ancestor again. |
+| Validate redirected cycle handling | Pending user local run | 0% validation | Run the focused regression repeatedly, then the full local suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests remain grouped in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateStopsRedirectedCSSImportCycle$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
