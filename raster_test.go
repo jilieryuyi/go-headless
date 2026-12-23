@@ -4600,7 +4600,7 @@ func TestRasterizeBottomFractionalDashedAndDottedBordersRespectPatternPhase(t *t
 				Viewport: Rect{Width: 5, Height: 1},
 				Items: []PaintCommand{{
 					Kind: PaintBorder, Rect: Rect{X: -1, Width: 8, Height: 1},
-					ClipRect: Rect{X: 1.75, Y: 0, Width: 0.25, Height: 1},
+					ClipRect: Rect{X: 0.75, Y: 0, Width: 0.25, Height: 1},
 					BorderSide: "bottom", BorderStyle: style, Color: "red",
 				}},
 			})
@@ -4611,7 +4611,7 @@ func TestRasterizeBottomFractionalDashedAndDottedBordersRespectPatternPhase(t *t
 			if style == "dotted" {
 				want = color.RGBA{R: 32, A: 32}
 			}
-			if got := img.RGBAAt(2, 0); got != want {
+			if got := img.RGBAAt(1, 0); got != want {
 				t.Fatalf("bottom fractional %s mark = %#v, want %#v", style, got, want)
 			}
 		})
@@ -4627,7 +4627,7 @@ func TestRasterizeBottomFractionalDashedAndDottedBordersRespectPatternPhase(t *t
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := img.RGBAAt(3, 0); got.A != 0 {
+			if got := img.RGBAAt(2, 0); got.A != 0 {
 				t.Fatalf("bottom fractional %s gap was painted: %#v", style, got)
 			}
 		})
