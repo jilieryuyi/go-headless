@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	js "github.com/jilieryuyi/go-headless/js"
+	headlessjs "github.com/jilieryuyi/go-headless/js"
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
@@ -1227,7 +1227,7 @@ func TestElementValueSupportsTextControlsOnly(t *testing.T) {
 func TestJavaScriptDOMBridgeTextControlValueProperty(t *testing.T) {
 	document, err := parseDocument(strings.NewReader(`<html><body><input id="field" value="initial"><textarea id="memo">start</textarea></body></html>`))
 	if err != nil { t.Fatal(err) }
-	runtime := js.New()
+	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, document)
 	if err := bridge.install(); err != nil { t.Fatal(err) }
 	value, err := runtime.RunString(`document.querySelector("#field").value = "changed"; document.querySelector("#field").value`)
