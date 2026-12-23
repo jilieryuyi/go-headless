@@ -1085,3 +1085,70 @@ background-attachment:fixed,scroll;background-repeat:no-repeat;background-size:2
 	got := color.RGBAModel.Convert(pixels.At(1, 0)).(color.RGBA)
 	if got.R != 255 || got.B != 0 { t.Fatalf("mixed attachment compositing pixel = %#v, want front fixed red over back scroll blue", got) }
 }
+
+
+func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+<html><head><style>
+html, body { margin: 0; }
+.scroller { width: 20px; height: 20px; padding: 5px; overflow: hidden; background: red; }
+.child { width: 40px; height: 40px; background: blue; }
+</style></head><body>
+<div class="scroller"><div class="child"></div></div>
+</body></html>`))
+	if err != nil { t.Fatal(err) }
+	list, err := doc.DisplayList(80, 80)
+	if err != nil { t.Fatal(err) }
+
+	var child PaintCommand
+	found := false
+	for _, command := range list.Items {
+		if command.Kind == PaintBackground && command.Color == "blue" {
+			child, found = command, true
+			break
+		}
+	}
+	if !found { t.Fatal("missing descendant background command") }
+	wantClip := Rect{X: 0, Y: 0, Width: 30, Height: 30}
+	if child.ClipRect != wantClip {
+		t.Fatalf("descendant clip = %+v, want ancestor padding-box clip %+v", child.ClipRect, wantClip)
+	}
+	if child.Rect.Width < wantClip.Width || child.Rect.Height < wantClip.Height {
+		t.Fatalf("fixture child should overflow the scrollport: %+v", child.Rect)
+	}
+
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	inside := color.RGBAModel.Convert(pixels.At(29, 29)).(color.RGBA)
+	outside := color.RGBAModel.Convert(pixels.At(30, 15)).(color.RGBA)
+	if inside.B == 0 || inside.R != 0 {
+		t.Fatalf("pixel inside overflow clip = %#v, want blue descendant", inside)
+	}
+	if outside.R == 0 || outside.B != 0 {
+		t.Fatalf("pixel outside overflow clip = %#v, want unclobbered red parent", outside)
+	}
+}
+
+func TestDocumentDisplayListNestedOverflowClipsIntersect(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+<html><head><style>
+html, body { margin: 0; }
+.outer { width: 50px; height: 50px; overflow: hidden; }
+.inner { width: 20px; height: 20px; overflow: clip; }
+.child { width: 80px; height: 80px; background: blue; }
+</style></head><body>
+<div class="outer"><div class="inner"><div class="child"></div></div></div>
+</body></html>`))
+	if err != nil { t.Fatal(err) }
+	list, err := doc.DisplayList(100, 100)
+	if err != nil { t.Fatal(err) }
+	for _, command := range list.Items {
+		if command.Kind == PaintBackground && command.Color == "blue" {
+			if command.ClipRect.Width != 20 || command.ClipRect.Height != 20 {
+				t.Fatalf("nested overflow clip = %+v, want intersection of 20x20 inner and 50x50 outer", command.ClipRect)
+			}
+			return
+		}
+	}
+	t.Fatal("missing nested descendant background command")
+}
