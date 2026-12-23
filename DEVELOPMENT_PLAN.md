@@ -16806,6 +16806,7 @@ Implementation progress: adds a permutation-invariance regression for sequential
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Fix duplicate test declaration found during user-local compilation: retain the pre-existing ULP-scale permutation test and remove the accidentally duplicated fixed-coordinate declaration.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: complements the duplicate-constraint permutation case with a minimal four-distinct-plane case. This isolates order dependence from duplicate elimination and checks all 4! processing orders against the exact area of the resulting rectangle.
