@@ -1787,7 +1787,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		// non-zero resolution operand is valid, including negative values.
 		// Matching is handled separately by cssViewportResolutionMatches.
 		if name == "resolution" || name == "min-resolution" || name == "max-resolution" {
-			bound, valid := cssViewportResolution(value)
+			_, valid := cssViewportResolution(value)
 			return valid && !cssViewportResolutionIsZero(value)
 		}
 		switch name {
@@ -1854,7 +1854,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			_, valid := cssViewportRatio(value)
 			return valid
 		case "min-resolution", "max-resolution", "resolution":
-			bound, valid := cssViewportResolution(value)
+			_, valid := cssViewportResolution(value)
 			// Keep syntax validation separate from matching: negative values
 			// are valid feature operands, although equality cannot match them.
 			// Zero remains invalid for colon-form <resolution> values.
