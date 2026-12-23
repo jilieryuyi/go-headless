@@ -16926,7 +16926,21 @@ Implementation progress: expands negative-coordinate coverage beyond a single ex
 - [x] Exercise all 24 clipping-plane permutations per combination.
 - [x] Verify the exact positive strip area, including subnormal-sized results.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: pushes ULP-thin coverage beyond ordinary coordinate magnitudes. The fixtures span the minimum subnormal interval at zero, minimum-normal values, very small and large powers of two, and large finite values near the top of the binary64 range. The orthogonal interval remains exactly one unit wide so the expected area is the adjacent-float spacing itself. Verified by the user's subsequent successful full-suite run.
+
+
+## Stage 2332 — Preserve ULP-thin area when orthogonal clip edges coincide with polygon edges (2026-12-24)
+
+- [x] Add edge-coincident orthogonal clipping bounds for subnormal, minimum-normal, small, large, and near-maximum finite coordinate scales.
+- [x] Cover positive and negative coordinates wherever representable.
+- [x] Cover both X and Y thin axes, both windings, and all cyclic polygon starts.
+- [x] Exercise all 24 clipping-plane permutations per combination.
+- [x] Assert the exact area of the one-ULP strip multiplied by the two-unit coincident-edge span.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: pushes ULP-thin coverage beyond ordinary coordinate magnitudes. The fixtures span the minimum subnormal interval at zero, minimum-normal values, very small and large powers of two, and large finite values near the top of the binary64 range. The orthogonal interval remains exactly one unit wide so the expected area is the adjacent-float spacing itself.
+Implementation progress: complements Stage 2331 by making the two orthogonal clipping boundaries coincide exactly with the original polygon's horizontal or vertical edges. This targets inclusive-boundary handling while retaining an adjacent-float-thin positive intersection over extreme coordinate scales.
