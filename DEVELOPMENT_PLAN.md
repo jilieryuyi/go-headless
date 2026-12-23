@@ -16512,7 +16512,7 @@ Implementation progress: verifies conservation rather than only order invariance
 - [x] Assert the sum of all cell intersections equals the analytic cap area.
 - [x] Check both triangle winding orders.
 - [x] Reuse raster_test.go; no additional test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification after the Stage 2305 fixture correction: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the one-dimensional conservation regression to simultaneous X/Y partitions. The cap spans x=[0.5-2delta, 0.5] and y=[0.5, 0.5+2delta], bounded by x+y<=1. Four grid cells include three occupied regions with analytic areas delta², delta²/2, and delta²/2, plus one empty corner. Their sum must equal the original cap area 2delta² for one-ULP and eight-ULP scales and both winding orders. Production code remains unchanged.
@@ -16526,7 +16526,7 @@ Implementation progress: extends the one-dimensional conservation regression to 
 - [x] Keep both corrections in the existing raster_test.go; no new test file.
 - [x] Direct main; ignore all CI results.
 
-Root cause: a broad text replacement while adjusting Stage 2300's partition midpoint changed the expected-area expression in an unrelated Stage 2298 test and left the Stage 2300 expected value inconsistent with its documented cap width. Both expressions are now scoped to their respective fixtures. Await user-local full-suite verification after syncing this correction.
+Root cause: a broad text replacement while adjusting Stage 2300's partition midpoint changed the expected-area expression in an unrelated Stage 2298 test and left the Stage 2300 expected value inconsistent with its documented cap width. Both expressions are now scoped to their respective fixtures. User subsequently confirmed the full local suite passed after the Stage 2305 correction.
 
 ## Stage 2302 — Ignore redundant constraints in exact ULP-scale clipping (2026-12-24)
 
@@ -16535,7 +16535,7 @@ Root cause: a broad text replacement while adjusting Stage 2300's partition midp
 - [x] Compare the baseline, redundant-plane, and reversed-plane-sequence areas.
 - [x] Check both triangle winding orders.
 - [x] Reuse raster_test.go; no additional test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification after the Stage 2305 fixture correction: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a metamorphic check around the exact-rational clipping helper. The reference cap has area 2delta²; duplicate and looser half-planes must leave that area unchanged, including when the complete constraint sequence is reversed. This complements Stage 2299's permutation coverage and Stage 2300–2301's area-conservation checks by verifying idempotence and harmlessness of redundant constraints. Production code remains unchanged.
@@ -16545,7 +16545,7 @@ Implementation progress: adds a metamorphic check around the exact-rational clip
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Verify exact clipped-area invariance for every cyclic polygon starting vertex | Regression added; local validation pending | 100% test implementation | Extended the existing `TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder` in `raster_test.go`. Each ULP-scale fixture now checks all three cyclic starting vertices, both winding directions, and all 24 clipping-plane permutations (144 combinations per fixture). This isolates dependence on the polygon's initial vertex without adding a test file or changing production behavior. Commit: `8c9eaffbd4e67d7b47ca82c6a2a9ebb30727057c`. Run the focused test and full local suite before marking validated. CI is ignored completely. |
+| Verify exact clipped-area invariance for every cyclic polygon starting vertex | Regression added; full-suite validation passed | 100% test implementation | Extended the existing `TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder` in `raster_test.go`. Each ULP-scale fixture now checks all three cyclic starting vertices, both winding directions, and all 24 clipping-plane permutations (144 combinations per fixture). This isolates dependence on the polygon's initial vertex without adding a test file or changing production behavior. Commit: `8c9eaffbd4e67d7b47ca82c6a2a9ebb30727057c`. User confirmed the full local suite passed after the Stage 2305 correction. CI is ignored completely. |
 
 
 ## Stage 2303 — Conserve ULP-scale grid area with redundant clipping constraints (2026-12-24)
@@ -16559,7 +16559,7 @@ Implementation progress: adds a metamorphic check around the exact-rational clip
 - [x] User confirmed full-suite verification after Stage 2305 correction: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: composes the two-axis partition invariant from Stage 2301 with the redundant-plane idempotence invariant from Stage 2302. Each of the four grid cells is clipped by its exact cell boundaries, repeated copies of those boundaries, and looser half-planes on all four sides. The test checks each cell independently and then sums the redundant-constraint areas, detecting any loss, duplication, or leakage introduced by constraint repetition during partitioning. Production code is unchanged; validation remains pending user-local test output.
+Implementation progress: composes the two-axis partition invariant from Stage 2301 with the redundant-plane idempotence invariant from Stage 2302. Each of the four grid cells is clipped by its exact cell boundaries, repeated copies of those boundaries, and looser half-planes on all four sides. The test checks each cell independently and then sums the redundant-constraint areas, detecting any loss, duplication, or leakage introduced by constraint repetition during partitioning. Production code is unchanged; the user subsequently confirmed the full local suite passed after the Stage 2305 correction.
 
 
 ## Stage 2304 — Verify exact clipping boundary and empty-intersection semantics (2026-12-24)
