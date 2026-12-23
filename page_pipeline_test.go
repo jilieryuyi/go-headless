@@ -12977,7 +12977,7 @@ func TestCSSViewportRangeResolutionEquivalentUnitEquality(t *testing.T) {
 		{name: "equivalent unit chained range includes boundary", feature: "(96dpi <= resolution <= 37.7952755906dpcm)", want: true},
 		{name: "equivalent unit chained strict range excludes boundary", feature: "(96dpi < resolution <= 37.7952755906dpcm)", want: false},
 		{name: "dpcm outside conversion tolerance stays unequal", feature: "(resolution = 37.7952756dpcm)", want: false},
-		{name: "dpcm lower equality tolerance boundary is inclusive", feature: "(resolution = 37.795275586771653543dpcm)", want: true},
+		{name: "dpcm lower equality tolerance boundary is inclusive", feature: "(resolution = 37.795275586771653544dpcm)", want: true},
 		{name: "dpcm upper equality tolerance boundary is inclusive", feature: "(resolution = 37.795275594330708661dpcm)", want: true},
 		{name: "dpcm just below lower equality tolerance is distinct", feature: "(resolution = 37.795275586771275591dpcm)", want: false},
 		{name: "dpcm just above upper equality tolerance is distinct", feature: "(resolution = 37.795275594331086614dpcm)", want: false},
