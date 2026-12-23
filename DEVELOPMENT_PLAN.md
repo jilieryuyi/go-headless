@@ -6767,3 +6767,26 @@ PowerShell verification:
 go test . -run '^TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1682:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1683 — Fetch sibling CSS imports concurrently (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit CSS import expansion | Complete | 100% | Each applicable `@import` was fetched and recursively expanded before the next sibling import, leaving independent imports serialized. |
+| Batch-fetch sibling imports | Complete | 100% implementation | Each stylesheet level now discovers applicable, non-cyclic imports first and submits unique uncached URLs to `fetchResourceBatch`. Nested imports remain a separate batch after their parent stylesheet has been parsed. |
+| Preserve CSS semantics and request order | Complete | 100% implementation | Import source order, media filtering, cycle detection, URL cache reuse, nested expansion, shared navigation byte budget, observer notification order, and cascade insertion order are retained. Duplicate sibling URLs share one fetch/result and are inserted at each occurrence. |
+| Add integration regression | Complete | 100% implementation | Added `TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder` to the existing `page_test.go`. It holds two sibling imports until both are concurrently in flight, then checks ordered request notifications and successful document commit. |
+| Validate Stage 1683 | Pending user local run | 0% validation | Run the focused concurrency regression repeatedly and then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests grouped in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
