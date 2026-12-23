@@ -463,3 +463,22 @@ func TestBitmapFontShapingAndRaster(t *testing.T) {
  for _,s:=range []string{"a","中","!"} {if _,err:=f.ShapeText(s,style);err==nil{t.Fatalf("accepted %q",s)}}
  if _,err:=f.ShapeText("A",TextStyle{FontSize:"13px"});err==nil{t.Fatal("accepted unsupported size")}
 }
+
+func TestParseRasterColorDisplayP3(t *testing.T) {
+ for _, tc := range []struct{ input string; want color.RGBA }{
+  {"color(display-p3 0 0 0)", color.RGBA{A:255}},
+  {"color(display-p3 1 1 1)", color.RGBA{R:255,G:255,B:255,A:255}},
+  {"color(display-p3 1 0 0 / 50%)", color.RGBA{R:255,A:128}},
+  {"color(display-p3 0 1 0)", color.RGBA{G:255,A:255}},
+  {"color(display-p3 0 0 1)", color.RGBA{B:255,A:255}},
+  {"color(display-p3 0.5 0.5 0.5)", color.RGBA{R:128,G:128,B:128,A:255}},
+  {"color(display-p3 0.5 0 0)", color.RGBA{R:138,A:255}},
+ } {
+  t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+ }
+}
+func TestParseRasterColorRejectsMalformedDisplayP3(t *testing.T) {
+ for _, input := range []string{"color(display-p3 1 0)", "color(display-p3 1 0 0 1)", "color(display-p3 -0.1 0 0)", "color(display-p3 1.1 0 0)", "color(display-p3 NaN 0 0)", "color(display-p3 0 0 0 /)", "color(display-p3 0 0 0 / 2)", "color(display-p3 0 0 0 / 0.5 / 0.2)"} {
+  t.Run(input,func(t *testing.T){if _,err:=parseRasterColor(input);err==nil{t.Fatal("expected error")}})
+ }
+}
