@@ -8840,8 +8840,9 @@ go test ./... -count=1 -v -timeout 300s
 ### Stage 1798 — CSS resolution `x` unit alias (2026-12-23)
 
 - [x] Recognize `x` as the CSS `<resolution>` alias for `dppx`, with the same conversion factor and case-insensitive unit handling.
-- [x] Keep the alias integrated with the existing positive-value constraint and Media Queries negative-range handling.
-- [x] Add regression coverage for equality, comparisons, `min-` / `max-`, uppercase unit spelling, and zero rejection in the existing page_pipeline_test.go.
+- [x] Keep the alias integrated with positive colon values and Media Queries range semantics; zero is accepted as a comparison boundary but rejected in colon equality.
+- [x] Add regression coverage for equality, comparisons, `min-` / `max-`, uppercase unit spelling, and zero handling in the existing page_pipeline_test.go.
+- [x] Fix zero-valued range-bound handling; update the older negative-dpi expectation to match negative-range comparison semantics.
 - [ ] Await user-local focused and full-suite verification.
 - Specification: CSS Values and Units Level 4 defines `x` as a resolution unit alias for `dppx`: https://www.w3.org/TR/css-values-4/#resolution
 - Direct `main`; ignore all CI results.
