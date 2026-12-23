@@ -5707,3 +5707,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage target:** Extend existing CSS and page-pipeline test files for nested imports, redirected imports, relative image resources, and inline-style overrides. Do not create a separate test file for this module.
 - **Status:** Planned; no code change or validation claimed in this entry.
 - **CI:** Ignored completely as requested.
+
+
+## Verification update — Bugfix 2082 (2026-12-23)
+
+- User reports `go test ./... -count=1 -v -timeout 300s` passed.
+- The navigation-level CSS background image fetch, retained resource data, display-list paint, and raster-pixel integration regression is considered verified.
+- No repeat test run was performed, as requested.
+- CI ignored completely.
