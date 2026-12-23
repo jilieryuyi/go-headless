@@ -5592,7 +5592,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Symptom:** `go test ./... -count=1 -v -timeout 300s` failed to build because `TestParseRasterColorFunctionMissingComponentsAcrossSpaces` was declared twice in `raster_test.go` (lines 653 and 1651 in the reported checkout).
 - **Cause:** The later expanded regression was added without consolidating the earlier test declaration.
 - **Fix:** Merged numeric and percentage channel comparisons and alpha default/zero checks into the original table-driven test; removed the second declaration.
-- **Status:** Fix committed to `main`; awaiting user-local full-suite validation.
+- **Status:** Fix committed to `main`; user reported the full suite passed (2026-12-23).
 
 
 ## Bugfix 2072 — Missing newline between raster tests (2026-12-23)
@@ -5600,4 +5600,4 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Symptom:** Go parser reported `raster_test.go:711:2: expected ';', found 'func'`.
 - **Cause:** Two adjacent top-level test declarations were concatenated as `}unc` without a line break.
 - **Fix:** Restored a blank line between the closing brace of `TestParseRasterColorFunctionMissingComponentsAcrossSpaces` and the declaration of `TestParseRasterLabMissingComponents`.
-- **Status:** Committed to `main`; awaiting user-local full-suite validation.
+- **Status:** Committed to `main`; user reported the full suite passed (2026-12-23).
