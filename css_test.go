@@ -30669,8 +30669,9 @@ func TestCSSBackgroundAttachmentValueValidation(t *testing.T) {
 			t.Errorf("valid background-attachment %q was rejected", value)
 		}
 		declarations := parseCSSDeclarations("background-attachment: " + value + ";")
-		if got, ok := declarations["background-attachment"]; !ok || got.value != value {
-			t.Errorf("declaration %q parsed as %#v (present=%v)", value, got, ok)
+		wantParsedValue := removeCSSComments(value)
+		if got, ok := declarations["background-attachment"]; !ok || got.value != wantParsedValue {
+			t.Errorf("declaration %q parsed as %#v (present=%v), want normalized value %q", value, got, ok, wantParsedValue)
 		}
 	}
 
