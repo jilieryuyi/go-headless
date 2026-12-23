@@ -11307,3 +11307,15 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local retest; no Go tests run remotely.
+
+
+### Stage 1939 — Resolution exponent range and aspect-ratio equality boundary
+
+- [x] Preserve exact rational resolution values beyond float64 magnitude, including 1e400 and 1e-400.
+- [x] Bound resolution decimal exponents to [-400, 400] to reject unreasonable values such as 1e999 while allowing the established 1e400 case.
+- [x] Tighten repeating 4:3 ratio equality tolerance so 1.3333333333333333 remains compatible and 1.3333333333333334 is rejected.
+- [x] Keep aspect-ratio ordering comparisons exact.
+- [ ] Await user local focused/full test result.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local retest; no Go tests run remotely.
