@@ -6587,3 +6587,26 @@ go test . -run '^TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotP
 go test . -run '^(TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff|TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff)$' -count=1 -v -timeout 60s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1672:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1673 — Request cancellation precedence during the owner handoff (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1672 full-suite validation | Complete | 100% | User reports the full Go test suite passed. |
+| Audit overlapping request and parent cancellation | Complete | 100% | The handoff select could choose the parent-context, stop, or done case when request cancellation was also ready, returning the less specific owner error. The preflight check also examined the parent before the request context. |
+| Make request cancellation precedence deterministic | Complete | 100% | Updated `doForGeneration` to check request cancellation before parent cancellation and to recheck it when another shutdown case wins the handoff select. |
+| Add grouped precedence regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation` to existing `page_test.go`. It covers both contexts canceled before handoff and cancellation overlap while queued behind an active request; callbacks must remain undispatched and request cancellation must be returned. |
+| Validate Stage 1673 cancellation precedence | Pending user local run | 0% validation | Repeat the new precedence regression and run it with the existing request/parent cancellation precedence tests and the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; grouped tests in `page_test.go`; incremental plan tracking; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation|TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner)$' -count=1 -v -timeout 60s
+go test ./... -count=1 -v -timeout 300s
+```
