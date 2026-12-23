@@ -14592,10 +14592,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Accept the renderer-supported geometric boxes: `border-box`, `padding-box`, and `content-box`.
 - [x] Strip comments before validation and reject empty layers, unknown box keywords, unsupported `text` clipping, and mixed CSS-wide values.
 - [x] Add grouped valid/invalid parser cases to existing `css_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2144 — Validate background-size layer grammar (2026-12-23)
