@@ -1582,12 +1582,12 @@ func TestParseRasterXYZMissingComponents(t *testing.T) {
 	}
 	for _, space := range []string{"xyz-d65", "xyz", "xyz-d50"} {
 		withNone := "color(" + space + " 0.2 0.3 0.4 / none)"
-		withoutAlpha := "color(" + space + " 0.2 0.3 0.4)"
+		withZero := "color(" + space + " 0.2 0.3 0.4 / 0)"
 		gotNone, err := parseRasterColor(withNone)
 		if err != nil { t.Fatalf("parseRasterColor(%q): %v", withNone, err) }
-		gotDefault, err := parseRasterColor(withoutAlpha)
-		if err != nil { t.Fatalf("parseRasterColor(%q): %v", withoutAlpha, err) }
-		if gotNone != gotDefault { t.Errorf("none alpha %q = %#v, omitted alpha %q = %#v", withNone, gotNone, withoutAlpha, gotDefault) }
+		gotZero, err := parseRasterColor(withZero)
+		if err != nil { t.Fatalf("parseRasterColor(%q): %v", withZero, err) }
+		if gotNone != gotZero { t.Errorf("none alpha %q = %#v, explicit zero alpha %q = %#v", withNone, gotNone, withZero, gotZero) }
 	}
 }
 
