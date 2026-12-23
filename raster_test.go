@@ -904,3 +904,60 @@ func TestParseRasterAdobeRGBGammaReferenceSamples(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterDisplayP3ReferenceSamples checks non-neutral primary and
+// mixed-channel reference values, exercising both the P3 transfer curve and
+// the P3-to-linear-sRGB conversion matrix.
+func TestParseRasterDisplayP3ReferenceSamples(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"red 10 percent", "color(display-p3 0.1 0 0)", color.RGBA{R: 29, A: 255}},
+		{"green 25 percent", "color(display-p3 0 0.25 0)", color.RGBA{G: 65, A: 255}},
+		{"blue 50 percent", "color(display-p3 0 0 0.5)", color.RGBA{B: 133, A: 255}},
+		{"red 75 percent", "color(display-p3 0.75 0 0)", color.RGBA{R: 209, A: 255}},
+		{"green 75 percent", "color(display-p3 0 0.75 0)", color.RGBA{G: 195, A: 255}},
+		{"blue 75 percent", "color(display-p3 0 0 0.75)", color.RGBA{B: 199, A: 255}},
+		{"mixed channels with alpha", "color(display-p3 0.5 0.25 0.1 / 50%)", color.RGBA{R: 137, G: 59, B: 9, A: 128}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
+// TestParseRasterDisplayP3TransferCurveBoundary checks encoded Display P3
+// values immediately below, at, and above the sRGB transfer-curve breakpoint.
+func TestParseRasterDisplayP3TransferCurveBoundary(t *testing.T) {
+	inputs := []string{
+		"color(display-p3 0.040449 0 0)",
+		"color(display-p3 0.04045 0 0)",
+		"color(display-p3 0.040451 0 0)",
+	}
+	var previous color.RGBA
+	for i, input := range inputs {
+		got, err := parseRasterColor(input)
+		if err != nil {
+			t.Fatalf("parseRasterColor(%q): %v", input, err)
+		}
+		if got.G != 0 || got.B != 0 || got.A != 255 {
+			t.Fatalf("unexpected Display P3 boundary output for %q: %#v", input, got)
+		}
+		if i > 0 && (got.R < previous.R || int(got.R)-int(previous.R) > 1) {
+			t.Fatalf("Display P3 transfer curve is discontinuous: previous=%#v current=%#v", previous, got)
+		}
+		previous = got
+	}
+	if previous.R != 12 {
+		t.Fatalf("Display P3 transfer curve boundary output = %#v, want red channel 12", previous)
+	}
+}
