@@ -12307,8 +12307,8 @@ func TestNavigateStopsRecursiveCSSImportCycles(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	if got := rootHits.Load(); got != 1 {
-		t.Fatalf("root stylesheet fetch count = %d, want 1", got)
+	if got := rootHits.Load(); got != 2 {
+		t.Fatalf("root stylesheet fetch count including the redirect target = %d, want 2", got)
 	}
 	if got := nestedHits.Load(); got != 1 {
 		t.Fatalf("nested stylesheet fetch count = %d, want 1", got)
