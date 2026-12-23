@@ -2347,6 +2347,12 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		want bool
 	}{
 		{"screen and (min-width: 600px)", 800, 600, true},
+		{"(min-width: 900px) or (max-width: 900px)", 800, 600, true},
+		{"(min-width: 900px) or (max-width: 700px)", 800, 600, false},
+		{"(min-width: 900px) or (max-width: 700px), (min-height: 500px)", 800, 600, true},
+		{"(min-width: 900px) or (unknown-feature: value)", 800, 600, false},
+		{"(min-width: 900px) and (max-height: 700px) or (hover: none)", 800, 600, false},
+		{"screen and (min-width: 900px) or (max-width: 900px)", 800, 600, false},
 		{"not (min-width: 900px)", 800, 600, true},
 		{"not (min-width: 600px)", 800, 600, false},
 		{"not/**/(min-width: 900px)", 800, 600, false},
