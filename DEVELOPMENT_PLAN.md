@@ -8022,7 +8022,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Match `landscape` only when viewport width is greater than height.
 - [x] Add square, portrait, and landscape viewport regression cases to the existing media-query test table; no new test file.
 - [x] Fixed the incorrect expected value for `(aspect-ratio >= 1)` at 800×600; the correct result is true.
-- [ ] Await user-local focused and full-suite verification.
+- [ ] Await user-local focused and full-suite verification; initial run exposed a negation/runtime-availability regression, now fixed in Stage 1830.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9373,5 +9373,21 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportNotWithUnavailableViewportDimensions$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1830 — Fail closed when negated viewport features lack runtime values (2026-12-23)
+
+- [x] Add a runtime-value availability check separate from syntax validation for width, height, aspect-ratio, and orientation features.
+- [x] Prevent feature-level `not` and media-type-level `not` from inverting an unavailable viewport value into a match.
+- [x] Cover boolean, colon-form, reversed, chained, and legacy device-dimension features at zero-sized viewports.
+- [x] Correct Stage 1829 regression expectations: valid syntax with unavailable viewport values must fail closed under negation.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport|TestCSSViewportMediaQueryClauseListsAndBooleanComposition|TestCSSViewportNotWithUnavailableViewportDimensions)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
