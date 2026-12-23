@@ -9517,3 +9517,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1839 — Verify nested media-condition operator grouping and precedence (2026-12-23)
+
+- [x] Add focused coverage for a parenthesized disjunction nested inside a conjunction.
+- [x] Verify both true and false outcomes for nested logical groups and their alternative branches.
+- [x] Reject mixed top-level `and`/`or` operators at the same media-condition grammar level.
+- [x] Keep all regression cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedMediaConditionOperatorPrecedence$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
