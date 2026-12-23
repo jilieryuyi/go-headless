@@ -66,3 +66,6 @@ The previous backward-recovery attempt did not resolve the user's reported failu
 ## Regression-test correction — actual CSS whitespace code points
 
 The user reported six failures in the grouped operator-boundary tests. Inspection found that several Go test literals used doubled backslashes (for example `\\t` and `\\f`), which produce literal CSS escape text rather than actual tab/form-feed characters. The cases now use Go's actual whitespace escapes (`\t`, `\n`, `\r`, `\f`). The escaped-media-type terminator cases likewise use an actual tab or CRLF after the hexadecimal escape, while retaining the single CSS backslash that begins the escape. This corrects the test inputs; it does not by itself establish that the parser passes.
+
+
+The redundant duplicate case named `escaped media type helper retains escape terminator whitespace` was removed because it asserted the same input and expected value as the primary escaped-media-type regression. The corrected table now distinguishes real whitespace code points from literal escaped letters.
