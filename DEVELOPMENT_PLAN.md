@@ -10636,3 +10636,21 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1904 — Decode escaped boolean media feature names without consuming range syntax (2026-12-23)
+
+- [x] Change whole-body identifier decoding to validate the decoded result rather than rejecting raw whitespace unconditionally; this accepts the whitespace terminator in `\\77 idth` while leaving decoded range expressions containing grammar separators untouched.
+- [x] Apply the same decoding rule in syntax validation and runtime matching.
+- [x] Correct the CRLF regression fixture so the CSS hex escape `\\78` is followed by an actual CRLF terminator, not literal backslash-r/backslash-n escapes.
+- [x] Keep tests in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+Details: [Stage 1904 record](docs/development/1904-escaped-boolean-media-feature-and-crlf-range.md).
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run 'TestCSSViewportRangeChainOperatorValidation|TestCSSViewportMediaTypeWithNestedConditions' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
