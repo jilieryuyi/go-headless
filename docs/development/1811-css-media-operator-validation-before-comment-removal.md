@@ -78,3 +78,8 @@ The original-source scanner now has a narrow check at a comment boundary: when t
 - [x] Reject comment-joined media-type/operator boundaries.
 - [x] Preserve comment joining inside ordinary feature identifiers.
 - [ ] Await focused and full test results.
+
+
+### Follow-up correction
+
+The first boundary guard relied on the generic CSS identifier decoder for the token before the comment. The reported case demonstrated that this path did not reliably classify the plain source spelling `screen` in this scanner context. The guard now checks the lowercase plain token directly first, then falls back to decoded CSS-identifier handling for escaped media-type spellings. This keeps the check local to the comment boundary and avoids changing feature-name token joining.
