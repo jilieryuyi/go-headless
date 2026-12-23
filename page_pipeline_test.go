@@ -1503,6 +1503,26 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			want: []string{"screen\\\nand (min-width: 1px)"},
 			valid: true,
 		},
+		{
+			name: "comment after conjunction preserves following whitespace boundary",
+			source: "screen and/**/ (min-width: 1px)",
+			separator: "and",
+			want: []string{"screen", "/**/ (min-width: 1px)"},
+			valid: true,
+		},
+		{
+			name: "comment between preceding whitespace and conjunction preserves boundary",
+			source: "screen /**/and (min-width: 1px)",
+			separator: "and",
+			want: []string{"screen /**/", "(min-width: 1px)"},
+			valid: true,
+		},
+		{
+			name: "unterminated comment is invalid",
+			source: "screen and /* unterminated",
+			separator: "and",
+			valid: false,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, valid := splitCSSMediaTopLevel(tc.source, tc.separator)
