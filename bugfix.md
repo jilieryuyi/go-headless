@@ -5156,3 +5156,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Likely local action:** Pull the latest `main` commit before rerunning; verify `git log -1 --oneline` and confirm the test source has the whitespace-separated positive query.
 - **Validation:** Awaiting user focused/full test results; no pass claimed.
 - **CI:** Ignored completely.
+
+
+### BF-194 — Media condition keywords require whitespace before parenthesized operands
+
+- **Finding:** The media scanner previously treated an opening parenthesis as a valid right boundary after `and`/`or`, accepting forms such as `and(` and `or(`.
+- **Specification basis:** Media Queries Level 4 states that whitespace is required between `not`, `and`, or `or` and the following `(`; otherwise the sequence tokenizes as a function token. CSS Syntax consumes comments without emitting whitespace tokens.
+- **Fix:** `cssMediaWhitespaceBoundaryAfter` now accepts actual CSS whitespace after the operator keyword, while continuing to skip comments when searching for that whitespace. A comment by itself does not satisfy the requirement.
+- **Regression coverage:** Added negative cases for `and(`, `and/* comment */(`, `or(`, and `not(`. Updated nested-condition positives to include required whitespace after keywords while retaining adjacent `)`-to-keyword token boundaries.
+- **Validation:** Awaiting user focused/full Go test results; no pass claimed for this change.
+- **CI:** Ignored completely.
