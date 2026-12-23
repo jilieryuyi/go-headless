@@ -326,7 +326,15 @@ func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, kee
 	}
 	intersection := func(from, to PaintPoint) PaintPoint {
 		fromValue, toValue := coordinate(from), coordinate(to)
-		t := (boundary - fromValue) / (toValue - fromValue)
+		numerator, denominator := boundary-fromValue, toValue-fromValue
+		if math.IsInf(numerator, 0) || math.IsInf(denominator, 0) {
+			// Scale before subtracting when opposite-sign finite coordinates
+			// would overflow their direct difference.
+			scale := math.Max(math.Abs(boundary), math.Max(math.Abs(fromValue), math.Abs(toValue)))
+			numerator = boundary/scale - fromValue/scale
+			denominator = toValue/scale - fromValue/scale
+		}
+		t := numerator / denominator
 		// Interpolate the unconstrained coordinate with convex weights. This
 		// avoids overflowing (to-from) for finite endpoints with large opposite
 		// signs, while assigning the clipped coordinate exactly to its plane.
