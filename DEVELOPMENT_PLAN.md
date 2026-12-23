@@ -9102,6 +9102,23 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover uppercase `SCREEN`, `ONLY`, `NOT`, `MIN-WIDTH`, `MAX-HEIGHT`, `ORIENTATION`, and `LANDSCAPE/PORTRAIT`.
 - [x] Verify both matching and nonmatching viewport boundaries under uppercase syntax.
 - [x] Keep cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1815 — Case-insensitive MQ4 range expressions (2026-12-23)
+
+- [x] Add uppercase range-feature coverage for `width`, `resolution`, and `aspect-ratio`.
+- [x] Exercise comparison operators and chained range syntax with uppercase units and feature names.
+- [x] Include equality-boundary and just-outside-boundary expectations at the 800×600 viewport and 1dppx output resolution.
+- [x] Keep regression cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
