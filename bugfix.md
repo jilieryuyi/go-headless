@@ -5544,3 +5544,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Existing `display_list_test.go`, plus this record and Stage 1996 in `DEVELOPMENT_PLAN.md`.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-235 — Add pre-line consecutive segment-break regression coverage
+
+- **Context:** The user reported that `go test ./... -count=1 -v -timeout 300s` passes after the Stage 1996 fixture corrections.
+- **Coverage gap:** Existing pre-line tests cover a single LF break and whitespace trimming across DOM text runs, but do not explicitly assert CRLF normalization or consecutive preserved segment breaks.
+- **Regression:** Add a focused formatter test proving CRLF yields one hard break, following LF and form-feed each yield their own hard break, and collapsible whitespace around those breaks is removed.
+- **Files:** Existing `inline_text_test.go`, `DEVELOPMENT_PLAN.md`, and `bugfix.md`.
+- **Validation:** The new regression awaits user-local execution; no remote Go test run.
+- **CI:** Ignored completely.
