@@ -485,17 +485,20 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
 			}
 			if loaded.StatusCode >= http.StatusOK && loaded.StatusCode < http.StatusMultipleChoices {
-				if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
-					nodes := imageRequests[i].nodes
-					if len(nodes) == 0 && imageRequests[i].node != nil {
-						nodes = []*xhtml.Node{imageRequests[i].node}
-					}
-					for _, imageNode := range nodes {
-						if imageRequests[i].Initiator == "css-background-image" {
-							doc.setBackgroundImageResource(imageNode, decoded)
-						} else {
-							doc.setImageResource(imageNode, decoded)
-						}
+				decoded, decodeErr := DecodeRasterImage(loaded.Body)
+				if decodeErr != nil {
+					candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: decode image %s: %w", imageURL.Redacted(), decodeErr))
+					continue
+				}
+				nodes := imageRequests[i].nodes
+				if len(nodes) == 0 && imageRequests[i].node != nil {
+					nodes = []*xhtml.Node{imageRequests[i].node}
+				}
+				for _, imageNode := range nodes {
+					if imageRequests[i].Initiator == "css-background-image" {
+						doc.setBackgroundImageResource(imageNode, decoded)
+					} else {
+						doc.setImageResource(imageNode, decoded)
 					}
 				}
 			}
