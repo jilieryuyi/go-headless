@@ -3342,3 +3342,38 @@ func TestParseRasterPerceptualIndividualNoneComponents(t *testing.T) {
 	}
 }
 
+// TestParseRasterAlphaClampsFiniteValues exercises the shared alpha conversion
+// directly so range-clamping regressions are isolated from color-space parsing.
+func TestParseRasterAlphaClampsFiniteValues(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		want uint8
+	}{
+		{input: "-0.2", want: 0},
+		{input: "0", want: 0},
+		{input: "0.125", want: 32},
+		{input: "1", want: 255},
+		{input: "1.2", want: 255},
+		{input: "-20%", want: 0},
+		{input: "50%", want: 128},
+		{input: "120%", want: 255},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterAlpha(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterAlpha(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Errorf("parseRasterAlpha(%q) = %d, want %d", tc.input, got, tc.want)
+			}
+		})
+	}
+	for _, input := range []string{"", "nope", "NaN", "Inf", "1e9999"} {
+		t.Run("invalid/"+input, func(t *testing.T) {
+			if _, err := parseRasterAlpha(input); err == nil {
+				t.Errorf("parseRasterAlpha(%q) expected error", input)
+			}
+		})
+	}
+}
+
