@@ -4,6 +4,7 @@ import (
 	"errors"
 	"image"
 	"strings"
+	"strconv"
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
@@ -44,6 +45,8 @@ type PaintCommand struct {
 	TileImage bool
 	RepeatX bool
 	RepeatY bool
+	TileOffsetX float64
+	TileOffsetY float64
 }
 
 // DisplayList is the deterministic, page-local sequence of paint operations
@@ -157,6 +160,7 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	// layers in reverse order for back-to-front raster compositing.
 	backgroundImages := backgrounds[box.sourceNode]
 	repeatLayers := splitCSS(style["background-repeat"], ',')
+	positionLayers := splitCSS(style["background-position"], ',')
 	for i := len(backgroundImages) - 1; i >= 0; i-- {
 		decoded := backgroundImages[i]
 		if decoded == nil || paddingBox.Width <= 0 || paddingBox.Height <= 0 {
@@ -168,10 +172,14 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 			layer = layer % len(repeatLayers)
 			repeatX, repeatY = cssBackgroundRepeatAxes(repeatLayers[layer])
 		}
+		position := "0% 0%"
+		if len(positionLayers) > 0 { position = positionLayers[i%len(positionLayers)] }
+		offsetX, offsetY := cssBackgroundPositionOffset(position, paddingBox.Width, paddingBox.Height, decoded.Bounds().Dx(), decoded.Bounds().Dy())
 		list.Items = append(list.Items, PaintCommand{
 			Kind: PaintImage, Rect: paddingBox, Image: decoded,
 			SourceRect: decoded.Bounds(), TagName: box.TagName,
 			TileImage: true, RepeatX: repeatX, RepeatY: repeatY,
+			TileOffsetX: offsetX, TileOffsetY: offsetY,
 		})
 	}
 
@@ -288,4 +296,35 @@ func cssBackgroundRepeatAxes(value string) (bool, bool) {
 	default:
 		return true, true
 	}
+}
+
+
+// cssBackgroundPositionOffset resolves the supported CSS background-position
+// subset against the free space between the positioning area and intrinsic tile.
+// Percentages apply to that free space, not to the area dimensions.
+func cssBackgroundPositionOffset(value string, areaWidth, areaHeight float64, imageWidth, imageHeight int) (float64, float64) {
+ parts := strings.Fields(strings.ToLower(trimCSSWhitespace(value)))
+ if len(parts) == 0 { return 0, 0 }
+ xPart, yPart := "50%", "50%"
+ if len(parts) == 1 {
+  if parts[0] == "top" || parts[0] == "bottom" { yPart = parts[0] } else { xPart = parts[0] }
+ } else { xPart, yPart = parts[0], parts[1] }
+ return cssBackgroundPositionAxisOffset(xPart, areaWidth-float64(imageWidth)), cssBackgroundPositionAxisOffset(yPart, areaHeight-float64(imageHeight))
+}
+
+func cssBackgroundPositionAxisOffset(value string, freeSpace float64) float64 {
+ switch value {
+ case "left", "top": return 0
+ case "center": return freeSpace / 2
+ case "right", "bottom": return freeSpace
+ }
+ value = strings.TrimSpace(value)
+ if strings.HasSuffix(value, "%") {
+  n, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "%")), 64)
+  if err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) { return freeSpace * n / 100 }
+ }
+ if strings.HasSuffix(value, "px") { value = strings.TrimSpace(strings.TrimSuffix(value, "px")) }
+ n, err := strconv.ParseFloat(value, 64)
+ if err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) { return n }
+ return 0
 }
