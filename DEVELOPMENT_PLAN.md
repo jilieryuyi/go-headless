@@ -17064,7 +17064,19 @@ Implementation progress: test and documentation complete; full-suite verificatio
 - [x] Exercise each triangle vertex and both coordinate axes with all three non-finite values.
 - [x] Assert non-finite samples are outside and edge determinants resolve to NaN.
 - [x] Reuse `raster_test.go`; no additional test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: test and documentation complete; full-suite verification passed.
+
+
+## Stage 2341 — Explicitly reject non-finite triangle coverage inputs (2026-12-24)
+
+- [x] Mark Stage 2340 passed from the user's full-suite feedback.
+- [x] Add an explicit finite-coordinate guard at the triangle top-left coverage entry point.
+- [x] Reject NaN and both infinities in all three vertices and the sample coordinates before edge ownership checks.
+- [x] Keep the regression tests grouped in the existing `raster_test.go`.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: 100% test implementation; validation pending.
+Implementation progress: production guard and regression coverage complete; validation pending.
