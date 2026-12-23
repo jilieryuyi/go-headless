@@ -1945,3 +1945,33 @@ func TestParseRasterAlphaByteRoundingAcrossColorFunctions(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterLabLCHD50NeutralRamp verifies that the Lab/LCH D50 reference
+// white and Bradford adaptation preserve neutral grayscale across lightness.
+func TestParseRasterLabLCHD50NeutralRamp(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		lab, lch string
+		want uint8
+	}{
+		{"black", "lab(0 0 0)", "lch(0 0 0)", 0},
+		{"quarter", "lab(25 0 0)", "lch(25 0 137deg)", 59},
+		{"midpoint", "lab(50 0 0)", "lch(50 0 271deg)", 119},
+		{"three-quarter", "lab(75 0 0)", "lch(75 0 42deg)", 185},
+		{"reference-white", "lab(100 0 0)", "lch(100 0 319deg)", 255},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
+			for _, input := range []string{tc.lab, tc.lch} {
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				if got != want {
+					t.Errorf("parseRasterColor(%q) = %#v, want %#v", input, got, want)
+				}
+			}
+		})
+	}
+}
