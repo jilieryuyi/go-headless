@@ -168,3 +168,6 @@ CGO_ENABLED=0 go vet ./...
 
 
 字体塑形接口已由 `text_metrics.go` 中的 `TextShaper` 和 `ShapedText` 定义。后端必须提供塑形簇、实际 advance、合法换行机会以及 ascent/descent/line gap 字体度量。`ResolveTextLineHeight()` 支持 `normal`、无单位倍率和 px 值。目前尚未集成具体字体后端或文字渲染器。
+
+
+初步行内行构建接口为 `BuildTextLines(items, maxWidth, shaper)`。它使用字体后端提供的塑形簇和实际 advance，只在后端声明的断行点换行，处理显式换行与 nowrap，并返回带位置和行度量的文本片段。目前尚未集成具体字体后端，也未接入块级布局或显示列表绘制。
