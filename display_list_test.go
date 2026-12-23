@@ -229,3 +229,57 @@ func TestDisplayListWithTextShaperPreservesInlineStylesAcrossBlockBoundaries(t *
 		t.Fatalf("inline group baselines do not follow block flow: lead=%+v inside=%+v tail=%+v", byText["lead"], byText["inside"], byText["tail"])
 	}
 }
+
+func TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{line-height:12px} p{height:10px;line-height:12px;background-color:red}</style></head><body><div>first<br>second<p>middle</p>third<br>fourth</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"":       {Ascent: 8, Descent: 2},
+		"first":  {Clusters: []ShapedCluster{{Text: "first", Advance: 20}}, Ascent: 8, Descent: 2},
+		"second": {Clusters: []ShapedCluster{{Text: "second", Advance: 24}}, Ascent: 8, Descent: 2},
+		"middle": {Clusters: []ShapedCluster{{Text: "middle", Advance: 24}}, Ascent: 8, Descent: 2},
+		"third":  {Clusters: []ShapedCluster{{Text: "third", Advance: 20}}, Ascent: 8, Descent: 2},
+		"fourth": {Clusters: []ShapedCluster{{Text: "fourth", Advance: 24}}, Ascent: 8, Descent: 2},
+	}}
+	list, err := doc.DisplayListWithTextShaper(120, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var texts []string
+	baselines := make(map[string]float64)
+	for _, item := range list.Items {
+		if item.Kind == PaintText {
+			texts = append(texts, item.Text)
+			baselines[item.Text] = item.Baseline
+		}
+	}
+	if got, want := strings.Join(texts, ","), "first,second,middle,third,fourth"; got != want {
+		t.Fatalf("text paint order around hard breaks = %q, want %q", got, want)
+	}
+	if !(baselines["second"] > baselines["first"] &&
+		baselines["third"] > baselines["middle"] &&
+		baselines["fourth"] > baselines["third"]) {
+		t.Fatalf("hard-break baselines did not advance within each inline group: %v", baselines)
+	}
+	if baselines["third"] <= baselines["middle"] {
+		t.Fatalf("trailing inline group did not follow block content: %v", baselines)
+	}
+	boxes, err := doc.LayoutWithTextShaper(120, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	div := boxes[0].Children[0].Children[0]
+	if len(div.InlineGroups) != 2 {
+		t.Fatalf("inline groups = %d, want leading and trailing groups: %#v", len(div.InlineGroups), div.InlineGroups)
+	}
+	for i, group := range div.InlineGroups {
+		if len(group.Lines) != 2 {
+			t.Fatalf("inline group %d lines = %d, want two hard-break-separated lines: %#v", i, len(group.Lines), group.Lines)
+		}
+		if group.Height != 24 {
+			t.Fatalf("inline group %d height = %v, want 24", i, group.Height)
+		}
+	}
+}

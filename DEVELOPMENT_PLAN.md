@@ -11966,3 +11966,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestDisplayListWithTextShaperPreservesInlineStylesAcrossBlockBoundaries$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1987 — Preserve explicit hard line breaks in inline groups around block children (2026-12-23)
+
+- [x] Add an end-to-end mixed-flow regression with explicit `<br>` elements in both leading and trailing inline groups.
+- [x] Verify text paint order remains correct around the intervening block child.
+- [x] Verify each hard break creates a new measured line and contributes to inline-group height.
+- [x] Verify the trailing group's baselines follow the block subtree and line progression is preserved.
+- [x] Reuse `display_list_test.go`; no additional test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+
+```powershell
+go test . -run '^TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```

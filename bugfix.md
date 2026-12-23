@@ -5447,3 +5447,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Added `TestDisplayListWithTextShaperPreservesInlineStylesAcrossBlockBoundaries` to existing `display_list_test.go`.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-225 — Explicit hard breaks need mixed block-flow integration coverage
+
+- **Gap:** Hard-break line construction was covered independently, but display-list integration did not verify `<br>` line breaks in inline groups on both sides of a block child.
+- **Expected behavior:** Each hard break creates the expected line-height contribution, text commands preserve DOM order, and the trailing group starts after the intervening block subtree.
+- **Coverage:** Added `TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries` to existing `display_list_test.go`.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.
