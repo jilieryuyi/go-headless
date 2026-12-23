@@ -16897,3 +16897,10 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - Exercise all six vertex orderings of a fractional solid-border triangle.
 - Compare complete raster output under translucent compositing to ensure winding normalization preserves coverage and alpha behavior.
 - Reuse `raster_test.go`; user-local full-suite verification pending.
+
+
+### Stage 2190 — Degenerate border-corner triangles
+
+- Add pixel-level no-paint regressions for collinear, repeated-vertex, and near-zero-area solid corner triangles.
+- Keep the existing degeneracy threshold and production behavior unchanged.
+- Reuse `raster_test.go`; user-local full-suite verification pending.
