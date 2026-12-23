@@ -95,6 +95,9 @@ func parseRasterColor(s string) (color.RGBA, error) {
 	if strings.HasPrefix(s, "hsl(") || strings.HasPrefix(s, "hsla(") {
 		return parseRasterHSL(s)
 	}
+	if strings.HasPrefix(s, "color(") {
+		return parseRasterColorFunction(s)
+	}
 	return color.RGBA{}, fmt.Errorf("unsupported CSS color %q", s)
 }
 
@@ -265,4 +268,46 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 		a = uint8(math.Round(n))
 	}
 	return color.RGBA{R:rgb[0], G:rgb[1], B:rgb[2], A:a}, nil
+}
+
+
+// parseRasterColorFunction parses the sRGB color() form supported by the raster
+// backend. Other color spaces are rejected because the output pipeline is sRGB-only.
+func parseRasterColorFunction(s string) (color.RGBA, error) {
+	if !strings.HasSuffix(s, ")") {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	body := strings.TrimSpace(s[strings.IndexByte(s, '(')+1:len(s)-1])
+	alpha := ""
+	if slash := strings.IndexByte(body, '/'); slash >= 0 {
+		if strings.IndexByte(body[slash+1:], '/') >= 0 {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+		alpha = strings.TrimSpace(body[slash+1:])
+		body = strings.TrimSpace(body[:slash])
+		if alpha == "" {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+	}
+	fields := strings.Fields(body)
+	if len(fields) != 4 || fields[0] != "srgb" {
+		return color.RGBA{}, fmt.Errorf("unsupported or invalid CSS color %q", s)
+	}
+	var rgb [3]uint8
+	for i, field := range fields[1:] {
+		n, err := strconv.ParseFloat(field, 64)
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 1 {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+		rgb[i] = uint8(math.Round(n * 255))
+	}
+	a := uint8(255)
+	if alpha != "" {
+		var err error
+		a, err = parseRasterAlpha(alpha)
+		if err != nil {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+	}
+	return color.RGBA{R: rgb[0], G: rgb[1], B: rgb[2], A: a}, nil
 }
