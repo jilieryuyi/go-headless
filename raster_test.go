@@ -10492,3 +10492,56 @@ func TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraints(t *testin
 		t.Fatalf("checked %d clipping-plane orders, want 24", permutationCount)
 	}
 }
+
+
+// TestRasterTriangleContainsTopLeftRejectsNonFiniteCoordinates verifies that
+// non-finite triangle vertices and sample coordinates cannot be classified
+// as covered by the top-left edge rule.
+func TestRasterTriangleContainsTopLeftRejectsNonFiniteCoordinates(t *testing.T) {
+	finite := [3]PaintPoint{
+		{X: 0, Y: 0},
+		{X: 4, Y: 0},
+		{X: 0, Y: 4},
+	}
+	invalid := []struct {
+		name  string
+		value float64
+	}{
+		{name: "nan", value: math.NaN()},
+		{name: "positive-infinity", value: math.Inf(1)},
+		{name: "negative-infinity", value: math.Inf(-1)},
+	}
+	for _, bad := range invalid {
+		t.Run("sample-x/"+bad.name, func(t *testing.T) {
+			if rasterTriangleContainsTopLeft(finite[0], finite[1], finite[2], bad.value, 1) {
+				t.Fatalf("non-finite sample X %v was classified as inside", bad.value)
+			}
+			if edge := rasterTriangleEdge(finite[0], finite[1], bad.value, 1); !math.IsNaN(edge) {
+				t.Fatalf("edge value for non-finite sample X = %v, want NaN", edge)
+			}
+		})
+		t.Run("sample-y/"+bad.name, func(t *testing.T) {
+			if rasterTriangleContainsTopLeft(finite[0], finite[1], finite[2], 1, bad.value) {
+				t.Fatalf("non-finite sample Y %v was classified as inside", bad.value)
+			}
+			if edge := rasterTriangleEdge(finite[0], finite[1], 1, bad.value); !math.IsNaN(edge) {
+				t.Fatalf("edge value for non-finite sample Y = %v, want NaN", edge)
+			}
+		})
+		for vertex := range finite {
+			for _, axis := range []string{"x", "y"} {
+				t.Run(fmt.Sprintf("vertex-%d/%s/%s", vertex, axis, bad.name), func(t *testing.T) {
+					triangle := finite
+					if axis == "x" {
+						triangle[vertex].X = bad.value
+					} else {
+						triangle[vertex].Y = bad.value
+					}
+					if rasterTriangleContainsTopLeft(triangle[0], triangle[1], triangle[2], 1, 1) {
+						t.Fatalf("triangle with non-finite vertex %d %s=%v was classified as covering sample", vertex, axis, bad.value)
+					}
+				})
+			}
+		}
+	}
+}
