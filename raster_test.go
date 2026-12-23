@@ -6404,3 +6404,49 @@ func TestRasterTrianglePixelIntersectionAreaIsStableAcrossClipIntersectionOrder(
 		}
 	}
 }
+
+
+// TestRasterTrianglePixelIntersectionAreaPreservesThinTriangleArea checks
+// that very thin triangles retain their analytic area at both ordinary and
+// large translated coordinates, independent of vertex winding.
+func TestRasterTrianglePixelIntersectionAreaPreservesThinTriangleArea(t *testing.T) {
+	tests := []struct {
+		name   string
+		offset float64
+		height float64
+	}{
+		{name: "sub-pixel-thin", height: 1e-12},
+		{name: "very-thin", height: 1e-9},
+		{name: "thin", height: 1e-6},
+		{name: "large-coordinate-thin", offset: 1e9, height: 1e-5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			offset := tt.offset
+			triangle := [3]PaintPoint{
+				{X: offset + 0.125, Y: offset + 0.25},
+				{X: offset + 0.875, Y: offset + 0.25},
+				{X: offset + 0.5, Y: offset + 0.25 + tt.height},
+			}
+			clip := Rect{
+				X: offset + 0.1, Y: offset + 0.2,
+				Width: 0.8, Height: 0.8,
+			}
+			pixelX, pixelY := int(offset), int(offset)
+			want := 0.5 * 0.75 * tt.height
+			tolerance := math.Max(1e-24, want*1e-9)
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				got := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], pixelX, pixelY, clip, true,
+				)
+				if math.Abs(got-want) > tolerance {
+					t.Errorf("reverse winding %v: area = %.16g, want %.16g (tolerance %.3g)", reverse, got, want, tolerance)
+				}
+			}
+		})
+	}
+}
