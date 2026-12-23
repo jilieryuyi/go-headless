@@ -14075,3 +14075,59 @@ document.querySelector("#parent").addEventListener("click", function(event) {
 		t.Fatal("Click accepted nil context")
 	}
 }
+
+
+func TestPageFillDispatchesInputAndChangeEvents(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body>
+<input id="field" value="before"><textarea id="memo">before</textarea>
+<output id="events"></output>
+<script>
+const field = document.querySelector("#field");
+const memo = document.querySelector("#memo");
+const events = document.querySelector("#events");
+field.addEventListener("input", () => { events.textContent += "input:" + field.value + ";"; });
+field.addEventListener("change", () => { events.textContent += "change:" + field.value + ";"; });
+memo.addEventListener("input", () => { events.textContent += "memo:" + memo.value + ";"; });
+</script></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Fill(context.Background(), "#field", "hello & goodbye"); err != nil { t.Fatal(err) }
+	if err := page.Fill(context.Background(), "#memo", "multi-line\nvalue"); err != nil { t.Fatal(err) }
+	value, err := page.Eval(context.Background(), `document.querySelector("#field").value`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "hello & goodbye" { t.Fatalf("input value = %q", got) }
+	value, err = page.Eval(context.Background(), `document.querySelector("#memo").value`)
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "multi-line\nvalue" { t.Fatalf("textarea value = %q", got) }
+	if got := page.Document().GetElementByID("events").TextContent(); got != "input:hello & goodbye;change:hello & goodbye;memo:multi-line\nvalue;" {
+		t.Fatalf("input/change event log = %q", got)
+	}
+	if err := page.Fill(context.Background(), "#missing", "x"); err == nil { t.Fatal("Fill accepted missing selector") }
+	if err := page.Fill(context.Background(), "#field", "x"); err != nil { t.Fatalf("Fill text input: %v", err) }
+}
+
+func TestPageFillRejectsUnsupportedControlTypes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><input id="check" type="checkbox"></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Fill(context.Background(), "#check", "true"); err == nil {
+		t.Fatal("Fill accepted checkbox input")
+	}
+	if err := page.Fill(nil, "#check", "true"); err == nil {
+		t.Fatal("Fill accepted nil context")
+	}
+}
