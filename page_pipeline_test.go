@@ -1983,6 +1983,50 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 }
 
 
+
+func TestCSSViewportLegacyDeviceDimensionMediaFeatures(t *testing.T) {
+	for _, tc := range []struct { media string; valid, match bool }{
+		{"(device-width: 800px)", true, true},
+		{"(DEVICE-WIDTH: 800PX)", true, true},
+		{"(min-device-width: 700px)", true, true},
+		{"(max-device-width: 799px)", true, false},
+		{"(device-height: 600px)", true, true},
+		{"(min-device-height: 601px)", true, false},
+		{"(max-device-height: 600px)", true, true},
+		{"(device-aspect-ratio: 4/3)", true, true},
+		{"(min-device-aspect-ratio: 1/1)", true, true},
+		{"(max-device-aspect-ratio: 1/1)", true, false},
+		{"(device-width)", true, true},
+		{"(device-height)", true, true},
+		{"(device-aspect-ratio)", true, true},
+		{"(device-width: invalid)", false, false},
+		{"(device-depth: 24)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"(device-width >= 800px)", true},
+		{"(600px < device-width)", true},
+		{"(600px < device-width < 900px)", true},
+		{"(device-height > 600px)", false},
+		{"(device-aspect-ratio = 4/3)", true},
+		{"not (device-width: 900px)", true},
+		{"not (device-height: 600px)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestCSSViewportLightLevelMediaFeature(t *testing.T) {
 	for _, tc := range []struct { media string; valid bool; match bool }{
 		{"(light-level: normal)", true, true},
