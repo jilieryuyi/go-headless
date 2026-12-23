@@ -12399,7 +12399,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve case-insensitive matching, surrounding whitespace and transparent.
 - [x] Keep context-dependent currentcolor and unknown names rejected by the standalone raster parser.
 - [x] Add grouped named-color regressions in raster_test.go; no new test file.
-- [ ] Await user-local full-suite validation for Stage 2012.
+- [x] User-local full-suite validation passed.
 - [x] Work directly on main; ignore all CI results.
 
 **Validation:** Implementation and tests committed; no remote Go tests executed.
@@ -12415,7 +12415,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Diagnose the obsolete rejection of display-p3 after Stage 2011 added support; use an unsupported color space instead.
 - [x] Correct the half-intensity P3 red expected output to 140: decode sRGB transfer, apply P3-to-sRGB matrix, encode and round.
 - [x] Keep both corrections in raster_test.go; no production changes or new test files.
-- [ ] Await user-local full-suite validation.
+- [x] User-local full-suite validation passed.
 - [x] Work directly on main; ignore CI.
 
 **Validation:** Source and conversion math inspected; no remote Go tests executed.
@@ -12429,11 +12429,10 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Re-inspect main raster_test.go: unsupported-space replaces display-p3 in the rejection test; half-intensity P3 red expects 140.
 - [x] The repeated failure still reports the old display-p3 rejection and expected 138; these literals are absent from the current main test cases.
-- [ ] Confirm local checkout and test source match main before making further changes.
-- [ ] Await user-local full-suite validation of Stage 2013.
+- [x] User reported full-suite pass after synchronizing; Stage 2013 validated.
 - [x] Work on main; ignore CI.
 
-**Validation:** Source inspection only. The repeated output corresponds to the pre-2013 fixture; do not revert the correct conversion or reject supported P3. Check local HEAD and file contents before rerunning.
+**Validation:** User subsequently reported the complete local suite passed. The earlier failure corresponded to the pre-2013 fixture.
 
 ```powershell
 git status --short
@@ -12442,6 +12441,22 @@ git fetch origin
 git log -1 --oneline HEAD
 git log -1 --oneline origin/main
 git diff origin/main -- raster_test.go
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2015 — Adobe RGB raster colors (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stages 2013–2014.
+- [x] Support normalized color(a98-rgb r g b / alpha) using Adobe RGB gamma and D65 linear conversion to sRGB.
+- [x] Clip converted channels to the raster gamut; preserve alpha.
+- [x] Group valid and malformed regression cases in raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and tests committed; no remote Go tests executed.
+
+```powershell
 git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
