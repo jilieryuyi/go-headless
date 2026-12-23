@@ -4600,7 +4600,7 @@ func TestRasterizeBottomFractionalDashedAndDottedBordersRespectPatternPhase(t *t
 				Viewport: Rect{Width: 5, Height: 1},
 				Items: []PaintCommand{{
 					Kind: PaintBorder, Rect: Rect{X: -1, Width: 8, Height: 1},
-					ClipRect: Rect{X: 0.75, Y: 0, Width: 0.25, Height: 1},
+					ClipRect: Rect{X: 1.75, Y: 0, Width: 0.25, Height: 1},
 					BorderSide: "bottom", BorderStyle: style, Color: "red",
 				}},
 			})
