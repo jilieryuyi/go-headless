@@ -13001,6 +13001,41 @@ func TestCSSViewportRangeLengthEquivalentUnitEquality(t *testing.T) {
 	}
 }
 
+// TestCSSViewportLengthDimensionTokenBoundaries keeps malformed length
+// dimensions from being accepted as valid viewport range operands.
+func TestCSSViewportLengthDimensionTokenBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
+		{"(width = 800px)", true, true},
+		{`(width = 800p\\78)`, true, true},
+		{"(width = 800pxfoo)", false, false},
+		{"(width = 800px2)", false, false},
+		{"(width = 800px/)", false, false},
+		{"(width = 800p)", false, false},
+		{"(width = 800)", false, false},
+		{"(width = 8e+px)", false, false},
+		{"(width = 8e-px)", false, false},
+		{"(width = .epx)", false, false},
+		{"(width = 8..0px)", false, false},
+		{`(width = 800p\\78foo)`, false, false},
+		{"(width = 0x)", false, false},
+		{"(width = 1unknown)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+}
+
 func TestCSSViewportRangeEqualityToleranceAtLargeRatios(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
