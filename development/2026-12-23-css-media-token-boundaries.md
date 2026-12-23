@@ -22,8 +22,8 @@ Recent main-branch work hardened `cssMediaOperatorBoundariesValid` so comment re
 | Subtask | Status | Progress |
 |---|---|---:|
 | Review existing media-query operator scanner and grouped regression coverage | Complete | 100% |
-| Add grouped cases for consecutive comments and escaped identifier boundaries | Planned | 0% |
-| Verify comment removal preserves CSS token adjacency without inventing whitespace | Planned | 0% |
+| Add grouped cases for consecutive comments and escaped identifier boundaries | Complete (tests added; execution pending) | 100% |
+| Verify comment removal preserves CSS token adjacency without inventing whitespace | Implemented in regression cases; execution pending | 100% |
 | Correct scanner behavior only where a regression demonstrates a mismatch | Planned | 0% |
 | Run focused media-query tests and record result | Pending | 0% |
 | Consume the user's next full-suite result without redundantly rerunning it | Pending | 0% |
