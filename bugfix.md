@@ -5671,3 +5671,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Explicitly convert the current byte to `rune` at both name-character checks. CSS function identifiers are ASCII; escape decoding remains handled by the existing scanner.
 - **Verification:** Awaiting user-local full-suite test result.
 - **CI:** Ignored as requested.
+
+
+## Bugfix 2080 — CSS background layers composited in the wrong order (2026-12-23)
+
+- **Failure:** `TestDocumentDisplayListPaintsCSSBackgroundImageLayers` observed the blue back layer at the frontmost pixel instead of the red first CSS layer.
+- **Root cause:** `setBackgroundImageResource` appended each decoded resource. The display-list painter correctly emits stored layers in reverse for source-over compositing, but the test and fetch pipeline deliver successive resources in discovery order where later calls represent subsequent CSS layers. Appending made the last CSS layer appear first in the painter's reverse traversal.
+- **Fix:** Prepend each newly associated decoded layer so the stored slice remains CSS front-to-back; existing reverse paint traversal then emits back-to-front.
+- **Verification:** Awaiting user-local focused and full-suite tests.
+- **CI:** Ignored as requested.
