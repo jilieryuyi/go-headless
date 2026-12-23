@@ -6678,3 +6678,21 @@ go test . -run '^TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequest
 go test . -run '^(TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff|TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerParentCancellationOverridesRequestError)$' -count=1 -v -timeout 60s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1677 — Request cancellation precedence at the owner request handoff (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1676 full-suite validation | Complete | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed; no duplicate test execution. |
+| Audit cancellation ordering after the owner receives a request | Complete | 100% | The post-handoff request branch checked the owner parent context before the request context. If both were canceled at the handoff boundary, it could return the parent error despite the repository's established request-first precedence. |
+| Apply request-first cancellation precedence | Complete | 100% implementation | Reordered the post-receive checks in `runtime_owner.go`: request context, then owner parent context, before generation validation or callback dispatch. The shutdown branch and post-callback result path already preserve this ordering. |
+| Validate Stage 1677 handoff precedence | Pending user local run | 0% validation | Run the existing grouped cancellation-precedence regressions and the full Go suite. Do not rerun the full suite reported as passed before this change. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests remain grouped in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose|TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff)$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
