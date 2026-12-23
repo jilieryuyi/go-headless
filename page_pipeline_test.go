@@ -1696,16 +1696,16 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 		},
 		{
 			name: "comment between escaped token and comma does not swallow separator",
-			source: `screen\\2c /**/ , print`,
+			source: `screen\2c /**/ , print`,
 			separator: ",",
-			want: []string{`screen\\2c /**/`, "print"},
+			want: []string{`screen\2c /**/`, "print"},
 			valid: true,
 		},
 		{
 			name: "escaped comma and escaped parentheses remain lexical content",
-			source: `screen\\,\\(feature\\), print`,
+			source: `screen\,\(feature\), print`,
 			separator: ",",
-			want: []string{`screen\\,\\(feature\\)`, "print"},
+			want: []string{`screen\,\(feature\)`, "print"},
 			valid: true,
 		},
 		{
@@ -1723,9 +1723,9 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 		},
 		{
 			name: "escaped operator spelling remains unsplit inside nested group",
-			source: `screen and ((min-width: 1px) o\\72 (orientation: landscape))`,
+			source: `screen and ((min-width: 1px) o\72 (orientation: landscape))`,
 			separator: "and",
-			want: []string{"screen", `((min-width: 1px) o\\72 (orientation: landscape))`},
+			want: []string{"screen", `((min-width: 1px) o\72 (orientation: landscape))`},
 			valid: true,
 		},
 	} {
