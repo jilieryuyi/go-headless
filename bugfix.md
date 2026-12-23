@@ -6184,3 +6184,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; regression coverage only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2133 — Extreme-scale ULP clipping tests expected uncapped geometric area
+
+- **Symptom:** Extreme-scale subtests reported area 1 while expecting very large ULP strip areas.
+- **Root cause:** `rasterExactClippedPolygonArea` returns normalized coverage capped at 1. The Stage 2331 and 2332 test expectations compared against raw geometric area and therefore misclassified correctly saturated coverage as a failure.
+- **Fix:** Updated both test oracles to use `math.Min(1, geometricArea)`, preserving all extreme-scale test combinations.
+- **Production behavior:** No change; corrected regression assertions only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
