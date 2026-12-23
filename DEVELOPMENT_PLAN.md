@@ -13523,3 +13523,31 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterLabLCHD50NeutralRamp$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2081 validation update — Lab/LCH D50 neutral-ramp and adaptation precision (2026-12-23)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 2081.
+- [x] Mark Stage 2081 implementation and full-suite validation complete.
+- [x] Continue without repeating the already-passed full suite.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+
+### Stage 2082 — OKLab/OKLCH neutral-ramp precision and monotonicity (2026-12-23)
+
+- [x] Add a grouped regression test to existing `raster_test.go` for OKLab and zero-chroma OKLCH.
+- [x] Cover normalized lightness values 0, 0.1, 0.25, 0.5, 0.75, 0.9, and 1.
+- [x] Exercise percentage lightness syntax and varied hue units while asserting exact equal RGB channels.
+- [x] Assert expected encoded-sRGB bytes and strictly increasing ramp output.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterOKLabOKLCHNeutralRamp$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
