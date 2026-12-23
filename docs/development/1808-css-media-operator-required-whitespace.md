@@ -22,6 +22,7 @@ The failures came from Stage 1806's change that treated an opening parenthesis a
 
 - [x] Reproduce the three reported failure conditions from the test expectations.
 - [x] Fix the shared operator right-boundary helper.
+- [x] Follow-up Stage 1810: reject malformed operator-plus-parenthesis boundaries so they cannot fall through to permissive media-type parsing.
 - [x] Align regression expectations with the required-whitespace rule.
 - [ ] Verify focused and full local tests after the fix.
 - [x] Commit directly to `main`; CI ignored.
