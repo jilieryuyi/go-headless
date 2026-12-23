@@ -19,6 +19,6 @@ The clipped triangle/pixel intersection area is computed with a translated shoel
 - [x] Add extreme-scale winding-invariance regression.
 - [x] Update DEVELOPMENT_PLAN.md.
 - [x] Commit directly to main; ignore CI results.
-- [ ] Await user-local validation: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite validation: go test ./... -count=1 -v -timeout 300s passed.
 
-Implementation progress: 100%; validation pending.
+Implementation progress: 100%; user-local full-suite validation passed.
