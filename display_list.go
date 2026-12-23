@@ -18,7 +18,7 @@ const (
 	// background-clip.
 	PaintBackground PaintCommandKind = "background"
 	// PaintBorder paints one CSS border edge. The raster backend currently
-	// supports solid, dashed, dotted, and double styles.
+	// supports solid, dashed, dotted, double, groove, ridge, inset, and outset styles.
 	PaintBorder PaintCommandKind = "border"
 	// PaintText emits one shaped text cluster at its measured baseline.
 	PaintText PaintCommandKind = "text"
