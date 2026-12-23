@@ -16083,7 +16083,7 @@ Implementation progress: changed the unconstrained intersection coordinate inter
 - [x] Verify the correctly rounded unconstrained coordinate survives polygon clipping.
 - [x] Repeat with reversed polygon order to ensure edge traversal direction does not change the intersection.
 - [x] Reuse raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the previous exact-rational intersection change is now protected by a focused one-ULP regression in both edge directions. The preceding large-coordinate near-apex and pixel-split failures were confirmed fixed by the user's passing full-suite result.
