@@ -8468,7 +8468,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report `opaque`: the renderer composites to an ordinary opaque raster surface.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive matching, direct evaluation, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: additive and subtractive environment blending are not implemented by the raster output pipeline.
 - Direct `main`; ignore all CI results.
 
@@ -8476,5 +8476,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportEnvironmentBlendingMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1782 — CSS device-posture media feature (2026-12-23)
+
+- [x] Recognize `device-posture` values `continuous` and `folded`.
+- [x] Report `continuous` as the conventional viewport posture; no foldable display or posture sensor is modeled.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive matching, direct evaluation, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: posture is a fixed default and is not configurable or sensor-driven.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportDevicePostureMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
