@@ -2032,6 +2032,46 @@ func TestCSSViewportDisplayFeatureRangeNegation(t *testing.T) {
 	}
 }
 
+
+func TestCSSViewportNavControlsMediaFeature(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		valid   bool
+		match   bool
+	}{
+		{"(nav-controls)", true, false},
+		{"(nav-controls: none)", true, true},
+		{"(nav-controls: back)", true, false},
+		{"(NAV-CONTROLS: NONE)", true, true},
+		{"(nav-controls: invalid)", false, false},
+		{"(nav-controls: none )", true, true},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.match)
+		}
+	}
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
+		{"not (nav-controls)", true},
+		{"not (nav-controls: none)", false},
+		{"not (nav-controls: back)", true},
+		{"not (nav-controls: invalid)", false},
+		{"screen and (nav-controls: none)", true},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestCSSViewportLegacyDeviceDimensionMediaFeatures(t *testing.T) {
 	for _, tc := range []struct { media string; valid, match bool }{
 		{"(device-width: 800px)", true, true},
