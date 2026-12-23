@@ -5771,3 +5771,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** Committed to main; awaiting user-local full-suite verification and gofmt validation.
 - **Known scope limit:** This increment does not yet implement `background-size`, `calc()`, or full CSS 3/4-value edge-offset syntax.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2089 — CSS background-size implementation checkpoint
+
+- **Scope:** Add CSS background image sizing before repeat and position rasterization.
+- **Implementation:** Support `auto`, explicit pixel and percentage sizes, intrinsic aspect-ratio preservation when one axis is `auto`, and `cover`/`contain` scale selection. Per-layer values cycle in source order.
+- **Raster:** Map scaled tile coordinates back to source-image pixels, then apply existing independent repeat-axis wrapping/clipping.
+- **Coverage:** Grouped helper and pixel-level tests added to the existing `display_list_test.go`.
+- **Status:** Committed to main; awaiting user-local full-suite verification.
+- **Known scope limit:** `calc()`, CSS lengths beyond px, and full 3/4-value position syntax remain unsupported.
+- **CI:** Ignored completely.
