@@ -16395,7 +16395,7 @@ Implementation progress: extends Stage 2284's pixel/clip composition tests beyon
 - [x] Check exact areas for corner intersections and a clip containing the entire pixel.
 - [x] Exercise both triangle windings.
 - [x] Keep the regression grouped in raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: follows Stage 2292 by checking nontrivial clip/pixel intersections where the clip extends outside two pixel edges and the surviving portion is not simply the full overlap rectangle. The left/bottom case retains a right-triangle region of area 1/8; the other cases cover a 1/4 corner square, a 1/8 opposite corner triangle, and the complete pixel area. Both vertex windings are checked. Regression-only change; production behavior is unchanged.
@@ -16411,7 +16411,7 @@ Implementation progress: follows Stage 2292 by checking nontrivial clip/pixel in
 - [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: extends Stage 2293's multi-edge pixel/clip cases into signed large coordinate frames. The complete geometry is translated together, while the expected local intersection areas remain 1/4, 1/8, 1/2, and 1/8. Both winding orders are checked at the origin and at ±2^40. Also removed a duplicate declaration of the Stage 2293 regression test found during the current main-branch review; Stage 2293 remains awaiting explicit user test confirmation.
+Implementation progress: extends Stage 2293's multi-edge pixel/clip cases into signed large coordinate frames. The complete geometry is translated together, while the expected local intersection areas remain 1/4, 1/8, 1/2, and 1/8. Both winding orders are checked at the origin and at ±2^40. Also removed a duplicate declaration of the Stage 2293 regression test found during the current main-branch review; Stage 2293 full-suite verification was subsequently confirmed by the user.
 
 
 ### Stage 2293/2294 failure follow-up — partial left/bottom overlap (2026-12-24)
@@ -16431,7 +16431,20 @@ Diagnostic: inside the unit pixel, the clip leaves x in [0, 1/2] and y in [1/2, 
 - [x] Check the analytically expected sliver area (delta²/2), rather than an absolute tolerance that would hide loss of tiny coverage.
 - [x] Exercise both symmetric clipping orientations and both triangle windings.
 - [x] Keep the regression grouped in raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the existing near-apex and thin-triangle coverage tests to a distinct precision boundary: a clip rectangle leaves only a tiny triangular sliver adjacent to the hypotenuse, with its width defined in representable float64 steps. The expected area scales quadratically with the ULP distance, so the assertion detects accidental collapse to zero as well as material relative area loss. Both axis-symmetric clip orientations and both winding orders are covered; production code is unchanged pending the regression result.
+
+
+## Stage 2296 — Preserve ULP-scale slivers at signed large offsets (2026-12-24)
+
+- [x] Combine ULP-scale diagonal sliver intersections with translated geometry at the origin and signed 2^40 offsets.
+- [x] Derive the sliver width from the representable spacing at the translated midpoint.
+- [x] Compute expected area from the represented local clip edge, accounting for ULP spacing at each signed offset.
+- [x] Exercise both triangle windings.
+- [x] Keep the regression grouped in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: combines Stage 2295's ULP-scale sliver checks with Stage 2294's signed large-coordinate translations. The clip is positioned next to the triangle hypotenuse at the translated half-coordinate, and its width is based on the actual float64 spacing at that coordinate. Expected area is derived from the represented local width, accounting for potentially different adjacent-float spacing at positive and negative offsets. Regression-only change; production code is unchanged pending verification.
