@@ -15688,6 +15688,16 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Validate media type before applying query negation | Implemented | 100% implementation | Unknown media types no longer become matches via `not`. |
 | Preserve `all`, `screen`, and `print` semantics | Implemented | 100% implementation | Explicit regression cases added. |
 | Cover unknown and `only` media types | Implemented | 100% implementation | Reuses the existing viewport media test table. |
-| Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
+| Focused and full local verification | Passed | 100% validation | User reported full suite passed. |
 
 - [Stage 1762 record](development/1762-css-unknown-media-type-validation.md)
+
+### Stage 1763 — CSS speech media type support
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize deprecated `speech` media type | Implemented | 100% implementation | Valid type, but does not match the screen renderer. |
+| Preserve `not speech` and `only speech` semantics | Implemented | 100% implementation | Explicit regression cases added. |
+| Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
+
+- [Stage 1763 record](development/1763-css-speech-media-type.md)
