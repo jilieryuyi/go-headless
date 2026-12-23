@@ -3087,7 +3087,7 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 			case "img":
 				if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
 					if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
-						result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindImage, Initiator: "img", Order: order})
+						result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindImage, Initiator: "img", Order: order, node: node})
 						order++
 					}
 				}
