@@ -14100,3 +14100,20 @@ git pull --ff-only origin main
 go test . -run '^(TestParseRasterPerceptualAlphaIndependence|TestParseRasterColorFunctionAlphaIsIndependentOfColorSpace)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2113 — Isolate and diagnose perceptual alpha clamping (2026-12-23)
+
+- [x] Add direct unit coverage for finite numeric and percentage alpha clamping.
+- [x] Preserve rejection tests for malformed, NaN, infinite, and overflowing values.
+- [x] Include the alpha token and underlying parse error in Lab/LCH and OKLab/OKLCH failures for actionable diagnostics.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Diagnostic improvement and focused regression tests committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^(TestParseRasterAlphaClampsFiniteValues|TestParseRasterPerceptualAlphaIndependence)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
