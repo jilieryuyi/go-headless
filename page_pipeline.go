@@ -675,8 +675,17 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		// The media-only wrapper has no viewport dimensions. A feature
 		// condition cannot be evaluated in that mode, so do not let a
 		// leading "not" turn an unavailable/unknown feature into a match.
-		if negated && len(parts) > 0 && (width <= 0 || height <= 0) {
-			continue
+		if negated && len(parts) > 0 {
+			canEvaluate := true
+			for _, feature := range parts {
+				if !cssViewportFeatureCanEvaluate(strings.TrimSpace(feature), width, height) {
+					canEvaluate = false
+					break
+				}
+			}
+			if !canEvaluate {
+				continue
+			}
 		}
 		if negated { matches = !matches }
 		if matches { return true }
@@ -773,6 +782,58 @@ func isCSSMediaWhitespace(ch byte) bool {
 	switch ch {
 	case ' ', '\t', '\n', '\r', '\f':
 		return true
+	}
+	return false
+}
+
+// cssViewportFeatureCanEvaluate reports whether a feature is recognized,
+// syntactically valid, and has the viewport dimensions needed for evaluation.
+// It keeps query-level "not" from turning unsupported input into a match.
+func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
+	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
+		return false
+	}
+	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	if name, value, ok := strings.Cut(body, ":"); ok {
+		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+		switch name {
+		case "min-width", "max-width", "width":
+			_, valid := cssViewportLength(value)
+			return width > 0 && valid
+		case "min-height", "max-height", "height":
+			_, valid := cssViewportLength(value)
+			return height > 0 && valid
+		case "orientation":
+			return width > 0 && height > 0 && (value == "landscape" || value == "portrait")
+		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
+			if width <= 0 || height <= 0 { return false }
+			numerator, denominator, ok := strings.Cut(value, "/")
+			if !ok { return false }
+			numerator, denominator = strings.TrimSpace(numerator), strings.TrimSpace(denominator)
+			if !isCSSViewportNumberToken(numerator) || !isCSSViewportNumberToken(denominator) { return false }
+			n, errN := strconv.ParseFloat(numerator, 64)
+			d, errD := strconv.ParseFloat(denominator, 64)
+			return errN == nil && errD == nil && n > 0 && d > 0 &&
+				!math.IsNaN(n) && !math.IsNaN(d) && !math.IsInf(n, 0) && !math.IsInf(d, 0) &&
+				n/d > 0 && !math.IsInf(n/d, 0)
+		}
+		return false
+	}
+	fields := strings.Fields(body)
+	if len(fields) == 3 {
+		feature := fields[0]
+		bound := fields[2]
+		if feature != "width" && feature != "height" {
+			feature, bound = fields[2], fields[0]
+		}
+		if feature != "width" && feature != "height" { return false }
+		_, valid := cssViewportLength(bound)
+		return valid && ((feature == "width" && width > 0) || (feature == "height" && height > 0))
+	}
+	if len(fields) == 5 && (fields[2] == "width" || fields[2] == "height") {
+		_, lowerOK := cssViewportLength(fields[0])
+		_, upperOK := cssViewportLength(fields[4])
+		return lowerOK && upperOK && ((fields[2] == "width" && width > 0) || (fields[2] == "height" && height > 0))
 	}
 	return false
 }
