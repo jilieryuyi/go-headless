@@ -831,18 +831,18 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		plans[i].resolved = resolved
 		plans[i].key = key
 		plans[i].requestIndex = -1
+		// The nesting limit applies to every applicable @import edge, even
+		// when its stylesheet expansion is already cached. Cache reuse must
+		// not let a deeply nested import bypass the resource safety limit.
+		if depth >= maxCSSImportDepth {
+			return "", fmt.Errorf("goheadless: CSS @import nesting exceeds limit %d", maxCSSImportDepth)
+		}
 		if _, ok := cache[key]; ok {
 			continue
 		}
 		if index, ok := pendingByKey[key]; ok {
 			plans[i].requestIndex = index
 			continue
-		}
-		// Reject an import beyond the allowed nesting depth before adding it
-		// to the batch. Checking only on recursive entry would fetch depth+1
-		// once before discovering that its parsed contents cannot be expanded.
-		if depth >= maxCSSImportDepth {
-			return "", fmt.Errorf("goheadless: CSS @import nesting exceeds limit %d", maxCSSImportDepth)
 		}
 		(*count)++
 		if *count > maxCSSImportCount {
