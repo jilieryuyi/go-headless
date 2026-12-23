@@ -11948,3 +11948,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestDisplayListWithTextShaperInterleavesMultipleBlockChildren$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1986 — Preserve nested inline text styles across mixed block-flow boundaries (2026-12-23)
+
+- [x] Add an end-to-end DisplayList regression with styled inline spans before and after a block child.
+- [x] Assert DOM-order text output across the parent inline groups and the block subtree.
+- [x] Assert computed color, font weight, and font style survive shaping and become PaintText metadata.
+- [x] Assert the trailing inline group's baseline follows the intervening block content.
+- [x] Reuse `display_list_test.go`; no additional test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+
+```powershell
+go test . -run '^TestDisplayListWithTextShaperPreservesInlineStylesAcrossBlockBoundaries$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```

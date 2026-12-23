@@ -184,3 +184,48 @@ func TestDisplayListWithTextShaperInterleavesMultipleBlockChildren(t *testing.T)
 		t.Fatalf("trailing inline group overlaps second block: group=%+v block=%+v", div.InlineGroups[2], div.Children[1])
 	}
 }
+
+func TestDisplayListWithTextShaperPreservesInlineStylesAcrossBlockBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{background-color:blue} p{height:10px} .accent{color:red;font-weight:700} .muted{color:green;font-style:italic}</style></head><body><div>lead<span class='accent'>bold</span><p>inside</p><span class='muted'>tail</span>end</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"lead":   {Clusters: []ShapedCluster{{Text: "lead", Advance: 16}}, Ascent: 8, Descent: 2},
+		"bold":   {Clusters: []ShapedCluster{{Text: "bold", Advance: 16}}, Ascent: 8, Descent: 2},
+		"inside": {Clusters: []ShapedCluster{{Text: "inside", Advance: 24}}, Ascent: 8, Descent: 2},
+		"tail":   {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
+		"end":    {Clusters: []ShapedCluster{{Text: "end", Advance: 12}}, Ascent: 8, Descent: 2},
+	}}
+	list, err := doc.DisplayListWithTextShaper(120, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var texts []string
+	byText := make(map[string]PaintCommand)
+	for _, item := range list.Items {
+		if item.Kind != PaintText {
+			continue
+		}
+		texts = append(texts, item.Text)
+		byText[item.Text] = item
+	}
+	if got, want := strings.Join(texts, ","), "lead,bold,inside,tail,end"; got != want {
+		t.Fatalf("mixed inline text order = %q, want %q", got, want)
+	}
+	if got := byText["bold"].TextStyle.Color; got != "red" {
+		t.Fatalf("accent text color = %q, want red: %+v", got, byText["bold"])
+	}
+	if got := byText["bold"].TextStyle.FontWeight; got != "700" {
+		t.Fatalf("accent text weight = %q, want 700: %+v", got, byText["bold"])
+	}
+	if got := byText["tail"].TextStyle.Color; got != "green" {
+		t.Fatalf("muted text color = %q, want green: %+v", got, byText["tail"])
+	}
+	if got := byText["tail"].TextStyle.FontStyle; got != "italic" {
+		t.Fatalf("muted text style = %q, want italic: %+v", got, byText["tail"])
+	}
+	if byText["lead"].Baseline <= 0 || byText["tail"].Baseline <= byText["inside"].Baseline {
+		t.Fatalf("inline group baselines do not follow block flow: lead=%+v inside=%+v tail=%+v", byText["lead"], byText["inside"], byText["tail"])
+	}
+}

@@ -5438,3 +5438,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Added `TestDisplayListWithTextShaperInterleavesMultipleBlockChildren` to the existing `display_list_test.go`. It checks text order, paragraph/section background boundaries, inline-group child indices, and non-overlapping flow geometry.
 - **Validation:** Awaiting user-local focused and full-suite Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-224 — Inline style metadata must survive mixed block-flow display-list segmentation
+
+- **Gap:** Existing mixed-flow display-list regressions checked text order and block boundaries but did not verify that nested inline computed styles survive shaping across parent inline groups.
+- **Expected behavior:** Inline descendants retain their computed color, font weight, and font style in emitted PaintText commands, and text remains ordered before/after intervening block content.
+- **Coverage:** Added `TestDisplayListWithTextShaperPreservesInlineStylesAcrossBlockBoundaries` to existing `display_list_test.go`.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.
