@@ -5330,3 +5330,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression coverage:** Add uppercase escaped preference and color-gamut values to the existing `TestCSSViewportEscapedMediaFeatureIdentifiersAndValues` table in `page_pipeline_test.go`; no new test file.
 - **Validation:** Awaiting user local focused/full Go test result; no Go tests were run during remote editing.
 - **CI:** Ignored completely.
+
+### BF-211 — Inclusive zero upper bounds failed in negative-lower-bound viewport chains
+
+- **Reported failures:** `TestCSSViewportNegativeLowerBoundRangeChains/zero_width_inclusive_upper_boundary` and `zero_height_inclusive_upper_boundary`; the expressions `(-1px < width <= 0px)` at width 0 and `(-1px < height <= 0px)` at height 0 returned false.
+- **Source finding:** The dedicated zero-dimension chain path stripped the lower operand's minus sign, parsed its magnitude through `cssViewportLength`, and negated the result afterward. This reconstructed a signed range operand instead of preserving the original operand through the shared range parser.
+- **Fix:** Parse both chain bounds with `cssViewportRangeLength` and compare the signed lower bound directly against the numeric viewport dimension, then compare the dimension against the upper bound. The existing grouped test already covers both dimensions; no new test file.
+- **Files:** `page_pipeline.go`, `DEVELOPMENT_PLAN.md`, and this tracker.
+- **Validation:** Awaiting user-local focused and full Go test output; GitHub editing cannot execute local Go tests.
+- **CI:** Ignored completely.
