@@ -9534,3 +9534,21 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedMediaConditionOperatorPrecedence$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1840 — Verify nested unary not media conditions (2026-12-23)
+
+- [x] Cover unary `not` applied to a nested feature condition and a nested disjunction.
+- [x] Verify double nested `not` restores the original condition result.
+- [x] Ensure negation does not turn an unavailable viewport feature into a match.
+- [x] Reject malformed nested operands under unary `not`.
+- [x] Keep regression coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedUnaryNotConditions$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
