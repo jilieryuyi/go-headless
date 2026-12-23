@@ -16546,3 +16546,17 @@ Implementation progress: adds a metamorphic check around the exact-rational clip
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify exact clipped-area invariance for every cyclic polygon starting vertex | Regression added; local validation pending | 100% test implementation | Extended the existing `TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder` in `raster_test.go`. Each ULP-scale fixture now checks all three cyclic starting vertices, both winding directions, and all 24 clipping-plane permutations (144 combinations per fixture). This isolates dependence on the polygon's initial vertex without adding a test file or changing production behavior. Commit: `8c9eaffbd4e67d7b47ca82c6a2a9ebb30727057c`. Run the focused test and full local suite before marking validated. CI is ignored completely. |
+
+
+## Stage 2303 — Conserve ULP-scale grid area with redundant clipping constraints (2026-12-24)
+
+- [x] Extend the Stage 2301 two-axis ULP-cap grid fixture with duplicate constraints for every cell boundary.
+- [x] Add nonrestrictive near/far X/Y half-planes to each cell's clipping sequence.
+- [x] Compare baseline, redundant-constraint, and reversed redundant-constraint areas for every cell, including the empty cell.
+- [x] Verify the complete grid still conserves the analytic cap area for one-ULP and eight-ULP scales.
+- [x] Exercise both triangle winding orders.
+- [x] Reuse the existing raster_test.go; no additional test file.
+- [ ] Await user-local focused and full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: composes the two-axis partition invariant from Stage 2301 with the redundant-plane idempotence invariant from Stage 2302. Each of the four grid cells is clipped by its exact cell boundaries, repeated copies of those boundaries, and looser half-planes on all four sides. The test checks each cell independently and then sums the redundant-constraint areas, detecting any loss, duplication, or leakage introduced by constraint repetition during partitioning. Production code is unchanged; validation remains pending user-local test output.
