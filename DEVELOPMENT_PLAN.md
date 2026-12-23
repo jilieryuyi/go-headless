@@ -9998,3 +9998,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1868 — Correct resolution range boundary and nested unavailable-width regression (2026-12-23)
+
+- [x] Correct the nested double-negation fixture: zero viewport width is explicitly marked unavailable, preserving the fail-closed expectation.
+- [x] Correct the `max-resolution` dpcm boundary expectation: `37.7952756dpcm` is slightly above the renderer's 1dppx (so the maximum bound matches).
+- [x] Add the neighboring `37.7952755dpcm` case below 1dppx to retain a strict negative boundary check.
+- [x] Keep all regression coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; do not claim tests passed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportResolutionNegativeRange|TestCSSViewportNestedUnaryNotComposition)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
