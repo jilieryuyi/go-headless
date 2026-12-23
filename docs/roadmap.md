@@ -15537,6 +15537,6 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 - [x] Preserve escaped comment markers and quoted string contents.
 - [x] Reject malformed comment/string/escape input.
 - [x] Add grouped regressions to the existing media-query tests in `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; local validation complete.
 - [x] Stage 1749 local full-suite validation recorded from user feedback.
 - Direct `main`; CI ignored.
