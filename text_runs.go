@@ -6,35 +6,49 @@ import (
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
-// TextStyle is the computed text-style subset captured for a DOM text node.
-// Values remain CSS tokens so text layout and font backends can parse them
-// without coupling DOM traversal to a particular font implementation.
+// TextStyle is the computed text-style subset captured for a DOM text node or
+// explicit line-break element. Values remain CSS tokens for later layout.
 type TextStyle struct {
-	FontFamily    string
-	FontSize      string
-	FontWeight    string
-	FontStyle     string
-	LineHeight    string
-	Color         string
-	WhiteSpace    string
-	TextAlign     string
-	TextTransform string
-	VerticalAlign string
-	Visibility string
+	FontFamily     string
+	FontSize       string
+	FontWeight     string
+	FontStyle      string
+	LineHeight     string
+	Color          string
+	WhiteSpace     string
+	TextAlign      string
+	TextTransform  string
+	VerticalAlign  string
+	Visibility     string
 }
 
-// TextRun is one non-empty DOM text node in rendered tree order. Text is kept
-// verbatim: whitespace collapsing, text transformation, shaping, line breaking,
-// and glyph positioning belong to the subsequent inline-layout stage.
+// TextRun is one non-empty DOM text node or an explicit <br> line break in
+// rendered tree order. Text is kept verbatim for later inline preprocessing.
 type TextRun struct {
-	Text  string
-	Style TextStyle
+	Text      string
+	Style     TextStyle
+	HardBreak bool
 }
 
-// TextRuns extracts rendered DOM text nodes with their computed inherited
-// text styles. It deliberately does not measure or position text. display:none
-// subtrees and non-rendering metadata/script elements are omitted; whitespace
-// is preserved exactly for the inline formatter to process later.
+func textStyleFromComputed(style map[string]string) TextStyle {
+	return TextStyle{
+		FontFamily: strings.TrimSpace(style["font-family"]),
+		FontSize: strings.TrimSpace(style["font-size"]),
+		FontWeight: strings.TrimSpace(style["font-weight"]),
+		FontStyle: strings.TrimSpace(style["font-style"]),
+		LineHeight: strings.TrimSpace(style["line-height"]),
+		Color: strings.TrimSpace(style["color"]),
+		WhiteSpace: strings.TrimSpace(style["white-space"]),
+		TextAlign: strings.TrimSpace(style["text-align"]),
+		TextTransform: strings.TrimSpace(style["text-transform"]),
+		VerticalAlign: strings.TrimSpace(style["vertical-align"]),
+		Visibility: strings.TrimSpace(style["visibility"]),
+	}
+}
+
+// TextRuns extracts rendered DOM text and explicit <br> line breaks in tree
+// order with their computed text styles. It does not measure or position text.
+// display:none subtrees and non-rendering metadata/script elements are omitted.
 func (d *Document) TextRuns() []TextRun {
 	if d == nil || d.root == nil {
 		return nil
@@ -48,12 +62,20 @@ func (d *Document) TextRuns() []TextRun {
 			return
 		}
 		if node.Type == xhtml.ElementNode {
-			switch strings.ToLower(node.Data) {
+			tag := strings.ToLower(node.Data)
+			switch tag {
 			case "head", "script", "style", "template", "noscript":
 				return
 			}
 			style := computeNodeStyleCached(node, rules, cache)
 			if hidden || strings.EqualFold(strings.TrimSpace(style["display"]), "none") {
+				return
+			}
+			visibility := strings.ToLower(strings.TrimSpace(style["visibility"]))
+			if tag == "br" {
+				if visibility != "hidden" && visibility != "collapse" {
+					runs = append(runs, TextRun{Style: textStyleFromComputed(style), HardBreak: true})
+				}
 				return
 			}
 			hidden = false
@@ -67,22 +89,7 @@ func (d *Document) TextRuns() []TextRun {
 			if visibility == "hidden" || visibility == "collapse" {
 				return
 			}
-			runs = append(runs, TextRun{
-				Text: node.Data,
-				Style: TextStyle{
-					FontFamily: strings.TrimSpace(style["font-family"]),
-					FontSize: strings.TrimSpace(style["font-size"]),
-					FontWeight: strings.TrimSpace(style["font-weight"]),
-					FontStyle: strings.TrimSpace(style["font-style"]),
-					LineHeight: strings.TrimSpace(style["line-height"]),
-					Color: strings.TrimSpace(style["color"]),
-					WhiteSpace: strings.TrimSpace(style["white-space"]),
-					TextAlign: strings.TrimSpace(style["text-align"]),
-					TextTransform: strings.TrimSpace(style["text-transform"]),
-					VerticalAlign: strings.TrimSpace(style["vertical-align"]),
-					Visibility: strings.TrimSpace(style["visibility"]),
-				},
-			})
+			runs = append(runs, TextRun{Text: node.Data, Style: textStyleFromComputed(style)})
 			return
 		}
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
