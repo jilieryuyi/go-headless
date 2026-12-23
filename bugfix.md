@@ -5973,3 +5973,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add grouped malformed clip cases plus an empty-clip compatibility test to the existing `raster_test.go`; no new test file.
 - **Status:** Implementation and regressions committed directly to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2110 — Zero-area border-corner clips were ignored
+
+- **Problem:** The raster path only intersected a clip when both dimensions were positive. As a result, an explicitly supplied zero-width or zero-height corner clip was treated like no clip and the full triangle could still paint.
+- **Fix:** For solid border-corner commands, reserve only the all-zero rectangle as the no-clip sentinel. Intersect every other validated clip rectangle, including zero-area clips; the resulting empty paint rectangle naturally produces no pixels.
+- **Coverage:** Add grouped zero-width and zero-height raster assertions to the existing `raster_test.go`; no new test file.
+- **Status:** Implementation and regressions committed directly to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
