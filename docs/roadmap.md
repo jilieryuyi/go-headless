@@ -142,14 +142,14 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 ### Stage 1730 — Bottom fractional dashed/dotted border phase fixture correction
 
-**Status: FIXTURE CORRECTED; FOLLOW-UP PRODUCTION FIX VERIFIED IN STAGE 1731.**
+**Status: VERIFIED BY USER-REPORTED FULL-SUITE PASS AFTER STAGE 1731.**
 
 - [x] Trace both failures to the shared bottom-border mark fixture in `raster_test.go`.
 - [x] Preserve the production clipping and pattern-phase rules: the asserted destination is pixel x=1, so the fractional clip must overlap that pixel.
 - [x] Correct the mark clip origin from x=0.75 to x=1.75 (same 0.25px width). This makes the clip overlap pixel x=1 while retaining the intended dashed/dotted pattern phase from the border origin at x=-1.
 - [x] Keep dashed and dotted cases grouped in the existing `raster_test.go`; no new test file.
-- [ ] User/local execution of `go test ./... -count=1 -v -timeout 300s` to confirm both cases and the full suite.
-- [ ] Continue raster border coverage after validation; CI results are intentionally ignored per project instruction.
+- [x] User reported the full suite passing after the Stage 1731 production correction.
+- [x] Continue raster border coverage in subsequent stages; CI results are intentionally ignored per project instruction.
 
 The original fixture clipped [0.75, 1.0) but asserted pixel x=1, whose sample positions are outside that clip. The zero pixel was therefore consistent with the clipping contract; changing production rasterization to paint outside the clip would be incorrect. The corrected [1.75, 2.0) clip intersects pixel x=1 and exercises the intended bottom-edge phase calculation.
 
@@ -169,16 +169,29 @@ The previous fixture correction made the clip overlap the asserted pixel, but th
 
 ### Stage 1732 — Complete horizontal fractional dash/dot phase coverage
 
-**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+**Status: REGRESSION VERIFIED BY USER-REPORTED FULL-SUITE PASS.**
 
 - [x] Record the user's full-suite pass for Stage 1731; no local rerun is needed.
 - [x] Expand the horizontal fractional dashed/dotted phase regression to cover both top and bottom border sides.
 - [x] Verify both mark and gap clips for dashed and dotted styles, retaining the existing expected coverage values.
 - [x] Keep the cases grouped in `raster_test.go`; no new test file or production change.
-- [ ] User-local full-suite validation with `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore CI results completely.
 
 This closes the missing top-side counterpart in the horizontal fractional phase matrix. The existing vertical regression already covers left and right sides.
+
+### Stage 1733 — Verify fractional dashed/dotted symmetry across opposite sides
+
+**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+
+- [x] Record the user's full-suite pass for Stage 1732; no rerun is needed.
+- [x] Extend the existing opposite-side symmetry regression to cover both dashed and dotted styles.
+- [x] Compare every output pixel for top/bottom and left/right fractional border pairs.
+- [x] Keep the regression in the existing `raster_test.go`; no new test file or production change.
+- [ ] User-local full-suite validation with `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore CI results completely.
+
+The phase tests verify selected mark/gap pixels. This additional invariant checks the complete raster output for opposite-side symmetry, catching subtle differences in coverage or pattern sampling that isolated pixel assertions may miss.
 
 ## Milestone 5 — JavaScript runtime
 
