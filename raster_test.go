@@ -1980,7 +1980,7 @@ func TestParseRasterLabLCHD50NeutralRamp(t *testing.T) {
 // TestParseRasterOKLabOKLCHNeutralRamp verifies neutral output and monotonic
 // encoded-sRGB lightness for OKLab and zero-chroma OKLCH.
 func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
-	for _, tc := range []struct {
+	cases := []struct {
 		name, oklab, oklch string
 		want uint8
 	}{
@@ -1991,9 +1991,9 @@ func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
 		{"three-quarter", "oklab(75% 0 0)", "oklch(75% 0 319deg)", 174},
 		{"bright", "oklab(90% 0 0)", "oklch(90% 0 0.75turn)", 222},
 		{"white", "oklab(100% 0 0)", "oklch(100% 0 0.5turn)", 255},
-	} {
+	}
 	var previous uint8
-	for i, tc := range tc {
+	for i, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
 			for _, input := range []string{tc.oklab, tc.oklch} {
@@ -2012,7 +2012,6 @@ func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
 		previous = tc.want
 	}
 }
-
 
 // TestParseRasterLabAndOKLabEquivalentColorSamples verifies that the same
 // in-gamut sRGB colors expressed in Lab, LCH, OKLab, and OKLCH stay within
