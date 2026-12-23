@@ -17080,3 +17080,14 @@ Implementation progress: test and documentation complete; full-suite verificatio
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: production guard and regression coverage complete; validation pending.
+
+
+## Stage 2342 — Harden explicit non-finite triangle input rejection (2026-12-24)
+
+- [x] Record the reported Stage 2341 regression: a negative-infinity vertex coordinate was incorrectly classified as covered.
+- [x] Replace the compact coordinate loop with explicit per-coordinate NaN, positive-infinity, and negative-infinity checks.
+- [x] Keep the existing grouped regression in `raster_test.go`; do not add another test file.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: production guard hardened; validation pending.
