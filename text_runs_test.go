@@ -1,0 +1,41 @@
+package goheadless
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestDocumentTextRunsPreserveTextAndComputedInheritedStyle(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+<html><head><style>
+body { font-family: sans-serif; font-size: 18px; color: navy; white-space: pre-wrap; }
+strong { font-weight: 700; }
+.hidden { display: none; }
+</style></head><body> first <strong>second</strong><span class="hidden">hidden</span><script>not rendered</script><style>.x { color:red }</style> last
+</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := doc.TextRuns()
+	if len(runs) != 3 {
+		t.Fatalf("text runs = %#v, want three visible DOM text nodes", runs)
+	}
+	if runs[0].Text != " first " || runs[1].Text != "second" || runs[2].Text != " last\n" {
+		t.Fatalf("text runs did not preserve DOM text verbatim: %#v", runs)
+	}
+	for _, run := range runs {
+		if run.Style.FontFamily != "sans-serif" || run.Style.FontSize != "18px" || run.Style.Color != "navy" || run.Style.WhiteSpace != "pre-wrap" {
+			t.Fatalf("inherited text style missing from run %#v", run)
+		}
+	}
+	if runs[1].Style.FontWeight != "700" {
+		t.Fatalf("strong font weight = %q, want 700", runs[1].Style.FontWeight)
+	}
+}
+
+func TestDocumentTextRunsEmptyForInvalidDocument(t *testing.T) {
+	var doc *Document
+	if got := doc.TextRuns(); got != nil {
+		t.Fatalf("TextRuns on nil document = %#v, want nil", got)
+	}
+}
