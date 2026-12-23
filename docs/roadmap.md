@@ -15978,3 +15978,22 @@ go test ./... -count=1 -v -timeout 300s
 ## Current incremental focus — CSS Media Queries Level 4 (Stage 1863)
 
 The current detailed work queue and per-item verification state are maintained in the root `DEVELOPMENT_PLAN.md`. The user reported the full Go test suite passed, so Stages 1904–1905 (escaped boolean feature identifiers, range-unit tokenization, and stage isolation) are verified. Stage 1906 adds regression coverage for escaped media type identifiers (`screen`, `print`, `all`) and escaped `not`/`only` modifiers, including feature conjunctions. The latest user test run repeated the standalone escaped dimension-unit failure (`p\\78`) after Stage 1907, so that stage is not considered resolved. Stage 1908 revises the decoder to pass the original terminal escape directly to `decodeCSSIdentifier` without synthetic trailing whitespace. Stage 1909 fixes a test-assertion scope error: the five-token escaped-range assertion now excludes colon-form `min-width` features, which correctly tokenize into two fields. Tests remain grouped in `page_pipeline_test.go`; Stage 1908 focused/full local verification is awaiting user output. Continue on `main` and ignore CI entirely.
+
+
+# Stage 1932 — CSS numeric-token forms in viewport media ranges (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportRangeComparisonOperandOrder` table with explicit positive signs, fractional significands, exponent notation, and unitless-zero range operands.
+- [x] Add malformed numeric controls for a missing significand, incomplete exponent, and repeated decimal point.
+- [x] Cover feature-first and value-first operand positions; retain all cases in `page_pipeline_test.go` without adding test files.
+- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] Ignore all CI results completely.
+
+**Progress:** regression coverage 100%; implementation unchanged; local validation pending.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
