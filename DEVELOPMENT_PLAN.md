@@ -15752,3 +15752,14 @@ Implementation progress: shared-edge top-left ownership regression added across 
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: top-left classification now uses scale-independent signed-edge comparisons and exact horizontal-edge detection; user-local validation pending.
+
+## Stage 2242 — Guarantee antisymmetric edge evaluation for shared edges (2026-12-24)
+
+- [x] Canonicalize endpoint order before evaluating the signed edge function.
+- [x] Restore the directed sign after evaluating the canonical edge so reversing endpoints negates the exact same floating-point result.
+- [x] Add shallow-positive and shallow-negative regressions for exact antisymmetry.
+- [x] Reuse the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: reversed shared edges now use a single canonical floating-point evaluation, preventing both adjacent triangles from classifying the same near-edge point as inside; user-local validation pending.
