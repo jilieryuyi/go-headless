@@ -10503,6 +10503,9 @@ func TestRasterTriangleContainsTopLeftRejectsNonFiniteCoordinates(t *testing.T) 
 		{X: 4, Y: 0},
 		{X: 0, Y: 4},
 	}
+	if !rasterTriangleContainsTopLeft(finite[0], finite[1], finite[2], 1, 1) {
+		t.Fatal("finite interior sample was rejected")
+	}
 	invalid := []struct {
 		name  string
 		value float64
