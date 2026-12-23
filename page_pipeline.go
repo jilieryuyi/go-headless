@@ -781,12 +781,16 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		// MQ4 permits a parenthesized media condition here, even though a
 		// bare unparenthesized `or` expression is not valid at this level.
 		matches := mediaType == "all" || mediaType == "screen"
+		validConditions := true
 		for i, rawCondition := range parts {
 			condition := strings.TrimSpace(rawCondition)
 			featureCondition := cssViewportFeatureCanEvaluate(condition, width, height)
 			nestedCondition := !featureCondition &&
 				cssViewportMediaConditionCanEvaluate(condition, width, height)
 			if !featureCondition && !nestedCondition {
+				// Invalid syntax is not a false condition that query-level
+				// negation may invert into a successful media query.
+				validConditions = false
 				matches = false
 				break
 			}
@@ -818,7 +822,7 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 				}
 			}
 		}
-		if negated {
+		if negated && validConditions {
 			matches = !matches
 		}
 		if matches { return true }
