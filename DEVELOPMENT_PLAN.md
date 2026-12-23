@@ -11861,3 +11861,22 @@ go test . -run '^(TestRasterizeDisplayListAlpha|TestRasterizeDisplayListAlphaPre
 go test . -run '^TestDocumentTextRuns' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1981 — Make raster alpha blending explicit and scope TextRuns to the body (2026-12-23)
+
+- [x] Explicitly premultiply source RGB channels before passing `color.RGBA` to Go's `draw.Over`, avoiding reliance on implicit color-model conversion.
+- [x] Traverse only the document's `body` subtree in `TextRuns`; exclude parser-inserted whitespace around the body by construction.
+- [x] Add focused regression coverage in existing `raster_test.go` and `text_runs_test.go`.
+- [ ] Await user-local verification against the latest `main` commit.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Changes committed; no tests run locally.
+
+```powershell
+git switch main
+git pull --ff-only
+go test . -run '^(TestRasterizeDisplayListAlpha|TestRasterizeDisplayListAlphaUsesPremultipliedSource)$' -count=1 -v
+go test . -run '^TestDocumentTextRuns' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
