@@ -27,17 +27,18 @@ import (
 	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
-// cancelOnSecondErrContext models cancellation between Navigate's preflight
-// check and its navigation-intent publication point.
-type cancelOnSecondErrContext struct { calls atomic.Int32 }
-
-func (*cancelOnSecondErrContext) Deadline() (time.Time, bool) { return time.Time{}, false }
-func (*cancelOnSecondErrContext) Done() <-chan struct{} { return nil }
-func (c *cancelOnSecondErrContext) Err() error {
-	if c.calls.Add(1) >= 2 { return context.Canceled }
-	return nil
+// observedErrContext exposes the first Navigate context preflight so a test
+// can cancel while the caller is blocked on Page.navMu.
+type observedErrContext struct {
+	context.Context
+	firstErr chan struct{}
+	once sync.Once
 }
-func (*cancelOnSecondErrContext) Value(any) any { return nil }
+
+func (c *observedErrContext) Err() error {
+	c.once.Do(func() { close(c.firstErr) })
+	return c.Context.Err()
+}
 
 func TestNavigateAndInspectDocument(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4644,8 +4645,31 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 	if err := page.Navigate(canceledCtx, server.URL+"/pre-canceled"); !errors.Is(err, context.Canceled) {
 		t.Fatalf("pre-canceled Navigate error = %v, want context.Canceled", err)
 	}
-	if err := page.Navigate(&cancelOnSecondErrContext{}, server.URL+"/canceled-before-publication"); !errors.Is(err, context.Canceled) {
-		t.Fatalf("context canceled before intent publication error = %v, want context.Canceled", err)
+	// Hold navMu after the first context check to force cancellation in the
+	// preflight-to-publication window using a real cancelable context.
+	raceBase, cancelRaceNavigation := context.WithCancel(context.Background())
+	raceCtx := &observedErrContext{Context: raceBase, firstErr: make(chan struct{})}
+	raceResult := make(chan error, 1)
+	page.navMu.Lock()
+	go func() {
+		raceResult <- page.Navigate(raceCtx, server.URL+"/canceled-before-publication")
+	}()
+	select {
+	case <-raceCtx.firstErr:
+	case <-time.After(2 * time.Second):
+		page.navMu.Unlock()
+		cancelRaceNavigation()
+		t.Fatal("navigation did not reach its initial context check")
+	}
+	cancelRaceNavigation()
+	page.navMu.Unlock()
+	select {
+	case raceErr := <-raceResult:
+		if !errors.Is(raceErr, context.Canceled) {
+			t.Fatalf("context canceled before intent publication error = %v, want context.Canceled", raceErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("navigation did not reject context canceled while waiting for navMu")
 	}
 
 	releaseValidResponse()
