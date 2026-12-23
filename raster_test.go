@@ -7687,32 +7687,37 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder(t *testing.T) {
 			want := 0.5 * delta * delta
 			permutationCount := 0
 			for _, reverse := range []bool{false, true} {
-				points := append([]PaintPoint(nil), triangle...)
-				if reverse {
-					points[1], points[2] = points[2], points[1]
-				}
-				ordered := append([]rasterExactClipPlane(nil), planes...)
-				var visit func(int)
-				visit = func(position int) {
-					if position == len(ordered) {
-						got := rasterExactClippedPolygonArea(points, ordered)
-						if got <= 0 || math.Abs(got-want) > want*1e-8 {
-							t.Errorf("reverse winding %v, plane order %v: area = %.17g, want %.17g",
-								reverse, ordered, got, want)
+				for rotation := 0; rotation < len(triangle); rotation++ {
+					points := make([]PaintPoint, len(triangle))
+					for i := range triangle {
+						points[i] = triangle[(i+rotation)%len(triangle)]
+					}
+					if reverse {
+						points[1], points[2] = points[2], points[1]
+					}
+					ordered := append([]rasterExactClipPlane(nil), planes...)
+					var visit func(int)
+					visit = func(position int) {
+						if position == len(ordered) {
+							got := rasterExactClippedPolygonArea(points, ordered)
+							if got <= 0 || math.Abs(got-want) > want*1e-8 {
+								t.Errorf("reverse winding %v, cyclic start %d, plane order %v: area = %.17g, want %.17g",
+									reverse, rotation, ordered, got, want)
+							}
+							permutationCount++
+							return
 						}
-						permutationCount++
-						return
+						for i := position; i < len(ordered); i++ {
+							ordered[position], ordered[i] = ordered[i], ordered[position]
+							visit(position + 1)
+							ordered[position], ordered[i] = ordered[i], ordered[position]
+						}
 					}
-					for i := position; i < len(ordered); i++ {
-						ordered[position], ordered[i] = ordered[i], ordered[position]
-						visit(position + 1)
-						ordered[position], ordered[i] = ordered[i], ordered[position]
-					}
+					visit(0)
 				}
-				visit(0)
 			}
-			if permutationCount != 48 {
-				t.Fatalf("tested %d plane permutations, want 48", permutationCount)
+			if permutationCount != 144 {
+				t.Fatalf("tested %d plane permutations, want 144", permutationCount)
 			}
 		})
 	}
