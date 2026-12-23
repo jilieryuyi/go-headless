@@ -6203,3 +6203,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; regression coverage only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2135 — Preserve precision immediately below normalized coverage saturation
+
+- **Risk:** The normalized-area cap could be applied too early, or rounding/order changes could disturb the exact transition at coverage 1.
+- **Coverage:** Added `TestRasterExactClippedPolygonAreaPreservesValuesAroundNormalizedCap`, checking one ULP below 1, exactly 1, and one ULP above 1 across cyclic starts, winding directions, and all 24 plane orders.
+- **Expected behavior:** Preserve the exact below-cap value; return exactly 1 at and above the cap.
+- **Production behavior:** No change; regression coverage only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
