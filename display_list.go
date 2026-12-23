@@ -14,8 +14,8 @@ import (
 type PaintCommandKind string
 
 const (
-	// PaintBackground fills an element's background painting area (the
-	// padding box in this initial model).
+	// PaintBackground fills an element's background painting area selected by
+	// background-clip.
 	PaintBackground PaintCommandKind = "background"
 	// PaintBorder paints one solid border edge. Dashed, dotted, double,
 	// groove, ridge, inset, and outset styles are retained as metadata but
@@ -27,10 +27,10 @@ const (
 	PaintImage PaintCommandKind = "image"
 )
 
-// PaintCommand is one ordered, CSS-pixel paint operation. Rect is clipped
-// later by the raster backend to DisplayList.Viewport. Color retains the
-// computed CSS color token; parsing and alpha compositing belong to the
-// raster backend, not DOM traversal.
+// PaintCommand is one ordered, CSS-pixel paint operation. Rect describes the
+// image positioning area or ordinary paint geometry; ClipRect optionally
+// narrows the rasterized region. Color retains the computed CSS color token;
+// parsing and alpha compositing belong to the raster backend, not DOM traversal.
 type PaintCommand struct {
 	Kind PaintCommandKind
 	Rect Rect
