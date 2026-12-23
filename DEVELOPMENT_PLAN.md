@@ -6521,3 +6521,25 @@ go test . -run '^(TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic|TestP
 go test . -run '^(TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerConcurrentCloseWaitsForPendingDiscardDrain|TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock|TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner)$' -count=1 -v -timeout 60s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1669:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1670 — Close races with a request waiting on the owner handoff (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1669 full-suite validation | Complete | 100% | User reports the full Go test suite passed. |
+| Audit request handoff during shutdown | Complete | 100% | Existing tests cover canceling a queued request and submitting a request after Close has signaled. Add direct coverage for the overlap where a second caller is already waiting on the unbuffered request handoff while another callback is active and Close begins. |
+| Add grouped close/handoff regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff` to existing `page_test.go`. It holds one request active, starts a second caller waiting to hand off, starts Close, and verifies the waiting caller promptly receives the closed error without executing its callback. It then releases the active callback and verifies Close completes. No production change or new test file. |
+| Validate Stage 1670 request/shutdown race | Pending user local run | 0% validation | Repeat the new handoff regression and the existing queued-cancellation/close-rejection tests, then run the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; grouped tests in `page_test.go`; update this plan incrementally; ignore CI completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff$' -count=100 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp|TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation|TestPageRuntimeOwnerParentCancellationOverridesRequestError)$' -count=1 -v -timeout 60s
+go test ./... -count=1 -v -timeout 300s
+```
