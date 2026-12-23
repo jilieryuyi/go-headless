@@ -19,6 +19,6 @@ Exactly collinear triangles have no covered area. Sending them through polygon c
 - [x] Add focused regressions across coordinate scales.
 - [x] Update DEVELOPMENT_PLAN.md.
 - [x] Commit directly to main; ignore CI results.
-- [ ] Await user-local validation: go test ./... -count=1 -v -timeout 300s.
+- [x] User reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
-Implementation progress: 100%; validation pending.
+Implementation progress: 100%; validation passed in user-reported full suite.
