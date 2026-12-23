@@ -831,6 +831,9 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	d, err2 := strconv.ParseFloat(denominator, 64)
 	if err1 != nil || err2 != nil || n <= 0 || d <= 0 || math.IsNaN(n) || math.IsNaN(d) || math.IsInf(n, 0) || math.IsInf(d, 0) { return false }
 	actual, expected := float64(width)/float64(height), n/d
+	// Individually finite positive components can still produce a zero or
+	// infinite quotient when their magnitudes are too far apart.
+	if expected <= 0 || math.IsNaN(expected) || math.IsInf(expected, 0) { return false }
 	switch feature {
 	case "min-aspect-ratio": return actual >= expected
 	case "max-aspect-ratio": return actual <= expected
