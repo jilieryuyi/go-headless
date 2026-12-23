@@ -13630,3 +13630,32 @@ git pull --ff-only origin main
 go test . -run '^(TestParseRasterOKLabOKLCHNeutralRamp|TestParseRasterLabAndOKLabEquivalentColorSamples)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2083 validation update — Lab/LCH and OKLab/OKLCH equivalent color samples (2026-12-23)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 2083.
+- [x] Mark cross-model equivalent-color implementation and full-suite validation complete.
+- [x] Record the earlier test-declaration syntax corrections as resolved.
+- [x] Continue without repeating the already-passed full suite.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+
+### Stage 2084 — Lab/LCH and OKLab/OKLCH gamut clipping boundaries (2026-12-23)
+
+- [x] Add grouped out-of-gamut regression coverage to existing `raster_test.go`.
+- [x] Verify positive and negative a/b directions in Lab and OKLab, with equivalent LCH/OKLCH hue forms.
+- [x] Assert final per-channel sRGB clipping for eight chromatic boundary samples.
+- [x] Cover negative chroma handling and below-zero/above-one lightness clamping for both model families.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression tests committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^(TestParseRasterLabOKLabGamutClipping|TestParseRasterLabOKLCHNegativeChromaAndLightnessClamping)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
