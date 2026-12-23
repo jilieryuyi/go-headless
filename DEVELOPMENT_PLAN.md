@@ -13935,13 +13935,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify active sRGB channels match each target 8-bit level exactly and inactive channels remain zero.
 - [x] Cover dark, midtone, and highlight levels with the existing XYZ conversion path.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+### Stage 2104 — Scaled D50 XYZ secondary-primary precision (2026-12-23)
+
+- [x] Generate D50 XYZ cyan, magenta, and yellow samples from D65 references using inverse Bradford adaptation.
+- [x] Scale each sample across five linear-light intensity levels.
+- [x] Verify exact 8-bit active-channel values and zero inactive channels after D50-to-D65 conversion.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Scaled XYZ secondary-primary precision regression coverage committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** Scaled D50 XYZ secondary-primary regression coverage committed; awaiting user-local execution. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZColorSpacesSecondaryPrimariesScaled$' -count=1 -v
+go test . -run '^TestParseRasterXYZD50SecondaryPrimariesScaled$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
