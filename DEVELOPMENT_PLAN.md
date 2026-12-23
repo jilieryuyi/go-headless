@@ -15051,6 +15051,16 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Reject triangle vertices outside the command's original paint rectangle before calculating area or sampling coverage.
 - [x] Reject non-finite triangle area results, including overflow from finite but extreme coordinates.
 - [x] Add grouped left/right/top/bottom out-of-bounds vertex regressions to the existing `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+## Stage 2184 — Validate solid border-corner paint rectangle geometry (2026-12-23)
+
+- [x] Reject NaN and infinite paint-rectangle coordinates and dimensions before clipping, color transparency, or raster-bound conversion can bypass validation.
+- [x] Reject negative dimensions and non-finite right/bottom edges caused by floating-point overflow.
+- [x] Add grouped invalid-rectangle regressions to the existing `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
