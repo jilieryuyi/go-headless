@@ -10562,3 +10562,18 @@ go test ./... -count=1 -v -timeout 300s
 ```
 
 - Follow-up: the previous string-based correction did not clear the user's repeated local compiler diagnostic. The detector now uses `strings.IndexByte(unit, 92)`; the exact `main` source line was fetched and verified after commit `e8ac959`.
+
+### Stage 1899 — Fix terminal hexadecimal escapes in CSS range length units (2026-12-23)
+
+- [x] Trace failing range-chain cases to the length-unit decoder path: terminal hexadecimal escapes such as `p\\78` were passed to the shared identifier decoder without an explicit terminator.
+- [x] Supply a CSS whitespace terminator to the decoder and trim the decoded delimiter, preserving the resulting `px` unit.
+- [x] Reuse the existing `TestCSSViewportRangeChainOperatorValidation` cases; no new test file created.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
