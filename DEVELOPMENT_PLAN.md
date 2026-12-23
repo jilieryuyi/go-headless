@@ -12928,10 +12928,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add equivalence coverage for XYZ, XYZ-D65, and XYZ-D50.
 - [x] Assert alpha equivalence between normalized numeric and percentage syntax.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported the complete local Go test suite passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Test committed but not executed remotely. User-local validation pending.
+**Validation:** User-reported `go test ./... -count=1 -v -timeout 300s` passed.
 
 ```powershell
 git pull --ff-only origin main
@@ -12945,14 +12945,14 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Verify percentage and normalized numeric equivalence for extended-range channels and alpha | Passed in user-reported full suite | 100% validation | Stage 2047 adds negative and above-one channel/alpha equivalence across all nine supported color spaces. The user subsequently reported `go test ./... -count=1 -v -timeout 300s` passed. Regression remains grouped in `raster_test.go`. |
-| Verify percentage normalization around RGB transfer-curve boundaries | Implemented; validation pending | 100% implementation | Stage 2048 adds paired numeric/percentage samples around sRGB/Display P3, ProPhoto RGB, and Rec.2020 low-end transfer transitions, plus Adobe RGB reference points. Checks channel neutrality and identical raster output; tests remain in `raster_test.go`. Focused local validation pending. |
+| Verify percentage normalization around RGB transfer-curve boundaries | Passed in user-reported full suite | 100% validation | Stage 2048 adds paired numeric/percentage samples around sRGB/Display P3, ProPhoto RGB, and Rec.2020 low-end transfer transitions, plus Adobe RGB reference points. User's full-suite result validates these tests; coverage remains in `raster_test.go`. |
 
 
 ### CSS color() extended-range clamping and transfer handling
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Correct extended-range channel and alpha handling in CSS `color()` | Implemented; validation pending | 100% implementation | User's full-suite feedback exposed rejection of negative and above-one XYZ channels and out-of-range alpha in Stage 2047. `color()` now accepts finite extended-range components, applies signed transfer handling where required, clips converted sRGB output channels, and clamps modern `color()` alpha (including percentages). Legacy RGB alpha parsing remains unchanged. Regression coverage stays grouped in `raster_test.go`; awaiting a fresh user-local full-suite result. |
+| Correct extended-range channel and alpha handling in CSS `color()` | Passed in user-reported full suite | 100% validation | User's full-suite feedback exposed rejection of negative and above-one XYZ channels and out-of-range alpha in Stage 2047. `color()` now accepts finite extended-range components, applies signed transfer handling where required, clips converted sRGB output channels, and clamps modern `color()` alpha (including percentages). Legacy RGB alpha parsing remains unchanged. Regression coverage stays grouped in `raster_test.go`; validated by the latest user-reported full-suite pass. |
 | Validate percentage equivalence around transfer-function boundaries | Implemented; validation pending | 100% implementation | Stage 2048 boundary coverage is present in `raster_test.go`. Its focused test has not yet been confirmed by user-local execution. |
 
 
@@ -12960,7 +12960,7 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Reconcile pre-extended-range tests with modern CSS `color()` component and alpha handling | Implemented; validation pending | 100% implementation | Removed obsolete expectations that negative or above-one finite `color()` channels/alpha must fail. Retained malformed syntax, unsupported spaces, NaN/Inf, and incomplete-component rejection. Added focused acceptance coverage across sRGB, Display P3, XYZ-D50, A98 RGB, ProPhoto RGB, and Rec.2020. Changes are grouped in raster_test.go. |
+| Reconcile pre-extended-range tests with modern CSS `color()` component and alpha handling | Passed in user-reported full suite | 100% validation | Removed obsolete expectations that negative or above-one finite `color()` channels/alpha must fail. Retained malformed syntax, unsupported spaces, NaN/Inf, and incomplete-component rejection. Added focused acceptance coverage across sRGB, Display P3, XYZ-D50, A98 RGB, ProPhoto RGB, and Rec.2020. Changes are grouped in raster_test.go and validated by the latest user-reported full-suite pass. |
 
 **Validation:** Awaiting user-local focused and full-suite tests; CI is intentionally ignored.
 
@@ -13045,13 +13045,32 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add malformed channel-token rejection coverage for all three components in all nine supported color spaces.
 - [x] Cover non-finite and overflowing numbers, malformed percentages, unknown identifiers, unit-bearing tokens, hexadecimal floats, and underscore separators.
 - [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression tests committed; local Go tests were not run remotely. CI intentionally ignored.
+**Validation:** Regression tests committed; user-local full-suite validation passed. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionRejectsInvalidChannelTokens$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2055 — CSS color() missing-component equivalence across spaces (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2054.
+- [x] Extend missing-component (`none`) equivalence coverage to all nine supported color() spaces.
+- [x] Check each of the three channel positions independently against an explicit numeric zero.
+- [x] Check missing alpha against explicit zero alpha in every supported color space.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression tests committed; Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionMissingComponentsAcrossSpaces$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
