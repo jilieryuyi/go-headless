@@ -15581,7 +15581,7 @@ Implementation progress: exact geometric coverage implementation and regression 
 ## Stage 2227 — Combine viewport-truncated triangle coverage with fractional clipping (2026-12-24)
 
 - [x] Add a viewport-truncated integer triangle with a fractional ClipRect.
-- [x] Assert exact polygon-intersection coverage for a half-covered pixel, two eighth-covered pixels, and an excluded pixel.
+- [x] Assert exact polygon-intersection coverage for a quarter-covered pixel, two eighth-covered pixels, and an excluded pixel.
 - [x] Exercise the combined pixel-rectangle and clip-rectangle intersection path introduced in Stage 2226.
 - [x] Reuse raster_test.go; no new test file and no production rasterizer change.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
