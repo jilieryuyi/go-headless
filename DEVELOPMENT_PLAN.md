@@ -14503,3 +14503,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] No production parser behavior changed; direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2140 follow-up — Use supported background-color declarations in overflow fixtures (2026-12-23)
+
+- [x] Replace `background` shorthand in overflow clipping fixtures with the already-modeled `background-color` longhand.
+- [x] Keep the tests focused on inherited clipping and raster visibility rather than unsupported shorthand expansion.
+- [x] Confirm the attachment comment test now asserts the comment-stripped normalized declaration value in current `main`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] No production rendering behavior changed; direct `main`; ignore CI results.
+
+Implementation progress: 100%; validation: pending user execution.
