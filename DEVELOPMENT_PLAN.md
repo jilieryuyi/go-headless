@@ -7709,3 +7709,21 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1728 — Reject malformed CSS media query modifier sequences (2026-12-23)
+
+- [x] Reject repeated or nested `not`/`only` modifiers rather than treating them as unknown media types and then accidentally inverting the result.
+- [x] Require `only` to qualify a media type; reject `only` without a target and `only (feature)`.
+- [x] Add regression cases to the existing `TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers` table in page_pipeline_test.go; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: malformed modifier sequences must not turn into matching queries through the `not` inversion path.
+- Production change: validate the remaining clause immediately after consuming its leading modifier; invalid sequences are skipped as non-matching queries.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
