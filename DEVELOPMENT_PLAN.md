@@ -6481,3 +6481,26 @@ go test ./... -count=1 -v -timeout 300s
 - Fix: removed only the misplaced assertion from `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`; retained the intended cleanup assertion in the in-flight apply test.
 - Commit: `5a25fd38cb5805e9e04e285774d4a71e5c941678`.
 - Validation: compile correction committed; user should rerun the focused Stage 1667 test and full suite. No tests rerun by assistant.
+
+### User validation update — 2026-12-23
+
+- **Stage 1667:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed after the `cleanupCalls` compile correction. No duplicate test execution was performed.
+- CI remains completely ignored.
+
+### Stage 1668 — Continue explicit-close completion draining after a discard panic (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1667 full-suite validation | Complete | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after the misplaced `cleanupCalls` assertion was removed. No duplicate test execution. |
+| Compare shutdown drain paths | Complete | 100% | Parent-context cancellation already verifies that a panicking discard callback does not prevent later queued completions from being discarded. Explicit `Close` uses the same deferred queue-drain routine but follows a distinct stop-signal path; add direct coverage for that path. |
+| Add grouped explicit-close drain regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic` to existing `page_test.go`. It queues three completions behind an in-flight request, begins explicit close, then releases the request. The first discard callback panics; the test verifies panic containment, ordered invocation of the remaining callbacks, and that Close waits for the in-flight request and complete drain. No production change or new test file. |
+| Validate explicit-close drain behavior | Pending user local run | 0% validation | Run the focused regression repeatedly, compare it with the parent-cancellation drain test and neighboring close/drain/reentrant-discard cases, then run the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; reuse `page_test.go`; update this plan incrementally; ignore CI completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic$' -count=100 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock|TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
