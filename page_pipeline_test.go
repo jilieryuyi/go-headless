@@ -12073,6 +12073,31 @@ func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
 }
 
 
+func TestCSSViewportNestedUnaryNotConditions(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		query  string
+		width  int
+		height int
+		want   bool
+	}{
+		{name: "not nested feature condition matches", query: "screen and (not (orientation: portrait))", width: 800, height: 600, want: true},
+		{name: "not nested disjunction matches", query: "screen and (not ((min-width: 900px) or (orientation: portrait)))", width: 800, height: 600, want: true},
+		{name: "not nested disjunction rejects matching branch", query: "screen and (not ((min-width: 600px) or (orientation: portrait)))", width: 800, height: 600, want: false},
+		{name: "double nested not restores original condition", query: "screen and (not (not (orientation: landscape)))", width: 800, height: 600, want: true},
+		{name: "nested not does not invert unavailable width", query: "screen and (not (width))", width: 0, height: 600, want: false},
+		{name: "nested not rejects malformed operand", query: "screen and (not ((width) and ()))", width: 800, height: 600, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v",
+					tc.query, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
+
+
 func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
