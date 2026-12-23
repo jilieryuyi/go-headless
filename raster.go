@@ -594,19 +594,19 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		for i, v := range linearRGB {
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
-			rgb[i] = uint8(math.Round(v*255))
+			rgb[i] = rasterColorByte(v)
 		}
 	}
 	if fields[0] == "a98-rgb" {
 		// Adobe RGB (1998) uses a 563/256 gamma and D65 primaries.
-		r := math.Pow(channels[0], 563.0/256.0)
-		g := math.Pow(channels[1], 563.0/256.0)
-		b := math.Pow(channels[2], 563.0/256.0)
+		r := math.Copysign(math.Pow(math.Abs(channels[0]), 563.0/256.0), channels[0])
+		g := math.Copysign(math.Pow(math.Abs(channels[1]), 563.0/256.0), channels[1])
+		b := math.Copysign(math.Pow(math.Abs(channels[2]), 563.0/256.0), channels[2])
 		linearRGB := [3]float64{1.39835574*r-0.39835574*g, g, -0.04292899*r-0.04292899*g+1.08585798*b}
 		for i, v := range linearRGB {
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
-			rgb[i] = uint8(math.Round(v*255))
+			rgb[i] = rasterColorByte(v)
 		}
 	}
 	if fields[0] == "display-p3" {
@@ -620,7 +620,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		for i, v := range linearRGB {
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
-			rgb[i] = uint8(math.Round(v*255))
+			rgb[i] = rasterColorByte(v)
 		}
 	}
 	a := uint8(255)
