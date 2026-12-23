@@ -9580,3 +9580,84 @@ func TestRasterExactClippedPolygonAreaCapsNonRectangularIntersections(t *testing
 		}
 	}
 }
+
+// TestRasterExactClippedPolygonAreaHandlesNonRectangularDegenerateIntersections
+// verifies that triangular intersections collapsing to a segment, a point, or
+// the empty set consistently have zero area regardless of clipping order.
+func TestRasterExactClippedPolygonAreaHandlesNonRectangularDegenerateIntersections(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 2, Y: 0},
+		{X: 0, Y: 2},
+	}
+	cases := []struct {
+		name   string
+		planes []rasterExactClipPlane
+	}{
+		{
+			name: "line",
+			planes: []rasterExactClipPlane{
+				{axis: 0, boundary: 1, keepGreater: true},
+				{axis: 0, boundary: 1, keepGreater: false},
+				{axis: 1, boundary: 0, keepGreater: true},
+				{axis: 1, boundary: 2, keepGreater: false},
+			},
+		},
+		{
+			name: "point",
+			planes: []rasterExactClipPlane{
+				{axis: 0, boundary: 1, keepGreater: true},
+				{axis: 0, boundary: 2, keepGreater: false},
+				{axis: 1, boundary: 1, keepGreater: true},
+				{axis: 1, boundary: 2, keepGreater: false},
+			},
+		},
+		{
+			name: "empty",
+			planes: []rasterExactClipPlane{
+				{axis: 0, boundary: 2, keepGreater: true},
+				{axis: 0, boundary: 3, keepGreater: false},
+				{axis: 1, boundary: 0, keepGreater: true},
+				{axis: 1, boundary: 2, keepGreater: false},
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			for rotation := range polygon {
+				for _, reverse := range []bool{false, true} {
+					points := make([]PaintPoint, len(polygon))
+					for i := range points {
+						points[i] = polygon[(rotation+i)%len(polygon)]
+					}
+					if reverse {
+						for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+							points[left], points[right] = points[right], points[left]
+						}
+					}
+					planes := append([]rasterExactClipPlane(nil), tc.planes...)
+					permutations := 0
+					var visit func(int)
+					visit = func(index int) {
+						if index == len(planes) {
+							if got := rasterExactClippedPolygonArea(points, planes); got != 0 {
+								t.Errorf("rotation %d, reverse %v, permutation %d: degenerate area = %.17g, want 0", rotation, reverse, permutations, got)
+							}
+							permutations++
+							return
+						}
+						for i := index; i < len(planes); i++ {
+							planes[index], planes[i] = planes[i], planes[index]
+							visit(index + 1)
+							planes[index], planes[i] = planes[i], planes[index]
+						}
+					}
+					visit(0)
+					if permutations != 24 {
+						t.Errorf("rotation %d, reverse %v: visited %d plane orders, want 24", rotation, reverse, permutations)
+					}
+				}
+			}
+		})
+	}
+}
