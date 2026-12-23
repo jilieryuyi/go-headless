@@ -122,7 +122,7 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 ## Milestone 4 — Paint and screenshots
 
-**Status: initial block display-list model implemented; raster output remains unimplemented.**
+**Status: initial block display-list model implemented; raster output remains unimplemented. Structural tests are committed; focused/full local test execution is pending. See [P0 implementation record](../development/browser-mvp-p0-display-list-foundation.md).**
 
 - [x] Define an ordered display-list model in CSS-pixel coordinates.
 - [x] Connect the current block-flow layout tree to display-list generation.
