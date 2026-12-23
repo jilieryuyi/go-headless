@@ -6877,3 +6877,80 @@ func TestClipRasterPolygonAxisHandlesBoundaryVerticesAndDegeneratePolygons(t *te
 	}
 }
 
+// TestClipRasterPolygonAxisPreservesAreaAcrossBoundaryOrderings verifies that
+// applying the four viewport half-planes in any order preserves the same
+// clipped convex polygon area, and that repeating the full clip is idempotent.
+func TestClipRasterPolygonAxisPreservesAreaAcrossBoundaryOrderings(t *testing.T) {
+	type clipPlane struct {
+		name        string
+		axis        int
+		boundary    float64
+		keepGreater bool
+	}
+	planes := []clipPlane{
+		{name: "left", axis: 0, boundary: 0, keepGreater: true},
+		{name: "right", axis: 0, boundary: 1, keepGreater: false},
+		{name: "top", axis: 1, boundary: 0, keepGreater: true},
+		{name: "bottom", axis: 1, boundary: 1, keepGreater: false},
+	}
+	// A diamond with radius 0.75 centered on the unit square. The four
+	// viewport corners each remove a 0.25-by-0.25 right triangle, leaving
+	// an exact clipped area of 1 - 4*(0.25*0.25/2) = 0.875.
+	polygon := []PaintPoint{
+		{X: -0.25, Y: 0.5},
+		{X: 0.5, Y: -0.25},
+		{X: 1.25, Y: 0.5},
+		{X: 0.5, Y: 1.25},
+	}
+	const wantArea = 0.875
+	const tolerance = 1e-12
+	area := func(points []PaintPoint) float64 {
+		if len(points) < 3 {
+			return 0
+		}
+		sum := 0.0
+		for i, point := range points {
+			next := points[(i+1)%len(points)]
+			sum += point.X*next.Y - next.X*point.Y
+		}
+		return math.Abs(sum) * 0.5
+	}
+	var visit func(int)
+	var checked int
+	visit = func(index int) {
+		if index == len(planes) {
+			checked++
+			got := append([]PaintPoint(nil), polygon...)
+			for _, plane := range planes {
+				got = clipRasterPolygonAxis(got, plane.axis, plane.boundary, plane.keepGreater)
+			}
+			if gotArea := area(got); math.Abs(gotArea-wantArea) > tolerance {
+				t.Fatalf("permutation %d: clipped area = %.17g, want %.17g; polygon=%+v", checked, gotArea, wantArea, got)
+			}
+			for i, point := range got {
+				if point.X < -tolerance || point.X > 1+tolerance ||
+					point.Y < -tolerance || point.Y > 1+tolerance {
+					t.Errorf("permutation %d: vertex %d escaped viewport: %+v", checked, i, point)
+				}
+			}
+			// Reapplying the same four half-planes must not change the area.
+			for _, plane := range planes {
+				got = clipRasterPolygonAxis(got, plane.axis, plane.boundary, plane.keepGreater)
+			}
+			if repeatedArea := area(got); math.Abs(repeatedArea-wantArea) > tolerance {
+				t.Errorf("permutation %d: repeated clipping changed area to %.17g, want %.17g; polygon=%+v",
+					checked, repeatedArea, wantArea, got)
+			}
+			return
+		}
+		for i := index; i < len(planes); i++ {
+			planes[index], planes[i] = planes[i], planes[index]
+			visit(index + 1)
+			planes[index], planes[i] = planes[i], planes[index]
+		}
+	}
+	visit(0)
+	if checked != 24 {
+		t.Fatalf("checked %d clipping orders, want 24", checked)
+	}
+}
