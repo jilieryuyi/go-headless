@@ -10772,7 +10772,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Extend the existing `TestCSSViewportResolutionNegativeRange` table with an escaped colon-form resolution feature name.
 - [x] Cover escaped resolution identifiers in ascending and descending chained range expressions.
-- [x] Cover escaped `dppx` and `dpi`-family dimension-unit decoding at range operands, including a hexadecimal escape whitespace terminator.
+- [x] Cover escaped `dppx` dimension-unit decoding at both chained-range operands, including a hexadecimal escape whitespace terminator.
 - [x] Keep all cases in `page_pipeline_test.go`; no new test file and no production change unless regressions expose a parser defect.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
