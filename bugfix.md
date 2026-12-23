@@ -5982,3 +5982,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add grouped zero-width and zero-height raster assertions to the existing `raster_test.go`; no new test file.
 - **Status:** Implementation and regressions committed directly to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2111 — Border-corner clip intersection lacked directional coverage
+
+- **Problem:** Zero-area clip handling was covered, but the raster tests did not directly prove that a non-empty partial clip preserves the source triangle geometry while restricting output, or that disjoint clips in every direction suppress all pixels.
+- **Fix:** No production behavior change was necessary; the existing clip intersection correctly narrows the raster bounds while triangle coverage continues to use the original triangle vertices.
+- **Coverage:** Add a partial-clip pixel assertion and left/right/above/below disjoint-clip regressions to the existing `raster_test.go`; no new test file.
+- **Status:** Regression coverage committed directly to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
