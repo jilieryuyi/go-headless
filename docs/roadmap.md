@@ -16423,6 +16423,23 @@ See [the implementation record](../development/p2-first-raster-backend.md).
 
 - [x] Correct the S-channel inverse transform to use a cubic rather than a square.
 - [x] Retain existing OKLab/OKLCH regression cases and alpha handling.
-- [ ] Await local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 
 **Implementation:** `raster.go` (existing tests in `raster_test.go`).
+
+## Milestone 3 increment — text coverage-mask rasterization (2026-12-23)
+
+- [x] Add optional TextRasterizer contract for baseline-relative glyph coverage masks.
+- [x] Composite text masks in display-list order with clipping and alpha.
+- [x] Preserve explicit failure for text when no rasterizer is supplied.
+- [x] Add grouped raster regression tests for negative bearings, partial coverage, clipping, paint order and backend errors.
+- [ ] Await user-local full-suite validation; no remote tests run.
+- [ ] Supply a concrete font backend and connect shaped text to glyph rasterization.
+- [x] Work directly on main; ignore CI.
+
+Implementation: `raster.go`, `raster_test.go`.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
