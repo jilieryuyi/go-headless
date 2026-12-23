@@ -1405,7 +1405,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 			imports.WriteString(strconv.Itoa(i))
 			imports.WriteString(`.css";`)
 		}
-		hits := 0
+		var hits atomic.Int32
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path == "/" {
 				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/main.css">`))
@@ -1415,7 +1415,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 				_, _ = w.Write([]byte(imports.String()))
 				return
 			}
-			hits++
+			hits.Add(1)
 			_, _ = w.Write([]byte(`.count-boundary { color: green; }`))
 		}))
 		defer server.Close()
@@ -1425,7 +1425,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 			t.Fatalf("Navigate at maximum allowed import count: %v", err)
 		}
 		if want := int32(maxCSSImportCount); hits.Load() != want {
-			t.Errorf("import requests at maximum count = %d, want %d", hits, want)
+			t.Errorf("import requests at maximum count = %d, want %d", hits.Load(), want)
 		}
 	})
 }
