@@ -10,6 +10,7 @@ import (
  "image/png"
  "math"
  "strconv"
+ "regexp"
  "strings"
 )
 
@@ -342,7 +343,7 @@ func parseRasterHue(s string) (float64, error) {
 	for _, suffix := range []string{"deg", "grad", "rad", "turn"} {
 		if strings.HasSuffix(s, suffix) { unit = suffix; s = strings.TrimSpace(strings.TrimSuffix(s, suffix)); break }
 	}
-	n, err := strconv.ParseFloat(s, 64)
+	n, err := parseRasterNumber(s, 64)
 	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid hue") }
 	switch unit {
 	case "grad": n *= 0.9
@@ -357,7 +358,7 @@ func parseRasterHue(s string) (float64, error) {
 func parseRasterPercentage(s string) (float64, error) {
 	s = strings.TrimSpace(s)
 	if !strings.HasSuffix(s, "%") { return 0, errors.New("percentage required") }
-	n, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(s, "%")), 64)
+	n, err := parseRasterNumber(strings.TrimSpace(strings.TrimSuffix(s, "%")), 64)
 	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid percentage") }
 	return n / 100, nil
 }
@@ -365,11 +366,11 @@ func parseRasterPercentage(s string) (float64, error) {
 func parseRasterAlpha(s string) (uint8, error) {
 	s = strings.TrimSpace(s)
 	if strings.HasSuffix(s, "%") {
-		n, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(s, "%")), 64)
+		n, err := parseRasterNumber(strings.TrimSpace(strings.TrimSuffix(s, "%")), 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 100 { return 0, errors.New("invalid alpha") }
 		return uint8(math.Round(n * 255 / 100)), nil
 	}
-	n, err := strconv.ParseFloat(s, 64)
+	n, err := parseRasterNumber(s, 64)
 	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 1 { return 0, errors.New("invalid alpha") }
 	return uint8(math.Round(n * 255)), nil
 }
@@ -416,7 +417,7 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 		v := strings.TrimSpace(channel)
 		percent := strings.HasSuffix(v, "%")
 		if percent { v = strings.TrimSpace(strings.TrimSuffix(v, "%")) }
-		n, err := strconv.ParseFloat(v, 64)
+		n, err := parseRasterNumber(v, 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
 		}
@@ -433,7 +434,7 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 		v := strings.TrimSpace(alpha)
 		percent := strings.HasSuffix(v, "%")
 		if percent { v = strings.TrimSpace(strings.TrimSuffix(v, "%")) }
-		n, err := strconv.ParseFloat(v, 64)
+		n, err := parseRasterNumber(v, 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
 		}
@@ -483,7 +484,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		if number == "none" { number = "0" }
 		percent := strings.HasSuffix(number, "%")
 		if percent { number = strings.TrimSuffix(number, "%") }
-		n, err := strconv.ParseFloat(number, 64)
+		n, err := parseRasterNumber(number, 64)
 		if percent { n /= 100 }
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || (!xyz && n > 1) {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
@@ -695,7 +696,7 @@ func parseRasterLab(s string) (color.RGBA, error) {
 			v = strings.TrimSuffix(v, "%")
 			scale = percentScale / 100
 		}
-		n, err := strconv.ParseFloat(v, 64)
+		n, err := parseRasterNumber(v, 64)
 		n *= scale
 		return n, err == nil && !math.IsNaN(n) && !math.IsInf(n, 0)
 	}
@@ -763,7 +764,7 @@ func parseRasterOKLab(s string) (color.RGBA, error) {
 	if alpha == "none" { alpha = "0" }
 	number := func(v string, scale float64) (float64, bool) {
 		if strings.HasSuffix(v, "%") { v = strings.TrimSuffix(v, "%"); scale /= 100 } else { scale = 1 }
-		n, err := strconv.ParseFloat(v, 64)
+		n, err := parseRasterNumber(v, 64)
 		n *= scale
 		return n, err == nil && !math.IsNaN(n) && !math.IsInf(n, 0)
 	}
@@ -903,4 +904,13 @@ func (BitmapFont) RasterizeText(text string, style TextStyle) (*image.Alpha,erro
   }}
  }
  return mask,nil
+}
+
+// CSS numbers use decimal notation, not Go's hexadecimal floats, underscores,
+// NaN or infinities. Callers additionally enforce their channel ranges.
+var rasterNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]*\\.[0-9]+|[0-9]+)(?:[eE][+-]?[0-9]+)?$`)
+
+func parseRasterNumber(s string, bits int) (float64, error) {
+ if !rasterNumberPattern.MatchString(s) { return 0, fmt.Errorf("invalid CSS number %q", s) }
+ return strconv.ParseFloat(s, bits)
 }
