@@ -16952,7 +16952,7 @@ Implementation progress: complements Stage 2331 by making the two orthogonal cli
 - [x] Correct Stage 2332 expected values to apply the same cap to the two-unit edge-coincident span.
 - [x] Preserve all extreme-coordinate, axis, winding, cyclic-start, and plane-permutation cases.
 - [x] Keep the change in the existing `raster_test.go`; no production-code change or new test file.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the failing assertions compared raw geometric areas against a helper whose contract is normalized coverage capped at 1. The fixtures producing geometric areas greater than one correctly return 1; their test oracles now compare against `min(1, geometricArea)` rather than the uncapped area.
@@ -16964,7 +16964,19 @@ Implementation progress: the failing assertions compared raw geometric areas aga
 - [x] Cover all four cyclic polygon starts and both winding directions.
 - [x] Exercise all 24 clipping-plane permutations for every polygon ordering.
 - [x] Keep regression coverage in the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a direct saturation-contract regression independent of the ULP fixtures. It ensures plane reordering and polygon representation cannot expose an uncapped geometric area when the helper's public result is normalized coverage.
+
+
+## Stage 2335 — Verify the exact transition around unit normalized coverage (2026-12-24)
+
+- [x] Add exact-area cases one ULP below 1, exactly 1, and one ULP above 1.
+- [x] Verify below-cap precision is preserved while equal/above-cap results remain exactly 1.
+- [x] Cover all cyclic polygon starts, both winding directions, and all 24 clipping-plane permutations.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: targets the saturation boundary itself, complementing Stage 2334's comfortably oversized intersection. It catches premature clamping, loss of one-ULP-below precision, and order-dependent behavior at the exact cap.
