@@ -17,7 +17,7 @@ Ensure CSS `@import` media conditions use the same deterministic user-preference
 - [x] Add preference-based `@import` fixtures.
 - [x] Assert matching imports are loaded.
 - [x] Assert non-matching imports are not requested.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] User reported full-suite verification passed (2026-12-23).
 - [x] CI ignored as requested.
 
 ## Verification
