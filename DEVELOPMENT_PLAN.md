@@ -14621,3 +14621,14 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2146 — Accept centered two-value background positions (2026-12-23)
+
+- [x] Fix two-value axis assignment so `center center` maps to horizontal and vertical center instead of being treated as an unassigned axis.
+- [x] Preserve the positional axis rules for `center 10px` and `10px center`.
+- [x] Add all three centered combinations to the existing `TestCSSBackgroundPositionValueValidation` cases in `css_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
