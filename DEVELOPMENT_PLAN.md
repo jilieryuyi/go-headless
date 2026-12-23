@@ -8129,3 +8129,21 @@ PowerShell verification:
 go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1765 — CSS media-query comment tokenization (2026-12-23)
+
+- [x] Cover leading and trailing comments around media queries.
+- [x] Cover comments between media type, conjunction, and feature tokens.
+- [x] Verify comments inside feature values are removed before evaluation.
+- [x] Verify comments do not create token boundaries when adjacent tokens would otherwise merge.
+- [x] Verify unterminated comments fail closed.
+- [x] Reuse the existing `TestCSSViewportMediaQueryClauseListsAndBooleanComposition` table; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
