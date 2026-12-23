@@ -1263,7 +1263,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			feature, bound = fields[2], fields[0]
 		}
 		if feature != "width" && feature != "height" { return false }
-		_, valid := cssViewportLength(bound)
+		// A range bound to the left of the feature may be negative
+		// (for example, -1px < width). Keep colon-form and
+		// feature-first validation on the non-negative length parser.
+		_, valid := cssViewportRangeLength(bound)
 		return valid && ((feature == "width" && width > 0) || (feature == "height" && height > 0))
 	}
 	if len(fields) == 5 && fields[2] == "aspect-ratio" {
@@ -1536,7 +1539,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			return cssViewportCompare(actual, rangeFields[1], bound)
 		}
 		if actual, ok := cssViewportFeatureValue(rangeFields[2], width, height); ok {
-			bound, valid := cssViewportLength(rangeFields[0])
+			bound, valid := cssViewportRangeLength(rangeFields[0])
 			if !valid { return false }
 			return cssViewportCompare(bound, rangeFields[1], actual)
 		}
@@ -1569,8 +1572,8 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		actual, ok := cssViewportFeatureValue(rangeFields[2], width, height)
 		if !ok { return false }
-		lower, okLower := cssViewportLength(rangeFields[0])
-		upper, okUpper := cssViewportLength(rangeFields[4])
+		lower, okLower := cssViewportRangeLength(rangeFields[0])
+		upper, okUpper := cssViewportRangeLength(rangeFields[4])
 		return okLower && okUpper &&
 			cssViewportCompare(lower, rangeFields[1], actual) &&
 			cssViewportCompare(actual, rangeFields[3], upper)
@@ -1733,6 +1736,19 @@ func cssViewportLength(raw string) (float64, bool) {
 		}
 	}
 	return 0, false
+}
+
+// cssViewportRangeLength parses a length operand in a Media Queries Level 4
+// range comparison. Unlike colon-form feature values, comparison bounds may
+// be negative; callers use this only for range operands, never min/max values.
+func cssViewportRangeLength(raw string) (float64, bool) {
+	raw = strings.TrimSpace(strings.ToLower(raw))
+	if strings.HasPrefix(raw, "-") {
+		value, ok := cssViewportLength(strings.TrimPrefix(raw, "-"))
+		if !ok { return 0, false }
+		return -value, true
+	}
+	return cssViewportLength(raw)
 }
 
 // cssViewportNumberTokenHasNonZeroDigit reports whether a validated CSS
