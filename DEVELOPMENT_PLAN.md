@@ -15669,7 +15669,19 @@ Implementation progress: four-sided pixel-aligned clipping symmetry regression a
 - [x] Translate clipped polygon vertices to a local origin before accumulating cross products, reducing cancellation between large products.
 - [x] Compare large-coordinate coverage with the same geometry at the origin.
 - [x] Reuse `raster.go` and `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: local-origin shoelace accumulation and large-coordinate regression committed; user-confirmed full-suite validation passed.
+
+## Stage 2235 — Pin polygon clipping intersections and avoid delta overflow (2026-12-24)
+
+- [x] Assign each generated intersection's clipped axis coordinate directly to the exact clipping boundary.
+- [x] Interpolate the unconstrained coordinate with convex weights to avoid overflow in endpoint subtraction for large opposite-sign finite coordinates.
+- [x] Add horizontal and vertical boundary-intersection regressions.
+- [x] Add an extreme finite-coordinate regression that verifies clipping does not produce NaN or infinity.
+- [x] Reuse `raster.go` and `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: local-origin shoelace accumulation and large-coordinate regression committed; implementation 100%, user-local validation pending.
+Implementation progress: clipping intersections now pin the constrained coordinate exactly and use overflow-resistant interpolation; implementation 100%, user-local validation pending.
