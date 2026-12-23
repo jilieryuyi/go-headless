@@ -14948,3 +14948,12 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2174 — Fix border display-list build regression (2026-12-23)
+
+- [x] Remove the obsolete `outerHeight` calculation after vertical border strips were constrained to the padding-box height.
+- [x] Keep the Stage 2173 asymmetric-border regression unchanged.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
