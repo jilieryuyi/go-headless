@@ -13822,8 +13822,13 @@ func TestSplitCSSMediaAndParenthesisBoundaries(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := splitCSSMediaAnd(tt.input)
-			if !reflect.DeepEqual(got, tt.want) {
+			if len(got) != len(tt.want) {
 				t.Fatalf("splitCSSMediaAnd(%q) = %#v, want %#v", tt.input, got, tt.want)
+			}
+			for i := range got {
+				if got[i] != tt.want[i] {
+					t.Fatalf("splitCSSMediaAnd(%q) = %#v, want %#v", tt.input, got, tt.want)
+				}
 			}
 		})
 	}
