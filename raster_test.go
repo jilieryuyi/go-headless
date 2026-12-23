@@ -10115,3 +10115,80 @@ func TestRasterExactClippedPolygonAreaIsTranslationInvariantAcrossBinades(t *tes
 		}
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaConservesPartitionsAcrossBinadeEdges
+// verifies exact area conservation for one-ULP grid cells immediately around
+// positive and negative powers of two, where spacing changes across a binade.
+func TestRasterExactClippedPolygonAreaConservesPartitionsAcrossBinadeEdges(t *testing.T) {
+	centers := []struct {
+		name  string
+		value float64
+	}{
+		{name: "positive-2^52", value: math.Ldexp(1, 52)},
+		{name: "negative-2^52", value: -math.Ldexp(1, 52)},
+		{name: "positive-2^53", value: math.Ldexp(1, 53)},
+		{name: "negative-2^53", value: -math.Ldexp(1, 53)},
+		{name: "positive-2^100", value: math.Ldexp(1, 100)},
+		{name: "negative-2^100", value: -math.Ldexp(1, 100)},
+	}
+	for _, tc := range centers {
+		t.Run(tc.name, func(t *testing.T) {
+			x0 := tc.value
+			x1 := math.Nextafter(x0, math.Inf(1))
+			x2 := math.Nextafter(x1, math.Inf(1))
+			y0 := -tc.value
+			y1 := math.Nextafter(y0, math.Inf(1))
+			y2 := math.Nextafter(y1, math.Inf(1))
+			dx0, dx1 := x1-x0, x2-x1
+			dy0, dy1 := y1-y0, y2-y1
+			wantWhole := (dx0 + dx1) * (dy0 + dy1)
+			wantCells := [4]float64{dx0 * dy0, dx1 * dy0, dx0 * dy1, dx1 * dy1}
+			polygon := []PaintPoint{
+				{X: x0, Y: y0},
+				{X: x2, Y: y0},
+				{X: x2, Y: y2},
+				{X: x0, Y: y2},
+			}
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), polygon...)
+				if reverse {
+					for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+						points[left], points[right] = points[right], points[left]
+					}
+				}
+				whole := rasterExactClippedPolygonArea(points, nil)
+				if whole != wantWhole {
+					t.Errorf("reverse %v: whole area %.17g, want %.17g", reverse, whole, wantWhole)
+				}
+				cells := []struct {
+					name string
+					xmin, xmax, ymin, ymax float64
+					want float64
+				}{
+					{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: wantCells[0]},
+					{name: "lower-right", xmin: x1, xmax: x2, ymin: y0, ymax: y1, want: wantCells[1]},
+					{name: "upper-left", xmin: x0, xmax: x1, ymin: y1, ymax: y2, want: wantCells[2]},
+					{name: "upper-right", xmin: x1, xmax: x2, ymin: y1, ymax: y2, want: wantCells[3]},
+				}
+				total := 0.0
+				for _, cell := range cells {
+					planes := []rasterExactClipPlane{
+						{axis: 0, boundary: cell.xmin, keepGreater: true},
+						{axis: 0, boundary: cell.xmax, keepGreater: false},
+						{axis: 1, boundary: cell.ymin, keepGreater: true},
+						{axis: 1, boundary: cell.ymax, keepGreater: false},
+					}
+					got := rasterExactClippedPolygonArea(points, planes)
+					if got != cell.want {
+						t.Errorf("reverse %v, %s: area %.17g, want %.17g", reverse, cell.name, got, cell.want)
+					}
+					total += got
+				}
+				if total != whole {
+					t.Errorf("reverse %v: partition sum %.17g, whole area %.17g", reverse, total, whole)
+				}
+			}
+		})
+	}
+}
