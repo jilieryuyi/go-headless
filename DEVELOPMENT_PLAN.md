@@ -14786,7 +14786,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add double-border rendering as two parallel strokes separated by a transparent center gap.
 - [x] Support horizontal and vertical border strips; fall back to solid when the border thickness is below 3 CSS pixels.
 - [x] Add grouped raster regressions in existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -14799,7 +14799,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] When a var()-backed border shorthand becomes invalid at computed-value time, invalidate all width, style, and color longhands together.
 - [x] Ensure display-list border colors use the initial black currentColor when no explicit element color is present.
 - [x] Update paint-order regression to expect the explicitly declared blue parent border instead of an obsolete black fallback.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -14811,7 +14811,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Preserve a unique valid width when style or color components repeat.
 - [x] Continue rejecting ambiguous shorthands containing multiple width candidates.
 - [x] Clarify the parent paint-order regression expectation for its explicitly declared blue border.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -14822,7 +14822,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Center each dotted mark half a border-width from the strip origin.
 - [x] Repeat round marks at two-border-width intervals with symmetric pixel coverage.
 - [x] Preserve horizontal and vertical border-side handling and clipping.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -14833,7 +14833,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Keep dotted marks centered at half-width offsets; current main implementation uses circular marks with a two-width period.
 - [x] Change the unsupported-style regression from `double` to `groove`, because `double` is a supported renderer style.
 - [x] Confirm the parent paint-order assertion on main expects the explicitly declared blue border.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -14846,6 +14846,17 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Preserve cross-axis centering and horizontal/vertical orientation.
 - [x] Reconfirm current-main CSS shorthand handling retains a unique width when style/color tokens repeat.
 - [x] Reconfirm the unsupported-style regression rejects `groove`; `double` remains supported.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2165 — Cover vertical dotted border rasterization (2026-12-23)
+
+- [x] Add vertical dotted-border coverage alongside the existing horizontal case in the grouped raster regression table.
+- [x] Assert painted round-mark pixels and transparent gaps across the vertical axis.
+- [x] Reuse the existing raster test file; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
