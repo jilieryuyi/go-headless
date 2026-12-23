@@ -1,3 +1,17 @@
+## Stage 2484 — Verify exact subnormal samples on the positive-sixty-seven-thirds shared edge (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=67x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+
+---
+
 ## Stage 2483 — Verify exact subnormal samples on the positive-sixty-six-thirds shared edge (2026-12-24)
 
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=66x/3.
@@ -5,10 +19,10 @@
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local full-suite verification; no test rerun requested.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; no test rerun performed.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. During build-error triage, corrected the Stage 2483 adjacent-triangle fixtures so every vertex lies on the intended 66/3 shared-edge geometry. Validation is pending user test feedback.
+Implementation progress: 100% test implementation. During build-error triage, corrected the Stage 2483 adjacent-triangle fixtures so every vertex lies on the intended 66/3 shared-edge geometry. Validation passed: the user reported the complete full-suite command passed.
 
 ---
 
