@@ -4398,6 +4398,98 @@ func TestRasterizeBorderCornerTriangleIsInvariantToVertexOrder(t *testing.T) {
 	}
 }
 
+
+func TestClipRasterPolygonAxisPreservesAreaAcrossTranslatedBoundaryOrders(t *testing.T) {
+	type clipPlane struct {
+		axis        int
+		boundary    float64
+		keepGreater bool
+	}
+	const offset = float64(1 << 40)
+	localPlanes := []clipPlane{
+		{axis: 0, boundary: 0, keepGreater: true},
+		{axis: 0, boundary: 1, keepGreater: false},
+		{axis: 1, boundary: 0, keepGreater: true},
+		{axis: 1, boundary: 1, keepGreater: false},
+	}
+	localPolygon := []PaintPoint{
+		{X: -0.25, Y: 0.5},
+		{X: 0.5, Y: -0.25},
+		{X: 1.25, Y: 0.5},
+		{X: 0.5, Y: 1.25},
+	}
+	translatedPolygon := make([]PaintPoint, len(localPolygon))
+	for i, point := range localPolygon {
+		translatedPolygon[i] = PaintPoint{X: point.X + offset, Y: point.Y + offset}
+	}
+	translatedPlanes := make([]clipPlane, len(localPlanes))
+	for i, plane := range localPlanes {
+		translatedPlanes[i] = plane
+		translatedPlanes[i].boundary += offset
+	}
+	areaRelativeTo := func(points []PaintPoint, origin float64) float64 {
+		if len(points) < 3 {
+			return 0
+		}
+		sum := 0.0
+		for i, point := range points {
+			next := points[(i+1)%len(points)]
+			x1, y1 := point.X-origin, point.Y-origin
+			x2, y2 := next.X-origin, next.Y-origin
+			sum += x1*y2 - x2*y1
+		}
+		return math.Abs(sum) * 0.5
+	}
+	apply := func(points []PaintPoint, planes []clipPlane) []PaintPoint {
+		got := append([]PaintPoint(nil), points...)
+		for _, plane := range planes {
+			got = clipRasterPolygonAxis(got, plane.axis, plane.boundary, plane.keepGreater)
+		}
+		return got
+	}
+	const wantArea = 0.875
+	const tolerance = 1e-12
+	var visit func(int)
+	checked := 0
+	visit = func(index int) {
+		if index == len(localPlanes) {
+			checked++
+			local := apply(localPolygon, localPlanes)
+			translated := apply(translatedPolygon, translatedPlanes)
+			if len(translated) != len(local) {
+				t.Fatalf("order %d: translated vertex count = %d, want %d; translated=%+v local=%+v",
+					checked, len(translated), len(local), translated, local)
+			}
+			for i, point := range translated {
+				normalized := PaintPoint{X: point.X - offset, Y: point.Y - offset}
+				if normalized != local[i] {
+					t.Errorf("order %d: translated vertex %d normalizes to %+v, want exact %+v",
+						checked, i, normalized, local[i])
+				}
+				if point.X < offset || point.X > offset+1 ||
+					point.Y < offset || point.Y > offset+1 {
+					t.Errorf("order %d: translated vertex %d escaped viewport: %+v", checked, i, point)
+				}
+			}
+			if got := areaRelativeTo(translated, offset); math.Abs(got-wantArea) > tolerance {
+				t.Errorf("order %d: translated clipped area = %.17g, want %.17g", checked, got, wantArea)
+			}
+			return
+		}
+		for i := index; i < len(localPlanes); i++ {
+			localPlanes[index], localPlanes[i] = localPlanes[i], localPlanes[index]
+			translatedPlanes[index], translatedPlanes[i] = translatedPlanes[i], translatedPlanes[index]
+			visit(index + 1)
+			localPlanes[index], localPlanes[i] = localPlanes[i], localPlanes[index]
+			translatedPlanes[index], translatedPlanes[i] = translatedPlanes[i], translatedPlanes[index]
+		}
+	}
+	visit(0)
+	if checked != 24 {
+		t.Fatalf("checked %d clipping orders, want 24", checked)
+	}
+}
+
 func TestRasterTrianglePixelIntersectionAreaIsStableAtLargeCoordinates(t *testing.T) {
 	const offset = float64(1 << 40)
 	triangle := [3]PaintPoint{
