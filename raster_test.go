@@ -4764,3 +4764,35 @@ func TestRasterizeFractionalDashedAndDottedBordersAreSymmetricAcrossOppositeSide
 		}
 	}
 }
+
+func TestRasterizeFractionalDashedBordersRespectFractionalThickness(t *testing.T) {
+	cases := []struct {
+		name string
+		rect Rect
+		clip Rect
+		side string
+		want color.RGBA
+	}{
+		{name: "half-pixel horizontal", rect: Rect{Y: 0.25, Width: 4, Height: 0.5}, clip: Rect{X: 0, Y: 0.25, Width: 1, Height: 0.5}, side: "top", want: color.RGBA{R: 128, A: 128}},
+		{name: "one-and-a-half-pixel horizontal", rect: Rect{Y: 0.25, Width: 4, Height: 1.5}, clip: Rect{X: 0, Y: 0.25, Width: 1, Height: 1.5}, side: "bottom", want: color.RGBA{R: 191, A: 191}},
+		{name: "half-pixel vertical", rect: Rect{X: 0.25, Width: 0.5, Height: 4}, clip: Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1}, side: "left", want: color.RGBA{R: 128, A: 128}},
+		{name: "one-and-a-half-pixel vertical", rect: Rect{X: 0.25, Width: 1.5, Height: 4}, clip: Rect{X: 0.25, Y: 0, Width: 1.5, Height: 1}, side: "right", want: color.RGBA{R: 191, A: 191}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 4, Height: 4},
+				Items: []PaintCommand{{Kind: PaintBorder, Rect: tc.rect, ClipRect: tc.clip, BorderSide: tc.side, BorderStyle: "dashed", Color: "red"}},
+			})
+			if err != nil { t.Fatal(err) }
+			if got := img.RGBAAt(0, 0); got != tc.want {
+				t.Fatalf("fractional-thickness dashed coverage = %#v, want %#v", got, tc.want)
+			}
+			if tc.side == "top" || tc.side == "bottom" {
+				if got := img.RGBAAt(1, 0); got.A != 0 { t.Fatalf("horizontal dashed border escaped clip: %#v", got) }
+			} else if got := img.RGBAAt(0, 1); got.A != 0 {
+				t.Fatalf("vertical dashed border escaped clip: %#v", got)
+			}
+		})
+	}
+}
