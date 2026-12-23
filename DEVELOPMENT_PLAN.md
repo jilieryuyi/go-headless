@@ -8790,8 +8790,8 @@ go test ./... -count=1 -v -timeout 300s
 ### Stage 1795 — Explicit chained integer media-range validation (2026-12-23)
 
 - [x] Validate chained integer display-feature ranges by feature-name recognition, operator validation, and bound parsing, independently of the feature's runtime value.
-- [x] Cover the four reported viewport-segment expressions, including syntactically valid but non-matching equality chains, in the existing `TestCSSViewportSegmentCountMediaFeatures` test.
-- [ ] Await user-local focused and full-suite verification.
+- [x] Correct the viewport-segment regression expectations against Media Queries Level 4 grammar: a feature-leading five-token chain is invalid; a feature-middle chain is valid and matches only when both comparisons are true. Remove duplicate cases.
+- [ ] Await user-local focused and full-suite verification after correcting the test expectations.
 - Specification: Media Queries Level 4 range-context grammar and Media Queries Level 5 viewport-segment features: https://www.w3.org/TR/mediaqueries-4/#mq-range-context and https://www.w3.org/TR/mediaqueries-5/#horizontal-viewport-segments
 - Direct `main`; ignore all CI results.
 
