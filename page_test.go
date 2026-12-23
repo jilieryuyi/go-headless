@@ -11714,3 +11714,92 @@ func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation(t *
 		owner.close()
 	})
 }
+
+// TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose verifies a caller's cancellation wins when explicit Close
+// becomes ready at the same time as its queued request context.
+func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 84, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 84, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		close(releaseActive)
+		owner.close()
+		t.Fatal("active request did not start")
+	}
+
+	requestCtx, cancelRequest := context.WithCancel(context.Background())
+	defer cancelRequest()
+	requestResult := make(chan error, 1)
+	var queuedCallbackCalls atomic.Int32
+	go func() {
+		_, requestErr := owner.doForGeneration(requestCtx, 84, func(*headlessjs.Runtime) (any, error) {
+			queuedCallbackCalls.Add(1)
+			return nil, nil
+		})
+		requestResult <- requestErr
+	}()
+	time.Sleep(25 * time.Millisecond)
+
+	start := make(chan struct{})
+	var shutdown sync.WaitGroup
+	shutdown.Add(2)
+	go func() {
+		defer shutdown.Done()
+		<-start
+		cancelRequest()
+	}()
+	closeDone := make(chan struct{})
+	go func() {
+		defer shutdown.Done()
+		<-start
+		owner.close()
+		close(closeDone)
+	}()
+	close(start)
+
+	select {
+	case requestErr := <-requestResult:
+		if !errors.Is(requestErr, context.Canceled) {
+			close(releaseActive)
+			t.Fatalf("queued request error = %v, want request context cancellation", requestErr)
+		}
+	case <-time.After(time.Second):
+		close(releaseActive)
+		t.Fatal("queued request did not return after cancellation and Close")
+	}
+	if got := queuedCallbackCalls.Load(); got != 0 {
+		close(releaseActive)
+		t.Fatalf("queued callback calls = %d, want 0", got)
+	}
+
+	close(releaseActive)
+	select {
+	case activeErr := <-activeResult:
+		if activeErr != nil {
+			t.Fatalf("active request error = %v, want nil", activeErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not return after active request finished")
+	}
+	shutdown.Wait()
+}
