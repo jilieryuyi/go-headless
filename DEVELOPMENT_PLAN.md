@@ -7462,7 +7462,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify an unclosed parenthesis prevents later `and` text from being split as a top-level operator.
 - [x] Cover unmatched opening/closing parentheses, extra closing parentheses, and unsupported nested feature wrappers; all must fail closed.
 - [x] Reuse the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1715 is locally verified (2026-12-23).
 - Purpose: protect the media-query scanner's parenthesis-depth handling and malformed-expression rejection.
 - Production audit: `splitCSSMediaAnd` tracks nesting depth and only recognizes whitespace-delimited `and` at depth zero; feature evaluation rejects malformed wrappers.
 - Direct `main`; ignore all CI results.
@@ -7471,5 +7471,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestSplitCSSMediaAndParenthesisBoundaries|TestCSSViewportMediaMalformedParenthesisBoundaries)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1716 — Test CSS viewport range comparison operators (2026-12-23)
+
+- [x] Cover `<`, `<=`, `=`, `>=`, and `>` with exact-boundary and adjacent-value cases.
+- [x] Cover both feature-first and value-first comparison forms.
+- [x] Cover chained ranges, strict and inclusive boundaries, reversed chained comparisons, and mixed inclusive bounds.
+- [x] Cover width and height features, unsupported operators, malformed chained equality, non-finite bounds, and unavailable viewport dimensions.
+- [x] Reuse the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: verify Media Queries Level 4 comparison direction and inclusive/exclusive boundary semantics.
+- Production audit: the evaluator supports the five standard comparison operators and validates range operands before comparing; unsupported operators fail closed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeComparisonOperatorBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
