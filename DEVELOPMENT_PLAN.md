@@ -15780,3 +15780,13 @@ Implementation progress: reversed shared edges now use a single canonical floati
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: large-translation clipped-area and local-intersection regressions added; user-local validation pending.
+
+## Stage 2244 — Fix triangle edge NaN fallback and preserve exact boundary zeros (2026-12-24)
+
+- [x] Detect NaN determinants produced by overflow cancellation (Inf - Inf) and route them through normalized-coordinate evaluation.
+- [x] Restrict zero-determinant underflow fallback to tiny coordinate scales where both determinant products vanish; preserve exact collinear zeros at ordinary scales.
+- [x] Add an explicit exact-collinear-zero/top-left ownership regression in the existing raster_test.go.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: both reported raster regressions addressed in the edge evaluator; user-local validation pending.
