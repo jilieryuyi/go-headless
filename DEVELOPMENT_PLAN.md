@@ -11341,7 +11341,7 @@ go test ./... -count=1 -v -timeout 300s
 - [ ] Await user local focused/full test output.
 - [x] Ignore CI completely.
 
-**Validation:** Regression cases committed; local verification pending.
+**Validation:** Full local test suite passed (user-reported).
 
 
 ### Stage 1950 — Cover signed-zero CSS resolution range operands (2026-12-23)
@@ -11556,6 +11556,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover strict versus inclusive comparisons at negative zero, including exponent-form zero.
 - [x] Cover a negative lower bound with an escaped `rem` unit to exercise CSS dimension-unit decoding in the descending path.
 - [x] Keep all cases in the existing `TestCSSViewportNegativeLowerBoundRangeChains` table; add no test file.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local verification pending.
+
+```powershell
+go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1963 — Cover ascending signed-zero and subnormal bounds for viewport aliases (2026-12-23)
+
+- [x] Add ascending zero-dimension range cases for all four min/max width/height aliases using a representable negative subnormal lower bound.
+- [x] Verify strict versus inclusive comparison semantics for negative zero in ascending width/height chains.
+- [x] Verify strict versus inclusive zero upper-bound semantics for zero-width and zero-height viewports.
+- [x] Reuse `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go`; add no test file and make no speculative production changes.
 - [ ] Await user-local focused and full-suite verification for this stage.
 - [x] Ignore all CI results; work directly on `main`.
 
