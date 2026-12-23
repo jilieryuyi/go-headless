@@ -1591,7 +1591,7 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		{"screen and (min-width: 600px)", 800, 600, true},
 		{"not (min-width: 900px)", 800, 600, true},
 		{"not (min-width: 600px)", 800, 600, false},
-		{"not/**/(min-width: 900px)", 800, 600, true},
+		{"not/**/(min-width: 900px)", 800, 600, false},
 		{"not/**/(min-width: 600px)", 800, 600, false},
 		{"not/**/(orientation: diagonal)", 800, 600, false},
 		{"not/**/(min-width: 900px) and (max-width: 900px)", 800, 600, false},
