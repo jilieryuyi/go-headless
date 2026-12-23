@@ -9,16 +9,19 @@ Exercise exact clipped-area conservation where float64 spacing changes at powers
 Added `TestRasterExactClippedPolygonAreaConservesPartitionsAcrossBinadeEdges` to the existing `raster_test.go`:
 
 - Positive and negative centers at 2^52, 2^53, and 2^100.
-- Separate X and Y intervals, using successive `math.Nextafter` values.
-- A rectangle split into four cells at the adjacent-float boundaries.
-- Exact expected area for the whole rectangle and each individual cell.
-- Area-sum conservation for both input windings.
+- Exercise the large-coordinate interval independently on both X and Y.
+- Use successive `math.Nextafter` values to form adjacent-float intervals at binade edges.
+- Partition each rectangle into four cells.
+- Use an exactly representable reciprocal extent on the orthogonal axis so total normalized coverage is exactly one, respecting the helper's documented cap.
+- Check exact expected area for the whole rectangle and each individual cell.
+- Verify area-sum conservation for both input windings.
 
-This specifically covers unequal ULP widths across a binade edge and keeps the regression with the existing raster clipping tests.
+No new test file was added.
 
 ## Status
 
 - [x] Add grouped binade-edge partition regression.
+- [x] Keep normalized coverage within the helper's [0, 1] output range.
 - [x] Update `DEVELOPMENT_PLAN.md`.
 - [x] Commit directly to `main`; ignore CI results.
 - [ ] Await user-local validation: `go test ./... -count=1 -v -timeout 300s`.
