@@ -4463,3 +4463,26 @@ func TestRasterizeDashedAndDottedBordersUseFractionalCoverage(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterizeDoubleAndBevelBordersUseFractionalCoverage(t *testing.T) {
+	for _, style := range []string{"double", "groove", "ridge", "inset", "outset"} {
+		t.Run(style, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 2, Height: 2},
+				Items: []PaintCommand{{
+					Kind: PaintBorder, Rect: Rect{Width: 4, Height: 4},
+					ClipRect: Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1},
+					BorderSide: "top", BorderStyle: style, Color: "#808080",
+				}},
+			})
+			if err != nil { t.Fatal(err) }
+			if got := img.RGBAAt(0, 0); got.A != 128 {
+				t.Fatalf("%s fractional clip alpha = %d, want 128", style, got.A)
+			}
+			if got := img.RGBAAt(1, 0); got.A != 0 {
+				t.Fatalf("%s border escaped clip: %#v", style, got)
+			}
+		})
+	}
+}
