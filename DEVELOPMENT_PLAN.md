@@ -7553,3 +7553,22 @@ PowerShell verification:
 go test . -run '^TestCSSViewportLengthNumberTokenGrammar$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1720 — Correct CSS point-unit conversion and reinforce underflow rejection (2026-12-23)
+
+- [x] Fix the pt conversion factor to use floating-point constant division (96.0 / 72.0); integer constant division had silently reduced the factor to 1.
+- [x] Keep rejecting a non-zero CSS numeric significand when float64 parsing produces zero, independently of the parser's range-error behavior.
+- [x] Retain explicit zero forms such as 0px, -0px, and 0e-999px.
+- [x] Reuse the existing conversion and numeric-token table tests in page_test.go; no additional test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: restore the CSS definition of one point as 96/72 CSS pixels and ensure extreme negative exponents cannot be mistaken for explicit zero.
+- Production change: make the point conversion factor explicitly floating point and isolate the underflow guard after ParseFloat's general error/value checks.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportLengthNumberTokenGrammar|TestCSSViewportLengthConversionPrecisionAndOverflow)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
