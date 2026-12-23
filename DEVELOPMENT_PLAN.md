@@ -13246,14 +13246,70 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify each XYZ tristimulus channel accepts `none` as zero independently for `xyz-d65`, the `xyz` alias, and `xyz-d50`.
 - [x] Verify `none` alpha resolves to zero and matches explicit `/ 0` in all three XYZ forms.
 - [x] Keep coverage in the existing raster_test.go; no new test file.
-- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- [ ] Await user-local focused and full-suite validation after the Stage 2067 expectation correction.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** User-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
+**Validation:** The initial `none`-versus-omitted-alpha expectation was invalid and produced the reported failure. Stage 2067 corrected the comparison to explicit `/ 0`; validation remains pending. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZMissingComponents
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2066 — CSS XYZ neutral grayscale ramp (2026-12-23)
+
+- [ ] Record Stage 2065 validation only after the corrected missing-alpha test passes.
+- [x] Add neutral-axis regression samples at encoded sRGB levels 32, 64, 128, 188, and 225.
+- [x] Exercise `xyz-d65`, the `xyz` alias, and Bradford-adapted `xyz-d50` at every level.
+- [x] Assert all three output channels remain equal and match the expected encoded gray value.
+- [x] Keep the regression in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed. Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZNeutralGrayscaleRamp$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2067 — Fix XYZ `none` alpha regression expectation (2026-12-23)
+
+- [x] Reproduce the user-reported mismatch: `none` alpha produces alpha byte 0, while omitted alpha defaults to 255.
+- [x] Correct the grouped XYZ regression to compare `none` with explicit `/ 0`, not omitted alpha.
+- [x] Preserve the existing parser behavior; no production-code change is needed because it already maps `none` to zero.
+- [x] Keep the fix in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Test expectation corrected from the supplied failure evidence. Go tests were not executed remotely. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterXYZMissingComponents$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2068 — CSS XYZ percentage missing-component coverage (2026-12-23)
+
+- [x] Extend the existing XYZ missing-component regression to percentage-form channels.
+- [x] Verify each percentage-form `none` channel matches explicit `0%` for `xyz-d65`, the `xyz` alias, and `xyz-d50`.
+- [x] Keep the coverage grouped in the existing raster_test.go test; do not add a new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed. Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZMissingComponents$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+ -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
 
