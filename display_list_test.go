@@ -1450,7 +1450,7 @@ background-origin:content-box;background-clip:content-box}
 		if got != want { t.Errorf("%s pixel (%d,%d) = %#v, want %#v", description, x, y, got, want) }
 	}
 	// The two-pixel border is outside the content-box background clip.
-	assertPixel(0, 0, color.RGBA{A: 255}, "border")
+	assertPixel(0, 0, color.RGBA{R: 255, A: 255}, "border")
 	// The padding area is neither background image nor background color.
 	assertPixel(3, 3, color.RGBA{}, "padding")
 	// The one-pixel image is painted at the content-box origin.
