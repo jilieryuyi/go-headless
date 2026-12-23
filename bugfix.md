@@ -5829,3 +5829,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Scope:** The `text` clip keyword is intentionally rejected because text-mask clipping is not implemented.
 - **Status:** Parser validation and tests committed to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2094 — Reject malformed background-size layer values
+
+- **Problem:** background-size declarations had no property-specific grammar validation, so malformed layer lists and unsupported size values could be retained and silently interpreted by the raster sizing helper.
+- **Fix:** Validate one- or two-component layers, supporting auto, cover/contain, non-negative px and percentage dimensions, and unitless zero. Cover/contain must appear alone in their layer.
+- **Coverage:** Add grouped valid/invalid declaration parser cases, including comment normalization, mixed layers, empty layers, invalid units, negative and non-finite dimensions, in existing css_test.go.
+- **Scope:** calc() and non-px CSS length units remain unsupported by the renderer and are rejected.
+- **Status:** Parser validation and tests committed to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
