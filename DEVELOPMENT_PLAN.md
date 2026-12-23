@@ -14775,7 +14775,18 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add dotted border painting with width-sized round marks.
 - [x] Preserve border-side orientation, paint clipping, and alpha compositing.
 - [x] Keep grouped horizontal/vertical raster regressions and unsupported-style coverage in existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct main; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2159 — Rasterize double CSS borders (2026-12-23)
+
+- [x] Add double-border rendering as two parallel strokes separated by a transparent center gap.
+- [x] Support horizontal and vertical border strips; fall back to solid when the border thickness is below 3 CSS pixels.
+- [x] Add grouped raster regressions in existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
