@@ -462,6 +462,11 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	if generation != o.generation {
 		return nil, errPageRuntimeOwnerStaleGeneration
 	}
+	// Request cancellation has precedence over owner cancellation when
+	// both are already observable before the request handoff.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	// Reject before entering the unbuffered request handoff when the owner
 	// parent is already canceled; this avoids relying on shutdown scheduling
 	// to release a caller queued behind an active Runtime callback.
@@ -480,10 +485,19 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	case <-o.ctx.Done():
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		return nil, o.ctx.Err()
 	case <-o.stop:
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		return nil, errPageRuntimeOwnerClosed
 	case <-o.done:
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		return nil, errPageRuntimeOwnerClosed
 	case o.requests <- request:
 	}
