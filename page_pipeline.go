@@ -1005,7 +1005,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			bound, valid := cssViewportInteger(fields[0])
 			return valid && cssViewportCompare(bound, fields[1], actual)
 		}
-		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
+		if _, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
 			_, valid := cssViewportInteger(fields[2])
 			return valid
 		}
@@ -1092,6 +1092,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	if body == "resolution" {
 		return true
+	}
+	if actual, ok := cssViewportDisplayFeatureValue(body); ok {
+		return actual > 0
 	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
