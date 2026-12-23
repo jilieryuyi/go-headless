@@ -16598,3 +16598,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Await user-local focused and full-suite verification.
 - [ ] Add navigation-backed end-to-end screenshot coverage and evaluate PNG/JPEG quality/size behavior.
 - [x] Keep changes on main; ignore CI.
+
+
+## Milestone 4 increment — raster image decoding and painting (2026-12-23)
+
+- [x] Add bounded DecodeRasterImage for PNG, JPEG, and GIF; GIF currently exposes its first frame.
+- [x] Add PaintImage display-list commands with optional source crop rectangle.
+- [x] Rasterize image commands with nearest-neighbor scaling, viewport clipping, source bounds clipping, and alpha compositing.
+- [x] Add grouped decoder and image paint regressions in raster_test.go.
+- [ ] User-local focused and full-suite verification.
+- [ ] Connect fetched HTML image resources and CSS image values to decoded display-list commands; add animated GIF frame scheduling later.
+- [x] Work directly on main; ignore CI.
