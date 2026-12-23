@@ -122,15 +122,23 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 ## Milestone 4 — Paint and screenshots
 
+**Status: initial block display-list model implemented; raster output remains unimplemented.**
+
+- [x] Define an ordered display-list model in CSS-pixel coordinates.
+- [x] Connect the current block-flow layout tree to display-list generation.
+- [x] Emit parent-before-descendant background commands and clockwise border-edge commands.
+- [x] Expose `Document.DisplayList(width, height)` and `Page.DisplayList()` for inspection of the initial paint model.
+- [x] Add deterministic structural fixtures for nested backgrounds, borders, display:none exclusion, viewport dimensions, and paint order.
+- [ ] Model complete border shorthand style/color semantics; the current CSS cascade expands border shorthands to widths only, so initial display-list border commands use solid/currentColor fallback unless supported longhands provide values.
 - [ ] Default output format is JPEG; allow PNG/JPEG selection through Browser options.
 - [ ] Define JPEG quality and image dimension limits.
-- [ ] Display list and paint-order model.
-- [ ] Backgrounds, borders, text, replaced elements, images, and SVG.
+- [ ] Text runs, glyph metrics, inline formatting, and line breaking.
+- [ ] Replaced elements, image decoding/painting, and SVG.
 - [ ] Clipping, opacity, transforms, stacking contexts.
 - [ ] Pure-Go raster backend and JPEG/PNG encoders.
-- [ ] Screenshot API and deterministic rendering fixtures.
+- [ ] Screenshot API and deterministic pixel fixtures.
 
-**Acceptance:** representative static pages render stable images in CGO-disabled builds.
+**Acceptance:** representative static pages render stable images in CGO-disabled builds. The current display list is an inspectable intermediate representation only; it does not produce pixels or screenshots.
 
 ## Milestone 5 — JavaScript runtime
 
