@@ -269,3 +269,27 @@ func TestParseRasterColorRejectsUnsupportedColorFunctionForms(t *testing.T) {
 		})
 	}
 }
+
+func TestParseRasterColorSRGBLinearFunction(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{name: "linear black", input: "color(srgb-linear 0 0 0)", want: color.RGBA{A: 255}},
+		{name: "linear white", input: "color(srgb-linear 1 1 1)", want: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{name: "linear midpoint uses sRGB transfer curve", input: "color(srgb-linear 0.5 0.5 0.5)", want: color.RGBA{R: 188, G: 188, B: 188, A: 255}},
+		{name: "linear red with alpha", input: "color(srgb-linear 1 0 0 / 0.5)", want: color.RGBA{R: 255, A: 128}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
