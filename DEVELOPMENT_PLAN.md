@@ -8036,7 +8036,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Correct the regression table expectation for `(aspect-ratio >= 1)` at 800×600 from false to true.
 - [x] Confirm 800/600 is greater than 1; implementation unchanged.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local focused and full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9567,5 +9567,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportRangeChainOperatorDirection$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1842 — Verify chained range direction across all viewport feature families (2026-12-23)
+
+- [x] Cover ascending and descending aspect-ratio range chains.
+- [x] Cover ascending and descending resolution range chains.
+- [x] Cover integer display features, including color depth and viewport-segment counts.
+- [x] Reject mixed-direction chains consistently across every covered feature family.
+- [x] Verify syntax validation, matching, and stylesheet integration in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
