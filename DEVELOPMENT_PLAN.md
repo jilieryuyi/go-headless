@@ -16819,7 +16819,7 @@ Implementation progress: complements the duplicate-constraint permutation case w
 - [x] Cover grouped duplicates, interleaved duplicates, and higher multiplicity.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a focused idempotence regression ensuring that repeating an inclusive half-plane constraint cannot change the resulting clipped area. The test varies duplicate multiplicity and sequence placement while comparing every result with the exact rectangle intersection area.
@@ -16837,3 +16837,16 @@ Implementation progress: adds a focused idempotence regression ensuring that rep
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a degenerate-intersection counterpart to the positive-area permutation tests. The opposing X half-planes coincide at x=0.5, leaving only a vertical segment within the Y interval. All 4! plane orders must consistently produce zero area regardless of winding direction.
+
+
+## Stage 2325 — Verify plane-order invariance for point-only intersections (2026-12-24)
+
+- [x] Add a rectangle whose opposing inclusive X and Y constraints collapse the intersection to one point.
+- [x] Exercise all 24 permutations of the four clipping planes.
+- [x] Assert the exact clipped area remains zero for every ordering.
+- [x] Check both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the degenerate-intersection matrix from line segments to a single-point intersection. Opposing inclusive half-planes collapse X and Y independently at 0.5; all 4! orders must return zero area for either winding direction.
