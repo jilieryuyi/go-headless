@@ -8063,3 +8063,21 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesViewportRangesAndUnits$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1761 — Validate CSS orientation keywords and case handling (2026-12-23)
+
+- [x] Verify feature names and orientation keywords are ASCII case-insensitive.
+- [x] Reject unsupported orientation values such as `diagonal`.
+- [x] Ensure feature-level negation does not turn an invalid orientation value into a match.
+- [x] Ensure unavailable viewport dimensions remain fail-closed under negation.
+- [x] Reuse `TestStylesheetMediaAppliesForViewport` in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Implementation review: production matching already lowercases the complete feature expression and validates only `landscape`/`portrait`; this stage adds missing regression coverage without changing production behavior.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
