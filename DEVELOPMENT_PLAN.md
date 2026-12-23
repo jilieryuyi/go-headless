@@ -15485,17 +15485,17 @@ Implementation progress: all four border directions are represented in the fract
 - [x] Add horizontal and vertical mirror comparisons, verifying total covered area is preserved.
 - [x] Use non-grid-aligned vertices and compare aggregate coverage, avoiding false pixel-by-pixel expectations at direction-dependent sample-boundary ties.
 - [x] Reuse `raster_test.go`; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: transformed-geometry aggregate-coverage regression added; validation pending.
+Implementation progress: transformed-geometry aggregate-coverage regression added; user-confirmed full-suite validation passed.
 
 ## Stage 2219 — Verify clipped border-corner winding invariance (2026-12-24)
 
 - [x] Add a fractional triangle with a fractional clip rectangle and compare all six vertex permutations.
 - [x] Verify clipping and top-left edge ownership preserve identical output regardless of triangle winding or starting vertex.
 - [x] Reuse `raster_test.go`; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: clipped winding-invariance regression added; validation pending user execution.
@@ -15506,10 +15506,10 @@ Implementation progress: clipped winding-invariance regression added; validation
 - [x] An initial vertex adjustment did not eliminate the pixel-level mismatch; replace exact pixel correspondence with aggregate covered-area invariance, which is the stable geometric invariant under the rasterizer's directional top-left tie rule.
 - [x] Keep the production top-left edge rule unchanged; do not weaken shared-edge ownership to satisfy a transform-only fixture.
 - [x] Reuse the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: symmetry symmetry assertion narrowed to aggregate coverage rather than pixel-level correspondence; validation pending.
+Implementation progress: symmetry assertion narrowed to aggregate coverage rather than pixel-level correspondence; user-confirmed full-suite validation passed.
 
 ## Stage 2221 — Assert aggregate corner coverage symmetry (2026-12-24)
 
@@ -15517,7 +15517,18 @@ Implementation progress: symmetry symmetry assertion narrowed to aggregate cover
 - [x] Replace per-pixel equality with total alpha-coverage equality for quarter turns and horizontal/vertical mirrors.
 - [x] Preserve the production top-left edge ownership rule; do not change rasterization semantics to force pixel correspondence.
 - [x] Keep the test in the existing `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: symmetry test now checks invariant aggregate covered area, not directional per-pixel edge ownership; user-confirmed full-suite validation passed.
+
+## Stage 2222 — Verify clipped shared border-corner edge compositing (2026-12-24)
+
+- [x] Add two complementary fractional corner triangles sharing a diagonal and apply the same fractional clip to both.
+- [x] Verify rendering is independent of command order and that coverage remains confined to the clipped region.
+- [x] Check touched pixels have bounded alpha coverage without requiring pixel-level rotational symmetry.
+- [x] Reuse `raster_test.go`; no new test file and no production code change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: symmetry test now checks invariant aggregate covered area, not directional per-pixel edge ownership; validation pending.
+Implementation progress: fractional clipping and shared-edge behavior now have a combined regression; validation pending.
