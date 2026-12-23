@@ -817,3 +817,26 @@ func TestParseRasterXYZD50NeutralMidtone(t *testing.T) {
 		t.Fatalf("parseRasterColor(xyz-d50 neutral midpoint) = %#v, want %#v", got, want)
 	}
 }
+
+
+func TestParseRasterXYZD50SRGBPrimaries(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"red", "color(xyz-d50 0.4360747 0.2225045 0.0139322)", color.RGBA{R: 255, A: 255}},
+		{"green", "color(xyz-d50 0.3850649 0.7168786 0.0971045)", color.RGBA{G: 255, A: 255}},
+		{"blue", "color(xyz-d50 0.1430804 0.0606169 0.7141733)", color.RGBA{B: 255, A: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
