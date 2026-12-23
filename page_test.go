@@ -12645,6 +12645,50 @@ func TestNavigateDeduplicatesRedirectedCSSImportByFinalURL(t *testing.T) {
 	}
 }
 
+func TestNavigateStopsCycleThroughRedirectedCSSImportAlias(t *testing.T) {
+	var aliasHits, nestedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url(/alias.css); body { color: black; }`))
+		case "/alias.css":
+			aliasHits.Add(1)
+			http.Redirect(w, r, "/nested.css", http.StatusFound)
+		case "/nested.css":
+			nestedHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url(/alias.css); p { color: red; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with a cycle through a redirected CSS alias: %v", err)
+	}
+	if got := aliasHits.Load(); got != 1 {
+		t.Fatalf("redirect alias request count = %d, want 1 (recursive alias import must be skipped)", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Fatalf("redirect target request count = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after redirected alias cycle was skipped")
+	}
+}
+
 func TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets(t *testing.T) {
 	const directImports = maxCSSImportCount / 2
 	for _, tc := range []struct {
