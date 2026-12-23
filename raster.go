@@ -217,14 +217,16 @@ func rasterImage(canvas *image.RGBA, command PaintCommand) error {
 		for x := target.Min.X; x < target.Max.X; x++ {
 			var sx, sy int
 			if command.TileImage {
-				sx = source.Min.X + int(math.Floor(float64(x)+0.5-command.Rect.X-command.TileOffsetX))
-				sy = source.Min.Y + int(math.Floor(float64(y)+0.5-command.Rect.Y-command.TileOffsetY))
-				if command.RepeatX {
-					sx = source.Min.X + positiveModulo(sx-source.Min.X, source.Dx())
-				} else if sx < source.Min.X || sx >= source.Max.X { continue }
-				if command.RepeatY {
-					sy = source.Min.Y + positiveModulo(sy-source.Min.Y, source.Dy())
-				} else if sy < source.Min.Y || sy >= source.Max.Y { continue }
+				tileWidth, tileHeight := command.TileWidth, command.TileHeight
+				if tileWidth <= 0 { tileWidth = float64(source.Dx()) }; if tileHeight <= 0 { tileHeight = float64(source.Dy()) }
+				localX := float64(x)+0.5-command.Rect.X-command.TileOffsetX
+				localY := float64(y)+0.5-command.Rect.Y-command.TileOffsetY
+				if command.RepeatX { localX = positiveModuloFloat(localX,tileWidth) } else if localX < 0 || localX >= tileWidth { continue }
+				if command.RepeatY { localY = positiveModuloFloat(localY,tileHeight) } else if localY < 0 || localY >= tileHeight { continue }
+				sx = source.Min.X + int(math.Floor(localX*float64(source.Dx())/tileWidth))
+				sy = source.Min.Y + int(math.Floor(localY*float64(source.Dy())/tileHeight))
+				if sx < source.Min.X { sx=source.Min.X }; if sx>=source.Max.X { sx=source.Max.X-1 }
+				if sy < source.Min.Y { sy=source.Min.Y }; if sy>=source.Max.Y { sy=source.Max.Y-1 }
 			} else {
 				sx = source.Min.X + int(math.Floor((float64(x)+0.5-command.Rect.X)*float64(source.Dx())/command.Rect.Width))
 				sy = source.Min.Y + int(math.Floor((float64(y)+0.5-command.Rect.Y)*float64(source.Dy())/command.Rect.Height))
@@ -1162,4 +1164,9 @@ func positiveModulo(value, modulus int) int {
 	result := value % modulus
 	if result < 0 { result += modulus }
 	return result
+}
+
+
+func positiveModuloFloat(value, modulus float64) float64 {
+ if modulus <= 0 { return 0 }; result:=math.Mod(value,modulus); if result<0 { result+=modulus }; return result
 }
