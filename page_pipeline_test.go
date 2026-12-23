@@ -2035,6 +2035,44 @@ func TestCSSViewportDisplayFeatureRangeNegation(t *testing.T) {
 }
 
 
+func TestCSSViewportShapeMediaFeature(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
+		{"(shape: rect)", true, true},
+		{"(SHAPE: RECT)", true, true},
+		{"(shape: round)", true, false},
+		{"(shape: invalid)", false, false},
+		{"(shape)", true, true},
+		{"(not-shape: rect)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
+		{"not (shape: round)", true},
+		{"not (shape: rect)", false},
+		{"screen and (shape: rect)", true},
+		{"screen and (shape: round)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestCSSViewportNavControlsMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
 		feature string
