@@ -5196,13 +5196,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **CI:** Ignored completely.
 
 
-### BF-198 — Escaped resolution feature and range-unit combinations need regression coverage
+### BF-198 — Escaped resolution feature and range-unit combinations fail in chained-range parsing
 
-- **Reported failure:** The three escaped resolution chained-range cases failed syntax validation and matching in `TestCSSViewportResolutionNegativeRange`.
-- **Root cause:** The Go raw-string fixtures contained two consecutive backslashes before the hexadecimal digits (for example, `\\\\72` in the Go source), encoding an escaped backslash rather than a CSS hexadecimal escape for the identifier. The same mistake affected the escaped `dppx` unit operands.
-- **Fix:** Correct each fixture to use exactly one backslash before `72`, `70`, and `78`. Do not weaken the production CSS tokenizer or identifier decoder to accept the malformed test input.
-- **Scope:** Test-only correction in the existing `page_pipeline_test.go`; no new test file and no production code change.
-- **Validation:** Awaiting user focused/full test results after correction; do not claim a pass.
+- **Reported failure:** The escaped `resolution` chained-range expressions fail syntax validation and matching in `TestCSSViewportResolutionNegativeRange`, including both ascending and descending chains and escaped `dppx` unit operands.
+- **Confirmed fixture state:** The current `main` test source contains a single CSS escape introducer in each raw-string fixture. The repeated failure is not explained by doubled backslashes in the committed tests.
+- **Root cause:** The chained-range decoder tokenized on whitespace before isolating the middle feature identifier. CSS hexadecimal escape terminator whitespace inside that identifier must not be treated as an identifier/token boundary.
+- **Fix:** In `cssViewportDecodeRangeFeatureIdentifiers`, isolate the feature span between the first and second comparison operators, decode it as one CSS identifier, then continue normal tokenization. Unit escape decoding remains handled by `cssViewportDecodeDimensionUnit`.
+- **Scope:** Production parser fix in `page_pipeline.go`; existing regression cases remain in `page_pipeline_test.go`. No new test file.
+- **Validation:** Awaiting user focused/full test results after parser fix; do not claim a pass.
 - **CI:** Ignored completely.
 
 ### BF-199 — Escaped integer display-feature identifiers need colon and range coverage
