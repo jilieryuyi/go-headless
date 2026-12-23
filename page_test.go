@@ -11870,3 +11870,66 @@ func TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClose(t *testing
 		t.Fatal("Close did not return after active request finished")
 	}
 }
+
+// TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff covers the owner-loop receive branch when request handoff,
+// parent cancellation, and explicit Close become ready together.
+func TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff(t *testing.T) {
+	const attempts = 96
+	for attempt := 0; attempt < attempts; attempt++ {
+		ownerCtx, cancelOwner := context.WithCancel(context.Background())
+		owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, uint64(100+attempt), nil)
+		if err != nil {
+			cancelOwner()
+			t.Fatalf("attempt %d: create Runtime owner: %v", attempt, err)
+		}
+
+		var callbackCalls atomic.Int32
+		requestResult := make(chan error, 1)
+		go func(generation uint64) {
+			_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
+				callbackCalls.Add(1)
+				return nil, nil
+			})
+			requestResult <- requestErr
+		}(uint64(100 + attempt))
+
+		// Give the caller time to reach the unbuffered handoff, then publish
+		// parent cancellation and explicit shutdown from the same barrier.
+		time.Sleep(time.Millisecond)
+		start := make(chan struct{})
+		var shutdown sync.WaitGroup
+		shutdown.Add(2)
+		go func() {
+			defer shutdown.Done()
+			<-start
+			cancelOwner()
+		}()
+		closeDone := make(chan struct{})
+		go func() {
+			defer shutdown.Done()
+			<-start
+			owner.close()
+			close(closeDone)
+		}()
+		close(start)
+
+		select {
+		case requestErr := <-requestResult:
+			if !errors.Is(requestErr, context.Canceled) {
+				t.Errorf("attempt %d: request error = %v, want parent context cancellation", attempt, requestErr)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("attempt %d: request did not return after shutdown", attempt)
+		}
+		if got := callbackCalls.Load(); got != 0 {
+			t.Errorf("attempt %d: request callback calls = %d, want 0", attempt, got)
+		}
+		select {
+		case <-closeDone:
+		case <-time.After(time.Second):
+			t.Fatalf("attempt %d: Close did not finish", attempt)
+		}
+		shutdown.Wait()
+		cancelOwner()
+	}
+}
