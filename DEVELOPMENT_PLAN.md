@@ -8934,7 +8934,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Evaluate disjunctions of parenthesized media features as a logical OR; validate every operand before accepting a matching disjunct.
 - [x] Keep this implementation scoped to feature-only disjunctions; reject media-type mixtures and unparenthesized mixed `and`/`or` expressions rather than mis-evaluating them.
 - [x] Add regression cases for matching/non-matching disjunctions, comma-list composition, invalid feature operands, mixed operators, and media-type mixing to the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Specification: Media Queries Level 4 logical operators: https://www.w3.org/TR/mediaqueries-4/#mq-boolean-context
 - Direct `main`; ignore all CI results.
 
@@ -8950,7 +8950,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Fix the stale `TestStylesheetMediaAppliesViewportRangesAndUnits` expectation for `(resolution >= -1dpi)` from false to true.
 - [x] Keep implementation semantics unchanged: CSS MQ4 defines resolution as false in the negative range for `=`, `<`, and `<=` comparisons against negative values; `>` and `>=` are true when the mathematical relationship holds.
 - [x] Keep the regression grouped in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local full-suite verification; the reported failure was an outdated expectation, not an implementation regression.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after syncing the corrected `main` test expectation (2026-12-23).
 - Specification: https://www.w3.org/TR/mediaqueries-4/#mq-range-context
 - Direct `main`; ignore all CI results.
 
@@ -8958,5 +8958,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1806 — Nested parenthesized media conditions in feature disjunctions (2026-12-23)
+
+- [ ] Extend feature-only `or` evaluation to accept nested parenthesized media conditions such as `((min-width: 700px) and (max-width: 900px)) or (orientation: landscape)`.
+- [ ] Parse nested `and`/`or` recursively only at grammar-valid parenthesis boundaries; reject unparenthesized mixed operators at the same level.
+- [ ] Validate every branch before evaluating truth, so an invalid branch cannot be hidden by a matching sibling.
+- [ ] Add focused regression cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
