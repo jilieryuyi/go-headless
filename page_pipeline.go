@@ -706,17 +706,64 @@ func splitCSSMediaList(raw string) ([]string, bool) {
 // splitCSSMediaAnd splits top-level "and" operators while ignoring CSS
 // strings, escapes, comments, and nested feature parentheses.
 func splitCSSMediaAnd(raw string) []string {
-	parts, balanced := splitCSSMediaTopLevel(raw, "and")
-	if balanced {
-		return parts
+	// Conjunction splitting is intentionally tolerant of an unmatched opening
+	// parenthesis in the final segment. Earlier top-level separators are still
+	// meaningful to callers that inspect the split, while media evaluation
+	// separately rejects the malformed query.
+	parts := make([]string, 0, 2)
+	start, depth := 0, 0
+	var quote byte
+	for i := 0; i < len(raw); i++ {
+		ch := raw[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(raw, i)
+			if next <= i+1 || next > len(raw) {
+				return []string{raw}
+			}
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote {
+				quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+				return []string{raw}
+			}
+			continue
+		}
+		if next, comment := skipCSSComment(raw, i); comment {
+			i = next - 1
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
+		switch ch {
+		case '(':
+			depth++
+		case ')':
+			if depth == 0 {
+				return []string{raw}
+			}
+			depth--
+		}
+		if depth != 0 {
+			continue
+		}
+		if i+3 <= len(raw) && raw[i:i+3] == "and" &&
+			(i == 0 || isCSSMediaWhitespace(raw[i-1])) &&
+			(i+3 == len(raw) || isCSSMediaWhitespace(raw[i+3])) {
+			parts = append(parts, strings.TrimSpace(raw[start:i]))
+			start = i + 3
+			i += 2
+		}
 	}
-	// Keep separators recognized before an unmatched opening parenthesis.
-	// The malformed trailing feature remains one opaque final part; callers
-	// still reject the query because the scanner reports it as unbalanced.
-	if len(parts) > 1 {
-		return parts
+	if quote != 0 {
+		return []string{raw}
 	}
-	return []string{raw}
+	parts = append(parts, strings.TrimSpace(raw[start:]))
+	return parts
 }
 
 // splitCSSMediaTopLevel performs the shared lexical scan used by both media
