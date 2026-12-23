@@ -12193,11 +12193,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Improve the shared test-only `fixtureTextShaper` error to print the exact requested text and relevant computed style fields.
 - [x] Reuse the existing `text_layout_test.go`; no new test file and no production behavior change.
 - [ ] Use the next focused test output to identify the real item-2 string, then make the minimal fixture or production correction.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete Go test suite passes.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Diagnostic-only change. Go tests were not run remotely. This stage deliberately avoids another speculative fixture edit.
+**Validation:** User-local full-suite validation passed. The diagnostic change is confirmed not to break the suite.
 
 ```powershell
 go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
+```
+
+
+### Stage 2000 — Cover break-spaces preprocessing semantics (2026-12-23)
+
+- [x] User confirmed the complete Go test suite passes after the Stage 1999 diagnostic change; mark that validation complete.
+- [x] Add grouped formatter coverage for `white-space: break-spaces`.
+- [x] Assert consecutive spaces, tabs, and leading whitespace after a preserved segment break remain intact.
+- [x] Assert the segment break remains a hard-break item and all emitted items retain soft-wrap permission.
+- [x] Reuse `inline_text_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification of this new regression.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** The prior complete suite was reported passing by the user. Stage 2000 adds a new regression and has not been run remotely.
+
+```powershell
+go test . -run '^TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
 ```
