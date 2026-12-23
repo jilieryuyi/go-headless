@@ -2017,13 +2017,6 @@ func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 
 func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
-	// A recognized viewport feature can be syntactically valid while its
-	// runtime dimension is unavailable. Fail closed before any comparison
-	// fast path (including reversed and chained ranges) can treat zero as a
-	// usable numeric viewport value.
-	if !cssViewportFeatureValueAvailable(raw, width, height) {
-		return false
-	}
 	// Media feature names and keyword values are ASCII case-insensitive.
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
 	// Decode a complete body as one identifier when the decoded result
@@ -2187,6 +2180,15 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	for i := range rangeFields {
 		rangeFields[i] = cssViewportDeviceFeatureAlias(rangeFields[i])
 	}
+	// A reversed length range compares its signed bound against the
+	// viewport dimension directly. Preserve the established behavior for
+	// zero dimensions in this operand order; feature-first and other feature
+	// forms still fail closed when their runtime dimension is unavailable.
+	reversedLengthRange := len(rangeFields) == 3 &&
+		cssViewportRangeLengthFeature(rangeFields[2])
+	if !reversedLengthRange && !cssViewportFeatureValueAvailable(raw, width, height) {
+		return false
+	}
 	// Keep ordinary whitespace-delimited length comparisons on a direct path.
 	// In particular, a leading minus belongs to the numeric token and must
 	// survive feature-name decoding and generic range-family dispatch.
@@ -2206,7 +2208,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 				actual = float64(height)
 			}
 			value, valid := cssViewportRangeLength(bound)
-			if !valid || actual <= 0 {
+			if !valid || (!reversed && actual <= 0) {
 				return false
 			}
 			// Feature-first width/height comparisons keep ordinary negative
