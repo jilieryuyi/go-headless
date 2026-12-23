@@ -16792,7 +16792,7 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Confirm attachment values are selected independently for each comma-separated background image layer.
 - [x] Cover mixed `fixed` and `scroll` layers, including reversed paint order.
 - [x] Keep the integration regression in `display_list_test.go`.
-- [ ] User-local full-suite verification pending.
+- [x] User reports full-suite verification passed.
 - [x] Direct `main`; ignore CI results.
 
 
@@ -16801,7 +16801,7 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Accept `scroll`, `fixed`, and `local` as individual attachment values.
 - [x] Validate comma-separated per-layer lists and reject invalid/empty components.
 - [x] Add parser and grammar coverage to the existing CSS test file.
-- [ ] User-local full-suite verification pending.
+- [x] User reports full-suite verification passed.
 - [x] Direct `main`; ignore CI results.
 
 
