@@ -3464,6 +3464,53 @@ func TestNavigateDeduplicatesCSSImportsWithDifferentFragments(t *testing.T) {
 	}
 }
 
+// TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets verifies one
+// imported URL is fetched once when referenced by separate top-level stylesheets,
+// while its rules remain present at both cascade positions.
+func TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets(t *testing.T) {
+	var sharedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/first.css"><link rel="stylesheet" href="/second.css"></head><body><p class="target">x</p></body></html>`))
+		case "/first.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`@import "/shared.css"; .target { color: red; }`))
+		case "/second.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`@import "/shared.css"; .target { background-color: blue; }`))
+		case "/shared.css":
+			sharedHits.Add(1)
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`.target { font-size: 18px; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-shared-top-level-cache-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := sharedHits.Load(); got != 1 {
+		t.Fatalf("shared stylesheet requests = %d, want 1 across top-level stylesheets", got)
+	}
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	for property, want := range map[string]string{
+		"color": "red", "background-color": "blue", "font-size": "18px",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("computed %s = %q (present %v), want %q", property, got, ok, want)
+		}
+	}
+	if got := len(collectCSSRules(page.Document())); got != 4 {
+		t.Errorf("expanded CSS rule count = %d, want 4 (shared rules retained in both stylesheets)", got)
+	}
+}
+
 // TestNavigateKeepsActiveDocumentWhenNextStylesheetFails verifies a failed
 // candidate navigation does not replace the previously committed document.
 func TestNavigateKeepsActiveDocumentWhenNextStylesheetFails(t *testing.T) {
