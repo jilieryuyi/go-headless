@@ -1834,6 +1834,8 @@ func TestCSSViewportDisplayModeMediaFeature(t *testing.T) {
 		{"(display-mode: standalone)", true, false},
 		{"(display-mode: fullscreen)", true, false},
 		{"(display-mode: window-controls-overlay)", true, false},
+		{"(display-mode: picture-in-picture)", true, false},
+		{"(DISPLAY-MODE: PICTURE-IN-PICTURE)", true, false},
 		{"(display-mode: invalid)", false, false},
 		{"(display-mode)", false, false},
 		{"(min-display-mode: browser)", false, false},
