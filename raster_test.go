@@ -1896,3 +1896,52 @@ func TestParseRasterColorFunctionCaseInsensitiveAcrossSpaces(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterAlphaByteRoundingAcrossColorFunctions verifies that legacy
+// and modern CSS color functions share consistent 8-bit alpha rounding.
+func TestParseRasterAlphaByteRoundingAcrossColorFunctions(t *testing.T) {
+	functions := []struct {
+		name, prefix, suffix string
+	}{
+		{"rgb", "rgb(128 128 128 / ", ")"},
+		{"hsl", "hsl(0 0% 50% / ", ")"},
+		{"hwb", "hwb(0 25% 25% / ", ")"},
+		{"lab", "lab(50 0 0 / ", ")"},
+		{"lch", "lch(50 0 0 / ", ")"},
+		{"oklab", "oklab(0.5 0 0 / ", ")"},
+		{"oklch", "oklch(0.5 0 0 / ", ")"},
+	}
+	values := []struct {
+		name, numeric, percent string
+		want uint8
+	}{
+		{"below-64", "0.24901960784313715", "24.901960784313715%", 63},
+		{"above-64", "0.24901960784313735", "24.901960784313735%", 64},
+		{"below-128", "0.4999999999999999", "49.99999999999999%", 127},
+		{"above-128", "0.5000000000000001", "50.00000000000001%", 128},
+		{"below-192", "0.75098039215686265", "75.09803921568624%", 191},
+		{"above-192", "0.75098039215686285", "75.09803921568628%", 192},
+	}
+	for _, fn := range functions {
+		t.Run(fn.name, func(t *testing.T) {
+			for _, value := range values {
+				t.Run(value.name, func(t *testing.T) {
+					numeric := fn.prefix + value.numeric + fn.suffix
+					percent := fn.prefix + value.percent + fn.suffix
+					gotNumeric, err := parseRasterColor(numeric)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", numeric, err)
+					}
+					gotPercent, err := parseRasterColor(percent)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", percent, err)
+					}
+					if gotNumeric.A != value.want || gotPercent.A != value.want {
+						t.Fatalf("alpha numeric=%d percent=%d, want %d", gotNumeric.A, gotPercent.A, value.want)
+					}
+				})
+			}
+		})
+	}
+}
