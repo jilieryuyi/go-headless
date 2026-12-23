@@ -12967,6 +12967,15 @@ func TestCSSViewportRangeLengthEquivalentUnitEquality(t *testing.T) {
 		{name: "escaped unit strict comparison preserves equality", feature: `(width > 800p\78)`, width: 800, height: 600, want: false},
 		{name: "escaped unit inclusive comparison preserves equality", feature: `(800p\78 <= width)`, width: 800, height: 600, want: true},
 		{name: "near but distinct uppercase PX remains unequal", feature: "(width = 800.0000002PX)", width: 800, height: 600, want: false},
+		{name: "width quarter millimeters equals px", feature: "(width = 101.6q)", width: 96, height: 600, want: true},
+		{name: "width millimeters exact conversion", feature: "(25.4mm = width)", width: 96, height: 600, want: true},
+		{name: "width centimeters exact conversion", feature: "(width = 2.54cm)", width: 96, height: 600, want: true},
+		{name: "width points exact conversion", feature: "(72pt = width)", width: 96, height: 600, want: true},
+		{name: "width picas exact conversion", feature: "(width = 6pc)", width: 96, height: 600, want: true},
+		{name: "width scientific notation px", feature: "(width = 8e2px)", width: 800, height: 600, want: true},
+		{name: "width signed scientific notation physical unit", feature: "(+8.0e2px = width)", width: 800, height: 600, want: true},
+		{name: "width uppercase scientific notation unit", feature: "(width = 8E2PX)", width: 800, height: 600, want: true},
+		{name: "width scientific notation remains distinct", feature: "(width = 8.000001e2px)", width: 800, height: 600, want: false},
 		{name: "different width remains unequal", feature: "(width = 801px)", width: 800, height: 600, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
