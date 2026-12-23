@@ -11607,7 +11607,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
-**Validation:** Regression cases committed; local verification pending.
+**Validation:** Full local test suite passed (user-reported).
 
 ```powershell
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
