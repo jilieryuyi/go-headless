@@ -16833,3 +16833,10 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Use inline CSS declarations to isolate overflow clipping behavior from stylesheet selector parsing.
 - [x] Preserve geometry and pixel-level assertions.
 - [ ] User-local full-suite verification pending.
+
+
+#### Stage 2140 follow-up — Effective clip intersection assertion
+
+- [x] Distinguish the ancestor's 30×30 padding-box clip from the effective descendant command clip.
+- [x] Assert the 25×25 intersection beginning at the descendant's (5,5) origin.
+- [ ] User-local full-suite verification pending.
