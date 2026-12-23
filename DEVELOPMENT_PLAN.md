@@ -15027,7 +15027,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 ## Stage 2181 — Prevent double compositing on fractional border-corner diagonals (2026-12-23)
 
 - [x] Exercise two adjacent fractional solid-border triangles sharing a diagonal under 4×4 subpixel rasterization.
-- [x] Verify every pixel in the tiled region receives exactly one half-alpha contribution, including samples lying on the shared edge.
+- [x] Assert the exact per-pixel coverage for the fractional square, including partial edge pixels and the shared diagonal.
 - [x] Reuse the existing `raster_test.go`; no new test file.
 - [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
