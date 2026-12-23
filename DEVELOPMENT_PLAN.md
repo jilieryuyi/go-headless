@@ -15948,10 +15948,20 @@ Implementation progress: fractional clip geometry and exclusive edge-only contac
 
 ## Stage 2258 — Verify clipped triangle intersection area is winding-invariant (2026-12-24)
 
-- [ ] Exercise all six vertex permutations of one non-degenerate triangle with an active fractional clip.
-- [ ] Assert every winding/order produces the same finite, positive pixel intersection area.
+- [x] Exercise all six vertex permutations of one non-degenerate triangle with an active fractional clip.
+- [x] Assert every winding/order produces the same finite, positive pixel intersection area.
+- [x] Reuse raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: all six vertex permutations produced equivalent clipped intersection area and passed user-local full-suite verification.
+
+## Stage 2259 — Verify clipped coverage is additive across pixel boundaries (2026-12-24)
+
+- [ ] Sum per-pixel triangle intersection areas across a 2×2 pixel region under a fractional clip.
+- [ ] Compare the sum with the analytically known triangle/clip intersection area to detect gaps or double-counting at shared pixel boundaries.
 - [ ] Reuse raster_test.go; no new test file.
 - [ ] User-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: queued a permutation-based regression to ensure polygon clipping and area accumulation are independent of input triangle winding.
+Implementation progress: queued an area-conservation regression to check that independently clipped pixel contributions tile the clipped geometry without loss or duplication.
