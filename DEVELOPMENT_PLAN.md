@@ -10994,6 +10994,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the existing `TestCSSViewportEscapedMediaFeatureIdentifiersAndValues` table with escaped feature-name and preference-value cases whose hexadecimal escapes terminate with Tab.
 - [x] Add equivalent CRLF-terminated hexadecimal escape cases, verifying CRLF is consumed as one CSS escape terminator.
 - [x] Keep coverage in `page_pipeline_test.go`; no new test file and no production-code change unless a regression exposes a parser defect.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1921 verified. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportEscapedMediaFeatureIdentifiersAndValues
+ -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1922 — Cover Tab and CRLF terminators in escaped media range operands (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportRangeComparisonOperandOrder` table with width-feature hexadecimal escapes terminated by Tab and CRLF.
+- [x] Add equivalent Tab and CRLF terminator cases for escaped resolution dimension units in range comparisons.
+- [x] Assert syntax validity, matching, and stylesheet application using the existing shared test helper; no new test file.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
 
@@ -11001,6 +11019,6 @@ PowerShell verification:
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestCSSViewportEscapedMediaFeatureIdentifiersAndValues$' -count=1 -v -timeout 180s
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
