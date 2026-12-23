@@ -15726,7 +15726,18 @@ Implementation progress: winding/permutation invariance and degenerate-geometry 
 - [x] Compare complete RGBA pixel buffers to ensure winding normalization preserves identical coverage and compositing.
 - [x] Use translucent color so ordering-related double compositing or coverage changes are observable.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: end-to-end raster output permutation regression added; user-confirmed full-suite validation passed.
+
+## Stage 2240 — Verify top-left ownership across shared triangle edges (2026-12-24)
+
+- [x] Exercise horizontal, vertical, diagonal, and near-horizontal shared edges.
+- [x] Construct counter-clockwise triangles on opposite sides of each shared edge.
+- [x] Assert the shared-edge midpoint is owned by exactly one triangle, preventing cracks and double compositing.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production code change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: end-to-end raster output permutation regression added; implementation 100%, user-local validation pending.
+Implementation progress: shared-edge top-left ownership regression added across multiple edge orientations; implementation 100%, user-local validation pending.
