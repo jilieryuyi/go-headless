@@ -12111,3 +12111,23 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1995 — Trim terminal pre-line whitespace and correct integration fixtures (2026-12-23)
+
+- [x] Re-audit the Stage 1994 change after the same missing-fixture report persisted.
+- [x] Correct the misplaced fixture edit: restore the pre-wrap test's `three` shaping result instead of attaching a trailing-space cluster to it.
+- [x] Confirm the pre-line formatter retained a pending collapsible space at end-of-input, even though that space is at the inline formatting context's trailing edge.
+- [x] Drop a pending terminal space when its originating style is `white-space: pre-line`; retain the existing behavior for other white-space modes.
+- [x] Update the existing formatter regression to expect `gamma` without a trailing space.
+- [x] Keep the pre-line DisplayList shaping fixture keyed by `three`, matching the corrected formatter output.
+- [x] Reuse `inline_text.go`, `inline_text_test.go`, and `display_list_test.go`; no new test files.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Code and regression expectations updated from source-level tracing. Tests were not run remotely.
+
+```powershell
+go test . -run '^(TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
