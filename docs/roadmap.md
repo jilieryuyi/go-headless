@@ -16910,3 +16910,5 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 
 - Verify transparent solid border corners leave existing opaque pixels unchanged, with and without clipping.
 - Reuse `raster_test.go`; user-local full-suite verification pending.
+
+- Bugfix 2117: corrected the Stage 2190 near-zero-area fixture to remain inside the paint rectangle; local verification pending.
