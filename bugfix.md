@@ -5964,3 +5964,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add grouped NaN, infinity, negative-dimension, and edge-overflow cases to the existing `raster_test.go`; no new test file.
 - **Status:** Implementation and regressions committed directly to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2109 — Reject malformed solid border-corner clip rectangles
+
+- **Problem:** The raster loop only applied a clip when both dimensions compared greater than zero. NaN, infinity, or negative values could therefore cause a malformed corner `ClipRect` to be silently treated as absent, bypassing clip validation.
+- **Fix:** Validate the optional corner clip rectangle before intersection. Preserve the all-zero rectangle as the established no-clip sentinel; reject non-finite components, negative dimensions, and non-finite right/bottom edges.
+- **Coverage:** Add grouped malformed clip cases plus an empty-clip compatibility test to the existing `raster_test.go`; no new test file.
+- **Status:** Implementation and regressions committed directly to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
