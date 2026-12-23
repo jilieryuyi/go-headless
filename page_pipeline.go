@@ -1075,14 +1075,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	// Discrete integer display features (such as viewport segment counts)
 	// use colon equality, not range equality. Width/height and resolution are
 	// range-type features and do support the "=" comparison operator.
-	if len(fields) == 3 && fields[1] == "=" &&
-		(isCSSViewportSegmentFeatureToken(fields[0]) || isCSSViewportSegmentFeatureToken(fields[2])) {
-		return false
-	}
-	if len(fields) == 5 && fields[2] != "" &&
-		isCSSViewportSegmentFeatureToken(fields[2]) && (fields[1] == "=" || fields[3] == "=") {
-		return false
-	}
+	// Viewport-segment features are range types, so equality operators are valid.
 	if len(fields) == 3 {
 		if !isCSSViewportComparisonOperator(fields[1]) { return false }
 		if fields[0] == "aspect-ratio" || fields[2] == "aspect-ratio" {
@@ -1167,9 +1160,7 @@ func isCSSViewportComparisonOperator(operator string) bool {
 func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 	fields := strings.Fields(body)
 	if len(fields) == 3 {
-		if (fields[1] == "=" &&
-			(isCSSViewportSegmentFeatureToken(fields[0]) || isCSSViewportSegmentFeatureToken(fields[2]))) ||
-			!isCSSViewportComparisonOperator(fields[1]) {
+		if !isCSSViewportComparisonOperator(fields[1]) {
 			return false, false
 		}
 		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
@@ -1345,12 +1336,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	for i := range rangeFields {
 		rangeFields[i] = cssViewportDeviceFeatureAlias(rangeFields[i])
 	}
-	if (len(rangeFields) == 3 && rangeFields[1] == "=" &&
-		(isCSSViewportSegmentFeatureToken(rangeFields[0]) || isCSSViewportSegmentFeatureToken(rangeFields[2]))) ||
-		(len(rangeFields) == 5 && isCSSViewportSegmentFeatureToken(rangeFields[2]) &&
-			(rangeFields[1] == "=" || rangeFields[3] == "=")) {
-		return false
-	}
+	// Viewport-segment counts are range features and accept equality comparisons.
 	// Evaluate display-color ranges before the other range feature families.
 	// This keeps integer feature aliases and comparison forms on one code path.
 	if matched, handled := cssViewportDisplayFeatureRangeMatches(body); handled {
