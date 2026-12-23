@@ -2538,8 +2538,17 @@ func cssViewportLength(raw string) (float64, bool) {
 func cssViewportRangeLength(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
 	if strings.HasPrefix(raw, "-") {
-		value, ok := cssViewportLength(strings.TrimPrefix(raw, "-"))
-		if !ok { return 0, false }
+		// Consume exactly one range sign. Passing a second sign through to
+		// cssViewportLength would let malformed tokens such as "--0px"
+		// become valid after the first sign is stripped.
+		raw = strings.TrimPrefix(raw, "-")
+		if strings.HasPrefix(raw, "+") || strings.HasPrefix(raw, "-") {
+			return 0, false
+		}
+		value, ok := cssViewportLength(raw)
+		if !ok {
+			return 0, false
+		}
 		return -value, true
 	}
 	return cssViewportLength(raw)
