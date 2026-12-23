@@ -5166,3 +5166,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression coverage:** Added negative cases for `and(`, `and/* comment */(`, `or(`, and `not(`. Updated nested-condition positives to include required whitespace after keywords while retaining adjacent `)`-to-keyword token boundaries.
 - **Validation:** Awaiting user focused/full Go test results; no pass claimed for this change.
 - **CI:** Ignored completely.
+
+
+### BF-195 — Protect media-list comma boundaries inside strings and escapes
+
+- **Finding:** The top-level media-list splitter has dedicated quote and CSS escape handling. Regressions should ensure commas inside quoted tokens or escaped by a CSS backslash never become list separators.
+- **Coverage:** Added a quoted-string case whose accidental split could expose a valid-looking alternative, plus escaped-comma cases where an incorrect split could expose a trailing matching `screen` query.
+- **Implementation:** No production change; tests exercise the existing scanner behavior.
+- **Validation:** Awaiting user focused/full Go test results; no pass claimed for Stage 1894.
+- **CI:** Ignored completely.
