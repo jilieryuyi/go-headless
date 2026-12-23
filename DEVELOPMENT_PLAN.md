@@ -10958,3 +10958,11 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert lexical splitting behavior rather than treating a non-operator token sequence as a grammar error: escaped identifiers plus comments remain one unsplit segment.
 - [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
 - Existing test file only; no production code changes.
+
+
+### Stage 1920 follow-up 4 — Preserve escaped identifier continuity across comments (2026-12-23)
+
+- [x] Fix the operator-boundary guard so it does not decode a media-type prefix ending immediately before a comment. CSS comments do not create token boundaries; an escaped prefix such as `s\\63 reen/**/and` continues into one identifier rather than becoming a media type followed by a logical operator.
+- [x] Retain the literal-token guard for cases such as `screen/**/and`, where the existing malformed-boundary regression remains applicable.
+- [x] Keep all regression coverage in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
