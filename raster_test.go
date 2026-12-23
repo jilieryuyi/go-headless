@@ -6558,6 +6558,8 @@ func TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries(t *testing.T
 		{name: "sub-pixel-thin", height: 1e-9},
 		{name: "thin", height: 1e-6},
 		{name: "large-coordinate", offset: 1e9, height: 1e-5},
+		{name: "large-positive-coordinate-near-precision-limit", offset: float64(1 << 40), height: 0.015625},
+		{name: "large-negative-coordinate-near-precision-limit", offset: -float64(1 << 40), height: 0.015625},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
