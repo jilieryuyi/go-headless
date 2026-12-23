@@ -5761,3 +5761,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Correct the grouped raster test matrix in the existing `display_list_test.go`; no production raster change is appropriate because the current axis clipping behavior matches CSS.
 - **Status:** Test expectation correction committed; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2088 — CSS background-position implementation checkpoint
+
+- **Scope:** Add per-layer `background-position` handling for CSS background images.
+- **Implementation:** Resolve keyword, percentage, and pixel positions against free space between the padding-box painting area and the intrinsic image size; apply the offset before repeat-axis modulo/clipping.
+- **Coverage:** Add grouped offset calculations and a raster regression for a non-repeated tile positioned at right/bottom in the existing display-list test file.
+- **Status:** Committed to main; awaiting user-local full-suite verification and gofmt validation.
+- **Known scope limit:** This increment does not yet implement `background-size`, `calc()`, or full CSS 3/4-value edge-offset syntax.
+- **CI:** Ignored completely.
