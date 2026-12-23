@@ -9917,3 +9917,18 @@ go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 1
 go test ./... -count=1 -v -timeout 300s
 ```
 
+### Stage 1863 — Nested Media Queries Level 4 unary-not composition (2026-12-23)
+
+- [x] Audit recursive nested-condition handling after Stage 1862's case-insensitive unary `not` fix.
+- [x] Add grouped regression coverage for double negation of true/false viewport features, nested negation inside conjunctions, negation of nested disjunctions, and query-level `not` over a nested unary condition.
+- [x] Verify mixed-case nested operators and ensure unknown features remain invalid under double negation or conjunction.
+- [x] Keep all coverage in the existing `page_pipeline_test.go`; no new test file and no production behavior change.
+- [ ] Focused and full local Go test verification — awaiting user output; do not claim tests passed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
