@@ -15044,3 +15044,14 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2183 — Constrain solid border-corner triangles to their paint rectangle (2026-12-23)
+
+- [x] Reject triangle vertices outside the command's original paint rectangle before calculating area or sampling coverage.
+- [x] Reject non-finite triangle area results, including overflow from finite but extreme coordinates.
+- [x] Add grouped left/right/top/bottom out-of-bounds vertex regressions to the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
