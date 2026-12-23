@@ -13017,3 +13017,11 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Keep regression cases grouped in `page_pipeline_test.go`.
 - [ ] Await user local test result.
 - [x] Ignore CI completely.
+
+
+### Stage 1938 — CSS range equality rounding and finite resolution validation
+
+- [x] Restore float64-rounded equality compatibility for aspect-ratio equality only; retain exact rational ordering.
+- [x] Reject resolution exponent overflow during syntax validation, including chained range operands; preserve tiny non-zero underflow cases.
+- [ ] Await user local test result.
+- [x] Ignore CI completely.
