@@ -1085,6 +1085,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				return nil, false
 			}
+			previousNonCommentByte = ch
 			continue
 		}
 		if next, comment := skipCSSComment(raw, i); comment {
