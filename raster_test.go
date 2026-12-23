@@ -1370,6 +1370,33 @@ func TestParseRasterSRGBLinearExtendedRangeClipping(t *testing.T) {
 	}
 }
 
+// TestParseRasterSRGBLinearTransferCurveBoundary checks monotonic output
+// immediately below, at, and above the linear-to-encoded sRGB breakpoint.
+func TestParseRasterSRGBLinearTransferCurveBoundary(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		linear string
+		want uint8
+	}{
+		{"below-breakpoint", "0.0031307", 10},
+		{"at-breakpoint", "0.0031308", 10},
+		{"above-breakpoint", "0.0031309", 10},
+		{"clear-above-breakpoint", "0.0032", 11},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := "color(srgb-linear " + tc.linear + " " + tc.linear + " " + tc.linear + ")"
+			got, err := parseRasterColor(input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", input, err)
+			}
+			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
+			if got != want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", input, got, want)
+			}
+		})
+	}
+}
+
 func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
 	spaces := []string{"display-p3", "a98-rgb", "prophoto-rgb", "rec2020"}
 	values := []string{"0.05", "0.1", "0.25", "0.5", "0.75", "0.95"}
