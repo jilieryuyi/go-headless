@@ -135,5 +135,107 @@ func parseRasterColor(s string) (color.RGBA, error) {
 		}
 		return color.RGBA{R:a[0], G:a[1], B:a[2], A:a[3]}, nil
 	}
+	if strings.HasPrefix(s, "hsl(") || strings.HasPrefix(s, "hsla(") {
+		return parseRasterHSL(s)
+	}
 	return color.RGBA{}, fmt.Errorf("unsupported CSS color %q", s)
+}
+
+
+// parseRasterHSL parses legacy comma-separated and modern space/slash HSL colors.
+func parseRasterHSL(s string) (color.RGBA, error) {
+	isHSLA := strings.HasPrefix(s, "hsla(")
+	if !strings.HasSuffix(s, ")") {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	body := strings.TrimSpace(s[strings.IndexByte(s, '(')+1:len(s)-1])
+	var channels []string
+	var alpha string
+	if strings.Contains(body, ",") {
+		channels = strings.Split(body, ",")
+		expected := 3
+		if isHSLA { expected = 4 }
+		if len(channels) != expected {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+		if isHSLA { alpha = strings.TrimSpace(channels[3]); channels = channels[:3] }
+	} else {
+		if slash := strings.IndexByte(body, '/'); slash >= 0 {
+			alpha = strings.TrimSpace(body[slash+1:])
+			body = strings.TrimSpace(body[:slash])
+			if alpha == "" { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+		}
+		channels = strings.Fields(body)
+		if len(channels) != 3 { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+	}
+	hue, err := parseRasterHue(strings.TrimSpace(channels[0]))
+	if err != nil { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+	saturation, err := parseRasterPercentage(channels[1])
+	if err != nil { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+	lightness, err := parseRasterPercentage(channels[2])
+	if err != nil { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+	if saturation < 0 || saturation > 1 || lightness < 0 || lightness > 1 {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	a := uint8(255)
+	if alpha != "" {
+		a, err = parseRasterAlpha(alpha)
+		if err != nil { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+	}
+	h := hue / 360
+	chroma := (1 - math.Abs(2*lightness-1)) * saturation
+	x := chroma * (1 - math.Abs(math.Mod(h*6, 2)-1))
+	var r, g, b float64
+	switch sector := int(math.Floor(h*6)) % 6; sector {
+	case 0: r,g,b = chroma,x,0
+	case 1: r,g,b = x,chroma,0
+	case 2: r,g,b = 0,chroma,x
+	case 3: r,g,b = 0,x,chroma
+	case 4: r,g,b = x,0,chroma
+	case 5: r,g,b = chroma,0,x
+	}
+	m := lightness - chroma/2
+	return color.RGBA{
+		R:uint8(math.Round((r+m)*255)),
+		G:uint8(math.Round((g+m)*255)),
+		B:uint8(math.Round((b+m)*255)),
+		A:a,
+	}, nil
+}
+
+func parseRasterHue(s string) (float64, error) {
+	unit := ""
+	for _, suffix := range []string{"deg", "grad", "rad", "turn"} {
+		if strings.HasSuffix(s, suffix) { unit = suffix; s = strings.TrimSpace(strings.TrimSuffix(s, suffix)); break }
+	}
+	n, err := strconv.ParseFloat(s, 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid hue") }
+	switch unit {
+	case "grad": n *= 0.9
+	case "rad": n *= 180 / math.Pi
+	case "turn": n *= 360
+	}
+	n = math.Mod(n, 360)
+	if n < 0 { n += 360 }
+	return n, nil
+}
+
+func parseRasterPercentage(s string) (float64, error) {
+	s = strings.TrimSpace(s)
+	if !strings.HasSuffix(s, "%") { return 0, errors.New("percentage required") }
+	n, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(s, "%")), 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid percentage") }
+	return n / 100, nil
+}
+
+func parseRasterAlpha(s string) (uint8, error) {
+	s = strings.TrimSpace(s)
+	if strings.HasSuffix(s, "%") {
+		n, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(s, "%")), 64)
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 100 { return 0, errors.New("invalid alpha") }
+		return uint8(math.Round(n * 255 / 100)), nil
+	}
+	n, err := strconv.ParseFloat(s, 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 1 { return 0, errors.New("invalid alpha") }
+	return uint8(math.Round(n * 255)), nil
 }
