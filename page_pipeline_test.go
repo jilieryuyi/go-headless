@@ -6822,7 +6822,7 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 	defer scriptSession.owner.close()
 	candidate := &navigationCandidate{budget: NewResourceBudget(4 << 20)}
 	defer candidate.close()
-	if err := page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], scriptSession, candidate, 1, cssStylesheetProcessor{}, make(map[string]string)); err != nil {
+	if err := page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], scriptSession, candidate, 1, cssStylesheetProcessor{}, make(map[string]string), make(map[string][]cssStylesheetSource)); err != nil {
 		t.Fatalf("handleParserBlockingCheckpoint: %v", err)
 	}
 	if !reflect.DeepEqual(requests, []string{"/a.css", "/import.css", "/a.js"}) {
@@ -6866,7 +6866,7 @@ func TestHandleParserBlockingCheckpointStopsOnStylesheetFailure(t *testing.T) {
 	defer session.owner.close()
 	candidate := &navigationCandidate{budget: NewResourceBudget(1 << 20)}
 	defer candidate.close()
-	err = page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], session, candidate, 1, cssStylesheetProcessor{}, nil)
+	err = page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], session, candidate, 1, cssStylesheetProcessor{}, nil, nil)
 	if err == nil { t.Fatal("expected stylesheet HTTP status error") }
 	if executed { t.Fatal("script executed after preceding stylesheet failed") }
 }
