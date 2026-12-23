@@ -61,7 +61,7 @@ type TextRasterizer interface {
  RasterizeText(text string, style TextStyle) (*image.Alpha, error)
 }
 
-// RasterizeDisplayList paints background and solid-border commands into an RGBA image.
+// RasterizeDisplayList paints background and supported border-style commands into an RGBA image.
 // Text is rejected unless a rasterizer is supplied through the alternate API.
 func RasterizeDisplayList(list *DisplayList) (*image.RGBA, error) {
  return RasterizeDisplayListWithText(list, nil)
@@ -118,7 +118,7 @@ func premultipliedRasterColor(col color.RGBA) color.RGBA {
 func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
  style:=strings.ToLower(strings.TrimSpace(command.BorderStyle))
  if style=="" { style="solid" }
- if style!="solid" && style!="dashed" && style!="dotted" {
+ if style!="solid" && style!="dashed" && style!="dotted" && style!="double" {
   return fmt.Errorf("unsupported border style %q",command.BorderStyle)
  }
  if style=="solid" {
@@ -134,6 +134,23 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
  axisStart:=command.Rect.X
  crossStart:=command.Rect.Y
  if !horizontal { axisStart=command.Rect.Y; crossStart=command.Rect.X }
+ if style=="double" {
+  if thickness<3 {
+   draw.Draw(dst,bounds,&image.Uniform{C:premultipliedRasterColor(col)},image.Point{},draw.Over)
+   return nil
+  }
+  source:=image.NewUniform(premultipliedRasterColor(col))
+  for y:=bounds.Min.Y;y<bounds.Max.Y;y++ {
+   for x:=bounds.Min.X;x<bounds.Max.X;x++ {
+    cross:=float64(y)+0.5-crossStart
+    if !horizontal { cross=float64(x)+0.5-crossStart }
+    if cross<thickness/3 || cross>=2*thickness/3 {
+     draw.Draw(dst,image.Rect(x,y,x+1,y+1),source,image.Point{},draw.Over)
+    }
+   }
+  }
+  return nil
+ }
  period,mark:=5*thickness,3*thickness
  if style=="dotted" { period,mark=2*thickness,thickness }
  source:=image.NewUniform(premultipliedRasterColor(col))
