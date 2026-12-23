@@ -973,6 +973,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "reduce" || value == "no-preference"
 		case "prefers-reduced-data":
 			return value == "reduce" || value == "no-preference"
+		case "color-gamut":
+			return value == "srgb" || value == "p3" || value == "rec2020"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1145,6 +1147,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if name == "prefers-reduced-data" {
 			return value == "no-preference"
+		}
+		// The renderer raster output is limited to the sRGB gamut.
+		// Wider P3 and Rec. 2020 output capabilities are not advertised.
+		if name == "color-gamut" {
+			return value == "srgb"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
 			return value == "none"
