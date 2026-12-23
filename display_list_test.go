@@ -1043,3 +1043,43 @@ html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;background-image:
 		})
 	}
 }
+
+
+// Each comma-separated background layer resolves its own attachment value.
+// The first CSS layer is frontmost but paint commands are emitted back-to-front.
+func TestDocumentDisplayListResolvesBackgroundAttachmentPerLayer(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;
+background-image:url('/fixed.png'),url('/scroll.png');
+background-attachment:fixed,scroll;background-repeat:no-repeat;background-size:2px 1px;}
+</style></head><body><div id="tile"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node := doc.QuerySelector("#tile").node
+	fixed := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	fixed.Set(0, 0, color.RGBA{R: 255, A: 255})
+	scroll := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	scroll.Set(0, 0, color.RGBA{B: 255, A: 255})
+	// Resources are associated in CSS declaration order (front to back).
+	doc.setBackgroundImageResource(node, fixed)
+	doc.setBackgroundImageResource(node, scroll)
+	list, err := doc.DisplayList(4, 1)
+	if err != nil { t.Fatal(err) }
+	var images []PaintCommand
+	for _, command := range list.Items {
+		if command.Kind == PaintImage && command.TagName == "div" { images = append(images, command) }
+	}
+	if len(images) != 2 { t.Fatalf("background image commands = %d, want 2", len(images)) }
+	// Backmost scroll layer is emitted first and remains element-relative.
+	if images[0].Rect.X != 1 { t.Errorf("back scroll layer rect = %+v, want element x=1", images[0].Rect) }
+	// Frontmost fixed layer is emitted last and uses the viewport origin.
+	if images[1].Rect != list.Viewport { t.Errorf("front fixed layer rect = %+v, want viewport %+v", images[1].Rect, list.Viewport) }
+	for i, command := range images {
+		if command.ClipRect.X != 1 || command.ClipRect.Width != 2 {
+			t.Errorf("layer %d clip = %+v, want element clip x=1 width=2", i, command.ClipRect)
+		}
+	}
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	got := color.RGBAModel.Convert(pixels.At(1, 0)).(color.RGBA)
+	if got.R != 255 || got.B != 0 { t.Fatalf("mixed attachment compositing pixel = %#v, want front fixed red over back scroll blue", got) }
+}
