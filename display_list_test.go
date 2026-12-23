@@ -75,8 +75,9 @@ html, body { margin: 0; }
 	if outer[0].Kind != PaintBackground || outer[0].TagName != "div" || outer[0].Color != "red" {
 		t.Fatalf("outer background command = %+v", outer[0])
 	}
-	if outer[0].Rect.Width != 112 || outer[0].Rect.Height != 72 || outer[0].ClipRect != outer[0].Rect {
-		t.Fatalf("outer border-box background rect = %+v clip=%+v, want 112x72", outer[0].Rect, outer[0].ClipRect)
+	wantOuterClip := Rect{X: 0, Y: 0, Width: 112, Height: 72}
+	if outer[0].Rect.Width != 112 || outer[0].Rect.Height != 72 || outer[0].ClipRect != wantOuterClip {
+		t.Fatalf("outer border-box background rect = %+v clip=%+v, want border-box clip %+v", outer[0].Rect, outer[0].ClipRect, wantOuterClip)
 	}
 	for i, side := range []string{"top", "right", "bottom", "left"} {
 		command := outer[i+1]
