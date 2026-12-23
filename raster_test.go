@@ -12847,3 +12847,83 @@ func TestRasterTopLeftNegativeEightThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSam
 		})
 	}
 }
+
+// TestRasterTopLeftSharedOwnershipForNegativeEightThirdsSubnormalDiagonal
+// checks exact shared-edge ownership when every edge and sample coordinate
+// is a small integer multiple of the least positive float64 subnormal.
+func TestRasterTopLeftSharedOwnershipForNegativeEightThirdsSubnormalDiagonal(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	tiny := math.SmallestNonzeroFloat64
+	point := func(x, y float64) PaintPoint {
+		return PaintPoint{X: x * tiny, Y: y * tiny}
+	}
+	a, b := point(0, 0), point(18, -48)
+	// The third vertices are symmetric about the shared edge midpoint and
+	// lie on strictly opposite sides of the exact -8/3-slope diagonal.
+	first := [3]PaintPoint{a, b, point(25, -18)}
+	second := [3]PaintPoint{b, a, point(-7, -30)}
+	interior := []PaintPoint{
+		point(3, -8), point(6, -16), point(9, -24),
+		point(12, -32), point(15, -40),
+	}
+	for sampleIndex, sample := range interior {
+		for firstPermutation, firstOrder := range permutations {
+			for secondPermutation, secondOrder := range permutations {
+				triangles := [2][3]PaintPoint{first, second}
+				orders := [2][3]int{firstOrder, secondOrder}
+				owners := 0
+				for triangleIndex, triangle := range triangles {
+					order := orders[triangleIndex]
+					ta, tb, tc := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+					orientation := rasterTriangleEdge(ta, tb, tc.X, tc.Y)
+					if orientation == 0 || math.IsNaN(orientation) {
+						t.Fatalf("degenerate subnormal triangle: %+v", triangle)
+					}
+					if orientation < 0 {
+						tb, tc = tc, tb
+					}
+					if rasterTriangleContainsTopLeft(ta, tb, tc, sample.X, sample.Y) {
+						owners++
+					}
+				}
+				if owners != 1 {
+					t.Errorf("sample %d (%g,%g), permutations %d/%d: owners=%d, want exactly one",
+						sampleIndex, sample.X, sample.Y, firstPermutation, secondPermutation, owners)
+				}
+			}
+		}
+	}
+	// Signed zero has one geometric location but four bit representations.
+	// Its half-open vertex ownership must be representation-independent.
+	var zeroOwners int = -1
+	for mask := 0; mask < 4; mask++ {
+		x, y := 0.0, 0.0
+		if mask&1 != 0 {
+			x = math.Copysign(0, -1)
+		}
+		if mask&2 != 0 {
+			y = math.Copysign(0, -1)
+		}
+		owners := 0
+		for _, triangle := range [2][3]PaintPoint{first, second} {
+			ta, tb, tc := triangle[0], triangle[1], triangle[2]
+			if rasterTriangleEdge(ta, tb, tc.X, tc.Y) < 0 {
+				tb, tc = tc, tb
+			}
+			if rasterTriangleContainsTopLeft(ta, tb, tc, x, y) {
+				owners++
+			}
+		}
+		if owners > 1 {
+			t.Fatalf("signed-zero origin mask %d has %d owners, want at most one", mask, owners)
+		}
+		if zeroOwners < 0 {
+			zeroOwners = owners
+		} else if owners != zeroOwners {
+			t.Errorf("signed-zero origin mask %d has %d owners, want representation-independent count %d", mask, owners, zeroOwners)
+		}
+	}
+}
