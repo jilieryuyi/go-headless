@@ -2464,6 +2464,22 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		{"(-1PX < WIDTH < 700PX)", 800, 600, false},
 		{"(-1PX < HEIGHT)", 800, 600, true},
 
+		// Chained width/height ranges cover both legal directions and strict
+		// versus inclusive endpoints, including negative lower bounds.
+		{"(-1PX < WIDTH < 900PX)", 800, 600, true},
+		{"(-1PX < WIDTH <= 800PX)", 800, 600, true},
+		{"(-1PX < WIDTH < 800PX)", 800, 600, false},
+		{"(900PX > WIDTH > 700PX)", 800, 600, true},
+		{"(900PX >= WIDTH >= 800PX)", 800, 600, true},
+		{"(900PX > WIDTH > 800PX)", 800, 600, false},
+		{"(-1PX < HEIGHT < 700PX)", 800, 600, true},
+		{"(-1PX < HEIGHT <= 600PX)", 800, 600, true},
+		{"(-1PX < HEIGHT < 600PX)", 800, 600, false},
+		{"(700PX > HEIGHT > 500PX)", 800, 600, true},
+		{"(600PX >= HEIGHT >= 600PX)", 800, 600, true},
+		{"(700PX > HEIGHT > 600PX)", 800, 600, false},
+
+
 		// Reversed one-sided MQ4 ranges preserve the source operand order
 		// for every comparison operator, including exact equality boundaries.
 		{"(900PX > WIDTH)", 800, 600, true},
