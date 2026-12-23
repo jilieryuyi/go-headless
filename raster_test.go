@@ -6131,6 +6131,7 @@ func TestRasterBorderCornerRejectsInvalidRectangleArithmetic(t *testing.T) {
 		{name: "negative clip height", rect: Rect{Width: 2, Height: 2}, clip: Rect{Width: 1, Height: -1}, wantErr: true},
 		{name: "overflowing clip edge", rect: Rect{Width: 2, Height: 2}, clip: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 1}, wantErr: true},
 		{name: "zero-area clip", rect: Rect{Width: 2, Height: 2}, clip: Rect{Width: 0, Height: 1}, wantErr: false},
+		{name: "zero-height clip", rect: Rect{Width: 2, Height: 2}, clip: Rect{Width: 1, Height: 0}, wantErr: false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -6143,6 +6144,15 @@ func TestRasterBorderCornerRejectsInvalidRectangleArithmetic(t *testing.T) {
 			}
 			if !tc.wantErr && err != nil {
 				t.Fatalf("valid empty clip returned error: %v", err)
+			}
+			if !tc.wantErr && (tc.clip.Width == 0 || tc.clip.Height == 0) {
+				for y := dst.Bounds().Min.Y; y < dst.Bounds().Max.Y; y++ {
+					for x := dst.Bounds().Min.X; x < dst.Bounds().Max.X; x++ {
+						if got := dst.RGBAAt(x, y); got != (color.RGBA{}) {
+							t.Fatalf("empty clip modified pixel (%d,%d): %#v", x, y, got)
+						}
+					}
+				}
 			}
 		})
 	}
