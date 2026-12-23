@@ -15485,10 +15485,10 @@ Implementation progress: all four border directions are represented in the fract
 - [x] Add horizontal and vertical mirror comparisons, mapping every output pixel back to its source pixel.
 - [x] Use non-grid-aligned vertices so the test focuses on geometric coverage symmetry rather than shared-edge tie ownership.
 - [x] Reuse `raster_test.go`; no new test file and no production rasterizer change.
-- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: transformed-geometry regression coverage added; user-confirmed full-suite validation passed.
+Implementation progress: transformed-geometry regression coverage added; validation pending after correcting sample-grid boundary sensitivity.
 
 ## Stage 2219 — Verify clipped border-corner winding invariance (2026-12-24)
 
@@ -15499,3 +15499,14 @@ Implementation progress: transformed-geometry regression coverage added; user-co
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: clipped winding-invariance regression added; validation pending user execution.
+
+## Stage 2220 — Remove sample-grid boundary ambiguity from corner symmetry test (2026-12-24)
+
+- [x] Diagnose the reported 1/16 coverage differences: transformed triangles placed an edge exactly through 4×4 supersample centers, where the directional top-left tie-break intentionally chooses one side.
+- [x] Replace the symmetry fixture with fractional vertices that avoid supersample-center edge coincidences while preserving non-axis-aligned, non-grid-aligned geometry.
+- [x] Keep the production top-left edge rule unchanged; do not weaken shared-edge ownership to satisfy a transform-only fixture.
+- [x] Reuse the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: symmetry fixture corrected to test geometric coverage rather than directional boundary tie ownership; validation pending.
