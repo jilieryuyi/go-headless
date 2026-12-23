@@ -5955,3 +5955,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add grouped left, right, top, and bottom out-of-bounds vertex cases to the existing `raster_test.go`; no new test file.
 - **Status:** Implementation and tests committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2108 — Reject malformed solid border-corner paint rectangles
+
+- **Problem:** Border-corner triangle vertices were validated against the command rectangle, but the rectangle itself could contain NaN/infinity, negative dimensions, or finite components whose right/bottom edge addition overflowed. Invalid geometry could be hidden by raster clipping or transparent color handling before triangle validation ran.
+- **Fix:** Validate corner paint rectangles before color parsing and raster-bound conversion. Reject non-finite components, negative dimensions, and non-finite computed right/bottom edges.
+- **Coverage:** Add grouped NaN, infinity, negative-dimension, and edge-overflow cases to the existing `raster_test.go`; no new test file.
+- **Status:** Implementation and regressions committed directly to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
