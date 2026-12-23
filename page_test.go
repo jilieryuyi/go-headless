@@ -12459,6 +12459,56 @@ func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
 	}
 }
 
+
+func TestNavigateDoesNotCountDuplicateCSSImportsAgainstLimit(t *testing.T) {
+	const duplicateImports = maxCSSImportCount + 1
+	var sharedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+			return
+		}
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		if r.URL.Path == "/root.css" {
+			var source strings.Builder
+			for i := 0; i < duplicateImports; i++ {
+				_, _ = source.WriteString(`@import url("/shared.css");` + "\n")
+			}
+			_, _ = w.Write([]byte(source.String()))
+			return
+		}
+		if r.URL.Path == "/shared.css" {
+			sharedHits.Add(1)
+			_, _ = w.Write([]byte("p { color: red; }"))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with %d duplicate imports: %v", duplicateImports, err)
+	}
+	if got := sharedHits.Load(); got != 1 {
+		t.Fatalf("duplicate stylesheet fetch count = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after duplicate imports were deduplicated")
+	}
+}
+
 func TestNavigateEnforcesCSSImportDepthBoundary(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
