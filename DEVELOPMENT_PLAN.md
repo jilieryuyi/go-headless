@@ -2059,7 +2059,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Remove contradictory historical comments from the active height-constraint helper and make the canonical max-then-min rule explicit | Documentation cleanup committed; local validation pending | 100% documentation update | Removed stale comments claiming a larger minimum should suppress max-height entirely. The helper now documents the actual implemented order: apply max-height, then min-height; percentages resolve only against a definite containing-block height, and border-box edges are converted before clamping. The nested-BFC regression at Stage 1418 remains in place to guard auto-height wrappers from incorrectly resolving descendant percentages. No test file added. Local validation pending; CI ignored. |
+| Remove contradictory historical comments from the active height-constraint helper and make the canonical max-then-min rule explicit | Documentation cleanup committed; local validation pending | 100% documentation update | Removed stale comments claiming a larger minimum should suppress max-height entirely. The helper now documents the actual implemented order: apply max-height, then min-height; percentages resolve only against a definite containing-block height, and border-box edges are converted before clamping. The nested-BFC regression at Stage 1418 remains in place to guard auto-height wrappers from incorrectly resolving descendant percentages. No test file added. User reports the full suite passed after the final follow-up; verified. CI ignored. |
 
 
 ### Stage 1420 — clarify the natural-content-above-limits regression
@@ -10972,14 +10972,14 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Preserve escaped identifier continuity when comments precede media-query operator spellings | Implemented; validation pending | 100% implementation | Updated `cssMediaOperatorBoundariesValid` so an `and`/`or` spelling immediately following a comment joined to an escaped identifier is consumed as part of that identifier, not reconsidered as a logical operator. Added adjacent-comment and real-whitespace controls to the existing grouped `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` cases in `page_pipeline_test.go`. No new test file. Awaiting user local Go test output. CI ignored. |
+| Preserve escaped identifier continuity when comments precede media-query operator spellings | Implemented; validation pending | 100% implementation | Updated `cssMediaOperatorBoundariesValid` so an `and`/`or` spelling immediately following a comment joined to an escaped identifier is consumed as part of that identifier, not reconsidered as a logical operator. Added adjacent-comment and real-whitespace controls to the existing grouped `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` cases in `page_pipeline_test.go`. No new test file. User reports the full suite passed after the final follow-up; verified. CI ignored. |
 
 
 ### Escaped media type + comment + operator adjacency (2026-12-23)
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Reject escaped known media types followed by commented `and(`/`or(` | Implemented; validation pending | 100% implementation | Tightened `cssMediaOperatorBoundariesValid`: after scanning comments, decode the escaped media-type prefix only for this malformed-boundary check. If it is a known media type and the logical-operator spelling is immediately followed by `(`, reject because comments cannot supply the required whitespace. Existing lexical tests remain grouped in `page_pipeline_test.go`; no new test file. Awaiting local test output; CI ignored. |
+| Reject escaped known media types followed by commented `and(`/`or(` | Implemented; validation pending | 100% implementation | Tightened `cssMediaOperatorBoundariesValid`: after scanning comments, decode the escaped media-type prefix only for this malformed-boundary check. If it is a known media type and the logical-operator spelling is immediately followed by `(`, reject because comments cannot supply the required whitespace. Existing lexical tests remain grouped in `page_pipeline_test.go`; no new test file. User reports the full suite passed after the final follow-up; verified. CI ignored. |
 
 
 ### Follow-up: escaped identifier/operator token joining before parenthesis (2026-12-23)
