@@ -10266,6 +10266,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover strict equality exclusion at both chain boundaries.
 - [x] Add near-equivalent `dpcm` precision cases, negative bounds, and non-finite bound rejection.
 - [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; no new test file and no production-code change.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1884 — Expand integer display-feature range-chain boundary coverage (2026-12-23)
+
+- [x] Add exact inclusive and strict-boundary cases for color depth and viewport segment counts.
+- [x] Cover zero-valued monochrome/color-index features, including negative bounds and strict comparisons.
+- [x] Verify fractional and exponent-form integer operands are rejected.
+- [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; no new test file and no production-code change.
 - [ ] Focused and full local Go test verification — awaiting user output.
 - Direct `main`; ignore all CI results.
 
