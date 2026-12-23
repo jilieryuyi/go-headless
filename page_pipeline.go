@@ -1212,7 +1212,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		return true
 	}
 	if body == "shape" {
-		return true // The renderer uses a rectangular output surface.
+		// shape is discrete and has the initial value rect; boolean context
+		// therefore matches only when the current value differs from rect.
+		return false
 	}
 	if actual, ok := cssViewportDisplayFeatureValue(body); ok {
 		return actual > 0
