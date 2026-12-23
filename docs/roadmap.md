@@ -16646,3 +16646,9 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Added layout tests in the existing layout_test.go.
 - [ ] User-local verification pending.
 - [ ] Full inline line-box placement and CSS background-image loading remain outstanding.
+
+
+### Compile cleanup — page image import (2026-12-23)
+
+- [x] Remove the unused `image` import from `page.go` after image registration was centralized on Document.
+- [ ] User-local full-suite verification pending.
