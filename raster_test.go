@@ -961,3 +961,30 @@ func TestParseRasterDisplayP3TransferCurveBoundary(t *testing.T) {
 		t.Fatalf("Display P3 transfer curve boundary output = %#v, want red channel 12", previous)
 	}
 }
+
+
+// TestParseRasterWideGamutGamutClipping verifies that wide-gamut colors are
+// converted to linear sRGB before out-of-gamut components are clipped. The
+// mixed samples deliberately produce both negative and above-one components.
+func TestParseRasterWideGamutGamutClipping(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"display-p3 negative red component", "color(display-p3 0.1 0.9 0.8 / 75%)", color.RGBA{G: 234, B: 204, A: 191}},
+		{"display-p3 upper red clipping", "color(display-p3 0.8 0.1 0.8)", color.RGBA{R: 223, B: 211, A: 255}},
+		{"rec2020 negative red component", "color(rec2020 0.1 0.9 0.8 / 25%)", color.RGBA{G: 244, B: 209, A: 64}},
+		{"rec2020 upper red clipping", "color(rec2020 0.8 0.1 0.8)", color.RGBA{R: 255, B: 218, A: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
