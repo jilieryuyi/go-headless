@@ -298,12 +298,22 @@ func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect
 	// formula. This avoids catastrophic cancellation when viewport coordinates
 	// are large but the clipped polygon itself is only a few pixels wide.
 	origin := polygon[0]
-	area := 0.0
+	area, compensation := 0.0, 0.0
 	for i, point := range polygon {
 		next := polygon[(i+1)%len(polygon)]
 		px, py := point.X-origin.X, point.Y-origin.Y
 		nx, ny := next.X-origin.X, next.Y-origin.Y
-		area += px*ny - nx*py
+		// FMA rounds each cross-product difference once; compensated
+		// accumulation then limits error when positive and negative edge
+		// contributions nearly cancel for thin clipped polygons.
+		term := math.FMA(px, ny, -(nx * py))
+		adjusted := term - compensation
+		sum := area + adjusted
+		compensation = (sum - area) - adjusted
+		area = sum
+	}
+	if math.IsNaN(area) || math.IsInf(area, 0) {
+		return 0
 	}
 	return math.Min(1, math.Abs(area)*0.5)
 }
