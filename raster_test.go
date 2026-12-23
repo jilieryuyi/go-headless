@@ -10918,3 +10918,57 @@ func TestRasterTopLeftSharedEdgeOwnershipAtAdjacentFloatBoundaries(t *testing.T)
 		})
 	}
 }
+
+// TestRasterTopLeftSharedOwnershipForSlopedEdgesAcrossExponents exercises
+// non-axis-aligned shared edges at very small, ordinary, and very large scales.
+func TestRasterTopLeftSharedOwnershipForSlopedEdgesAcrossExponents(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	for exponent := -500; exponent <= 500; exponent += 25 {
+		scale := math.Ldexp(1, exponent)
+		t.Run(fmt.Sprintf("2^%d", exponent), func(t *testing.T) {
+			a := PaintPoint{X: 0, Y: 0}
+			b := PaintPoint{X: 8 * scale, Y: 4 * scale}
+			// C and D lie strictly on opposite sides of the shared A-B edge.
+			c := PaintPoint{X: 4 * scale, Y: 8 * scale}
+			d := PaintPoint{X: 4 * scale, Y: -4 * scale}
+			first := [3]PaintPoint{a, b, c}
+			second := [3]PaintPoint{b, a, d}
+			samples := []PaintPoint{
+				{X: 2 * scale, Y: scale},
+				{X: 4 * scale, Y: 2 * scale},
+				{X: 6 * scale, Y: 3 * scale},
+			}
+			for sampleIndex, sample := range samples {
+				for firstPermutation, firstOrder := range permutations {
+					for secondPermutation, secondOrder := range permutations {
+						triangles := [2][3]PaintPoint{first, second}
+						orders := [2][3]int{firstOrder, secondOrder}
+						owners := 0
+						for triangleIndex, triangle := range triangles {
+							order := orders[triangleIndex]
+							ta, tb, tc := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+							orientation := rasterTriangleEdge(ta, tb, tc.X, tc.Y)
+							if orientation == 0 || math.IsNaN(orientation) {
+								t.Fatalf("degenerate triangle at exponent %d: %+v", exponent, triangle)
+							}
+							if orientation < 0 {
+								tb, tc = tc, tb
+							}
+							if rasterTriangleContainsTopLeft(ta, tb, tc, sample.X, sample.Y) {
+								owners++
+							}
+						}
+						if owners != 1 {
+							t.Errorf("sample %d (%g,%g), permutations %d/%d: owners=%d, want exactly one",
+								sampleIndex, sample.X, sample.Y, firstPermutation, secondPermutation, owners)
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
