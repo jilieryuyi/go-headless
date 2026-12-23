@@ -11519,3 +11519,102 @@ func TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff(t *test
 		t.Fatal("Close did not return after active request finished")
 	}
 }
+
+// TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner verifies canceling many callers blocked on the unbuffered handoff
+// does not dispatch their callbacks or poison the Runtime owner.
+func TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner(t *testing.T) {
+	const queuedRequests = 16
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 80, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 80, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return "active", nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		close(releaseActive)
+		t.Fatal("active owner request did not start")
+	}
+
+	type queuedRequest struct {
+		cancel context.CancelFunc
+		result chan error
+	}
+	queued := make([]queuedRequest, 0, queuedRequests)
+	started := make(chan struct{}, queuedRequests)
+	var callbackCalls atomic.Int32
+	for i := 0; i < queuedRequests; i++ {
+		ctx, cancel := context.WithCancel(context.Background())
+		request := queuedRequest{cancel: cancel, result: make(chan error, 1)}
+		queued = append(queued, request)
+		go func(result chan<- error, requestCtx context.Context) {
+			started <- struct{}{}
+			_, requestErr := owner.doForGeneration(requestCtx, 80, func(*headlessjs.Runtime) (any, error) {
+				callbackCalls.Add(1)
+				return "unexpected", nil
+			})
+			result <- requestErr
+		}(request.result, ctx)
+	}
+	for i := 0; i < queuedRequests; i++ {
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			close(releaseActive)
+			t.Fatalf("only %d of %d queued callers started", i, queuedRequests)
+		}
+	}
+	// Keep the owner occupied until every caller has had an opportunity to
+	// enter the handoff select, matching the existing single-caller regression.
+	time.Sleep(25 * time.Millisecond)
+	for _, request := range queued {
+		request.cancel()
+	}
+	for i, request := range queued {
+		select {
+		case requestErr := <-request.result:
+			if !errors.Is(requestErr, context.Canceled) {
+				close(releaseActive)
+				t.Fatalf("queued request %d error = %v, want context.Canceled", i+1, requestErr)
+			}
+		case <-time.After(time.Second):
+			close(releaseActive)
+			t.Fatalf("queued request %d did not return after cancellation", i+1)
+		}
+	}
+	if got := callbackCalls.Load(); got != 0 {
+		close(releaseActive)
+		t.Fatalf("canceled queued callbacks executed = %d, want 0", got)
+	}
+
+	close(releaseActive)
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request error = %v, want nil", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	value, err := owner.doForGeneration(context.Background(), 80, func(*headlessjs.Runtime) (any, error) {
+		return "recovered", nil
+	})
+	if err != nil {
+		t.Fatalf("valid request after concurrent queued cancellations: %v", err)
+	}
+	if value != "recovered" {
+		t.Fatalf("request result after queued cancellations = %v, want recovered", value)
+	}
+}
