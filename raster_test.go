@@ -1166,6 +1166,28 @@ func TestParseRasterXYZExtendedRangeAndOverflow(t *testing.T) {
 }
 
 
+// TestParseRasterXYZReferenceWhitepoints verifies that the D65 and D50
+// reference whites both convert to neutral sRGB white after chromatic adaptation.
+func TestParseRasterXYZReferenceWhitepoints(t *testing.T) {
+	for _, tc := range []struct {
+		name, input string
+	}{
+		{"xyz-d65", "color(xyz-d65 0.95047 1 1.08883)"},
+		{"xyz-alias", "color(xyz 0.95047 1 1.08883)"},
+		{"xyz-d50", "color(xyz-d50 0.96422 1 0.82521)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+				t.Fatalf("reference white %q = %#v, want opaque sRGB white", tc.input, got)
+			}
+		})
+	}
+}
+
 // TestParseRasterWideGamutNeutralRamps verifies neutral-channel preservation
 // and monotonic output across the supported wide-gamut RGB transfer pipelines.
 func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
