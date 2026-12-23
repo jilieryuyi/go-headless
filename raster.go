@@ -501,8 +501,9 @@ func parseRasterColorFunctionAlpha(s string) (uint8, error) {
 	return uint8(math.Round(n * 255)), nil
 }
 
-// parseRasterColorFunction parses the sRGB color() form supported by the raster
-// backend. Other color spaces are rejected because the output pipeline is sRGB-only.
+// parseRasterColorFunction parses CSS color() values in the supported RGB and
+// XYZ spaces, converting each through the appropriate transfer curve and matrix
+// into the raster backend's sRGB output space.
 func parseRasterColorFunction(s string) (color.RGBA, error) {
 	if !strings.HasSuffix(s, ")") {
 		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
