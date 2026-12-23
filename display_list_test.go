@@ -533,7 +533,7 @@ func TestDocumentDisplayListPaintsLoadedBlockImageAtLayoutBounds(t *testing.T) {
 	source := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	source.Set(0, 0, color.RGBA{R:255, A:255})
 	source.Set(1, 0, color.RGBA{G:255, A:255})
-	node := findFirst(doc.root, func(n *xhtml.Node) bool { return n.Type == xhtml.ElementNode && n.Data == "img" })
+	node := doc.QuerySelector("img").node
 	if node == nil { t.Fatal("image node missing") }
 	doc.imageResources = map[*xhtml.Node]image.Image{node: source}
 	list, err := doc.DisplayList(4, 2)
