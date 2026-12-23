@@ -206,3 +206,20 @@ func TestRasterizeDisplayListAlphaPreservesTransparencyOnEmptyCanvas(t *testing.
 		})
 	}
 }
+func TestRasterizeDisplayListAlphaCompositesTranslucentLayersOnTransparentCanvas(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 1, Height: 1},
+		Items: []PaintCommand{
+			{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "rgba(255, 0, 0, 0.5)"},
+			{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "rgb(0 0 255 / 25%)"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The blue source is composited over premultiplied half-alpha red:
+	// red = 128 * (1 - 64/255) ~= 96, blue = 64, alpha = 64 + 128 * (1 - 64/255) = 160.
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 96, B: 64, A: 160}); got != want {
+		t.Fatalf("translucent layers over transparent canvas = %#v, want %#v", got, want)
+	}
+}
