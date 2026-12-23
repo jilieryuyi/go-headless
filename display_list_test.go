@@ -781,7 +781,8 @@ html,body{margin:0}
 	tile := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
 	list := &DisplayList{Viewport: Rect{Width: 100, Height: 80}}
-	appendLayoutPaintCommands(list, target, collectCSSRules(doc), nil, map[*xhtml.Node][]image.Image{target.sourceNode: {tile}})
+	backgrounds := map[*xhtml.Node][]image.Image{target.sourceNode: []image.Image{tile}}
+	appendLayoutPaintCommands(list, target, collectCSSRules(doc), nil, backgrounds)
 	var background, imageCommand *PaintCommand
 	for i := range list.Items {
 		switch list.Items[i].Kind {
