@@ -11519,3 +11519,18 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportRangeComparisonOperatorBoundaries)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1960 — Compare signed negative lower bounds directly in zero-dimension chains (2026-12-23)
+
+- [x] Parse the complete signed lower operand with `cssViewportRangeLength` instead of stripping its sign and reparsing a positive magnitude.
+- [x] Compare the signed lower bound, viewport dimension, and upper bound in source order, preserving inclusive `<= 0px` boundaries for zero-width and zero-height viewports.
+- [x] Reuse the existing `TestCSSViewportNegativeLowerBoundRangeChains` cases; keep all coverage in `page_pipeline_test.go` and add no test file.
+- [ ] Await user-local focused and full-suite verification; no local Go execution is available through the repository editing connection.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Production change committed; user-local validation pending.
+
+```powershell
+go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
