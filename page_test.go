@@ -10417,6 +10417,83 @@ func TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler(t *test
 	owner.close()
 }
 
+ 
+// TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler verifies explicit
+// Close waits for a wake callback triggered by an already-applied completion.
+func TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler(t *testing.T) {
+	var applyCalls atomic.Int32
+	var wakeCalls atomic.Int32
+	var discardCalls atomic.Int32
+	var cleanupCalls atomic.Int32
+	wakeStarted := make(chan struct{})
+	releaseWake := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		81,
+		nil,
+		func(*headlessjs.Runtime) {
+			wakeCalls.Add(1)
+			close(wakeStarted)
+			<-releaseWake
+		},
+		func(*headlessjs.Runtime) { cleanupCalls.Add(1) },
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 81,
+		kind:       "close-during-completion-wake",
+		apply: func(*headlessjs.Runtime, any, error) { applyCalls.Add(1) },
+		discard: func(error) { discardCalls.Add(1) },
+	}); err != nil {
+		close(releaseWake)
+		owner.close()
+		t.Fatalf("enqueue host completion: %v", err)
+	}
+	select {
+	case <-wakeStarted:
+	case <-time.After(time.Second):
+		close(releaseWake)
+		owner.close()
+		t.Fatal("completion wake handler did not start")
+	}
+
+	closeReturned := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeReturned)
+	}()
+	select {
+	case <-closeReturned:
+		close(releaseWake)
+		t.Fatal("Close returned while completion wake handler was still running")
+	case <-time.After(25 * time.Millisecond):
+	}
+	if got := cleanupCalls.Load(); got != 0 {
+		t.Fatalf("cleanup calls before completion wake handler returned = %d, want 0", got)
+	}
+
+	close(releaseWake)
+	select {
+	case <-closeReturned:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not return after completion wake handler returned")
+	}
+	if got := applyCalls.Load(); got != 1 {
+		t.Fatalf("completion apply calls = %d, want exactly once", got)
+	}
+	if got := wakeCalls.Load(); got != 1 {
+		t.Fatalf("completion wake handler calls = %d, want exactly once", got)
+	}
+	if got := discardCalls.Load(); got != 0 {
+		t.Fatalf("discard calls = %d, want 0 for an already-applied completion", got)
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly once", got)
+	}
+}
+
 
 // TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive verifies a
 // panicking request callback is converted into an error and does not terminate
