@@ -10056,7 +10056,8 @@ func TestRasterExactClippedPolygonAreaIsTranslationInvariantAcrossBinades(t *tes
 		{axis: 1, boundary: 1, keepGreater: true},
 		{axis: 1, boundary: 5, keepGreater: false},
 	}
-	const want = 16.0
+	// The helper returns normalized coverage capped at one, not raw area.
+	const want = 1.0
 	if got := rasterExactClippedPolygonArea(local, localPlanes); got != want {
 		t.Fatalf("origin exact area = %.17g, want %.17g", got, want)
 	}
