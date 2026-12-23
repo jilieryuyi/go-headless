@@ -9809,7 +9809,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Apply the same exact ordering to chained resolution ranges while preserving valid ascending/descending operator-pair checks.
 - [x] Add near-1dppx regressions for feature-first, feature-last, and chained range syntax.
 - [x] Keep tests grouped in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9825,7 +9825,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve a narrowly scoped conversion-equivalence tolerance for `dpcm`, while retaining exact decimal boundaries for `dppx`, `dpi`, and `x`.
 - [x] Apply the compatibility rule consistently to colon-form and MQ4 range comparisons through the shared exact comparator.
 - [x] Add positive and negative regression cases around the dpcm tolerance in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9841,13 +9841,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Evaluate the dpcm compatibility case using the same finite-value conversion expression as the legacy resolution parser before falling back to exact rational ordering.
 - [x] Keep the tolerance limited to dpcm values within (10^{-10}) dppx of 1; other units retain exact rational comparisons and clearly distinct dpcm values remain unequal.
 - [x] Reuse the existing grouped stylesheet range and equivalent-unit equality regressions in `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^(TestStylesheetMediaAppliesViewportRangesAndUnits|TestCSSViewportRangeResolutionEquivalentUnitEquality|TestCSSViewportResolutionNegativeRange)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1859 — Cover equivalent-unit resolution range boundaries (2026-12-23)
+
+- [x] Extend the existing equivalent-unit regression table to cover strict and inclusive comparisons in both operand orders.
+- [x] Cover chained ranges where equivalent `dpi` and rounded `dpcm` values meet at the actual 1dppx output boundary.
+- [x] Verify values outside the narrow dpcm conversion tolerance remain unequal.
+- [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
