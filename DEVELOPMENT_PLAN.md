@@ -14018,6 +14018,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Convert rasterized sRGB channels back to linear light before comparing relative luminance.
 - [x] Assert output luminance never decreases as perceptual lightness increases and opaque alpha is preserved.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported full-suite Go test passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterPerceptualLightnessMonotonicity$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2109 — Perceptual chroma monotonicity at fixed lightness and hue (2026-12-23)
+
+- [x] Add low-to-moderate chroma ramps for representative LCH and OKLCH colors.
+- [x] Compare each rendered color with its same-lightness neutral counterpart in linear sRGB.
+- [x] Assert linear-RGB distance from neutral does not decrease as chroma increases.
+- [x] Preserve opaque-alpha checks and reuse `raster_test.go`; no new test file or production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
@@ -14025,6 +14043,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterPerceptualLightnessMonotonicity$' -count=1 -v
+go test . -run '^TestParseRasterPerceptualChromaMonotonicity$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
