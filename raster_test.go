@@ -6681,64 +6681,78 @@ func TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce(t *testing.T) 
 // float64 follows IEEE-754 round-to-nearest, ties-to-even semantics.
 func TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection(t *testing.T) {
 	cases := []struct {
-		name string
+		name  string
 		lower float64
 		upper float64
-		want float64
+		want  float64
 	}{
 		{
-			name: "positive midpoint rounds to even lower",
+			name:  "positive midpoint rounds to even lower",
 			lower: 1,
 			upper: math.Nextafter(1, math.Inf(1)),
-			want: 1,
+			want:  1,
 		},
 		{
-			name: "negative midpoint rounds to even upper",
+			name:  "negative midpoint rounds to even upper",
 			lower: math.Nextafter(-1, math.Inf(-1)),
 			upper: -1,
-			want: -1,
+			want:  -1,
 		},
 		{
-			name: "positive subnormal midpoint rounds to even upper",
+			name:  "positive subnormal midpoint rounds to even upper",
 			lower: math.SmallestNonzeroFloat64,
 			upper: 2 * math.SmallestNonzeroFloat64,
-			want: 2 * math.SmallestNonzeroFloat64,
+			want:  2 * math.SmallestNonzeroFloat64,
 		},
 		{
-			name: "negative subnormal midpoint rounds to even lower",
+			name:  "negative subnormal midpoint rounds to even lower",
 			lower: -2 * math.SmallestNonzeroFloat64,
 			upper: -math.SmallestNonzeroFloat64,
-			want: -2 * math.SmallestNonzeroFloat64,
+			want:  -2 * math.SmallestNonzeroFloat64,
 		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			polygon := []PaintPoint{
-				{X: -1, Y: tc.upper},
-				{X: 1, Y: tc.lower},
-				{X: -1, Y: 0},
-			}
-			for _, reverse := range []bool{false, true} {
-				winding := append([]PaintPoint(nil), polygon...)
-				if reverse {
-					winding[1], winding[2] = winding[2], winding[1]
+			for _, axis := range []int{0, 1} {
+				axisName := "x"
+				polygon := []PaintPoint{
+					{X: -1, Y: tc.upper},
+					{X: 1, Y: tc.lower},
+					{X: -1, Y: 0},
 				}
-				for start := range winding {
-					input := append([]PaintPoint(nil), winding[start:]...)
-					input = append(input, winding[:start]...)
-					clipped := clipRasterPolygonAxis(input, 0, 0, true)
-					found := false
-					for _, point := range clipped {
-						if point.X == 0 && point.Y == tc.want {
-							found = true
-							break
+				if axis == 1 {
+					axisName = "y"
+					polygon = []PaintPoint{
+						{X: tc.upper, Y: -1},
+						{X: tc.lower, Y: 1},
+						{X: 0, Y: -1},
+					}
+				}
+				t.Run("axis-"+axisName, func(t *testing.T) {
+					for _, reverse := range []bool{false, true} {
+						winding := append([]PaintPoint(nil), polygon...)
+						if reverse {
+							winding[1], winding[2] = winding[2], winding[1]
+						}
+						for start := range winding {
+							input := append([]PaintPoint(nil), winding[start:]...)
+							input = append(input, winding[:start]...)
+							clipped := clipRasterPolygonAxis(input, axis, 0, true)
+							found := false
+							for _, point := range clipped {
+								if axis == 0 && point.X == 0 && point.Y == tc.want ||
+									axis == 1 && point.Y == 0 && point.X == tc.want {
+									found = true
+									break
+								}
+							}
+							if !found {
+								t.Errorf("reverse=%v start=%d: expected ties-to-even crossing on %s axis at %.17g not found: %+v",
+									reverse, start, axisName, tc.want, clipped)
+							}
 						}
 					}
-					if !found {
-						t.Errorf("reverse=%v start=%d: expected ties-to-even crossing (0, %.17g) not found: %+v",
-							reverse, start, tc.want, clipped)
-					}
-				}
+				})
 			}
 		})
 	}
