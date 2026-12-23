@@ -10133,62 +10133,72 @@ func TestRasterExactClippedPolygonAreaConservesPartitionsAcrossBinadeEdges(t *te
 		{name: "negative-2^100", value: -math.Ldexp(1, 100)},
 	}
 	for _, tc := range centers {
-		t.Run(tc.name, func(t *testing.T) {
-			x0 := tc.value
-			x1 := math.Nextafter(x0, math.Inf(1))
-			x2 := math.Nextafter(x1, math.Inf(1))
-			y0 := -tc.value
-			y1 := math.Nextafter(y0, math.Inf(1))
-			y2 := math.Nextafter(y1, math.Inf(1))
-			dx0, dx1 := x1-x0, x2-x1
-			dy0, dy1 := y1-y0, y2-y1
-			wantWhole := (dx0 + dx1) * (dy0 + dy1)
-			wantCells := [4]float64{dx0 * dy0, dx1 * dy0, dx0 * dy1, dx1 * dy1}
-			polygon := []PaintPoint{
-				{X: x0, Y: y0},
-				{X: x2, Y: y0},
-				{X: x2, Y: y2},
-				{X: x0, Y: y2},
-			}
-			for _, reverse := range []bool{false, true} {
-				points := append([]PaintPoint(nil), polygon...)
-				if reverse {
-					for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
-						points[left], points[right] = points[right], points[left]
-					}
+		for largeAxis := 0; largeAxis < 2; largeAxis++ {
+			t.Run(fmt.Sprintf("%s/large-axis-%d", tc.name, largeAxis), func(t *testing.T) {
+				large0 := tc.value
+				large1 := math.Nextafter(large0, math.Inf(1))
+				large2 := math.Nextafter(large1, math.Inf(1))
+				step0, step1 := large1-large0, large2-large1
+				// Keep the normalized area at exactly one despite the large
+				// ULPs by using a reciprocal, exactly representable extent
+				// on the orthogonal axis.
+				smallExtent := 1 / (step0 + step1)
+				small0, small1, small2 := 0.0, smallExtent/2, smallExtent
+				var x0, x1, x2, y0, y1, y2 float64
+				if largeAxis == 0 {
+					x0, x1, x2 = large0, large1, large2
+					y0, y1, y2 = small0, small1, small2
+				} else {
+					x0, x1, x2 = small0, small1, small2
+					y0, y1, y2 = large0, large1, large2
 				}
-				whole := rasterExactClippedPolygonArea(points, nil)
-				if whole != wantWhole {
-					t.Errorf("reverse %v: whole area %.17g, want %.17g", reverse, whole, wantWhole)
+				polygon := []PaintPoint{
+					{X: x0, Y: y0},
+					{X: x2, Y: y0},
+					{X: x2, Y: y2},
+					{X: x0, Y: y2},
 				}
+				wholeWant := 1.0
 				cells := []struct {
 					name string
 					xmin, xmax, ymin, ymax float64
 					want float64
 				}{
-					{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: wantCells[0]},
-					{name: "lower-right", xmin: x1, xmax: x2, ymin: y0, ymax: y1, want: wantCells[1]},
-					{name: "upper-left", xmin: x0, xmax: x1, ymin: y1, ymax: y2, want: wantCells[2]},
-					{name: "upper-right", xmin: x1, xmax: x2, ymin: y1, ymax: y2, want: wantCells[3]},
+					{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: (x1-x0)*(y1-y0)},
+					{name: "lower-right", xmin: x1, xmax: x2, ymin: y0, ymax: y1, want: (x2-x1)*(y1-y0)},
+					{name: "upper-left", xmin: x0, xmax: x1, ymin: y1, ymax: y2, want: (x1-x0)*(y2-y1)},
+					{name: "upper-right", xmin: x1, xmax: x2, ymin: y1, ymax: y2, want: (x2-x1)*(y2-y1)},
 				}
-				total := 0.0
-				for _, cell := range cells {
-					planes := []rasterExactClipPlane{
-						{axis: 0, boundary: cell.xmin, keepGreater: true},
-						{axis: 0, boundary: cell.xmax, keepGreater: false},
-						{axis: 1, boundary: cell.ymin, keepGreater: true},
-						{axis: 1, boundary: cell.ymax, keepGreater: false},
+				for _, reverse := range []bool{false, true} {
+					points := append([]PaintPoint(nil), polygon...)
+					if reverse {
+						for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+							points[left], points[right] = points[right], points[left]
+						}
 					}
-					got := rasterExactClippedPolygonArea(points, planes)
-					if got != cell.want {
-						t.Errorf("reverse %v, %s: area %.17g, want %.17g", reverse, cell.name, got, cell.want)
+					whole := rasterExactClippedPolygonArea(points, nil)
+					if whole != wholeWant {
+						t.Errorf("reverse %v: whole area %.17g, want %.17g", reverse, whole, wholeWant)
 					}
-					total += got
+					total := 0.0
+					for _, cell := range cells {
+						planes := []rasterExactClipPlane{
+							{axis: 0, boundary: cell.xmin, keepGreater: true},
+							{axis: 0, boundary: cell.xmax, keepGreater: false},
+							{axis: 1, boundary: cell.ymin, keepGreater: true},
+							{axis: 1, boundary: cell.ymax, keepGreater: false},
+						}
+						got := rasterExactClippedPolygonArea(points, planes)
+						if got != cell.want {
+							t.Errorf("reverse %v, %s: area %.17g, want %.17g", reverse, cell.name, got, cell.want)
+						}
+						total += got
+					}
+					if total != whole {
+						t.Errorf("reverse %v: partition sum %.17g, whole area %.17g", reverse, total, whole)
+					}
 				}
-				if total != whole {
-					t.Errorf("reverse %v: partition sum %.17g, whole area %.17g", reverse, total, whole)
-				}
-			}
-		})
+			})
+		}
 	}
 }
