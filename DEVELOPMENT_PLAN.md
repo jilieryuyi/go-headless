@@ -16811,3 +16811,16 @@ Implementation progress: adds a permutation-invariance regression for sequential
 
 Implementation progress: complements the duplicate-constraint permutation case with a minimal four-distinct-plane case. This isolates order dependence from duplicate elimination and checks all 4! processing orders against the exact area of the resulting rectangle.
 
+
+## Stage 2323 — Verify repeated clipping-constraint multiplicity invariance (2026-12-24)
+
+- [x] Add a rectangle clipped by four distinct axis-aligned constraints with analytically known area.
+- [x] Compare one application against repeated applications of every constraint.
+- [x] Cover grouped duplicates, interleaved duplicates, and higher multiplicity.
+- [x] Check both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a focused idempotence regression ensuring that repeating an inclusive half-plane constraint cannot change the resulting clipped area. The test varies duplicate multiplicity and sequence placement while comparing every result with the exact rectangle intersection area.
+
