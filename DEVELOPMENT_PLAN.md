@@ -7224,7 +7224,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify a second-level relative import resolves against the nested stylesheet URL and does not inherit its query string.
 - [x] Assert each stylesheet is fetched exactly once and navigation commits.
 - [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1703 is locally verified.
 - Purpose: protect standard URL-reference resolution when a redirected CSS resource's final URL contains query parameters, including recursive relative imports.
 - Production audit: `expandStylesheetImports` parses each stylesheet using its final response URL as the base; this regression checks both query replacement and subsequent query removal for relative references.
 - Direct `main`; CI ignored.
@@ -7233,5 +7233,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateResolvesNestedCSSImportsFromRedirectedQueryURL$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1704 — Normalize dot segments in recursive CSS import URLs (2026-12-23)
+
+- [x] Add a navigation regression where a stylesheet redirects to a nested directory on another origin.
+- [x] Verify `../shared/./theme.css` resolves to the normalized sibling directory relative to the redirected stylesheet's final URL.
+- [x] Verify a second-level `../../tokens.css` import resolves against the nested stylesheet's normalized URL.
+- [x] Assert each redirected, nested, and leaf stylesheet is fetched exactly once and navigation commits.
+- [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: protect URL dot-segment normalization at every recursive CSS import level, including when the first stylesheet changes origin through a redirect.
+- Production audit: `expandStylesheetImports` uses `resolveResourceURL` against each response's final URL; this regression locks down parent-directory traversal and embedded `.` segments across recursive imports.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateNormalizesDotSegmentsInNestedCSSImportURLs$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
