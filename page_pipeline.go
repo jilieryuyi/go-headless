@@ -672,6 +672,12 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 				}
 			}
 		}
+		// The media-only wrapper has no viewport dimensions. A feature
+		// condition cannot be evaluated in that mode, so do not let a
+		// leading "not" turn an unavailable/unknown feature into a match.
+		if negated && len(parts) > 0 && (width <= 0 || height <= 0) {
+			continue
+		}
 		if negated { matches = !matches }
 		if matches { return true }
 	}
