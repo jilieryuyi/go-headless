@@ -37,7 +37,7 @@ type TextShaper interface {
 // ValidateShapedText checks the invariants required by downstream line layout.
 // It ensures clusters reproduce the input text exactly and all measurements
 // are finite and non-negative.
-func ValidateShapedText(input string, shaped ShapedText) error {
+func validateFontMetrics(shaped ShapedText) error {
 	if math.IsNaN(shaped.Ascent) || math.IsInf(shaped.Ascent, 0) || shaped.Ascent < 0 {
 		return errors.New("goheadless: shaped text ascent must be finite and non-negative")
 	}
@@ -46,6 +46,16 @@ func ValidateShapedText(input string, shaped ShapedText) error {
 	}
 	if math.IsNaN(shaped.LineGap) || math.IsInf(shaped.LineGap, 0) || shaped.LineGap < 0 {
 		return errors.New("goheadless: shaped text line gap must be finite and non-negative")
+	}
+	return nil
+}
+
+// ValidateShapedText checks the invariants required by downstream line layout.
+// It ensures clusters reproduce the input text exactly and all measurements
+// are finite and non-negative.
+func ValidateShapedText(input string, shaped ShapedText) error {
+	if err := validateFontMetrics(shaped); err != nil {
+		return err
 	}
 	var text strings.Builder
 	for i, cluster := range shaped.Clusters {
@@ -68,7 +78,7 @@ func ValidateShapedText(input string, shaped ShapedText) error {
 // multiplied by the computed font size; a px length is used directly.
 // Unsupported units are rejected rather than guessed.
 func ResolveTextLineHeight(style TextStyle, shaped ShapedText) (float64, error) {
-	if err := ValidateShapedText("", shaped); err != nil {
+	if err := validateFontMetrics(shaped); err != nil {
 		return 0, err
 	}
 	lineHeight := strings.ToLower(trimCSSWhitespace(style.LineHeight))
