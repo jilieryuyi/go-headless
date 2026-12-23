@@ -6959,3 +6959,9 @@ PowerShell verification:
 go test . -run '^TestNavigateEnforcesCSSImportDepthBoundary$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Test failure correction — 2026-12-23
+
+- The user reported `TestNavigateStopsRedirectedCSSImportCycle` failed because the ordinary recursive-cycle test had accidentally received the redirect-specific expected count during a broad text replacement. The ordinary cycle has exactly one `/root.css` request; only the redirect-cycle test expects two because following the redirect makes a second request to `/root.css`.
+- Corrected both assertions in their respective test functions: `TestNavigateStopsRecursiveCSSImportCycles` expects 1 root request, and `TestNavigateStopsRedirectedCSSImportCycle` expects 2 root-endpoint hits plus 1 alias request. No production code change was needed.
+- The user's reported full-suite run also exercises the Stage 1690 CSS import depth boundary tests; however, the suite as a whole remains failed until the corrected redirected-cycle test is rerun locally.
