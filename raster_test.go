@@ -1980,48 +1980,51 @@ func TestParseRasterLabLCHD50NeutralRamp(t *testing.T) {
 // TestParseRasterOKLabOKLCHNeutralRamp verifies neutral output and monotonic
 // encoded-sRGB lightness for OKLab and zero-chroma OKLCH.
 func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
-	cases := []struct {
-		name, oklab, oklch string
+	type sample struct {
+		name string
+		oklab string
+		oklch string
 		want uint8
-	}{
-		{"black", "oklab(0 0 0)", "oklch(0 0 0deg)", 0},
-		{"dark", "oklab(10% 0 0)", "oklch(10% 0 137deg)", 3},
-		{"quarter", "oklab(25% 0 0)", "oklch(25% 0 271deg)", 34},
-		{"midpoint", "oklab(50% 0 0)", "oklch(50% 0 42deg)", 99},
-		{"three-quarter", "oklab(75% 0 0)", "oklch(75% 0 319deg)", 174},
-		{"bright", "oklab(90% 0 0)", "oklch(90% 0 0.75turn)", 222},
-		{"white", "oklab(100% 0 0)", "oklch(100% 0 0.5turn)", 255},
+	}
+	cases := []sample{
+		{name: "black", oklab: "oklab(0 0 0)", oklch: "oklch(0 0 0deg)", want: 0},
+		{name: "dark", oklab: "oklab(10% 0 0)", oklch: "oklch(10% 0 137deg)", want: 3},
+		{name: "quarter", oklab: "oklab(25% 0 0)", oklch: "oklch(25% 0 271deg)", want: 34},
+		{name: "midpoint", oklab: "oklab(50% 0 0)", oklch: "oklch(50% 0 42deg)", want: 99},
+		{name: "three-quarter", oklab: "oklab(75% 0 0)", oklch: "oklch(75% 0 319deg)", want: 174},
+		{name: "bright", oklab: "oklab(90% 0 0)", oklch: "oklch(90% 0 0.75turn)", want: 222},
+		{name: "white", oklab: "oklab(100% 0 0)", oklch: "oklch(100% 0 0.5turn)", want: 255},
 	}
 	var previous uint8
-	for i, tc := range cases {
+	for index, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
+			expected := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
 			for _, input := range []string{tc.oklab, tc.oklch} {
 				got, err := parseRasterColor(input)
 				if err != nil {
 					t.Fatalf("parseRasterColor(%q): %v", input, err)
 				}
-				if got != want {
-					t.Errorf("parseRasterColor(%q) = %#v, want %#v", input, got, want)
+				if got != expected {
+					t.Errorf("parseRasterColor(%q) = %#v, want %#v", input, got, expected)
 				}
 			}
 		})
-		if i > 0 && tc.want <= previous {
+		if index > 0 && tc.want <= previous {
 			t.Fatalf("test ramp is not strictly increasing at %s: %d <= %d", tc.name, tc.want, previous)
 		}
 		previous = tc.want
 	}
 }
 
-// TestParseRasterLabAndOKLabEquivalentColorSamples verifies that the same
-// in-gamut sRGB colors expressed in Lab, LCH, OKLab, and OKLCH stay within
-// one 8-bit channel value after conversion.
+// TestParseRasterLabAndOKLabEquivalentColorSamples verifies equivalent
+// in-gamut colors expressed in Lab, LCH, OKLab, and OKLCH.
 func TestParseRasterLabAndOKLabEquivalentColorSamples(t *testing.T) {
-	tests := []struct {
+	type sample struct {
 		name string
 		want color.RGBA
 		inputs []string
-	}{
+	}
+	cases := []sample{
 		{
 			name: "rose",
 			want: color.RGBA{R: 204, G: 51, B: 102, A: 255},
@@ -2063,28 +2066,24 @@ func TestParseRasterLabAndOKLabEquivalentColorSamples(t *testing.T) {
 			},
 		},
 	}
-	for _, tc := range tests {
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			for _, input := range tc.inputs {
-				t.Run(input[:strings.IndexByte(input, '(')], func(t *testing.T) {
-					got, err := parseRasterColor(input)
-					if err != nil {
-						t.Fatalf("parseRasterColor(%q): %v", input, err)
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				actual := []uint8{got.R, got.G, got.B}
+				expected := []uint8{tc.want.R, tc.want.G, tc.want.B}
+				for channel := range actual {
+					delta := int(actual[channel]) - int(expected[channel])
+					if delta < -1 || delta > 1 {
+						t.Errorf("%s channel = %d, want %d (±1); full color %#v", []string{"red", "green", "blue"}[channel], actual[channel], expected[channel], got)
 					}
-					for channel, pair := range map[string][2]uint8{
-						"red": {got.R, tc.want.R},
-						"green": {got.G, tc.want.G},
-						"blue": {got.B, tc.want.B},
-					} {
-						delta := int(pair[0]) - int(pair[1])
-						if delta < -1 || delta > 1 {
-							t.Errorf("%s channel = %d, want %d (±1); full color %#v", channel, pair[0], pair[1], got)
-						}
-					}
-					if got.A != 255 {
-						t.Errorf("alpha = %d, want 255", got.A)
-					}
-				})
+				}
+				if got.A != 255 {
+					t.Errorf("alpha = %d, want 255", got.A)
+				}
 			}
 		})
 	}
