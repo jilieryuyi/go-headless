@@ -12122,6 +12122,11 @@ func TestCSSViewportNestedMediaConditionOperatorPrecedence(t *testing.T) {
 		{name: "nested disjunction matches second alternative", query: "screen and ((min-width: 900px) or (orientation: landscape))", want: true},
 		{name: "nested disjunction rejects both alternatives", query: "screen and ((min-width: 900px) or (orientation: portrait))", want: false},
 		{name: "mixed and or at same level is invalid", query: "screen and ((min-width: 600px) and (orientation: landscape) or (color: 8))", want: false},
+		{name: "comments separate nested conjunction and disjunction", query: "screen and ((min-width: 600px)/* left */and/* middle */((orientation: landscape)/* or */or/* right */(color: 8)))", want: true},
+		{name: "comments preserve false nested conjunction", query: "screen and ((min-width: 900px)/* left */and/* middle */((orientation: landscape)/* or */or/* right */(color: 8)))", want: false},
+		{name: "comments preserve second disjunction alternative", query: "screen and ((min-width: 900px)/* separator */or/* separator */(orientation: landscape))", want: true},
+		{name: "comments do not legalize mixed same-level operators", query: "screen and ((min-width: 600px)/* conjunction */and/* disjunction */(orientation: landscape)/* disjunction */or/* final */(color: 8))", want: false},
+		{name: "comments inside nested feature names preserve matching", query: "screen and ((min-width: 600px) and ((orient/* feature */ation: landscape) or (color: 8)))", want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := stylesheetMediaAppliesForViewport(tc.query, 800, 600); got != tc.want {
