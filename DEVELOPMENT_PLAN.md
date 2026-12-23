@@ -16026,3 +16026,5 @@ Implementation progress: the reported discrepancies were reproduced exactly by t
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: pixel-partition and clip-boundary stability regression added for three thinness/coordinate cases and both winding directions; user-local validation pending.
+
+Validation note (2026-12-24): the latest reported failure output still prints the pre-correction nominal-area expectations (3.75e-10 and 3.750000000000001e-06). The current main version of raster_test.go computes both expected values from the stored float64 vertex deltas. Re-run after synchronizing the local checkout to the latest main commit; do not loosen the area tolerances to mask this stale-oracle output.
