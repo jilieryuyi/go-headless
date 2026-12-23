@@ -16477,7 +16477,9 @@ Implementation: `raster.go`, `raster_test.go`.
 - [x] Parse horizontal advances and left side bearings, including shared trailing advances.
 - [x] User reports full-suite validation passed for horizontal metrics.
 - [x] Parse simple TrueType glyf outlines, short/long loca offsets, repeated flags and coordinate deltas; skip hint instructions.
-- [ ] Await local full-suite validation for simple outlines.
-- [ ] Implement composite glyphs, then general-purpose shaping and rasterization.
+- [x] User reports full-suite validation passed for simple outlines.
+- [x] Implement bounded recursive composite glyphs with XY offsets, scale and matrix transforms; reject cycles and unsupported point matching.
+- [ ] Await local full-suite validation for composite glyphs.
+- [ ] Implement point-matched components and general-purpose shaping and rasterization.
 - [ ] Support font collections and web fonts separately.
 - [x] Work on main; ignore CI.
