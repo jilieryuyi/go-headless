@@ -13782,13 +13782,32 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify numeric and percentage alpha values, zero/opaque endpoints, and high-value clamping.
 - [x] Assert alpha does not alter converted RGB channels.
 - [x] Reuse `raster_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression coverage committed; user-local execution pending. Stage 2090 marked validated from the user's full-suite pass.
+**Validation:** Regression coverage committed; user-reported full-suite pass (2026-12-23). Stage 2090 marked validated from the user's full-suite pass.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionAlphaIsIndependentOfColorSpace$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2092 — CSS color() missing-component semantics (2026-12-23)
+
+- [x] Record the user-reported full-suite success for Stage 2091 and close its validation.
+- [x] Add grouped coverage for `none` in each of the three channels across all supported RGB and XYZ color spaces.
+- [x] Verify each missing channel is equivalent to an explicit zero channel in standalone raster conversion.
+- [x] Verify `none` alpha is equivalent to zero alpha.
+- [x] Reuse `raster_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression coverage committed; user-local execution pending. Stage 2091 marked validated from the user's full-suite pass.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionNoneComponentsResolveToZero$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
