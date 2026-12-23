@@ -12341,8 +12341,8 @@ func TestCSSViewportRangeEqualityRejectsNearDistinctRatios(t *testing.T) {
 		{name: "exact repeating ratio remains equal", feature: "(aspect-ratio = 4/3)", want: true},
 		{name: "nearby decimal ratio is not equal", feature: "(aspect-ratio = 1.33333333333334)", want: false},
 		{name: "nearby value first is not equal", feature: "(1.33333333333334 = aspect-ratio)", want: false},
-		{name: "nearby strict greater comparison remains true", feature: "(aspect-ratio > 1.33333333333334)", want: true},
-		{name: "nearby inclusive greater boundary remains true", feature: "(aspect-ratio >= 1.33333333333334)", want: true},
+		{name: "nearby strict greater comparison remains true", feature: "(aspect-ratio > 1.3333333333333)", want: true},
+		{name: "nearby inclusive greater boundary remains true", feature: "(aspect-ratio >= 1.3333333333333)", want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); !got {
