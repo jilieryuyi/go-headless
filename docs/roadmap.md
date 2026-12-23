@@ -16519,10 +16519,20 @@ Implementation: font_shaper.go, font_test.go.
 - [x] Produce baseline-relative 4x4 supersampled nonzero-winding alpha masks.
 - [x] Enforce outline, image and work budgets; return errors for unsupported or invalid data.
 - [x] Add synthetic outline mask regression in existing font_test.go.
-- [ ] Await user-local full-suite validation.
-- [ ] Add broader contour, hole and end-to-end screenshot regression coverage.
+- [x] User reports full-suite validation passed for initial rasterization.
+- [x] Add opposite-winding hole and PNG compositing regression coverage (local validation pending).
+- [ ] Add broader quadratic contour and page screenshot regression coverage.
 - [ ] Hinting, CFF, complex shaping and fallback remain separate tasks.
 - [x] Work on main; ignore CI.
 
 Implementation: font_raster.go, font_test.go.
 Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWithText.
+
+## Milestone 3 increment — raster regression coverage
+
+- [x] Record user-reported full-suite pass for initial SFNT rasterization.
+- [x] Add opposite-winding contour hole test using a synthetic TrueType glyph.
+- [x] Exercise SFNT mask through display-list compositing and PNG encode/decode.
+- [ ] Validate new regressions locally.
+- [ ] Add quadratic contour and full page screenshot integration coverage.
+- [x] Keep tests in existing font_test.go; work on main, ignore CI.
