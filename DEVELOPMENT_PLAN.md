@@ -16634,7 +16634,21 @@ Implementation progress: adds a direct zero-area invariant. A degenerate input p
 - [x] Return zero for NaN and positive/negative infinity in either coordinate.
 - [x] Add regression cases for all six non-finite coordinate combinations, with and without clipping planes.
 - [x] Keep regression coverage in the existing `raster_test.go`; no additional test file.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: `big.Rat.SetFloat64` cannot represent NaN or infinities and returns nil for those inputs. The exact clipping helper now rejects such vertices before constructing rational points, preventing invalid rational state and potential nil dereferences. This makes the fallback's invalid-coordinate behavior explicit and consistent with the float polygon clipping helper.
+
+
+## Stage 2310 — Preserve saturated coverage for extreme finite exact areas (2026-12-24)
+
+- [x] Saturate positive exact areas that overflow float64 conversion to the helper's normalized maximum coverage of 1.
+- [x] Keep NaN and negative-infinity conversion guards explicit.
+- [x] Test an unclipped MaxFloat64-scale triangle in both winding directions.
+- [x] Test exact clipping of the huge finite triangle to a unit square.
+- [x] Test the smallest-subnormal triangle, whose area correctly rounds to zero in float64.
+- [x] Reuse the existing `raster_test.go`; no additional test file.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: the exact shoelace sum is finite as a rational even when its float64 conversion overflows. Since this helper returns normalized coverage capped at one, positive overflow must saturate to one rather than be treated as invalid zero area. The regression also checks that clipping huge finite input coordinates to a small viewport still yields the exact bounded area, while a mathematically positive subnormal-scale area may round to zero at the float64 API boundary.
