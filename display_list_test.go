@@ -1301,9 +1301,9 @@ background-size:1px 1px,2px 1px}
 	if err != nil { t.Fatal(err) }
 	node := doc.QuerySelector("#tile").node
 	front := image.NewRGBA(image.Rect(0, 0, 1, 1))
-	front.SetNRGBA(0, 0, color.NRGBA{R: 255, A: 128})
+	front.Set(0, 0, color.NRGBA{R: 255, A: 128})
 	back := image.NewRGBA(image.Rect(0, 0, 1, 1))
-	back.SetNRGBA(0, 0, color.NRGBA{B: 255, A: 128})
+	back.Set(0, 0, color.NRGBA{B: 255, A: 128})
 	doc.setBackgroundImageResource(node, front)
 	doc.setBackgroundImageResource(node, back)
 
@@ -1354,9 +1354,9 @@ background-clip:content-box,padding-box}
 	if err != nil { t.Fatal(err) }
 	node := doc.QuerySelector("#tile").node
 	front := image.NewRGBA(image.Rect(0, 0, 1, 1))
-	front.SetNRGBA(0, 0, color.NRGBA{R: 255, A: 128})
+	front.Set(0, 0, color.NRGBA{R: 255, A: 128})
 	back := image.NewRGBA(image.Rect(0, 0, 1, 1))
-	back.SetNRGBA(0, 0, color.NRGBA{B: 255, A: 128})
+	back.Set(0, 0, color.NRGBA{B: 255, A: 128})
 	doc.setBackgroundImageResource(node, front)
 	doc.setBackgroundImageResource(node, back)
 
