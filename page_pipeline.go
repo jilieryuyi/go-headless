@@ -957,6 +957,25 @@ func cssViewportDeviceFeatureAlias(name string) string {
 	}
 }
 
+// cssViewportIntegerRangeCanEvaluate validates a chained range expression
+// whose middle operand is one of the integer-valued display media features.
+// Keep this syntax check independent from the feature's current value: a
+// supported feature remains syntactically valid even when the range is false.
+func cssViewportIntegerRangeCanEvaluate(fields []string) bool {
+	if len(fields) != 5 {
+		return false
+	}
+	if _, _, ok := cssViewportDisplayFeatureName(fields[2]); !ok {
+		return false
+	}
+	if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
+		return false
+	}
+	_, lowerOK := cssViewportMediaInteger(fields[2], fields[0])
+	_, upperOK := cssViewportMediaInteger(fields[2], fields[4])
+	return lowerOK && upperOK
+}
+
 func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
 		return false
@@ -1114,13 +1133,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return lowerOK && upperOK && width > 0 && height > 0
 	}
 	if len(fields) == 5 {
-		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
-				return false
-			}
-			_, lowerOK := cssViewportMediaInteger(fields[2], fields[0])
-			_, upperOK := cssViewportMediaInteger(fields[2], fields[4])
-			return lowerOK && upperOK
+		if _, _, isIntegerDisplayFeature := cssViewportDisplayFeatureName(fields[2]); isIntegerDisplayFeature {
+			return cssViewportIntegerRangeCanEvaluate(fields)
 		}
 	}
 	if len(fields) == 5 && fields[2] == "resolution" {
