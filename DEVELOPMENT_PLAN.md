@@ -17214,3 +17214,16 @@ Implementation progress: test expectation corrected for both diagonal orientatio
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: test expectation corrected; validation pending. At these ULP-spaced scales, the two endpoint samples are also outer square corners and are not governed solely by shared-edge ownership. The midpoint remains the decisive crack/overlap invariant.
+
+## Stage 2353 — Verify sloped shared-edge ownership across the float exponent range (2026-12-24)
+
+- [x] Mark Stage 2352 verified from the user's full-suite feedback.
+- [x] Add a non-axis-aligned shared-edge fixture with three strict-interior sample points.
+- [x] Sweep binary scales from 2^-500 through 2^500 in deterministic exponent steps.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles and assert exactly one owner at every shared-edge sample.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: adds 1,224 ownership combinations over 41 exponent scales, three points per shared edge, and all independent vertex orderings. Unlike the square fixtures, the shared edge is sloped, so the regression also exercises the top-left direction predicate for non-horizontal, non-vertical boundaries.
+
