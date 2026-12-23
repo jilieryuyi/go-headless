@@ -13851,3 +13851,41 @@ func TestCSSViewportMediaMalformedParenthesisBoundaries(t *testing.T) {
 		})
 	}
 }
+
+func TestCSSViewportRangeComparisonOperatorBoundaries(t *testing.T) {
+	tests := []struct { name, query string; width, height int; want bool }{
+		{name: "greater than", query: "(width > 600px)", width: 601, height: 800, want: true},
+		{name: "greater than excludes equality", query: "(width > 600px)", width: 600, height: 800, want: false},
+		{name: "greater than or equal includes equality", query: "(width >= 600px)", width: 600, height: 800, want: true},
+		{name: "less than", query: "(width < 600px)", width: 599, height: 800, want: true},
+		{name: "less than excludes equality", query: "(width < 600px)", width: 600, height: 800, want: false},
+		{name: "less than or equal includes equality", query: "(width <= 600px)", width: 600, height: 800, want: true},
+		{name: "equality", query: "(width = 600px)", width: 600, height: 800, want: true},
+		{name: "equality rejects adjacent value", query: "(width = 600px)", width: 601, height: 800, want: false},
+		{name: "reversed greater than", query: "(600px < width)", width: 601, height: 800, want: true},
+		{name: "reversed greater than or equal", query: "(600px <= width)", width: 600, height: 800, want: true},
+		{name: "reversed less than", query: "(600px > width)", width: 599, height: 800, want: true},
+		{name: "reversed less than or equal", query: "(600px >= width)", width: 600, height: 800, want: true},
+		{name: "reversed equality", query: "(600px = width)", width: 600, height: 800, want: true},
+		{name: "chained open interval", query: "(600px < width < 1200px)", width: 900, height: 800, want: true},
+		{name: "chained lower boundary is strict", query: "(600px < width < 1200px)", width: 600, height: 800, want: false},
+		{name: "chained upper boundary is strict", query: "(600px < width < 1200px)", width: 1200, height: 800, want: false},
+		{name: "chained reversed interval", query: "(1200px > width > 600px)", width: 900, height: 800, want: true},
+		{name: "chained inclusive interval", query: "(600px <= width <= 1200px)", width: 600, height: 800, want: true},
+		{name: "chained mixed inclusive interval", query: "(600px < width <= 1200px)", width: 1200, height: 800, want: true},
+		{name: "height comparison", query: "(height >= 800px)", width: 600, height: 800, want: true},
+		{name: "unsupported not-equal operator", query: "(width != 600px)", width: 601, height: 800, want: false},
+		{name: "unsupported double-equal operator", query: "(width == 600px)", width: 600, height: 800, want: false},
+		{name: "unsupported chained equality", query: "(600px = width = 1200px)", width: 900, height: 800, want: false},
+		{name: "non-finite lower bound", query: "(NaNpx < width < 1200px)", width: 900, height: 800, want: false},
+		{name: "zero viewport dimension fails closed", query: "(width >= 0px)", width: 0, height: 800, want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			query := "screen and " + tt.query
+			if got := stylesheetMediaAppliesForViewport(query, tt.width, tt.height); got != tt.want {
+				t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %t, want %t", query, tt.width, tt.height, got, tt.want)
+			}
+		})
+	}
+}
