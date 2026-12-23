@@ -13612,3 +13612,21 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterOKLabOKLCHNeutralRamp$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Follow-up build-fix — perceptual color test declarations (2026-12-23)
+
+- [x] Rewrite the OKLab neutral-ramp test with an explicit named sample type and independently declared slice.
+- [x] Rewrite the cross-model Lab/OKLab sample test with explicit sample fields and straightforward channel comparisons.
+- [x] Preserve all seven neutral-ramp cases and all sixteen cross-model input representations.
+- [x] Remove nested elided map-value literals from the cross-model assertion.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Test declarations simplified and committed; awaiting user-local execution.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^(TestParseRasterOKLabOKLCHNeutralRamp|TestParseRasterLabAndOKLabEquivalentColorSamples)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
