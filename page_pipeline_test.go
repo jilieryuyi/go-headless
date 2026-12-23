@@ -1349,7 +1349,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 	})
 
 	t.Run("maximum allowed nesting depth", func(t *testing.T) {
-		hits := 0
+		var hits atomic.Int32
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path == "/" {
 				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/css/0.css">`))
@@ -1357,7 +1357,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 			}
 			n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/css/"), ".css"))
 			if err != nil { http.NotFound(w, r); return }
-			hits++
+			hits.Add(1)
 			if n < maxCSSImportDepth {
 				_, _ = w.Write([]byte(`@import "`+strconv.Itoa(n+1)+`.css";`))
 				return
@@ -1370,8 +1370,8 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 			t.Fatalf("Navigate at maximum allowed depth: %v", err)
 		}
-		if want := maxCSSImportDepth; hits != want {
-			t.Errorf("stylesheet requests at maximum depth = %d, want %d", hits, want)
+		if want := int32(maxCSSImportDepth); hits.Load() != want {
+			t.Errorf("stylesheet requests at maximum depth = %d, want %d", hits.Load(), want)
 		}
 	})
 
@@ -1398,7 +1398,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}
 	})
 
-	 t.Run("maximum allowed import count", func(t *testing.T) {
+	t.Run("maximum allowed import count", func(t *testing.T) {
 		var imports strings.Builder
 		for i := 0; i < maxCSSImportCount; i++ {
 			imports.WriteString(`@import "`)
@@ -1424,7 +1424,7 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 			t.Fatalf("Navigate at maximum allowed import count: %v", err)
 		}
-		if want := maxCSSImportCount; hits != want {
+		if want := int32(maxCSSImportCount); hits.Load() != want {
 			t.Errorf("import requests at maximum count = %d, want %d", hits, want)
 		}
 	})
