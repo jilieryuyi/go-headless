@@ -17177,3 +17177,15 @@ Implementation progress: adds 108 ordering/sample combinations to protect the ha
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: 100% test implementation; validation pending. This stage extends ordinary small/large scale coverage with adjacent representable coordinates, where edge products may underflow and coordinate spacing changes at binade boundaries. It checks that the shared edge still has exactly one owner for both diagonal orientations, including the shared endpoints and midpoint, regardless of either triangle's vertex ordering.
+
+
+## Stage 2350 — Correct shared-edge endpoint expectations under the half-open rule (2026-12-24)
+
+- [x] Diagnose the reported failure at the two outer square corners shared with the diagonal.
+- [x] Restrict the exactly-one-owner assertion to strict interior samples of the shared diagonal.
+- [x] Add explicit assertions that both outer-boundary endpoints are excluded by the half-open top-left rule for this tessellation.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: test expectation corrected; validation pending. The reported false/false result at (0,4) and (4,0) is the expected treatment of outer-boundary vertices, not a crack along the strict interior of the shared diagonal.
