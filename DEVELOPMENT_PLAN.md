@@ -9173,7 +9173,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Apply the same range-bound parsing to chained width/height comparisons while preserving operator direction and viewport-dimension checks.
 - [x] Add direct regression coverage for reversed width/height comparisons and matching/non-matching chained ranges in the existing `page_pipeline_test.go`; no new test file.
 - [x] Commit implementation and regression tests directly to `main`.
-- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted.; do not infer test success from the code changes.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted.
 - Ignore all CI results.
 
 PowerShell verification:
@@ -9191,7 +9191,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Remove the 2ms setup timeout from `TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce`; the test must observe the registered waiter before starting the competing notify operation, rather than intermittently losing the waiter to timeout before its first assertion.
 - [x] Keep both regression changes in existing module test files; no new test files.
 - [x] Commit all changes directly to `main`.
-- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted.. If the direct negative-range assertion still fails, trace the parser/evaluator boundary before changing CSS comparison semantics.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted.
 - Ignore all CI results.
 
 PowerShell verification:
