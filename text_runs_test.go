@@ -71,3 +71,13 @@ func TestDocumentTextRunsOmitsWhitespaceOutsideBody(t *testing.T) {
 		t.Fatalf("TextRuns included non-rendered html-level whitespace: %#v", runs)
 	}
 }
+
+
+func TestDocumentTextRunsOnlyTraversesBodyContent(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<!doctype html>\\n<html>\\n<head></head>\\n<body>body text</body>\\n</html>"))
+	if err != nil { t.Fatal(err) }
+	runs := doc.TextRuns()
+	if len(runs) != 1 || runs[0].Text != "body text" {
+		t.Fatalf("TextRuns = %#v, want only body text", runs)
+	}
+}
