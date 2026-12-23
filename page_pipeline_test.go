@@ -1620,6 +1620,43 @@ func TestCSSViewportDisplayFeatureMatchers(t *testing.T) {
 	}
 }
 
+
+func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		valid   bool
+	}{
+		{"(-1px < width < 900px)", true},
+		{"(-1px <= width <= 800px)", true},
+		{"(900px > width > 700px)", true},
+		{"(900px >= width >= 800px)", true},
+		{"(1/1 < aspect-ratio < 2/1)", true},
+		{"(2/1 > aspect-ratio >= 1/1)", false},
+		{"(0.5dppx < resolution < 2dppx)", true},
+		{"(2dppx > resolution >= 0.5dppx)", false},
+		{"(7 < color < 9)", true},
+		{"(9 > color >= 7)", false},
+		{"(900px > width < 700px)", false},
+		{"(900px >= width < 700px)", false},
+		{"(700px < width > 900px)", false},
+		{"(700px <= width > 900px)", false},
+		{"(700px = width < 900px)", false},
+		{"(700px < width = 900px)", false},
+		{"(700px == width == 900px)", false},
+		{"(700px < width < 900px < 1000px)", false},
+		{"(700px < width)", false},
+		{"(700px < unknown-feature < 900px)", false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != (tc.valid && cssViewportFeatureMatches(tc.feature, 800, 600)) {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.valid && cssViewportFeatureMatches(tc.feature, 800, 600))
+		}
+	}
+}
+
+
 func TestCSSViewportColorGamutMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
 		feature string
