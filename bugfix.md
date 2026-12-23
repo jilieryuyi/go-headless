@@ -5866,3 +5866,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Extend the existing `TestCSSBackgroundPositionValueValidation` table with `center center`, `center 10px`, and `10px center`. No new test file.
 - **Status:** Fix and regression cases committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2098 — Resolve reversed two-keyword background positions by axis
+
+- **Problem:** The two-value renderer treated the first token as horizontal and the second as vertical in every case. CSS also permits vertical-first keyword order, so values such as `center left` and `bottom center` positioned the image on the wrong axes.
+- **Fix:** Detect vertical-first keyword pairs and swap the tokens before calculating offsets. Keep `center` on the axis implied by its paired edge keyword.
+- **Coverage:** Add offset regressions for `center left`, `center right`, `bottom center`, and `top center` to the existing `display_list_test.go`; no new test file.
+- **Status:** Renderer correction and regression cases committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
