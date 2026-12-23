@@ -15096,3 +15096,13 @@ Implementation progress: 100%; validation: regression fix pending user verificat
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2188 — Enforce zero-area clips at the border-corner rasterizer boundary (2026-12-24)
+
+- [x] Retain the display-list dispatcher early-skip for non-sentinel zero-width/zero-height clips.
+- [x] Add a second defensive guard inside `rasterBorderCorner`, so zero-area clips cannot reach triangle coverage even if the rasterizer is called independently.
+- [ ] User-local verification pending: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user confirmation.
