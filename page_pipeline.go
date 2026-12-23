@@ -758,6 +758,26 @@ func cssViewportFeatureValue(name string, width, height int) (float64, bool) {
 	return 0, false
 }
 
+func isCSSViewportNumberToken(raw string) bool {
+	i := 0
+	if i < len(raw) && (raw[i] == '+' || raw[i] == '-') { i++ }
+	digits := 0
+	for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { i++; digits++ }
+	if i < len(raw) && raw[i] == '.' {
+		i++
+		for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { i++; digits++ }
+	}
+	if digits == 0 { return false }
+	if i < len(raw) && (raw[i] == 'e' || raw[i] == 'E') {
+		i++
+		if i < len(raw) && (raw[i] == '+' || raw[i] == '-') { i++ }
+		exponentDigits := 0
+		for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { i++; exponentDigits++ }
+		if exponentDigits == 0 { return false }
+	}
+	return i == len(raw)
+}
+
 func cssViewportLength(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
 	units := []struct { suffix string; factor float64 }{
@@ -767,7 +787,9 @@ func cssViewportLength(raw string) (float64, bool) {
 	}
 	for _, unit := range units {
 		if strings.HasSuffix(raw, unit.suffix) {
-			value, err := strconv.ParseFloat(strings.TrimSuffix(raw, unit.suffix), 64)
+			number := strings.TrimSuffix(raw, unit.suffix)
+			if !isCSSViewportNumberToken(number) { return 0, false }
+			value, err := strconv.ParseFloat(number, 64)
 			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
 			return value * unit.factor, true
 		}
