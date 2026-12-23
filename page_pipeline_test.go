@@ -1544,6 +1544,8 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
 	for _, tc := range []struct { media string; want bool }{
 		{"", true}, {"screen", true}, {"all", true},
+		{",print", false}, {"print,", false}, {"print,,", false},
+		{"print,,screen", true}, {",screen", true}, {"screen,,print", true},
 		{"only screen", true}, {"only print", false},
 		{"not print", true}, {"not screen", false}, {"not all", false},
 		{"not not screen", false}, {"not only screen", false},
@@ -1587,6 +1589,9 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		want bool
 	}{
 		{"screen and (min-width: 600px)", 800, 600, true},
+		{"print,,screen and (min-width: 600px)", 800, 600, true},
+		{",print", 800, 600, false},
+		{"print,", 800, 600, false},
 		{"screen   and\t(min-width: 600px)", 800, 600, true},
 		{"screen\tand   (min-width: 600px)  and\t(max-height: 700px)", 800, 600, true},
 		{"screen and (min-width: 600px) and (max-height: 500px)", 800, 600, false},
