@@ -12451,10 +12451,26 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support normalized color(a98-rgb r g b / alpha) using Adobe RGB gamma and D65 linear conversion to sRGB.
 - [x] Clip converted channels to the raster gamut; preserve alpha.
 - [x] Group valid and malformed regression cases in raster_test.go.
-- [ ] Await user-local full-suite validation.
+- [x] User-local full-suite validation passed.
 - [x] Work directly on main; ignore CI.
 
 **Validation:** Source and tests committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2016 — ProPhoto RGB raster colors (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2015.
+- [x] Support normalized color(prophoto-rgb r g b / alpha).
+- [x] Decode the ProPhoto transfer curve and convert D50 primaries to sRGB D65, clipping to raster gamut.
+- [x] Add grouped valid and malformed cases in raster_test.go, including the linear transfer toe.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Implementation and regression cases committed; no remote Go tests executed.
 
 ```powershell
 git pull --ff-only origin main
