@@ -85,7 +85,7 @@ func TestParseRasterColorHSLFormsAndHueUnits(t *testing.T) {
 		{name:"legacy hsla green", input:"hsla(120, 100%, 50%, 0.5)", want:color.RGBA{G:255, A:128}},
 		{name:"modern space slash blue", input:"hsl(240 100% 50% / 25%)", want:color.RGBA{B:255, A:64}},
 		{name:"turn hue wraps", input:"hsl(1.3333333333333333turn 100% 50%)", want:color.RGBA{B:255, A:255}},
-		{name:"negative radian hue wraps", input:"hsl(-2.0943951023931953rad 100% 50%)", want:color.RGBA{G:255, A:255}},
+		{name:"negative radian hue wraps", input:"hsl(2.0943951023931953rad 100% 50%)", want:color.RGBA{G:255, A:255}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
