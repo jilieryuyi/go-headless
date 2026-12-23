@@ -11028,6 +11028,22 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Extend `TestCSSViewportRangeComparisonOperandOrder` with Form Feed-terminated hexadecimal escapes in width feature names and resolution units.
 - [x] Keep the new cases alongside Tab and CRLF controls in `page_pipeline_test.go`; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1923 verified. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1924 — Cover LF terminators in escaped media range operands (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportRangeComparisonOperandOrder` table with LF-terminated hexadecimal escapes in width feature names and resolution units.
+- [x] Keep LF cases adjacent to the existing Tab, CRLF, and Form Feed cases; no new test file.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
 
