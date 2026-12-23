@@ -1394,14 +1394,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if rangeFields[0] == "resolution" {
 			bound, valid := cssViewportResolution(rangeFields[2])
-			// A negative <resolution> is a valid range boundary, but the
-			// resolution media feature is false when compared in the
-			// negative range. Zero remains a valid comparison boundary.
-			return valid && bound >= 0 && cssViewportCompare(1, rangeFields[1], bound)
+			// CSS MQ4 false-in-negative semantics are directional: comparisons
+			// against negative bounds using =, <, or <= are false, while >
+			// and >= retain their ordinary mathematical result.
+			return valid && cssViewportCompare(1, rangeFields[1], bound)
 		}
 		if rangeFields[2] == "resolution" {
 			bound, valid := cssViewportResolution(rangeFields[0])
-			return valid && bound >= 0 && cssViewportCompare(bound, rangeFields[1], 1)
+			return valid && cssViewportCompare(bound, rangeFields[1], 1)
 		}
 		if actual, ok := cssViewportDisplayFeatureValue(rangeFields[0]); ok {
 			bound, valid := cssViewportInteger(rangeFields[2])
@@ -1436,7 +1436,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
 		lower, lowerOK := cssViewportResolution(rangeFields[0])
 		upper, upperOK := cssViewportResolution(rangeFields[4])
-		return lowerOK && upperOK && lower >= 0 && upper >= 0 &&
+		return lowerOK && upperOK &&
 			cssViewportCompare(lower, rangeFields[1], 1) &&
 			cssViewportCompare(1, rangeFields[3], upper)
 	}
