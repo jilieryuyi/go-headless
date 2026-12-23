@@ -3447,3 +3447,62 @@ func TestEncodeJPEGWithText(t *testing.T) {
 	if img.Bounds().Dx() != 24 || img.Bounds().Dy() != 12 { t.Fatalf("bounds = %v", img.Bounds()) }
 	if _, err := EncodeJPEGWithText(list, BitmapFont{}); err != nil { t.Fatal(err) }
 }
+
+func TestPageScreenshotDispatchesConfiguredFormat(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		format OutputFormat
+		want string
+	}{
+		{name: "default JPEG", format: "", want: "jpeg"},
+		{name: "configured JPEG", format: FormatJPEG, want: "jpeg"},
+		{name: "configured PNG", format: FormatPNG, want: "png"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			page := &Page{
+				document: newDocument(),
+				renderConfig: RenderConfig{ViewportWidth: 2, ViewportHeight: 1, OutputFormat: tc.format, JPEGQuality: 100},
+			}
+			data, err := page.Screenshot()
+			if err != nil { t.Fatal(err) }
+			switch tc.want {
+			case "jpeg":
+				if _, err := jpeg.Decode(bytes.NewReader(data)); err != nil { t.Fatalf("expected JPEG: %v", err) }
+			case "png":
+				if _, err := png.Decode(bytes.NewReader(data)); err != nil { t.Fatalf("expected PNG: %v", err) }
+			}
+		})
+	}
+}
+
+func TestPageScreenshotWithTextDispatchesConfiguredFormat(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		format OutputFormat
+		decode func([]byte) error
+	}{
+		{name: "PNG", format: FormatPNG, decode: func(data []byte) error { _, err := png.Decode(bytes.NewReader(data)); return err }},
+		{name: "JPEG", format: FormatJPEG, decode: func(data []byte) error { _, err := jpeg.Decode(bytes.NewReader(data)); return err }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			page := &Page{
+				document: newDocument(),
+				renderConfig: RenderConfig{ViewportWidth: 2, ViewportHeight: 1, OutputFormat: tc.format, JPEGQuality: 100},
+			}
+			data, err := page.ScreenshotWithText(BitmapFont{}, BitmapFont{})
+			if err != nil { t.Fatal(err) }
+			if err := tc.decode(data); err != nil { t.Fatalf("decode %s screenshot: %v", tc.name, err) }
+		})
+	}
+}
+
+func TestPageScreenshotRejectsUnsupportedFormatAndNilPage(t *testing.T) {
+	page := &Page{document: newDocument(), renderConfig: RenderConfig{
+		ViewportWidth: 1, ViewportHeight: 1, OutputFormat: OutputFormat("webp"),
+	}}
+	if _, err := page.Screenshot(); err == nil { t.Fatal("Screenshot accepted unsupported format") }
+	if _, err := page.ScreenshotWithText(BitmapFont{}, BitmapFont{}); err == nil { t.Fatal("ScreenshotWithText accepted unsupported format") }
+	var nilPage *Page
+	if _, err := nilPage.Screenshot(); err == nil { t.Fatal("nil page Screenshot succeeded") }
+	if _, err := nilPage.ScreenshotWithText(BitmapFont{}, BitmapFont{}); err == nil { t.Fatal("nil page ScreenshotWithText succeeded") }
+}
