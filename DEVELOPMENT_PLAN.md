@@ -1,3 +1,17 @@
+## Stage 2462 — Verify exact subnormal samples on the positive-forty-five-thirds shared edge (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=45x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local full-suite verification; no test rerun requested.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user-local test feedback.
+
+---
+
 ## Stage 2461 — Verify exact subnormal samples on the positive-forty-four-thirds shared edge (2026-12-24)
 
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=44x/3.
@@ -8,7 +22,7 @@
 - [ ] Await user-local full-suite verification for Stages 2460–2461.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user-local test feedback.
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed: the user confirmed the complete Go test suite passed.
 
 ---
 
@@ -22,7 +36,7 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 - [ ] Await user-local full-suite verification; no test rerun requested.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user-local test feedback.
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed: the user confirmed the complete Go test suite passed.
 
 ---
 
