@@ -11319,3 +11319,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local retest; no Go tests run remotely.
+
+
+### Stage 1940 — Go 1.23-compatible exact resolution exponent parsing
+
+- [x] Replace resolution exponent parsing through `big.Rat.SetString` with explicit decimal-to-rational conversion, independent of toolchain-specific exponent support.
+- [x] Preserve valid `1e400dppx` and `1e-400dppx` operands while rejecting exponents outside [-400, 400].
+- [x] Reuse the existing resolution regression cases; no new test file.
+- [ ] Await user local focused/full test result.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local retest; no Go tests run remotely.
