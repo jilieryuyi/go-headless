@@ -405,6 +405,25 @@ func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, kee
 	if len(result) > 1 && result[0] == result[len(result)-1] {
 		result = result[:len(result)-1]
 	}
+	// Enforce this pass's half-plane invariant on every emitted point. In
+	// particular, retain exact boundary coordinates instead of allowing a
+	// rounded endpoint/intersection to sit one ULP beyond the clipping plane.
+	for i := range result {
+		value := coordinate(result[i])
+		if keepGreater && value < boundary {
+			if axis == 0 {
+				result[i].X = boundary
+			} else {
+				result[i].Y = boundary
+			}
+		} else if !keepGreater && value > boundary {
+			if axis == 0 {
+				result[i].X = boundary
+			} else {
+				result[i].Y = boundary
+			}
+		}
+	}
 	return result
 }
 
