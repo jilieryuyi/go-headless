@@ -13311,3 +13311,15 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionCaseInsensitiveAcrossSpaces$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Bugfix 2071 — Remove duplicate CSS color() missing-component test declaration (2026-12-23)
+
+- [x] Resolve the build failure caused by two declarations of `TestParseRasterColorFunctionMissingComponentsAcrossSpaces` in `raster_test.go`.
+- [x] Merge numeric and percentage channel equivalence cases, plus missing/zero/omitted alpha checks, into one table-driven test.
+- [x] Remove the later duplicate declaration while preserving the adjacent case-insensitive color() regression test.
+- [x] Keep all raster color tests grouped in the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Static inspection confirms exactly one declaration remains. Awaiting user-local `go test ./... -count=1 -v -timeout 300s`; CI intentionally ignored.
