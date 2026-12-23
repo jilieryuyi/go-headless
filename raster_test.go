@@ -4338,3 +4338,38 @@ func TestRasterizeBorderCornerFractionalClipUsesSubpixelCoverage(t *testing.T) {
 		}
 	}
 }
+
+
+func TestRasterizeBorderCornerFractionalClipHonorsHalfOpenEdges(t *testing.T) {
+	clips := []struct {
+		name string
+		clip Rect
+	}{
+		{name: "horizontal half pixel", clip: Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1}},
+		{name: "vertical half pixel", clip: Rect{X: 0, Y: 0.25, Width: 1, Height: 0.5}},
+	}
+	for _, tc := range clips {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 2, Height: 2},
+				Items: []PaintCommand{{
+					Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
+					ClipRect: tc.clip, Color: "red", BorderStyle: "solid",
+					BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := color.RGBA{R: 128, A: 128}
+			if got := img.RGBAAt(0, 0); got != want {
+				t.Errorf("partially clipped pixel = %#v, want %#v", got, want)
+			}
+			for _, point := range [][2]int{{1, 0}, {0, 1}, {1, 1}} {
+				if got := img.RGBAAt(point[0], point[1]); got.A != 0 {
+					t.Errorf("fractional clip escaped into (%d,%d): %#v", point[0], point[1], got)
+				}
+			}
+		})
+	}
+}
