@@ -15548,7 +15548,7 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 |---|---|---:|---|
 | Prevent empty comma-separated entries from matching as `all` | Implemented; local verification pending | 100% implementation | Empty entries are skipped; a truly empty media attribute keeps its default behavior. |
 | Cover leading, trailing, and repeated commas | Implemented; local verification pending | 100% implementation | Cases added to existing media-only and viewport test tables. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | User reported all tests passed after the stage changes; CI ignored. |
 
 - [Stage 1751 record](development/1751-css-media-empty-list-items.md)
 
