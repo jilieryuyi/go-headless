@@ -13301,10 +13301,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Record the user-reported full-suite pass for Stage 2069.
 - [x] Add one table-driven regression across all nine supported `color()` spaces, verifying mixed-case function/space identifiers and flexible whitespace produce the same RGBA result as canonical syntax.
 - [x] Keep coverage in the existing `raster_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** Regression committed; user-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
@@ -13319,10 +13319,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Merge numeric and percentage channel equivalence cases, plus missing/zero/omitted alpha checks, into one table-driven test.
 - [x] Remove the later duplicate declaration while preserving the adjacent case-insensitive color() regression test.
 - [x] Keep all raster color tests grouped in the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Static inspection confirms exactly one declaration remains. Awaiting user-local `go test ./... -count=1 -v -timeout 300s`; CI intentionally ignored.
+**Validation:** Static inspection confirms exactly one declaration remains. user-reported full-suite validation passed (2026-12-23); CI intentionally ignored.
 
 
 ### Bugfix 2072 — Restore missing newline between raster test functions (2026-12-23)
@@ -13330,10 +13330,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Fix the malformed closing-brace/function boundary at `raster_test.go:711`.
 - [x] Restore blank-line separation before `TestParseRasterLabMissingComponents`.
 - [x] Preserve both adjacent test bodies and keep tests grouped in `raster_test.go`.
-- [ ] Await user-local full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Inspected the reported source boundary and corrected the missing newline. Awaiting user-local `go test ./... -count=1 -v -timeout 300s`; CI intentionally ignored.
+**Validation:** Inspected the reported source boundary and corrected the missing newline. user-reported full-suite validation passed (2026-12-23); CI intentionally ignored.
 
 
 ### Stage 2073 — CSS color() channel arity and separator rejection (2026-12-23)
@@ -13341,10 +13341,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add table-driven rejection cases for zero, one, two, and four channels across all nine supported color spaces.
 - [x] Cover invalid comma-separated legacy syntax, missing/extra closing parentheses, and unsupported color-space identifiers.
 - [x] Keep coverage in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** Regression cases committed; user-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
