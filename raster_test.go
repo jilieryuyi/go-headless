@@ -1590,3 +1590,39 @@ func TestParseRasterXYZMissingComponents(t *testing.T) {
 		if gotNone != gotDefault { t.Errorf("none alpha %q = %#v, omitted alpha %q = %#v", withNone, gotNone, withoutAlpha, gotDefault) }
 	}
 }
+
+// TestParseRasterXYZNeutralGrayscaleRamp checks the neutral axis across
+// multiple encoded sRGB levels and all supported XYZ reference-white forms.
+func TestParseRasterXYZNeutralGrayscaleRamp(t *testing.T) {
+	for _, tc := range []struct {
+		name, input string
+		want uint8
+	}{
+		{"d65-32", "color(xyz-d65 0.013728440023 0.014443843596 0.015726890223)", 32},
+		{"alias-32", "color(xyz 0.013728440023 0.014443843596 0.015726890223)", 32},
+		{"d50-32", "color(xyz-d50 0.013927042872 0.014443843596 0.011919204174)", 32},
+		{"d65-64", "color(xyz-d65 0.048730082101 0.051269458374 0.055823724361)", 64},
+		{"alias-64", "color(xyz 0.048730082101 0.051269458374 0.055823724361)", 64},
+		{"d50-64", "color(xyz-d50 0.049435037153 0.051269458374 0.042308069745)", 64},
+		{"d65-128", "color(xyz-d65 0.205168929543 0.215860500114 0.235035388339)", 128},
+		{"alias-128", "color(xyz 0.205168929543 0.215860500114 0.235035388339)", 128},
+		{"d50-128", "color(xyz-d50 0.208137011420 0.215860500114 0.178130243299)", 128},
+		{"d65-188", "color(xyz-d65 0.477978491766 0.502886458033 0.547557862100)", 188},
+		{"alias-188", "color(xyz 0.477978491766 0.502886458033 0.547557862100)", 188},
+		{"d50-188", "color(xyz-d50 0.484893180564 0.502886458033 0.414986934033)", 188},
+		{"d65-225", "color(xyz-d65 0.715648988779 0.752942216776 0.819826073892)", 225},
+		{"alias-225", "color(xyz 0.715648988779 0.752942216776 0.819826073892)", 225},
+		{"d50-225", "color(xyz-d50 0.726001944260 0.752942216776 0.621335446706)", 225},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
+			if got != want {
+				t.Errorf("parseRasterColor(%q) = %#v, want neutral gray %#v", tc.input, got, want)
+			}
+		})
+	}
+}
