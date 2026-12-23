@@ -7780,7 +7780,8 @@ func TestRasterExactClippedPolygonAreaConservesULPSliverPartitions(t *testing.T)
 // TestRasterExactClippedPolygonAreaConservesTwoAxisGridPartitions verifies
 // that a tiny diagonal cap is conserved across a two-axis partition grid.
 func TestRasterExactClippedPolygonAreaConservesTwoAxisGridPartitions(t *testing.T) {
-	ulp := 0.5 - math.Nextafter(0.5, 0)
+	// Use the spacing above 0.5: the float64 binade boundary has half-sized spacing below it.
+	ulp := math.Nextafter(0.5, math.Inf(1)) - 0.5
 	for _, tc := range []struct {
 		name  string
 		steps float64
@@ -7894,7 +7895,8 @@ func TestRasterExactClippedPolygonAreaIgnoresRedundantClipPlanes(t *testing.T) {
 // that duplicate and nonrestrictive constraints do not disturb per-cell area
 // or total-area conservation when a ULP-scale cap is partitioned on both axes.
 func TestRasterExactClippedPolygonAreaConservesGridWithRedundantPlanes(t *testing.T) {
-	ulp := 0.5 - math.Nextafter(0.5, 0)
+	// Use the spacing above 0.5: the float64 binade boundary has half-sized spacing below it.
+	ulp := math.Nextafter(0.5, math.Inf(1)) - 0.5
 	for _, tc := range []struct {
 		name  string
 		steps float64
