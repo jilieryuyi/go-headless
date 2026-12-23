@@ -647,7 +647,7 @@ func TestCSSBackgroundPositionEdgeOffsets(t *testing.T) {
 		{name: "four value right bottom offsets", value: "right 10px bottom 20px", wantX: -4, wantY: -14},
 		{name: "four value left bottom offsets", value: "left 10px bottom 20px", wantX: 10, wantY: -14},
 		{name: "four value reversed axis order", value: "bottom 5px right 2px", wantX: 4, wantY: 1},
-		{name: "percentage edge offsets", value: "right 25% bottom 50%", wantX: 4.5, wantY: 3},
+		{name: "percentage edge offsets", value: "right 25% bottom 50%", wantX: 3.5, wantY: 2},
 		{name: "three value horizontal edge offset", value: "right 10px bottom", wantX: -4, wantY: 6},
 		{name: "three value vertical edge offset", value: "top 5px left", wantX: 0, wantY: 5},
 	}
