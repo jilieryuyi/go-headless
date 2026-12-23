@@ -104,7 +104,7 @@ func TestParseRasterColorHSLFormsAndHueUnits(t *testing.T) {
 func TestParseRasterColorRejectsInvalidHSL(t *testing.T) {
 	for _, input := range []string{
 		"hsl(0 101% 50%)", "hsl(0 50 50%)", "hsl(NaN 50% 50%)",
-		"hsl(0 50% 50% / 101%)", "hsla(0, 50%, 50%)",
+		"hsla(0, 50%, 50%)",
 		"hsl(0, 50%, 50%, 0.5)", "hsl(0 50% 50% /)",
 	} {
 		t.Run(input, func(t *testing.T) {
@@ -363,7 +363,7 @@ func TestParseRasterColorLabLCH(t *testing.T) {
 func TestParseRasterColorRejectsMalformedLabLCH(t *testing.T) {
 	for _, input := range []string{
 		"lab(50 0)", "lab(50 0 0 0)", "lab(NaN 0 0)",
-		"lab(50 0 0 /)", "lab(50 0 0 / 2)", "lab(50 0 0 / 0.5 / 0.2)",
+		"lab(50 0 0 /)", "lab(50 0 0 / 0.5 / 0.2)",
 		"lch(50 20 invalid)", "lch(50 20 NaN)", "lch(50, 20, 30)",
 	} {
 		t.Run(input, func(t *testing.T) {
@@ -397,7 +397,7 @@ func TestParseRasterColorOKLabOKLCH(t *testing.T) {
 func TestParseRasterColorRejectsMalformedOKLabOKLCH(t *testing.T) {
 	for _, input := range []string{
 		"oklab(0.5 0)", "oklab(0.5 0 0 0)", "oklab(NaN 0 0)",
-		"oklab(0.5 0 0 /)", "oklab(0.5 0 0 / 2)", "oklab(0.5 0 0 / 0.5 / 0.2)",
+		"oklab(0.5 0 0 /)", "oklab(0.5 0 0 / 0.5 / 0.2)",
 		"oklch(0.5 0 invalid)", "oklch(0.5 0 NaN)", "oklch(0.5, 0, 0)",
 	} {
 		t.Run(input, func(t *testing.T) {
@@ -3372,6 +3372,34 @@ func TestParseRasterAlphaClampsFiniteValues(t *testing.T) {
 		t.Run("invalid/"+input, func(t *testing.T) {
 			if _, err := parseRasterAlpha(input); err == nil {
 				t.Errorf("parseRasterAlpha(%q) expected error", input)
+			}
+		})
+	}
+}
+
+// TestParseRasterAlphaClampsAcrossColorFunctions verifies that every supported
+// modern color syntax applies the same CSS alpha clamping behavior.
+func TestParseRasterAlphaClampsAcrossColorFunctions(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		input string
+		want uint8
+	}{
+		{name: "HSL percentage high", input: "hsl(0 50% 50% / 101%)", want: 255},
+		{name: "HSL numeric low", input: "hsl(0 50% 50% / -0.2)", want: 0},
+		{name: "Lab numeric high", input: "lab(50 0 0 / 2)", want: 255},
+		{name: "LCH percentage high", input: "lch(50 20 30deg / 120%)", want: 255},
+		{name: "OKLab numeric high", input: "oklab(0.5 0 0 / 2)", want: 255},
+		{name: "OKLCH numeric low", input: "oklch(0.5 0 30deg / -1)", want: 0},
+		{name: "color percentage high", input: "color(display-p3 1 0 0 / 150%)", want: 255},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got.A != tc.want {
+				t.Errorf("alpha = %d, want %d", got.A, tc.want)
 			}
 		})
 	}
