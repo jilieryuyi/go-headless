@@ -967,6 +967,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "light" || value == "dark"
 		case "prefers-reduced-motion":
 			return value == "reduce" || value == "no-preference"
+		case "prefers-contrast":
+			return value == "no-preference" || value == "more" || value == "less" || value == "custom"
+		case "prefers-reduced-transparency":
+			return value == "reduce" || value == "no-preference"
+		case "forced-colors":
+			return value == "none" || value == "active"
+		case "inverted-colors":
+			return value == "none" || value == "inverted"
 		case "hover", "any-hover":
 			return value == "none" || value == "hover"
 		case "pointer", "any-pointer":
@@ -1092,6 +1100,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if name == "prefers-reduced-motion" {
 			return value == "no-preference"
+		}
+		// No platform accessibility/display preference bridge is wired into
+		// the headless renderer. These CSS initial preferences are deterministic.
+		if name == "prefers-contrast" || name == "prefers-reduced-transparency" {
+			return value == "no-preference"
+		}
+		if name == "forced-colors" || name == "inverted-colors" {
+			return value == "none"
 		}
 		// The headless renderer exposes no physical pointing or hover device.
 		// Keep the primary and any-device capabilities consistently absent.
