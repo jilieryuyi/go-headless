@@ -12158,3 +12158,40 @@ func TestCSSViewportRangeChainOperatorDirection(t *testing.T) {
 		})
 	}
 }
+
+// TestCSSViewportRangeChainDirectionAcrossFeatureFamilies keeps the MQ4
+// chained-range grammar consistent for ratios, resolutions, and integer features.
+func TestCSSViewportRangeChainDirectionAcrossFeatureFamilies(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		feature string
+		valid   bool
+		want    bool
+	}{
+		{name: "aspect ratio ascending", feature: "(1/1 < aspect-ratio < 2/1)", valid: true, want: true},
+		{name: "aspect ratio descending", feature: "(2/1 > aspect-ratio >= 1/1)", valid: true, want: true},
+		{name: "aspect ratio mixed direction", feature: "(2/1 > aspect-ratio < 1/1)", valid: false, want: false},
+		{name: "resolution ascending", feature: "(0.5dppx < resolution < 2dppx)", valid: true, want: true},
+		{name: "resolution descending", feature: "(2dppx > resolution >= 1dppx)", valid: true, want: true},
+		{name: "resolution mixed direction", feature: "(2dppx > resolution < 0.5dppx)", valid: false, want: false},
+		{name: "color depth ascending", feature: "(7 < color < 9)", valid: true, want: true},
+		{name: "color depth descending", feature: "(9 > color >= 7)", valid: true, want: true},
+		{name: "color depth mixed direction", feature: "(9 > color < 7)", valid: false, want: false},
+		{name: "viewport segments ascending", feature: "(0 < horizontal-viewport-segments <= 2)", valid: true, want: true},
+		{name: "viewport segments descending", feature: "(2 >= horizontal-viewport-segments > 0)", valid: true, want: true},
+		{name: "viewport segments mixed direction", feature: "(2 > horizontal-viewport-segments < 0)", valid: false, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
+			}
+			if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q, 800, 600) = %v, want %v", tc.feature, got, tc.want)
+			}
+			query := "screen and " + tc.feature
+			if got := stylesheetMediaAppliesForViewport(query, 800, 600); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", query, got, tc.want)
+			}
+		})
+	}
+}
