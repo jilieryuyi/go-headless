@@ -1982,6 +1982,40 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 	}
 }
 
+
+func TestCSSViewportLightLevelMediaFeature(t *testing.T) {
+	for _, tc := range []struct { media string; valid bool; match bool }{
+		{"(light-level: normal)", true, true},
+		{"(LIGHT-LEVEL: NORMAL)", true, true},
+		{"(light-level: dim)", true, false},
+		{"(light-level: washed)", true, false},
+		{"(light-level: invalid)", false, false},
+		{"(light-level)", false, false},
+		{"(min-light-level: normal)", false, false},
+		{"(light-level = normal)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"not (light-level: dim)", true},
+		{"not (light-level: normal)", false},
+		{"screen and (light-level: normal)", true},
+		{"screen and (light-level: washed)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestCSSViewportVideoColorGamutMediaFeature(t *testing.T) {
 	for _, tc := range []struct { media string; valid, match bool }{
 		{"(video-color-gamut: srgb)", true, true},
