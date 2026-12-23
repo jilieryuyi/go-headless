@@ -1185,11 +1185,10 @@ func (p *Page) WaitForSelector(ctx context.Context, selector string) (*Element, 
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		p.jsMu.Lock()
-		if p.closed {
-			p.jsMu.Unlock()
+		if p.isClosed() {
 			return nil, errors.New("goheadless: page is closed")
 		}
+		p.jsMu.Lock()
 		doc := p.document
 		var element *Element
 		if doc != nil {
@@ -1202,9 +1201,7 @@ func (p *Page) WaitForSelector(ctx context.Context, selector string) (*Element, 
 		timer := time.NewTimer(pollInterval)
 		select {
 		case <-ctx.Done():
-			if !timer.Stop() {
-				<-timer.C
-			}
+			timer.Stop()
 			return nil, ctx.Err()
 		case <-timer.C:
 		}
