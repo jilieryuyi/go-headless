@@ -6698,6 +6698,18 @@ func TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection(t *test
 			upper: -1,
 			want: -1,
 		},
+		{
+			name: "positive subnormal midpoint rounds to even upper",
+			lower: math.SmallestNonzeroFloat64,
+			upper: 2 * math.SmallestNonzeroFloat64,
+			want: 2 * math.SmallestNonzeroFloat64,
+		},
+		{
+			name: "negative subnormal midpoint rounds to even lower",
+			lower: -2 * math.SmallestNonzeroFloat64,
+			upper: -math.SmallestNonzeroFloat64,
+			want: -2 * math.SmallestNonzeroFloat64,
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
