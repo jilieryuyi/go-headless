@@ -12692,6 +12692,21 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reject mixed numeric and percentage channels in legacy comma-separated RGB/RGBA.
 - [x] Preserve mixed units in modern space-separated syntax.
 - [x] Add grouped regression tests in raster_test.go.
+- [x] User-local full-suite validation passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Source and regression cases committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2032 — CSS hexadecimal color digit validation
+
+- [x] Record user-local full-suite pass for Stage 2031.
+- [x] Require hexadecimal digits only in CSS hex colors, rejecting signs before decoding.
+- [x] Add grouped valid and invalid regressions in raster_test.go.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
