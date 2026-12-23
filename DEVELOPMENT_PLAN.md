@@ -15900,4 +15900,4 @@ Implementation progress: robust winding/degeneracy classification implemented; u
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: border-corner rectangle validation implemented; validation pending.
+Implementation progress: border-corner rasterization now reuses the existing shared paint/clip rectangle validators, avoiding duplicated validation logic; validation pending.
