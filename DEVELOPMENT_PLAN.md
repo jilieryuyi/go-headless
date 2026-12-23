@@ -10551,7 +10551,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Trace the reported Go build error at `page_pipeline.go:2292` to an over-escaped rune literal in the length-unit escape detector.
 - [x] Replace the escape check with `strings.IndexByte(unit, 92) >= 0`, avoiding backslash/rune literal escaping entirely.
 - [x] Commit the correction directly to `main`.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reported full-suite verification passed on 2026-12-23; Stage 1904 regression coverage is verified. CI ignored.
 
 PowerShell verification:
 
@@ -10660,7 +10660,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add independent assertions for media operator-boundary validation, media-list splitting, conjunction splitting, feature syntax validation, and feature matching for the escaped boolean feature query.
 - [x] Add independent checks for escaped range-unit decoding, range-length parsing, and five-token range parsing in the existing range-chain test.
 - [x] Keep all regression coverage in `page_pipeline_test.go`; no new test file.
-- [ ] Run focused and full local Go tests and use the first failing stage to make the next production fix — awaiting user output; CI ignored.
+- [x] User reported full-suite verification passed on 2026-12-23; all Stage 1905 stage-isolation assertions passed. CI ignored.
 
 Details: [Stage 1905 record](docs/development/1905-isolate-escaped-media-feature-evaluation.md).
 
@@ -10669,5 +10669,24 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run 'TestCSSViewportRangeChainOperatorValidation|TestCSSViewportMediaTypeWithNestedConditions' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1906 — Cover escaped media types and query modifiers (2026-12-23)
+
+- [x] Mark Stages 1904–1905 verified from the user's full-suite pass feedback.
+- [x] Add escaped `screen`, `print`, and `all` media type cases.
+- [x] Add escaped `only` and `not` modifier cases, including both negation outcomes.
+- [x] Cover escaped media type plus viewport-feature conjunction.
+- [x] Keep all cases in the existing `TestCSSViewportMediaListModifierCombinations` table; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+Details: [Stage 1906 record](docs/development/1906-escaped-media-types-and-modifiers.md).
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
