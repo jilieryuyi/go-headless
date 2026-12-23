@@ -15737,7 +15737,18 @@ Implementation progress: end-to-end raster output permutation regression added; 
 - [x] Construct counter-clockwise triangles on opposite sides of each shared edge.
 - [x] Assert the shared-edge midpoint is owned by exactly one triangle, preventing cracks and double compositing.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: shared-edge top-left ownership regression added across multiple edge orientations; user-confirmed full-suite validation passed.
+
+## Stage 2241 — Make top-left triangle edge classification scale invariant (2026-12-24)
+
+- [x] Remove the fixed absolute epsilon from signed edge-function classification.
+- [x] Use exact zero for the top-left tie-break so resizing geometry does not change edge ownership.
+- [x] Add coverage regressions for identical triangle geometry across six orders of magnitude.
+- [x] Reuse the existing `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: shared-edge top-left ownership regression added across multiple edge orientations; implementation 100%, user-local validation pending.
+Implementation progress: top-left classification now uses scale-independent signed-edge comparisons and exact horizontal-edge detection; user-local validation pending.
