@@ -1090,7 +1090,7 @@ background-attachment:fixed,scroll;background-repeat:no-repeat;background-size:2
 func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><body style="margin: 0">
-<div style="width: 20px; height: 20px; padding: 5px; overflow: hidden; background-color: red">
+<div style="width: 20px; height: 20px; padding: 5px; border-right-width: 5px; border-right-color: red; overflow: hidden; background-color: red">
   <div style="width: 40px; height: 40px; background-color: blue"></div>
 </div>
 </body></html>`))
@@ -1121,12 +1121,12 @@ func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.
 	pixels, err := RasterizeDisplayList(list)
 	if err != nil { t.Fatal(err) }
 	inside := color.RGBAModel.Convert(pixels.At(29, 29)).(color.RGBA)
-	outside := color.RGBAModel.Convert(pixels.At(30, 15)).(color.RGBA)
+	outside := color.RGBAModel.Convert(pixels.At(32, 15)).(color.RGBA)
 	if inside.B == 0 || inside.R != 0 {
 		t.Fatalf("pixel inside overflow clip = %#v, want blue descendant", inside)
 	}
 	if outside.R == 0 || outside.B != 0 {
-		t.Fatalf("pixel outside overflow clip = %#v, want unclobbered red parent", outside)
+		t.Fatalf("pixel beyond overflow clip = %#v, want the parent's visible right border", outside)
 	}
 }
 
