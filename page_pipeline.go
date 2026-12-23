@@ -645,8 +645,16 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		if len(fields) > 0 && fields[0] == "not" {
 			negated = true
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
+			fields = strings.Fields(clause)
+			// A query modifier cannot be repeated or nested before a media
+			// type. Treat malformed modifier sequences as invalid, not as a
+			// negated unknown media type (which would incorrectly match).
+			if len(fields) == 0 || fields[0] == "not" || fields[0] == "only" { continue }
 		} else if len(fields) > 0 && fields[0] == "only" {
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
+			fields = strings.Fields(clause)
+			// "only" qualifies a media type, not a feature-only query.
+			if len(fields) == 0 || strings.HasPrefix(clause, "(") { continue }
 		}
 		if clause == "" { continue }
 		parts := splitCSSMediaAnd(clause)
