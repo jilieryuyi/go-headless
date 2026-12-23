@@ -722,10 +722,10 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 			}
 			negated := false
 		negateFirstFeature := false
-		fields := strings.Fields(clause)
-		if len(fields) > 0 && strings.EqualFold(fields[0], "not") {
-			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
-			fields = strings.Fields(clause)
+		modifier, remainder, hasModifier := cssMediaLeadingIdentifier(clause)
+		if hasModifier && modifier == "not" {
+			clause = remainder
+			fields := strings.Fields(clause)
 			if len(fields) > 0 && strings.HasPrefix(clause, "(") {
 				// A parenthesized media feature retains the legacy feature-level
 				// behavior. A parenthesized media condition is a complete MQ4
@@ -753,11 +753,17 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 				// A query modifier cannot be repeated or nested before a media
 				// type. Treat malformed modifier sequences as invalid, not as
 				// a negated unknown media type (which would incorrectly match).
-				if len(fields) == 0 || strings.EqualFold(fields[0], "not") || fields[0] == "only" { continue }
+				if len(fields) == 0 {
+					continue
+				}
+				nextModifier, _, nextOK := cssMediaLeadingIdentifier(clause)
+				if nextOK && (nextModifier == "not" || nextModifier == "only") {
+					continue
+				}
 			}
-		} else if len(fields) > 0 && fields[0] == "only" {
-			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
-			fields = strings.Fields(clause)
+		} else if hasModifier && modifier == "only" {
+			clause = remainder
+			fields := strings.Fields(clause)
 			// "only" qualifies a media type, not a feature-only query.
 			if len(fields) == 0 || strings.HasPrefix(clause, "(") { continue }
 		}
@@ -900,6 +906,22 @@ func cssViewportRangeFeatureName(name string) bool {
 		_, _, ok := cssViewportDisplayFeatureName(name)
 		return ok
 	}
+}
+
+// cssMediaLeadingIdentifier decodes the first CSS identifier token and
+// returns the remaining source. Media-query modifiers are identifiers too,
+// so escaped spellings of "not" and "only" must be recognized.
+func cssMediaLeadingIdentifier(raw string) (string, string, bool) {
+	fields := strings.Fields(raw)
+	if len(fields) == 0 {
+		return "", raw, false
+	}
+	token := fields[0]
+	decoded, ok := decodeCSSIdentifier(token)
+	if !ok {
+		return "", raw, false
+	}
+	return strings.ToLower(decoded), strings.TrimSpace(strings.TrimPrefix(raw, token)), true
 }
 
 func isCSSMediaType(mediaType string) bool {
