@@ -5301,5 +5301,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Stage 1925 tests six-digit escapes in range feature identifiers and resolution units, plus a seventh-hex-digit boundary.
 - **Expected behavior:** CSS hexadecimal escapes consume no more than six hexadecimal digits. A following seventh hex digit belongs to subsequent identifier content and must not be swallowed into the escape.
 - **Files:** Existing `page_pipeline_test.go`; no new test file.
+- **Validation:** User reports the full suite passed: `go test ./... -count=1 -v -timeout 300s`. Verified.
+- **CI:** Ignored.
+
+
+### BF-209 — Invalid Unicode code points in CSS media-range escapes
+
+- **Coverage:** Stage 1926 adds null, surrogate, and out-of-range code point escapes in media-range feature identifiers and resolution units.
+- **Expected behavior:** CSS escape preprocessing must replace null, surrogate, and values above `U+10FFFF` with the replacement character; these sequences must not alias valid ASCII feature names or units.
+- **Files:** Existing `page_pipeline_test.go`; no new test file.
 - **Validation:** Awaiting user focused/full Go test output.
 - **CI:** Ignored.
