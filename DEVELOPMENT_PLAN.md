@@ -15810,7 +15810,7 @@ Implementation progress: exact predicate fallback and focused regressions implem
 - [x] Add repeated four-plane clipping coverage for finite coordinates near 1e308, including finite vertices, containment, duplicate suppression, and idempotence.
 - [x] Add subnormal-coordinate clipping regression using the smallest positive float64.
 - [x] Reuse the existing raster.go and raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: interpolation guard and extreme-scale clipping regressions implemented; validation pending.
@@ -16070,11 +16070,11 @@ Implementation progress: changed the unconstrained intersection coordinate inter
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Preserve near-apex sliver area when clipping at large absolute coordinates | Implemented; user-local validation pending | 90% | `rasterTrianglePixelIntersectionArea` now translates triangle, pixel, and clip geometry into a local coordinate frame before polygon clipping and area accumulation. This prevents intersection coordinates near 1e9 from being rounded at the much coarser absolute-coordinate ULP before a tiny sliver is measured. The overflow-safe absolute-coordinate fallback remains for geometries that cannot share a finite local frame. Existing grouped regressions `TestRasterThinTriangleNearApexClipPreservesSliverArea` and `TestRasterThinTriangleNearApexPixelSplitConservesSliverArea` in `raster_test.go` cover both clip-cap area and left/right pixel-split conservation, including both windings. Commit: `4b6ad90`. Awaiting user-local focused and full-suite results; CI ignored.
+| Preserve near-apex sliver area when clipping at large absolute coordinates | Validated by user-local full suite | 100% | `rasterTrianglePixelIntersectionArea` now translates triangle, pixel, and clip geometry into a local coordinate frame before polygon clipping and area accumulation. This prevents intersection coordinates near 1e9 from being rounded at the much coarser absolute-coordinate ULP before a tiny sliver is measured. The overflow-safe absolute-coordinate fallback remains for geometries that cannot share a finite local frame. Existing grouped regressions `TestRasterThinTriangleNearApexClipPreservesSliverArea` and `TestRasterThinTriangleNearApexPixelSplitConservesSliverArea` in `raster_test.go` cover both clip-cap area and left/right pixel-split conservation, including both windings. Commit: `4b6ad90`. User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed. CI ignored.
 
 
 
-| Preserve large-coordinate near-apex sliver area through repeated clipping | Implemented; user-local validation pending | 95% | Follow-up to the local-coordinate change: the remaining discrepancy showed that a rounded crossing parameter followed by FMA could still lose low bits when constructing a tiny cap or clipping an already-clipped edge. `clipRasterPolygonAxis` now computes the crossing parameter and unconstrained intersection coordinate using exact rational arithmetic over the represented float64 inputs, rounding only the final coordinate back to float64. This is limited to actual clipping intersections; no new test file was added. Existing near-apex cap and pixel-split regressions remain the acceptance tests. Commit: `deeea88`. User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed. CI ignored.
+| Preserve large-coordinate near-apex sliver area through repeated clipping | Validated by user-local full suite | 100% | Follow-up to the local-coordinate change: the remaining discrepancy showed that a rounded crossing parameter followed by FMA could still lose low bits when constructing a tiny cap or clipping an already-clipped edge. `clipRasterPolygonAxis` now computes the crossing parameter and unconstrained intersection coordinate using exact rational arithmetic over the represented float64 inputs, rounding only the final coordinate back to float64. This is limited to actual clipping intersections; no new test file was added. Existing near-apex cap and pixel-split regressions remain the acceptance tests. Commit: `deeea88`. User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed. CI ignored.
 
 
 ## Stage 2268 — Lock down correctly rounded clipping intersections (2026-12-24)
