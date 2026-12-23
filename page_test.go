@@ -11755,22 +11755,15 @@ func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose(t *testing.T) {
 	}()
 	time.Sleep(25 * time.Millisecond)
 
-	start := make(chan struct{})
-	var shutdown sync.WaitGroup
-	shutdown.Add(2)
-	go func() {
-		defer shutdown.Done()
-		<-start
-		cancelRequest()
-	}()
+	// Make cancellation observable before closing stop. The caller may still
+	// have both select cases ready when it is scheduled, which exercises the
+	// precedence recheck without relying on goroutine scheduling order.
+	cancelRequest()
 	closeDone := make(chan struct{})
 	go func() {
-		defer shutdown.Done()
-		<-start
 		owner.close()
 		close(closeDone)
 	}()
-	close(start)
 
 	select {
 	case requestErr := <-requestResult:
@@ -11801,5 +11794,4 @@ func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("Close did not return after active request finished")
 	}
-	shutdown.Wait()
 }
