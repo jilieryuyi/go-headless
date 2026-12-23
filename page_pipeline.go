@@ -698,20 +698,20 @@ func cssMediaIdentifierStartBeforeComment(raw string, end int) int {
 	start := end
 	for start > 0 {
 		previous := raw[start-1]
-		if isCSSMediaIdentifierContinuation(previous) || previous == '\\\\' {
+		if isCSSMediaIdentifierContinuation(previous) || previous == '\\' {
 			start--
 			continue
 		}
 		if isCSSWhitespace(previous) {
 			whitespaceStart := start - 1
-			if previous == '\\n' && whitespaceStart > 0 && raw[whitespaceStart-1] == '\\r' {
+			if previous == '\n' && whitespaceStart > 0 && raw[whitespaceStart-1] == '\r' {
 				whitespaceStart--
 			}
 			digitStart := whitespaceStart
 			for digitStart > 0 && whitespaceStart-digitStart < 6 && isCSSHexDigit(raw[digitStart-1]) {
 				digitStart--
 			}
-			if digitStart > 0 && digitStart < whitespaceStart && raw[digitStart-1] == '\\\\' {
+			if digitStart > 0 && digitStart < whitespaceStart && raw[digitStart-1] == '\\' {
 				start = digitStart - 1
 				continue
 			}
