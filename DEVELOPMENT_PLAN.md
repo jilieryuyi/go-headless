@@ -9982,3 +9982,19 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1867 — Expand unavailable-value coverage for legacy device range aliases (2026-12-23)
+
+- [x] Add reversed `device-width` range coverage to verify alias recognition on either operand side.
+- [x] Add `min-device-width`, `device-height`, and `device-aspect-ratio` unavailable-value regressions.
+- [x] Reuse `TestCSSViewportNestedUnaryNotComposition` in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; do not claim tests passed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
