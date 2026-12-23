@@ -142,3 +142,24 @@ func TestFontLegacyKerning(t *testing.T) {
  }
  if _,err:=f.Kerning(4,0);err==nil{t.Fatal("accepted invalid glyph")}
 }
+
+func TestSFNTShaper(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[4:],800);binary.BigEndian.PutUint16(hhea[6:],uint16(65536-200));binary.BigEndian.PutUint16(hhea[34:],3)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],3)
+ hmtx:=make([]byte,12);for i:=0;i<3;i++{binary.BigEndian.PutUint16(hmtx[4*i:],500)}
+ cmap:=make([]byte,40);binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],10);binary.BigEndian.PutUint32(cmap[8:],12)
+ binary.BigEndian.PutUint16(cmap[12:],12);binary.BigEndian.PutUint32(cmap[16:],28);binary.BigEndian.PutUint32(cmap[24:],1)
+ binary.BigEndian.PutUint32(cmap[28:],65);binary.BigEndian.PutUint32(cmap[32:],66);binary.BigEndian.PutUint32(cmap[36:],1)
+ kern:=make([]byte,24);binary.BigEndian.PutUint16(kern[2:],1);binary.BigEndian.PutUint16(kern[6:],20);binary.BigEndian.PutUint16(kern[8:],1);binary.BigEndian.PutUint16(kern[10:],1);binary.BigEndian.PutUint16(kern[18:],1);binary.BigEndian.PutUint16(kern[20:],2);binary.BigEndian.PutUint16(kern[22:],65506)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx},{"cmap",cmap},{"kern",kern}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ s:=SFNTShaper{Font:f};style:=TextStyle{FontSize:"20px"}
+ shaped,err:=s.ShapeText("AB",style);if err!=nil{t.Fatal(err)}
+ if shaped.Ascent!=16||shaped.Descent!=4||len(shaped.Clusters)!=2||shaped.Clusters[0].Advance!=9.4||shaped.Clusters[1].Advance!=10{t.Fatalf("shaped=%+v",shaped)}
+ empty,err:=s.ShapeText("",style);if err!=nil||empty.Ascent!=16||len(empty.Clusters)!=0{t.Fatalf("empty=%+v err=%v",empty,err)}
+ if _,err=s.ShapeText("AB",TextStyle{FontSize:"bad"});err==nil{t.Fatal("accepted invalid size")}
+ if _,err=(SFNTShaper{}).ShapeText("AB",style);err==nil{t.Fatal("accepted nil font")}
+}
