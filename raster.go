@@ -234,6 +234,12 @@ func parseRasterColor(s string) (color.RGBA, error) {
 	}
 	if strings.HasPrefix(s, "#") {
 		h := s[1:]
+		// ParseUint accepts a leading plus; CSS hex colors contain only hex digits.
+		for _, ch := range h {
+			if !(ch >= '0' && ch <= '9' || ch >= 'a' && ch <= 'f') {
+				return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+			}
+		}
 		if len(h) == 3 || len(h) == 4 {
 			var a [4]uint8
 			for i, ch := range h {
