@@ -14222,3 +14222,12 @@ Commands:
 - [x] Correct the fixture to `image.NRGBA` / `color.NRGBA`, expressing straight-alpha blue as intended; keep the renderer's standard `draw.Over` compositing path unchanged.
 - [ ] User-local focused and full-suite test verification.
 
+
+
+### Stage 2118 compile regression follow-up (2026-12-23)
+
+- [x] Centralize decoded image registration in `Document.setImageResource`, keeping DOM-node ownership and lazy map initialization inside Document.
+- [x] Update navigation's image response loop to use the Document setter; the `imageRequests` slice is only referenced inside its declaration/fetch scope.
+- [x] Remove the test's direct `xhtml` package dependency by using the Document setter after obtaining the queried node.
+- [ ] User-local focused and full-suite verification.
+
