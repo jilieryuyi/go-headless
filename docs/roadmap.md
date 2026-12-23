@@ -16890,3 +16890,10 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - Keep the display-list early skip and independently enforce the same no-paint rule at the `rasterBorderCorner` boundary.
 - This defense-in-depth prevents triangle coverage from running for explicitly supplied zero-area clips.
 - User-local full-suite verification pending.
+
+
+### Stage 2189 — Border-corner winding invariance
+
+- Exercise all six vertex orderings of a fractional solid-border triangle.
+- Compare complete raster output under translucent compositing to ensure winding normalization preserves coverage and alpha behavior.
+- Reuse `raster_test.go`; user-local full-suite verification pending.
