@@ -840,3 +840,39 @@ func TestParseRasterXYZD50SRGBPrimaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseRasterWideGamutTransferCurveBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		inputs [3]string
+	}{
+		{"rec2020", [3]string{
+			"color(rec2020 0.0812427582986352 0.0812427582986352 0.0812427582986352)",
+			"color(rec2020 0.0812428582986352 0.0812428582986352 0.0812428582986352)",
+			"color(rec2020 0.0812429582986352 0.0812429582986352 0.0812429582986352)",
+		}},
+		{"prophoto-rgb", [3]string{
+			"color(prophoto-rgb 0.0312499 0.0312499 0.0312499)",
+			"color(prophoto-rgb 0.03125 0.03125 0.03125)",
+			"color(prophoto-rgb 0.0312501 0.0312501 0.0312501)",
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var previous color.RGBA
+			for i, input := range tc.inputs {
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				if got.R != got.G || got.G != got.B {
+					t.Fatalf("neutral input %q produced non-neutral output %#v", input, got)
+				}
+				if i > 0 && (got.R < previous.R || int(got.R)-int(previous.R) > 1) {
+					t.Fatalf("transfer curve is discontinuous: previous=%#v current=%#v", previous, got)
+				}
+				previous = got
+			}
+		})
+	}
+}
