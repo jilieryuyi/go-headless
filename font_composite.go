@@ -1,0 +1,83 @@
+package goheadless
+
+import (
+ "encoding/binary"
+ "errors"
+ "math"
+)
+
+// GlyphOutline reads unhinted TrueType outlines, including composite glyphs
+// with XY component offsets. Point-matched components are not yet supported.
+func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
+ return f.glyphOutline(glyph,make(map[uint16]bool),0)
+}
+
+func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int) (GlyphOutline,error) {
+ var out GlyphOutline
+ bad:=errors.New("goheadless: invalid composite glyph")
+ if depth>32||active[glyph]{return out,bad}
+ m,err:=f.Metrics();if err!=nil{return out,err};if glyph>=m.GlyphCount{return out,bad}
+ head,ok:=f.Table("head");if !ok||len(head)<54{return out,bad}
+ loca,ok:=f.Table("loca");if !ok{return out,bad}
+ glyf,ok:=f.Table("glyf");if !ok{return out,bad}
+ u16:=func(b []byte)uint16{return binary.BigEndian.Uint16(b)}
+ i:=int(glyph);var start,end uint32
+ switch int16(u16(head[50:])) {
+ case 0:
+  if len(loca)<2*(int(m.GlyphCount)+1){return out,bad}
+  start=uint32(u16(loca[2*i:]))*2;end=uint32(u16(loca[2*i+2:]))*2
+ case 1:
+  if len(loca)<4*(int(m.GlyphCount)+1){return out,bad}
+  start=binary.BigEndian.Uint32(loca[4*i:]);end=binary.BigEndian.Uint32(loca[4*i+4:])
+ default:return out,bad
+ }
+ if start>end||uint64(end)>uint64(len(glyf)){return out,bad}
+ if start==end{return out,nil}
+ b:=glyf[int(start):int(end)];if len(b)<10{return out,bad}
+ if int16(u16(b))>=0{return f.SimpleGlyphOutline(glyph)}
+ active[glyph]=true;defer delete(active,glyph)
+ pos:=10;total:=0
+ for {
+  if pos+4>len(b){return GlyphOutline{},bad}
+  flags,id:=u16(b[pos:]),u16(b[pos+2:]);pos+=4
+  if flags&2==0{return GlyphOutline{},errors.New("goheadless: point-matched composite glyph not supported")}
+  var dx,dy float64
+  if flags&1!=0{
+   if pos+4>len(b){return GlyphOutline{},bad}
+   dx=float64(int16(u16(b[pos:])));dy=float64(int16(u16(b[pos+2:])));pos+=4
+  }else{
+   if pos+2>len(b){return GlyphOutline{},bad}
+   dx=float64(int8(b[pos]));dy=float64(int8(b[pos+1]));pos+=2
+  }
+  a,d,c,e:=1.0,1.0,0.0,0.0
+  read:=func()(float64,bool){if pos+2>len(b){return 0,false};v:=float64(int16(u16(b[pos:])))/16384;pos+=2;return v,true}
+  switch flags&0xc8 {
+  case 0:
+  case 8:
+   v,ok:=read();if !ok{return GlyphOutline{},bad};a=v;d=v
+  case 0x40:
+   var ok bool;a,ok=read();if !ok{return GlyphOutline{},bad};d,ok=read();if !ok{return GlyphOutline{},bad}
+  case 0x80:
+   var ok bool;a,ok=read();if !ok{return GlyphOutline{},bad};c,ok=read();if !ok{return GlyphOutline{},bad};e,ok=read();if !ok{return GlyphOutline{},bad};d,ok=read();if !ok{return GlyphOutline{},bad}
+  default:return GlyphOutline{},bad
+  }
+  if flags&0x1800==0x1800{return GlyphOutline{},bad}
+  if flags&0x800!=0{dx,dy=a*dx+e*dy,c*dx+d*dy}
+  if flags&4!=0{dx=math.Round(dx);dy=math.Round(dy)}
+  child,err:=f.glyphOutline(id,active,depth+1);if err!=nil{return GlyphOutline{},err}
+  for _,contour:=range child.Contours{
+   total+=len(contour);if total>1<<20{return GlyphOutline{},bad}
+   dst:=make([]GlyphPoint,len(contour))
+   for i,p:=range contour{x,y:=a*float64(p.X)+e*float64(p.Y)+dx,c*float64(p.X)+d*float64(p.Y)+dy
+    if math.Abs(x)>1<<30||math.Abs(y)>1<<30{return GlyphOutline{},bad}
+    dst[i]=GlyphPoint{int(math.Round(x)),int(math.Round(y)),p.OnCurve}
+   }
+   out.Contours=append(out.Contours,dst)
+  }
+  if flags&0x20==0{
+   if flags&0x100!=0{if pos+2>len(b){return GlyphOutline{},bad};n:=int(u16(b[pos:]));pos+=2;if n>len(b)-pos{return GlyphOutline{},bad}}
+   break
+  }
+ }
+ return out,nil
+}
