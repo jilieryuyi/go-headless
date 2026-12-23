@@ -16686,7 +16686,20 @@ Implementation progress: adds an idempotence invariant for the exact Sutherland�
 - [x] Verify a bounded unit-square intersection and unchanged full-square coverage.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds targeted degeneracy coverage for exact Sutherland–Hodgman transitions. The cases exercise inclusive boundary classification when an edge lies on a clipping plane, and when a later plane passes through an intersection vertex created by an earlier plane. Stage 2312 is marked verified from the user's successful full-suite result.
+
+
+## Stage 2314 — Verify area conservation across vertex-aligned clipping grids (2026-12-24)
+
+- [x] Partition a square into four adjacent exact clipping cells.
+- [x] Align grid boundaries with existing polygon edges and generated intersections.
+- [x] Verify each cell's area independently and the sum of all cells.
+- [x] Check both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a complementary area-conservation invariant for exact clipping. Four adjacent cells tile the input square without gaps or positive-area overlap; their individual coverage and total area must match the exact geometric partition in either winding direction. Stage 2313 is marked verified from the user's successful full-suite result.
