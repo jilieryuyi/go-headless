@@ -1133,7 +1133,7 @@ func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.
 func TestDocumentDisplayListOverflowXDoesNotClipVisibleY(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><body style="margin: 0">
-<div style="width: 20px; height: 20px; overflow-x: hidden; overflow-y: visible">
+<div style="width: 20px; height: 20px; overflow-x: clip; overflow-y: visible">
   <div style="width: 40px; height: 40px; background-color: blue"></div>
 </div>
 </body></html>`))
@@ -1158,7 +1158,7 @@ func TestDocumentDisplayListOverflowXDoesNotClipVisibleY(t *testing.T) {
 func TestDocumentDisplayListOverflowYDoesNotClipVisibleX(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><body style="margin: 0">
-<div style="width: 20px; height: 20px; overflow-x: visible; overflow-y: hidden">
+<div style="width: 20px; height: 20px; overflow-x: visible; overflow-y: clip">
   <div style="width: 40px; height: 40px; background-color: blue"></div>
 </div>
 </body></html>`))
