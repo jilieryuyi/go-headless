@@ -18,12 +18,12 @@ Treat supported viewport media-feature names as CSS identifiers and decode valid
 - [x] Decode escaped colon-form feature names.
 - [x] Cover matching and non-matching viewport boundaries.
 - [x] Record Stage 1803 full-suite pass reported by the user.
-- [ ] Verify Stage 1804 with focused and full local tests.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after this stage.
 - [x] Commit directly to `main`; CI ignored.
 
 ## Verification
 
-The user-reported Stage 1803 full-suite pass predates this stage's code changes and is not counted as Stage 1804 validation.
+User-reported validation: `go test ./... -count=1 -v -timeout 300s` — all tests passed (2026-12-23).
 
 ```powershell
 go test . -run '^TestCSSViewportMediaTypeWithNestedConditions$' -count=50 -v -timeout 180s
