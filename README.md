@@ -114,7 +114,7 @@ A successful subsequent navigation installs a fresh JavaScript realm for the new
 - Query elements by simple tag, ID, or class selectors.
 - Compute an initial subset of CSS styles from embedded `<style>` blocks and inline `style` attributes, including basic specificity, source order, `!important`, and inheritance.
 - Inspect response status, final URL, and headers.
-- Inspect the initial block-flow paint model with `Document.DisplayList(width, height)` or `Page.DisplayList()`; it currently emits background and border commands in parent-before-descendant order, but does not draw pixels.
+- Inspect the initial block-flow paint model with `Document.DisplayList(width, height)` or `Page.DisplayList()`; it currently emits background and border commands in parent-before-descendant order, with solid, dashed, and dotted border rasterization;
 
 The JavaScript environment is an initial subset: classic scripts execute sequentially after HTML parsing; module scripts, parser-time execution, event-loop tasks, timers, workers, fetch/XHR and full browser APIs are not implemented. `async` and `defer` scheduling semantics are not modeled. Script source and execution time are bounded, and script errors fail navigation without replacing the previous document. The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only an early block-flow subset; pixel rendering is not implemented yet.
 
