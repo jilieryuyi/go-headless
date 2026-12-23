@@ -10717,3 +10717,58 @@ func TestRasterAdjacentTrianglesShareTopLeftEdgeExactlyOnce(t *testing.T) {
 		}
 	}
 }
+
+
+// TestRasterAdjacentTrianglesOwnBothDiagonalOrientationsAcrossScales verifies
+// top-left ownership for both square tessellations at translated and scaled
+// coordinates, including shared-edge endpoints and interior samples.
+func TestRasterAdjacentTrianglesOwnBothDiagonalOrientationsAcrossScales(t *testing.T) {
+	cases := []struct {
+		name string
+		originX, originY, size float64
+	}{
+		{name: "unit", originX: 0, originY: 0, size: 4},
+		{name: "fractional-translation", originX: 0.25, originY: -0.75, size: 2},
+		{name: "large-translation", originX: 1e9, originY: -1e9, size: 8},
+		{name: "small-scale", originX: 0, originY: 0, size: 4e-6},
+		{name: "large-scale", originX: 0, originY: 0, size: 4e6},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			x0, y0, size := tc.originX, tc.originY, tc.size
+			x1, y1 := x0+size, y0+size
+			triangulations := []struct {
+				name string
+				first, second [3]PaintPoint
+				start, end PaintPoint
+			}{
+				{
+					name: "descending-diagonal",
+					first: [3]PaintPoint{{X:x0,Y:y0},{X:x1,Y:y0},{X:x0,Y:y1}},
+					second: [3]PaintPoint{{X:x1,Y:y0},{X:x1,Y:y1},{X:x0,Y:y1}},
+					start: PaintPoint{X:x1,Y:y0}, end: PaintPoint{X:x0,Y:y1},
+				},
+				{
+					name: "ascending-diagonal",
+					first: [3]PaintPoint{{X:x0,Y:y0},{X:x1,Y:y0},{X:x1,Y:y1}},
+					second: [3]PaintPoint{{X:x0,Y:y0},{X:x1,Y:y1},{X:x0,Y:y1}},
+					start: PaintPoint{X:x0,Y:y0}, end: PaintPoint{X:x1,Y:y1},
+				},
+			}
+			for _, split := range triangulations {
+				t.Run(split.name, func(t *testing.T) {
+					for step := 0; step <= 16; step++ {
+						fraction := float64(step) / 16
+						x := split.start.X + (split.end.X-split.start.X)*fraction
+						y := split.start.Y + (split.end.Y-split.start.Y)*fraction
+						firstOwns := rasterTriangleContainsTopLeft(split.first[0], split.first[1], split.first[2], x, y)
+						secondOwns := rasterTriangleContainsTopLeft(split.second[0], split.second[1], split.second[2], x, y)
+						if firstOwns == secondOwns {
+							t.Errorf("step %d shared sample (%g,%g): first=%v second=%v; want exactly one owner", step, x, y, firstOwns, secondOwns)
+						}
+					}
+				})
+			}
+		})
+	}
+}
