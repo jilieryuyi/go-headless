@@ -15564,3 +15564,15 @@ Implementation progress: right/bottom viewport-edge clipping now has a dedicated
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: viewport-truncated integer triangles now use subpixel area coverage; implementation 100%, local validation pending.
+
+
+## Stage 2226 — Compute exact border-corner coverage at viewport-cut diagonals (2026-12-24)
+
+- [x] Replace the viewport-clipped triangle's aligned 4×4 sample grid with exact triangle/pixel polygon intersection area, avoiding all samples landing on the same diagonal.
+- [x] Intersect the triangle with both the destination pixel and any active command clip before computing its area.
+- [x] Strengthen right/bottom and top/left viewport regressions to require exact half-pixel coverage (`RGBA{R:128, A:128}`), not merely nonzero alpha.
+- [x] Reuse existing `raster.go` and `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: exact geometric coverage implementation and regression expectations complete; local validation pending.
