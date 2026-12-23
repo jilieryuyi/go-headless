@@ -5,7 +5,7 @@
 This increment adds a first text-content contract between the DOM/computed-style
 layer and the future inline formatter:
 
-- `Document.TextRuns()` returns non-empty text nodes in rendered DOM tree order.
+- `Document.TextRuns()` returns non-empty text nodes and visible `<br>` hard-break markers in rendered DOM tree order.
 - Each run carries the modeled computed text-style subset: font family/size/weight,
   font style, line height, color, white-space, text alignment, text transform,
   and vertical alignment.
