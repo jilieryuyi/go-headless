@@ -392,6 +392,7 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 		}
 		if isRGBA {
 			alpha = strings.TrimSpace(channels[3])
+			if alpha == "" { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 			channels = channels[:3]
 		}
 	} else {
