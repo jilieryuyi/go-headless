@@ -91,6 +91,7 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
   if c.Kind==PaintBorder || c.Kind==PaintBorderCorner { if err:=validateRasterBorderStyle(c.BorderStyle); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) } }
   if c.Kind==PaintBorderCorner {
    if err:=validateRasterBorderCornerRect(c.Rect); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
+   if err:=validateRasterBorderCornerClipRect(c.ClipRect); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   paintRect := c.Rect
@@ -125,6 +126,29 @@ func validateRasterBorderCornerRect(rect Rect) error {
  if math.IsNaN(rect.X+rect.Width) || math.IsInf(rect.X+rect.Width, 0) ||
   math.IsNaN(rect.Y+rect.Height) || math.IsInf(rect.Y+rect.Height, 0) {
   return errors.New("border corner paint rectangle has a non-finite edge")
+ }
+ return nil
+}
+
+
+// validateRasterBorderCornerClipRect validates an optional clip rectangle.
+// The all-zero rectangle means no clip; any supplied geometry must be finite,
+// non-negative, and have finite right and bottom edges.
+func validateRasterBorderCornerClipRect(rect Rect) error {
+ if rect == (Rect{}) {
+  return nil
+ }
+ for _, value := range []float64{rect.X, rect.Y, rect.Width, rect.Height} {
+  if math.IsNaN(value) || math.IsInf(value, 0) {
+   return errors.New("border corner clip rectangle contains a non-finite value")
+  }
+ }
+ if rect.Width < 0 || rect.Height < 0 {
+  return errors.New("border corner clip rectangle has a negative dimension")
+ }
+ if math.IsNaN(rect.X+rect.Width) || math.IsInf(rect.X+rect.Width, 0) ||
+  math.IsNaN(rect.Y+rect.Height) || math.IsInf(rect.Y+rect.Height, 0) {
+  return errors.New("border corner clip rectangle has a non-finite edge")
  }
  return nil
 }
