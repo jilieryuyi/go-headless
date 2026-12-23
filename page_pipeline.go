@@ -1381,13 +1381,13 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		}
 		feature := fields[0]
 		bound := fields[2]
-		if feature != "width" && feature != "height" {
+		if !cssViewportRangeLengthFeature(feature) {
 			feature, bound = fields[2], fields[0]
 		}
-		if feature != "width" && feature != "height" { return false }
-		// A range bound to the left of the feature may be negative
-		// (for example, -1px < width). Keep colon-form and
-		// feature-first validation on the non-negative length parser.
+		if !cssViewportRangeLengthFeature(feature) { return false }
+		// Legacy min-/max-width and min-/max-height aliases are accepted
+		// in range position as well; their runtime dimension is the matching
+		// viewport width or height. A range bound to the left may be negative.
 		_, valid := cssViewportRangeLength(bound)
 		return valid
 	}
@@ -1415,6 +1415,31 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return lowerOK && upperOK
 	}
 	return false
+}
+
+// cssViewportRangeLengthFeature recognizes the viewport length features
+// accepted by the range parser, including the legacy min-/max- spellings.
+func cssViewportRangeLengthFeatureValue(feature string, width, height int) (float64, bool) {
+	switch feature {
+	case "width", "min-width", "max-width":
+		if width <= 0 { return 0, false }
+		return float64(width), true
+	case "height", "min-height", "max-height":
+		if height <= 0 { return 0, false }
+		return float64(height), true
+	default:
+		return 0, false
+	}
+}
+
+func cssViewportRangeLengthFeature(name string) bool {
+	switch name {
+	case "width", "min-width", "max-width",
+		"height", "min-height", "max-height":
+		return true
+	default:
+		return false
+	}
 }
 
 func isCSSViewportSegmentFeatureToken(token string) bool {
@@ -1657,13 +1682,13 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			bound, valid := cssViewportInteger(rangeFields[0])
 			return valid && cssViewportCompare(bound, rangeFields[1], actual)
 		}
-		if actual, ok := cssViewportFeatureValue(rangeFields[0], width, height); ok {
+		if actual, ok := cssViewportRangeLengthFeatureValue(rangeFields[0], width, height); ok {
 			if actual < 0 { return false }
-			bound, ok := cssViewportLength(rangeFields[2])
-			if !ok { return false }
+			bound, valid := cssViewportRangeLength(rangeFields[2])
+			if !valid { return false }
 			return cssViewportCompare(actual, rangeFields[1], bound)
 		}
-		if actual, ok := cssViewportFeatureValue(rangeFields[2], width, height); ok {
+		if actual, ok := cssViewportRangeLengthFeatureValue(rangeFields[2], width, height); ok {
 			bound, valid := cssViewportRangeLength(rangeFields[0])
 			if !valid { return false }
 			// The feature is the right-hand operand, so preserve the source
