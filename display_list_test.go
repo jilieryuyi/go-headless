@@ -981,6 +981,55 @@ func TestDocumentDisplayListAppliesCSSBackgroundRepeatModes(t *testing.T) {
 }
 
 
+// Exercise background-repeat through CSS parsing, display-list generation,
+// and final raster sampling rather than testing only paint-command metadata.
+func TestDocumentDisplayListRasterizesBackgroundRepeatModes(t *testing.T) {
+	cases := []struct {
+		name, repeat string
+		width, height int
+		tileWidth, tileHeight int
+		wantRows []string
+	}{
+		{name: "repeat-x", repeat: "repeat-x", width: 8, height: 1, tileWidth: 3, tileHeight: 1, wantRows: []string{"########"}},
+		{name: "repeat-y", repeat: "no-repeat repeat", width: 1, height: 6, tileWidth: 1, tileHeight: 2, wantRows: []string{"#", "#", "#", "#", "#", "#"}},
+		{name: "no-repeat", repeat: "no-repeat", width: 8, height: 1, tileWidth: 3, tileHeight: 1, wantRows: []string{"###....."}},
+		{name: "space-x", repeat: "space no-repeat", width: 8, height: 1, tileWidth: 3, tileHeight: 1, wantRows: []string{"###..###"}},
+		{name: "round-x", repeat: "round no-repeat", width: 10, height: 1, tileWidth: 3, tileHeight: 1, wantRows: []string{"##########"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0} #tile{width:`+strconv.Itoa(tc.width)+`px;height:`+strconv.Itoa(tc.height)+`px;
+background-image:url('/tile.png');background-repeat:`+tc.repeat+`;
+background-size:`+strconv.Itoa(tc.tileWidth)+`px `+strconv.Itoa(tc.tileHeight)+`px}
+</style></head><body><div id="tile"></div></body></html>`))
+			if err != nil { t.Fatal(err) }
+			node := doc.QuerySelector("#tile").node
+			tile := image.NewRGBA(image.Rect(0, 0, tc.tileWidth, tc.tileHeight))
+			for y := 0; y < tc.tileHeight; y++ {
+				for x := 0; x < tc.tileWidth; x++ {
+					tile.Set(x, y, color.RGBA{R: 255, A: 255})
+				}
+			}
+			doc.setBackgroundImageResource(node, tile)
+			list, err := doc.DisplayList(tc.width, tc.height)
+			if err != nil { t.Fatal(err) }
+			pixels, err := RasterizeDisplayList(list)
+			if err != nil { t.Fatal(err) }
+			for y, row := range tc.wantRows {
+				for x, expected := range row {
+					got := color.RGBAModel.Convert(pixels.At(x, y)).(color.RGBA).A > 0
+					want := expected == '#'
+					if got != want {
+						t.Errorf("pixel (%d,%d) painted=%v, want %v; row=%q", x, y, got, want, row)
+					}
+				}
+			}
+		})
+	}
+}
+
+
 // Every background-image layer has its own repeat, position and size values.
 // The display list stores back-to-front paint order while retaining the CSS
 // front-to-back layer-to-resource association.
