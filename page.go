@@ -459,12 +459,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 				continue
 			}
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
-			if imageRequestNode := imageRequests[i].node; imageRequestNode != nil {
-				if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
-					if doc.imageResources == nil { doc.imageResources = make(map[*xhtml.Node]image.Image) }
-					doc.imageResources[imageRequestNode] = decoded
-				}
-			}
 			request := &http.Request{Method: http.MethodGet, URL: cloneURL(imageURL), Header: imageRequests[i].Header.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
@@ -475,6 +469,14 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
+			}
+			if loaded.StatusCode >= http.StatusOK && loaded.StatusCode < http.StatusMultipleChoices {
+				if imageRequestNode := imageRequests[i].node; imageRequestNode != nil {
+					if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
+						if doc.imageResources == nil { doc.imageResources = make(map[*xhtml.Node]image.Image) }
+						doc.imageResources[imageRequestNode] = decoded
+					}
+				}
 			}
 		}
 	}
