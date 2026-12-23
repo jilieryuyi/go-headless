@@ -1353,6 +1353,19 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	for i := range fields {
 		fields[i] = cssViewportDeviceFeatureAlias(fields[i])
 	}
+	// Handle viewport length range features before the other feature
+	// families. The min-/max- spellings (including legacy device aliases)
+	// are range feature names here, not independent value keywords.
+	if len(fields) == 3 && isCSSViewportComparisonOperator(fields[1]) {
+		if cssViewportRangeLengthFeature(fields[0]) {
+			_, valid := cssViewportRangeLength(fields[2])
+			return valid
+		}
+		if cssViewportRangeLengthFeature(fields[2]) {
+			_, valid := cssViewportRangeLength(fields[0])
+			return valid
+		}
+	}
 	// Discrete integer display features (such as viewport segment counts)
 	// use colon equality, not range equality. Width/height and resolution are
 	// range-type features and do support the "=" comparison operator.
