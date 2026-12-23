@@ -11251,3 +11251,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local test feedback.
+
+
+### Stage 1934 — Exact rational comparison for CSS aspect-ratio ranges
+
+- [x] Add exact rational comparison for feature-first, value-first, and chained aspect-ratio range expressions.
+- [x] Preserve existing colon-form approximation compatibility.
+- [x] Add close-decimal and exponent-form regressions in the existing grouped test table.
+- [ ] Await user local focused/full test result.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local test feedback.
