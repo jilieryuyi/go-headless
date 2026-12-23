@@ -16460,8 +16460,18 @@ Implementation: `raster.go`, `raster_test.go`.
 - [x] Add a bounded 3x5 bitmap font implementing both TextShaper and TextRasterizer.
 - [x] Support uppercase ASCII, digits, spaces and integer 6px font-size multiples; reject unsupported characters and sizes.
 - [x] Test metrics, mask bounds, glyph pixels and unsupported inputs in raster_test.go.
-- [ ] Await user-local full-suite validation.
+- [x] User reports full-suite validation passed.
 - [ ] Add a general-purpose font backend with font selection and shaping; bitmap font is diagnostic only.
 - [x] Work directly on main; ignore CI.
 
 Implementation: `raster.go`, `raster_test.go`.
+
+## Milestone 3 increment — SFNT font container
+
+- [x] Record previous full-suite pass.
+- [x] Add bounded single-face TrueType/OpenType directory inspection with defensive copies.
+- [x] Group directory validation and ownership tests in font_test.go.
+- [ ] Await local full-suite validation.
+- [ ] Parse font metrics, character maps and outlines; implement general-purpose shaping and rasterization.
+- [ ] Support font collections and web fonts separately.
+- [x] Work on main; ignore CI.
