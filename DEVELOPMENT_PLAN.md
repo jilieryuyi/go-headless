@@ -15528,7 +15528,17 @@ Implementation progress: symmetry test now checks invariant aggregate covered ar
 - [x] Verify rendering is independent of command order and that coverage remains confined to the clipped region.
 - [x] Check touched pixels have bounded alpha coverage without requiring pixel-level rotational symmetry.
 - [x] Reuse `raster_test.go`; no new test file and no production code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: fractional clipping and shared-edge behavior now have a combined regression; user-confirmed full-suite validation passed.
+
+## Stage 2223 — Verify border-corner rasterization at viewport boundaries (2026-12-24)
+
+- [x] Add a triangle whose paint rectangle and vertices extend beyond the top and left viewport boundaries.
+- [x] Assert fully covered, partially covered, and outside-triangle pixels at the viewport edge.
+- [x] Reuse `raster_test.go`; no new test file and no production code change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: fractional clipping and shared-edge behavior now have a combined regression; validation pending.
+Implementation progress: viewport-edge clipping now has explicit triangle coverage assertions; validation pending.
