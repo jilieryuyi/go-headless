@@ -52,6 +52,17 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 **Verification:** exact commit `2357d63d6bd7d61908997c80ea309d4d5983ab1e` passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows in [Actions run 50094346185](https://github.com/jilieryuyi/go-headless/actions/runs/50094346185). This validates that increment only, not full CSS standards conformance.
 
+### CSS viewport media-query regression follow-up (Stage 1759)
+
+**Status: EXPECTATION AUDIT COMPLETED; LOCAL TEST EXECUTION NOT AVAILABLE IN THIS GitHub editing session.**
+
+- [x] Keep `(aspect-ratio >= 1)` at an 800×600 viewport expected to match: the actual ratio is 4/3, so the inclusive lower-bound comparison is true. The current `page_pipeline_test.go` already contains the correct expectation; no production evaluator change is warranted.
+- [x] Correct square-viewport orientation expectations in the existing `page_test.go` table: CSS defines portrait as height greater than or equal to width, so 800×800 is portrait, not landscape.
+- [x] Keep the regression cases in their existing module test file; no new test file.
+- [ ] User to run the focused and full Go test commands locally.
+
+The reported first failure (`got true, want false`) is an incorrect expected value for 800×600, not an evaluator defect. The two orientation failures likewise came from expectations contrary to the CSS Media Queries orientation definition. The implementation in `page_pipeline.go` already uses `width > height` for landscape and `height >= width` for portrait.
+
 ## Milestone 3 — Static layout
 
 **Status: initial block-flow subset implemented; bounded sibling/parent-child margin collapse and BFC boundaries are implemented, with exact-head CI verification in progress**
