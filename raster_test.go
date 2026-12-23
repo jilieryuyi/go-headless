@@ -9401,3 +9401,60 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsWithCoinciden
 		})
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaPreservesNormalizedCapAcrossPlaneOrders verifies
+// that clipping intersections whose geometric area exceeds one remain normalized to one,
+// independently of polygon ordering and clipping-plane ordering.
+func TestRasterExactClippedPolygonAreaPreservesNormalizedCapAcrossPlaneOrders(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: -4, Y: -3},
+		{X: 4, Y: -3},
+		{X: 4, Y: 3},
+		{X: -4, Y: 3},
+	}
+	planesBase := []rasterExactClipPlane{
+		{axis: 0, boundary: -2, keepGreater: true},
+		{axis: 0, boundary: 2, keepGreater: false},
+		{axis: 1, boundary: -1, keepGreater: true},
+		{axis: 1, boundary: 1, keepGreater: false},
+	}
+	// The clipped rectangle has geometric area 8, but this helper returns
+	// normalized coverage capped at one.
+	const want = 1
+	for rotation := range polygon {
+		for _, reverse := range []bool{false, true} {
+			points := make([]PaintPoint, len(polygon))
+			for i := range points {
+				points[i] = polygon[(rotation+i)%len(polygon)]
+			}
+			if reverse {
+				for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+					points[left], points[right] = points[right], points[left]
+				}
+			}
+			planes := append([]rasterExactClipPlane(nil), planesBase...)
+			permutations := 0
+			var visit func(int)
+			visit = func(index int) {
+				if index == len(planes) {
+					got := rasterExactClippedPolygonArea(points, planes)
+					if got != want {
+						t.Errorf("rotation %d, reverse %v, permutation %d: normalized area = %.17g, want %.17g", rotation, reverse, permutations, got, want)
+					}
+					permutations++
+					return
+				}
+				for i := index; i < len(planes); i++ {
+					planes[index], planes[i] = planes[i], planes[index]
+					visit(index + 1)
+					planes[index], planes[i] = planes[i], planes[index]
+				}
+			}
+			visit(0)
+			if permutations != 24 {
+				t.Errorf("rotation %d, reverse %v: visited %d plane orders, want 24", rotation, reverse, permutations)
+			}
+		}
+	}
+}
