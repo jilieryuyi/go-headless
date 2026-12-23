@@ -15405,6 +15405,18 @@ Implementation progress: regression coverage added; validation pending user exec
 - [x] Add right-side dashed-border regression cases matching the existing left-side dash and gap positions.
 - [x] Assert painted pixels and transparent gaps to verify side orientation and phase anchoring.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: regression coverage added; validation pending user execution.
+
+
+## Stage 2212 — Verify bottom fractional dashed/dotted phase (2026-12-24)
+
+- [x] Add bottom-side fractional dashed mark and gap assertions.
+- [x] Add bottom-side fractional dotted mark and gap assertions, preserving circular-dot coverage expectations.
+- [x] Use a negative horizontal axis origin to verify modulo phase anchoring after clipping.
+- [x] Keep the regression in the existing `raster_test.go`; no new test file and no production change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
