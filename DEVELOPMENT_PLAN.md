@@ -16833,7 +16833,7 @@ Implementation progress: adds a focused idempotence regression ensuring that rep
 - [x] Assert the exact clipped area remains zero for every ordering.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a degenerate-intersection counterpart to the positive-area permutation tests. The opposing X half-planes coincide at x=0.5, leaving only a vertical segment within the Y interval. All 4! plane orders must consistently produce zero area regardless of winding direction.
@@ -16846,7 +16846,20 @@ Implementation progress: adds a degenerate-intersection counterpart to the posit
 - [x] Assert the exact clipped area remains zero for every ordering.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the degenerate-intersection matrix from line segments to a single-point intersection. Opposing inclusive half-planes collapse X and Y independently at 0.5; all 4! orders must return zero area for either winding direction.
+
+
+## Stage 2326 — Verify plane-order invariance for ULP-thin positive intersections (2026-12-24)
+
+- [x] Add a rectangle clipped to a strip exactly one representable X step wide.
+- [x] Use a binary-exact Y interval and calculate the expected positive area analytically.
+- [x] Exercise all 24 permutations of the four clipping planes.
+- [x] Check both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a near-degenerate but strictly positive intersection between the zero-area line/point cases and ordinary positive-area cases. The strip spans exactly one representable step above 0.5 and has a 0.5-high Y interval, so its expected area is the exact product of those dimensions. Every clipping-plane order must preserve that nonzero area in either winding direction.
