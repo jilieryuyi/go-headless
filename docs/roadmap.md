@@ -16840,3 +16840,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Distinguish the ancestor's 30×30 padding-box clip from the effective descendant command clip.
 - [x] Assert the 25×25 intersection beginning at the descendant's (5,5) origin.
 - [ ] User-local full-suite verification pending.
+
+
+### Raster border-corner geometry hardening (2026-12-23)
+
+- [x] Reject non-finite and negative paint-rectangle geometry for solid border-corner commands before raster clipping can skip validation.
+- [x] Reject right/bottom edge overflow from otherwise finite rectangle components.
+- [x] Group malformed rectangle regressions in the existing `raster_test.go`.
+- [ ] User-local full-suite verification pending.
+- [x] Direct `main`; ignore CI results.
