@@ -1107,9 +1107,12 @@ func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.
 		}
 	}
 	if !found { t.Fatal("missing descendant background command") }
-	wantClip := Rect{X: 0, Y: 0, Width: 30, Height: 30}
+	// The descendant's own background box begins at (5, 5), so its
+	// effective paint clip is the intersection of that box and the
+	// ancestor's 30×30 padding-box overflow clip.
+	wantClip := Rect{X: 5, Y: 5, Width: 25, Height: 25}
 	if child.ClipRect != wantClip {
-		t.Fatalf("descendant clip = %+v, want ancestor padding-box clip %+v", child.ClipRect, wantClip)
+		t.Fatalf("descendant clip = %+v, want descendant/ancestor clip intersection %+v", child.ClipRect, wantClip)
 	}
 	if child.Rect.Width < wantClip.Width || child.Rect.Height < wantClip.Height {
 		t.Fatalf("fixture child should overflow the scrollport: %+v", child.Rect)
