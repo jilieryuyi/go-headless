@@ -219,10 +219,12 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	if replacedImage && (trimCSSWhitespace(style["width"]) == "" || strings.EqualFold(trimCSSWhitespace(style["width"]), "auto")) {
-		if intrinsicImageWidth > 0 && intrinsicImageHeight > 0 {
+		if intrinsicImageWidth > 0 {
 			usedWidth := intrinsicImageWidth
-			if specifiedHeight, ok := layoutLengthValue(style["height"]); ok {
-				usedWidth = specifiedHeight * intrinsicImageWidth / intrinsicImageHeight
+			if intrinsicImageHeight > 0 {
+				if specifiedHeight, ok := layoutLengthValue(style["height"]); ok {
+					usedWidth = specifiedHeight * intrinsicImageWidth / intrinsicImageHeight
+				}
 			}
 			widthStyle = make(map[string]string, len(style)+1)
 			for key, value := range style { widthStyle[key] = value }
@@ -262,6 +264,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		specifiedHeight, heightSpecified = height, true
 	} else if replacedImage && intrinsicImageWidth > 0 && intrinsicImageHeight > 0 && contentWidth >= 0 {
 		specifiedHeight = intrinsicImageHeight * contentWidth / intrinsicImageWidth
+		heightSpecified = true
+	} else if replacedImage && intrinsicImageHeight > 0 {
+		specifiedHeight = intrinsicImageHeight
 		heightSpecified = true
 	} else if hasDefiniteHeight {
 		if percent, ok := layoutPercentValue(style["height"]); ok {
