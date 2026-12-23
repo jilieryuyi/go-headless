@@ -15647,7 +15647,18 @@ Implementation progress: degenerate geometry now has explicit coverage assertion
 - [x] Assert pixels touching the clip only along its boundary receive zero coverage.
 - [x] Assert the neighboring pixel receives the exact triangular intersection coverage and all other pixels remain empty.
 - [x] Reuse raster_test.go; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: exact polygon intersection now has a focused regression for zero-area contact and partial coverage at pixel-aligned ClipRect edges; local validation pending.
+Implementation progress: exact polygon intersection now has a focused regression for zero-area contact and partial coverage at pixel-aligned ClipRect edges; user-confirmed full-suite validation passed.
+
+## Stage 2233 — Verify pixel-aligned border-corner clip boundaries on all four sides (2026-12-24)
+
+- [x] Reuse the Stage 2232 right-edge fixture as the reference output.
+- [x] Reflect the triangle and clip horizontally and vertically to cover left, bottom, and top pixel-aligned clip boundaries.
+- [x] Compare complete per-pixel RGBA output against the correspondingly reflected reference, preserving exact coverage and zero-area boundary behavior.
+- [x] Keep all regressions in the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: four-sided pixel-aligned clipping symmetry regression added; implementation 100%, user-local validation pending.
