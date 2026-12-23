@@ -180,3 +180,29 @@ func TestRasterizeDisplayListAlphaUsesPremultipliedSource(t *testing.T) {
 		t.Fatalf("composite = %v, want approximately {127 0 128 255}", got)
 	}
 }
+
+func TestRasterizeDisplayListAlphaPreservesTransparencyOnEmptyCanvas(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		color string
+		want  color.RGBA
+	}{
+		{name: "half-alpha red", color: "rgba(255, 0, 0, 0.5)", want: color.RGBA{R: 128, A: 128}},
+		{name: "quarter-alpha blue", color: "rgb(0 0 255 / 25%)", want: color.RGBA{B: 64, A: 64}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 1, Height: 1},
+				Items: []PaintCommand{{
+					Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: tc.color,
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := img.RGBAAt(0, 0); got != tc.want {
+				t.Fatalf("transparent-canvas pixel = %#v, want premultiplied %#v", got, tc.want)
+			}
+		})
+	}
+}
