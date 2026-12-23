@@ -1712,7 +1712,7 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			name: "nested comments cannot alter parenthesis depth",
 			source: "((feature: value/* ) , and */)) and print",
 			separator: "and",
-			want: []string{"((feature: value/* ) , and */)", "print"},
+			want: []string{"((feature: value/* ) , and */))", "print"},
 			valid: true,
 		},
 		{
@@ -1757,15 +1757,16 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 		},
 		{
 			name: "escaped media type cannot gain operator boundary through comment",
-			source: `s\\63 reen/**/and (min-width: 1px)`,
+			source: `s\63 reen/**/and (min-width: 1px)`,
 			separator: "and",
-			valid: false,
+			valid: true,
+			want: []string{`s\63 reen/**/and (min-width: 1px)`},
 		},
 		{
 			name: "comment separated escaped identifier fragment is not operator",
-			source: `col\\6f /**/or (min-width: 1px)`,
+			source: `col\6f /**/or (min-width: 1px)`,
 			separator: "or",
-			want: []string{`col\\6f /**/or (min-width: 1px)`},
+			want: []string{`col\6f /**/or (min-width: 1px)`},
 			valid: true,
 		},
 		{
