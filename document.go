@@ -845,6 +845,51 @@ func (e *Element) TagName() string {
 	return e.node.Data
 }
 
+// Value returns the current string value for supported text controls.
+// Unsupported elements and input types return an empty string.
+func (e *Element) Value() string {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return ""
+	}
+	switch e.node.Data {
+	case "textarea":
+		return textContent(e.node)
+	case "input":
+		inputType, ok := e.GetAttribute("type")
+		if !ok || inputType == "" {
+			inputType = "text"
+		}
+		switch strings.ToLower(inputType) {
+		case "text", "search", "email", "url", "tel", "password":
+			value, _ := e.GetAttribute("value")
+			return value
+		}
+	}
+	return ""
+}
+
+// SetValue updates a supported text input or textarea. It intentionally does
+// not emulate selection, sanitization, or type-specific browser constraints.
+func (e *Element) SetValue(value string) error {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: element is not initialized")
+	}
+	switch e.node.Data {
+	case "textarea":
+		return e.SetTextContent(value)
+	case "input":
+		inputType, ok := e.GetAttribute("type")
+		if !ok || inputType == "" {
+			inputType = "text"
+		}
+		switch strings.ToLower(inputType) {
+		case "text", "search", "email", "url", "tel", "password":
+			return e.SetAttribute("value", value)
+		}
+	}
+	return errors.New("goheadless: value is supported only for text, search, email, url, tel, password inputs and textarea")
+}
+
 // TextContent returns the concatenated descendant text.
 func (e *Element) TextContent() string {
 	if e == nil || e.node == nil {
