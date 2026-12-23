@@ -243,6 +243,11 @@ func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T)
 			break
 		}
 		select {
+		case navErr := <-navigationDone:
+			t.Fatalf("Navigate returned before sibling CSS imports started: %v; started paths = %v", navErr, started)
+		default:
+		}
+		select {
 		case <-deadline:
 			t.Fatalf("sibling CSS imports did not start together; started paths = %v", started)
 		case <-time.After(time.Millisecond):
