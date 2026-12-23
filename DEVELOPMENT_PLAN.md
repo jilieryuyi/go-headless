@@ -10417,3 +10417,22 @@ git pull origin main
 go test . -run '^(TestCSSViewportNestedMediaConditionOperatorPrecedence|TestCSSViewportMediaListModifierCombinations)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1892 — Lock down comment removal versus media token whitespace (2026-12-23)
+
+- [x] Verify the media-list comma regression fixture on `main` uses whitespace around the comment: `screen /*, print */ and ...`.
+- [x] Add a negative regression case for `screen/*, print */and ...`; removing the comment leaves `screenand`, not a separated media type and operator.
+- [x] Keep the positive comma-in-comment case to verify that the comma remains inside the comment and does not split the media list.
+- [x] No production change required: the scanner correctly requires token separation for a media type followed by `and`.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Important: the reported failing input differs from the corrected positive test currently committed on `main`; pull the latest commit before rerunning.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+git log -1 --oneline
+go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
