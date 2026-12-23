@@ -6437,3 +6437,21 @@ go test . -run '^TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler$' -count
 go test . -run '^(TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler|TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler|TestPageRuntimeOwnerParentCancellationWaitsForSuccessfulInFlightCompletion|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1666 — Concurrent Close callers during in-flight completion apply (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1665 validation | Complete | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. No repeat run. |
+| Audit concurrent Close on in-flight apply | Complete | 100% | Existing coverage checked one Close caller waiting for a completion apply, and separately checked concurrent Close callers waiting for cleanup. Combine these lifecycle conditions in the same regression to verify all Close callers observe the same completed shutdown boundary. |
+| Strengthen grouped in-flight apply regression | Implemented; validation pending | 100% implementation | Extended existing `TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply` in `page_test.go`: two concurrent Close callers now wait for the blocked apply; cleanup is asserted not to run early and to run exactly once before both Close calls return. No new test file or production change. |
+| Validate focused and full suite | Pending user local run | 0% validation | Repeat the strengthened test, run adjacent concurrent-close/completion-wake tests, then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main` changes; existing grouped test file; no CI inspection. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply$' -count=100 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
