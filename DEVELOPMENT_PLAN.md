@@ -14243,3 +14243,9 @@ Commands:
 - [ ] Complete true inline line-box placement and mixed text/image horizontal flow; this increment exposes image geometry but does not claim full inline formatting.
 - [ ] Continue with CSS background-image URL discovery, bounded loading, and paint commands.
 - [x] Work directly on main; ignore CI.
+
+
+### Stage 2119 compile follow-up — unused import (2026-12-23)
+
+- [x] Remove the obsolete `image` import from `page.go`; decoded image storage is now accessed through `Document.setImageResource`, so the page implementation does not need the package directly.
+- [ ] User-local full-suite verification.
