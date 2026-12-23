@@ -12629,10 +12629,25 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Fix decimal point escaping in the CSS number regexp; the previous pattern rejected valid decimal fractions.
 - [x] Verify main contains the HSLA empty-alpha rejection from Stage 2026.
-- [ ] Await user-local full-suite validation; reported HSLA failures may be from an older checkout.
+- [ ] User reported the complete local Go test suite passed.
 - [x] Work directly on main; ignore CI.
 
 **Validation:** Source inspected; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2028 — Large CSS hue normalization
+
+- [x] Record user-local full-suite pass for Stage 2027.
+- [x] Reduce hue in its original unit before converting to degrees, avoiding overflow for large finite turn, rad and grad values.
+- [x] Add grouped regression cases to raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and regression cases committed; no remote Go tests executed.
 
 ```powershell
 git pull --ff-only origin main
