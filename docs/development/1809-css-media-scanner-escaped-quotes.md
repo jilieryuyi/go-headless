@@ -18,12 +18,13 @@ Verify that CSS escapes are consumed before quote-state transitions, so an escap
 - [x] Add escaped-quote-outside-string regression coverage.
 - [x] Add escaped-backslash-before-quote regression coverage.
 - [x] Correct stale scanner commentary about operator boundaries.
-- [ ] Verify focused and full local tests.
-- [x] Commit directly to `main`; CI ignored.
+- [x] Verify focused and full local tests: the user reported `go test ./... -count=1 -v -timeout 300s` passed after the follow-up fixes.n`; CI ignored.
 
 ## Verification
 
-The Stage 1808 correction has not yet received a passing test report. The new Stage 1809 cases are also awaiting local verification.
+**User validation:** `go test ./... -count=1 -v -timeout 300s` — passed (reported 2026-12-23). No CI results were inspected or used.
+
+The user subsequently reported `go test ./... -count=1 -v -timeout 300s` passed, validating the Stage 1808 correction and Stage 1809 lexical regressions.
 
 ```powershell
 go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=50 -v -timeout 180s
