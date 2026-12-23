@@ -4830,3 +4830,23 @@ func TestRasterizeFractionalDottedThicknessIsSymmetricAcrossOppositeSides(t *tes
 		})
 	}
 }
+
+func TestRasterizeFractionalDottedBorderCompositesCoverageOverBackground(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 4, Height: 3},
+		Items: []PaintCommand{
+			{Kind: PaintBackground, Rect: Rect{Width: 4, Height: 3}, Color: "blue"},
+			{Kind: PaintBorder, Rect: Rect{Y: 0.25, Width: 4, Height: 2},
+				BorderSide: "top", BorderStyle: "dotted", Color: "rgba(255, 0, 0, 0.5)"},
+		},
+	})
+	if err != nil { t.Fatal(err) }
+	// Nine of sixteen samples are covered. Half-alpha red therefore
+	// contributes 72 premultiplied red/alpha units over opaque blue.
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 72, B: 183, A: 255}); got != want {
+		t.Fatalf("fractional dotted composite = %#v, want %#v", got, want)
+	}
+	if got, want := img.RGBAAt(3, 2), (color.RGBA{B: 255, A: 255}); got != want {
+		t.Fatalf("uncovered background pixel = %#v, want %#v", got, want)
+	}
+}
