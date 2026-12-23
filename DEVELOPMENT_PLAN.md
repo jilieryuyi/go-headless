@@ -14572,3 +14572,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2141 follow-up — Correct axis-specific overflow clip intersection expectations (2026-12-23)
+
+- [x] Correct the horizontal-only test's expected clip from 20×80 to 20×40: the visible-y axis is not clipped by the parent, but the child background itself is only 40px tall.
+- [x] Correct the vertical-only test's expected clip from 80×20 to 40×20 for the corresponding child paint bounds.
+- [x] Preserve raster checks below and right of the parent's clipping edge to prove the visible axis remains paintable.
+- [x] Keep changes in existing `display_list_test.go`; no production code changed.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
