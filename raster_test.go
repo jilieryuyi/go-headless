@@ -3140,3 +3140,54 @@ func TestParseRasterPerceptualHueUnitEquivalence(t *testing.T) {
 	}
 }
 
+// TestParseRasterPerceptualLightnessMonotonicity checks that increasing
+// perceptual lightness at fixed hue and chroma does not reduce output
+// relative luminance for representative in-gamut LCH and OKLCH colors.
+func TestParseRasterPerceptualLightnessMonotonicity(t *testing.T) {
+	toLinear := func(channel uint8) float64 {
+		v := float64(channel) / 255
+		if v <= 0.04045 {
+			return v / 12.92
+		}
+		return math.Pow((v+0.055)/1.055, 2.4)
+	}
+	for _, tc := range []struct {
+		name string
+		format string
+		lightness []float64
+	}{
+		{
+			name: "LCH",
+			format: "lch(%.4f 18 37deg)",
+			lightness: []float64{10, 20, 30, 40, 50, 60, 70, 80, 90},
+		},
+		{
+			name: "OKLCH",
+			format: "oklch(%.5f 0.045 217deg)",
+			lightness: []float64{0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			previous := -1.0
+			for _, lightness := range tc.lightness {
+				input := fmt.Sprintf(tc.format, lightness)
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				luminance := 0.2126*toLinear(got.R) +
+					0.7152*toLinear(got.G) +
+					0.0722*toLinear(got.B)
+				if luminance+1e-9 < previous {
+					t.Errorf("relative luminance decreased at %q: %.8f after %.8f (RGB %#v)",
+						input, luminance, previous, got)
+				}
+				if got.A != 255 {
+					t.Errorf("opaque input %q produced alpha %d, want 255", input, got.A)
+				}
+				previous = luminance
+			}
+		})
+	}
+}
+
