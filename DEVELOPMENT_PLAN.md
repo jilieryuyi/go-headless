@@ -7044,9 +7044,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a regression with 129 distinct `@import ... print` rules under the default screen viewport.
 - [x] Assert the CSS parser recognizes all 129 declarations, navigation succeeds, and none of the print-only stylesheets is fetched.
 - [x] Keep the test in the existing `page_test.go`; no new test file.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; the original print-only skip regression is locally verified.
 - Purpose: media-inapplicable imports must be skipped before they consume the navigation-wide `maxCSSImportCount` budget or enter the fetch batch.
 - Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting$' -count=20 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1695 — Verify selective fetching for mixed CSS import media (2026-12-23)
+
+- [x] Extend the media-budget regression with one applicable `screen` import alongside 129 non-matching `print` imports.
+- [x] Assert the parser recognizes all 130 declarations while only the applicable screen stylesheet is fetched.
+- [x] Assert navigation still succeeds, proving skipped print imports do not consume the import budget and do not suppress applicable imports.
+- [ ] Await user local test verification for the mixed-media extension.
+- Test remains in `page_test.go`; no new test file. Direct `main`; CI ignored.
 
 PowerShell verification:
 
