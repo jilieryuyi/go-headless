@@ -17350,7 +17350,21 @@ Implementation and validation complete: the regression covers 36 edge-midpoint d
 - [x] Sample the midpoint of the shared diagonal and require exactly one triangle to own it.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles (36 permutation pairs per scale).
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation and validation complete: the regression checks 72 independent permutation pairs across two extreme coordinate scales, catching both cracks (zero owners) and double coverage (two owners) on the shared edge. The user's subsequent full-suite feedback confirms it passes.
+
+
+## Stage 2364 — Verify shared-vertex ownership is permutation-invariant (2026-12-24)
+
+- [x] Mark Stage 2363 passed from the user's full-suite feedback.
+- [x] Reuse the two extreme-scale square tessellations and their two-triangle split.
+- [x] Check ownership at all four square vertices, including both endpoints of the shared diagonal.
+- [x] Compare every independently permuted triangle pair against canonical winding-normalized ownership.
+- [x] Assert no vertex is double-owned and that vertex ownership does not change with vertex ordering.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The new regression checks 72 independent permutation pairs across two extreme coordinate scales, catching both cracks (zero owners) and double coverage (two owners) on the shared edge. Validation is pending.
+Implementation progress: 100% test implementation. The new regression covers 288 ownership comparisons (two scales × four vertices × six permutations per triangle), including the shared diagonal endpoints. Expected ownership is derived from the canonical tessellation rather than assuming every outer vertex must be included. Validation is pending.
