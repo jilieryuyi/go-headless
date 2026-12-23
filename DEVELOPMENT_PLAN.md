@@ -7321,7 +7321,7 @@ go test . -run '^TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImpo
 - [x] Verify the earlier relative import's query does not leak into the query-only child URL.
 - [x] Assert the main, nested, and query-only stylesheet resources are each fetched exactly once and navigation commits.
 - [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user local test verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1708 is locally verified (2026-12-23).
 - Purpose: protect RFC-style query-only reference resolution during recursive CSS import expansion.
 - Production audit: nested import resolution must retain the base path while replacing the base query with the reference query.
 - Direct `main`; CI ignored.
@@ -7330,4 +7330,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPath$' -count=50 -v -timeout 180s
+```
+
+
+### Stage 1709 — Detect indirect CSS import cycles across redirect aliases (2026-12-23)
+
+- [x] Add a grouped navigation regression for a two-stylesheet recursive import chain whose final edge redirects to the first stylesheet's canonical URL.
+- [x] Verify cycle detection checks the redirect response's final URL as well as the requested alias, preventing recursive expansion when aliases differ.
+- [x] Assert each redirect alias and canonical stylesheet endpoint is requested the expected number of times, including the final redirect target used to identify the cycle.
+- [x] Reuse the existing `page_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification; do not claim the new regression passes until reported.
+- Purpose: protect the interaction between redirect-final-URL caching and ancestor-based CSS import cycle detection.
+- Production audit: retain both requested and final URL keys in the ancestor set; keep cycle checks ahead of cache reuse for requested aliases.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases$' -count=50 -v -timeout 180s
 ```
