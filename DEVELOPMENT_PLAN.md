@@ -15931,7 +15931,17 @@ Implementation progress: horizontal half-open clip boundaries passed user-local 
 - [x] Reproduce the horizontal and vertical clip leaks reported by user.
 - [x] Route all active-clip pixels through geometric triangle/pixel/clip intersection, avoiding both sample-path bypasses and enforcing the clip rectangle directly.
 - [x] Keep the existing half-open horizontal and vertical regression cases in raster_test.go.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: replaced the unreliable clip-dependent sample-path split with geometric intersection for every active clip; both reported boundary leaks are addressed by the same path.
+Implementation progress: geometric intersection for every active clip fixed both horizontal and vertical half-open boundary leaks and passed user-local full-suite verification.
+
+## Stage 2257 — Verify fractional clip intersection area and edge-only contact (2026-12-24)
+
+- [ ] Add focused helper coverage proving a fractional clip wholly inside one pixel contributes exactly its geometric intersection area.
+- [ ] Verify a clip that only touches the pixel at its exclusive right edge contributes zero area.
+- [ ] Reuse raster_test.go; no new test file.
+- [ ] User-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: queued a direct geometric-area regression for fractional clips and zero-area edge contact after the active-clip path was unified.
