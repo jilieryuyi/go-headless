@@ -1328,3 +1328,38 @@ func TestParseRasterColorFunctionAlphaRoundingAndClamping(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterColorFunctionRejectsInvalidAlphaTokens verifies that modern
+// color() alpha accepts finite numeric and percentage values only, rejecting
+// malformed separators and non-finite tokens in every supported color space.
+func TestParseRasterColorFunctionRejectsInvalidAlphaTokens(t *testing.T) {
+	spaces := []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
+		"rec2020", "xyz", "xyz-d65", "xyz-d50",
+	}
+	invalidAlpha := []string{"", "NaN", "+Inf", "-Inf", "1e309", "50%%", "auto", "0 1", "0 / 1"}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for _, alpha := range invalidAlpha {
+				input := "color(" + space + " 0.2 0.3 0.4 / " + alpha + ")"
+				t.Run(alpha, func(t *testing.T) {
+					if _, err := parseRasterColor(input); err == nil {
+						t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+					}
+				})
+			}
+		})
+	}
+	for _, input := range []string{
+		"color(srgb 0.2 0.3 0.4 / 0.5 / 0.6)",
+		"color(srgb 0.2 0.3 0.4 /)",
+		"color(srgb 0.2 0.3 0.4 / 0.5 extra)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
+		})
+	}
+}
