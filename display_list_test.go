@@ -3,6 +3,7 @@ package goheadless
 import (
 	"image"
 	"image/color"
+	"image/draw"
 	"math"
 	"strconv"
 	"strings"
