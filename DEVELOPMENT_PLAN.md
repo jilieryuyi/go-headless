@@ -15177,3 +15177,15 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user confirmation.
+
+
+## Stage 2195 — Apply fractional clip geometry during border-corner sampling (2026-12-24)
+
+- [x] Treat fractional clip edges as a reason to use the existing 4×4 subpixel coverage path, even when the source triangle has integer vertices.
+- [x] Test each subpixel sample against the original half-open clip rectangle, preventing fractional clip bounds from being rounded outward into painted pixels.
+- [x] Add a regression for a fractional 1×1 clip distributed across four destination pixels, checking exact quarter coverage.
+- [x] Keep the implementation and regression in existing raster files; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user confirmation.
