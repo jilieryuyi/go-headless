@@ -554,3 +554,18 @@ func TestParseRasterColorRec2020(t *testing.T) {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
 	}
 }
+
+func TestParseRasterColorXYZ(t *testing.T) {
+	for _, tc := range []struct{ input string; want color.RGBA }{
+		{"color(xyz 0 0 0)", color.RGBA{A:255}},
+		{"color(xyz-d65 0.95045593 1 1.08905775)", color.RGBA{R:255,G:255,B:255,A:255}},
+		{"color(xyz 0.4123908 0.212639 0.0193308 / 50%)", color.RGBA{R:255,A:128}},
+		{"color(xyz-d50 0.9642957 1 0.8251046)", color.RGBA{R:255,G:255,B:255,A:255}},
+		{"color(xyz-d50 0 0 0)", color.RGBA{A:255}},
+	} {
+		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+	}
+	for _, input := range []string{"color(xyz 1 0)", "color(xyz-d50 -1 0 0)", "color(xyz-d65 0 0 1 /)", "color(xyz NaN 0 0)"} {
+		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+	}
+}
