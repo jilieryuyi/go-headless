@@ -10592,3 +10592,40 @@ func TestRasterTriangleEdgeIsAntisymmetricAcrossExtremeFiniteScales(t *testing.T
 		})
 	}
 }
+
+
+// TestRasterTriangleEdgeMatchesExactSignAcrossFloatExponentRange sweeps
+// representable coordinate scales from subnormal values to near MaxFloat64.
+func TestRasterTriangleEdgeMatchesExactSignAcrossFloatExponentRange(t *testing.T) {
+	exponents := []int{-1074, -1070, -1022, -900, -500, -100, 0, 100, 500, 900, 1020}
+	for _, exponent := range exponents {
+		t.Run(fmt.Sprintf("exponent-%d", exponent), func(t *testing.T) {
+			scale := math.Ldexp(1, exponent-3)
+			points := []PaintPoint{
+				{X: 0, Y: 0},
+				{X: 3 * scale, Y: scale},
+				{X: scale, Y: 3 * scale},
+				{X: 2 * scale, Y: 2 * scale},
+				{X: 3 * scale, Y: 3 * scale},
+				{X: scale, Y: 2 * scale},
+			}
+			for edgeIndex := 0; edgeIndex < len(points)-1; edgeIndex++ {
+				a, b := points[edgeIndex], points[edgeIndex+1]
+				for sampleIndex, sample := range points {
+					want := rasterTriangleExactEdgeSign(a, b, sample.X, sample.Y)
+					got := rasterTriangleEdge(a, b, sample.X, sample.Y)
+					reversed := rasterTriangleEdge(b, a, sample.X, sample.Y)
+					if math.IsNaN(got) || math.IsNaN(reversed) {
+						t.Fatalf("finite coordinates produced NaN: edge=%d sample=%d", edgeIndex, sampleIndex)
+					}
+					if (got > 0) != (want > 0) || (got < 0) != (want < 0) {
+						t.Errorf("edge=%d sample=%d: got sign %g, exact sign %g", edgeIndex, sampleIndex, got, want)
+					}
+					if reversed != -got {
+						t.Errorf("edge=%d sample=%d: reversed result %g, want %g", edgeIndex, sampleIndex, reversed, -got)
+					}
+				}
+			}
+		})
+	}
+}
