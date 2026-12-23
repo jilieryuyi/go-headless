@@ -821,6 +821,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	}
 	fields := strings.Fields(body)
 	if len(fields) == 3 {
+		if !isCSSViewportComparisonOperator(fields[1]) { return false }
 		feature := fields[0]
 		bound := fields[2]
 		if feature != "width" && feature != "height" {
@@ -831,9 +832,18 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return valid && ((feature == "width" && width > 0) || (feature == "height" && height > 0))
 	}
 	if len(fields) == 5 && (fields[2] == "width" || fields[2] == "height") {
+		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
 		_, lowerOK := cssViewportLength(fields[0])
 		_, upperOK := cssViewportLength(fields[4])
 		return lowerOK && upperOK && ((fields[2] == "width" && width > 0) || (fields[2] == "height" && height > 0))
+	}
+	return false
+}
+
+func isCSSViewportComparisonOperator(operator string) bool {
+	switch operator {
+	case ">", ">=", "<", "<=", "=":
+		return true
 	}
 	return false
 }
