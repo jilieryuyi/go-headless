@@ -12950,3 +12950,82 @@ func TestNavigateEnforcesCSSImportDepthBoundary(t *testing.T) {
 		})
 	}
 }
+
+func TestNavigateResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects(t *testing.T) {
+	var originNestedHits, intermediateNestedHits, finalStylesheetHits, finalNestedHits atomic.Int32
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/css/main.css":
+			finalStylesheetHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("nested.css"); .main { color: red; }`))
+		case "/assets/css/nested.css":
+			finalNestedHits.Add(1)
+			_, _ = w.Write([]byte(`p { color: rgb(1, 2, 3); }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer finalServer.Close()
+
+	intermediateServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/hop.css" {
+			http.Redirect(w, r, finalServer.URL+"/assets/css/main.css", http.StatusFound)
+			return
+		}
+		if r.URL.Path == "/assets/css/nested.css" {
+			intermediateNestedHits.Add(1)
+		}
+		http.NotFound(w, r)
+	}))
+	defer intermediateServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/redirect.css");`))
+		case "/redirect.css":
+			http.Redirect(w, r, intermediateServer.URL+"/hop.css", http.StatusFound)
+		case "/assets/css/nested.css":
+			originNestedHits.Add(1)
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+
+	if err := page.Navigate(context.Background(), originServer.URL+"/"); err != nil {
+		t.Fatalf("Navigate with a multi-hop redirected stylesheet and relative import: %v", err)
+	}
+	if got := finalStylesheetHits.Load(); got != 1 {
+		t.Fatalf("final redirected stylesheet request count = %d, want 1", got)
+	}
+	if got := finalNestedHits.Load(); got != 1 {
+		t.Fatalf("relative nested stylesheet requests at final redirect origin = %d, want 1", got)
+	}
+	if got := intermediateNestedHits.Load(); got != 0 {
+		t.Fatalf("relative nested stylesheet requests at intermediate redirect origin = %d, want 0", got)
+	}
+	if got := originNestedHits.Load(); got != 0 {
+		t.Fatalf("relative nested stylesheet requests at original origin = %d, want 0", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving the multi-hop redirected stylesheet's relative import")
+	}
+}
