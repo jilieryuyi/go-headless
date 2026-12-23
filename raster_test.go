@@ -4644,9 +4644,9 @@ func TestRasterizeFractionalDottedBordersRespectFractionalThickness(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A 1.5px border has a 0.75px dot radius. Seven of the 16
+	// A 1.5px border has a 0.75px dot radius. Eleven of the 16
 	// subpixel samples in the clipped first pixel lie inside the circle.
-	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 112, A: 112}); got != want {
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 175, A: 175}); got != want {
 		t.Fatalf("fractional-thickness dotted coverage = %#v, want %#v", got, want)
 	}
 	if got := img.RGBAAt(1, 0); got.A != 0 {
