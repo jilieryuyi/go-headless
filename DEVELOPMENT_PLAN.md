@@ -12963,3 +12963,21 @@ go test ./... -count=1 -v -timeout 300s
 | Reconcile pre-extended-range tests with modern CSS `color()` component and alpha handling | Implemented; validation pending | 100% implementation | Removed obsolete expectations that negative or above-one finite `color()` channels/alpha must fail. Retained malformed syntax, unsupported spaces, NaN/Inf, and incomplete-component rejection. Added focused acceptance coverage across sRGB, Display P3, XYZ-D50, A98 RGB, ProPhoto RGB, and Rec.2020. Changes are grouped in raster_test.go. |
 
 **Validation:** Awaiting user-local focused and full-suite tests; CI is intentionally ignored.
+
+
+### Stage 2050 — CSS color() conversion overflow consistency (2026-12-23)
+
+- [x] Record the Stage 2049 stale range-assertion reconciliation as implemented; user-local validation remains pending.
+- [x] Add a shared finite-intermediate guard for color-space conversion results.
+- [x] Reject overflow from linear sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec.2020, and XYZ D50/D65 conversion paths rather than silently clipping non-finite intermediates.
+- [x] Add grouped overflow regression cases to the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Implementation and regression tests committed; user-local validation pending. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionRejectsConversionOverflow$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
