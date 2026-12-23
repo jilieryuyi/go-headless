@@ -7420,7 +7420,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover whitespace around ratio components and malformed, zero, negative, and non-numeric ratios.
 - [x] Verify aspect-ratio features fail closed when either viewport dimension is unavailable.
 - [x] Reuse the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1713 is locally verified (2026-12-23).
 - Purpose: protect CSS absolute-unit normalization and ratio comparison boundaries without expanding the supported unit model.
 - Production audit: the viewport evaluator uses 96 CSS px per inch and rejects non-positive or non-finite ratio components and unavailable viewport dimensions.
 - Direct `main`; ignore all CI results.
@@ -7429,5 +7429,26 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1714 — Test CSS media-query clause lists and boolean composition (2026-12-23)
+
+- [x] Cover comma-separated media alternatives where the first or a later clause matches, and where none match.
+- [x] Verify `not` negates its own complete clause, including a media type combined with multiple features, without leaking into neighboring alternatives.
+- [x] Cover `all`, unknown media types, and negation of an unknown media type.
+- [x] Cover multiple top-level `and` features, tab-separated operators, case-insensitive parsing, and the `only` modifier.
+- [x] Verify empty comma alternatives are ignored and a dangling `and` fails closed.
+- [x] Reuse the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: lock down media-query OR/AND/NOT composition and prevent clause state from leaking across comma alternatives.
+- Production audit: preserve clause-local negation, top-level-only `and` splitting, and fail-closed handling for unsupported media types or malformed feature clauses.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
