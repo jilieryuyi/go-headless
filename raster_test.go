@@ -4236,6 +4236,50 @@ func TestRasterizeBorderCornerViewportCoverageIntersectsFractionalClip(t *testin
 	}
 }
 
+func TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToIntegerTranslation(t *testing.T) {
+	vertices := [3]PaintPoint{
+		{X: -1.25, Y: -0.5},
+		{X: 3.5, Y: 0.25},
+		{X: 0.5, Y: 3.75},
+	}
+	clip := Rect{X: 0.25, Y: 0.25, Width: 1.5, Height: 1.5}
+	render := func(offset float64, viewportSize float64) *image.RGBA {
+		t.Helper()
+		triangle := vertices
+		for i := range triangle {
+			triangle[i].X += offset
+			triangle[i].Y += offset
+		}
+		translatedClip := Rect{
+			X: clip.X + offset, Y: clip.Y + offset,
+			Width: clip.Width, Height: clip.Height,
+		}
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: viewportSize, Height: viewportSize},
+			Items: []PaintCommand{{
+				Kind: PaintBorderCorner,
+				Rect: Rect{X: -2 + offset, Y: -2 + offset, Width: 6, Height: 6},
+				ClipRect: translatedClip,
+				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				BorderTriangle: triangle,
+			}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return img
+	}
+	base := render(0, 2)
+	translated := render(1, 3)
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got, want := translated.RGBAAt(x+1, y+1), base.RGBAAt(x, y); got != want {
+				t.Errorf("integer translation changed coverage at base (%d,%d): translated = %#v, want %#v", x, y, got, want)
+			}
+		}
+	}
+}
+
 func TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToVertexWinding(t *testing.T) {
 	vertices := [3]PaintPoint{
 		{X: -1.25, Y: -0.5},
