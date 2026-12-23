@@ -2884,3 +2884,28 @@ func TestParseRasterXYZD50BradfordAdaptationMatchesD65(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZColorSpacesSecondaryPrimaries verifies XYZ matrix
+// cross-channel mixing for the sRGB cyan, magenta, and yellow reference colors.
+func TestParseRasterXYZColorSpacesSecondaryPrimaries(t *testing.T) {
+	cases := []struct {
+		name string
+		input string
+		want color.RGBA
+	}{
+		{"cyan", "color(xyz-d65 0.5380136 0.7873272 1.0695209)", color.RGBA{G: 255, B: 255, A: 255}},
+		{"magenta", "color(xyz-d65 0.5928860 0.2848470 0.9696380)", color.RGBA{R: 255, B: 255, A: 255}},
+		{"yellow", "color(xyz-d65 0.7700330 0.9278250 0.1385280)", color.RGBA{R: 255, G: 255, A: 255}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Errorf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
