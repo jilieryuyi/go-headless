@@ -11825,3 +11825,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run 'TestCSSViewport' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1979 — Support modern CSS RGB functional notation in raster colors (2026-12-23)
+
+- [x] Support space-separated integer and percentage RGB channels.
+- [x] Support optional slash-separated alpha as a decimal or percentage.
+- [x] Treat modern `rgba()` as an alias accepting the same modern syntax, including omitted alpha.
+- [x] Preserve strict legacy comma-separated `rgb()`/ `rgba()` arity and reject mixed or malformed separators.
+- [x] Add valid and invalid syntax regressions to existing `raster_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Parser and grouped regressions committed. Local Go test execution remains pending.
+
+```powershell
+go test . -run '^(TestParseRasterColorModernRGBSyntax|TestParseRasterColorRejectsMalformedModernRGB|TestParseRasterColorValidatesFunctionalNotation|TestParseRasterColorRejectsNonFiniteAndMismatchedFunctions)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
