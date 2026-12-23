@@ -11122,3 +11122,20 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1928 — Cover escaped absolute CSS length units in viewport ranges (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportRangeComparisonOperandOrder` table with escaped spellings for all remaining supported absolute length units: `rem`, `em`, `in`, `cm`, `mm`, `q`, `pt`, and `pc`.
+- [x] Include an escaped unit in a negative range bound to exercise the shared dimension-unit decoder through signed range parsing.
+- [x] Keep all cases in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
