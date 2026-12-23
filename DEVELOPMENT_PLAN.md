@@ -11758,3 +11758,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1975 — Harden raster CSS functional color parsing (2026-12-23)
+
+- [x] Reject NaN and infinite RGB/alpha channel values instead of allowing invalid numeric values through range checks.
+- [x] Enforce the legacy functional arity: `rgb()` accepts exactly three channels and `rgba()` exactly four.
+- [x] Support percentage alpha in `rgba()` and calculate percentage channels using exact 255/100 scaling before rounding.
+- [x] Add grouped parser regressions in the existing `raster_test.go`; do not create another test file.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Implementation and regression cases committed. GitHub operations cannot run local Go tests; user-local validation remains pending.
+
+```powershell
+go test . -run '^(TestParseRasterColorValidatesFunctionalNotation|TestParseRasterColorRejectsNonFiniteAndMismatchedFunctions)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
