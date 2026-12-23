@@ -12122,3 +12122,39 @@ func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 		})
 	}
 }
+
+// TestCSSViewportRangeChainOperatorDirection verifies that Media Queries Level 4
+// chained ranges use one consistent direction and reject equality/mixed chains.
+func TestCSSViewportRangeChainOperatorDirection(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		query string
+		valid bool
+		want  bool
+	}{
+		{name: "ascending inclusive upper bound", query: "(400px < width <= 900px)", valid: true, want: true},
+		{name: "ascending inclusive lower bound", query: "(400px <= width < 900px)", valid: true, want: true},
+		{name: "descending inclusive upper bound", query: "(900px > width >= 400px)", valid: true, want: true},
+		{name: "descending inclusive lower bound", query: "(900px >= width > 400px)", valid: true, want: true},
+		{name: "ascending range does not match outside upper bound", query: "(400px < width < 700px)", valid: true, want: false},
+		{name: "descending range does not match outside lower bound", query: "(900px > width > 900px)", valid: true, want: false},
+		{name: "mixed ascending and descending operators", query: "(400px < width >= 900px)", valid: false, want: false},
+		{name: "mixed descending and ascending operators", query: "(900px > width <= 400px)", valid: false, want: false},
+		{name: "equality cannot be a chain operator", query: "(400px = width < 900px)", valid: false, want: false},
+		{name: "equality cannot be the second chain operator", query: "(400px < width = 900px)", valid: false, want: false},
+		{name: "opposing strict operators are invalid", query: "(400px < width > 900px)", valid: false, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.query, 800, 600); got != tc.valid {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.query, got, tc.valid)
+			}
+			if got := cssViewportFeatureMatches(tc.query, 800, 600); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q, 800, 600) = %v, want %v", tc.query, got, tc.want)
+			}
+			query := "screen and " + tc.query
+			if got := stylesheetMediaAppliesForViewport(query, 800, 600); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", query, got, tc.want)
+			}
+		})
+	}
+}
