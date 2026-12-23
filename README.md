@@ -169,3 +169,6 @@ The initial inline text preprocessing step is available through `FormatTextRuns(
 
 
 The text shaping boundary is defined by `TextShaper` and `ShapedText` in `text_metrics.go`. A backend must provide shaped clusters, measured advances, legal break opportunities, and font ascent/descent/line-gap metrics. `ResolveTextLineHeight()` supports `normal`, unitless multipliers, and px values. No concrete font backend or text renderer is included yet.
+
+
+Measured inline line construction is available through `BuildTextLines(items, maxWidth, shaper)`. It uses provider-supplied shaped clusters and advances, wraps only at declared opportunities, honors hard breaks and nowrap segments, and returns positioned line fragments with line metrics. A concrete font backend and integration into block layout/display-list painting are still pending.
