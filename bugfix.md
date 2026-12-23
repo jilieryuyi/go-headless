@@ -5575,3 +5575,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Existing `text_layout_test.go`, `DEVELOPMENT_PLAN.md`, and `bugfix.md`.
 - **Validation:** Diagnostic change awaits user-local focused test execution; no remote Go test run.
 - **CI:** Ignored completely.
+
+
+### BF-238 — break-spaces regression used a literal backslash-n instead of a segment break
+
+- **Failure:** `TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks` expected three inline items, but received one content item containing the entire string.
+- **Cause:** The Go test source used `\\\\n` in its string literal, which evaluates to the two literal characters backslash and `n`; `FormatTextRuns` therefore had no segment break to convert into a hard-break item.
+- **Correction:** Change the source literal to `\\n`, which evaluates to an actual line-feed character. Keep the test's whitespace-preservation assertions unchanged.
+- **Scope:** Existing `inline_text_test.go`; no production code and no new test file.
+- **Validation:** Awaiting user-local focused and full-suite test output; no remote Go test run.
+- **CI:** Ignored completely.
