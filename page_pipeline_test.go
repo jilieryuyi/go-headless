@@ -1650,9 +1650,9 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 		},
 		{
 			name: "comment cannot replace whitespace before opening parenthesis",
-			source: "screen and/**/ (min-width: 1px)",
+			source: "screen and/** comment */(min-width: 1px)",
 			separator: "and",
-			valid: true,
+			valid: false,
 		},
 		{
 			name: "disjunction without whitespace before opening parenthesis is invalid",
