@@ -10621,3 +10621,18 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1903 — Preserve range separators before CSS identifier decoding (2026-12-23)
+
+- [x] Trace the persistent escaped-length failure to the preliminary whole-body `decodeCSSIdentifier` call in media-feature validation and matching. It consumed the whitespace terminator after `\\78` inside a range operand, joining the decoded unit to the following comparison operator before range tokenization.
+- [x] Restrict whole-body identifier decoding in those two paths to bodies that contain no whitespace, comparison, colon, or grouping separators. Feature/value and range-feature decoders continue to handle their own identifier positions.
+- [x] Keep the regression cases in the existing `TestCSSViewportRangeChainOperatorValidation` test group; no new test file.
+- [ ] Focused and full local Go test verification for Stages 1901–1903 — awaiting user output; CI ignored.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
