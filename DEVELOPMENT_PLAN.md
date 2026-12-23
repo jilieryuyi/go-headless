@@ -7917,7 +7917,7 @@ go test ./... -count=1 -v -timeout 300s
 ### Stage 1752 — Support feature-level `not` in CSS media conditions (2026-12-23)
 
 - [x] Distinguish feature-level `not (condition)` from query-level `not screen`.
-- [x] Negate only the first feature condition so `not (A) and (B)` evaluates as `(!A) && B`.
+- [x] Accept feature-level `not` only as a standalone media condition; reject conjunctions appended to it, as required by the media-condition grammar.
 - [x] Keep unknown or unavailable features fail-closed when negation would otherwise turn them into matches.
 - [x] Add viewport and no-viewport regression cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
