@@ -16587,3 +16587,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add Page.ScreenshotJPEG and Page.ScreenshotJPEGWithText using the page's configured JPEG quality.
 - [ ] Add page-level screenshot integration tests and connect configured output-format selection to a unified screenshot API.
 - [x] Keep tests in the existing raster module file; work on main; ignore CI.
+
+
+## Milestone 4 increment — configured screenshot format dispatch (2026-12-23)
+
+- [x] Add Page.Screenshot to dispatch PNG/JPEG from RenderConfig.OutputFormat (JPEG default).
+- [x] Add Page.ScreenshotWithText to dispatch the text-enabled PNG/JPEG encoders with caller-matched font backends.
+- [x] Reject unsupported configured output formats and nil page receivers.
+- [x] Add grouped dispatch/decode regressions to raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [ ] Add navigation-backed end-to-end screenshot coverage and evaluate PNG/JPEG quality/size behavior.
+- [x] Keep changes on main; ignore CI.
