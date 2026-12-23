@@ -4276,6 +4276,42 @@ func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(
 	}
 }
 
+func TestRasterizeBorderCornerViewportClippedDegenerateTrianglesPaintNothing(t *testing.T) {
+	triangles := []struct {
+		name string
+		triangle [3]PaintPoint
+	}{
+		{name: "horizontal collinear", triangle: [3]PaintPoint{{-2, 1}, {1, 1}, {4, 1}}},
+		{name: "vertical collinear", triangle: [3]PaintPoint{{1, -2}, {1, 1}, {1, 4}}},
+		{name: "repeated vertex", triangle: [3]PaintPoint{{-2, -2}, {-2, -2}, {4, 4}}},
+		{name: "near zero area", triangle: [3]PaintPoint{{-2, -2}, {4, 4}, {4, 4 + 1e-12}}},
+	}
+	for _, tc := range triangles {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 2, Height: 2},
+				Items: []PaintCommand{{
+					Kind: PaintBorderCorner,
+					Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+					ClipRect: Rect{X: 0.25, Y: 0.25, Width: 1.5, Height: 1.5},
+					Color: "rgba(0, 0, 255, 0.5)", BorderStyle: "solid",
+					BorderTriangle: tc.triangle,
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					if got := img.RGBAAt(x, y); got.A != 0 {
+						t.Errorf("degenerate viewport-clipped triangle painted (%d,%d): %#v", x, y, got)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToIntegerTranslation(t *testing.T) {
 	vertices := [3]PaintPoint{
 		{X: -1.25, Y: -0.5},
