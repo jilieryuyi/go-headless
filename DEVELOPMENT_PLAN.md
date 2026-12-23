@@ -15938,10 +15938,20 @@ Implementation progress: geometric intersection for every active clip fixed both
 
 ## Stage 2257 — Verify fractional clip intersection area and edge-only contact (2026-12-24)
 
-- [ ] Add focused helper coverage proving a fractional clip wholly inside one pixel contributes exactly its geometric intersection area.
-- [ ] Verify a clip that only touches the pixel at its exclusive right edge contributes zero area.
+- [x] Add focused helper coverage proving a fractional clip wholly inside one pixel contributes exactly its geometric intersection area.
+- [x] Verify a clip that only touches the pixel at its exclusive right edge contributes zero area.
+- [x] Reuse raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: fractional clip geometry and exclusive edge-only contact passed user-local full-suite verification.
+
+## Stage 2258 — Verify clipped triangle intersection area is winding-invariant (2026-12-24)
+
+- [ ] Exercise all six vertex permutations of one non-degenerate triangle with an active fractional clip.
+- [ ] Assert every winding/order produces the same finite, positive pixel intersection area.
 - [ ] Reuse raster_test.go; no new test file.
 - [ ] User-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: queued a direct geometric-area regression for fractional clips and zero-area edge contact after the active-clip path was unified.
+Implementation progress: queued a permutation-based regression to ensure polygon clipping and area accumulation are independent of input triangle winding.
