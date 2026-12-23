@@ -8532,3 +8532,21 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportVideoColorGamutMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Bugfix 1783-A — Reject invalid equality operator in CSS media ranges (2026-12-23)
+
+- [x] Remove `=` from the Media Queries Level 4 range-comparison operator set; equality remains available through the colon syntax, for example `(horizontal-viewport-segments: 1)`.
+- [x] Validate comparison operators consistently in the generic three-token matcher and the chained integer display-feature matcher.
+- [x] Preserve supported ordering operators (`<`, `<=`, `>`, `>=`) and the existing colon-form equality behavior.
+- [x] Reuse the existing `TestCSSViewportSegmentCountMediaFeatures` table in `page_pipeline_test.go`; no additional test file.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause: the range-operator validator incorrectly accepted `=`, and the generic feature matcher did not consistently reject invalid operators before evaluating a comparison. This allowed the invalid expression to pass feature validation, direct matching, and stylesheet media evaluation.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportSegmentCountMediaFeatures$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
