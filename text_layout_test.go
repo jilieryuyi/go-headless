@@ -70,13 +70,41 @@ func TestBuildTextLinesHardBreakProducesEmptyAndTrailingLines(t *testing.T) {
 		{Kind: InlineTextHardBreak, Style: style},
 	}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"": {Ascent: 8, Descent: 2},
 		"x": {Clusters: []ShapedCluster{{Text: "x", Advance: 5}}, Ascent: 8, Descent: 2},
 	}}
 	lines, err := BuildTextLines(items, 100, shaper)
 	if err != nil { t.Fatal(err) }
 	if len(lines) != 4 || len(lines[0].Fragments) != 0 || lines[1].Fragments[0].Text != "x" ||
 		len(lines[2].Fragments) != 0 || len(lines[3].Fragments) != 0 {
+
 		t.Fatalf("hard-break lines = %#v", lines)
+	}
+	for i, line := range lines {
+		if line.Height != 12 {
+			t.Errorf("line %d height = %v, want 12", i, line.Height)
+		}
+	}
+}
+
+
+func TestBuildTextLinesWrapsBeforeNoWrapSegmentAtPreviousOpportunity(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a ": {Clusters: []ShapedCluster{
+			{Text: "a", Advance: 4},
+			{Text: " ", Advance: 2, BreakAfter: true},
+		}, Ascent: 8, Descent: 2},
+		"bb": {Clusters: []ShapedCluster{{Text: "bb", Advance: 8, BreakAfter: true}}, Ascent: 8, Descent: 2},
+	}}
+	items := []InlineTextItem{
+		{Kind: InlineTextContent, Text: "a ", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "bb", Style: style, AllowSoftWrap: false},
+	}
+	lines, err := BuildTextLines(items, 10, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 2 || lines[0].Fragments[0].Text != "a " || lines[1].Fragments[0].Text != "bb" {
+		t.Fatalf("lines = %#v, want break before nowrap segment", lines)
 	}
 }
 
