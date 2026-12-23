@@ -6815,15 +6815,15 @@ func TestClipRasterPolygonAxisHandlesBoundaryVerticesAndDegeneratePolygons(t *te
 		t.Run(tc.name, func(t *testing.T) {
 			for _, reverse := range []bool{false, true} {
 				input := append([]PaintPoint(nil), tc.polygon...)
-				if reverse && len(input) > 1 {
-					for left, right := 0, len(input)-1; left < right; left, right = left+1, right-1 {
+				if reverse && len(input) > 2 {
+					for left, right := 1, len(input)-1; left < right; left, right = left+1, right-1 {
 						input[left], input[right] = input[right], input[left]
 					}
 				}
 				got := clipRasterPolygonAxis(input, 0, 0, true)
 				want := append([]PaintPoint(nil), tc.want...)
-				if reverse && len(want) > 1 {
-					for left, right := 0, len(want)-1; left < right; left, right = left+1, right-1 {
+				if reverse && len(want) > 2 {
+					for left, right := 1, len(want)-1; left < right; left, right = left+1, right-1 {
 						want[left], want[right] = want[right], want[left]
 					}
 				}
