@@ -16560,3 +16560,17 @@ Implementation progress: adds a metamorphic check around the exact-rational clip
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: composes the two-axis partition invariant from Stage 2301 with the redundant-plane idempotence invariant from Stage 2302. Each of the four grid cells is clipped by its exact cell boundaries, repeated copies of those boundaries, and looser half-planes on all four sides. The test checks each cell independently and then sums the redundant-constraint areas, detecting any loss, duplication, or leakage introduced by constraint repetition during partitioning. Production code is unchanged; validation remains pending user-local test output.
+
+
+## Stage 2304 — Verify exact clipping boundary and empty-intersection semantics (2026-12-24)
+
+- [x] Verify an empty plane list preserves the original triangle area.
+- [x] Verify inclusive half-plane boundaries through vertices preserve the expected area.
+- [x] Verify opposite coincident planes, disjoint constraints, and single-vertex contact produce zero area.
+- [x] Verify invalid axes and non-finite plane boundaries are rejected safely.
+- [x] Exercise both triangle winding orders and an empty polygon input.
+- [x] Keep all regressions in raster_test.go; do not create another test file.
+- [ ] Await user-local verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds explicit contract tests for exact clipping cases not covered by the redundant-plane metamorphic checks. The cases distinguish a valid inclusive boundary from a zero-area contact, ensure contradictory or disjoint constraints cannot manufacture area, and lock down the fallback's invalid-input behavior. Regression-only change; production code is unchanged.

@@ -7965,3 +7965,61 @@ func TestRasterExactClippedPolygonAreaConservesGridWithRedundantPlanes(t *testin
 		})
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaHandlesBoundaryAndEmptyIntersections verifies
+// inclusive boundary handling, empty intersections, and the no-plane identity
+// for the exact-rational clipping fallback.
+func TestRasterExactClippedPolygonAreaHandlesBoundaryAndEmptyIntersections(t *testing.T) {
+	triangle := []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+	tests := []struct {
+		name   string
+		planes []rasterExactClipPlane
+		want   float64
+	}{
+		{name: "no planes preserves original area", want: 0.5},
+		{name: "inclusive edge through two vertices", planes: []rasterExactClipPlane{
+			{axis: 0, boundary: 0, keepGreater: true},
+		}, want: 0.5},
+		{name: "opposite side of edge is zero area", planes: []rasterExactClipPlane{
+			{axis: 0, boundary: 0, keepGreater: false},
+		}, want: 0},
+		{name: "opposing coincident planes retain only a line", planes: []rasterExactClipPlane{
+			{axis: 0, boundary: 0.5, keepGreater: true},
+			{axis: 0, boundary: 0.5, keepGreater: false},
+		}, want: 0},
+		{name: "disjoint corner constraints", planes: []rasterExactClipPlane{
+			{axis: 0, boundary: 0.75, keepGreater: true},
+			{axis: 1, boundary: 0.75, keepGreater: true},
+		}, want: 0},
+		{name: "single vertex contact", planes: []rasterExactClipPlane{
+			{axis: 0, boundary: 1, keepGreater: true},
+		}, want: 0},
+		{name: "invalid axis rejected", planes: []rasterExactClipPlane{
+			{axis: 2, boundary: 0, keepGreater: true},
+		}, want: 0},
+		{name: "nan boundary rejected", planes: []rasterExactClipPlane{
+			{axis: 0, boundary: math.NaN(), keepGreater: true},
+		}, want: 0},
+		{name: "infinite boundary rejected", planes: []rasterExactClipPlane{
+			{axis: 1, boundary: math.Inf(1), keepGreater: false},
+		}, want: 0},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), triangle...)
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				got := rasterExactClippedPolygonArea(points, tc.planes)
+				if math.Abs(got-tc.want) > 1e-15 {
+					t.Errorf("reverse winding %v: area = %.17g, want %.17g", reverse, got, tc.want)
+				}
+			}
+		})
+	}
+	if got := rasterExactClippedPolygonArea(nil, nil); got != 0 {
+		t.Errorf("empty polygon area = %.17g, want 0", got)
+	}
+}
