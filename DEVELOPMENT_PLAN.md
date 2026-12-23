@@ -17396,3 +17396,15 @@ Implementation and validation complete: the regression covers 288 ownership comp
 Implementation progress: 100% test implementation. The new regression adds 504 ownership assertions (two scales × seven interior samples × 36 permutation pairs), detecting localized cracks or double coverage that a midpoint-only check could miss. The user repeated the same three compiler diagnostics after the first incomplete correction. Re-inspection found and fixed the remaining missing index in the second loop; the other two sites were already corrected. The reported line-10901 scope error has been addressed with an explicit `for triangleIndex := 0; ...` loop. Awaiting a fresh full-suite result.
 
 - [x] Replace the remaining permutation loop's range index with an explicit integer-index loop, so the index is declared in the loop header and the triangle is fetched by index; this removes any ambiguity around the reported `triangleIndex` scope error.
+
+## Stage 2366 — Verify every interior sample on sloped shared edges across exponents (2026-12-24)
+
+- [x] Extend the existing sloped-edge shared-ownership regression from three samples to all seven strict-interior integer steps of its eight-step edge.
+- [x] Cover binary scales from 2^-500 through 2^500 in increments of 25.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles at every sample.
+- [x] Require exactly one triangle to own every shared-edge interior sample.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression now checks 10,332 ownership decisions (41 exponents × seven interior samples × 36 permutation pairs), up from 4,428 decisions with three samples. The additional samples cover odd and half-step positions that were not exercised by the prior even-step checks. Validation remains pending until the user reports local test results.
