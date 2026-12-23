@@ -5386,5 +5386,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** Resolution parsing intentionally supports decimal exponents through ±400, but chained range tests did not exercise both supported extremes or the immediate out-of-range exponents.
 - **Expected behavior:** Exact rational comparisons must preserve ordering at `1e-400` and `1e400`; exponents outside the documented parser limit must be rejected.
 - **Coverage:** Extend `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go` with ascending, descending, direct comparison, strict-boundary, and exponent-limit cases. No production change and no new test file.
+- **Validation:** User reports `go test ./... -count=1 -v -timeout 300s` passed. Verified.
+- **CI:** Ignored completely.
+
+### BF-218 — Extreme resolution exponents need unit-conversion coverage
+
+- **Gap:** Extreme exponent regression coverage initially exercised `dppx` only, leaving the exact rational conversion factors for `dpi`, `dpcm`, and `x` without comparable stress coverage.
+- **Expected behavior:** Unit conversion must preserve exact ordering for very small and very large supported decimal exponents, independent of the resolution unit.
+- **Coverage:** Add cases to `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go` for `dpi`, `dpcm`, and `x`, including direct and chained comparisons. No production change and no new test file.
 - **Validation:** Awaiting user-local focused/full Go test output.
 - **CI:** Ignored completely.
