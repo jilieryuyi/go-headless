@@ -8074,10 +8074,16 @@ func TestRasterExactClippedPolygonAreaIgnoresRedundantPolygonVertices(t *testing
 							points[left], points[right] = points[right], points[left]
 						}
 					}
-					got := rasterExactClippedPolygonArea(points, planes)
-					if math.Abs(got-want) > want*1e-8 {
-						t.Errorf("reverse winding %v, polygon %s: area = %.17g, want %.17g",
-							reverse, variant.name, got, want)
+					for rotation := range points {
+						rotated := make([]PaintPoint, len(points))
+						for k := range points {
+							rotated[k] = points[(k+rotation)%len(points)]
+						}
+						got := rasterExactClippedPolygonArea(rotated, planes)
+						if math.Abs(got-want) > want*1e-8 {
+							t.Errorf("reverse winding %v, polygon %s, cyclic start %d: area = %.17g, want %.17g",
+								reverse, variant.name, rotation, got, want)
+						}
 					}
 				}
 			}
