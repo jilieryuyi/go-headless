@@ -1218,6 +1218,12 @@ func cssMediaWhitespaceBoundaryAfter(raw string, index int) (bool, bool) {
 			// Media-query "and"/"or" operators require actual CSS
 			// whitespace after the keyword. A following parenthesis alone
 			// is not a substitute, and comments do not create whitespace.
+			if raw[index] == '(' {
+				// Do not leave a malformed operator attached to a media type
+				// or feature expression: callers might otherwise accept the
+				// whole token as an unrelated identifier/value.
+				return false, false
+			}
 			return isCSSMediaWhitespace(raw[index]), true
 		}
 		if next < 2 || raw[next-2:next] != "*/" {
