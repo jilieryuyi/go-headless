@@ -3762,3 +3762,39 @@ func TestRasterizeBevelBordersPreserveAlpha(t *testing.T) {
 		t.Fatalf("shaded border alpha=%d, want 128", got.A)
 	}
 }
+
+
+func TestRasterizeSolidBorderCornerSharedDiagonalCompositesOnce(t *testing.T) {
+	list := &DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{
+			{
+				Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {2, 2}},
+			},
+			{
+				Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+				Color: "rgba(0, 0, 255, 0.5)", BorderStyle: "solid",
+				BorderTriangle: [3]PaintPoint{{0, 0}, {2, 2}, {0, 2}},
+			},
+		},
+	}
+	img, err := RasterizeDisplayList(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Pixel center (0.5, 0.5) lies exactly on the shared diagonal. It must
+	// receive one half-alpha triangle, not the two colors composited together.
+	got := img.RGBAAt(0, 0)
+	if got.A != 128 || !((got.R == 128 && got.B == 0) || (got.R == 0 && got.B == 128)) {
+		t.Fatalf("shared-edge pixel = %#v, want exactly one half-alpha triangle", got)
+	}
+	// Pixels on either side of the diagonal remain covered by their own face.
+	if got := img.RGBAAt(1, 0); got != (color.RGBA{R: 128, A: 128}) {
+		t.Fatalf("red face pixel = %#v, want %#v", got, color.RGBA{R: 128, A: 128})
+	}
+	if got := img.RGBAAt(0, 1); got != (color.RGBA{B: 128, A: 128}) {
+		t.Fatalf("blue face pixel = %#v, want %#v", got, color.RGBA{B: 128, A: 128})
+	}
+}
