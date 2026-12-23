@@ -16057,3 +16057,17 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+**Compatibility correction:** User-reported regression showed that the decimal single-number ratio `1.3333333333333333` must retain the existing repeating-ratio equality behavior for a 4:3 viewport. Range equality now uses a narrowly bounded relative rational tolerance (`5e-17`) only for `=`; `<`, `<=`, `>`, and `>=` remain exact. Adjacent decimal values on either side remain unequal. Awaiting user retest.
+
+
+# Stage 1936 — Aspect-ratio decimal equality compatibility correction (2026-12-23)
+
+- [x] Keep exact rational ordering for `<`, `<=`, `>`, and `>=`.
+- [x] Restore narrowly tolerant rational equality for repeating decimal ratios only.
+- [x] Add adjacent-decimal non-equality controls to `page_pipeline_test.go`.
+- [ ] Await user local focused/full test output; no Go tests run remotely.
+- [x] Ignore CI completely.
+
+**Progress:** Fix committed; local validation pending.
