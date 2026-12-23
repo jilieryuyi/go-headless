@@ -9948,3 +9948,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1865 — Keep unavailable viewport dimensions fail-closed across range syntax (2026-12-23)
+
+- [x] Audit runtime-value extraction for colon, feature-first, reversed, and chained range forms.
+- [x] Extend the existing nested media-condition regression table for unavailable width, height, aspect-ratio, and the legacy device-width alias.
+- [x] Assert syntax validity and runtime-value availability independently before checking matching behavior.
+- [x] Keep all coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; do not claim tests passed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
