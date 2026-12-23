@@ -118,3 +118,22 @@ func TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries(t *t
 		t.Fatalf("pre-line edge whitespace across DOM boundaries = %#v, want %#v", got, want)
 	}
 }
+
+
+func TestFormatTextRunsPreLinePreservesConsecutiveSegmentBreaks(t *testing.T) {
+	style := textStyle("pre-line", "black")
+	got := FormatTextRuns([]TextRun{{
+		Text:  "  alpha \t\r\n \t \n \f omega  ",
+		Style: style,
+	}})
+	want := []InlineTextItem{
+		{Kind: InlineTextContent, Text: "alpha", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "omega", Style: style, AllowSoftWrap: true},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("pre-line consecutive segment breaks = %#v, want %#v", got, want)
+	}
+}
