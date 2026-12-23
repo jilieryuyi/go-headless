@@ -1226,6 +1226,8 @@ func TestParseRasterXYZD50D65EquivalentChromaticSample(t *testing.T) {
 		{"d50", "color(xyz-d50 0.295069360579 0.166134293550 0.106502683450)", color.RGBA{R: 204, G: 51, B: 102, A: 255}},
 		{"d65-blue-heavy", "color(xyz-d65 0.270373517339 0.291979673582 0.790763192976)", color.RGBA{R: 51, G: 153, B: 230, A: 255}},
 		{"d50-blue-heavy", "color(xyz-d50 0.250342287938 0.283695964003 0.596451243362)", color.RGBA{R: 51, G: 153, B: 230, A: 255}},
+		{"d65-green-heavy", "color(xyz-d65 0.29938223 0.46049965 0.09318669)", color.RGBA{R: 128, G: 200, B: 40, A: 255}},
+		{"d50-green-heavy", "color(xyz-d50 0.31962133 0.46337370 0.07423038)", color.RGBA{R: 128, G: 200, B: 40, A: 255}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := parseRasterColor(tc.input)
