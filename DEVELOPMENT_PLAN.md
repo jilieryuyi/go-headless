@@ -15185,10 +15185,10 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Test each subpixel sample against the original half-open clip rectangle, preventing fractional clip bounds from being rounded outward into painted pixels.
 - [x] Add a regression for a fractional 1×1 clip distributed across four destination pixels, checking exact quarter coverage.
 - [x] Keep the implementation and regression in existing raster files; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user confirmation.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Bugfix 2118 — Ensure fractional clip coverage fixture lies fully inside the source triangle
@@ -15202,6 +15202,18 @@ Implementation progress: 100%; validation: pending user confirmation.
 
 - [x] Add horizontal and vertical half-pixel clip regressions.
 - [x] Assert exact 50% coverage for the intersected pixel and no paint outside the fractional clip.
+- [x] Reuse `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user confirmation.
+
+
+## Stage 2197 — Verify half-open subpixel clip sample boundaries (2026-12-24)
+
+- [x] Place clip boundaries exactly on 4×4 subpixel sample centers.
+- [x] Verify left/top boundaries include coincident samples and right/bottom boundaries exclude them.
+- [x] Assert the exact 4/16 pixel coverage result.
 - [x] Reuse `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
