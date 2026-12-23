@@ -12586,6 +12586,21 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Record user-local full-suite pass for Stage 2023.
 - [x] Reject empty alpha fields in legacy comma-separated rgba() and hsla() syntax.
 - [x] Add grouped invalid and valid zero-alpha regressions to raster_test.go.
+- [x] User-local full-suite validation passed.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and tests committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2025 — CSS decimal number syntax
+
+- [x] Record user-local full-suite pass for Stage 2024.
+- [x] Validate decimal CSS number syntax before parsing raster color components, rejecting Go-specific hexadecimal floats and underscores.
+- [x] Add grouped valid exponent and malformed-number regressions in raster_test.go.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore CI.
 
