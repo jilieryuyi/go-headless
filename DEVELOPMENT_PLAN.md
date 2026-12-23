@@ -7894,3 +7894,21 @@ PowerShell verification:
 go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport|TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1751 — Ignore empty entries in comma-separated media query lists (2026-12-23)
+
+- [x] Reproduce the bug where a leading, trailing, or repeated comma creates an empty clause that is accidentally treated as `all`.
+- [x] Skip empty list entries while evaluating non-empty media queries.
+- [x] Preserve default application for an actually empty media attribute.
+- [x] Add media-only and viewport regression cases to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Semantics: invalid empty entries do not match by themselves; valid alternatives in the same comma-separated list can still match.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
