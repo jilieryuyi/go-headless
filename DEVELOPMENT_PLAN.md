@@ -15,7 +15,6 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 
 ## Stage 2452 — Verify exact subnormal samples on the positive-thirty-six-thirds shared edge (2026-12-24)
 
-- [x] Continue the positive-slope shared-edge exact-subnormal coverage sequence.
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=36x/3.
 - [x] Retain all four signed-zero representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
@@ -24,16 +23,11 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 - [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (3k,36k), which lie exactly on the positive-thirty-36-thirds shared edge. Validation passed: the user confirmed the complete Go test suite passed.
-- [x] Direct `main`; ignore all CI results.
-
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (3k,36k), which lie exactly on the positive-thirty-six-thirds shared edge. Validation is pending user-local test feedback.
-
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (3k,36k), which lie exactly on the positive-thirty-six-thirds shared edge. Validation passed: the user confirmed the complete Go test suite passed.
 ---
 
 ## Stage 2451 — Verify exact subnormal samples on the positive-thirty-five-thirds shared edge (2026-12-24)
 
-- [x] Mark Stage 2450 passed from the user's full-suite feedback; do not rerun the full suite.
 - [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=35x/3.
 - [x] Retain all four signed-zero representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
@@ -42,11 +36,7 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 - [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (3k,35k), which lie exactly on the positive-thirty-35-thirds shared edge. Validation passed: the user confirmed the complete Go test suite passed.
-- [x] Direct `main`; ignore all CI results.
-
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (3k,35k), which lie exactly on the positive-thirty-five-thirds shared edge. Validation is pending user-local test feedback.
-
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (3k,35k), which lie exactly on the positive-thirty-five-thirds shared edge. Validation passed: the user confirmed the complete Go test suite passed.
 ---
 
 ## Stage 2450 — Verify exact subnormal samples on the positive-thirty-four-thirds shared edge (2026-12-24)
