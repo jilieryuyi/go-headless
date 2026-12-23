@@ -17039,7 +17039,19 @@ Implementation progress: complements the existing rectangular line/point tests w
 - [x] Place each invalid plane among three valid constraints and exercise all 24 permutations.
 - [x] Verify invalid input always produces zero normalized area, even after valid constraints have already clipped the polygon.
 - [x] Reuse the existing `raster_test.go`; no production-code change or new test file.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: strengthens the invalid-input contract beyond single-plane checks by ensuring validation cannot depend on constraint ordering or partial clipping performed before an invalid plane is encountered.
+
+
+## Stage 2339 — Verify repeated clipping constraints are idempotent (2026-12-24)
+
+- [x] Add a grouped regression that duplicates every axis-aligned clipping constraint.
+- [x] Compare exact float64 coverage bits against applying each constraint once.
+- [x] Cover all 24 plane orders, every cyclic triangle start, and both windings.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: 100% test implementation; validation pending.
