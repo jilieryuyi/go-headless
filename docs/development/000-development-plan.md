@@ -12952,3 +12952,15 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 **Commit:** `51fce2ad87425c8d419c5df3a0d76dfd11975099`.
 **Validation:** The user-reported full-suite pass predates this test. Stage 1555 remains pending local execution.
+
+
+### Stage 1556 — CSS escaped discrete feature ASCII case normalization
+
+- [x] Record the user's successful full-suite result after the escaped discrete feature-name/value implementation; do not rerun it.
+- [x] Audit CSS escape decoding for case normalization after escape expansion.
+- [x] Normalize decoded feature names and keyword values to ASCII lowercase in the shared helper used by validation and matching.
+- [x] Add uppercase decoded-ASCII regressions to the existing `page_pipeline_test.go` table; no new test file.
+- [ ] Await user local test output for Stage 1556; no Go tests were run during remote editing.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local test feedback. The preceding stage's test batch is treated as passing based on the user's report.
