@@ -10664,3 +10664,56 @@ func TestRasterTriangleEdgeMatchesExactSignForDeterministicFiniteBitPatterns(t *
 		}
 	}
 }
+
+
+// TestRasterTriangleTopLeftCoverageIsInvariantToCyclicVertexOrder verifies
+// cyclic rotations preserve orientation and therefore preserve coverage.
+func TestRasterTriangleTopLeftCoverageIsInvariantToCyclicVertexOrder(t *testing.T) {
+	triangle := [3]PaintPoint{
+		{X: 0, Y: 0},
+		{X: 6, Y: 0},
+		{X: 0, Y: 6},
+	}
+	samples := [][2]float64{
+		{1, 1}, {3, 1}, {1, 3},
+		{0, 0}, {3, 0}, {0, 3},
+		{6, 0}, {0, 6}, {3, 3},
+		{-1, 1}, {1, -1}, {4, 4},
+	}
+	for sampleIndex, sample := range samples {
+		want := rasterTriangleContainsTopLeft(triangle[0], triangle[1], triangle[2], sample[0], sample[1])
+		for rotation := 1; rotation < 3; rotation++ {
+			a := triangle[rotation]
+			b := triangle[(rotation+1)%3]
+			c := triangle[(rotation+2)%3]
+			if got := rasterTriangleContainsTopLeft(a, b, c, sample[0], sample[1]); got != want {
+				t.Errorf("sample %d %v, rotation %d: coverage=%v, want %v", sampleIndex, sample, rotation, got, want)
+			}
+		}
+	}
+}
+
+// TestRasterAdjacentTrianglesShareTopLeftEdgeExactlyOnce verifies the
+// top-left convention assigns every sample on a shared diagonal to one
+// triangle, but never to both or neither.
+func TestRasterAdjacentTrianglesShareTopLeftEdgeExactlyOnce(t *testing.T) {
+	first := [3]PaintPoint{
+		{X: 0, Y: 0},
+		{X: 4, Y: 0},
+		{X: 0, Y: 4},
+	}
+	second := [3]PaintPoint{
+		{X: 4, Y: 0},
+		{X: 4, Y: 4},
+		{X: 0, Y: 4},
+	}
+	for step := 0; step <= 8; step++ {
+		x := float64(step) / 2
+		y := 4 - x
+		firstOwns := rasterTriangleContainsTopLeft(first[0], first[1], first[2], x, y)
+		secondOwns := rasterTriangleContainsTopLeft(second[0], second[1], second[2], x, y)
+		if firstOwns == secondOwns {
+			t.Errorf("shared-edge sample (%g,%g): first=%v second=%v; want exactly one owner", x, y, firstOwns, secondOwns)
+		}
+	}
+}
