@@ -16628,7 +16628,7 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 
 - [x] Correct the semi-transparent blue fixture to use `image.NRGBA` and `color.NRGBA`; `color.RGBA` channels are premultiplied by contract, so a blue channel of 255 with alpha 128 was an invalid source pixel.
 - [x] Keep the production `draw.Over` image compositing implementation unchanged; it correctly handles valid `image.Image` color models.
-- [ ] User-local full-suite verification.
+- [x] User reports the full suite passed after the alpha fixture correction.
 
 
 ## Image resource compile regression follow-up (2026-12-23)
@@ -16636,7 +16636,7 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add `Document.setImageResource` as the single guarded registration point for decoded image resources.
 - [x] Route successful navigation image decodes through that method.
 - [x] Remove direct `xhtml` alias usage from the display-list image test fixture.
-- [ ] User-local full-suite verification pending.
+- [x] User reports the full suite passed after the compile regression fixes.
 
 
 ## Stage 4 — inline image sizing increment (2026-12-23)
