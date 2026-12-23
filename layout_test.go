@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"fmt"
+	"image"
 	"math"
 	"strings"
 	"testing"
@@ -18617,5 +18618,37 @@ func TestLayoutModernInlineFlowRootsResolveDescendantPaddingAfterMaxWidthAndPare
 				}
 			})
 		}
+	}
+}
+
+
+// Stage 2119: inline images participate as atomic replaced boxes and use
+// decoded intrinsic dimensions when CSS leaves one or both dimensions auto.
+func TestLayoutInlineImageUsesIntrinsicDimensions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>html,body{margin:0}</style></head><body><img id="photo" src="/photo.png"></body></html>`))
+	if err != nil { t.Fatal(err) }
+	source := image.NewRGBA(image.Rect(0, 0, 80, 40))
+	doc.setImageResource(doc.QuerySelector("img").node, source)
+	boxes, err := doc.Layout(320, 200)
+	if err != nil { t.Fatal(err) }
+	if len(boxes) != 1 || len(boxes[0].Children) != 1 { t.Fatalf("root layout = %#v", boxes) }
+	body := boxes[0].Children[0]
+	if len(body.Children) != 1 { t.Fatalf("body child boxes = %d, want one inline image", len(body.Children)) }
+	img := body.Children[0]
+	if img.TagName != "img" || img.Content.Width != 80 || img.Content.Height != 40 {
+		t.Fatalf("inline image content box = %+v, want 80x40", img.Content)
+	}
+}
+
+func TestLayoutInlineImagePreservesAspectRatioForCSSWidth(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>html,body{margin:0} img{width:40px;height:auto}</style></head><body><img id="photo" src="/photo.png"></body></html>`))
+	if err != nil { t.Fatal(err) }
+	source := image.NewRGBA(image.Rect(0, 0, 80, 40))
+	doc.setImageResource(doc.QuerySelector("img").node, source)
+	boxes, err := doc.Layout(320, 200)
+	if err != nil { t.Fatal(err) }
+	img := boxes[0].Children[0].Children[0]
+	if img.Content.Width != 40 || img.Content.Height != 20 {
+		t.Fatalf("scaled image content box = %+v, want 40x20", img.Content)
 	}
 }
