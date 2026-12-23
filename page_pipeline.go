@@ -946,6 +946,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if body == "aspect-ratio" {
 		return width > 0 && height > 0
 	}
+	if body == "resolution" {
+		return true // One output pixel per CSS pixel (1dppx).
+	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		switch name {
@@ -961,6 +964,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			if width <= 0 || height <= 0 { return false }
 			_, valid := cssViewportRatio(value)
 			return valid
+		case "min-resolution", "max-resolution", "resolution":
+			_, valid := cssViewportResolution(value)
+			return valid
 		}
 		return false
 	}
@@ -972,6 +978,12 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			if fields[2] == "aspect-ratio" { bound = fields[0] }
 			_, valid := cssViewportRatio(bound)
 			return valid && width > 0 && height > 0
+		}
+		if fields[0] == "resolution" || fields[2] == "resolution" {
+			bound := fields[2]
+			if fields[2] == "resolution" { bound = fields[0] }
+			_, valid := cssViewportResolution(bound)
+			return valid
 		}
 		feature := fields[0]
 		bound := fields[2]
@@ -987,6 +999,12 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		_, lowerOK := cssViewportRatio(fields[0])
 		_, upperOK := cssViewportRatio(fields[4])
 		return lowerOK && upperOK && width > 0 && height > 0
+	}
+	if len(fields) == 5 && fields[2] == "resolution" {
+		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
+		_, lowerOK := cssViewportResolution(fields[0])
+		_, upperOK := cssViewportResolution(fields[4])
+		return lowerOK && upperOK
 	}
 	if len(fields) == 5 && (fields[2] == "width" || fields[2] == "height") {
 		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
@@ -1020,6 +1038,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if body == "aspect-ratio" {
 		return width > 0 && height > 0
 	}
+	if body == "resolution" {
+		return true
+	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		if name == "orientation" {
@@ -1034,6 +1055,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if name == "min-aspect-ratio" || name == "max-aspect-ratio" || name == "aspect-ratio" {
 			return cssViewportRatioMatches(value, width, height, name)
+		}
+		if name == "min-resolution" || name == "max-resolution" || name == "resolution" {
+			return cssViewportResolutionMatches(value, name)
 		}
 		return false
 	}
@@ -1050,6 +1074,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			actual, ok := cssViewportAspectRatio(width, height)
 			bound, valid := cssViewportRatio(fields[0])
 			return ok && valid && cssViewportCompare(bound, fields[1], actual)
+		}
+		if fields[0] == "resolution" {
+			bound, valid := cssViewportResolution(fields[2])
+			return valid && cssViewportCompare(1, fields[1], bound)
+		}
+		if fields[2] == "resolution" {
+			bound, valid := cssViewportResolution(fields[0])
+			return valid && cssViewportCompare(bound, fields[1], 1)
 		}
 		if actual, ok := cssViewportFeatureValue(fields[0], width, height); ok {
 			if actual < 0 { return false }
@@ -1071,6 +1103,13 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			cssViewportCompare(lower, fields[1], actual) &&
 			cssViewportCompare(actual, fields[3], upper)
 	}
+	if len(fields) == 5 && fields[2] == "resolution" {
+		lower, lowerOK := cssViewportResolution(fields[0])
+		upper, upperOK := cssViewportResolution(fields[4])
+		return lowerOK && upperOK &&
+			cssViewportCompare(lower, fields[1], 1) &&
+			cssViewportCompare(1, fields[3], upper)
+	}
 	if len(fields) == 5 {
 		actual, ok := cssViewportFeatureValue(fields[2], width, height)
 		if !ok { return false }
@@ -1087,6 +1126,7 @@ func cssViewportFeatureValue(name string, width, height int) (float64, bool) {
 	switch name {
 	case "width": if width > 0 { return float64(width), true }
 	case "height": if height > 0 { return float64(height), true }
+	case "resolution": return 1, true
 	}
 	return 0, false
 }
@@ -1158,6 +1198,36 @@ func cssViewportNumberTokenHasNonZeroDigit(raw string) bool {
 		if raw[i] >= '1' && raw[i] <= '9' { return true }
 	}
 	return false
+}
+
+// cssViewportResolution converts CSS resolution units to dppx. This renderer
+// maps one output pixel to one CSS pixel, so its effective screen resolution is
+// exactly 1dppx (96dpi).
+func cssViewportResolution(raw string) (float64, bool) {
+	raw = strings.TrimSpace(strings.ToLower(raw))
+	units := []struct { suffix string; factor float64 }{
+		{"dppx", 1}, {"dpi", 1.0 / 96.0}, {"dpcm", 2.54 / 96.0},
+	}
+	for _, unit := range units {
+		if !strings.HasSuffix(raw, unit.suffix) { continue }
+		number := strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix))
+		if !isCSSViewportNumberToken(number) { return 0, false }
+		value, err := strconv.ParseFloat(number, 64)
+		if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
+		converted := value * unit.factor
+		return converted, !math.IsNaN(converted) && !math.IsInf(converted, 0)
+	}
+	return 0, false
+}
+
+func cssViewportResolutionMatches(raw, feature string) bool {
+	bound, valid := cssViewportResolution(raw)
+	if !valid { return false }
+	switch feature {
+	case "min-resolution": return 1 >= bound
+	case "max-resolution": return 1 <= bound
+	default: return math.Abs(1-bound) <= 1e-10*math.Max(1, math.Abs(bound))
+	}
 }
 
 func cssViewportAspectRatio(width, height int) (float64, bool) {
