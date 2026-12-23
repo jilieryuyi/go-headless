@@ -12019,3 +12019,32 @@ func TestCSSViewportNegatedMediaTypeRejectsInvalidConditions(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		query  string
+		width  int
+		height int
+		want   bool
+	}{
+		{name: "only screen before matching print alternative", query: "only print, only screen", width: 800, height: 600, want: true},
+		{name: "only print before matching screen alternative", query: "only print, screen", width: 800, height: 600, want: true},
+		{name: "not print before only screen nested condition", query: "not print, only screen and ((color: 8) or (grid: 0))", width: 800, height: 600, want: true},
+		{name: "not screen and print both fail", query: "not screen, print", width: 800, height: 600, want: false},
+		{name: "both negated media types fail", query: "not screen, not print", width: 800, height: 600, want: false},
+		{name: "invalid media type ignored beside valid alternative", query: "not unknown-media, screen", width: 800, height: 600, want: true},
+		{name: "invalid condition ignored beside valid alternative", query: "not screen and (unknown-feature: x), only screen", width: 800, height: 600, want: true},
+		{name: "empty list entries do not suppress valid alternative", query: ",, only screen,", width: 800, height: 600, want: true},
+		{name: "valid alternatives all fail", query: "only print, not screen", width: 800, height: 600, want: false},
+		{name: "matching first alternative short circuits later invalid item", query: "screen, not unknown-media", width: 800, height: 600, want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v",
+					tc.query, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
