@@ -15958,10 +15958,21 @@ Implementation progress: all six vertex permutations produced equivalent clipped
 
 ## Stage 2259 — Verify clipped coverage is additive across pixel boundaries (2026-12-24)
 
-- [ ] Sum per-pixel triangle intersection areas across a 2×2 pixel region under a fractional clip.
-- [ ] Compare the sum with the analytically known triangle/clip intersection area to detect gaps or double-counting at shared pixel boundaries.
-- [ ] Reuse raster_test.go; no new test file.
-- [ ] User-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Sum per-pixel triangle intersection areas across a 2×2 pixel region under a fractional clip.
+- [x] Compare the sum with the analytically known triangle/clip intersection area to detect gaps or double-counting at shared pixel boundaries.
+- [x] Reuse raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: queued an area-conservation regression to check that independently clipped pixel contributions tile the clipped geometry without loss or duplication.
+Implementation progress: the four independently clipped pixel contributions sum to the analytic intersection area (1.125); user-confirmed full-suite validation passed.
+
+## Stage 2260 — Verify clipped area conservation when the clip spans whole pixel rows and columns (2026-12-24)
+
+- [x] Add a regression where a triangle fully contains a fractional clip spanning multiple complete pixel rows and columns.
+- [x] Sum the six per-pixel intersections and compare with the clip rectangle's analytic area.
+- [x] Repeat with reversed triangle winding to ensure partitioning and winding do not change the total.
+- [x] Reuse raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: multi-row/multi-column area-conservation regression added for both triangle windings; user-local validation pending.
