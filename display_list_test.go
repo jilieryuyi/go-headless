@@ -587,7 +587,7 @@ func TestRasterizeCSSBackgroundRepeatModes(t *testing.T) {
 	}{
 		{name: "default repeat", repeat: "", want: [3][2]bool{{true,true},{true,true},{true,true}}},
 		{name: "no-repeat", repeat: "no-repeat", want: [3][2]bool{{true,false},{false,false},{false,false}}},
-		{name: "repeat-x", repeat: "repeat-x", want: [3][2]bool{{true,true},{true,true},{true,true}}},
+		{name: "repeat-x", repeat: "repeat-x", want: [3][2]bool{{true,false},{true,false},{true,false}}},
 		{name: "repeat-y", repeat: "repeat-y", want: [3][2]bool{{true,true},{false,true},{false,true}}},
 	}
 	for _, tc := range cases {
@@ -614,8 +614,8 @@ func TestRasterizeCSSBackgroundRepeatModes(t *testing.T) {
 }
 
 func TestCSSBackgroundRepeatLayerSelection(t *testing.T) {
-	layers := splitCSS("no-repeat, repeat-x, repeat-y", ',')
-	want := [][2]bool{{false,false},{true,false},{false,true}}
+	layers := splitCSS("no-repeat, repeat-x, repeat-y, repeat no-repeat, no-repeat repeat", ',')
+	want := [][2]bool{{false,false},{true,false},{false,true},{true,false},{false,true}}
 	for i, layer := range layers {
 		x, y := cssBackgroundRepeatAxes(layer)
 		if x != want[i][0] || y != want[i][1] {
