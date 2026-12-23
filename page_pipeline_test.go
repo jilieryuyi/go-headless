@@ -1878,6 +1878,9 @@ func TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries(t *testing.T) {
 		{"(-9223372036854775809 < color < -9223372036854775808)", false, false},
 		{"(7.0 < color < 9)", false, false},
 		{"(7px < color < 9)", false, false},
+		{`(+7 < co\6cor < +9)`, true, true},
+		{`(+9 > mono\63 hrome >= +0)`, true, true},
+		{`(+0 < horizontal-viewport-seg\6d ents < +2)`, true, true},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
 			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
@@ -1911,6 +1914,9 @@ func TestCSSViewportIntegerDisplayFeatureColonSignedOperands(t *testing.T) {
 		{"(color: 9223372036854775808)", false, false},
 		{"(min-color: -9223372036854775809)", false, false},
 		{"(color: 8.0)", false, false},
+		{`(\63 olor: +8)`, true, true},
+		{`(min-\6donochrome: -1)`, true, true},
+		{`(horizontal-viewport-seg\6d ents: +1)`, true, true},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
 			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
