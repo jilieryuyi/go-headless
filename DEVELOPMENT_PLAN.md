@@ -8120,7 +8120,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep legacy media types valid but non-matching for the screen-oriented renderer.
 - [x] Verify query-level negation matches valid legacy types and `only tv` remains non-matching.
 - [x] Add regression cases to the existing clause-list/boolean-composition test in `page_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -8138,7 +8138,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify comments do not create token boundaries when adjacent tokens would otherwise merge.
 - [x] Verify unterminated comments fail closed.
 - [x] Reuse the existing `TestCSSViewportMediaQueryClauseListsAndBooleanComposition` table; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1766 — Standalone CSS media feature negation (2026-12-23)
+
+- [x] Cover standalone feature-level `not` when the feature evaluates false and true.
+- [x] Reject feature-level `not` combined with top-level `and` under the supported grammar.
+- [x] Ensure unknown features and invalid orientation values do not become matches through negation.
+- [x] Ensure unavailable viewport dimensions remain fail-closed under feature-level negation.
+- [x] Reuse the existing `TestCSSViewportMediaQueryClauseListsAndBooleanComposition` table; no new test file.
 - [ ] Await user-local focused and full-suite verification.
+- Implementation review: current evaluator already contains the standalone feature-negation path; this stage adds targeted regression coverage without changing production behavior.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
