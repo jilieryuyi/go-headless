@@ -14365,3 +14365,17 @@ Follow-up remains: preserve individual `@import` stylesheet origins through impo
 - [x] Direct `main`; ignore all CI results.
 
 Implementation: committed. The next background-image increment can add CSS `background-position` and `background-size` while preserving this tile behavior.
+
+
+## Stage 2129 — CSS background-repeat space and round (2026-12-23)
+
+- [x] Parse the full Level 3 repeat-style subset for one/two-axis values: `repeat`, `space`, `round`, `no-repeat`, `repeat-x`, and `repeat-y`; invalid tokens fall back to the initial repeat behavior.
+- [x] Implement `space` placement with evenly distributed gaps when at least two whole tiles fit; preserve `background-position` when only one tile fits.
+- [x] Implement `round` tile sizing by adjusting the tile dimension to an integer repetition count along each rounded axis.
+- [x] Preserve existing per-layer repeat selection, background-size scaling, and positioned no-repeat behavior.
+- [x] Add grouped parser, axis geometry, tile-size, and raster pixel regressions to existing `display_list_test.go`; no new test file.
+- [ ] User-local focused and full-suite validation; do not rerun the already reported passing suite in this session.
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation commits: `e3f2fae` (repeat modes and display-list metadata), `2fe2a56` (space rasterization), `ae74161` (round sizing helper), `e61f3d5` (grouped regression coverage). Implementation progress: 100%; validation progress: pending user execution.
+
