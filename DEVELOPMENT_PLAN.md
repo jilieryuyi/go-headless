@@ -1,3 +1,18 @@
+## Stage 2407 — Verify exact subnormal samples on the negative-ten-thirds shared edge (2026-12-24)
+
+- [x] Mark Stage 2406 passed from the user's full-suite feedback; do not rerun the full suite.
+- [x] Add a focused regression whose nonzero sample coordinates follow the exact shared-edge equation y=-10x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (3k,-10k), which lie exactly on the negative-ten-thirds shared edge. Validation is pending user-local test feedback.
+
+---
+
 ## Stage 2406 — Verify exact subnormal samples on the negative-eight-thirds shared edge (2026-12-24)
 
 - [x] Mark Stage 2405 passed from the user's full-suite feedback; do not rerun the full suite.
@@ -6,10 +21,10 @@
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed; do not rerun.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Nonzero samples use (3k,-8k), which lie exactly on the negative-eight-thirds shared edge. Validation is pending user-local test feedback.
+Implementation and validation complete: the user confirmed the complete Go test suite passed.
 
 ---
 
