@@ -23,12 +23,25 @@ func (d *Document) setImageResource(node *xhtml.Node, decoded image.Image) {
 	d.imageResources[node] = decoded
 }
 
+// setBackgroundImageResource appends one decoded CSS background layer to its
+// consuming element. Layers are retained in CSS source order.
+func (d *Document) setBackgroundImageResource(node *xhtml.Node, decoded image.Image) {
+	if d == nil || node == nil || decoded == nil {
+		return
+	}
+	if d.backgroundImageResources == nil {
+		d.backgroundImageResources = make(map[*xhtml.Node][]image.Image)
+	}
+	d.backgroundImageResources[node] = append(d.backgroundImageResources[node], decoded)
+}
+
 type Document struct {
 	root *xhtml.Node
 	onChange func()
 	externalStyleSheets map[*xhtml.Node]string
 	parsedStyleSheets map[*xhtml.Node][]cssRule
 	imageResources map[*xhtml.Node]image.Image
+	backgroundImageResources map[*xhtml.Node][]image.Image
 }
 
 func newDocument() *Document {
