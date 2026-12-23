@@ -1696,7 +1696,7 @@ func TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries(t *testing.T) {
 		{"(+7 < color < +9)", true, true},
 		{"(+09 > color >= +08)", true, true},
 		{"(-01 < monochrome <= +00)", true, true},
-		{"(+0 = color-index)", true, false},
+		{"(+0 = color-index)", true, true},
 		{"(7 < color < 9)", true, true},
 		{"(9223372036854775808 < color < 9223372036854775809)", false, false},
 		{"(-9223372036854775809 < color < -9223372036854775808)", false, false},
