@@ -78,6 +78,23 @@ func TestFormatTextRunsUnknownWhiteSpaceFallsBackToNormal(t *testing.T) {
 	}
 }
 
+func TestFormatTextRunsKeepsExplicitBRHardBreak(t *testing.T) {
+	style := textStyle("normal", "black")
+	got := FormatTextRuns([]TextRun{
+		{Text: "first ", Style: style},
+		{Style: style, HardBreak: true},
+		{Text: "second", Style: style},
+	})
+	want := []InlineTextItem{
+		{Kind: InlineTextContent, Text: "first", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "second", Style: style, AllowSoftWrap: true},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("FormatTextRuns() = %#v, want %#v", got, want)
+	}
+}
+
 func TestFormatTextRunsEmptyInput(t *testing.T) {
 	if got := FormatTextRuns(nil); got != nil {
 		t.Fatalf("empty input = %#v, want nil", got)
