@@ -4443,6 +4443,49 @@ func TestRasterizeBorderCornerSharedFractionalEdgeCompositesOnce(t *testing.T) {
 }
 
 
+func TestRasterizeBorderCornerSharedFractionalEdgeRespectsClipAndCommandOrder(t *testing.T) {
+	a := PaintCommand{
+		Kind: PaintBorderCorner, Rect: Rect{Width: 3, Height: 3},
+		ClipRect: Rect{X: 0.375, Y: 0.375, Width: 1, Height: 1},
+		Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+		BorderTriangle: [3]PaintPoint{{0.25, 0.25}, {1.75, 0.25}, {1.75, 1.75}},
+	}
+	b := a
+	b.BorderTriangle = [3]PaintPoint{{0.25, 0.25}, {1.75, 1.75}, {0.25, 1.75}}
+	render := func(first, second PaintCommand) *image.RGBA {
+		t.Helper()
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: 3, Height: 3},
+			Items: []PaintCommand{first, second},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return img
+	}
+	ab, ba := render(a, b), render(b, a)
+	if !bytes.Equal(ab.Pix, ba.Pix) {
+		t.Fatal("clipped shared fractional edge depends on command order")
+	}
+	for y := 0; y < 3; y++ {
+		for x := 0; x < 3; x++ {
+			got := ab.RGBAAt(x, y)
+			if x == 2 || y == 2 {
+				if got.A != 0 {
+					t.Errorf("corner paint escaped fractional clip at (%d,%d): %#v", x, y, got)
+				}
+				continue
+			}
+			if got.A == 0 {
+				t.Errorf("fractional clip should cover pixel (%d,%d)", x, y)
+			}
+			if got.A > 192 {
+				t.Errorf("clipped shared-edge alpha exceeded bounded coverage at (%d,%d): %#v", x, y, got)
+			}
+		}
+	}
+}
+
 func TestRasterizeBorderCornerFractionalClipUsesSubpixelCoverage(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
