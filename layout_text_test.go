@@ -41,7 +41,9 @@ func TestLayoutWithTextShaperDoesNotFlattenMixedBlockContent(t *testing.T) {
 		t.Fatal(err)
 	}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"before": {Clusters: []ShapedCluster{{Text: "before", Advance: 24}}, Ascent: 8, Descent: 2},
 		"inside": {Clusters: []ShapedCluster{{Text: "inside", Advance: 20}}, Ascent: 8, Descent: 2},
+		"after":  {Clusters: []ShapedCluster{{Text: "after", Advance: 20}}, Ascent: 8, Descent: 2},
 	}}
 	boxes, err := doc.LayoutWithTextShaper(100, 100, shaper)
 	if err != nil {
