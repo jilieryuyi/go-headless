@@ -4850,3 +4850,23 @@ func TestRasterizeFractionalDottedBorderCompositesCoverageOverBackground(t *test
 		t.Fatalf("uncovered background pixel = %#v, want %#v", got, want)
 	}
 }
+
+func TestRasterizeFractionalDashedBorderCompositesCoverageOverBackground(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 4, Height: 3},
+		Items: []PaintCommand{
+			{Kind: PaintBackground, Rect: Rect{Width: 4, Height: 3}, Color: "blue"},
+			{Kind: PaintBorder, Rect: Rect{Y: 0.25, Width: 4, Height: 2},
+				BorderSide: "top", BorderStyle: "dashed", Color: "rgba(255, 0, 0, 0.5)"},
+		},
+	})
+	if err != nil { t.Fatal(err) }
+	// The top strip covers twelve of sixteen samples in the first pixel.
+	// Half-alpha red contributes 96 premultiplied red units over blue.
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 96, B: 159, A: 255}); got != want {
+		t.Fatalf("fractional dashed composite = %#v, want %#v", got, want)
+	}
+	if got, want := img.RGBAAt(3, 2), (color.RGBA{B: 255, A: 255}); got != want {
+		t.Fatalf("uncovered background pixel = %#v, want %#v", got, want)
+	}
+}
