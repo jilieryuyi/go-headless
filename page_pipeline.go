@@ -777,30 +777,44 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		if !isCSSMediaType(mediaType) {
 			continue
 		}
+		// Validate and evaluate each condition following the media type.
+		// MQ4 permits a parenthesized media condition here, even though a
+		// bare unparenthesized `or` expression is not valid at this level.
 		matches := mediaType == "all" || mediaType == "screen"
-		if matches {
-			for i, feature := range parts {
-				featureMatches := cssViewportFeatureMatches(strings.TrimSpace(feature), width, height)
-				if negateFirstFeature && i == 0 {
-					featureMatches = !featureMatches
-				}
-				if !featureMatches {
-					matches = false
-					break
-				}
+		for i, rawCondition := range parts {
+			condition := strings.TrimSpace(rawCondition)
+			featureCondition := cssViewportFeatureCanEvaluate(condition, width, height)
+			nestedCondition := !featureCondition &&
+				cssViewportMediaConditionCanEvaluate(condition, width, height)
+			if !featureCondition && !nestedCondition {
+				matches = false
+				break
 			}
-		}
-		// Validate syntax and runtime availability before applying any
-		// negation. In particular, an unavailable viewport value is not a
-		// false result that "not" may invert into a match.
-		if negated {
-			for _, feature := range parts {
-				feature = strings.TrimSpace(feature)
-				if !cssViewportFeatureCanEvaluate(feature, width, height) ||
-					!cssViewportFeatureValueAvailable(feature, width, height) {
+			if negated {
+				available := false
+				if featureCondition {
+					available = cssViewportFeatureValueAvailable(condition, width, height)
+				} else {
+					available = cssViewportMediaConditionValuesAvailable(condition, width, height)
+				}
+				if !available {
 					matches = false
 					negated = false
 					break
+				}
+			}
+			conditionMatches := false
+			if matches {
+				if featureCondition {
+					conditionMatches = cssViewportFeatureMatches(condition, width, height)
+				} else {
+					conditionMatches = cssViewportMediaConditionMatches(condition, width, height)
+				}
+				if negateFirstFeature && i == 0 {
+					conditionMatches = !conditionMatches
+				}
+				if !conditionMatches {
+					matches = false
 				}
 			}
 		}
