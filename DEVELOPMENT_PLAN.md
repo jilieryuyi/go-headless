@@ -10040,7 +10040,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Recognize `min-width`, `max-width`, `min-height`, and `max-height` in either operand position before dispatching to display-feature and resolution parsers.
 - [x] Preserve range-operator validation and length-bound parsing; runtime availability remains a separate matching concern.
 - [x] Keep existing regression tests in `page_pipeline_test.go`.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10256,5 +10256,23 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1883 — Expand resolution range-chain unit and precision coverage (2026-12-23)
+
+- [x] Add `x` unit alias cases in ascending and descending resolution chains.
+- [x] Cover strict equality exclusion at both chain boundaries.
+- [x] Add near-equivalent `dpcm` precision cases, negative bounds, and non-finite bound rejection.
+- [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
