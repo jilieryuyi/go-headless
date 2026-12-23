@@ -12439,10 +12439,11 @@ func TestCSSViewportColonRatioDecimalApproximationCompatibility(t *testing.T) {
 // unary-not conditions, including boolean groups and fail-closed unknown features.
 func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 	for _, tc := range []struct {
-		name  string
-		query string
-		valid bool
-		want  bool
+		name      string
+		query     string
+		condition string
+		valid     bool
+		want      bool
 	}{
 		{name: "double negation of false feature", query: "(not (not (min-width: 900px)))", valid: true, want: false},
 		{name: "double negation of true feature", query: "(not (not (min-width: 600px)))", valid: true, want: true},
