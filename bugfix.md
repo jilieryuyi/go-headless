@@ -5411,5 +5411,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** Stage 1968 covered both sides of the inclusive dpcm-to-dppx equality tolerance and just-outside values only with `resolution` on the left.
 - **Expected behavior:** Reversing operands and reversing the comparison operator must preserve equality, strictness, and the exact tolerance boundary; values immediately outside the threshold must remain unequal.
 - **Coverage:** Extend `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go` with value-first equality, strict, and inclusive comparisons. No new test file and no production changes.
-- **Validation:** Awaiting user-local focused and full Go test output for Stages 1968–1969.
+- **Validation:** Awaiting user-local focused and full Go test output for Stages 1968 and 1970.
 - **CI:** Ignored completely.
