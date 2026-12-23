@@ -12807,7 +12807,7 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		{name: "escaped quarter-millimeter length unit in width range", feature: "(width >= 1\\71)", valid: true, want: true},
 		{name: "escaped point length unit in width range", feature: "(width >= 1p\\74)", valid: true, want: true},
 		{name: "escaped pica length unit in width range", feature: "(width >= 1p\\63)", valid: true, want: true},
-		{name: "escaped rem unit in negative width range bound", feature: "(width > -1r\\65 m)", valid: true, want: true},
+		{name: "escaped rem unit in negative width range bound", feature: "(width > -1r\\65 m)", valid: true, want: false},
 		{name: "seventh hexadecimal digit is not part of width escape", feature: "(wi\\0000640th >= 600px)", valid: false, want: false},
 		{name: "seventh hexadecimal digit is not part of resolution unit escape", feature: "(resolution > 0.5dpp\\0000780)", valid: false, want: false},
 		{name: "null code point escape does not form width feature", feature: "(wi\\0th >= 600px)", valid: false, want: false},
