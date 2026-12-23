@@ -2284,3 +2284,34 @@ func TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterRGBColorSpacesPreserveNeutralAxis verifies that equal encoded
+// channels in each supported RGB color space remain neutral after conversion
+// to the raster backend's sRGB output.
+func TestParseRasterRGBColorSpacesPreserveNeutralAxis(t *testing.T) {
+	spaces := []string{"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb", "rec2020"}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for _, level := range []string{"0", "0.01", "0.18", "0.5", "0.9", "1"} {
+				t.Run(level, func(t *testing.T) {
+					got, err := parseRasterColor("color(" + space + " " + level + " " + level + " " + level + ")")
+					if err != nil {
+						t.Fatalf("parseRasterColor: %v", err)
+					}
+					max, min := got.R, got.R
+					for _, channel := range []uint8{got.G, got.B} {
+						if channel > max { max = channel }
+						if channel < min { min = channel }
+					}
+					if int(max)-int(min) > 1 {
+						t.Fatalf("neutral input produced chromatic output: %#v (channel spread %d)", got, int(max)-int(min))
+					}
+					if got.A != 255 {
+						t.Fatalf("opaque neutral input alpha = %d, want 255", got.A)
+					}
+				})
+			}
+		})
+	}
+}
