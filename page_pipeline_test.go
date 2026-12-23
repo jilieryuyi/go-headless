@@ -12242,3 +12242,30 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		})
 	}
 }
+
+func TestCSSViewportRangeResolutionEquivalentUnitEquality(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		feature string
+		want    bool
+	}{
+		{name: "dppx equals equivalent dpcm feature first", feature: "(resolution = 37.79527559055118dpcm)", want: true},
+		{name: "dpcm equals dppx value first", feature: "(37.79527559055118dpcm = resolution)", want: true},
+		{name: "dppx equals equivalent dpi", feature: "(96dpi = resolution)", want: true},
+		{name: "unequal resolution remains false", feature: "(2dppx = resolution)", want: false},
+		{name: "negative resolution equality remains false", feature: "(resolution = -1dppx)", want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); !got {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = false, want true", tc.feature)
+			}
+			if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.want)
+			}
+			query := "screen and " + tc.feature
+			if got := stylesheetMediaAppliesForViewport(query, 800, 600); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", query, got, tc.want)
+			}
+		})
+	}
+}
