@@ -11125,3 +11125,101 @@ func TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult(t *te
 	}
 	owner.close()
 }
+
+func TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 70, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 70, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	discarded := make(chan string, 3)
+	for _, item := range []struct {
+		kind        string
+		panicOnCall bool
+	}{
+		{kind: "panic-first", panicOnCall: true},
+		{kind: "after-panic"},
+		{kind: "last"},
+	} {
+		item := item
+		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: 70,
+			kind:       item.kind,
+			apply:      func(*headlessjs.Runtime, any, error) {},
+			discard: func(error) {
+				discarded <- item.kind
+				if item.panicOnCall {
+					panic("discard callback panic during explicit close")
+				}
+			},
+		}); err != nil {
+			t.Fatalf("enqueue %s completion: %v", item.kind, err)
+		}
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("explicit close did not signal stop")
+	}
+	select {
+	case <-closeDone:
+		t.Fatal("owner close returned before the active callback was released")
+	default:
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request returned error: %v", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not finish draining pending completions")
+	}
+
+	for _, want := range []string{"panic-first", "after-panic", "last"} {
+		select {
+		case got := <-discarded:
+			if got != want {
+				t.Fatalf("discard callback order = %q, want %q", got, want)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("discard callback %q was skipped after an earlier panic", want)
+		}
+	}
+	if got := len(discarded); got != 0 {
+		t.Fatalf("unexpected extra discard callbacks: %d", got)
+	}
+}
