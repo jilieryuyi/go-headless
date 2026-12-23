@@ -14837,3 +14837,16 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2164 — Rasterize dotted borders using pixel-area coverage (2026-12-23)
+
+- [x] Place round-dot centers one border width from the strip origin, repeating every two border widths.
+- [x] Test circle intersection against each pixel square so edge pixels are not incorrectly omitted.
+- [x] Preserve cross-axis centering and horizontal/vertical orientation.
+- [x] Reconfirm current-main CSS shorthand handling retains a unique width when style/color tokens repeat.
+- [x] Reconfirm the unsupported-style regression rejects `groove`; `double` remains supported.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
