@@ -1175,7 +1175,7 @@ func cssMediaWhitespaceBoundaryAfter(raw string, index int) (bool, bool) {
 	for index < len(raw) {
 		next, comment := skipCSSComment(raw, index)
 		if !comment {
-			return isCSSMediaWhitespace(raw[index]) || raw[index] == '(', true
+			return isCSSMediaWhitespace(raw[index]), true
 		}
 		if next < 2 || raw[next-2:next] != "*/" {
 			return false, false
