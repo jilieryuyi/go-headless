@@ -2783,26 +2783,39 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 // 1.3333333333333333 for 800/600). The narrow relative tolerance is used only
 // for equality; ordering operators continue to use exact rational comparison.
 func cssViewportRangeRatioEqual(raw string, width, height int) bool {
-	if _, valid := cssViewportRangeRatioCompare(raw, width, height); !valid {
+	comparison, valid := cssViewportRangeRatioCompare(raw, width, height)
+	if !valid {
 		return false
+	}
+	if comparison == 0 {
+		return true
 	}
 	numerator, denominator, hasDenominator := strings.Cut(strings.TrimSpace(raw), "/")
 	if !hasDenominator {
 		denominator = "1"
 	}
-	n, errN := strconv.ParseFloat(strings.TrimSpace(numerator), 64)
-	d, errD := strconv.ParseFloat(strings.TrimSpace(denominator), 64)
-	if errN != nil || errD != nil || math.IsNaN(n) || math.IsInf(n, 0) ||
-		math.IsNaN(d) || math.IsInf(d, 0) || d <= 0 {
+	n, okN := new(big.Rat).SetString(strings.TrimSpace(numerator))
+	d, okD := new(big.Rat).SetString(strings.TrimSpace(denominator))
+	if !okN || !okD || d.Sign() <= 0 {
 		return false
 	}
-	// Preserve established float64 equality for decimal spellings of
-	// repeating ratios: 1.3333333333333333 rounds to the same float64 as
-	// 800/600, while the adjacent 1.3333333333333334 does not.
-	// Ordering operators continue to use exact rational comparison.
-	return float64(width)/float64(height) == n/d
+	bound := new(big.Rat).Quo(n, d)
+	actual := new(big.Rat).SetFrac(big.NewInt(int64(width)), big.NewInt(int64(height)))
+	difference := new(big.Rat).Sub(new(big.Rat).Set(actual), bound)
+	difference.Abs(difference)
+	scale := new(big.Rat).Set(actual)
+	if bound.Cmp(scale) > 0 {
+		scale.Set(bound)
+	}
+	if scale.Sign() == 0 {
+		return false
+	}
+	// Keep the repeating-decimal compatibility window below the distance
+	// to the next adjacent decimal at 4/3: 1.3333333333333333 is accepted,
+	// while both 1.3333333333333332 and 1.3333333333333334 are rejected.
+	tolerance := new(big.Rat).Quo(scale, big.NewRat(30000000000000000, 1))
+	return difference.Cmp(tolerance) <= 0
 }
-
 // cssViewportRangeRatioCompare compares a CSS <ratio> bound to the
 // viewport's width/height using exact rational arithmetic. Unlike the legacy
 // colon-form compatibility matcher, MQ4 range operators must not blur nearby
