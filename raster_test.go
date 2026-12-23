@@ -1345,6 +1345,31 @@ func TestParseRasterSRGBLinearChromaticSamplesMatchEncodedSRGB(t *testing.T) {
 	}
 }
 
+// TestParseRasterSRGBLinearExtendedRangeClipping verifies that linear-light
+// sRGB accepts finite extended-range channels, applies the transfer curve,
+// and clips only at the final 8-bit output boundary.
+func TestParseRasterSRGBLinearExtendedRangeClipping(t *testing.T) {
+	for _, tc := range []struct {
+		name, input string
+		want color.RGBA
+	}{
+		{"negative-and-above-one", "color(srgb-linear -0.1 0.5 1.1)", color.RGBA{R: 0, G: 188, B: 255, A: 255}},
+		{"percentage-negative-and-above-one", "color(srgb-linear -10% 50% 110% / 75%)", color.RGBA{R: 0, G: 188, B: 255, A: 191}},
+		{"all-negative", "color(srgb-linear -0.1 -0.5 -1)", color.RGBA{A: 255}},
+		{"all-above-one", "color(srgb-linear 1.01 1.5 10)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
 	spaces := []string{"display-p3", "a98-rgb", "prophoto-rgb", "rec2020"}
 	values := []string{"0.05", "0.1", "0.25", "0.5", "0.75", "0.95"}
