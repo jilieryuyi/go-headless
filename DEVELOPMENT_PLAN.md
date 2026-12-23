@@ -16118,7 +16118,7 @@ Implementation progress: extends the clipping intersection rounding regression t
 - [x] Extend exact midpoint intersection cases to every cyclic starting vertex.
 - [x] Cover both polygon windings and all positive, negative, normal, and subnormal midpoint fixtures.
 - [x] Keep the regression in raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: protects clipping from dependence on which polygon vertex is first in the input slice, in addition to the existing winding-direction and IEEE-754 rounding coverage.
@@ -16130,7 +16130,7 @@ Implementation progress: protects clipping from dependence on which polygon vert
 - [x] Run the positive and negative subnormal midpoint fixtures through Y-axis clipping.
 - [x] Cover both polygon windings and every cyclic starting vertex on both axes.
 - [x] Reuse the existing ties-to-even regression in raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: extends the exact rational intersection rounding regression to the Y-axis path as well as X-axis clipping, while preserving the existing sign, subnormal, winding, and cyclic-rotation coverage. Stage 2271 remains pending the user's reported full-suite result.
+Implementation progress: extends the exact rational intersection rounding regression to the Y-axis path as well as X-axis clipping, while preserving the existing sign, subnormal, winding, and cyclic-rotation coverage.
