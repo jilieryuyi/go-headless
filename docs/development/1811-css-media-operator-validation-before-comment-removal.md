@@ -40,5 +40,5 @@ go test ./... -count=1 -v -timeout 300s
 
 ## Follow-up compiler correction
 
-- [x] Fixed the malformed apostrophe rune literal in the lexical scanner (`'\\''`), which caused Go parsing errors at the scanner's quote-handling branch.
+- [x] Replaced the media scanner's apostrophe rune literal with the equivalent byte comparison (`ch == 39`) to avoid recurring source-escaping corruption in the quote-handling branch.
 - [ ] Re-run the focused lexical tests and the full test suite; no passing result is claimed yet.
