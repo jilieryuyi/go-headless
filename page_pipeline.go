@@ -920,6 +920,11 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if body == "height" {
 		return height > 0
 	}
+	// aspect-ratio is also a range-type feature and supports boolean
+	// context when both viewport dimensions are available.
+	if body == "aspect-ratio" {
+		return width > 0 && height > 0
+	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		switch name {
@@ -985,6 +990,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	if body == "height" {
 		return height > 0
+	}
+	if body == "aspect-ratio" {
+		return width > 0 && height > 0
 	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
