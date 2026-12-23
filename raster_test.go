@@ -224,3 +224,48 @@ func TestRasterizeDisplayListAlphaCompositesTranslucentLayersOnTransparentCanvas
 		t.Fatalf("translucent layers over transparent canvas = %#v, want %#v", got, want)
 	}
 }
+
+func TestParseRasterColorSRGBFunction(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{name: "normalized channels", input: "color(srgb 1 0 0)", want: color.RGBA{R: 255, A: 255}},
+		{name: "fractional channels", input: "color(srgb 0.5 0.25 0)", want: color.RGBA{R: 128, G: 64, A: 255}},
+		{name: "decimal alpha", input: "color(srgb 0 0 1 / 0.5)", want: color.RGBA{B: 255, A: 128}},
+		{name: "percentage alpha", input: "color(srgb 0 1 0 / 25%)", want: color.RGBA{G: 255, A: 64}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestParseRasterColorRejectsUnsupportedColorFunctionForms(t *testing.T) {
+	for _, input := range []string{
+		"color(display-p3 1 0 0)",
+		"color(srgb 1 0)",
+		"color(srgb 1 0 0 0.5)",
+		"color(srgb -0.1 0 0)",
+		"color(srgb 1.1 0 0)",
+		"color(srgb NaN 0 0)",
+		"color(srgb +Inf 0 0)",
+		"color(srgb 1 0 0 /)",
+		"color(srgb 1 0 0 / 0.5 / 0.2)",
+		"color(srgb 1 0 0 / 101%)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
+		})
+	}
+}
