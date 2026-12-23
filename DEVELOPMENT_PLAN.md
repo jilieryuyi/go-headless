@@ -13801,13 +13801,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify each missing channel is equivalent to an explicit zero channel in standalone raster conversion.
 - [x] Verify `none` alpha is equivalent to zero alpha.
 - [x] Reuse `raster_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression coverage committed; user-local execution pending. Stage 2091 marked validated from the user's full-suite pass.
+**Validation:** Regression coverage committed; user-reported full-suite pass (2026-12-23). Stage 2091 marked validated from the user's full-suite pass.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionNoneComponentsResolveToZero$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2093 — RGB primary ramp monotonicity (2026-12-23)
+
+- [x] Record the user-reported full-suite success for Stage 2092 and close its validation.
+- [x] Add 0–100% primary ramps for red, green, and blue in all six supported RGB color spaces.
+- [x] Assert each corresponding output sRGB channel is monotonic and reaches full scale.
+- [x] Reuse `raster_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression coverage committed; user-local execution pending. Stage 2092 marked validated from the user's full-suite pass.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterRGBColorSpacesPrimaryRampsMonotonic$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
