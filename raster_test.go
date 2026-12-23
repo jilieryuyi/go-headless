@@ -7717,3 +7717,53 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaConservesULPSliverPartitions verifies
+// partitioning a sub-ULP diagonal cap does not create or lose exact area.
+func TestRasterExactClippedPolygonAreaConservesULPSliverPartitions(t *testing.T) {
+	ulp := 0.5 - math.Nextafter(0.5, 0)
+	for _, tc := range []struct {
+		name  string
+		steps float64
+	}{
+		{name: "one ulp", steps: 1},
+		{name: "eight ulps", steps: 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			delta := tc.steps * ulp
+			triangle := []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+			split := 0.5 - delta/2
+			base := []rasterExactClipPlane{
+				{axis: 0, boundary: 0.5 - delta, keepGreater: true},
+				{axis: 1, boundary: 0.5, keepGreater: true},
+			}
+			wholePlanes := append([]rasterExactClipPlane(nil), base...)
+			wholePlanes = append(wholePlanes, rasterExactClipPlane{axis: 0, boundary: 0.5, keepGreater: false})
+			want := 0.5 * delta * delta
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), triangle...)
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				whole := rasterExactClippedPolygonArea(points, wholePlanes)
+				leftPlanes := append([]rasterExactClipPlane(nil), base...)
+				leftPlanes = append(leftPlanes, rasterExactClipPlane{axis: 0, boundary: split, keepGreater: false})
+				rightPlanes := append([]rasterExactClipPlane(nil), base...)
+				rightPlanes = append(rightPlanes, rasterExactClipPlane{axis: 0, boundary: split, keepGreater: true})
+				left := rasterExactClippedPolygonArea(points, leftPlanes)
+				right := rasterExactClippedPolygonArea(points, rightPlanes)
+				if math.Abs(whole-want) > want*1e-8 {
+					t.Errorf("reverse winding %v: whole area = %.17g, want %.17g", reverse, whole, want)
+				}
+				if math.Abs(left+right-whole) > want*1e-8 {
+					t.Errorf("reverse winding %v: partition areas %.17g + %.17g = %.17g, want whole %.17g",
+						reverse, left, right, left+right, whole)
+				}
+				if left <= 0 || right <= 0 {
+					t.Errorf("reverse winding %v: expected two positive partitions, got %.17g and %.17g", reverse, left, right)
+				}
+			}
+		})
+	}
+}
