@@ -13086,3 +13086,12 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
 - [ ] Await user local focused/full-suite validation.
 - [x] Ignore CI completely.
+
+
+### Stage 1946 — CSS physical-length range comparison boundaries
+
+- [x] Add strict/inclusive equality-boundary cases for equivalent physical CSS lengths.
+- [x] Cover both operand directions and negative physical-length range bounds.
+- [x] Keep tests in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user local focused and full-suite validation.
+- [x] Ignore CI results completely.
