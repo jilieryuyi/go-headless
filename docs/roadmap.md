@@ -16727,3 +16727,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Keep the change test-only; production code behavior is unchanged.
 - [ ] Await user-local full-suite verification.
 - [x] CI ignored completely.
+
+
+### Follow-up — Optional parser checkpoint provenance cache (2026-12-23)
+
+- [x] Keep the shared provenance cache available to navigation call sites.
+- [x] Make the final cache parameter optional for direct/internal callers, preventing stale test call sites from failing compilation.
+- [x] Initialize an isolated cache when a caller omits the optional argument.
+- [ ] Await user-local full-suite verification after syncing main.
+- [x] CI ignored completely.
