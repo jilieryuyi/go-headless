@@ -9404,9 +9404,9 @@ go test ./... -count=1 -v -timeout 300s
 PowerShell verification:
 
 ```powershell
-go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport|TestCSSViewportMediaQueryClauseListsAndBooleanComposition)
+go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport|TestCSSViewportMediaQueryClauseListsAndBooleanComposition)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
 ```
-
 
 ### Stage 1832 — Fail closed for unavailable values in nested media-query negation (2026-12-23)
 
@@ -9436,9 +9436,6 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportTopLevelNotRequiresAvailableNestedValues$' -count=50 -v -timeout 180s
-go test ./... -count=1 -v -timeout 300s
-```
- -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
