@@ -1120,7 +1120,13 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 			if !validBoundary {
 				return nil, false
 			}
-			matched = (i == 0 || previousWhitespace) && rightBoundary
+			// Parentheses are token boundaries in CSS syntax. Once comments
+			// have been removed, a closing parenthesis may directly precede
+			// "and"/"or", and the opening parenthesis of the next operand may
+			// directly follow it. Identifiers still require real whitespace,
+			// so e.g. "screenand(...)" cannot be split as a media modifier.
+			leftBoundary := i == 0 || previousWhitespace || raw[i-1] == ')'
+			matched = leftBoundary && rightBoundary
 		}
 		if matched {
 			parts = append(parts, strings.TrimSpace(raw[start:i]))
@@ -1163,7 +1169,7 @@ func cssMediaWhitespaceBoundaryAfter(raw string, index int) (bool, bool) {
 	for index < len(raw) {
 		next, comment := skipCSSComment(raw, index)
 		if !comment {
-			return isCSSMediaWhitespace(raw[index]), true
+			return isCSSMediaWhitespace(raw[index]) || raw[index] == '(', true
 		}
 		if next < 2 || raw[next-2:next] != "*/" {
 			return false, false
