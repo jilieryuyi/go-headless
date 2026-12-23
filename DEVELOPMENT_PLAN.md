@@ -14383,3 +14383,13 @@ Implementation commits: `e3f2fae` (repeat modes and display-list metadata), `2fe
 - [x] Correct the background-position offset test to convert integer fixture image dimensions to float64, matching the helper signature.
 - [ ] Await user-run full test suite: `go test ./... -count=1 -v -timeout 300s`.
 - CI status is intentionally ignored per project workflow.
+
+## Stage 2131 — CSS background-position three- and four-value edge offsets (2026-12-23)
+- [x] Extend background-position parsing for edge-keyword offsets, including reversed axis order and three-/four-value forms.
+- [x] Resolve right/bottom offsets from the far edge; percentage edge offsets are based on the positioning-area dimension, while ordinary one-/two-value percentages remain based on free space.
+- [x] Add grouped unit coverage for pixel and percentage edge offsets, three-value forms, and reversed axis order in the existing `display_list_test.go`.
+- [x] Add raster-pixel coverage proving the computed edge offsets reach image painting.
+- [ ] Await user-run focused and full-suite verification; do not rerun tests unless requested.
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation commits: `b38e2bf` (edge-offset parsing), `92d8b43` (percentage edge-offset reference box), `fe576c8` and `66dac58` (unit regressions), `1d14ca7` (raster regression). Implementation progress: 100%; validation: pending user execution.
