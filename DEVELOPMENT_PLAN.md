@@ -17308,8 +17308,22 @@ Implementation progress: adds 78 rejection assertions across five zero-area tria
 - [x] Retain the existing on-line, endpoint, and repeated-vertex sample checks.
 - [x] Exercise all six vertex permutations for every on-line and off-line sample.
 - [x] Reuse the existing `raster_test.go` test; no new test file or production-code change.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation and validation complete: expands the degenerate-triangle matrix with ten off-line samples (five fixtures, two sides each), adding 60 permutation/sample rejection assertions. The user's subsequent full-suite feedback confirms the regression passes. This ensures zero-area geometry rejects nearby points on either side, not merely points lying on its collapsed support line.
+
+
+
+## Stage 2361 — Reject degenerate triangles at subnormal and extreme translated scales (2026-12-24)
+
+- [x] Mark Stage 2360 passed from the user's full-suite feedback.
+- [x] Add a subnormal diagonal whose determinant products underflow in ordinary float64 arithmetic.
+- [x] Add a maximum-finite horizontal collinear triangle whose endpoint subtraction can overflow.
+- [x] Add a positive 2^500 translated diagonal expressed in local ULP increments, with on-line and adjacent-ULP off-line samples.
+- [x] Exercise all six vertex permutations and require every zero-area fixture to reject coverage.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: expands the degenerate-triangle matrix with ten off-line samples (five fixtures, two sides each), adding 60 permutation/sample rejection assertions. This ensures zero-area geometry rejects nearby points on either side, not merely points lying on its collapsed support line.
-
+Implementation progress: 100% test implementation. The new grouped regression checks 66 permutation/sample combinations across subnormal, maximum-finite, and large translated ULP geometry. Validation is pending; the user's previous passing run predates this new test.
