@@ -15907,7 +15907,17 @@ Implementation progress: shared paint/clip rectangle validation and focused malf
 - [x] Extend the zero-area clip cases to cover both zero width and zero height.
 - [x] Assert that an empty clip leaves every destination pixel unchanged, not merely that no error is returned.
 - [x] Reuse the existing rasterBorderCorner test in raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: zero-width and zero-height clips are verified as strict no-ops by user-local full-suite validation.
+
+## Stage 2255 — Verify half-open clip boundaries for border-corner coverage (2026-12-24)
+
+- [x] Add a focused integer-aligned clip regression for the left-inclusive/right-exclusive X interval.
+- [x] Verify pixels outside the clip remain untouched and an interior pixel is painted.
+- [x] Reuse raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: empty-clip side-effect assertions added; validation pending.
+Implementation progress: half-open horizontal clip boundary regression added; validation pending.
