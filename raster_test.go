@@ -3,6 +3,8 @@ package goheadless
 import (
  "bytes"
  "image/color"
+ "image"
+ "errors"
  "image/png"
  "testing"
 )
@@ -402,4 +404,33 @@ func TestParseRasterColorRejectsMalformedOKLabOKLCH(t *testing.T) {
 			if _, err := parseRasterColor(input); err == nil { t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input) }
 		})
 	}
+}
+
+// Test rasterizer uses a mask with a negative bearing and a partial coverage pixel.
+type testCoverageRasterizer struct { fail bool }
+func (r testCoverageRasterizer) RasterizeText(text string, style TextStyle) (*image.Alpha,error) {
+ if r.fail { return nil,errors.New("test rasterizer failure") }
+ if text==" " { return nil,nil }
+ m:=image.NewAlpha(image.Rect(-1,-1,2,1))
+ m.SetAlpha(-1,-1,color.Alpha{A:255})
+ m.SetAlpha(0,-1,color.Alpha{A:128})
+ m.SetAlpha(1,0,color.Alpha{A:255})
+ return m,nil
+}
+
+func TestRasterizeDisplayListWithTextCoverage(t *testing.T) {
+ l:=&DisplayList{Viewport:Rect{Width:3,Height:2},Items:[]PaintCommand{
+  {Kind:PaintBackground,Rect:Rect{Width:3,Height:2},Color:"white"},
+  {Kind:PaintText,Rect:Rect{X:0},Baseline:1,Text:"x",Color:"red"},
+  {Kind:PaintText,Rect:Rect{X:2},Baseline:1,Text:" ",Color:"blue"},
+  {Kind:PaintBorder,Rect:Rect{X:1,Y:1,Width:1,Height:1},Color:"blue"},
+ }}
+ img,err:=RasterizeDisplayListWithText(l,testCoverageRasterizer{}); if err!=nil{t.Fatal(err)}
+ for _,tc:=range []struct{x,y int; want color.RGBA}{
+  {0,0,color.RGBA{R:255,G:127,B:127,A:255}},
+  {1,1,color.RGBA{B:255,A:255}},
+  {2,0,color.RGBA{R:255,G:255,B:255,A:255}},
+ } { if got:=img.RGBAAt(tc.x,tc.y);got!=tc.want{t.Fatalf("pixel (%d,%d)=%v want %v",tc.x,tc.y,got,tc.want)} }
+ if _,err:=RasterizeDisplayList(l);err==nil{t.Fatal("expected missing rasterizer error")}
+ if _,err:=RasterizeDisplayListWithText(l,testCoverageRasterizer{fail:true});err==nil{t.Fatal("expected rasterizer error")}
 }
