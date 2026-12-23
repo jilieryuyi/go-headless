@@ -695,30 +695,46 @@ func isCSSMediaIdentifierContinuation(ch byte) bool {
 // immediately before a comment. Whitespace consumed as the terminator of a
 // hexadecimal CSS escape is part of that identifier, not a token boundary.
 func cssMediaIdentifierStartBeforeComment(raw string, end int) int {
-	start := end
-	for start > 0 {
-		previous := raw[start-1]
-		if isCSSMediaIdentifierContinuation(previous) || previous == '\\' {
-			start--
+	// Scan forward so escape-terminating whitespace is consumed as part of
+	// the identifier by consumeCSSEscape rather than treated as a separator.
+	tokenStart := 0
+	var quote byte
+	for i := 0; i < end; {
+		ch := raw[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(raw, i)
+			if next <= i+1 || next > end {
+				return tokenStart
+			}
+			i = next
 			continue
 		}
-		if isCSSWhitespace(previous) {
-			whitespaceStart := start - 1
-			if previous == '\n' && whitespaceStart > 0 && raw[whitespaceStart-1] == '\r' {
-				whitespaceStart--
+		if quote != 0 {
+			if ch == quote {
+				quote = 0
 			}
-			digitStart := whitespaceStart
-			for digitStart > 0 && whitespaceStart-digitStart < 6 && isCSSHexDigit(raw[digitStart-1]) {
-				digitStart--
-			}
-			if digitStart > 0 && digitStart < whitespaceStart && raw[digitStart-1] == '\\' {
-				start = digitStart - 1
-				continue
-			}
+			i++
+			continue
 		}
-		break
+		if next, comment := skipCSSComment(raw, i); comment {
+			if next > end {
+				return tokenStart
+			}
+			i = next
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			tokenStart = i + 1
+			i++
+			continue
+		}
+		if isCSSWhitespace(ch) || !isCSSMediaIdentifierContinuation(ch) {
+			tokenStart = i + 1
+		}
+		i++
 	}
-	return start
+	return tokenStart
 }
 
 func cssMediaOperatorBoundariesValid(raw string) bool {

@@ -56,3 +56,8 @@ The next grouped regression batch extends the same operator-boundary table to CS
 A user-reported full-suite failure showed that `scr\\65 en/**/and(...)` was incorrectly accepted. The backward scan from the comment treated the optional whitespace terminator of the hexadecimal CSS escape as an ordinary token separator, so it decoded only the suffix `en` instead of the complete media type `screen`.
 
 The scanner now uses `cssMediaIdentifierStartBeforeComment`, which walks backward across a whitespace byte (including CRLF) when that byte terminates a preceding hexadecimal escape of up to six digits. Regression cases cover the original space terminator plus tab and CRLF terminators. This fix is pending the user's next local test result.
+
+
+## Follow-up fix — forward lexical scan for escaped identifiers
+
+The previous backward-recovery attempt did not resolve the user's reported failure. Replace it with a forward lexical scan up to the comment: CSS escapes are consumed atomically through their optional whitespace terminator, comments are skipped without resetting the current identifier, and only actual whitespace or punctuation advances the identifier start. This directly preserves the full source token `scr\\65 en` as one identifier before decoding it. The reported case remains the primary regression; local full-suite validation is pending.
