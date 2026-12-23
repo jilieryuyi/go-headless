@@ -4302,6 +4302,45 @@ func TestRasterTrianglePixelIntersectionAreaIsStableAtLargeCoordinates(t *testin
 	}
 }
 
+func TestRasterTrianglePixelIntersectionAreaIsWindingInvariantAndRejectsDegenerates(t *testing.T) {
+	triangle := [3]PaintPoint{
+		{X: 0.125, Y: 0.125},
+		{X: 1.875, Y: 0.125},
+		{X: 0.125, Y: 1.875},
+	}
+	want := rasterTrianglePixelIntersectionArea(triangle[0], triangle[1], triangle[2], 0, 0, Rect{}, false)
+	permutations := [][3]int{
+		{0, 2, 1},
+		{1, 0, 2},
+		{1, 2, 0},
+		{2, 0, 1},
+		{2, 1, 0},
+	}
+	for _, order := range permutations {
+		got := rasterTrianglePixelIntersectionArea(
+			triangle[order[0]], triangle[order[1]], triangle[order[2]],
+			0, 0, Rect{}, false,
+		)
+		if math.Abs(got-want) > 1e-12 {
+			t.Errorf("triangle order %v produced area %.12f, want %.12f", order, got, want)
+		}
+	}
+
+	collinear := [3]PaintPoint{{X: -1, Y: 0.5}, {X: 0.5, Y: 0.5}, {X: 2, Y: 0.5}}
+	if got := rasterTrianglePixelIntersectionArea(
+		collinear[0], collinear[1], collinear[2], 0, 0, Rect{}, false,
+	); got != 0 {
+		t.Fatalf("collinear triangle intersection area = %v, want 0", got)
+	}
+
+	zeroWidthClip := Rect{X: 0.25, Y: 0, Width: 0, Height: 1}
+	if got := rasterTrianglePixelIntersectionArea(
+		triangle[0], triangle[1], triangle[2], 0, 0, zeroWidthClip, true,
+	); got != 0 {
+		t.Fatalf("zero-width clip intersection area = %v, want 0", got)
+	}
+}
+
 func TestClipRasterPolygonAxisPinsIntersectionsToBoundary(t *testing.T) {
 	tests := []struct {
 		name       string
