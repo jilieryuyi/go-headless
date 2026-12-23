@@ -1651,6 +1651,17 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	for i := range rangeFields {
 		rangeFields[i] = cssViewportDeviceFeatureAlias(rangeFields[i])
 	}
+	// A width/height media feature cannot be matched against a negative
+	// length bound. Reject the token before numeric conversion so sign
+	// handling cannot be lost by unit parsing or future conversion changes.
+	if len(rangeFields) == 3 && isCSSViewportComparisonOperator(rangeFields[1]) {
+		if cssViewportRangeLengthFeature(rangeFields[0]) && strings.HasPrefix(rangeFields[2], "-") {
+			return false
+		}
+		if cssViewportRangeLengthFeature(rangeFields[2]) && strings.HasPrefix(rangeFields[0], "-") {
+			return false
+		}
+	}
 	// Viewport-segment counts are range features and accept equality comparisons.
 	// Evaluate display-color ranges before the other range feature families.
 	// This keeps integer feature aliases and comparison forms on one code path.
