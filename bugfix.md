@@ -5610,3 +5610,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Keep malformed, NaN, and infinite alpha values invalid; clamp finite numeric alpha to `[0, 1]` and percentage alpha to `[0, 100]` before rounding to 8-bit alpha.
 - **Regression coverage:** Existing perceptual alpha independence cases exercise low/high clamping across Lab, LCH, OKLab, and OKLCH; existing `color()` alpha coverage checks high clamping.
 - **Status:** Fix committed to `main`; awaiting user-local focused and full-suite verification.
+
+
+## Bugfix 2074 — Add direct alpha-clamping regression and preserve parser diagnostics (2026-12-23)
+
+- **Symptom:** User reported the same eight perceptual alpha-independence failures after the shared alpha parser clamp was committed.
+- **Observed source state:** The current `main` version of `parseRasterAlpha` clamps finite numeric values to `[0, 1]` and percentages to `[0, 100]`; the remaining failure therefore needs isolation rather than another blind range-check change.
+- **Action:** Add direct tests for numeric and percentage clamping plus invalid inputs, and preserve the underlying alpha parser error in Lab/LCH and OKLab/OKLCH color errors.
+- **Status:** Diagnostic regression commit on `main`; awaiting user-local focused test output to identify any remaining environment/source mismatch.
