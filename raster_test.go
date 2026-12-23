@@ -4259,3 +4259,26 @@ func TestRasterizeBorderCornerCompositesOverBackground(t *testing.T) {
 		t.Errorf("uncovered pixel = %#v", got)
 	}
 }
+
+func TestRasterizeBorderCornerFractionalCoverageCompositesOverBackground(t *testing.T) {
+	list := &DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{
+			{Kind: PaintBackground, Rect: Rect{Width: 2, Height: 2}, Color: "blue"},
+			{Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				BorderTriangle: [3]PaintPoint{{0.25, 0}, {1.25, 0}, {0.25, 1}}},
+		},
+	}
+	img, err := RasterizeDisplayList(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Six of sixteen subpixel samples are inside the first pixel.
+	if got := img.RGBAAt(0, 0); got != (color.RGBA{R: 48, B: 207, A: 255}) {
+		t.Errorf("partially covered pixel = %#v", got)
+	}
+	if got := img.RGBAAt(1, 1); got != (color.RGBA{B: 255, A: 255}) {
+		t.Errorf("uncovered pixel = %#v", got)
+	}
+}
