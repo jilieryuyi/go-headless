@@ -5761,11 +5761,14 @@ func expandCSSDeclaration(property, value string) map[string]string {
 				if width != "" { return map[string]string{property: value} }
 				width = part
 			case borderStyle(part):
-				if style != "" { return map[string]string{property: value} }
-				style = part
+				// Duplicate non-width components do not create additional width
+				// candidates. Retain the first supported style while continuing
+				// to identify a unique width token in the shorthand.
+				if style == "" { style = part }
 			case borderColor(part):
-				if color != "" { return map[string]string{property: value} }
-				color = part
+				// As with repeated style tokens, an additional color-like token
+				// must not be mistaken for a border width.
+				if color == "" { color = part }
 			default:
 				return map[string]string{property: value}
 			}
