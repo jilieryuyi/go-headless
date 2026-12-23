@@ -316,11 +316,12 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 	}
 	fields := strings.Fields(body)
-	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear") {
+	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3") {
 		return color.RGBA{}, fmt.Errorf("unsupported or invalid CSS color %q", s)
 	}
 	linear := fields[0] == "srgb-linear"
 	var rgb [3]uint8
+	var channels [3]float64
 	for i, field := range fields[1:] {
 		n, err := strconv.ParseFloat(field, 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 1 {
@@ -334,7 +335,22 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 				n = 1.055*math.Pow(n, 1.0/2.4) - 0.055
 			}
 		}
+		channels[i] = n
 		rgb[i] = uint8(math.Round(n * 255))
+	}
+	if fields[0] == "display-p3" {
+		// Display P3 uses the sRGB transfer function and D65 white point.
+		// Convert linear P3 to linear sRGB, then encode and clip to the output gamut.
+		for i, v := range channels {
+			if v <= 0.04045 { channels[i] = v / 12.92 } else { channels[i] = math.Pow((v+0.055)/1.055, 2.4) }
+		}
+		r, g, b := channels[0], channels[1], channels[2]
+		linearRGB := [3]float64{1.2249401763*r-0.2249401763*g, -0.0420569547*r+1.0420569547*g, -0.0196375546*r-0.0786360456*g+1.0982736002*b}
+		for i, v := range linearRGB {
+			v = math.Max(0, math.Min(1, v))
+			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
+			rgb[i] = uint8(math.Round(v*255))
+		}
 	}
 	a := uint8(255)
 	if alpha != "" {
