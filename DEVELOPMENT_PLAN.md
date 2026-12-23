@@ -15081,10 +15081,11 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Distinguish the all-zero no-clip sentinel from explicitly supplied zero-width or zero-height clips.
 - [x] Intersect every non-sentinel corner clip with the original paint rectangle, allowing zero-area clips to suppress all painting.
 - [x] Add grouped zero-width/zero-height pixel regressions to the existing `raster_test.go`; no new test file.
-- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [ ] Regression failure reported by user; direct zero-area early-skip fix applied in follow-up.
+- [ ] Await user-local full-suite verification after regression fix: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: user-confirmed full-suite pass.
+Implementation progress: 100%; validation: regression fix pending user verification.
 
 ## Stage 2187 — Verify clipped solid border-corner raster bounds (2026-12-23)
 
