@@ -13547,3 +13547,70 @@ func TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases(t *testing.
 		t.Fatal("document did not commit after detecting an indirect redirected CSS import cycle")
 	}
 }
+
+// TestNavigateEvaluatesCSSImportMediaListsAtEveryRecursiveLevel verifies
+// comma-separated media alternatives for both root and nested imports.
+func TestNavigateEvaluatesCSSImportMediaListsAtEveryRecursiveLevel(t *testing.T) {
+	var multiMediaHits, parentHits, nestedMultiMediaHits, printOnlyHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/multi.css") print, screen; @import url("/parent.css") screen;`))
+		case "/multi.css":
+			multiMediaHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`h1 { color: teal; }`))
+		case "/parent.css":
+			parentHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/nested-multi.css") print, screen; @import url("/print-only.css") print;`))
+		case "/nested-multi.css":
+			nestedMultiMediaHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`p { color: green; }`))
+		case "/print-only.css":
+			printOnlyHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`p { color: red; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with comma-separated CSS import media alternatives: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"root comma-separated media import": multiMediaHits.Load(),
+		"nested parent stylesheet": parentHits.Load(),
+		"nested comma-separated media import": nestedMultiMediaHits.Load(),
+		"print-only nested import": printOnlyHits.Load(),
+	} {
+		want := int32(1)
+		if name == "print-only nested import" {
+			want = 0
+		}
+		if got != want {
+			t.Errorf("%s fetch count = %d, want %d", name, got, want)
+		}
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after evaluating recursive CSS import media lists")
+	}
+}
