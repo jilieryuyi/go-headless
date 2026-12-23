@@ -8720,3 +8720,20 @@ go test . -run '^TestCSSViewportShapeMediaFeature$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+### Stage 1791 — CSS shape media-feature boolean semantics (2026-12-23)
+
+- [x] Preserve `shape` as a recognized discrete media feature with `rect` and `round` values.
+- [x] Correct bare `(shape)` matching: the renderer's current value is `rect`, which is the feature's initial value, so boolean context does not match.
+- [x] Verify `not (shape)` matches while explicit `(shape: rect)` continues to match and `(shape: round)` does not.
+- [x] Keep direct feature validation/matching and stylesheet-negation coverage grouped in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: CSS Round Display Level 1 defines `shape` as a discrete feature with `rect` and `round` values; its value table gives `rect` as the initial value. https://drafts.csswg.org/css-round-display/#the-shape-media-feature
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportShapeMediaFeature$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
