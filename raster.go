@@ -298,6 +298,10 @@ func parseRasterHSL(s string) (color.RGBA, error) {
 		channels = strings.Fields(body)
 		if len(channels) != 3 { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 	}
+	if !strings.Contains(body, ",") {
+		for i := range channels { if channels[i] == "none" { channels[i] = "0%"; if i == 0 { channels[i] = "0" } } }
+		if alpha == "none" { alpha = "0" }
+	}
 	hue, err := parseRasterHue(strings.TrimSpace(channels[0]))
 	if err != nil { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 	saturation, err := parseRasterPercentage(channels[1])
@@ -401,6 +405,10 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 		}
 		channels = strings.Fields(body)
 		if len(channels) != 3 { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+	}
+	if !strings.Contains(body, ",") {
+		for i := range channels { if channels[i] == "none" { channels[i] = "0" } }
+		if alpha == "none" { alpha = "0" }
 	}
 	var rgb [3]uint8
 	for i, channel := range channels {
@@ -603,6 +611,8 @@ func parseRasterHWB(s string) (color.RGBA, error) {
 	if len(fields) != 3 {
 		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
 	}
+	for i := range fields { if fields[i] == "none" { fields[i] = "0%"; if i == 0 { fields[i] = "0" } } }
+	if alpha == "none" { alpha = "0" }
 	hue, err := parseRasterHue(fields[0])
 	if err != nil {
 		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
