@@ -2,18 +2,19 @@
 
 ## Problem
 
-The evaluator treated every leading `not` as a query-level modifier. Media Queries Level 4 also permits feature-level negation, such as `not (min-width: 600px)`. When followed by `and`, only the first feature is negated.
+The evaluator treated every leading `not` as a query-level modifier. Media Queries Level 4 also permits feature-level negation in the standalone form `not (min-width: 600px)`.
 
 ## Change
 
 - Detect feature-level negation when `not` is followed by a parenthesized feature condition.
-- Negate only the first feature result.
+- Accept it as a standalone media condition.
+- Reject an appended top-level `and` condition after feature-level `not`, rather than assigning unsupported precedence.
 - Keep query-level `not screen` semantics unchanged.
 - Keep unsupported or unavailable feature conditions fail-closed under negation.
 
 ## Regression coverage
 
-Extend the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go` with simple negation, conjunction-precedence, and unavailable-viewport cases. No new test file.
+Extend the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go` with standalone negation, malformed conjunction, and unavailable-viewport cases. No new test file.
 
 ## Status
 
