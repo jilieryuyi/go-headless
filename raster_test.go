@@ -1363,3 +1363,31 @@ func TestParseRasterColorFunctionRejectsInvalidAlphaTokens(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterColorFunctionRejectsInvalidChannelTokens verifies that each
+// color() channel uses CSS decimal-number or percentage syntax, rejecting
+// malformed, non-finite, and non-decimal tokens across supported color spaces.
+func TestParseRasterColorFunctionRejectsInvalidChannelTokens(t *testing.T) {
+	spaces := []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
+		"rec2020", "xyz", "xyz-d65", "xyz-d50",
+	}
+	invalid := []string{"", "NaN", "Inf", "-Inf", "1e309", "50%%", "auto", "none%", "1px", "0x1p0", "1_0", "."}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for channel := 0; channel < 3; channel++ {
+				for _, token := range invalid {
+					fields := []string{"0.2", "0.3", "0.4"}
+					fields[channel] = token
+					input := "color(" + space + " " + strings.Join(fields, " ") + ")"
+					t.Run(fmt.Sprintf("channel_%d/%q", channel+1, token), func(t *testing.T) {
+						if _, err := parseRasterColor(input); err == nil {
+							t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+						}
+					})
+				}
+			}
+		})
+	}
+}
