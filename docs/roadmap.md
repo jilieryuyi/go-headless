@@ -182,16 +182,30 @@ This closes the missing top-side counterpart in the horizontal fractional phase 
 
 ### Stage 1733 — Verify fractional dashed/dotted symmetry across opposite sides
 
-**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+**Status: VERIFIED BY USER-REPORTED FULL-SUITE PASS.**
 
 - [x] Record the user's full-suite pass for Stage 1732; no rerun is needed.
 - [x] Extend the existing opposite-side symmetry regression to cover both dashed and dotted styles.
 - [x] Compare every output pixel for top/bottom and left/right fractional border pairs.
 - [x] Keep the regression in the existing `raster_test.go`; no new test file or production change.
-- [ ] User-local full-suite validation with `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Work directly on `main`; ignore CI results completely.
 
 The phase tests verify selected mark/gap pixels. This additional invariant checks the complete raster output for opposite-side symmetry, catching subtle differences in coverage or pattern sampling that isolated pixel assertions may miss.
+
+### Stage 1734 — Verify clipped translucent fractional dash/dot symmetry
+
+**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+
+- [x] Record the user's full-suite pass for Stage 1733; no rerun is needed.
+- [x] Extend opposite-side symmetry fixtures for dashed and dotted borders with translucent colors and fractional clips.
+- [x] Retain opaque, unclipped symmetry controls for horizontal and vertical edges.
+- [x] Compare complete raster output for top/bottom and left/right pairs.
+- [x] Keep all cases in the existing `raster_test.go`; no new test file or production change.
+- [ ] User-local full-suite validation with `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore CI results completely.
+
+This adds compositing and sample-level clipping to the symmetry invariant. It checks that alpha coverage remains identical across opposite sides when fractional clipping trims the dashed/dotted raster output.
 
 ## Milestone 5 — JavaScript runtime
 
