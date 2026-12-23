@@ -6,7 +6,6 @@ import (
  "image"
  "errors"
  "image/png"
- "strconv"
  "testing"
 )
 
@@ -1185,31 +1184,25 @@ func TestParseRasterColorFunctionPercentExtendedRangeEquivalent(t *testing.T) {
 func TestParseRasterColorFunctionPercentTransferBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		space string
-		values []string
+		values []struct{ numeric, percent string }
 	}{
-		{"srgb", []string{"0.0031307", "0.0031308", "0.0031309", "0.040449", "0.04045", "0.040451"}},
-		{"srgb-linear", []string{"0.0031307", "0.0031308", "0.0031309", "0.040449", "0.04045", "0.040451"}},
-		{"display-p3", []string{"0.0031307", "0.0031308", "0.0031309", "0.040449", "0.04045", "0.040451"}},
-		{"a98-rgb", []string{"0.0001", "0.001", "0.01", "0.1", "0.5", "0.9"}},
-		{"prophoto-rgb", []string{"0.0312499", "0.03125", "0.0312501", "0.1", "0.5", "0.9"}},
-		{"rec2020", []string{"0.0812427", "0.0812428", "0.0812429", "0.1", "0.5", "0.9"}},
+		{"srgb", []struct{ numeric, percent string }{{"0.0031307", "0.31307%"}, {"0.0031308", "0.31308%"}, {"0.0031309", "0.31309%"}, {"0.040449", "4.0449%"}, {"0.04045", "4.045%"}, {"0.040451", "4.0451%"}}},
+		{"srgb-linear", []struct{ numeric, percent string }{{"0.0031307", "0.31307%"}, {"0.0031308", "0.31308%"}, {"0.0031309", "0.31309%"}, {"0.040449", "4.0449%"}, {"0.04045", "4.045%"}, {"0.040451", "4.0451%"}}},
+		{"display-p3", []struct{ numeric, percent string }{{"0.0031307", "0.31307%"}, {"0.0031308", "0.31308%"}, {"0.0031309", "0.31309%"}, {"0.040449", "4.0449%"}, {"0.04045", "4.045%"}, {"0.040451", "4.0451%"}}},
+		{"a98-rgb", []struct{ numeric, percent string }{{"0.0001", "0.01%"}, {"0.001", "0.1%"}, {"0.01", "1%"}, {"0.1", "10%"}, {"0.5", "50%"}, {"0.9", "90%"}}},
+		{"prophoto-rgb", []struct{ numeric, percent string }{{"0.0312499", "3.12499%"}, {"0.03125", "3.125%"}, {"0.0312501", "3.12501%"}, {"0.1", "10%"}, {"0.5", "50%"}, {"0.9", "90%"}}},
+		{"rec2020", []struct{ numeric, percent string }{{"0.0812427", "8.12427%"}, {"0.0812428", "8.12428%"}, {"0.0812429", "8.12429%"}, {"0.1", "10%"}, {"0.5", "50%"}, {"0.9", "90%"}}},
 	} {
 		t.Run(tc.space, func(t *testing.T) {
 			for _, value := range tc.values {
-				percent := strconv.FormatFloat(mustParseRasterTestFloat(t, value)*100, 'f', -1, 64) + "%"
-				numericInput := "color(" + tc.space + " " + value + " " + value + " " + value + ")"
-				percentInput := "color(" + tc.space + " " + percent + " " + percent + " " + percent + ")"
+				numericInput := "color(" + tc.space + " " + value.numeric + " " + value.numeric + " " + value.numeric + ")"
+				percentInput := "color(" + tc.space + " " + value.percent + " " + value.percent + " " + value.percent + ")"
 				gotNumeric, err := parseRasterColor(numericInput)
-				if err != nil {
-					t.Fatalf("parseRasterColor(%q): %v", numericInput, err)
-				}
+				if err != nil { t.Fatalf("parseRasterColor(%q): %v", numericInput, err) }
 				gotPercent, err := parseRasterColor(percentInput)
-				if err != nil {
-					t.Fatalf("parseRasterColor(%q): %v", percentInput, err)
-				}
+				if err != nil { t.Fatalf("parseRasterColor(%q): %v", percentInput, err) }
 				if gotPercent != gotNumeric {
-					t.Errorf("percentage form %q = %#v, numeric form %q = %#v",
-						percentInput, gotPercent, numericInput, gotNumeric)
+					t.Errorf("percentage form %q = %#v, numeric form %q = %#v", percentInput, gotPercent, numericInput, gotNumeric)
 				}
 				if gotNumeric.R != gotNumeric.G || gotNumeric.G != gotNumeric.B {
 					t.Errorf("neutral boundary input %q produced non-neutral output %#v", numericInput, gotNumeric)
@@ -1217,13 +1210,4 @@ func TestParseRasterColorFunctionPercentTransferBoundaries(t *testing.T) {
 			}
 		})
 	}
-}
-
-func mustParseRasterTestFloat(t *testing.T, value string) float64 {
-	t.Helper()
-	parsed, err := strconv.ParseFloat(value, 64)
-	if err != nil {
-		t.Fatalf("parse test float %q: %v", value, err)
-	}
-	return parsed
 }
