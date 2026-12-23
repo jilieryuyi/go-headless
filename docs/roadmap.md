@@ -15465,3 +15465,14 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Verify focused regression and full local suite | Awaiting user output | 0% validation | Stage 1730 commands are recorded in `DEVELOPMENT_PLAN.md`. CI ignored. |
 
 - [Stage 1743 record](development/1743-css-media-query-lexical-boundaries.md)
+
+
+### Stage 1744 — Fail closed for negated viewport features without dimensions
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent negation from matching unevaluable feature clauses | Implemented; local verification pending | 100% implementation | The media-only wrapper has no viewport dimensions; a feature query must not become a match solely because `not` inverted its unavailable result. |
+| Add regressions for media-only and zero-sized viewport calls | Implemented; local verification pending | 100% implementation | Added to existing tables in `page_pipeline_test.go`; no new test file. |
+| Verify focused tests and full suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`. CI ignored. |
+
+- [Stage 1744 record](development/1744-negated-media-feature-without-viewport.md)
