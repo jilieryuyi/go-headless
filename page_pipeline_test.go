@@ -13650,3 +13650,58 @@ func TestNavigationRepresentativePageCorpus(t *testing.T) {
 		t.Fatalf("image resource requests = %d, want 2", got)
 	}
 }
+
+// TestNavigateStylesheetFailurePreservesCommittedDocument verifies that a
+// failed external stylesheet load aborts only the candidate navigation and
+// leaves the previously committed page snapshot intact.
+func TestNavigateStylesheetFailurePreservesCommittedDocument(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/initial":
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "<html><body><p id='committed'>stable page</p></body></html>")
+		case "/candidate":
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/missing.css'></head><body>candidate page</body></html>")
+		case "/missing.css":
+			http.Error(w, "stylesheet unavailable", http.StatusServiceUnavailable)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatalf("New: %v", err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatalf("NewPage: %v", err) }
+
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	committed := page.Document()
+	if committed == nil { t.Fatal("initial navigation did not commit a Document") }
+	if got := page.StatusCode(); got != http.StatusOK {
+		t.Fatalf("initial StatusCode = %d, want %d", got, http.StatusOK)
+	}
+
+	err = page.Navigate(context.Background(), server.URL+"/candidate")
+	if err == nil { t.Fatal("candidate navigation succeeded despite stylesheet HTTP 503") }
+	if !strings.Contains(err.Error(), "unexpected HTTP status 503") {
+		t.Fatalf("candidate navigation error = %v, want stylesheet HTTP 503 diagnostic", err)
+	}
+	if got := page.Document(); got != committed {
+		t.Fatal("failed stylesheet navigation replaced the previously committed Document")
+	}
+	if got := page.StatusCode(); got != http.StatusOK {
+		t.Fatalf("StatusCode after failed candidate = %d, want previously committed %d", got, http.StatusOK)
+	}
+	if element := page.Document().QuerySelector("#committed"); element == nil {
+		t.Fatal("previously committed DOM is unavailable after stylesheet failure")
+	}
+	if element := page.Document().QuerySelector("#candidate"); element != nil {
+		t.Fatal("uncommitted candidate DOM leaked into the committed Document")
+	}
+}
+
