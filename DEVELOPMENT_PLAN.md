@@ -6365,3 +6365,21 @@ go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|Te
 go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult|TestPageRuntimeOwnerParentCancellationTakesPrecedenceOverRequestError|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1662 — Parent cancellation waits for an in-flight wake handler (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record previous cancellation regression validation | Complete | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1661; this validates the preceding parent-cancellation/error/success regressions. No repeat run is requested. |
+| Audit parent cancellation during host wake callback | Complete | 100% | Wake callbacks execute synchronously on the Runtime owner goroutine. Parent cancellation can interrupt Runtime work but cannot preempt arbitrary host Go callback code; shutdown and cleanup must wait for that callback to return. Existing tests covered explicit close during completion apply and wake-handler panic, but not parent cancellation during an in-flight wake handler. |
+| Add grouped wake-handler lifecycle regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler` to `page_test.go`. It blocks the wake handler, cancels the parent, asserts owner completion and cleanup have not occurred, releases the handler, and verifies owner shutdown plus exactly-once wake/cleanup. No production change or new test file. |
+| Validate new regression and full suite | Pending user local run | 0% validation | Run the focused test repeatedly, adjacent wake/close/parent-cancellation lifecycle tests, then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main` changes; same-module test grouping; no CI inspection. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler$' -count=100 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler|TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
