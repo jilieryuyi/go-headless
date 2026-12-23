@@ -83,7 +83,7 @@ html, body { margin: 0; }
 	for i, side := range []string{"top", "right", "bottom", "left"} {
 		command := outer[i+1]
 		if command.Kind != PaintBorder || command.BorderSide != side || command.Color != "blue" || command.BorderStyle != "solid" {
-			t.Fatalf("outer border command %d = %+v, want %s solid current-color border", i, command, side)
+			t.Fatalf("outer border command %d = %+v, want %s solid blue border", i, command, side)
 		}
 		if command.Rect.Width <= 0 || command.Rect.Height <= 0 {
 			t.Fatalf("outer %s border has empty geometry: %+v", side, command.Rect)
