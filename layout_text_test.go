@@ -81,6 +81,28 @@ func TestLayoutWithTextShaperInterleavesInlineGroupsAndBlockChildren(t *testing.
 	}
 }
 
+func TestLayoutWithTextShaperPropagatesHeightToLaterBlockSiblings(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} p{height:10px}</style></head><body><div>before</div><p>later</p></body></html>"))
+	if err != nil { t.Fatal(err) }
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"before": {Clusters: []ShapedCluster{{Text:"before", Advance:24}}, Ascent:8, Descent:2},
+		"later": {Clusters: []ShapedCluster{{Text:"later", Advance:20}}, Ascent:8, Descent:2},
+	}}
+	boxes, err := doc.LayoutWithTextShaper(100,100,shaper)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[0]
+	div, p := body.Children[0], body.Children[1]
+	if p.Content.Y < div.Content.Y+div.Content.Height {
+		t.Fatalf("later sibling overlaps text-expanded block: div=%+v p=%+v", div, p)
+	}
+	if len(p.InlineGroups)!=1 || p.InlineGroups[0].Y != p.Content.Y {
+		t.Fatalf("later sibling text geometry did not move with its box: p=%+v",p)
+	}
+	if body.Content.Height < div.Content.Height+p.Content.Height {
+		t.Fatalf("body height did not absorb descendant flow growth: body=%+v div=%+v p=%+v",body,div,p)
+	}
+}
+
 func TestLayoutWithTextShaperIgnoresWhitespaceOnlyFlowGroups(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0}</style></head><body><div> \n <p></p> \t </div></body></html>"))
 	if err != nil { t.Fatal(err) }
