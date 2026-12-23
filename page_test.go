@@ -11858,8 +11858,8 @@ func TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClose(t *testing
 	close(releaseActive)
 	select {
 	case activeErr := <-activeResult:
-		if activeErr != nil {
-			t.Fatalf("active request error = %v, want nil", activeErr)
+		if !errors.Is(activeErr, context.Canceled) {
+			t.Fatalf("active request error = %v, want parent context cancellation", activeErr)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("active request did not finish after release")
