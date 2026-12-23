@@ -4396,3 +4396,35 @@ func TestRasterizeBorderCornerFractionalClipUsesHalfOpenSampleBoundaries(t *test
 		t.Fatalf("half-open sample coverage = %#v, want 4/16 coverage", got)
 	}
 }
+
+
+func TestRasterizeSolidBorderUsesFractionalGeometryCoverage(t *testing.T) {
+	cases := []struct {
+		name string
+		rect Rect
+		clip Rect
+		want color.RGBA
+	}{
+		{name: "half-pixel strip", rect: Rect{Width: 0.5, Height: 1}, want: color.RGBA{R: 128, A: 128}},
+		{name: "fractional clip", rect: Rect{Width: 1, Height: 1}, clip: Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{R: 128, A: 128}},
+		{name: "quarter-pixel area", rect: Rect{X: 0.25, Y: 0.25, Width: 0.5, Height: 0.5}, want: color.RGBA{R: 64, A: 64}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 2, Height: 2},
+				Items: []PaintCommand{{
+					Kind: PaintBorder, Rect: tc.rect, ClipRect: tc.clip,
+					Color: "red", BorderStyle: "solid",
+				}},
+			})
+			if err != nil { t.Fatal(err) }
+			if got := img.RGBAAt(0, 0); got != tc.want {
+				t.Fatalf("fractional solid border pixel = %#v, want %#v", got, tc.want)
+			}
+			if got := img.RGBAAt(1, 0); got.A != 0 {
+				t.Fatalf("fractional solid border escaped into adjacent pixel: %#v", got)
+			}
+		})
+	}
+}
