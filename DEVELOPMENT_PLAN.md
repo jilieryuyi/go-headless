@@ -15715,7 +15715,18 @@ Implementation progress: idempotence and clipping-axis order invariance regressi
 - [x] Verify collinear triangle geometry produces zero intersection area.
 - [x] Verify a zero-width clipping rectangle produces zero intersection area.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: winding/permutation invariance and degenerate-geometry regressions added; user-confirmed full-suite validation passed.
+
+## Stage 2239 — Verify border-corner raster output is invariant to triangle vertex order (2026-12-24)
+
+- [x] Rasterize one fractional-coordinate border-corner triangle in all six vertex permutations.
+- [x] Compare complete RGBA pixel buffers to ensure winding normalization preserves identical coverage and compositing.
+- [x] Use translucent color so ordering-related double compositing or coverage changes are observable.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production code change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: winding/permutation invariance and degenerate-geometry regressions added; implementation 100%, user-local validation pending.
+Implementation progress: end-to-end raster output permutation regression added; implementation 100%, user-local validation pending.
