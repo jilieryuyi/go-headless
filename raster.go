@@ -592,3 +592,63 @@ func (p *Page) ScreenshotPNGWithText(shaper TextShaper, rasterizer TextRasterize
  list,err:=p.DisplayListWithTextShaper(shaper); if err!=nil{return nil,err}
  return EncodePNGWithText(list,rasterizer)
 }
+
+// BitmapFont is a small diagnostic 3x5 font, not a general CSS font backend.
+// It supports ASCII uppercase letters, digits and space, with integer scales.
+// FontSize must be a positive multiple of 6px (or empty for 12px). Other
+// font properties are not interpreted. Unsupported characters return an error.
+type BitmapFont struct{}
+
+var bitmapGlyphs = map[rune][5]uint8{
+ 'A':{2,5,7,5,5}, 'B':{6,5,6,5,6}, 'C':{3,4,4,4,3},
+ 'D':{6,5,5,5,6}, 'E':{7,4,6,4,7}, 'F':{7,4,6,4,4},
+ 'G':{3,4,5,5,3}, 'H':{5,5,7,5,5}, 'I':{7,2,2,2,7},
+ 'J':{1,1,1,5,2}, 'K':{5,5,6,5,5}, 'L':{4,4,4,4,7},
+ 'M':{5,7,7,5,5}, 'N':{5,7,7,7,5}, 'O':{2,5,5,5,2},
+ 'P':{6,5,6,4,4}, 'Q':{2,5,5,3,1}, 'R':{6,5,6,5,5},
+ 'S':{3,4,2,1,6}, 'T':{7,2,2,2,2}, 'U':{5,5,5,5,7},
+ 'V':{5,5,5,5,2}, 'W':{5,5,7,7,5}, 'X':{5,5,2,5,5},
+ 'Y':{5,5,2,2,2}, 'Z':{7,1,2,4,7},
+ '0':{7,5,5,5,7}, '1':{2,6,2,2,7}, '2':{6,1,2,4,7},
+ '3':{6,1,2,1,6}, '4':{5,5,7,1,1}, '5':{7,4,6,1,6},
+ '6':{3,4,7,5,7}, '7':{7,1,2,2,2}, '8':{7,5,7,5,7},
+ '9':{7,5,7,1,6}, ' ':{0,0,0,0,0},
+}
+
+func bitmapScale(style TextStyle) (int,error) {
+ s:=strings.TrimSpace(style.FontSize)
+ if s=="" {return 2,nil}
+ if !strings.HasSuffix(s,"px"){return 0,errors.New("bitmap font requires px size")}
+ n,err:=strconv.Atoi(strings.TrimSuffix(s,"px"))
+ if err!=nil || n<6 || n>600 || n%6!=0{return 0,errors.New("bitmap font size must be a multiple of 6px, from 6px to 600px")}
+ return n/6,nil
+}
+
+// ShapeText uses fixed four-cell advances and a five-cell ascent.
+func (BitmapFont) ShapeText(text string, style TextStyle) (ShapedText,error) {
+ scale,err:=bitmapScale(style); if err!=nil{return ShapedText{},err}
+ out:=ShapedText{Ascent:float64(5*scale),Descent:float64(scale)}
+ for _,ch:=range text {
+  if _,ok:=bitmapGlyphs[ch]; !ok{return ShapedText{},fmt.Errorf("bitmap font: unsupported character %q",ch)}
+  out.Clusters=append(out.Clusters,ShapedCluster{Text:string(ch),Advance:float64(4*scale),BreakAfter:ch==' '})
+ }
+ return out,nil
+}
+
+// RasterizeText produces a baseline-relative mask for the same fixed advances.
+func (BitmapFont) RasterizeText(text string, style TextStyle) (*image.Alpha,error) {
+ shaped,err:=(BitmapFont{}).ShapeText(text,style); if err!=nil{return nil,err}
+ scale,err:=bitmapScale(style); if err!=nil{return nil,err}
+ if len(shaped.Clusters)==0{return nil,nil}
+ if len(shaped.Clusters)>100000{return nil,errors.New("bitmap font: text too long")}
+ mask:=image.NewAlpha(image.Rect(0,-5*scale,4*scale*len(shaped.Clusters),0))
+ for i,cl:=range shaped.Clusters {
+  ch:=[]rune(cl.Text)[0]; glyph:=bitmapGlyphs[ch]
+  for y,row:=range glyph {for x:=0;x<3;x++ {if row&(1<<uint(2-x))==0{continue}
+   for dy:=0;dy<scale;dy++ {for dx:=0;dx<scale;dx++ {
+    mask.SetAlpha(i*4*scale+x*scale+dx,-5*scale+y*scale+dy,color.Alpha{A:255})
+   }}
+  }}
+ }
+ return mask,nil
+}
