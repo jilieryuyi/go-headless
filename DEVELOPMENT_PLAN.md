@@ -12515,7 +12515,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Accept percentage and mixed numeric/percentage channels in color() across supported spaces.
 - [x] Retain finite, range and malformed-input validation.
 - [x] Add grouped regression cases in raster_test.go.
-- [ ] Await user-local full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore CI.
 
 **Validation:** Implementation and regression cases committed; no remote Go tests executed.
@@ -13292,5 +13292,22 @@ go test ./... -count=1 -v -timeout 300s
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionMissingComponentsAcrossSpaces$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2070 — CSS color() case-insensitive identifiers and whitespace (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2069.
+- [x] Add one table-driven regression across all nine supported `color()` spaces, verifying mixed-case function/space identifiers and flexible whitespace produce the same RGBA result as canonical syntax.
+- [x] Keep coverage in the existing `raster_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionCaseInsensitiveAcrossSpaces$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
