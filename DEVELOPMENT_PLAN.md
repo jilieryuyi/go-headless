@@ -16498,7 +16498,21 @@ Implementation progress: directly exercises the exact-rational clipping fallback
 - [x] Verify the two exact-rational partition areas sum to the unsplit area.
 - [x] Check both triangle winding orders.
 - [x] Reuse raster_test.go; no additional test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: verifies conservation rather than only order invariance. The source cap is bounded by x >= 0.5-2delta, x <= 0.5, y >= 0.5 and the triangle hypotenuse x+y <= 1, so its exact area is 2delta². The split at x=0.5-delta is representable even in the one-ULP case and divides the cap into two positive pieces; their rational areas must add back to the original cap regardless of triangle winding. This isolates exact clipping/area arithmetic and leaves production behavior unchanged.
+
+
+
+## Stage 2301 — Conserve ULP-scale area across a two-axis partition grid (2026-12-24)
+
+- [x] Partition the one/eight-ULP diagonal cap into a 2×2 axis-aligned grid.
+- [x] Assert the expected area of each occupied cell and zero area in the empty cell.
+- [x] Assert the sum of all cell intersections equals the analytic cap area.
+- [x] Check both triangle winding orders.
+- [x] Reuse raster_test.go; no additional test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the one-dimensional conservation regression to simultaneous X/Y partitions. The cap spans x=[0.5-2delta, 0.5] and y=[0.5, 0.5+2delta], bounded by x+y<=1. Four grid cells include three occupied regions with analytic areas delta², delta²/2, and delta²/2, plus one empty corner. Their sum must equal the original cap area 2delta² for one-ULP and eight-ULP scales and both winding orders. Production code remains unchanged.
