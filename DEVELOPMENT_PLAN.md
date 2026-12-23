@@ -7339,7 +7339,7 @@ go test . -run '^TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPa
 - [x] Verify cycle detection checks the redirect response's final URL as well as the requested alias, preventing recursive expansion when aliases differ.
 - [x] Assert each redirect alias and canonical stylesheet endpoint is requested the expected number of times, including the final redirect target used to identify the cycle.
 - [x] Reuse the existing `page_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification; do not claim the new regression passes until reported.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1709 is locally verified (2026-12-23).
 - Purpose: protect the interaction between redirect-final-URL caching and ancestor-based CSS import cycle detection.
 - Production audit: retain both requested and final URL keys in the ancestor set; keep cycle checks ahead of cache reuse for requested aliases.
 - Direct `main`; ignore all CI results.
@@ -7348,4 +7348,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases$' -count=50 -v -timeout 180s
+```
+
+
+### Stage 1710 — Evaluate comma-separated media alternatives in recursive CSS imports (2026-12-23)
+
+- [x] Add a navigation regression for a root-level import with a comma-separated media list (`print, screen`).
+- [x] Add a nested import with the same media-list form to verify media evaluation is applied recursively at every stylesheet level.
+- [x] Include a print-only nested import and assert it is not fetched under the default screen navigation environment.
+- [x] Assert applicable imports are each fetched exactly once and the document commits.
+- [x] Reuse the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: protect comma-list OR semantics in `stylesheetMediaAppliesForViewport` as used by recursive `@import` expansion, including avoiding fetches for non-matching nested media.
+- Production audit: media filtering occurs before URL resolution, import counting, and batch fetch; preserve that ordering for every recursive level.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateEvaluatesCSSImportMediaListsAtEveryRecursiveLevel$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
 ```
