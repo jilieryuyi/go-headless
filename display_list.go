@@ -106,7 +106,10 @@ func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRul
 		}
 		styleValue := strings.TrimSpace(style["border-"+side+"-style"])
 		if styleValue == "" {
-			styleValue = "none"
+			// The current CSS cascade expands border shorthands to widths only.
+			// Until border-style is modeled, a positive layout border width is
+			// painted as a solid edge in the initial display-list subset.
+			styleValue = "solid"
 		}
 		if strings.EqualFold(styleValue, "none") || strings.EqualFold(styleValue, "hidden") {
 			return
