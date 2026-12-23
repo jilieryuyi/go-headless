@@ -577,3 +577,49 @@ func TestDocumentDisplayListPaintsCSSBackgroundImageLayers(t *testing.T) {
 		t.Fatalf("frontmost background pixel = %#v, want red front layer", pixel)
 	}
 }
+
+
+func TestRasterizeCSSBackgroundRepeatModes(t *testing.T) {
+	cases := []struct {
+		name string
+		repeat string
+		want [3][2]bool
+	}{
+		{name: "default repeat", repeat: "", want: [3][2]bool{{true,true},{true,true},{true,true}}},
+		{name: "no-repeat", repeat: "no-repeat", want: [3][2]bool{{true,false},{false,false},{false,false}}},
+		{name: "repeat-x", repeat: "repeat-x", want: [3][2]bool{{true,true},{true,true},{true,true}}},
+		{name: "repeat-y", repeat: "repeat-y", want: [3][2]bool{{true,true},{false,true},{false,true}}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			repeatX, repeatY := cssBackgroundRepeatAxes(tc.repeat)
+			if tc.repeat == "" { repeatX, repeatY = true, true }
+			tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
+			tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+			list := &DisplayList{Viewport: Rect{Width: 3, Height: 2}, Items: []PaintCommand{{
+				Kind: PaintImage, Rect: Rect{Width: 3, Height: 2}, Image: tile,
+				SourceRect: tile.Bounds(), TileImage: true, RepeatX: repeatX, RepeatY: repeatY,
+			}}}
+			pixels, err := RasterizeDisplayList(list)
+			if err != nil { t.Fatal(err) }
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 3; x++ {
+					got := color.RGBAModel.Convert(pixels.At(x, y)).(color.RGBA).A > 0
+					want := tc.want[x][y]
+					if got != want { t.Errorf("pixel (%d,%d) painted = %v, want %v", x, y, got, want) }
+				}
+			}
+		})
+	}
+}
+
+func TestCSSBackgroundRepeatLayerSelection(t *testing.T) {
+	layers := splitCSS("no-repeat, repeat-x, repeat-y", ',')
+	want := [][2]bool{{false,false},{true,false},{false,true}}
+	for i, layer := range layers {
+		x, y := cssBackgroundRepeatAxes(layer)
+		if x != want[i][0] || y != want[i][1] {
+			t.Errorf("layer %d (%q) axes = (%v,%v), want (%v,%v)", i, layer, x, y, want[i][0], want[i][1])
+		}
+	}
+}
