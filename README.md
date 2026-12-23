@@ -197,3 +197,8 @@ The optional shaping-backed layout path now exposes measured inline groups betwe
 ### Screenshot output
 
 Use `Page.Screenshot()` to encode the current page using `RenderConfig.OutputFormat` (`FormatJPEG` by default, or `FormatPNG`). Use `Page.ScreenshotWithText(shaper, rasterizer)` when the display list includes text; pass matching shaping and glyph rasterization backends. JPEG quality is controlled by `WithJPEGQuality` and transparent pixels are flattened over white.
+
+
+### Raster image input
+
+`DecodeRasterImage(data)` decodes PNG, JPEG, and GIF image data after validating the declared dimensions against the raster pixel budget. GIF currently returns its first frame. A `PaintImage` display-list command accepts a decoded `image.Image`, an output rectangle, and an optional source crop rectangle; the raster backend applies nearest-neighbor scaling, clipping, and alpha compositing. HTML `<img>` and CSS image-resource discovery/loading are not yet connected to this low-level raster API.
