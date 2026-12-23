@@ -12675,7 +12675,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Record user-local full-suite pass for Stage 2029.
 - [x] Reject whitespace between numeric values and percentage signs in raster color percentage and alpha parsing.
 - [x] Add grouped valid and invalid regressions in existing raster_test.go.
-- [ ] Await user-local full-suite validation.
+- [x] User-local full-suite validation passed.
 - [x] Work directly on main; ignore all CI results.
 
 **Validation:** Source and regression cases committed; no remote Go tests executed.
@@ -12683,5 +12683,21 @@ go test ./... -count=1 -v -timeout 300s
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterPercentageUnitAdjacency$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2031 — Legacy RGB channel unit consistency
+
+- [x] Record user-local full-suite pass for Stage 2030.
+- [x] Reject mixed numeric and percentage channels in legacy comma-separated RGB/RGBA.
+- [x] Preserve mixed units in modern space-separated syntax.
+- [x] Add grouped regression tests in raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Source and regression cases committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
