@@ -2556,3 +2556,34 @@ func TestParseRasterRGBColorSpacesPrimaryRampsMonotonic(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterRGBColorSpacesExtendedRangeClipping verifies that large
+// positive and negative finite channel values remain safely clipped to the
+// output gamut across all supported RGB color() conversion paths.
+func TestParseRasterRGBColorSpacesExtendedRangeClipping(t *testing.T) {
+	for _, space := range []string{"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb", "rec2020"} {
+		t.Run(space, func(t *testing.T) {
+			for _, tc := range []struct {
+				name string
+				input string
+				want color.RGBA
+			}{
+				{"all-negative", "color(" + space + " -10 -10 -10)", color.RGBA{A: 255}},
+				{"all-high", "color(" + space + " 10 10 10)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+				{"red-overflow", "color(" + space + " 10 0 0)", color.RGBA{R: 255, A: 255}},
+				{"green-overflow", "color(" + space + " 0 10 0)", color.RGBA{G: 255, A: 255}},
+				{"blue-overflow", "color(" + space + " 0 0 10)", color.RGBA{B: 255, A: 255}},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					got, err := parseRasterColor(tc.input)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+					}
+					if got != tc.want {
+						t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+					}
+				})
+			}
+		})
+	}
+}
