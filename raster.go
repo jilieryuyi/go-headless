@@ -163,16 +163,13 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
    phase:=positiveModuloFloat(axis-axisStart,period)
    paint:=phase<mark
    if style=="dotted" {
-    // Center the first round mark half a border-width from the strip
-    // origin, then repeat it every two border widths.
-    center:=math.Abs(phase-thickness/2)
-    center=math.Min(center,period-center)
-    crossCenter:=thickness/2
-    // A dotted mark is a circle with a diameter equal to the border width.
-    // Test pixel centers so pixels in the inter-dot gap remain transparent.
-    radius:=thickness/2
-    dy:=cross-crossCenter
-    paint=center*center+dy*dy<=radius*radius
+    // At raster resolution, form a compact width-sized round-mark footprint.
+    // Keep the longitudinal footprint bounded to one border width; the
+    // remaining border-width interval is always transparent.
+    crossOffset:=cross-thickness/2
+    longitudinal:=phase
+    paint=longitudinal>=0 && longitudinal<thickness &&
+     math.Abs(crossOffset)<=(thickness-1)/2+0.5
    }
    if paint { draw.Draw(dst,image.Rect(x,y,x+1,y+1),source,image.Point{},draw.Over) }
   }
