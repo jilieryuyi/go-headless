@@ -3,7 +3,8 @@
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reject exactly degenerate triangles before pixel clipping (Stage 2251) | Passed in user-reported full suite | 100% validation | Exact rational fallback now distinguishes true collinearity from floating-point underflow/non-finite fast determinants. Ordinary, extreme-magnitude, and subnormal regressions are in the existing `raster_test.go`. User subsequently reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed. |
-| Verify axis-aligned polygon clipping is idempotent (Stage 2252) | Implemented; validation pending | 100% implementation | Added one grouped regression to `raster_test.go` covering all four axis-aligned half-plane directions. Reapplying an already-satisfied clipping plane must preserve vertex count, order, and exact float64 coordinates. Awaiting user-local focused/full validation. |
+| Verify axis-aligned polygon clipping preserves winding (Stage 2253) | Implemented; validation pending | 100% implementation | Added a grouped property regression in `raster_test.go`: all 24 viewport-plane orders, both input windings, and every cyclic starting vertex must preserve signed clipped area. Awaiting user-local full-suite validation. |
+| Verify axis-aligned polygon clipping is idempotent (Stage 2252) | Passed in user-reported full suite | 100% validation | Added one grouped regression to `raster_test.go` covering all four axis-aligned half-plane directions. Reapplying an already-satisfied clipping plane preserves vertex count, order, and exact float64 coordinates. User reported `go test ./... -count=1 -v -timeout 300s` passed. |
 
 ---
 
