@@ -11369,3 +11369,70 @@ func TestRasterTopLeftBoundaryOwnershipAtExtremeScales(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRasterTopLeftSharedEdgeHasExactlyOneOwnerAtExtremeScales verifies
+// that adjacent triangles never both include or both exclude their common
+// edge, independent of winding and coordinate magnitude.
+func TestRasterTopLeftSharedEdgeHasExactlyOneOwnerAtExtremeScales(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	tiny := math.SmallestNonzeroFloat64
+	base := math.Ldexp(1, 500)
+	step := math.Nextafter(base, math.Inf(1)) - base
+	fixtures := []struct {
+		name string
+		square [4]PaintPoint
+		sharedMidpoint PaintPoint
+	}{
+		{
+			name: "subnormal-square",
+			square: [4]PaintPoint{
+				{X: 0, Y: 0}, {X: 8 * tiny, Y: 0},
+				{X: 8 * tiny, Y: 8 * tiny}, {X: 0, Y: 8 * tiny},
+			},
+			sharedMidpoint: PaintPoint{X: 4 * tiny, Y: 4 * tiny},
+		},
+		{
+			name: "large-translated-ulp-square",
+			square: [4]PaintPoint{
+				{X: base, Y: base}, {X: base + 8*step, Y: base},
+				{X: base + 8*step, Y: base + 8*step}, {X: base, Y: base + 8*step},
+			},
+			sharedMidpoint: PaintPoint{X: base + 4*step, Y: base + 4*step},
+		},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			triangles := [2][3]PaintPoint{
+				{fixture.square[0], fixture.square[1], fixture.square[2]},
+				{fixture.square[0], fixture.square[2], fixture.square[3]},
+			}
+			for firstPermutation, firstOrder := range permutations {
+				for secondPermutation, secondOrder := range permutations {
+					owners := 0
+					for triangleIndex, order := range [2][3]int{firstOrder, secondOrder} {
+						original := triangles[triangleIndex]
+						a, b, c := original[order[0]], original[order[1]], original[order[2]]
+						orientation := rasterTriangleEdge(a, b, c.X, c.Y)
+						if orientation == 0 || math.IsNaN(orientation) {
+							t.Fatalf("triangle %d unexpectedly degenerate", triangleIndex)
+						}
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, fixture.sharedMidpoint.X, fixture.sharedMidpoint.Y) {
+							owners++
+						}
+					}
+					if owners != 1 {
+						t.Errorf("permutations %d/%d: shared-edge midpoint (%g,%g) has %d owners, want exactly one",
+							firstPermutation, secondPermutation, fixture.sharedMidpoint.X, fixture.sharedMidpoint.Y, owners)
+					}
+				}
+			}
+		})
+	}
+}
