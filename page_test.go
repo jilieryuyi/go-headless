@@ -12476,13 +12476,19 @@ func TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting(t *testing.T) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		if r.URL.Path == "/root.css" {
 			var source strings.Builder
+			_, _ = source.WriteString("@import url(/screen.css) screen;")
 			for i := 0; i < skippedImports; i++ {
 				_, _ = fmt.Fprintf(&source, "@import url(/print-only-%d.css) print;", i)
 			}
-			if got := len(parseCSSImportPrelude(source.String())); got != skippedImports {
-				t.Errorf("CSS import parser found %d print imports, want %d", got, skippedImports)
+			if got, want := len(parseCSSImportPrelude(source.String())), skippedImports+1; got != want {
+				t.Errorf("CSS import parser found %d media-qualified imports, want %d", got, want)
 			}
 			_, _ = w.Write([]byte(source.String()))
+			return
+		}
+		if r.URL.Path == "/screen.css" {
+			importedHits.Add(1)
+			_, _ = w.Write([]byte("p { color: green; }"))
 			return
 		}
 		importedHits.Add(1)
@@ -12504,8 +12510,8 @@ func TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate with %d non-matching print imports: %v", skippedImports, err)
 	}
-	if got := importedHits.Load(); got != 0 {
-		t.Fatalf("non-matching print stylesheet fetch count = %d, want 0", got)
+	if got := importedHits.Load(); got != 1 {
+		t.Fatalf("applicable screen plus non-matching print stylesheet fetch count = %d, want only the screen stylesheet (1)", got)
 	}
 	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
 		t.Fatal("document did not commit after skipping non-matching print imports")
