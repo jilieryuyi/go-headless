@@ -1,0 +1,261 @@
+# Browser MVP Delivery Plan
+
+> Status: planning baseline
+> Baseline branch: `main`
+> Baseline commit: `3809452e364c187c2ba8fcf81aa5a54d63a2584b`
+> Baseline date: 2026-12-23
+> Purpose: turn the current experimental engine into the first genuinely usable, screenshot-capable headless browser without expanding standards coverage indefinitely.
+
+This document is an execution guide above the fine-grained stage log. It does not replace [the development roadmap](roadmap.md), [the architecture](architecture.md), or individual implementation-stage records. The roadmap remains the detailed implementation ledger; this document defines product outcomes, sequencing, and the gates that determine whether the browser is usable.
+
+## 1. Product target
+
+The next meaningful product target is **Browser MVP 1: load a representative page, lay it out, paint it, and return a real PNG screenshot through a stable Go API**.
+
+A successful MVP must demonstrate one coherent end-to-end browser path:
+
+```text
+HTTP(S) navigation
+  -> HTML parse and DOM
+  -> load the page's required CSS / image resources
+  -> execute the supported classic JavaScript subset
+  -> compute styles
+  -> layout text and boxes
+  -> build a deterministic display list
+  -> rasterize pixels
+  -> encode PNG
+  -> Page.Screenshot(...)
+```
+
+The first MVP is not intended to implement all of Chromium, all of CSS, or a production-grade security sandbox. It must, however, produce pixels from actual page content rather than merely expose DOM and geometry.
+
+### Definition of “basic usable browser”
+
+A caller can:
+
+1. Create a browser with a deterministic viewport and resource limits.
+2. Navigate to an HTTP or HTTPS page.
+3. Wait for the implemented loading lifecycle to complete.
+4. Inspect the DOM and computed/layout information.
+5. Capture a non-empty PNG screenshot containing visible text and common page styling.
+6. Re-run the same fixture and obtain deterministic output within documented tolerances.
+7. Exercise a small automation surface for querying elements, clicking, typing, and waiting for observable conditions.
+8. Receive bounded, inspectable errors for failed navigation, resource limits, unsupported behavior, and rendering failures.
+
+The MVP should be judged by this end-to-end behavior, not by the number of stages, commits, parser edge cases, or roadmap checkboxes.
+
+## 2. Baseline: what exists and what does not
+
+This is a qualitative baseline, not a percentage-complete claim.
+
+### Implemented foundations
+
+- Pure-Go engine direction; core is intended to build with `CGO_ENABLED=0`, without launching Chrome, Chromium, Firefox, or WebKit.
+- Browser / Page API and HTTP(S) navigation.
+- HTML5 parsing, DOM inspection and a growing set of mutation/query operations.
+- Initial embedded and external CSS loading, selector matching, cascade and computed-style subset.
+- Initial block-flow geometry, box model, dimensions, margins, and a growing set of margin-collapse/BFC cases.
+- An in-tree pure-Go ECMAScript runtime for supported classic inline/external scripts and persistent page evaluation.
+- A shared bounded resource-loading foundation for the main document and implemented resource types; image response bytes can be retained even though decoding and painting are not yet available.
+- Viewport and output-format configuration types exist, but configuration must not be confused with actual image output support.
+
+### Critical missing product capability
+
+- No complete display-list / paint-order pipeline.
+- No end-user-visible pixel rasterization.
+- No implemented PNG/JPEG image encoding or working screenshot API.
+- No inline text formatting, line breaking, or reliable font measurement/rendering pipeline.
+- No sufficiently complete automation API or representative real-page compatibility gate.
+
+Therefore the main product blocker is **rendering**, not another isolated parser or selector edge case. Existing APIs/configuration for output formats are not evidence that image output works.
+
+### Important baseline caveat
+
+Some roadmap checkboxes and milestone summaries may lag behind capabilities already present in source and architecture documents (for example, classic JavaScript execution and parts of external resource loading). Before starting a task, inspect the current implementation and tests. Update the roadmap status when verified; do not reimplement an existing capability merely because an older checkbox is unchecked.
+
+## 3. Delivery sequence and priority
+
+Work in the following order. Each phase should deliver a coherent, testable increment. Do not allow low-priority standards edge cases to displace the rendering vertical slice.
+
+### P0 — Rendering contracts and a minimal display list
+
+**Outcome:** the engine has a stable internal representation of what must be painted, independent of the raster backend.
+
+Work:
+- Define the display-list item model and coordinate conventions (CSS pixels, viewport origin, clipping bounds).
+- Define paint order for the supported subset: canvas/page background, block backgrounds, borders, text runs, and replaced images.
+- Define color, opacity policy for the initial subset, edge/border representation, and deterministic ordering.
+- Make layout output feed the display-list builder through an explicit interface; avoid coupling raster code to DOM traversal.
+- Add small golden fixtures for display-list structure and paint order.
+
+Exit gate:
+- A deterministic display list can be built from a page with nested blocks, backgrounds, borders, and text placeholders.
+- Unsupported paint features are explicit rather than silently misrepresented.
+
+### P1 — Text layout and font measurement
+
+**Outcome:** ordinary text is measured, wrapped, and positioned well enough to render readable pages.
+
+Work:
+- Introduce text runs and inline formatting contexts for the initial supported inline subset.
+- Implement whitespace collapsing, line construction, wrapping, line height, text alignment, and basic vertical alignment in a deliberately bounded scope.
+- Choose and document a pure-Go font discovery/embedding/measurement strategy compatible with CGO-disabled builds.
+- Keep font metrics and glyph rasterization behind interfaces so a backend change does not rewrite layout.
+- Add fixtures for mixed inline elements, long words, spaces, line breaks, nested spans, and common font sizes/weights.
+
+Exit gate:
+- Text produces stable line boxes and glyph positions at a fixed viewport.
+- The same fixture yields stable line breaks and geometry across supported platforms, or documented platform tolerances where font availability requires them.
+
+### P2 — First raster backend and PNG screenshot
+
+**Outcome:** the first complete page screenshot works.
+
+Work:
+- Implement a pure-Go raster backend for the initial display-list primitives.
+- Paint solid backgrounds, borders, and text; then add decoded raster images.
+- Implement PNG encoding first. Keep JPEG as a follow-up once the pipeline is stable.
+- Add viewport clipping, maximum output dimensions, allocation/byte limits, and context cancellation where applicable.
+- Expose a small, explicit screenshot API (for example, `Page.Screenshot(ctx, options)`) with documented output semantics.
+- Ensure screenshot calls operate on a consistent committed page/layout snapshot.
+
+Exit gate:
+- A local fixture page containing headings, paragraphs, links, backgrounds, borders, and a supported image produces a valid, non-empty PNG.
+- Tests decode the PNG and assert dimensions, selected pixel regions, and deterministic output/hash where stable.
+- `CGO_ENABLED=0 go test ./...` passes locally.
+
+### P3 — Minimum page resource and lifecycle behavior
+
+**Outcome:** common pages do not render before required resources are ready or fail opaquely.
+
+Work:
+- Verify external stylesheet and image resource discovery, ordering, cancellation, and navigation-wide budgets.
+- Add image decoding with explicit format and dimension limits; reject malformed/oversized inputs safely.
+- Make the supported readiness contract explicit (do not claim full browser `load` semantics).
+- Add a bounded wait/readiness primitive for navigation and rendering.
+- Improve resource diagnostics so callers can identify failed URLs, status, and resource type without exposing unbounded bodies.
+
+Exit gate:
+- A fixture using external CSS and images produces the expected screenshot.
+- Failed optional resources follow documented policy; cancellation and size limits terminate predictably.
+- No partially committed navigation state leaks into screenshots.
+
+### P4 — Minimum automation surface
+
+**Outcome:** callers can perform basic deterministic interactions, not just inspect a static document.
+
+Work:
+- Provide stable element locators for the supported selector subset.
+- Add explicit wait-for-element / wait-for-condition behavior with context and timeout.
+- Add click and text-input operations for supported form controls.
+- Add basic scrolling/viewport capture behavior if required by the screenshot contract.
+- Keep event dispatch and DOM mutation semantics explicit; do not imply full browser event compatibility.
+- Add action diagnostics and deterministic tests.
+
+Exit gate:
+- A test can navigate, wait for a target, click or type, observe the resulting DOM/state, and capture a screenshot.
+- Unsupported input types and event behaviors return documented results/errors.
+
+### P5 — Representative compatibility and hardening
+
+**Outcome:** the MVP is credible beyond hand-crafted unit fixtures.
+
+Work:
+- Build a compact local fixture corpus covering article, documentation, simple landing page, form, and image-heavy page patterns.
+- Compare screenshots and geometry against a reference browser for the explicitly supported subset.
+- Track each mismatch as one of: engine defect, unsupported feature, fixture/environment variance, or reference mismatch.
+- Add regression tests for every fixed rendering defect.
+- Review allocation bounds, network destination restrictions guidance, cancellation, malformed HTML/CSS/images, and deterministic failure behavior.
+- Document supported/unsupported CSS, JavaScript, resource, and automation behavior.
+
+Exit gate:
+- The fixture corpus passes on the supported OS matrix with documented tolerances.
+- No known critical crash, unbounded allocation, or silent blank screenshot remains.
+- README accurately describes the MVP and its limitations.
+
+## 4. Recommended implementation order inside the rendering vertical slice
+
+Keep this dependency order:
+
+1. Display-list contract and paint order.
+2. Text metrics and inline line layout.
+3. Solid-color fills and borders.
+4. Text glyph rasterization.
+5. PNG encoding and screenshot API.
+6. Image decoding and painting.
+7. Clipping and the remaining common paint primitives.
+8. JPEG output and quality controls.
+9. Automation waits and interactions.
+10. Broader CSS/layout compatibility based on real fixture failures.
+
+Do not start with transforms, filters, compositing, complex stacking contexts, full Flexbox/Grid, or full CSS conformance. Add these only when the MVP corpus demonstrates that they are necessary, and implement each as a bounded feature with acceptance tests.
+
+## 5. Scope boundaries
+
+### Required for MVP
+
+- HTTP(S) navigation and bounded resource loading.
+- HTML/DOM and a useful CSS subset.
+- Supported classic JavaScript subset without claiming a complete browser runtime.
+- Block and inline text layout sufficient for representative static pages.
+- Display list, text/background/border painting, image decoding/painting.
+- PNG screenshot API.
+- Basic locator, wait, click, and text input operations.
+- Deterministic fixtures, resource limits, cancellation, and clear diagnostics.
+
+### Explicitly deferred unless a fixture proves otherwise
+
+- Full CSS specification and complete selector support.
+- Full Flexbox and Grid conformance.
+- SVG rendering completeness, canvas/WebGL, video/audio playback.
+- CSS transforms/filters/animations and advanced compositing.
+- Full browser event loop, workers, service workers, modules, fetch/XHR compatibility.
+- Full browser storage, cookie policy, navigation history, iframe isolation, CORS/security model.
+- Accessibility tree and complete WebDriver/Playwright compatibility.
+- Production-grade isolation for arbitrary hostile websites.
+
+These are valid future product areas, but they must not block the first screenshot-capable MVP unless explicitly promoted into scope.
+
+## 6. Engineering and validation rules
+
+1. **No fake completion.** A configured option or public method stub is not a working capability. Verify the full observable path.
+2. **Test the vertical slice.** Prefer one page that navigates, loads resources, lays out, paints, encodes, and can be inspected over dozens of disconnected edge-case tests.
+3. **Keep pure-Go support.** Core rendering and encoding must remain compatible with `CGO_ENABLED=0`.
+4. **Bound all untrusted inputs.** Bound document/resource/image dimensions, bytes, recursion, execution time, and output allocation.
+5. **Keep stages independently testable.** Resource loading, style, layout, display list, raster, and encoding should expose narrow contracts.
+6. **Record validation honestly.** Distinguish implementation committed, focused tests run, full local tests run, and CI verified. If local validation has not been run, mark it pending.
+7. **Do not use CI queue state as a reason to stop implementation.** Continue focused work while recording exact validation status; never report pending checks as passing.
+8. **Use reference browsers as an oracle, not as a runtime dependency.** Reference comparisons are for fixtures and expected behavior only.
+9. **Promote real failures.** Expand scope when representative pages reveal a blocking issue; avoid speculative standards expansion.
+10. **Update the roadmap.** Every completed capability must have a source/test-backed status update and a link to its stage record.
+
+## 7. Progress reporting
+
+Report progress by observable product gates, not a percentage inferred from stage or commit counts.
+
+Use these gates:
+
+| Gate | Observable result | Status at baseline |
+| --- | --- | --- |
+| G0 — Navigation | HTTP(S) page becomes a committed DOM | Foundation exists |
+| G1 — Styled geometry | CSS subset produces deterministic block geometry | Partial |
+| G2 — Text layout | Inline text becomes measured line boxes | Not complete |
+| G3 — Display list | Page becomes an ordered set of paint commands | Not complete |
+| G4 — Pixels | Display list becomes raster pixels | Not complete |
+| G5 — Screenshot | Public API returns a valid PNG | Not complete |
+| G6 — Basic interaction | Locator/wait/click/type works for supported controls | Not complete |
+| G7 — MVP corpus | Representative fixtures pass with documented limits | Not complete |
+
+A gate is complete only when its acceptance test exists and passes on the exact code revision being reported.
+
+## 8. Immediate next work
+
+The next implementation task should be **P0: define the display-list model and connect it to the current layout output**, with a small fixture that captures paint order for nested block boxes. Avoid adding more isolated CSS selector/parser cases unless a known MVP fixture is blocked by them.
+
+After P0, proceed directly to the minimum inline text layout needed for readable screenshots. Keep each increment narrow, commit it independently, and record local validation as pending when it has not been run.
+
+## 9. Source documents
+
+- [Development roadmap](roadmap.md) — detailed staged checklist and validation ledger.
+- [Architecture](architecture.md) — current module boundaries and data flow.
+- [README](../README.md) — user-facing capabilities and limitations.
