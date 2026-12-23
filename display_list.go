@@ -41,6 +41,9 @@ type PaintCommand struct {
 	Baseline float64
 	Image image.Image
 	SourceRect image.Rectangle
+	TileImage bool
+	RepeatX bool
+	RepeatY bool
 }
 
 // DisplayList is the deterministic, page-local sequence of paint operations
@@ -152,14 +155,23 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	// CSS paints background images above the background color and below
 	// borders and element contents. The first CSS layer is topmost, so emit
 	// layers in reverse order for back-to-front raster compositing.
-	for i := len(backgrounds[box.sourceNode]) - 1; i >= 0; i-- {
-		decoded := backgrounds[box.sourceNode][i]
+	backgroundImages := backgrounds[box.sourceNode]
+	repeatLayers := splitCSS(style["background-repeat"], ',')
+	for i := len(backgroundImages) - 1; i >= 0; i-- {
+		decoded := backgroundImages[i]
 		if decoded == nil || paddingBox.Width <= 0 || paddingBox.Height <= 0 {
 			continue
+		}
+		repeatX, repeatY := cssBackgroundRepeatAxes("repeat")
+		if len(repeatLayers) > 0 {
+			layer := i
+			if layer >= len(repeatLayers) { layer = len(repeatLayers)-1 }
+			repeatX, repeatY = cssBackgroundRepeatAxes(repeatLayers[layer])
 		}
 		list.Items = append(list.Items, PaintCommand{
 			Kind: PaintImage, Rect: paddingBox, Image: decoded,
 			SourceRect: decoded.Bounds(), TagName: box.TagName,
+			TileImage: true, RepeatX: repeatX, RepeatY: repeatY,
 		})
 	}
 
@@ -247,5 +259,28 @@ func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group Inl
 				Baseline: line.Y + line.Baseline,
 			})
 		}
+	}
+}
+
+
+// cssBackgroundRepeatAxes returns the supported repeat axes for one background
+// layer. Unsupported repeat keywords conservatively fall back to CSS's initial
+// repeat/repeat behavior rather than changing the image's paint area.
+func cssBackgroundRepeatAxes(value string) (bool, bool) {
+	parts := strings.Fields(strings.ToLower(trimCSSWhitespace(value)))
+	if len(parts) == 0 { return true, true }
+	switch parts[0] {
+	case "repeat":
+		if len(parts) == 1 { return true, true }
+		return parts[1] == "repeat", parts[1] == "repeat"
+	case "no-repeat":
+		if len(parts) == 1 { return false, false }
+		return parts[1] == "repeat", false
+	case "repeat-x":
+		return true, false
+	case "repeat-y":
+		return false, true
+	default:
+		return true, true
 	}
 }
