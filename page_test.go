@@ -12689,6 +12689,66 @@ func TestNavigateStopsCycleThroughRedirectedCSSImportAlias(t *testing.T) {
 	}
 }
 
+func TestNavigateResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL(t *testing.T) {
+	var redirectedHits, nestedHits, wrongOriginHits atomic.Int32
+	redirectedServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/css/main.css":
+			redirectedHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("nested.css"); .main { color: red; }`))
+		case "/assets/css/nested.css":
+			nestedHits.Add(1)
+			_, _ = w.Write([]byte(`p { color: rgb(1, 2, 3); }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer redirectedServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/redirect.css");`))
+		case "/redirect.css":
+			http.Redirect(w, r, redirectedServer.URL+"/assets/css/main.css", http.StatusFound)
+		case "/assets/css/nested.css":
+			wrongOriginHits.Add(1)
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+
+	if err := page.Navigate(context.Background(), originServer.URL+"/"); err != nil {
+		t.Fatalf("Navigate with cross-origin redirected stylesheet and relative import: %v", err)
+	}
+	if got := redirectedHits.Load(); got != 1 {
+		t.Fatalf("redirected stylesheet request count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Fatalf("relative nested stylesheet request at redirect origin = %d, want 1", got)
+	}
+	if got := wrongOriginHits.Load(); got != 0 {
+		t.Fatalf("relative nested stylesheet requests at original origin = %d, want 0", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving the redirected stylesheet's relative import")
+	}
+}
+
 func TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets(t *testing.T) {
 	const directImports = maxCSSImportCount / 2
 	for _, tc := range []struct {
