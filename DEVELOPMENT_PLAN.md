@@ -13293,3 +13293,19 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterXYZMissingComponents$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2068 — CSS XYZ percentage missing-component coverage (2026-12-23)
+
+- [x] Extend the existing XYZ missing-component regression to percentage-form channels.
+- [x] Verify each percentage-form `none` channel matches explicit `0%` for `xyz-d65`, the `xyz` alias, and `xyz-d50`.
+- [x] Keep the coverage grouped in the existing raster_test.go test; do not add a new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed. Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZMissingComponents$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
