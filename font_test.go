@@ -163,3 +163,28 @@ func TestSFNTShaper(t *testing.T) {
  if _,err=s.ShapeText("AB",TextStyle{FontSize:"bad"});err==nil{t.Fatal("accepted invalid size")}
  if _,err=(SFNTShaper{}).ShapeText("AB",style);err==nil{t.Fatal("accepted nil font")}
 }
+
+func TestSFNTRasterizer(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
+ hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[4:],800);binary.BigEndian.PutUint16(hhea[34:],1)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],1)
+ hmtx:=make([]byte,4);binary.BigEndian.PutUint16(hmtx,600)
+ cmap:=make([]byte,28);binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],10);binary.BigEndian.PutUint32(cmap[8:],12)
+ binary.BigEndian.PutUint16(cmap[12:],12);binary.BigEndian.PutUint32(cmap[16:],16)
+ // Four on-curve points: (0,0), (500,0), (500,700), (0,700).
+ glyf:=make([]byte,34);binary.BigEndian.PutUint16(glyf,1);binary.BigEndian.PutUint16(glyf[10:],3)
+ glyf[14]=0x31;glyf[15]=0x21;glyf[16]=0x11;glyf[17]=0x21
+ binary.BigEndian.PutUint16(glyf[18:],500);binary.BigEndian.PutUint16(glyf[20:],uint16(65536-500));binary.BigEndian.PutUint16(glyf[22:],700)
+ glyf=glyf[:24]
+ loca:=make([]byte,8);binary.BigEndian.PutUint32(loca[4:],uint32(len(glyf)))
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx},{"cmap",cmap},{"loca",loca},{"glyf",glyf}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ s:=SFNTRasterizer{Font:f};style:=TextStyle{FontSize:"20px"}
+ mask,err:=s.RasterizeText("A",style);if err!=nil||mask==nil{t.Fatalf("mask=%v err=%v",mask,err)}
+ if mask.Bounds().Min.X!=0||mask.Bounds().Min.Y!=-14||mask.Bounds().Max.X!=10||mask.Bounds().Max.Y!=0{t.Fatalf("bounds=%v",mask.Bounds())}
+ if mask.AlphaAt(5,-7).A!=255{t.Fatalf("interior=%v",mask.AlphaAt(5,-7))}
+ empty,err:=s.RasterizeText("",style);if err!=nil||empty!=nil{t.Fatalf("empty=%v err=%v",empty,err)}
+ if _,err=(SFNTRasterizer{}).RasterizeText("A",style);err==nil{t.Fatal("accepted nil font")}
+}
