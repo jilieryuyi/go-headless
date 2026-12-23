@@ -1105,3 +1105,30 @@ func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterColorFunctionPercentEquivalent verifies that percentage
+// channels and normalized numeric channels represent the same color() value
+// in every supported color space, including XYZ D50/D65 and alpha.
+func TestParseRasterColorFunctionPercentEquivalent(t *testing.T) {
+	for _, space := range []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb",
+		"prophoto-rgb", "rec2020", "xyz", "xyz-d65", "xyz-d50",
+	} {
+		t.Run(space, func(t *testing.T) {
+			numeric := "color(" + space + " 0.25 0.3 0.2 / 0.5)"
+			percent := "color(" + space + " 25% 30% 20% / 50%)"
+			gotNumeric, err := parseRasterColor(numeric)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", numeric, err)
+			}
+			gotPercent, err := parseRasterColor(percent)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", percent, err)
+			}
+			if gotPercent != gotNumeric {
+				t.Fatalf("percentage form %q = %#v, numeric form %q = %#v", percent, gotPercent, numeric, gotNumeric)
+			}
+		})
+	}
+}
