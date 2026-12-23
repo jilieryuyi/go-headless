@@ -11742,3 +11742,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1972 — Verify dpcm tolerance does not absorb adjacent strict range values (2026-12-23)
+
+- [x] Add lower-side dpcm values immediately outside the equality tolerance to strict and inclusive range comparisons.
+- [x] Add upper-side dpcm values immediately outside the equality tolerance to strict and inclusive range comparisons.
+- [x] Mirror the lower/upper cases with the resolution feature on the left to verify operand-order symmetry.
+- [x] Reuse `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go`; add no test file and make no production changes.
+- [ ] Await user-local focused and full-suite verification for Stages 1968–1972.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local verification pending. No production changes.
+
+```powershell
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
