@@ -223,7 +223,7 @@ func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T)
 		}
 	})
 	navigationDone := make(chan error, 1)
-	go func() { navigationDone <- page.Navigate(context.Background(), server.URL) }()
+	go func() { navigationDone <- page.Navigate(context.Background(), server.URL + "/") }()
 
 	deadline := time.After(2 * time.Second)
 	for {
