@@ -5283,5 +5283,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Stage 1923 adds Form Feed-terminated CSS hexadecimal escapes for range feature identifiers and resolution units.
 - **Expected behavior:** Form Feed is CSS whitespace and terminates a hexadecimal escape without being absorbed into the following token.
 - **Files:** Existing `page_pipeline_test.go`; no new test file.
+- **Validation:** User reports the full suite passed: `go test ./... -count=1 -v -timeout 300s`. Verified.
+- **CI:** Ignored.
+
+
+### BF-207 — LF terminators in escaped media range operands
+
+- **Coverage:** Stage 1924 adds LF-terminated CSS hexadecimal escapes for width feature identifiers and resolution units.
+- **Expected behavior:** LF terminates the hexadecimal escape and is consumed as CSS whitespace; it must not become part of the next range token.
+- **Files:** Existing `page_pipeline_test.go`; no new test file.
 - **Validation:** Awaiting user focused/full Go test output.
 - **CI:** Ignored.
