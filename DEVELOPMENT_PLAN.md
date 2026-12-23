@@ -11664,7 +11664,7 @@ go test ./... -count=1 -v -timeout 300s
 ```
 
 
-### Stage 1968 — Complete resolution exponent-boundary coverage for all unit aliases (2026-12-23)
+### Stage 1969 — Complete resolution exponent-boundary coverage for all unit aliases (2026-12-23)
 
 - [x] Add the minimum supported exponent (`1e-400`) and maximum supported exponent (`1e400`) cases for the `x` alias.
 - [x] Cover ascending, descending, feature-first, and value-first comparison paths for extreme converted values.
@@ -11681,13 +11681,13 @@ go test ./... -count=1 -v -timeout 300s
 ```
 
 
-### Stage 1969 — Verify dpcm equality-tolerance boundaries in reversed operand order (2026-12-23)
+### Stage 1970 — Verify dpcm equality-tolerance boundaries in reversed operand order (2026-12-23)
 
 - [x] Mirror the lower and upper inclusive dpcm-to-dppx equality-tolerance boundary cases with the resolution feature on the right.
 - [x] Mirror the immediately-outside lower and upper values to verify that reversing operands does not widen the tolerance.
 - [x] Cover strict and inclusive value-first comparisons at both tolerance boundaries.
 - [x] Reuse `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go`; add no test file.
-- [ ] Await user-local focused and full-suite verification for Stages 1968–1969.
+- [ ] Await user-local focused and full-suite verification for Stages 1968 and 1970.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Regression cases committed; local verification pending. No production changes.
