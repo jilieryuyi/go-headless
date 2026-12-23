@@ -12467,6 +12467,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support normalized color(prophoto-rgb r g b / alpha).
 - [x] Decode the ProPhoto transfer curve and convert D50 primaries to sRGB D65, clipping to raster gamut.
 - [x] Add grouped valid and malformed cases in raster_test.go, including the linear transfer toe.
+- [x] User-local full-suite validation passed.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Implementation and regression cases committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2017 — Rec.2020 raster colors (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2016.
+- [x] Support normalized color(rec2020 r g b / alpha).
+- [x] Decode the BT.2020 transfer curve and convert D65 primaries to linear sRGB, then encode and clip.
+- [x] Add grouped valid and malformed regressions in raster_test.go, including the linear transfer segment.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore CI.
 
