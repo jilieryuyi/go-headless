@@ -961,6 +961,15 @@ func cssViewportDeviceFeatureAlias(name string) string {
 // whose middle operand is one of the integer-valued display media features.
 // Keep this syntax check independent from the feature's current value: a
 // supported feature remains syntactically valid even when the range is false.
+// cssViewportRangeChainOperatorsCanEvaluate enforces the directional
+// operator pairs allowed by the Media Queries Level 4 range-context grammar.
+// Ascending chains use only < / <=; descending chains use only > / >=.
+func cssViewportRangeChainOperatorsCanEvaluate(left, right string) bool {
+	ascending := (left == "<" || left == "<=") && (right == "<" || right == "<=")
+	descending := (left == ">" || left == ">=") && (right == ">" || right == ">=")
+	return ascending || descending
+}
+
 func cssViewportIntegerRangeCanEvaluate(fields []string) bool {
 	if len(fields) != 5 {
 		return false
@@ -968,7 +977,7 @@ func cssViewportIntegerRangeCanEvaluate(fields []string) bool {
 	if _, _, ok := cssViewportDisplayFeatureName(fields[2]); !ok {
 		return false
 	}
-	if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
+	if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) {
 		return false
 	}
 	_, lowerOK := cssViewportMediaInteger(fields[2], fields[0])
@@ -1127,7 +1136,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return valid && ((feature == "width" && width > 0) || (feature == "height" && height > 0))
 	}
 	if len(fields) == 5 && fields[2] == "aspect-ratio" {
-		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
 		_, lowerOK := cssViewportRatio(fields[0])
 		_, upperOK := cssViewportRatio(fields[4])
 		return lowerOK && upperOK && width > 0 && height > 0
@@ -1186,7 +1195,7 @@ func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 	}
 	if len(fields) == 5 {
 		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
+			if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) {
 				return false, true
 			}
 			lower, lowerOK := cssViewportMediaInteger(fields[2], fields[0])
@@ -1399,6 +1408,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 	}
 	if len(rangeFields) == 5 && rangeFields[2] == "aspect-ratio" {
+		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
 		actual, ok := cssViewportAspectRatio(width, height)
 		lower, lowerOK := cssViewportRatio(rangeFields[0])
 		upper, upperOK := cssViewportRatio(rangeFields[4])
@@ -1407,6 +1417,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			cssViewportCompare(actual, rangeFields[3], upper)
 	}
 	if len(rangeFields) == 5 && rangeFields[2] == "resolution" {
+		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
 		lower, lowerOK := cssViewportResolution(rangeFields[0])
 		upper, upperOK := cssViewportResolution(rangeFields[4])
 		return lowerOK && upperOK &&
@@ -1414,6 +1425,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			cssViewportCompare(1, rangeFields[3], upper)
 	}
 	if len(rangeFields) == 5 {
+		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
 		if actual, ok := cssViewportDisplayFeatureValue(rangeFields[2]); ok {
 			lower, lowerOK := cssViewportInteger(rangeFields[0])
 			upper, upperOK := cssViewportInteger(rangeFields[4])
