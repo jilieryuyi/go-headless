@@ -16433,7 +16433,7 @@ See [the implementation record](../development/p2-first-raster-backend.md).
 - [x] Composite text masks in display-list order with clipping and alpha.
 - [x] Preserve explicit failure for text when no rasterizer is supplied.
 - [x] Add grouped raster regression tests for negative bearings, partial coverage, clipping, paint order and backend errors.
-- [ ] Await user-local full-suite validation; no remote tests run.
+- [x] User reports full-suite validation passed.
 - [ ] Supply a concrete font backend and connect shaped text to glyph rasterization.
 - [x] Work directly on main; ignore CI.
 
@@ -16443,3 +16443,14 @@ Implementation: `raster.go`, `raster_test.go`.
 git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
+
+## Milestone 3 increment — shaped text PNG pipeline
+
+- [x] Add EncodePNGWithText and Page.ScreenshotPNGWithText using caller-supplied matching shaper and rasterizer.
+- [x] Preserve existing text-free screenshot API.
+- [x] Test PNG decoding, text pixels and backend error propagation in raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [ ] Implement a concrete font backend and verify end-to-end font rendering.
+- [x] Work on main; ignore CI.
+
+Implementation: `raster.go`, `raster_test.go`.
