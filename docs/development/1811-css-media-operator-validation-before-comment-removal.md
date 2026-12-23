@@ -67,3 +67,14 @@ A subsequent user test run reported parser errors at every function declaration 
 - [x] Restored quoted-string handling, CSS escape consumption, comment skipping, and logical-operator boundary checks in one coherent scan loop.
 - [x] Re-fetched `main` and verified the function closes before `stylesheetMediaAppliesForViewport`.
 - [ ] Await focused and full local test results; source inspection is not a substitute for compilation.
+
+
+## Follow-up: comment cannot join a media type to an operator
+
+A regression showed that `screen/**/and(...)` could pass after comment removal because the scanner correctly treated `and` as part of the joined identifier, but the downstream media-query path still accepted the malformed form.
+
+The original-source scanner now has a narrow check at a comment boundary: when the token immediately before the comment decodes to a recognized media type, a following standalone `and` or `or` token is rejected if the comment was the only separator. This deliberately does not reject comments inside ordinary feature identifiers such as `col/*...*/or`, which must join to `color`.
+
+- [x] Reject comment-joined media-type/operator boundaries.
+- [x] Preserve comment joining inside ordinary feature identifiers.
+- [ ] Await focused and full test results.
