@@ -852,6 +852,29 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	}
 
 	results := fetchResourceBatch(ctx, p.pipeline.fetcher, requests, limit, budget)
+	// All sibling requests have already been issued as a batch. Notify every
+	// successful response in source order before returning an earlier sibling
+	// failure, so observers see the network work that actually completed.
+	for i, result := range results {
+		if err := ctx.Err(); err != nil {
+			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+		}
+		if result.err != nil || result.response == nil {
+			continue
+		}
+		loaded := result.response
+		if candidate != nil {
+			candidate.loadedResources = append(candidate.loadedResources, loaded)
+		}
+		request := &http.Request{Method: http.MethodGet, URL: cloneURL(requests[i].URL), Header: requests[i].Header.Clone()}
+		response := resourceHTTPResponseSnapshot(loaded)
+		request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
+		response.Request = request
+		p.notifyRequest(request, response, loaded.Body, navigationSeq)
+		if err := ctx.Err(); err != nil {
+			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+		}
+	}
 	var expanded strings.Builder
 	for _, plan := range plans {
 		if plan.skip {
@@ -880,16 +903,8 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		if loaded == nil {
 			return "", fmt.Errorf("goheadless: load CSS import %s: resource loader returned an empty response", plan.resolved.Redacted())
 		}
-		if candidate != nil {
-			candidate.loadedResources = append(candidate.loadedResources, loaded)
-		}
-		request := &http.Request{Method: http.MethodGet, URL: cloneURL(plan.resolved), Header: headers.Clone()}
-		response := resourceHTTPResponseSnapshot(loaded)
-		request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
-		response.Request = request
-		p.notifyRequest(request, response, loaded.Body, navigationSeq)
-		// Request observers may synchronously close the Page/Browser. Do not
-		// parse or expand a response belonging to a canceled candidate.
+		// Successful responses were retained and reported in the ordered
+		// observer pass above. Stop parsing if that pass canceled navigation.
 		if err := ctx.Err(); err != nil {
 			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
 		}
