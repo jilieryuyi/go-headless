@@ -912,7 +912,7 @@ func (BitmapFont) RasterizeText(text string, style TextStyle) (*image.Alpha,erro
 
 // CSS numbers use decimal notation, not Go's hexadecimal floats, underscores,
 // NaN or infinities. Callers additionally enforce their channel ranges.
-var rasterNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]*\\.[0-9]+|[0-9]+)(?:[eE][+-]?[0-9]+)?$`)
+var rasterNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]*\.[0-9]+|[0-9]+)(?:[eE][+-]?[0-9]+)?$`)
 
 func parseRasterNumber(s string, bits int) (float64, error) {
  if !rasterNumberPattern.MatchString(s) { return 0, fmt.Errorf("invalid CSS number %q", s) }
