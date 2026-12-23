@@ -11093,3 +11093,46 @@ func TestRasterTopLeftSharedOwnershipAcrossEdgeDirectionOctants(t *testing.T) {
 	}
 }
 
+// TestRasterTriangleEdgeReversalIsExactAntisymmetric checks that reversing
+// an edge changes only the determinant sign, including near-edge and
+// translated coordinates where the exact-rational fallback is required.
+func TestRasterTriangleEdgeReversalIsExactAntisymmetric(t *testing.T) {
+	checked := 0
+	for exponent := -500; exponent <= 500; exponent += 25 {
+		for _, sign := range []float64{-1, 1} {
+			center := sign * math.Ldexp(1, exponent)
+			step := math.Nextafter(center, math.Inf(1)) - center
+			if !(step > 0) || math.IsInf(step, 0) {
+				t.Fatalf("invalid ULP step at center %.17g: %.17g", center, step)
+			}
+			a := PaintPoint{X: center, Y: -center}
+			b := PaintPoint{X: center + 8*step, Y: -center + 4*step}
+			mid := PaintPoint{X: center + 4*step, Y: -center + 2*step}
+			samples := []PaintPoint{
+				mid,
+				{X: mid.X, Y: math.Nextafter(mid.Y, math.Inf(1))},
+				{X: mid.X, Y: math.Nextafter(mid.Y, math.Inf(-1))},
+				{X: center + 2*step, Y: -center + 7*step},
+				a,
+				b,
+			}
+			for sampleIndex, sample := range samples {
+				forward := rasterTriangleEdge(a, b, sample.X, sample.Y)
+				reverse := rasterTriangleEdge(b, a, sample.X, sample.Y)
+				if math.IsNaN(forward) || math.IsNaN(reverse) {
+					t.Fatalf("unexpected NaN at exponent %d sign %g sample %d: forward=%g reverse=%g",
+						exponent, sign, sampleIndex, forward, reverse)
+				}
+				if forward != -reverse {
+					t.Errorf("edge reversal mismatch at exponent %d sign %g sample %d (%g,%g): forward=%g reverse=%g",
+						exponent, sign, sampleIndex, sample.X, sample.Y, forward, reverse)
+				}
+				checked++
+			}
+		}
+	}
+	if checked != 492 {
+		t.Fatalf("checked %d edge/sample pairs, want 492", checked)
+	}
+}
+
