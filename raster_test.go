@@ -11136,3 +11136,66 @@ func TestRasterTriangleEdgeReversalIsExactAntisymmetric(t *testing.T) {
 	}
 }
 
+// TestRasterTriangleEdgeExactSignAtOverflowAndSubnormalScales verifies that
+// the exact determinant fallback preserves non-zero signs when float64
+// subtraction or multiplication overflows or underflows.
+func TestRasterTriangleEdgeExactSignAtOverflowAndSubnormalScales(t *testing.T) {
+	max := math.MaxFloat64
+	tiny := math.SmallestNonzeroFloat64
+	fixtures := []struct {
+		name string
+		a, b PaintPoint
+		samples []struct {
+			point PaintPoint
+			want float64
+		}
+	}{
+		{
+			name: "overflowing-horizontal-edge",
+			a: PaintPoint{X: -max, Y: 0},
+			b: PaintPoint{X: max, Y: 0},
+			samples: []struct { point PaintPoint; want float64 }{
+				{PaintPoint{X: 0, Y: 1}, 1},
+				{PaintPoint{X: 0, Y: -1}, -1},
+				{PaintPoint{X: 0, Y: 0}, 0},
+			},
+		},
+		{
+			name: "underflowing-horizontal-determinant",
+			a: PaintPoint{X: 0, Y: 0},
+			b: PaintPoint{X: tiny, Y: 0},
+			samples: []struct { point PaintPoint; want float64 }{
+				{PaintPoint{X: 0, Y: tiny}, 1},
+				{PaintPoint{X: 0, Y: -tiny}, -1},
+				{PaintPoint{X: tiny, Y: 0}, 0},
+			},
+		},
+		{
+			name: "underflowing-diagonal-determinant",
+			a: PaintPoint{X: 0, Y: 0},
+			b: PaintPoint{X: tiny, Y: tiny},
+			samples: []struct { point PaintPoint; want float64 }{
+				{PaintPoint{X: tiny, Y: 0}, -1},
+				{PaintPoint{X: 0, Y: tiny}, 1},
+				{PaintPoint{X: tiny, Y: tiny}, 0},
+			},
+		},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			for sampleIndex, sample := range fixture.samples {
+				forward := rasterTriangleEdge(fixture.a, fixture.b, sample.point.X, sample.point.Y)
+				reverse := rasterTriangleEdge(fixture.b, fixture.a, sample.point.X, sample.point.Y)
+				if forward != sample.want {
+					t.Errorf("sample %d (%g,%g): forward sign=%g, want %g",
+						sampleIndex, sample.point.X, sample.point.Y, forward, sample.want)
+				}
+				if reverse != -sample.want {
+					t.Errorf("sample %d (%g,%g): reverse sign=%g, want %g",
+						sampleIndex, sample.point.X, sample.point.Y, reverse, -sample.want)
+				}
+			}
+		})
+	}
+}
+
