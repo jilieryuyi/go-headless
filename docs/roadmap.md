@@ -15977,4 +15977,4 @@ go test ./... -count=1 -v -timeout 300s
 
 ## Current incremental focus — CSS Media Queries Level 4 (Stage 1863)
 
-The current detailed work queue and per-item verification state are maintained in the root `DEVELOPMENT_PLAN.md`. The latest increment extends recursive unary-`not` regression coverage for nested conditions, boolean composition, case-insensitive keywords, and fail-closed unknown features. Tests remain grouped in `page_pipeline_test.go`; local focused/full-suite verification is awaiting user output. Continue on `main` and ignore CI entirely.
+The current detailed work queue and per-item verification state are maintained in the root `DEVELOPMENT_PLAN.md`. The latest increment is Stage 1904: decode escaped boolean media-feature identifiers when whitespace is solely a hexadecimal escape terminator, while preserving range-expression separators; correct the CRLF test fixture to contain an actual CRLF terminator. Tests remain grouped in `page_pipeline_test.go`; local focused/full-suite verification is awaiting user output. Continue on `main` and ignore CI entirely.
