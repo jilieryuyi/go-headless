@@ -15919,3 +15919,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
 - [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
 - [Stage 1803 record](development/1803-shared-css-import-cache-across-stylesheets.md)
+
+
+### Stage 1804 — Canonical CSS import cache after redirects (2026-12-23)
+
+- [x] Reuse cached expanded content when a newly fetched import redirects to a previously expanded canonical URL.
+- [x] Preserve alias-to-canonical cache entries and the existing ancestor-cycle check.
+- [x] Cover two distinct redirect aliases sharing one canonical stylesheet and nested import.
+- [x] Assert redirect targets, nested request count, and computed cascade values.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [Stage 1804 record](development/1804-canonical-css-import-cache-after-redirects.md)
