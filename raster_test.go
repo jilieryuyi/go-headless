@@ -7125,7 +7125,7 @@ func TestRasterThinTriangleNearApexTwoDimensionalSplitConservesSliverArea(t *tes
 // that the pixel square and an optional external clip rectangle are
 // intersected together, including partial, disjoint, and tangent clips.
 func TestRasterTrianglePixelIntersectionAreaCombinesPixelAndClipRect(t *testing.T) {
-	triangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 0, Y: 2}}
+	triangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
 	tests := []struct {
 		name string
 		clip Rect
