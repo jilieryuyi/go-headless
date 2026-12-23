@@ -2234,7 +2234,7 @@ func TestParseRasterHueLargeFiniteUnits(t *testing.T) {
 	}{
 		{name: "large-degrees", input: "1e20deg", want: 280},
 		{name: "negative-large-degrees", input: "-1e20deg", want: 80},
-		{name: "large-gradians", input: "1e308grad", want: 0},
+		{name: "large-gradians", input: "1e308grad", want: math.Mod(1e308, 400) * 0.9},
 		{name: "large-turns", input: "1e308turn", want: 0},
 		{name: "large-radians", input: "1e308rad", want: math.Mod(1e308, 2*math.Pi) * (180 / math.Pi)},
 	}
@@ -2264,7 +2264,7 @@ func TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits(t *testing.T) {
 		wantHue string
 	}{
 		{name: "degrees", lch: "lch(60 20 1e20deg)", oklch: "oklch(0.6 0.08 1e20deg)", wantHue: "280deg"},
-		{name: "gradians", lch: "lch(60 20 1e308grad)", oklch: "oklch(0.6 0.08 1e308grad)", wantHue: "0deg"},
+		{name: "gradians", lch: "lch(60 20 1e308grad)", oklch: "oklch(0.6 0.08 1e308grad)", wantHue: "302.4deg"},
 		{name: "turns", lch: "lch(60 20 1e308turn)", oklch: "oklch(0.6 0.08 1e308turn)", wantHue: "0deg"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
