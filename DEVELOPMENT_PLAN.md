@@ -11906,3 +11906,15 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve ordinary spaces and all text under pre/pre-wrap/pre-line/break-spaces modes.
 - [x] Keep the behavior covered by the existing body whitespace test.
 - [ ] Await user-local verification.
+
+
+### Stage 1983 — Handle parser-normalized tag names and pre-detect mixed inline/block parents (2026-12-23)
+
+- [x] Pre-scan flattened children for visible block-level text before shaping any parent inline runs, so preceding sibling text cannot trigger a missing shaper fixture.
+- [x] Keep inline shaping scoped to the block child's own layout box; do not depend on the child box being present in the parent's box map to identify the formatting boundary.
+- [x] Match the parsed `body` element name case-insensitively when removing parser-inserted body-edge segment breaks.
+- [x] Reuse the existing `layout_text_test.go` and `text_runs_test.go` regression coverage.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI.
+
+**Validation:** Changes committed; no tests run locally.
