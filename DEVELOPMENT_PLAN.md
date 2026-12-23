@@ -10905,6 +10905,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table.
 - [x] Cover deeply nested strings, operators inside nested groups, comments adjacent to separators, escaped delimiters, comment-contained parentheses, unterminated comments, and escaped operator spellings.
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file and no production change unless a case exposes a defect.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23; Stage 1919 is verified. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1920 — Cover comment-sensitive media operator token boundaries (2026-12-23)
+
+- [x] Extend the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table.
+- [x] Verify comments cannot supply missing left or right whitespace around `and`/`or`.
+- [x] Verify comments do not turn ordinary or escaped identifier fragments into logical operators.
+- [x] Cover escaped media-type identifiers adjacent to comments and preserve valid whitespace-separated operator cases.
+- [x] Keep tests in `page_pipeline_test.go`; no new test file and no production code change.
 - [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
 - Direct `main`; ignore all CI results.
 
