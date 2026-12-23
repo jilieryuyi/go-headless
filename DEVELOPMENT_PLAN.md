@@ -15468,3 +15468,13 @@ Implementation progress: the incorrect edge-pixel expectation has been corrected
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: remote fix verified; this report is diagnosed as execution against stale local source or a different checkout. No new code change required.
+
+## Stage 2217 — Complete fractional double/bevel border side coverage (2026-12-24)
+
+- [x] Extend the existing exact fractional shade-coverage table to cover missing bottom/right cases for `double`, `groove`, `ridge`, `inset`, and `outset`.
+- [x] Verify expected dark/light orientation on opposite edges while retaining the existing fractional clip and alpha coverage.
+- [x] Reuse `raster_test.go`; no new test file and no production rasterizer change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: all four border directions are represented in the fractional exact-shading regression table; validation pending user execution.
