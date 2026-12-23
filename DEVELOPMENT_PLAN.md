@@ -12167,3 +12167,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestFormatTextRunsPreLinePreservesConsecutiveSegmentBreaks$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1998 — Correct mixed-flow terminal shaping fixtures (2026-12-23)
+
+- [x] Trace the repeated item-2 failures against the actual source text and formatter behavior rather than inferring a trailing space from the final line.
+- [x] Correct the pre-wrap fixture: the source ends with `three` (no trailing whitespace), so the shaper lookup key must be `three`.
+- [x] Correct the pre-line fixture: terminal collapsible whitespace is discarded by `FormatTextRuns`, so the shaper lookup key must also be `three`.
+- [x] Remove the incorrect `three ` fixtures and their synthetic trailing-space clusters from both tests.
+- [x] Reuse `display_list_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** The reported item index maps to the third normalized inline item (the text after the hard break). Source inspection confirms its exact shaping input is `three`, not `three `. Go tests were not run remotely.
+
+```powershell
+go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
