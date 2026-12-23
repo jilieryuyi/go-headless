@@ -14311,6 +14311,14 @@ Validation: Code and regression coverage committed; user-local verification pend
 - [x] Emit CSS background layers above background color and below borders/content, back-to-front, using the element padding box as the initial painting area.
 - [x] Add discovery and raster pixel/layer-order regressions to existing `page_pipeline_test.go` and `display_list_test.go`; no new test files.
 - [ ] Run user-local focused and full-suite verification.
+- [x] Fix compile-time byte/rune mismatch in the CSS `url()` scanner by explicitly converting byte values at both CSS name-character checks.
 - [x] Direct main branch; ignore CI.
 
 Next implementation increment: correct relative URL resolution against external stylesheet origins, add navigation-level fetch/observer coverage, and broaden CSS background sizing/position/repeat handling.
+
+
+## Stage 2124 — CSS URL scanner compile correction (2026-12-23)
+
+- [x] Fix both `isCSSNameChar` calls in `parseCSSImageURLs` to pass rune values rather than bytes.
+- [ ] User-local full-suite verification.
+- [x] Direct main branch; CI ignored.
