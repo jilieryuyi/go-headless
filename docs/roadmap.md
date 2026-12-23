@@ -16637,3 +16637,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Route successful navigation image decodes through that method.
 - [x] Remove direct `xhtml` alias usage from the display-list image test fixture.
 - [ ] User-local full-suite verification pending.
+
+
+## Stage 4 — inline image sizing increment (2026-12-23)
+
+- [x] Inline HTML images now produce atomic replaced-element layout boxes.
+- [x] Decoded intrinsic dimensions drive auto sizing; one explicit CSS dimension preserves the natural aspect ratio for the other.
+- [x] Added layout tests in the existing layout_test.go.
+- [ ] User-local verification pending.
+- [ ] Full inline line-box placement and CSS background-image loading remain outstanding.
