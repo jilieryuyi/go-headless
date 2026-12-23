@@ -1152,7 +1152,7 @@ func cssViewportRangeFields(raw string) []string {
 	fields := make([]string, 0, 5)
 	start := -1
 	for i := 0; i < len(raw); {
-		if raw[i] == '\\' {
+		if raw[i] == 0x5c {
 			if start < 0 {
 				start = i
 			}
@@ -1165,7 +1165,7 @@ func cssViewportRangeFields(raw string) []string {
 				// A single CSS whitespace character terminates a hex escape;
 				// CRLF is one newline sequence and must be consumed together.
 				if i < len(raw) && isCSSMediaWhitespace(raw[i]) {
-					if raw[i] == '\r' && i+1 < len(raw) && raw[i+1] == '\n' {
+					if raw[i] == 0x0d && i+1 < len(raw) && raw[i+1] == 0x0a {
 						i += 2
 					} else {
 						i++
