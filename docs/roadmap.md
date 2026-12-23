@@ -164,7 +164,7 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 - [x] Add uppercase and mixed-case media type cases for `screen` and `all`.
 - [x] Cover case-insensitive `only` and `not` modifiers, including full-condition negation.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - [x] Keep tests grouped in the existing `page_pipeline_test.go`; no new test file or production change.
 
 ## Development records
@@ -15750,5 +15750,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportShapeMediaFeature$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1792 — CSS grid media-feature boolean context (2026-12-23)
+
+- [x] Recognize bare `(grid)` as valid boolean-context syntax.
+- [x] Evaluate bare `(grid)` as false because the renderer is bitmap-based (`grid: 0`).
+- [x] Preserve explicit `(grid: 0)` / `(grid: 1)` behavior and reject values outside the `<mq-boolean>` domain.
+- [x] Reject `min-grid`, `max-grid`, and range-comparison syntax because `grid` is discrete.
+- [x] Add direct validation/matching, stylesheet integration, case-insensitivity, and negation coverage to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: https://www.w3.org/TR/mediaqueries-4/#grid
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportGridMediaFeature$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
