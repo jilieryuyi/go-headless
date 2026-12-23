@@ -17,7 +17,7 @@ Verify that the navigation-scoped CSS import cache is shared by separate top-lev
 - [x] Cover shared imports across two top-level stylesheets.
 - [x] Assert a single network fetch for the shared URL.
 - [x] Assert cascade contributions remain effective.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] User reported full-suite verification passed (2026-12-23).
 - [x] CI ignored as requested.
 
 ## Verification
