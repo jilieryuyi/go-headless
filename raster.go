@@ -467,6 +467,17 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 }
 
 
+// rasterColorComponentsFinite reports whether every intermediate color component
+// remains representable after transfer-curve and matrix conversion.
+func rasterColorComponentsFinite(values ...float64) bool {
+	for _, value := range values {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return false
+		}
+	}
+	return true
+}
+
 // rasterColorByte clips a finite encoded channel to the output sRGB byte range.
 func rasterColorByte(v float64) uint8 {
 	if math.IsNaN(v) || v <= 0 { return 0 }
@@ -567,12 +578,14 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		for i, v := range channels {
 			if v < 0.0812428582986352 { channels[i] = v/4.5 } else { channels[i] = math.Pow((v+0.09929682680944)/1.09929682680944, 1/0.45) }
 		}
+		if !rasterColorComponentsFinite(channels[:]...) { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 		r, g, b := channels[0], channels[1], channels[2]
 		linearRGB := [3]float64{
 			1.66049100*r-0.58764114*g-0.07284986*b,
 			-0.12455047*r+1.13289990*g-0.00834942*b,
 			-0.01815076*r-0.10057890*g+1.11872966*b,
 		}
+		if !rasterColorComponentsFinite(linearRGB[:]...) { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 		for i, v := range linearRGB {
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
@@ -584,6 +597,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		for i, v := range channels {
 			if v <= 16.0/512.0 { channels[i] = v/16 } else { channels[i] = math.Pow(v, 1.8) }
 		}
+		if !rasterColorComponentsFinite(channels[:]...) { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 		r, g, b := channels[0], channels[1], channels[2]
 		// Combined ProPhoto RGB D50 -> XYZ D50 -> sRGB D65 matrix.
 		linearRGB := [3]float64{
@@ -591,6 +605,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 			-0.22882680*r+1.23175340*g-0.00292660*b,
 			-0.00855842*r-0.15326819*g+1.16182661*b,
 		}
+		if !rasterColorComponentsFinite(linearRGB[:]...) { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 		for i, v := range linearRGB {
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
@@ -603,6 +618,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		g := math.Copysign(math.Pow(math.Abs(channels[1]), 563.0/256.0), channels[1])
 		b := math.Copysign(math.Pow(math.Abs(channels[2]), 563.0/256.0), channels[2])
 		linearRGB := [3]float64{1.39835574*r-0.39835574*g, g, -0.04292899*r-0.04292899*g+1.08585798*b}
+		if !rasterColorComponentsFinite(linearRGB[:]...) { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 		for i, v := range linearRGB {
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
@@ -615,8 +631,10 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		for i, v := range channels {
 			if v <= 0.04045 { channels[i] = v / 12.92 } else { channels[i] = math.Pow((v+0.055)/1.055, 2.4) }
 		}
+		if !rasterColorComponentsFinite(channels[:]...) { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 		r, g, b := channels[0], channels[1], channels[2]
 		linearRGB := [3]float64{1.2249401763*r-0.2249401763*g, -0.0420569547*r+1.0420569547*g, -0.0196375546*r-0.0786360456*g+1.0982736002*b}
+		if !rasterColorComponentsFinite(linearRGB[:]...) { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
 		for i, v := range linearRGB {
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
