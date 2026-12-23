@@ -8005,12 +8005,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Apply the shared ratio parser to valued aspect-ratio features and range comparisons.
 - [x] Accept zero numerators as valid degenerate ratios while rejecting zero denominators and non-finite values.
 - [x] Add single-number, equality, range, and degenerate-ratio regression cases to existing media-query tests; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 1757 changes; locally verified (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1758 — Correct square-viewport orientation matching (2026-12-23)
+
+- [x] Match `portrait` when viewport height is greater than or equal to width.
+- [x] Match `landscape` only when viewport width is greater than height.
+- [x] Add square, portrait, and landscape viewport regression cases to the existing media-query test table; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
