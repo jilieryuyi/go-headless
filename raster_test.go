@@ -6765,3 +6765,84 @@ func TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection(t *test
 		})
 	}
 }
+
+// TestClipRasterPolygonAxisHandlesBoundaryVerticesAndDegeneratePolygons
+// verifies that vertices and edges already on the clipping plane are emitted
+// once, including when the input contains repeated or degenerate geometry.
+func TestClipRasterPolygonAxisHandlesBoundaryVerticesAndDegeneratePolygons(t *testing.T) {
+	cases := []struct {
+		name       string
+		polygon    []PaintPoint
+		want       []PaintPoint
+	}{
+		{
+			name: "boundary vertex between inside vertices",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}},
+			want: []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}},
+		},
+		{
+			name: "boundary vertex adjacent to outside vertex",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: -1, Y: 1}, {X: 2, Y: 2}},
+			want: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 4.0 / 3.0}, {X: 2, Y: 2}},
+		},
+		{
+			name: "boundary edge with outside third vertex",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}, {X: -1, Y: 1}},
+			want: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}},
+		},
+		{
+			name: "all vertices on boundary",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}, {X: 0, Y: 1}},
+			want: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}, {X: 0, Y: 1}},
+		},
+		{
+			name: "repeated consecutive and closing vertices",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}, {X: 0, Y: 0}},
+			want: []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}},
+		},
+		{
+			name: "single boundary point",
+			polygon: []PaintPoint{{X: 0, Y: 3}},
+			want: []PaintPoint{{X: 0, Y: 3}},
+		},
+		{
+			name: "two boundary points",
+			polygon: []PaintPoint{{X: 0, Y: 1}, {X: 0, Y: 4}},
+			want: []PaintPoint{{X: 0, Y: 1}, {X: 0, Y: 4}},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, reverse := range []bool{false, true} {
+				input := append([]PaintPoint(nil), tc.polygon...)
+				if reverse && len(input) > 1 {
+					for left, right := 0, len(input)-1; left < right; left, right = left+1, right-1 {
+						input[left], input[right] = input[right], input[left]
+					}
+				}
+				got := clipRasterPolygonAxis(input, 0, 0, true)
+				want := append([]PaintPoint(nil), tc.want...)
+				if reverse && len(want) > 1 {
+					for left, right := 0, len(want)-1; left < right; left, right = left+1, right-1 {
+						want[left], want[right] = want[right], want[left]
+					}
+				}
+				if len(got) != len(want) {
+					t.Fatalf("reverse=%v: clipped vertex count = %d, want %d; vertices=%+v", reverse, len(got), len(want), got)
+				}
+				for i := range want {
+					if got[i] != want[i] {
+						t.Errorf("reverse=%v: vertex %d = %+v, want %+v; vertices=%+v", reverse, i, got[i], want[i], got)
+					}
+					if got[i].X < 0 {
+						t.Errorf("reverse=%v: vertex %d violates kept half-plane: %+v", reverse, i, got[i])
+					}
+					if len(got) > 1 && got[i] == got[(i+1)%len(got)] {
+						t.Errorf("reverse=%v: duplicate adjacent/closing vertex at %d: %+v", reverse, i, got)
+					}
+				}
+			}
+		})
+	}
+}
+
