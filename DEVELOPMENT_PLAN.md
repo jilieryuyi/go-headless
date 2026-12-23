@@ -11775,3 +11775,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestParseRasterColorValidatesFunctionalNotation|TestParseRasterColorRejectsNonFiniteAndMismatchedFunctions)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1976 — Add HSL/HSLA CSS color support to raster backend (2026-12-23)
+
+- [x] Parse legacy comma-separated `hsl()` and `hsla()` forms.
+- [x] Parse modern space-separated HSL channels with optional slash alpha.
+- [x] Support hue values in degrees, grads, radians, and turns, including negative and wrapped angles.
+- [x] Validate percentage saturation/lightness, finite hue values, and alpha ranges.
+- [x] Add grouped conversion and invalid-input regressions to existing `raster_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** HSL parser and grouped regression cases committed; local Go test execution remains pending.
+
+```powershell
+go test . -run '^(TestParseRasterColorHSLFormsAndHueUnits|TestParseRasterColorRejectsInvalidHSL)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
