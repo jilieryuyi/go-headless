@@ -21,7 +21,7 @@ func RasterizeDisplayList(list *DisplayList) (*image.RGBA, error) {
  if w<=0 || h<=0 || math.IsNaN(w) || math.IsNaN(h) || math.IsInf(w,0) || math.IsInf(h,0) || w!=math.Trunc(w) || h!=math.Trunc(h) {
   return nil, errors.New("goheadless: raster viewport must have positive integer dimensions")
  }
- if w > float64((64*1024*1024)/int(h)) { return nil, errors.New("goheadless: raster viewport exceeds pixel budget") }
+ if h > 64*1024*1024 || w > (64*1024*1024)/h { return nil, errors.New("goheadless: raster viewport exceeds pixel budget") }
  canvas:=image.NewRGBA(image.Rect(0,0,int(w),int(h)))
  for i,c:=range list.Items {
   if c.Kind==PaintText { return nil,fmt.Errorf("goheadless: paint command %d contains text; glyph rasterizer unavailable",i) }
@@ -50,7 +50,9 @@ func (p *Page) ScreenshotPNG() ([]byte,error) {
 func rasterRect(r Rect,b image.Rectangle)(image.Rectangle,bool) {
  for _,v:=range []float64{r.X,r.Y,r.Width,r.Height} { if math.IsNaN(v)||math.IsInf(v,0){return image.Rectangle{},false} }
  if r.Width<=0||r.Height<=0{return image.Rectangle{},false}
- x0,y0:=math.Floor(r.X),math.Floor(r.Y); x1,y1:=math.Ceil(r.X+r.Width),math.Ceil(r.Y+r.Height)
+ right,bottom:=r.X+r.Width,r.Y+r.Height
+ if math.IsInf(right,0)||math.IsInf(bottom,0){return image.Rectangle{},false}
+ x0,y0:=math.Floor(r.X),math.Floor(r.Y); x1,y1:=math.Ceil(right),math.Ceil(bottom)
  x0=math.Max(x0,float64(b.Min.X)); y0=math.Max(y0,float64(b.Min.Y)); x1=math.Min(x1,float64(b.Max.X)); y1=math.Min(y1,float64(b.Max.Y))
  if x1<=x0||y1<=y0{return image.Rectangle{},false}
  return image.Rect(int(x0),int(y0),int(x1),int(y1)),true
