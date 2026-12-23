@@ -12758,6 +12758,14 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		want    bool
 	}{
 		{name: "aspect ratio equality feature first", feature: "(aspect-ratio = 4/3)", valid: true, want: true},
+		{name: "single-number ratio uses implicit denominator", feature: "(aspect-ratio = 1.3333333333333333)", valid: true, want: true},
+		{name: "exponent ratio numerator and denominator", feature: "(aspect-ratio = 4e0/3e0)", valid: true, want: true},
+		{name: "exponent ratio greater-than comparison", feature: "(aspect-ratio > 1e0)", valid: true, want: true},
+		{name: "signed positive ratio operands", feature: "(aspect-ratio = +4/+3)", valid: true, want: true},
+		{name: "zero ratio numerator is valid but unequal", feature: "(aspect-ratio = 0/1)", valid: true, want: false},
+		{name: "zero ratio denominator is invalid", feature: "(aspect-ratio = 4/0)", valid: false, want: false},
+		{name: "negative ratio numerator is invalid", feature: "(aspect-ratio = -4/3)", valid: false, want: false},
+		{name: "multiple ratio separators are invalid", feature: "(aspect-ratio = 4/3/2)", valid: false, want: false},
 		{name: "positive sign in feature-first length", feature: "(width >= +6e2px)", valid: true, want: true},
 		{name: "positive sign in value-first length", feature: "(+600px <= width)", valid: true, want: true},
 		{name: "fractional exponent length", feature: "(width > .5e3px)", valid: true, want: true},
