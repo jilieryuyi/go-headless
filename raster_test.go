@@ -7165,6 +7165,46 @@ func TestRasterTrianglePixelIntersectionAreaCombinesPixelAndClipRect(t *testing.
 }
 
 
+// TestRasterTrianglePixelIntersectionAreaConservesFourQuadrants verifies
+// that four disjoint clip rectangles partition the unit right-triangle area
+// without gaps or double-counting along their shared boundaries.
+func TestRasterTrianglePixelIntersectionAreaConservesFourQuadrants(t *testing.T) {
+	triangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+	quadrants := []struct {
+		name string
+		clip Rect
+		want float64
+	}{
+		{name: "lower-left", clip: Rect{X: 0, Y: 0, Width: 0.5, Height: 0.5}, want: 0.25},
+		{name: "lower-right", clip: Rect{X: 0.5, Y: 0, Width: 0.5, Height: 0.5}, want: 0.125},
+		{name: "upper-left", clip: Rect{X: 0, Y: 0.5, Width: 0.5, Height: 0.5}, want: 0.125},
+		{name: "upper-right", clip: Rect{X: 0.5, Y: 0.5, Width: 0.5, Height: 0.5}, want: 0},
+	}
+	const wantTotal = 0.5
+	const tolerance = 1e-12
+	for _, reverse := range []bool{false, true} {
+		points := triangle
+		if reverse {
+			points[1], points[2] = points[2], points[1]
+		}
+		total := 0.0
+		for _, quadrant := range quadrants {
+			got := rasterTrianglePixelIntersectionArea(
+				points[0], points[1], points[2], 0, 0, quadrant.clip, true,
+			)
+			if math.Abs(got-quadrant.want) > tolerance {
+				t.Errorf("reverse winding %v, %s: area = %.16g, want %.16g",
+					reverse, quadrant.name, got, quadrant.want)
+			}
+			total += got
+		}
+		if math.Abs(total-wantTotal) > 4*tolerance {
+			t.Errorf("reverse winding %v: four-quadrant area = %.16g, want %.16g",
+				reverse, total, wantTotal)
+		}
+	}
+}
+
 // TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect checks
 // that translating the triangle, pixel, and external clip rectangle together
 // preserves the exact clipped area at large positive and negative coordinates.
