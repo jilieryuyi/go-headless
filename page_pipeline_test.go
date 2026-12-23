@@ -12298,6 +12298,10 @@ func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 		want  bool
 	}{
 		{name: "comment between only and media type", query: "only/**/ screen", want: true},
+		{name: "consecutive comments inside conjunction preserve token", query: "((min-width: 600px) a/**//**/nd (orientation: landscape))", want: true},
+		{name: "comment inside conjunction preserves token", query: "((min-width: 600px) a/**/nd (orientation: landscape))", want: true},
+		{name: "escaped media type remains a single identifier before conjunction", query: "scr\\65 en and (min-width: 600px)", want: true},
+		{name: "escaped media type does not create a logical operator boundary", query: "scr\\65 en/**/and(min-width: 600px)", want: false},
 		{name: "comment between not and media type", query: "not/**/ print", want: true},
 		{name: "comment between media type and and", query: "screen/**/ and (min-width: 600px)", want: true},
 		{name: "comment between whitespace and and", query: "screen /**/and (min-width: 600px)", want: true},
