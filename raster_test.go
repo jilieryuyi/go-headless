@@ -7660,3 +7660,60 @@ func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixelAtLargeOffsets(t
 		})
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder verifies that
+// retaining rational intersection coordinates makes the clipped area
+// independent of the order in which the same axis-aligned half-planes apply.
+func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder(t *testing.T) {
+	triangle := []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+	ulp := 0.5 - math.Nextafter(0.5, 0)
+	for _, tc := range []struct {
+		name  string
+		steps float64
+	}{
+		{name: "one ulp", steps: 1},
+		{name: "eight ulps", steps: 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			delta := tc.steps * ulp
+			left, top := 0.5-delta, 0.5
+			planes := []rasterExactClipPlane{
+				{axis: 0, boundary: left, keepGreater: true},
+				{axis: 0, boundary: left + 3*delta, keepGreater: false},
+				{axis: 1, boundary: top, keepGreater: true},
+				{axis: 1, boundary: top + 2*delta, keepGreater: false},
+			}
+			want := 0.5 * delta * delta
+			permutationCount := 0
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), triangle...)
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				ordered := append([]rasterExactClipPlane(nil), planes...)
+				var visit func(int)
+				visit = func(position int) {
+					if position == len(ordered) {
+						got := rasterExactClippedPolygonArea(points, ordered)
+						if got <= 0 || math.Abs(got-want) > want*1e-8 {
+							t.Errorf("reverse winding %v, plane order %v: area = %.17g, want %.17g",
+								reverse, ordered, got, want)
+						}
+						permutationCount++
+						return
+					}
+					for i := position; i < len(ordered); i++ {
+						ordered[position], ordered[i] = ordered[i], ordered[position]
+						visit(position + 1)
+						ordered[position], ordered[i] = ordered[i], ordered[position]
+					}
+				}
+				visit(0)
+			}
+			if permutationCount != 48 {
+				t.Fatalf("tested %d plane permutations, want 48", permutationCount)
+			}
+		})
+	}
+}
