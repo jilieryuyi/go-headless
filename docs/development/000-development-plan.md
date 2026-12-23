@@ -12970,7 +12970,7 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 - [x] Add positive-sign, fractional, exponent, and unitless-zero range operands to the existing `page_pipeline_test.go` table.
 - [x] Add malformed numeric-token controls; no new test file.
-- [ ] Await user local test result.
+- [x] User reports the full Go test suite passed; Stage 1940 verified.
 - [x] Ignore CI completely.
 
 
@@ -13040,4 +13040,12 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Implement explicit decimal/exponent conversion to `big.Rat` for resolution values.
 - [x] Preserve 1e400 and 1e-400 while rejecting out-of-range exponents.
 - [ ] Await user local test result.
+- [x] Ignore CI completely.
+
+
+### Stage 1941 — Resolution decimal/exponent conversion boundary coverage
+
+- [x] Add decimal significands, signed exponents, and dppx/dpi/x scientific-notation cases to the existing grouped resolution tests.
+- [x] Cover the accepted exponent limit and both adjacent rejected exponents.
+- [ ] Await user local focused/full test result.
 - [x] Ignore CI completely.
