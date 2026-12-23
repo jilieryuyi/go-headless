@@ -8295,3 +8295,20 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Bugfix 1773-A — Restore color-depth media feature matching (2026-12-23)
+
+- [x] Normalize `min-` and `max-` color-depth feature names to their underlying capability before reading the renderer's display values.
+- [x] Centralize MQ4 equality/reversed/chained comparisons for color-depth features in one matcher.
+- [x] Add direct regression coverage for both `cssViewportFeatureMatches` and `stylesheetMediaAppliesForViewport`, alongside the existing feature table.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause addressed: the display capability lookup recognized only base names, so colon-form `min-/max-` features could not resolve their actual values.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportDisplayFeatureMatchers|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
