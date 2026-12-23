@@ -8566,3 +8566,20 @@ go test . -run '^TestCSSViewportSegmentCountMediaFeatures$' -count=50 -v -timeou
 go test ./... -count=1 -v -timeout 300s
 ```
 
+### Bugfix 1783-C — Scope equality rejection to discrete viewport-segment features (2026-12-23)
+
+- [x] Restore `=` as a supported comparison operator for range-type media features, including `width`, `height`, `aspect-ratio`, and `resolution`.
+- [x] Keep equality rejected for the discrete `horizontal-viewport-segments` and `vertical-viewport-segments` features (including `min-`/`max-` aliases), where the supported equality form is colon syntax.
+- [x] Preserve equality comparisons for integer color media features; do not apply the segment-count restriction to all display features.
+- [x] Extend the existing segment-count test table with reversed and chained equality forms; retain the existing width equality boundary tests in `page_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause: Bugfix 1783-A/B incorrectly treated `=` as invalid for every range feature. CSS range-type features such as width explicitly support equality comparisons; the invalid syntax restriction belongs only to the discrete viewport-segment feature family.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportSegmentCountMediaFeatures|TestCSSViewportRangeComparisonOperatorBoundaries|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
