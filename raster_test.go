@@ -3651,3 +3651,86 @@ func TestRasterizeDoubleBorders(t *testing.T) {
   })
  }
 }
+
+
+// Bevel-style borders use side-aware light and dark faces. Groove/ridge split
+// each strip into two opposing shades; inset/outset shade the whole strip.
+func TestRasterizeBevelBorders(t *testing.T) {
+	base := color.RGBA{R: 120, G: 120, B: 120, A: 255}
+	tests := []struct {
+		style string
+		side string
+		rect Rect
+		outerDark bool
+		split bool
+	}{
+		{"inset", "top", Rect{Width: 12, Height: 4}, true, false},
+		{"inset", "bottom", Rect{Y: 8, Width: 12, Height: 4}, false, false},
+		{"inset", "left", Rect{Width: 4, Height: 12}, true, false},
+		{"inset", "right", Rect{X: 8, Width: 4, Height: 12}, false, false},
+		{"outset", "top", Rect{Width: 12, Height: 4}, false, false},
+		{"outset", "bottom", Rect{Y: 8, Width: 12, Height: 4}, true, false},
+		{"outset", "left", Rect{Width: 4, Height: 12}, false, false},
+		{"outset", "right", Rect{X: 8, Width: 4, Height: 12}, true, false},
+		{"groove", "top", Rect{Width: 12, Height: 4}, true, true},
+		{"groove", "bottom", Rect{Y: 8, Width: 12, Height: 4}, false, true},
+		{"groove", "left", Rect{Width: 4, Height: 12}, true, true},
+		{"groove", "right", Rect{X: 8, Width: 4, Height: 12}, false, true},
+		{"ridge", "top", Rect{Width: 12, Height: 4}, false, true},
+		{"ridge", "bottom", Rect{Y: 8, Width: 12, Height: 4}, true, true},
+		{"ridge", "left", Rect{Width: 4, Height: 12}, false, true},
+		{"ridge", "right", Rect{X: 8, Width: 4, Height: 12}, true, true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.style+"/"+tc.side, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 12, Height: 12},
+				Items: []PaintCommand{{
+					Kind: PaintBorder, Rect: tc.rect, Color: "rgb(120 120 120)",
+					BorderStyle: tc.style, BorderSide: tc.side,
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var outer, inner color.RGBA
+			if tc.side == "top" || tc.side == "bottom" {
+				y := 0
+				if tc.side == "bottom" { y = 8 }
+				outer, inner = img.RGBAAt(5, y), img.RGBAAt(5, y+3)
+			} else {
+				x := 0
+				if tc.side == "right" { x = 8 }
+				outer, inner = img.RGBAAt(x, 5), img.RGBAAt(x+3, 5)
+			}
+			if outer.A != 255 || inner.A != 255 {
+				t.Fatalf("bevel faces must remain opaque: outer=%#v inner=%#v", outer, inner)
+			}
+			outerIsDarker := outer.R < base.R
+			if outerIsDarker != tc.outerDark {
+				t.Errorf("outer face red=%d, base=%d; outerDark=%v", outer.R, base.R, tc.outerDark)
+			}
+			if tc.split {
+				if tc.outerDark == (inner.R < base.R) {
+					t.Errorf("inner face should use the opposite shade: outer=%#v inner=%#v", outer, inner)
+				}
+			} else if inner != outer {
+				t.Errorf("single-face %s border varies across thickness: outer=%#v inner=%#v", tc.style, outer, inner)
+			}
+		})
+	}
+}
+
+func TestRasterizeBevelBordersPreserveAlpha(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 4, Height: 2},
+		Items: []PaintCommand{{
+			Kind: PaintBorder, Rect: Rect{Width: 4, Height: 2},
+			Color: "rgb(120 120 120 / 50%)", BorderStyle: "inset", BorderSide: "top",
+		}},
+	})
+	if err != nil { t.Fatal(err) }
+	if got := img.RGBAAt(0, 0); got.A != 128 {
+		t.Fatalf("shaded border alpha=%d, want 128", got.A)
+	}
+}
