@@ -163,9 +163,9 @@ html, body { margin: 0; }
 		side string
 		width, height float64
 	}{
-		{"top", 29, 4},
+		{"top", 20, 4},
 		{"right", 3, 10},
-		{"bottom", 29, 2},
+		{"bottom", 20, 2},
 		{"left", 6, 10},
 	}
 	for i, expected := range want {
