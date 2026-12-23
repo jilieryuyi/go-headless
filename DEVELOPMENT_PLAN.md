@@ -6873,3 +6873,25 @@ Verification:
 go test . -run '^TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stages 1683–1686:** The user reports `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed. The earlier diagnostic-only fixture corrections are now covered by this reported full-suite pass.
+
+### Stage 1687 — Deduplicate repeated sibling CSS imports (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit duplicate import handling | Complete | 100% | `expandStylesheetImports` groups repeated sibling URLs through `pendingByKey`, shares the single batch result, and reuses the expanded stylesheet through the URL cache. |
+| Add grouped regression for duplicate sibling URLs | Complete | 100% implementation | Added `TestNavigateDeduplicatesRepeatedSiblingCSSImports` to the existing `page_test.go`. It verifies that two identical sibling `@import` declarations produce one network fetch and one ordered `OnRequest` notification while navigation still commits the document. |
+| Preserve CSS source/cascade behavior | Pending validation | 0% | The regression currently asserts fetch/observer deduplication and successful document commit; follow-up coverage can verify repeated cascade insertion if the CSS style inspection API exposes a stable computed-style assertion. |
+| Validate Stage 1687 | Pending user local run | 0% validation | Run the focused regression repeatedly, then the full local suite. Do not rerun CI or use CI results. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests remain in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateDeduplicatesRepeatedSiblingCSSImports$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
