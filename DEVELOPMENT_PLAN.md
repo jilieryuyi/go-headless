@@ -6741,3 +6741,26 @@ PowerShell verification:
 go test . -run '^TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1679 (initial pre-canceled-context preflight):** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed. The follow-up race-window hardening below is a new change and still requires validation.
+
+### Stage 1680 — Recheck cancellation at navigation-intent publication (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1679 full-suite validation | Complete | 100% | User reports the full suite passed after the initial pre-canceled navigation-intent guard. |
+| Audit the preflight-to-publication race window | Complete | 100% | A context could be canceled after the early `ctx.Err()` preflight but before `Navigate` acquired `navMu`; without a second check it could still increment `navSeq` and cancel the active candidate. |
+| Recheck cancellation under the navigation state lock | Complete | 100% implementation | Added a second `ctx.Err()` check after the closed-page check and immediately before reading/replacing `p.navCancel` and advancing `navSeq`. This is the navigation-intent publication/linearization point. |
+| Add deterministic regression for cancellation in the race window | Complete | 100% implementation | Extended the existing rejected-intent test in `page_test.go` with a small context whose first `Err()` check succeeds and second returns `context.Canceled`. This deterministically exercises cancellation between preflight and publication without timing sleeps or a new test function/file. |
+| Validate Stage 1680 | Pending user local run | 0% validation | Run the focused regression repeatedly and then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests remain grouped in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
