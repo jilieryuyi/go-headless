@@ -169,6 +169,12 @@ func validateRasterBorderCornerClipRect(rect Rect) error {
 }
 
 func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
+	// Enforce clip semantics at the rasterizer boundary as well as in the
+	// display-list dispatcher. This keeps direct/internal callers safe and
+	// prevents a zero-area clip from ever reaching triangle coverage.
+	if command.ClipRect != (Rect{}) && (command.ClipRect.Width == 0 || command.ClipRect.Height == 0) {
+		return nil
+	}
 	if strings.ToLower(strings.TrimSpace(command.BorderStyle)) != "solid" {
 		return errors.New("border corner rasterization currently requires solid style")
 	}
