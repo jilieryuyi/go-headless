@@ -464,6 +464,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		return color.RGBA{}, fmt.Errorf("unsupported or invalid CSS color %q", s)
 	}
 	linear := fields[0] == "srgb-linear"
+	xyz := fields[0] == "xyz" || fields[0] == "xyz-d65" || fields[0] == "xyz-d50"
 	var rgb [3]uint8
 	var channels [3]float64
 	for i, field := range fields[1:] {
@@ -473,7 +474,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		if percent { number = strings.TrimSuffix(number, "%") }
 		n, err := strconv.ParseFloat(number, 64)
 		if percent { n /= 100 }
-		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 1 {
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || (!xyz && n > 1) {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
 		}
 		if linear {
@@ -485,7 +486,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 			}
 		}
 		channels[i] = n
-		rgb[i] = uint8(math.Round(n * 255))
+		if !xyz { rgb[i] = uint8(math.Round(n * 255)) }
 	}
 	if fields[0] == "xyz" || fields[0] == "xyz-d65" || fields[0] == "xyz-d50" {
 		x, y, z := channels[0], channels[1], channels[2]
