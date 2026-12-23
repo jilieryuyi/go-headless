@@ -10,16 +10,16 @@ Support the CSS Values and Units Level 4 `x` alias for the `dppx` resolution uni
 
 - Parse `x` with the same conversion factor as `dppx`.
 - Unit matching remains ASCII case-insensitive.
-- Preserve the existing strictly-positive `<resolution>` value rule and Media Queries negative-range behavior.
+- Preserve strictly-positive values for colon equality (`resolution: 1x`); range comparisons accept zero and negative bounds as required by Media Queries range semantics.
 - No change to the renderer's effective output resolution (1dppx).
 
 ## Regression coverage
 
-The existing `page_pipeline_test.go` covers `x` in equality, comparisons, `min-resolution`, `max-resolution`, uppercase spelling, negative bounds, and zero rejection.
+The existing `page_pipeline_test.go` covers `x` in equality, comparisons, `min-resolution`, `max-resolution`, uppercase spelling, negative bounds, zero comparison boundaries, and zero rejection in colon equality.
 
 ## Verification
 
-Awaiting user-local focused and full-suite verification.
+A follow-up regression fix accepts zero-valued comparison bounds while retaining the positive-value requirement for colon equality. The older negative-dpi test expectation was updated to match the already-covered negative-bound semantics. Awaiting user-local focused and full-suite verification.
 
 ```powershell
 go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
