@@ -15742,7 +15742,7 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 - [x] Correct bare `(shape)` matching: the renderer's current value is `rect`, which is the feature's initial value, so boolean context does not match.
 - [x] Verify `not (shape)` matches while explicit `(shape: rect)` continues to match and `(shape: round)` does not.
 - [x] Keep direct feature validation/matching and stylesheet-negation coverage grouped in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Specification: CSS Round Display Level 1 defines `shape` as a discrete feature with `rect` and `round` values; its value table gives `rect` as the initial value. https://drafts.csswg.org/css-round-display/#the-shape-media-feature
 - Direct `main`; ignore all CI results.
 
@@ -15768,5 +15768,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportGridMediaFeature$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1793 — Signed integer bounds for viewport-segment media features (2026-12-23)
+
+- [x] Parse signed CSS integer bounds for `horizontal-viewport-segments` and `vertical-viewport-segments` without changing nonnegative parsing for color-depth features.
+- [x] Keep negative equality bounds syntactically valid but non-matching against the renderer's one-segment baseline.
+- [x] Apply signed integer parsing consistently to `min-` / `max-` forms, simple range comparisons, and chained range comparisons.
+- [x] Cover positive signs, negative values, integer overflow, matching, and negation in the existing `TestCSSViewportSegmentCountMediaFeatures` test; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: Media Queries Level 5 defines both viewport-segment features as `<integer>` range features and states that the feature is false in the negative range: https://www.w3.org/TR/mediaqueries-5/#horizontal-viewport-segments
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportSegmentCountMediaFeatures$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
