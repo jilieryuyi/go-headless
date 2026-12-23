@@ -1960,7 +1960,12 @@ func cssViewportCompare(left float64, operator string, right float64) bool {
 	case ">=": return left >= right
 	case "<": return left < right
 	case "<=": return left <= right
-	case "=": return left == right
+	case "=":
+		// Range comparisons operate on normalized floating-point CSS values.
+		// Equivalent units (for example, dpcm and dppx) can differ by a few
+		// representational bits after conversion, so use a scale-relative
+		// tolerance for equality without making small values use a fixed epsilon.
+		return math.Abs(left-right) <= 1e-10*math.Max(math.Abs(left), math.Abs(right))
 	}
 	return false
 }
