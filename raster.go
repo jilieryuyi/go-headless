@@ -163,7 +163,10 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
    phase:=positiveModuloFloat(axis-axisStart,period)
    paint:=phase<mark
    if style=="dotted" {
-    center:=math.Min(phase,period-phase)
+    // Center the first round mark half a border-width from the strip
+    // origin, then repeat it every two border widths.
+    center:=math.Abs(phase-thickness/2)
+    center=math.Min(center,period-center)
     crossCenter:=thickness/2
     paint=center*center+(cross-crossCenter)*(cross-crossCenter)<=(thickness/2)*(thickness/2)
    }
