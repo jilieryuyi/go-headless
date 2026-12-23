@@ -1397,6 +1397,36 @@ func TestParseRasterSRGBLinearTransferCurveBoundary(t *testing.T) {
 	}
 }
 
+// TestParseRasterSRGBLinearByteRoundingBoundaries verifies that linear sRGB
+// transfer conversion preserves round-to-nearest behavior around 8-bit
+// half-step boundaries rather than truncating or rounding in linear space.
+func TestParseRasterSRGBLinearByteRoundingBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		linear string
+		want uint8
+	}{
+		{"below-64-half-step", "0.0504844832", 63},
+		{"above-64-half-step", "0.0504844852", 64},
+		{"below-128-half-step", "0.2140411395", 127},
+		{"above-128-half-step", "0.2140411415", 128},
+		{"below-192-half-step", "0.5240501378", 191},
+		{"above-192-half-step", "0.5240501398", 192},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := "color(srgb-linear " + tc.linear + " " + tc.linear + " " + tc.linear + ")"
+			got, err := parseRasterColor(input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", input, err)
+			}
+			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
+			if got != want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", input, got, want)
+			}
+		})
+	}
+}
+
 func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
 	spaces := []string{"display-p3", "a98-rgb", "prophoto-rgb", "rec2020"}
 	values := []string{"0.05", "0.1", "0.25", "0.5", "0.75", "0.95"}
