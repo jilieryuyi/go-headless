@@ -12483,6 +12483,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support normalized color(rec2020 r g b / alpha).
 - [x] Decode the BT.2020 transfer curve and convert D65 primaries to linear sRGB, then encode and clip.
 - [x] Add grouped valid and malformed regressions in raster_test.go, including the linear transfer segment.
+- [x] User-local full-suite validation passed.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Implementation and regression cases committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2018 — CSS XYZ raster colors (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2017.
+- [x] Support color(xyz ...), xyz-d65 and xyz-d50 aliases for normalized components.
+- [x] Convert D50 to D65 with Bradford adaptation, then XYZ to encoded sRGB with gamut clipping.
+- [x] Add grouped valid and malformed cases in raster_test.go.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore CI.
 
