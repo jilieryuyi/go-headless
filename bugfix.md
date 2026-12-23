@@ -5991,3 +5991,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add a partial-clip pixel assertion and left/right/above/below disjoint-clip regressions to the existing `raster_test.go`; no new test file.
 - **Status:** Regression coverage committed directly to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2112 — Explicitly suppress zero-area border-corner clips
+
+- **Failure:** User reported all three subtests in `TestRasterizeBorderCornerZeroAreaClipPaintsNothing` painting pixel (0,0), for zero-width, zero-height, and zero-width-at-origin clips.
+- **Root cause:** The generic rectangle intersection path did not reliably turn a zero-area clip into an empty paint rectangle; rasterization then proceeded using the original triangle bounds.
+- **Fix:** After validating a non-sentinel border-corner clip, immediately skip the paint command if its width or height is zero. The all-zero rectangle remains the no-clip sentinel.
+- **Coverage:** Reuses the three existing zero-area pixel regression cases in `raster_test.go`.
+- **Status:** Fix committed directly to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
