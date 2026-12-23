@@ -12269,3 +12269,37 @@ func TestCSSViewportRangeResolutionEquivalentUnitEquality(t *testing.T) {
 		})
 	}
 }
+
+func TestCSSViewportRangeLengthEquivalentUnitEquality(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		feature string
+		width   int
+		height  int
+		want    bool
+	}{
+		{name: "width rem equals px", feature: "(width = 50rem)", width: 800, height: 600, want: true},
+		{name: "width px value first", feature: "(800px = width)", width: 800, height: 600, want: true},
+		{name: "width inches equals px", feature: "(width = 8.333333333333334in)", width: 800, height: 600, want: true},
+		{name: "width centimeters equals px", feature: "(2.54cm = width)", width: 96, height: 600, want: true},
+		{name: "width millimeters equals px", feature: "(width = 25.4mm)", width: 96, height: 600, want: true},
+		{name: "width points equals px", feature: "(width = 600pt)", width: 800, height: 600, want: true},
+		{name: "width picas equals px", feature: "(6pc = width)", width: 96, height: 600, want: true},
+		{name: "height rem equals px", feature: "(height = 37.5rem)", width: 800, height: 600, want: true},
+		{name: "near but distinct width remains unequal", feature: "(width = 800.0000002px)", width: 800, height: 600, want: false},
+		{name: "different width remains unequal", feature: "(width = 801px)", width: 800, height: 600, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.feature, tc.width, tc.height); !got {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = false, want true", tc.feature)
+			}
+			if got := cssViewportFeatureMatches(tc.feature, tc.width, tc.height); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q, %d, %d) = %v, want %v", tc.feature, tc.width, tc.height, got, tc.want)
+			}
+			query := "screen and " + tc.feature
+			if got := stylesheetMediaAppliesForViewport(query, tc.width, tc.height); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", query, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
