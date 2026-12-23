@@ -5183,5 +5183,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** The assertion must be scoped to a chained comparison whose middle operand is `width`; a colon-form `min-width: value` is a valid two-token feature/value form and is not a range chain. The current guard only excluded colon syntax generally; replace it with an explicit width-middle/range-operator predicate to make the intended scope unambiguous.
 - **Fix:** Tighten the existing test guard to require the escaped dimension operand, the spaced middle feature `width`, and a comparison operator. No production behavior change.
 - **Files:** Existing `page_pipeline_test.go`, `DEVELOPMENT_PLAN.md`, and this tracker. No new test file.
-- **Validation:** Focused and full local Go test results are pending user execution; do not claim a pass.
+- **Validation:** User reported `go test ./... -count=1 -v -timeout 300s` passed after the fix. Closed.
+- **CI:** Ignored completely.
+
+
+### BF-197 — Escaped legacy device-feature aliases need range-form regression coverage
+
+- **Scope:** Extend CSS escape coverage to deprecated `device-*` viewport aliases normalized to corresponding viewport features.
+- **Coverage added:** Escaped boolean `device-width`, forward `min-device-width` range, ascending chained `device-aspect-ratio` range, and reversed chained aspect-ratio range. Hexadecimal escape terminators are included.
+- **Implementation:** Test-only unless the new cases expose a production parser defect. Keep cases in the existing `TestCSSViewportMediaTypeWithNestedConditions` table.
+- **Validation:** Awaiting user local test result; do not claim a pass.
 - **CI:** Ignored completely.
