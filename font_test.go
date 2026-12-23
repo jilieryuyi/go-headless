@@ -188,7 +188,7 @@ func TestSFNTRasterizer(t *testing.T) {
  empty,err:=s.RasterizeText("",style);if err!=nil||empty!=nil{t.Fatalf("empty=%v err=%v",empty,err)}
  if _,err=(SFNTRasterizer{}).RasterizeText("A",style);err==nil{t.Fatal("accepted nil font")}
  // Two oppositely wound rectangles: the inner contour must remain a hole.
- ring:=make([]byte,12+2+8+32)
+ ring:=make([]byte,24+32)
  binary.BigEndian.PutUint16(ring,2)
  binary.BigEndian.PutUint16(ring[10:],3);binary.BigEndian.PutUint16(ring[12:],7)
  for i:=0;i<8;i++{ring[16+i]=1}
