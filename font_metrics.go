@@ -74,3 +74,33 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
  if glyph>=uint32(m.GlyphCount){return 0,errors.New("goheadless: invalid glyph index")}
  return uint16(glyph),nil
 }
+
+// Kerning returns the legacy horizontal kern format-0 adjustment in design
+// units. Missing tables and pairs have zero adjustment. GPOS is not applied.
+func (f *FontContainer) Kerning(left, right uint16) (int, error) {
+ m, err := f.Metrics()
+ if err != nil { return 0, err }
+ if left >= m.GlyphCount || right >= m.GlyphCount { return 0, errors.New("goheadless: invalid kerning glyph") }
+ b, ok := f.Table("kern")
+ if !ok { return 0, nil }
+ bad := errors.New("goheadless: invalid kern table")
+ if len(b)<4 { return 0,bad }
+ u := binary.BigEndian.Uint16
+ if u(b)!=0 { return 0,errors.New("goheadless: unsupported kern version") }
+ count:=int(u(b[2:])); pos:=4; result:=0
+ for i:=0;i<count;i++ {
+  if len(b)-pos<6 { return 0,bad }
+  length:=int(u(b[pos+2:])); coverage:=u(b[pos+4:])
+  if length<6 || length>len(b)-pos { return 0,bad }
+  sub:=b[pos:pos+length]; pos+=length
+  // Only horizontal, non-cross-stream, non-minimum format 0.
+  if coverage>>8!=0 || coverage&1==0 || coverage&6!=0 { continue }
+  if len(sub)<14 { return 0,bad }
+  n:=int(u(sub[6:])); if n>(len(sub)-14)/6 { return 0,bad }
+  key:=uint32(left)<<16|uint32(right)
+  lo,hi:=0,n
+  for lo<hi { mid:=(lo+hi)/2; p:=sub[14+6*mid:]; k:=binary.BigEndian.Uint32(p); if k<key {lo=mid+1} else {hi=mid} }
+  if lo<n { p:=sub[14+6*lo:]; if binary.BigEndian.Uint32(p)==key { v:=int(int16(u(p[4:]))); if coverage&8!=0 {result=v} else {result+=v} } }
+ }
+ return result,nil
+}
