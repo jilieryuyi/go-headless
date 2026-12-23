@@ -16539,3 +16539,10 @@ Root cause: a broad text replacement while adjusting Stage 2300's partition midp
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a metamorphic check around the exact-rational clipping helper. The reference cap has area 2delta²; duplicate and looser half-planes must leave that area unchanged, including when the complete constraint sequence is reversed. This complements Stage 2299's permutation coverage and Stage 2300–2301's area-conservation checks by verifying idempotence and harmlessness of redundant constraints. Production code remains unchanged.
+
+
+## Raster exact-clipping follow-up — cyclic polygon rotations
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify exact clipped-area invariance for every cyclic polygon starting vertex | Regression added; local validation pending | 100% test implementation | Extended the existing `TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder` in `raster_test.go`. Each ULP-scale fixture now checks all three cyclic starting vertices, both winding directions, and all 24 clipping-plane permutations (144 combinations per fixture). This isolates dependence on the polygon's initial vertex without adding a test file or changing production behavior. Commit: `8c9eaffbd4e67d7b47ca82c6a2a9ebb30727057c`. Run the focused test and full local suite before marking validated. CI is ignored completely. |
