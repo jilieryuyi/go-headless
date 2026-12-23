@@ -1695,3 +1695,30 @@ func TestParseRasterColorFunctionMissingComponentsAcrossSpaces(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterColorFunctionCaseInsensitiveAcrossSpaces verifies that CSS
+// color() function and predefined color-space identifiers are ASCII
+// case-insensitive, while flexible CSS whitespace does not change the result.
+func TestParseRasterColorFunctionCaseInsensitiveAcrossSpaces(t *testing.T) {
+	for _, space := range []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
+		"rec2020", "xyz", "xyz-d65", "xyz-d50",
+	} {
+		t.Run(space, func(t *testing.T) {
+			canonical := "color(" + space + " 0.25 0.5 0.75 / 0.5)"
+			mixedCase := " CoLoR(\t" + strings.ToUpper(space) + "  0.25\t0.5  0.75 / 50% ) "
+			gotCanonical, err := parseRasterColor(canonical)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", canonical, err)
+			}
+			gotMixedCase, err := parseRasterColor(mixedCase)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", mixedCase, err)
+			}
+			if gotMixedCase != gotCanonical {
+				t.Fatalf("case/whitespace variant %q = %#v, canonical %q = %#v", mixedCase, gotMixedCase, canonical, gotCanonical)
+			}
+		})
+	}
+}
