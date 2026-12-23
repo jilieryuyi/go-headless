@@ -14173,3 +14173,22 @@ Commands:
     git pull --ff-only origin main
     go test . -run '^TestPageScreenshot' -count=1 -v
     go test ./... -count=1 -v -timeout 300s
+
+
+### Stage 2117 — Add bounded raster image decoding and image paint commands (2026-12-23)
+
+- [x] Decode PNG/JPEG/GIF through the standard library after a DecodeConfig dimension/pixel-budget check; GIF first-frame support only.
+- [x] Add PaintImage with optional source crop bounds to the display-list model.
+- [x] Rasterize images using nearest-neighbor scaling, source clipping, viewport clipping, and draw.Over alpha compositing.
+- [x] Add format decode, invalid-data, image scaling/cropping/alpha, and missing-image regressions to existing raster_test.go.
+- [ ] Await user-local focused and full-suite test feedback.
+- [ ] Integrate loaded image resources with HTML/CSS layout and display-list construction; later add animation frame timing.
+- [x] Direct main-branch development; ignore CI.
+
+Validation: Implementation and tests committed; user-local execution pending.
+
+Commands:
+
+    git pull --ff-only origin main
+    go test . -run '^(TestDecodeRasterImageSupportedFormats|TestRasterizeDisplayListImageScalingCroppingAndAlpha|TestRasterizeDisplayListRejectsMissingImage)$' -count=1 -v
+    go test ./... -count=1 -v -timeout 300s
