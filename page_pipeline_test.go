@@ -1705,7 +1705,7 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			name: "escaped comma and escaped parentheses remain lexical content",
 			source: `screen\2c \28 feature\29, print`,
 			separator: ",",
-			want: []string{`screen\,\(feature\)`, "print"},
+			want: []string{`screen\2c \28 feature\29`, "print"},
 			valid: true,
 		},
 		{
