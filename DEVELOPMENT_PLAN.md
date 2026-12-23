@@ -13495,3 +13495,31 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterAlphaByteRoundingAcrossColorFunctions$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2080 validation update — Cross-function alpha byte-rounding consistency (2026-12-23)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 2080.
+- [x] Mark Stage 2080 implementation and full-suite validation complete.
+- [x] Continue without repeating the already-passed full suite.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+
+### Stage 2081 — Lab/LCH D50 neutral-ramp and adaptation precision (2026-12-23)
+
+- [x] Add a grouped regression test to existing `raster_test.go` for Lab and LCH neutral colors.
+- [x] Cover black, quarter, midpoint, three-quarter, and D50 reference-white lightness values.
+- [x] Verify multiple LCH hue angles with zero chroma produce the same neutral bytes as Lab.
+- [x] Assert exact sRGB bytes to catch D50 whitepoint or Bradford-adaptation drift.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterLabLCHD50NeutralRamp$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
