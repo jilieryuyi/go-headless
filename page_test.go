@@ -10188,6 +10188,70 @@ func TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests(t *testing.T) {
 }
 
 
+// TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler verifies
+// parent cancellation does not run cleanup or close the owner while a host wake
+// callback is still executing, and that cleanup runs after the callback exits.
+func TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler(t *testing.T) {
+	ownerCtx, cancelOwner := context.WithCancel(context.Background())
+	var wakeCalls atomic.Int32
+	var cleanupCalls atomic.Int32
+	wakeStarted := make(chan struct{})
+	releaseWake := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ownerCtx,
+		78,
+		nil,
+		func(*headlessjs.Runtime) {
+			wakeCalls.Add(1)
+			close(wakeStarted)
+			<-releaseWake
+		},
+		func(*headlessjs.Runtime) {
+			cleanupCalls.Add(1)
+		},
+	)
+	if err != nil {
+		cancelOwner()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	owner.notify()
+	select {
+	case <-wakeStarted:
+	case <-time.After(time.Second):
+		close(releaseWake)
+		owner.close()
+		cancelOwner()
+		t.Fatal("wake handler did not start")
+	}
+
+	cancelOwner()
+	select {
+	case <-owner.done:
+		close(releaseWake)
+		t.Fatal("owner finished while the wake handler was still running")
+	default:
+	}
+	if got := cleanupCalls.Load(); got != 0 {
+		t.Fatalf("cleanup handler calls before wake handler returned = %d, want 0", got)
+	}
+
+	close(releaseWake)
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not finish after the wake handler returned")
+	}
+	if got := wakeCalls.Load(); got != 1 {
+		t.Fatalf("wake handler calls = %d, want exactly once", got)
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
+	}
+	owner.close()
+}
+
+
 // TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive verifies a
 // panicking request callback is converted into an error and does not terminate
 // the Runtime owner or prevent later requests.
