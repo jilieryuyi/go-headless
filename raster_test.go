@@ -7532,7 +7532,7 @@ func TestRasterTrianglePixelIntersectionAreaPreservesULPScaleCornerSlivers(t *te
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			delta := tc.steps * ulp
-			want := 0.5 * width * width
+			want := 0.5 * delta * delta
 			clips := []struct {
 				name string
 				clip Rect
