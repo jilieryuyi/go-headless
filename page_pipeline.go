@@ -1515,7 +1515,7 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 				// point (or escape) follows; stop before a range operator or
 				// dimension separator so it remains a distinct token.
 				if terminatedByWhitespace && (i >= len(raw) ||
-					(raw[i] != '\\\\' && !isCSSMediaIdentifierContinuation(raw[i]))) {
+					(raw[i] != '\\' && !isCSSMediaIdentifierContinuation(raw[i]))) {
 					break
 				}
 				continue
