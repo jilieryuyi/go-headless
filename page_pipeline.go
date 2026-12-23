@@ -1937,7 +1937,7 @@ func cssViewportRatio(raw string) (float64, bool) {
 	return ratio, ratio >= 0 && !math.IsNaN(ratio) && !math.IsInf(ratio, 0)
 }
 
-const cssViewportEqualityRelativeTolerance = 1e-14
+const cssViewportEqualityRelativeTolerance = 1e-15
 
 func cssViewportRatioMatches(raw string, width, height int, feature string) bool {
 	if width <= 0 || height <= 0 { return false }
