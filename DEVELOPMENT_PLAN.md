@@ -6836,3 +6836,26 @@ PowerShell verification:
 go test . -run '^TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Test feedback update — 2026-12-23
+
+- The user's next full-suite run still failed in `TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder`. The previous fixture repair supplied HTML at path `/`, but the test navigated using `server.URL` without an explicit trailing slash. The parsed request URL therefore had an empty path, so the custom Fetcher still did not match the `"/"` fixture key. This follow-up diagnosis corrects the actual URL-path mismatch.
+- **Stage 1685:** The initial HTML-fixture addition alone was insufficient; keep validation pending until the corrected test passes.
+
+### Stage 1686 — Make the CSS concurrency fixture's document path explicit (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose the remaining empty-start-path failure | Complete | 100% | The navigation URL omitted a trailing slash, leaving `URL.Path` empty while the custom Fetcher fixture only contained the `"/"` key. |
+| Navigate using an explicit root path | Complete | 100% implementation | Changed this regression test to call `Navigate(..., server.URL + "/")`, ensuring the request path matches the configured HTML fixture. |
+| Preserve concurrency checks | Complete | 100% implementation | The two sibling import gates, concurrent active-count assertion, source-order observer assertion, and document commit assertion remain intact. |
+| Validate Stage 1686 | Pending user local run | 0% validation | Run the focused test repeatedly and then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; existing `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
