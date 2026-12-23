@@ -5698,3 +5698,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add a local HTTP-server test that serves a PNG from a CSS `background-image`, asserts one fetch and retained resource metadata/body, then checks display-list image painting and raster pixels.
 - **Verification:** Awaiting user-local focused and full-suite test results.
 - **CI:** Ignored as requested.
+
+
+## Follow-up 2083 — Preserve per-import stylesheet URL provenance (2026-12-23)
+
+- **Known gap:** BF-2081 records that flattened `@import` expansions lose the source URL for each imported stylesheet. Relative `url()` references in imported rules can therefore resolve against the wrong stylesheet/document base.
+- **Next implementation:** Retain each imported stylesheet's final response URL with its parsed rules; resolve URLs from imported rules against that URL while preserving cascade/source order.
+- **Coverage target:** Extend existing CSS and page-pipeline test files for nested imports, redirected imports, relative image resources, and inline-style overrides. Do not create a separate test file for this module.
+- **Status:** Planned; no code change or validation claimed in this entry.
+- **CI:** Ignored completely as requested.
