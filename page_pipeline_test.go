@@ -1642,6 +1642,11 @@ func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
 		want bool
 	}{
 		{"(width >= 600px)", 800, 600, true},
+		{"(width >= 0)", 800, 600, true},
+		{"(width = 0)", 800, 600, false},
+		{"(0 < width)", 800, 600, true},
+		{"(0 <= width <= 800px)", 800, 600, true},
+		{"(width >= 1)", 800, 600, false},
 		{"(width > 800px)", 800, 600, false},
 		{"(600px < width)", 800, 600, true},
 		{"(800px <= width)", 800, 600, true},
