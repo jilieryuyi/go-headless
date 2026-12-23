@@ -15853,3 +15853,20 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1798 — CSS resolution `x` unit alias (2026-12-23)
+
+- [x] Recognize `x` as the CSS `<resolution>` alias for `dppx`, with the same conversion factor and case-insensitive unit handling.
+- [x] Keep the alias integrated with the existing positive-value constraint and Media Queries negative-range handling.
+- [x] Add regression coverage for equality, comparisons, `min-` / `max-`, uppercase unit spelling, and zero rejection in the existing page_pipeline_test.go.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: CSS Values and Units Level 4 defines `x` as a resolution unit alias for `dppx`: https://www.w3.org/TR/css-values-4/#resolution
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
