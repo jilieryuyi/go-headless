@@ -15619,6 +15619,18 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Accept a single number as a ratio with denominator 1 | Implemented; local verification pending | 100% implementation | Follows CSS `<ratio>` grammar. |
 | Share ratio parsing across valued and range features | Implemented; local verification pending | 100% implementation | Keeps syntax validation consistent. |
 | Cover zero numerator and invalid denominator | Implemented; local verification pending | 100% implementation | Zero numerator is a degenerate ratio; denominator must be positive. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | User reported all tests passed after Stage 1757 changes; CI ignored. |
 
 - [Stage 1757 record](development/1757-css-media-single-number-ratios.md)
+
+
+### Stage 1758 — Square-viewport orientation semantics
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Match portrait for height greater than or equal to width | Implemented; local verification pending | 100% implementation | Square viewports are portrait. |
+| Match landscape only for width greater than height | Implemented; local verification pending | 100% implementation | Follows Media Queries Level 4. |
+| Cover square, portrait, and landscape viewports | Implemented; local verification pending | 100% implementation | Reuses existing viewport media test table. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1758 record](development/1758-css-media-orientation-square-viewport.md)
