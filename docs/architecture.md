@@ -77,7 +77,9 @@ The request hook receives an independent response snapshot with a readable body 
 
 ## Static rendering pipeline
 
-The current executable pipeline ends after the initial layout geometry stage. Display-list construction, rasterization, and image encoding remain planned.
+The current executable pipeline reaches an initial, inspectable display-list stage. `Document.DisplayList(width, height)` and `Page.DisplayList()` convert the supported block-flow layout tree into deterministic CSS-pixel paint commands. The initial builder emits each element's padding-box background, then its border strips in clockwise order, then descendant commands in DOM/layout order. It currently does not emit text, inline content, replaced elements, images, or SVG, and does not rasterize pixels or encode images.
+
+The CSS cascade currently expands border shorthands to width longhands only. Until border style/color semantics are modeled, a positive layout border width is represented as a solid edge using the element's computed `color` (or supported border longhand values when present). This is an explicitly bounded intermediate behavior, not full CSS border conformance.
 
 ```text
 Navigation -> HTML5 parser -> DOM tree
@@ -85,11 +87,16 @@ Navigation -> HTML5 parser -> DOM tree
                                            |
                                      Cascade / styles
                                            |
-                                      Layout
+                                      Block layout
                                            |
-                                  Display list / Paint
+                                Display-list builder
+                              (backgrounds + borders)
                                            |
-                                  JPEG (default) / PNG
+                                  [future] Text / images
+                                           |
+                                  [future] Rasterization
+                                           |
+                                  [future] PNG / JPEG
 ```
 
 ## Layer boundaries
