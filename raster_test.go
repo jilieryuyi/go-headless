@@ -661,7 +661,6 @@ func TestParseRasterColorFunctionMissingComponentsAcrossSpaces(t *testing.T) {
 				fields := []string{"0.2", "0.3", "0.4"}
 				missing := append([]string(nil), fields...)
 				missing[channel] = "none"
-				numeric := "color(" + space + " " + strings.Join(fields, " ") + ")"
 				withNone := "color(" + space + " " + strings.Join(missing, " ") + ")"
 				zero := append([]string(nil), fields...)
 				zero[channel] = "0"
