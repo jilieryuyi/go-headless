@@ -16,9 +16,12 @@ Extend the existing viewport media-query tests in `page_pipeline_test.go`. No ne
 
 ## Status
 
-Implementation committed directly to `main`; local verification pending. CI ignored.
+Implementation committed directly to `main`; user reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 1757 changes. CI ignored.
 
 ## Validation
+
+User-reported result: `go test ./... -count=1 -v -timeout 300s` — all tests passed. No repeat run was performed.
+
 
 ```powershell
 go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=50 -v -timeout 180s
