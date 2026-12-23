@@ -1518,7 +1518,11 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 			for leftEnd > leftStart && isCSSMediaWhitespace(raw[leftEnd-1]) {
 				leftEnd--
 			}
-			rightStart, rightEnd := secondOperator+1, len(raw)
+			rightOperandStart := secondOperator + 1
+			if rightOperandStart < len(raw) && raw[rightOperandStart] == '=' {
+				rightOperandStart++
+			}
+			rightStart, rightEnd := rightOperandStart, len(raw)
 			for rightStart < rightEnd && isCSSMediaWhitespace(raw[rightStart]) {
 				rightStart++
 			}
