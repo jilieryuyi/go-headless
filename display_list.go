@@ -164,9 +164,17 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	contentBox := box.Content
 
 	clipLayers := splitCSS(style["background-clip"], ',')
+	backgroundImages := backgrounds[box.sourceNode]
+	// The background color is painted beneath every image layer and uses
+	// the clip value belonging to the final background layer. CSS repeats
+	// shorter comma-separated property lists to match the image layer count.
 	colorClip := borderBox
 	if len(clipLayers) > 0 {
-		colorClip = cssBackgroundBoxRect(clipLayers[len(clipLayers)-1], borderBox, paddingBox, contentBox)
+		colorClipIndex := 0
+		if len(backgroundImages) > 0 {
+			colorClipIndex = (len(backgroundImages) - 1) % len(clipLayers)
+		}
+		colorClip = cssBackgroundBoxRect(clipLayers[colorClipIndex], borderBox, paddingBox, contentBox)
 	}
 	background := strings.TrimSpace(style["background-color"])
 	if background != "" && !strings.EqualFold(background, "transparent") {
@@ -179,7 +187,6 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	// CSS paints background images above the background color and below
 	// borders and element contents. The first CSS layer is topmost, so emit
 	// layers in reverse order for back-to-front raster compositing.
-	backgroundImages := backgrounds[box.sourceNode]
 	repeatLayers := splitCSS(style["background-repeat"], ',')
 	positionLayers := splitCSS(style["background-position"], ',')
 	sizeLayers := splitCSS(style["background-size"], ',')
