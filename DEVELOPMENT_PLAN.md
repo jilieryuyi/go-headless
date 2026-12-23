@@ -14998,7 +14998,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2179 — Antialias fractional solid border-corner geometry (2026-12-23)
@@ -15010,7 +15010,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2180 — Keep raster clip rectangles from expanding paint geometry (2026-12-23)
@@ -15021,7 +15021,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2181 — Prevent double compositing on fractional border-corner diagonals (2026-12-23)
@@ -15029,6 +15029,17 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Exercise two adjacent fractional solid-border triangles sharing a diagonal under 4×4 subpixel rasterization.
 - [x] Verify every pixel in the tiled region receives exactly one half-alpha contribution, including samples lying on the shared edge.
 - [x] Reuse the existing `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2182 — Reject non-finite solid border-corner vertices (2026-12-23)
+
+- [x] Validate all three triangle vertex coordinates before calculating area or sampling coverage.
+- [x] Return a clear rasterization error for NaN and positive/negative infinity coordinates rather than allowing invalid comparisons to corrupt coverage decisions.
+- [x] Add grouped NaN/infinity regressions to the existing `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
