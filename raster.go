@@ -221,8 +221,18 @@ func rasterImage(canvas *image.RGBA, command PaintCommand) error {
 				if tileWidth <= 0 { tileWidth = float64(source.Dx()) }; if tileHeight <= 0 { tileHeight = float64(source.Dy()) }
 				localX := float64(x)+0.5-command.Rect.X-command.TileOffsetX
 				localY := float64(y)+0.5-command.Rect.Y-command.TileOffsetY
-				if command.RepeatX { localX = positiveModuloFloat(localX,tileWidth) } else if localX < 0 || localX >= tileWidth { continue }
-				if command.RepeatY { localY = positiveModuloFloat(localY,tileHeight) } else if localY < 0 || localY >= tileHeight { continue }
+				if command.SpaceX {
+					period := tileWidth + command.TileGapX
+					if period <= 0 { continue }
+					localX = positiveModuloFloat(localX, period)
+					if localX >= tileWidth { continue }
+				} else if command.RepeatX { localX = positiveModuloFloat(localX,tileWidth) } else if localX < 0 || localX >= tileWidth { continue }
+				if command.SpaceY {
+					period := tileHeight + command.TileGapY
+					if period <= 0 { continue }
+					localY = positiveModuloFloat(localY, period)
+					if localY >= tileHeight { continue }
+				} else if command.RepeatY { localY = positiveModuloFloat(localY,tileHeight) } else if localY < 0 || localY >= tileHeight { continue }
 				sx = source.Min.X + int(math.Floor(localX*float64(source.Dx())/tileWidth))
 				sy = source.Min.Y + int(math.Floor(localY*float64(source.Dy())/tileHeight))
 				if sx < source.Min.X { sx=source.Min.X }; if sx>=source.Max.X { sx=source.Max.X-1 }
