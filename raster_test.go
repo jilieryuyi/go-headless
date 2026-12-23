@@ -4534,6 +4534,16 @@ func TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage(t *testin
 		{name: "outset top", style: "outset", side: "top", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
 		{name: "outset left", style: "outset", side: "left", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
 	}
+		{name: "double bottom", style: "double", side: "bottom", want: color.RGBA{R: 64, G: 64, B: 64, A: 128}},
+		{name: "double right", style: "double", side: "right", want: color.RGBA{R: 64, G: 64, B: 64, A: 128}},
+		{name: "groove left", style: "groove", side: "left", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "groove right", style: "groove", side: "right", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
+		{name: "ridge left", style: "ridge", side: "left", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
+		{name: "ridge right", style: "ridge", side: "right", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "inset bottom", style: "inset", side: "bottom", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
+		{name: "inset right", style: "inset", side: "right", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
+		{name: "outset bottom", style: "outset", side: "bottom", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "outset right", style: "outset", side: "right", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			clip := Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1}
