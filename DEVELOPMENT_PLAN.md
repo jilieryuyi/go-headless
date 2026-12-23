@@ -14453,6 +14453,18 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] For `fixed`, use the viewport as the image positioning area while preserving the element's `background-clip` as the paint clip.
 - [x] Keep default/explicit `scroll` positioning element-relative; document `local` as a scroll-container follow-up because scroll offsets are not represented yet.
 - [x] Add grouped display-list and raster-pixel regressions to the existing `display_list_test.go`; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2138 — Per-layer fixed and scroll background attachment (2026-12-23)
+
+- [x] Preserve per-layer `background-attachment` selection using CSS comma-list cycling.
+- [x] Add a two-layer regression where the fixed layer uses viewport positioning and the scroll layer retains element positioning.
+- [x] Verify paint command ordering remains back-to-front while attachment is resolved by original CSS layer index.
+- [x] Keep regression coverage in the existing `display_list_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Work directly on `main`; ignore all CI results.
 
