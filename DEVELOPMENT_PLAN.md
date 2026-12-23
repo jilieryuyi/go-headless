@@ -15927,7 +15927,9 @@ Implementation progress: horizontal half-open clip boundaries passed user-local 
 - [x] Add an integer-aligned clip regression for the top-inclusive/bottom-exclusive Y interval.
 - [x] Verify pixels above and below the clip remain untouched while an interior pixel is painted.
 - [x] Reuse raster_test.go; no new test file.
+- [x] Fix integer-aligned, non-fractional rasterization to enforce clip bounds at the pixel-center sample; fractional and viewport-clipped paths retain their existing coverage rules.
+- [x] Reproduce and cover the horizontal clip leak reported by user; the same shared branch now protects vertical clips.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: vertical half-open clip boundary regression added; validation pending.
+Implementation progress: fixed the integer-aligned clip bypass found by the horizontal boundary regression; horizontal and vertical cases share the corrected pixel-center clip predicate.
