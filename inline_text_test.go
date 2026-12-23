@@ -64,6 +64,20 @@ func TestFormatTextRunsDoesNotCollapseNonBreakingSpace(t *testing.T) {
 	}
 }
 
+func TestFormatTextRunsPreDisablesSoftWrap(t *testing.T) {
+	got := FormatTextRuns([]TextRun{{Text: "a  b", Style: textStyle("pre", "black")}})
+	if len(got) != 1 || got[0].Text != "a  b" || got[0].AllowSoftWrap {
+		t.Fatalf("pre items = %#v, want preserved unwrappable content", got)
+	}
+}
+
+func TestFormatTextRunsUnknownWhiteSpaceFallsBackToNormal(t *testing.T) {
+	got := FormatTextRuns([]TextRun{{Text: "a  b", Style: textStyle("future-mode", "black")}})
+	if len(got) != 1 || got[0].Text != "a b" || !got[0].AllowSoftWrap {
+		t.Fatalf("unknown white-space items = %#v, want normal-mode fallback", got)
+	}
+}
+
 func TestFormatTextRunsEmptyInput(t *testing.T) {
 	if got := FormatTextRuns(nil); got != nil {
 		t.Fatalf("empty input = %#v, want nil", got)
