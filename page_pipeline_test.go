@@ -12648,20 +12648,6 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		{name: "segment greater feature first", feature: "(horizontal-viewport-segments > 0)", valid: true, want: true},
 		{name: "segment less value first", feature: "(0 < horizontal-viewport-segments)", valid: true, want: true},
 		{name: "segment unequal", feature: "(horizontal-viewport-segments = 2)", valid: true, want: false},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
-				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
-			}
-			if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
-				t.Fatalf("cssViewportFeatureMatches(%q, 800, 600) = %v, want %v", tc.feature, got, tc.want)
-			}
-			query := "screen and " + tc.feature
-			if got := stylesheetMediaAppliesForViewport(query, 800, 600); got != tc.want {
-				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", query, got, tc.want)
-			}
-		})
-	}
 		{name: "escaped aspect ratio feature first", feature: "(aspect-\\72 atio > 1/1)", valid: true, want: true},
 		{name: "escaped aspect ratio value first", feature: "(1/1 < aspect-\\72 atio)", valid: true, want: true},
 		{name: "escaped aspect ratio inclusive value first", feature: "(2/1 >= aspect-\\72 atio)", valid: true, want: true},
@@ -12676,6 +12662,20 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		{name: "escaped aspect ratio descending chained range", feature: "(2/1 > aspect-\\72 atio >= 1/1)", valid: true, want: true},
 		{name: "escaped width ascending chained range", feature: "(600px < wi\\64 th <= 900px)", valid: true, want: true},
 		{name: "escaped resolution descending chained range", feature: "(2dppx > resolu\\74 ion >= 0.5dppx)", valid: true, want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
+			}
+			if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q, 800, 600) = %v, want %v", tc.feature, got, tc.want)
+			}
+			query := "screen and " + tc.feature
+			if got := stylesheetMediaAppliesForViewport(query, 800, 600); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", query, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCSSViewportRangeResolutionEquivalentUnitEquality(t *testing.T) {
