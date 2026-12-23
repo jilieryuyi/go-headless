@@ -8818,3 +8818,20 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportSegmentCountMediaFeatures|TestCSSViewportDisplayFeatureRangeNegation|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1797 — Negative-range semantics for resolution media features (2026-12-23)
+
+- [x] Accept negative resolution bounds as valid media-query syntax while retaining their sign through dpi/dpcm/dppx conversion.
+- [x] Keep zero resolution invalid because CSS <resolution> values are strictly positive; evaluate negative bounds against the renderer's positive 1dppx output.
+- [x] Cover direct, reversed, chained, colon, min/max, stylesheet, and not forms in the existing page_pipeline_test.go.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: Media Queries Level 4 resolution is a range feature and is false in the negative range; CSS <resolution> values are strictly positive: https://www.w3.org/TR/mediaqueries-4/#resolution and https://www.w3.org/TR/css-values-4/#resolution
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
