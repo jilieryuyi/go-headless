@@ -1281,7 +1281,6 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	// Media Queries Level 4 range syntax: width/height lengths and
 	// aspect-ratio values, including reversed and chained comparisons.
-	fields := strings.Fields(body)
 	if len(fields) == 3 {
 		if !isCSSViewportComparisonOperator(fields[1]) {
 			return false
