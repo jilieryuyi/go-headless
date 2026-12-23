@@ -6030,3 +6030,24 @@ func TestClipRasterPolygonAxisOutputAlwaysSatisfiesItsHalfPlane(t *testing.T) {
 	}
 }
 
+func TestRasterTrianglePixelIntersectionAreaIsWindingInvariantAtExtremeScale(t *testing.T) {
+	triangle := [3]PaintPoint{
+		{X: -1e308, Y: -1e308},
+		{X: 1e308, Y: -1e308},
+		{X: 0, Y: 1e308},
+	}
+	forward := rasterTrianglePixelIntersectionArea(triangle[0], triangle[1], triangle[2], 0, 0, Rect{}, false)
+	reversed := rasterTrianglePixelIntersectionArea(triangle[2], triangle[1], triangle[0], 0, 0, Rect{}, false)
+	for name, area := range map[string]float64{"forward": forward, "reversed": reversed} {
+		if math.IsNaN(area) || math.IsInf(area, 0) || area < 0 || area > 1 {
+			t.Fatalf("%s winding produced invalid pixel intersection area %g", name, area)
+		}
+		if math.Abs(area-1) > 1e-12 {
+			t.Errorf("%s winding produced area %g, want 1", name, area)
+		}
+	}
+	if forward != reversed {
+		t.Errorf("winding changed clipped pixel area: forward=%g reversed=%g", forward, reversed)
+	}
+}
+
