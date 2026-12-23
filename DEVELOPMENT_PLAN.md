@@ -15637,6 +15637,8 @@ Implementation progress: added regression proving fractional command clips that 
 
 Implementation progress: degenerate geometry now has explicit coverage assertions through the viewport/pixel/ClipRect polygon-intersection path; local validation pending.
 
+- [x] Correct the near-zero-area fixture so its third vertex remains inside the declared paint rectangle; the previous `4 + 1e-12` Y coordinate violated input validation and failed before reaching rasterization.
+
 
 ## Stage 2232 — Verify exact clipped triangle coverage at pixel-aligned clip boundaries (2026-12-24)
 
