@@ -6050,7 +6050,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** Polygon clipping interpolated and stored intersection coordinates in the original coordinate frame near 1e9. The absolute-coordinate float64 ULP was large relative to the tiny near-apex sliver, so the intersection's unconstrained coordinate was quantized before the translated shoelace area calculation could help.
 - **Fix:** Translate triangle vertices, pixel boundaries, and clip boundaries into a local frame based on the first triangle vertex before clipping. Form translated far clip edges from the local near edge plus the extent. Retain the existing absolute-coordinate path when translation would overflow.
 - **Coverage:** Reuse the two existing grouped regressions in `raster_test.go`; no new test file and no redundant tests. They exercise the near-apex cap and split-area conservation for both windings.
-- **Status:** Implementation committed directly to `main` in `4b6ad90`; user-local focused and full-suite verification pending. Do not mark validated until the user reports passing results.
+- **Status:** Implementation committed directly to `main` in `4b6ad90`; user confirmed the full suite passed after the exact-intersection follow-up in `deeea88`.
 - **Plan:** `DEVELOPMENT_PLAN.md` updated; rasterization item tracked at 90% pending user-local validation.
 - **CI:** Ignored completely as requested.
 
