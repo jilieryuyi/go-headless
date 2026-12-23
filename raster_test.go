@@ -4068,3 +4068,61 @@ func TestRasterizeBorderCornerZeroAreaClipPaintsNothing(t *testing.T) {
   })
  }
 }
+
+
+func TestRasterizeBorderCornerClipRestrictsOriginalTriangle(t *testing.T) {
+ img, err := RasterizeDisplayList(&DisplayList{
+  Viewport: Rect{Width: 4, Height: 4},
+  Items: []PaintCommand{{
+   Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
+   ClipRect: Rect{X: 1, Y: 1, Width: 2, Height: 2},
+   Color: "red", BorderStyle: "solid",
+   BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
+  }},
+ })
+ if err != nil {
+  t.Fatal(err)
+ }
+ if got := img.RGBAAt(1, 1); got != (color.RGBA{R: 255, A: 255}) {
+  t.Fatalf("triangle should remain painted inside the clip: %#v", got)
+ }
+ for _, point := range [][2]int{{0, 0}, {3, 1}, {1, 3}, {3, 3}} {
+  if got := img.RGBAAt(point[0], point[1]); got.A != 0 {
+   t.Errorf("corner paint escaped clip at (%d,%d): %#v", point[0], point[1], got)
+  }
+ }
+}
+
+func TestRasterizeBorderCornerDisjointClipPaintsNothing(t *testing.T) {
+ clips := []struct {
+  name string
+  clip Rect
+ }{
+  {name: "left", clip: Rect{X: -3, Y: 1, Width: 1, Height: 2}},
+  {name: "right", clip: Rect{X: 4, Y: 1, Width: 1, Height: 2}},
+  {name: "above", clip: Rect{X: 1, Y: -3, Width: 2, Height: 1}},
+  {name: "below", clip: Rect{X: 1, Y: 4, Width: 2, Height: 1}},
+ }
+ for _, tc := range clips {
+  t.Run(tc.name, func(t *testing.T) {
+   img, err := RasterizeDisplayList(&DisplayList{
+    Viewport: Rect{Width: 4, Height: 4},
+    Items: []PaintCommand{{Kind: PaintBorderCorner,
+     Rect: Rect{Width: 4, Height: 4}, ClipRect: tc.clip,
+     Color: "blue", BorderStyle: "solid",
+     BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
+    }},
+   })
+   if err != nil {
+    t.Fatal(err)
+   }
+   for y := 0; y < 4; y++ {
+    for x := 0; x < 4; x++ {
+     if got := img.RGBAAt(x, y); got.A != 0 {
+      t.Errorf("disjoint clip %q painted (%d,%d): %#v", tc.name, x, y, got)
+     }
+    }
+   }
+  })
+ }
+}
