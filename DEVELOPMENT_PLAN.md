@@ -11728,7 +11728,7 @@ go test ./... -count=1 -v -timeout 300s
 ```
 
 
-### Stage 1972 — Verify dpcm tolerance does not absorb adjacent strict range values (2026-12-23)
+### Stage 1973 — Verify dpcm tolerance does not absorb adjacent strict range values (2026-12-23)
 
 - [x] Add lower-side dpcm values immediately outside the equality tolerance to strict and inclusive range comparisons.
 - [x] Add upper-side dpcm values immediately outside the equality tolerance to strict and inclusive range comparisons.
@@ -11744,12 +11744,12 @@ go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1
 go test ./... -count=1 -v -timeout 300s
 ```
 
-### Stage 1973 — Keep the exact dppx equality boundary for the `x` resolution alias (2026-12-23)
+### Stage 1974 — Keep the exact dppx equality boundary for the `x` resolution alias (2026-12-23)
 
 - [x] Add near-threshold values above and below 1dppx using the `x` alias; both must remain unequal.
 - [x] Cover feature-first and value-first equality operands to ensure alias normalization does not activate the rounded-`dpcm` compatibility window.
 - [x] Reuse `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go`; no new test file or production change.
-- [ ] Await user-local focused and full-suite verification for Stages 1968–1973.
+- [ ] Await user-local focused and full-suite verification for Stages 1968–1974.
 - [x] Ignore all CI results; work directly on `main`.
 
 **Validation:** Regression cases committed; local verification pending. No production changes.
