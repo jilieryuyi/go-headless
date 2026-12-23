@@ -11330,3 +11330,15 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local retest; no Go tests run remotely.
+
+
+### Stage 1941 — Resolution decimal/exponent conversion boundary coverage
+
+- [x] Extend the existing grouped resolution regression table for decimal significands, signed exponents, and exponent notation across dppx, dpi, and x units.
+- [x] Cover exact equality and strict/inclusive comparisons around 1dppx using scientific notation.
+- [x] Verify the inclusive exponent boundary (+400) and rejection immediately outside it (+401 and -401).
+- [x] Keep all cases in `page_pipeline_test.go`; no new test file.
+- [ ] Await user local focused/full test output.
+- [x] Ignore CI completely.
+
+**Validation:** Regression cases committed; local verification pending.
