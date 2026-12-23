@@ -1197,6 +1197,14 @@ func splitCSSMediaAnd(raw string) []string {
 // list commas and conjunction operators. CSS comments and escaped bytes are
 // consumed before delimiter or parenthesis handling.
 func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
+	// Validate logical-operator token boundaries throughout the original
+	// input, including nested parenthesized groups. This scanner is also used
+	// directly by lexical tests and cannot rely on the viewport evaluator's guard.
+	if separator == "and" || separator == "or" {
+		if !cssMediaOperatorBoundariesValid(raw) {
+			return nil, false
+		}
+	}
 	parts := make([]string, 0, 2)
 	start, depth := 0, 0
 	var quote byte
