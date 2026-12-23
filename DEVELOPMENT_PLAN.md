@@ -13579,3 +13579,19 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterLabAndOKLabEquivalentColorSamples$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Build-fix update — OKLab neutral-ramp test range syntax (2026-12-23)
+
+- [x] Fix the missing opening brace after the anonymous-struct slice in `TestParseRasterOKLabOKLCHNeutralRamp`.
+- [x] Commit the syntax-only correction directly to main.
+- [ ] Await user-local focused and full-suite validation.
+- [x] No production code or expected test values changed.
+
+**Validation:** Build fix committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterOKLabOKLCHNeutralRamp$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
