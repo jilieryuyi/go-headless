@@ -15769,7 +15769,7 @@ Implementation progress: reversed shared edges now use a single canonical floati
 |---|---|---:|---|
 | Stage 2201 — Fractional double/bevel border shade coverage | Passed in user-reported full suite | 100% | The user reported `go test ./... -count=1 -v -timeout 300s` passed after the fractional border shade coverage work. No CI results are used. |
 | Stage 2202 — Triangle edge coverage at extreme coordinate scales | Passed in user-reported full suite | 100% | Canonical edge evaluation has normalized-coordinate fallback for overflow/underflow; regressions cover `1e160`, `1e-200`, and reversed-edge antisymmetry. User confirmed the full suite passed. |
-| Stage 2243 — Triangle clipping and coverage invariance under large translations | Implemented; user validation pending | 100% implementation | Added clipped pixel-area equivalence and translated polygon-intersection regressions at offset `1<<40` in the existing `raster_test.go`. |
+| Stage 2243 — Triangle clipping and coverage invariance under large translations | Passed in user-reported full suite | 100% | Added clipped pixel-area equivalence and translated polygon-intersection regressions at offset `1<<40`; user confirmed the full suite passed. |
 
 ## Stage 2243 — Preserve triangle clipping coverage under large integer translations (2026-12-24)
 
@@ -15802,3 +15802,15 @@ Implementation progress: both reported raster regressions addressed in the edge 
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: exact predicate fallback and focused regressions implemented; validation pending.
+
+
+## Stage 2246 — Stabilize repeated polygon clipping at extreme scales (2026-12-24)
+
+- [x] Clamp numerically perturbed crossing parameters to the mathematically valid [0,1] interval before interpolation.
+- [x] Add repeated four-plane clipping coverage for finite coordinates near 1e308, including finite vertices, containment, duplicate suppression, and idempotence.
+- [x] Add subnormal-coordinate clipping regression using the smallest positive float64.
+- [x] Reuse the existing raster.go and raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: interpolation guard and extreme-scale clipping regressions implemented; validation pending.
