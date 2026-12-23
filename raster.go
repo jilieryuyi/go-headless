@@ -113,68 +113,125 @@ func premultipliedRasterColor(col color.RGBA) color.RGBA {
  }
 }
 
-// rasterBorder paints solid, dashed, dotted, or double border strips. Dashed segments
-// use a 3:2 dash-to-gap ratio; dotted segments use width-sized round marks.
+// rasterBorder paints solid, dashed, dotted, double, and CSS bevel-style borders.
 func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
- style:=strings.ToLower(strings.TrimSpace(command.BorderStyle))
- if style=="" { style="solid" }
- if style!="solid" && style!="dashed" && style!="dotted" && style!="double" {
-  return fmt.Errorf("unsupported border style %q",command.BorderStyle)
- }
- if style=="solid" {
-  draw.Draw(dst,bounds,&image.Uniform{C:premultipliedRasterColor(col)},image.Point{},draw.Over)
-  return nil
- }
- thickness:=math.Min(command.Rect.Width,command.Rect.Height)
- if thickness<=0 || math.IsNaN(thickness) || math.IsInf(thickness,0) { return nil }
- horizontal:=strings.EqualFold(command.BorderSide,"top") || strings.EqualFold(command.BorderSide,"bottom")
- if !horizontal && !strings.EqualFold(command.BorderSide,"left") && !strings.EqualFold(command.BorderSide,"right") {
-  return errors.New("dashed and dotted borders require a valid border side")
- }
- axisStart:=command.Rect.X
- crossStart:=command.Rect.Y
- if !horizontal { axisStart=command.Rect.Y; crossStart=command.Rect.X }
- if style=="double" {
-  if thickness<3 {
-   draw.Draw(dst,bounds,&image.Uniform{C:premultipliedRasterColor(col)},image.Point{},draw.Over)
-   return nil
-  }
-  source:=image.NewUniform(premultipliedRasterColor(col))
-  for y:=bounds.Min.Y;y<bounds.Max.Y;y++ {
-   for x:=bounds.Min.X;x<bounds.Max.X;x++ {
-    cross:=float64(y)+0.5-crossStart
-    if !horizontal { cross=float64(x)+0.5-crossStart }
-    if cross<thickness/3 || cross>=2*thickness/3 {
-     draw.Draw(dst,image.Rect(x,y,x+1,y+1),source,image.Point{},draw.Over)
-    }
-   }
-  }
-  return nil
- }
- period,mark:=5*thickness,3*thickness
- if style=="dotted" { period,mark=2*thickness,thickness }
- source:=image.NewUniform(premultipliedRasterColor(col))
- for y:=bounds.Min.Y;y<bounds.Max.Y;y++ {
-  for x:=bounds.Min.X;x<bounds.Max.X;x++ {
-   axis:=float64(x)+0.5
-   cross:=float64(y)+0.5
-   if !horizontal { axis,cross=cross,axis }
-   cross-=crossStart
-   phase:=positiveModuloFloat(axis-axisStart,period)
-   paint:=phase<mark
-   if style=="dotted" {
-    // At raster resolution, form a compact width-sized round-mark footprint.
-    // Keep the longitudinal footprint bounded to one border width; the
-    // remaining border-width interval is always transparent.
-    crossOffset:=cross-thickness/2
-    longitudinal:=phase
-    paint=longitudinal>=0 && longitudinal<thickness &&
-     math.Abs(crossOffset)<=(thickness-1)/2+0.5
-   }
-   if paint { draw.Draw(dst,image.Rect(x,y,x+1,y+1),source,image.Point{},draw.Over) }
-  }
- }
- return nil
+	style := strings.ToLower(strings.TrimSpace(command.BorderStyle))
+	if style == "" {
+		style = "solid"
+	}
+	switch style {
+	case "solid":
+		draw.Draw(dst, bounds, &image.Uniform{C: premultipliedRasterColor(col)}, image.Point{}, draw.Over)
+		return nil
+	case "dashed", "dotted", "double", "groove", "ridge", "inset", "outset":
+	default:
+		return fmt.Errorf("unsupported border style %q", command.BorderStyle)
+	}
+
+	thickness := math.Min(command.Rect.Width, command.Rect.Height)
+	if thickness <= 0 || math.IsNaN(thickness) || math.IsInf(thickness, 0) {
+		return nil
+	}
+	side := strings.ToLower(strings.TrimSpace(command.BorderSide))
+	horizontal := side == "top" || side == "bottom"
+	if !horizontal && side != "left" && side != "right" {
+		return errors.New("non-solid borders require a valid border side")
+	}
+	axisStart, crossStart := command.Rect.X, command.Rect.Y
+	if !horizontal {
+		axisStart, crossStart = command.Rect.Y, command.Rect.X
+	}
+
+	if style == "double" {
+		if thickness < 3 {
+			draw.Draw(dst, bounds, &image.Uniform{C: premultipliedRasterColor(col)}, image.Point{}, draw.Over)
+			return nil
+		}
+		source := image.NewUniform(premultipliedRasterColor(col))
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				cross := float64(y) + 0.5 - crossStart
+				if !horizontal {
+					cross = float64(x) + 0.5 - crossStart
+				}
+				if cross < thickness/3 || cross >= 2*thickness/3 {
+					draw.Draw(dst, image.Rect(x, y, x+1, y+1), source, image.Point{}, draw.Over)
+				}
+			}
+		}
+		return nil
+	}
+
+	if style == "groove" || style == "ridge" || style == "inset" || style == "outset" {
+		topOrLeft := side == "top" || side == "left"
+		outerDark := topOrLeft
+		if style == "outset" || style == "ridge" {
+			outerDark = !outerDark
+		}
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				cross := float64(y) + 0.5 - crossStart
+				if !horizontal {
+					cross = float64(x) + 0.5 - crossStart
+				}
+				dark := outerDark
+				if style == "groove" || style == "ridge" {
+					if cross >= thickness/2 {
+						dark = !dark
+					}
+				}
+				factor := 1.35
+				if dark {
+					factor = 0.65
+				}
+				shaded := premultipliedRasterColor(shadeRasterBorderColor(col, factor))
+				dst.SetRGBA(x, y, shaded)
+			}
+		}
+		return nil
+	}
+
+	period, mark := 5*thickness, 3*thickness
+	if style == "dotted" {
+		period, mark = 2*thickness, thickness
+	}
+	source := image.NewUniform(premultipliedRasterColor(col))
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			axis, cross := float64(x)+0.5, float64(y)+0.5
+			if !horizontal {
+				axis, cross = cross, axis
+			}
+			cross -= crossStart
+			phase := positiveModuloFloat(axis-axisStart, period)
+			paint := phase < mark
+			if style == "dotted" {
+				crossOffset := cross - thickness/2
+				paint = phase >= 0 && phase < thickness &&
+					math.Abs(crossOffset) <= (thickness-1)/2+0.5
+			}
+			if paint {
+				draw.Draw(dst, image.Rect(x, y, x+1, y+1), source, image.Point{}, draw.Over)
+			}
+		}
+	}
+	return nil
+}
+
+// shadeRasterBorderColor adjusts RGB brightness while preserving the border's
+// alpha channel. Premultiplication is applied by the caller after shading.
+func shadeRasterBorderColor(col color.RGBA, factor float64) color.RGBA {
+	shade := func(channel uint8) uint8 {
+		value := math.Round(float64(channel) * factor)
+		if value < 0 {
+			value = 0
+		}
+		if value > 255 {
+			value = 255
+		}
+		return uint8(value)
+	}
+	return color.RGBA{R: shade(col.R), G: shade(col.G), B: shade(col.B), A: col.A}
 }
 
 // EncodeJPEG rasterizes a display list and encodes an opaque JPEG at the default quality.
