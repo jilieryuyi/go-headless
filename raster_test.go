@@ -10270,3 +10270,65 @@ func TestRasterExactClippedPolygonAreaIsMonotonicAsConstraintsTighten(t *testing
 	}
 }
 
+// TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly verifies
+// exact rational areas at the float64 underflow and normal/subnormal boundaries.
+func TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly(t *testing.T) {
+	minSubnormal := math.SmallestNonzeroFloat64
+	largestSubnormal := math.Float64frombits((uint64(1) << 52) - 1)
+	smallestNormal := math.Float64frombits(uint64(1) << 52)
+	cases := []struct {
+		name    string
+		polygon []PaintPoint
+		want    float64
+	}{
+		{
+			name: "half-smallest-subnormal-rounds-to-zero",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: minSubnormal}, {X: 1, Y: 0}},
+			want: 0,
+		},
+		{
+			name: "smallest-subnormal",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: minSubnormal}, {X: 0, Y: minSubnormal}},
+			want: minSubnormal,
+		},
+		{
+			name: "two-subnormal-units",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 2, Y: minSubnormal}, {X: 0, Y: minSubnormal}},
+			want: 2 * minSubnormal,
+		},
+		{
+			name: "largest-subnormal",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: largestSubnormal}, {X: 0, Y: largestSubnormal}},
+			want: largestSubnormal,
+		},
+		{
+			name: "smallest-normal",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: smallestNormal}, {X: 0, Y: smallestNormal}},
+			want: smallestNormal,
+		},
+		{
+			name: "first-normal-successor",
+			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: math.Nextafter(smallestNormal, math.Inf(1))}, {X: 0, Y: math.Nextafter(smallestNormal, math.Inf(1))}},
+			want: math.Nextafter(smallestNormal, math.Inf(1)),
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), tc.polygon...)
+				if reverse {
+					for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+						points[left], points[right] = points[right], points[left]
+					}
+				}
+				got := rasterExactClippedPolygonArea(points, nil)
+				if math.Float64bits(got) != math.Float64bits(tc.want) {
+					t.Errorf("reverse %v: area = %.17g (%016x), want %.17g (%016x)",
+						reverse, got, math.Float64bits(got), tc.want, math.Float64bits(tc.want))
+				}
+			}
+		})
+	}
+}
+
+
