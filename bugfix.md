@@ -6166,3 +6166,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; regression coverage only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2131 — Extreme-exponent ULP-thin clipping was not covered
+
+- **Gap:** Existing coordinate-scale regressions stopped at magnitudes 8 and did not exercise subnormal spacing, minimum-normal values, or very large finite coordinates.
+- **Coverage:** Added `TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossExtremeScales` for zero/min-subnormal, minimum-normal, and positive/negative powers of two through exponent 1022. It checks both axes, both windings, all cyclic starts, all 24 plane orders, and exact strip area.
+- **Production behavior:** No change; regression coverage only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
