@@ -742,3 +742,11 @@ func TestParseRasterHexDigits(t *testing.T) {
   })
  }
 }
+
+func TestParseRasterXYZOverflow(t *testing.T) {
+ for _, input := range []string{"color(xyz 1e308 0 0)", "color(xyz-d50 0 1e308 0)"} {
+  t.Run(input,func(t *testing.T){
+   if _,err:=parseRasterColor(input); err==nil { t.Fatal("expected conversion overflow error") }
+  })
+ }
+}
