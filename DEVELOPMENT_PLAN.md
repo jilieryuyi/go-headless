@@ -14861,3 +14861,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2166 — Preserve transparent gaps between dotted border marks (2026-12-23)
+
+- [x] Position each circular mark at half the border width from the strip origin.
+- [x] Use a circle diameter equal to the border thickness and a period of two border widths.
+- [x] Evaluate pixel centers rather than expanding circles to intersect neighboring pixel squares, preserving the intended transparent gap.
+- [x] Keep horizontal and vertical dotted rasterization symmetric.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
