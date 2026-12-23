@@ -12381,13 +12381,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Decode the shared transfer curve, transform linear Display P3 to linear sRGB, clip to the raster gamut and encode to 8-bit sRGB.
 - [x] Preserve alpha and reject malformed or out-of-range inputs.
 - [x] Add grouped valid and invalid regressions to existing raster_test.go.
-- [ ] Await user-local full-suite validation.
+- [x] User reported the complete local Go test suite passed.
 - [x] Work directly on main; ignore CI.
 
-**Validation:** Implementation and regression tests committed; no remote Go tests executed.
+**Validation:** User-local full-suite validation passed. No remote Go tests executed.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColor(DisplayP3|RejectsMalformedDisplayP3)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2012 — CSS named raster colors (2026-12-23)
+
+- [x] Record the user's full-suite pass for Stage 2011.
+- [x] Support all 148 CSS named colors, including gray/grey aliases and rebeccapurple.
+- [x] Preserve case-insensitive matching, surrounding whitespace and transparent.
+- [x] Keep context-dependent currentcolor and unknown names rejected by the standalone raster parser.
+- [x] Add grouped named-color regressions in raster_test.go; no new test file.
+- [ ] Await user-local full-suite validation for Stage 2012.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Implementation and tests committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorCSSNamedColors$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
