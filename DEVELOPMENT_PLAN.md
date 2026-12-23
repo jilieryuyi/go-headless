@@ -7716,7 +7716,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reject repeated or nested `not`/`only` modifiers rather than treating them as unknown media types and then accidentally inverting the result.
 - [x] Require `only` to qualify a media type; reject `only` without a target and `only (feature)`.
 - [x] Add regression cases to the existing `TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers` table in page_pipeline_test.go; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Purpose: malformed modifier sequences must not turn into matching queries through the `not` inversion path.
 - Production change: validate the remaining clause immediately after consuming its leading modifier; invalid sequences are skipped as non-matching queries.
 - Direct main; ignore all CI results.
@@ -8985,6 +8985,23 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Require `not` to negate exactly one valid parenthesized media-in-parens operand; reject repeated, missing, or unknown operands.
 - [x] Keep recursive validation separate from matching so invalid negated features cannot become true through inversion.
 - [x] Add focused positive, negative, and malformed-negation cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1808 — Top-level unary `not` over nested media conditions (2026-12-23)
+
+- [x] Extend a leading MQ4 unary `not` to negate a complete parenthesized nested media condition, including nested `and` and `or` expressions.
+- [x] Preserve existing feature-level `not` semantics and query-modifier behavior for media types.
+- [x] Validate the entire nested operand before inversion; malformed or unknown-feature operands must not become matches through negation.
+- [x] Add matching, non-matching, unknown-feature, and mixed-operator regression cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
