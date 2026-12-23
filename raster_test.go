@@ -8090,3 +8090,52 @@ func TestRasterExactClippedPolygonAreaIgnoresRedundantPolygonVertices(t *testing
 		})
 	}
 }
+
+// TestRasterExactClippedPolygonAreaRejectsDegeneratePolygons verifies that
+// clipping cannot turn zero-area polygon input into positive area.
+func TestRasterExactClippedPolygonAreaRejectsDegeneratePolygons(t *testing.T) {
+	planes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.25, keepGreater: true},
+		{axis: 0, boundary: 0.75, keepGreater: false},
+		{axis: 1, boundary: 0.25, keepGreater: true},
+		{axis: 1, boundary: 0.75, keepGreater: false},
+	}
+	polygons := []struct {
+		name   string
+		points []PaintPoint
+	}{
+		{name: "empty"},
+		{name: "single point", points: []PaintPoint{{X: 0.5, Y: 0.5}}},
+		{name: "two points", points: []PaintPoint{{X: 0.25, Y: 0.5}, {X: 0.75, Y: 0.5}}},
+		{name: "three collinear points", points: []PaintPoint{
+			{X: 0.25, Y: 0.5}, {X: 0.5, Y: 0.5}, {X: 0.75, Y: 0.5},
+		}},
+		{name: "repeated collinear points", points: []PaintPoint{
+			{X: 0.25, Y: 0.5}, {X: 0.5, Y: 0.5}, {X: 0.5, Y: 0.5},
+			{X: 0.75, Y: 0.5}, {X: 0.25, Y: 0.5},
+		}},
+		{name: "all identical points", points: []PaintPoint{
+			{X: 0.5, Y: 0.5}, {X: 0.5, Y: 0.5}, {X: 0.5, Y: 0.5},
+		}},
+	}
+	for _, polygon := range polygons {
+		t.Run(polygon.name, func(t *testing.T) {
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), polygon.points...)
+				if reverse {
+					for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+						points[left], points[right] = points[right], points[left]
+					}
+				}
+				for _, clipPlanes := range [][]rasterExactClipPlane{nil, planes} {
+					got := rasterExactClippedPolygonArea(points, clipPlanes)
+					if got != 0 {
+						t.Errorf("reverse winding %v, clipped %v: area = %.17g, want 0",
+							reverse, clipPlanes != nil, got)
+					}
+				}
+			}
+		})
+	}
+}
+
