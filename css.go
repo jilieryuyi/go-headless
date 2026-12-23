@@ -248,7 +248,7 @@ func parseCSSImageURLs(value string) []string {
 			continue
 		}
 		start := i
-		for i < len(value) && (isCSSNameChar(value[i]) || value[i] == '-' || value[i] == '\\') {
+		for i < len(value) && (isCSSNameChar(rune(value[i])) || value[i] == '-' || value[i] == '\\') {
 			if value[i] == '\\' {
 				next := consumeCSSEscape(value, i)
 				if next <= i+1 { i = len(value); break }
