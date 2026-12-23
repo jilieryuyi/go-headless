@@ -191,12 +191,25 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	positionLayers := splitCSS(style["background-position"], ',')
 	sizeLayers := splitCSS(style["background-size"], ',')
 	originLayers := splitCSS(style["background-origin"], ',')
+	attachmentLayers := splitCSS(style["background-attachment"], ',')
 	for i := len(backgroundImages) - 1; i >= 0; i-- {
 		decoded := backgroundImages[i]
 		if decoded == nil { continue }
 		positioningArea := paddingBox
 		if len(originLayers) > 0 {
 			positioningArea = cssBackgroundBoxRect(originLayers[i%len(originLayers)], borderBox, paddingBox, contentBox)
+		}
+		attachment := "scroll"
+		if len(attachmentLayers) > 0 {
+			attachment = strings.ToLower(strings.TrimSpace(attachmentLayers[i%len(attachmentLayers)]))
+		}
+		// A fixed attachment uses the viewport as its positioning area,
+		// while the element's background-clip still limits the painted pixels.
+		// "local" currently shares scroll positioning because scroll-container
+		// painting and scroll offsets are not represented by this renderer.
+		fixedAttachment := attachment == "fixed"
+		if fixedAttachment {
+			positioningArea = list.Viewport
 		}
 		clippingArea := borderBox
 		if len(clipLayers) > 0 {
@@ -233,8 +246,14 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		gapY, repeatSpaceY, spaceOffsetY := cssBackgroundSpaceAxis(positioningArea.Height, tileHeight, offsetY)
 		if spaceX { repeatX, offsetX = repeatSpaceX, spaceOffsetX }
 		if spaceY { repeatY, offsetY = repeatSpaceY, spaceOffsetY }
+		paintRect := positioningArea
+		if fixedAttachment {
+			// Rect is viewport-relative for fixed backgrounds; ClipRect remains
+			// element-relative, so raster sampling stays viewport anchored.
+			paintRect = list.Viewport
+		}
 		list.Items = append(list.Items, PaintCommand{
-			Kind: PaintImage, Rect: positioningArea, ClipRect: clippingArea, Image: decoded,
+			Kind: PaintImage, Rect: paintRect, ClipRect: clippingArea, Image: decoded,
 			SourceRect: decoded.Bounds(), TagName: box.TagName,
 			TileImage: true, RepeatX: repeatX, RepeatY: repeatY,
 			TileOffsetX: offsetX, TileOffsetY: offsetY, TileWidth: tileWidth, TileHeight: tileHeight,
