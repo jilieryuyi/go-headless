@@ -12852,10 +12852,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add Adobe RGB and ProPhoto RGB samples producing above-one linear sRGB components.
 - [x] Assert exact clipped output channels and alpha preservation.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
-- [ ] Await user-local full-suite validation after correcting the ProPhoto expected blue channel.
+- [x] User reported the complete local Go test suite passed after correcting the ProPhoto expected blue channel.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** A user-reported full-suite run exposed an incorrect ProPhoto test expectation. The expected blue channel has since been corrected on main; rerun the focused and full suite to confirm.
+**Validation:** User reported `go test ./... -count=1 -v -timeout 300s` passed after the ProPhoto expected blue channel was corrected.
 
 ```powershell
 git pull --ff-only origin main
@@ -12866,15 +12866,15 @@ go test ./... -count=1 -v -timeout 300s
 
 ### Stage 2043 — XYZ D50/D65 gamut-clipping regressions (2026-12-23)
 
-- [ ] Record Stage 2042 full-suite pass after the ProPhoto expectation fix.
+- [x] Record Stage 2042 full-suite pass after the ProPhoto expectation fix.
 - [x] Add XYZ D65 samples producing negative and above-one linear sRGB components.
 - [x] Add XYZ D50 samples that exercise Bradford chromatic adaptation before gamut clipping.
 - [x] Assert exact clipped output channels and alpha preservation for both white-point paths.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
-- [ ] Await user-local full-suite validation.
+- [x] User reported the complete local Go test suite passed (including this stage).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression cases committed. No Go tests were executed remotely; user-local full-suite validation pending.
+**Validation:** User reported `go test ./... -count=1 -v -timeout 300s` passed.
 
 ```powershell
 git pull --ff-only origin main
@@ -12889,13 +12889,32 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add XYZ D50 samples with extended-range components to exercise Bradford adaptation before clipping.
 - [x] Add very large finite XYZ inputs that overflow during matrix conversion and assert rejection.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported the complete local Go test suite passed.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Tests committed but not executed remotely. User-local validation pending.
+**Validation:** User reported `go test ./... -count=1 -v -timeout 300s` passed.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterXYZExtendedRangeAndOverflow$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2045 — Wide-gamut neutral-ramp consistency (2026-12-23)
+
+- [x] Record user-reported full-suite pass for Stages 2042, 2043, and 2044.
+- [x] Add neutral grayscale ramp coverage for Display P3, Adobe RGB, ProPhoto RGB, and Rec.2020.
+- [x] Assert equal encoded RGB channels for neutral inputs across each conversion pipeline.
+- [x] Assert strictly increasing output across representative input levels.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Test committed but not executed remotely. User-local validation pending.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterWideGamutNeutralRamps$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
