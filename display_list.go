@@ -4,6 +4,8 @@ import (
 	"errors"
 	"image"
 	"strings"
+
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 // PaintCommandKind identifies a primitive in the ordered display list.
@@ -62,7 +64,7 @@ func (d *Document) DisplayList(viewportWidth, viewportHeight int) (*DisplayList,
 	list := &DisplayList{Viewport: Rect{Width: float64(viewportWidth), Height: float64(viewportHeight)}}
 	rules := collectCSSRules(d)
 	for _, box := range boxes {
-		appendLayoutPaintCommands(list, box, rules)
+		appendLayoutPaintCommands(list, box, rules, d.imageResources)
 	}
 	return list, nil
 }
@@ -81,7 +83,7 @@ func (d *Document) DisplayListWithTextShaper(viewportWidth, viewportHeight int, 
 	list := &DisplayList{Viewport: Rect{Width: float64(viewportWidth), Height: float64(viewportHeight)}}
 	rules := collectCSSRules(d)
 	for _, box := range boxes {
-		appendLayoutPaintCommandsWithText(list, box, rules)
+		appendLayoutPaintCommandsWithText(list, box, rules, d.imageResources)
 	}
 	return list, nil
 }
@@ -118,15 +120,15 @@ func (p *Page) DisplayList() (*DisplayList, error) {
 	return p.document.DisplayList(p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
 }
 
-func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRule) {
-	appendLayoutPaintCommandsInternal(list, box, rules, false)
+func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRule, images map[*xhtml.Node]image.Image) {
+	appendLayoutPaintCommandsInternal(list, box, rules, false, images)
 }
 
-func appendLayoutPaintCommandsWithText(list *DisplayList, box *LayoutBox, rules []cssRule) {
-	appendLayoutPaintCommandsInternal(list, box, rules, true)
+func appendLayoutPaintCommandsWithText(list *DisplayList, box *LayoutBox, rules []cssRule, images map[*xhtml.Node]image.Image) {
+	appendLayoutPaintCommandsInternal(list, box, rules, true, images)
 }
 
-func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules []cssRule, includeText bool) {
+func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules []cssRule, includeText bool, images map[*xhtml.Node]image.Image) {
 	if list == nil || box == nil || box.sourceNode == nil {
 		return
 	}
@@ -188,9 +190,19 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	appendBorder("bottom", Rect{X: borderLeft, Y: borderBottom, Width: outerWidth, Height: box.BorderBottom}, box.BorderBottom)
 	appendBorder("left", Rect{X: borderLeft, Y: borderTop, Width: box.BorderLeft, Height: outerHeight}, box.BorderLeft)
 
+	if decoded, ok := images[box.sourceNode]; ok && strings.EqualFold(box.TagName, "img") && decoded != nil {
+		target := box.Content
+		bounds := decoded.Bounds()
+		if target.Width <= 0 { target.Width = float64(bounds.Dx()) }
+		if target.Height <= 0 { target.Height = float64(bounds.Dy()) }
+		if target.Width > 0 && target.Height > 0 {
+			list.Items = append(list.Items, PaintCommand{Kind: PaintImage, Rect: target, Image: decoded, SourceRect: bounds, TagName: box.TagName})
+		}
+	}
+
 	if !includeText {
 		for _, child := range box.Children {
-			appendLayoutPaintCommandsInternal(list, child, rules, false)
+			appendLayoutPaintCommandsInternal(list, child, rules, false, images)
 		}
 		return
 	}
@@ -200,7 +212,7 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 			appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
 			groupIndex++
 		}
-		appendLayoutPaintCommandsInternal(list, child, rules, true)
+		appendLayoutPaintCommandsInternal(list, child, rules, true, images)
 	}
 	for groupIndex < len(box.InlineGroups) {
 		appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
