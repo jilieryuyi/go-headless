@@ -5998,3 +5998,17 @@ func TestClipRasterPolygonAxisRejectsNonFiniteGeometry(t *testing.T) {
 	}
 }
 
+func TestClipRasterPolygonAxisConvexInterpolationStaysWithinEndpoints(t *testing.T) {
+	const limit = 1e307
+	from := PaintPoint{X: -limit, Y: 1e308}
+	to := PaintPoint{X: limit, Y: -1e308}
+	// Clipping Y at zero computes an X coordinate from a convex combination
+	// whose rounded result must not escape the already established X interval.
+	got := clipRasterPolygonAxis([]PaintPoint{from, to, {X: limit, Y: -1e308}}, 1, 0, true)
+	for i, point := range got {
+		if point.X < -limit || point.X > limit {
+			t.Fatalf("interpolated X escaped endpoint interval at vertex %d: %+v", i, point)
+		}
+	}
+}
+
