@@ -7381,3 +7381,79 @@ func TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect(t *tes
 		})
 	}
 }
+
+
+// TestRasterTrianglePixelIntersectionAreaConservesTranslatedUnevenStrips verifies
+// that non-uniform horizontal and vertical partitions remain area-additive when
+// the triangle, pixel origin, and clip rectangles are translated together.
+func TestRasterTrianglePixelIntersectionAreaConservesTranslatedUnevenStrips(t *testing.T) {
+	const offset = float64(1 << 40)
+	for _, translation := range []struct {
+		name  string
+		delta float64
+	}{
+		{name: "origin", delta: 0},
+		{name: "positive large", delta: offset},
+		{name: "negative large", delta: -offset},
+	} {
+		t.Run(translation.name, func(t *testing.T) {
+			delta := translation.delta
+			triangle := [3]PaintPoint{
+				{X: delta, Y: delta},
+				{X: delta + 1, Y: delta},
+				{X: delta, Y: delta + 1},
+			}
+			pixelX, pixelY := int(delta), int(delta)
+			partitions := []struct {
+				name   string
+				clips  []Rect
+				wants  []float64
+			}{
+				{
+					name: "vertical",
+					clips: []Rect{
+						{X: delta, Y: delta, Width: 0.25, Height: 1},
+						{X: delta + 0.25, Y: delta, Width: 0.5, Height: 1},
+						{X: delta + 0.75, Y: delta, Width: 0.25, Height: 1},
+					},
+					wants: []float64{7.0 / 32.0, 0.25, 1.0 / 32.0},
+				},
+				{
+					name: "horizontal",
+					clips: []Rect{
+						{X: delta, Y: delta, Width: 1, Height: 0.25},
+						{X: delta, Y: delta + 0.25, Width: 1, Height: 0.5},
+						{X: delta, Y: delta + 0.75, Width: 1, Height: 0.25},
+					},
+					wants: []float64{7.0 / 32.0, 0.25, 1.0 / 32.0},
+				},
+			}
+			for _, partition := range partitions {
+				t.Run(partition.name, func(t *testing.T) {
+					for _, reverse := range []bool{false, true} {
+						points := triangle
+						if reverse {
+							points[1], points[2] = points[2], points[1]
+						}
+						total := 0.0
+						for i, clip := range partition.clips {
+							got := rasterTrianglePixelIntersectionArea(
+								points[0], points[1], points[2],
+								pixelX, pixelY, clip, true,
+							)
+							if math.Abs(got-partition.wants[i]) > 1e-12 {
+								t.Errorf("reverse winding %v, strip %d: area = %.16g, want %.16g",
+									reverse, i, got, partition.wants[i])
+							}
+							total += got
+						}
+						if math.Abs(total-0.5) > 4e-12 {
+							t.Errorf("reverse winding %v: translated %s strip area = %.16g, want 0.5",
+								reverse, partition.name, total)
+						}
+					}
+				})
+			}
+		})
+	}
+}
