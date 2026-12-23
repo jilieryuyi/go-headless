@@ -770,11 +770,17 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		}
 		mediaType := "all"
 		if len(parts) > 0 && !strings.HasPrefix(strings.TrimSpace(parts[0]), "(") {
-			mediaType = strings.TrimSpace(parts[0])
+			mediaTypeToken := strings.TrimSpace(parts[0])
+			decoded, ok := decodeCSSIdentifier(mediaTypeToken)
+			if !ok {
+				continue
+			}
+			mediaType = strings.ToLower(decoded)
 			parts = parts[1:]
 		}
-		// Accept standardized media types and their deprecated aliases; an unknown
-		// type is invalid and must not become a match through query-level "not".
+		// Media types are CSS identifiers, so valid escapes are decoded before
+		// checking standardized names and deprecated aliases. Unknown types
+		// remain invalid and cannot match through query-level "not".
 		if !isCSSMediaType(mediaType) {
 			continue
 		}
