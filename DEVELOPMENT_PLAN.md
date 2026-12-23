@@ -9283,12 +9283,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert syntax validation, direct feature matching, and stylesheet-level matching.
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
 - [x] Record user-reported full-suite success for Stage 1823.
-- [ ] Await user-local focused and full-suite verification for Stage 1824.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1824 verification accepted.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1825 — Signed operands in colon-form integer display features (2026-12-23)
+
+- [x] Cover explicit positive and negative operands for color, monochrome, and color-index colon syntax.
+- [x] Cover signed operands for min-/max- prefixed integer display features.
+- [x] Cover positive and negative viewport-segment count values.
+- [x] Verify syntax validity independently from matching, including negative values and integer overflow.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [x] Record user-reported full-suite success for Stage 1824.
+- [ ] Await user-local focused and full-suite verification for Stage 1825.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportIntegerDisplayFeatureColonSignedOperands$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
