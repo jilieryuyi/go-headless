@@ -4276,6 +4276,32 @@ func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(
 	}
 }
 
+func TestRasterTrianglePixelIntersectionAreaIsStableAtLargeCoordinates(t *testing.T) {
+	const offset = float64(1 << 40)
+	triangle := [3]PaintPoint{
+		{X: offset + 0.125, Y: offset + 0.125},
+		{X: offset + 1.875, Y: offset + 0.125},
+		{X: offset + 0.125, Y: offset + 1.875},
+	}
+	got := rasterTrianglePixelIntersectionArea(
+		triangle[0], triangle[1], triangle[2],
+		int(offset), int(offset), Rect{}, false,
+	)
+	const want = 0.5
+	if math.Abs(got-want) > 1e-9 {
+		t.Fatalf("large-coordinate triangle pixel intersection area = %.12f, want %.12f", got, want)
+	}
+
+	// The same geometry at the origin must produce identical coverage.
+	origin := [3]PaintPoint{{0.125, 0.125}, {1.875, 0.125}, {0.125, 1.875}}
+	reference := rasterTrianglePixelIntersectionArea(
+		origin[0], origin[1], origin[2], 0, 0, Rect{}, false,
+	)
+	if math.Abs(got-reference) > 1e-9 {
+		t.Fatalf("large-coordinate coverage %.12f differs from origin coverage %.12f", got, reference)
+	}
+}
+
 func TestRasterizeBorderCornerViewportClippedCoverageAtPixelAlignedClipBoundary(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
