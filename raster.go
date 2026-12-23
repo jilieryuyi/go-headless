@@ -143,14 +143,20 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
 		return nil
 	}
 
-	thickness := math.Min(command.Rect.Width, command.Rect.Height)
-	if thickness <= 0 || math.IsNaN(thickness) || math.IsInf(thickness, 0) {
-		return nil
-	}
 	side := strings.ToLower(strings.TrimSpace(command.BorderSide))
 	horizontal := side == "top" || side == "bottom"
 	if !horizontal && side != "left" && side != "right" {
 		return errors.New("non-solid borders require a valid border side")
+	}
+	// Border thickness is measured perpendicular to the edge. Using the
+	// shorter rectangle dimension incorrectly shrinks thick borders whose
+	// visible edge segment is shorter than the border itself.
+	thickness := command.Rect.Width
+	if horizontal {
+		thickness = command.Rect.Height
+	}
+	if thickness <= 0 || math.IsNaN(thickness) || math.IsInf(thickness, 0) {
+		return nil
 	}
 	axisStart, crossStart := command.Rect.X, command.Rect.Y
 	if !horizontal {
