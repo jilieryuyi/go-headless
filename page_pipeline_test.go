@@ -13576,7 +13576,7 @@ func TestNavigationRepresentativePageCorpus(t *testing.T) {
 		case "/boot.js":
 			scriptHits.Add(1)
 			w.Header().Set("Content-Type", "application/javascript")
-			_, _ = io.WriteString(w, `document.documentElement.setAttribute("data-booted","yes")`)
+			_, _ = io.WriteString(w, `document.querySelector("html").setAttribute("data-booted","yes")`)
 		case "/one.png", "/two.png":
 			imageHits.Add(1)
 			w.Header().Set("Content-Type", "image/png")
@@ -13608,8 +13608,8 @@ func TestNavigationRepresentativePageCorpus(t *testing.T) {
 			if got, err := page.Title(); err != nil || got != fixture.title {
 				t.Fatalf("Title() = %q, err = %v; want %q", got, err, fixture.title)
 			}
-			if got := page.Document().DocumentElement().GetAttributeValue("data-booted"); got != "yes" {
-				t.Fatalf("external script marker = %q, want yes", got)
+			if got, ok := page.Document().QuerySelector("html").GetAttribute("data-booted"); !ok || got != "yes" {
+				t.Fatalf("external script marker = %q (present=%v), want yes", got, ok)
 			}
 			if page.Document().QuerySelector("#panel") == nil {
 				t.Fatal("shared fixture panel is missing from committed DOM")
