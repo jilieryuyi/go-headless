@@ -3069,18 +3069,33 @@ func TestDiscoverResourcesForViewport(t *testing.T) {
 // TestNavigateCSSImportMediaUsesViewport verifies @import media conditions
 // are evaluated against the same viewport as linked stylesheet discovery.
 func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
+	hits := make(map[string]int)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits[r.URL.Path]++
 		w.Header().Set("Content-Type", "text/css")
 		switch r.URL.Path {
 		case "/":
 			w.Header().Set("Content-Type", "text/html")
 			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/main.css"></head><body></body></html>`))
 		case "/main.css":
-			_, _ = w.Write([]byte(`@import "wide.css" screen and (min-width: 700px); @import "narrow.css" screen and (max-width: 699px);`))
+			_, _ = w.Write([]byte(`@import "wide.css" screen and (min-width: 700px);
+@import "narrow.css" screen and (max-width: 699px);
+@import "motion-default.css" screen and (prefers-reduced-motion: no-preference);
+@import "scheme-light.css" screen and (prefers-color-scheme: light);
+@import "transparency-default.css" screen and (prefers-reduced-transparency: no-preference);
+@import "data-reduced.css" screen and (prefers-reduced-data: reduce);`))
 		case "/wide.css":
 			_, _ = w.Write([]byte(`.wide { color: red; }`))
 		case "/narrow.css":
 			_, _ = w.Write([]byte(`.narrow { color: blue; }`))
+		case "/motion-default.css":
+			_, _ = w.Write([]byte(`.motion-default { animation-duration: 1s; }`))
+		case "/scheme-light.css":
+			_, _ = w.Write([]byte(`.scheme-light { color-scheme: light; }`))
+		case "/transparency-default.css":
+			_, _ = w.Write([]byte(`.transparency-default { opacity: 1; }`))
+		case "/data-reduced.css":
+			_, _ = w.Write([]byte(`.data-reduced { image-rendering: pixelated; }`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -3099,8 +3114,28 @@ func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 		t.Fatalf("external stylesheet entries = %d, want 1", len(page.document.externalStyleSheets))
 	}
 	for _, source := range page.document.externalStyleSheets {
-		if !strings.Contains(source, ".wide") { t.Errorf("wide import missing from stylesheet: %q", source) }
-		if strings.Contains(source, ".narrow") { t.Errorf("narrow import unexpectedly loaded: %q", source) }
+		for _, selector := range []string{".wide", ".motion-default", ".scheme-light", ".transparency-default"} {
+			if !strings.Contains(source, selector) {
+				t.Errorf("matching import %s missing from stylesheet: %q", selector, source)
+			}
+		}
+		for _, selector := range []string{".narrow", ".data-reduced"} {
+			if strings.Contains(source, selector) {
+				t.Errorf("non-matching import %s unexpectedly loaded: %q", selector, source)
+			}
+		}
+	}
+	for path, want := range map[string]int{
+		"/wide.css": 1,
+		"/motion-default.css": 1,
+		"/scheme-light.css": 1,
+		"/transparency-default.css": 1,
+		"/narrow.css": 0,
+		"/data-reduced.css": 0,
+	} {
+		if hits[path] != want {
+			t.Errorf("requests for %s = %d, want %d", path, hits[path], want)
+		}
 	}
 }
 
