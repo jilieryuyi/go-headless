@@ -14082,3 +14082,21 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterPerceptualIndividualNoneComponents$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2112 — Clamp finite CSS alpha values consistently (2026-12-23)
+
+- [x] Clamp finite numeric alpha values to `[0, 1]` before 8-bit conversion.
+- [x] Clamp finite percentage alpha values to `[0, 100]` before 8-bit conversion.
+- [x] Continue rejecting malformed, NaN, and infinite alpha values.
+- [x] Reuse existing shared alpha parser; no additional test file.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Fix committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^(TestParseRasterPerceptualAlphaIndependence|TestParseRasterColorFunctionAlphaIsIndependentOfColorSpace)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
