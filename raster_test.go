@@ -3819,8 +3819,9 @@ func TestRasterizeFractionalSolidBorderCornerUsesSubpixelCoverage(t *testing.T) 
 	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 64, A: 64}); got != want {
 		t.Fatalf("fractional corner coverage = %#v, want %#v", got, want)
 	}
-	// Pixels fully inside the triangle retain the source's original alpha.
-	if got, want := img.RGBAAt(0, 1), (color.RGBA{R: 64, A: 64}); got != want {
+	// The lower pixel is clipped by the diagonal as well as the vertical
+	// edge; five of its sixteen subpixel samples are covered.
+	if got, want := img.RGBAAt(0, 1), (color.RGBA{R: 40, A: 40}); got != want {
 		t.Fatalf("fractional corner lower pixel = %#v, want %#v", got, want)
 	}
 }
