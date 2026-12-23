@@ -2386,14 +2386,15 @@ func cssViewportDecodeDimensionUnit(raw string) string {
 	if strings.IndexByte(unit, 92) < 0 {
 		return raw
 	}
-	// A terminal hexadecimal escape is valid without source whitespace. Add a
-	// temporary terminator for the shared decoder, then remove only that
-	// synthetic whitespace from the decoded identifier.
-	decoded, valid := decodeCSSIdentifier(unit + " ")
+	// A terminal hexadecimal escape is valid at end-of-input; the shared
+	// identifier decoder already accepts it without an explicit terminator.
+	// Decode the original token first so the helper does not accidentally
+	// reinterpret synthetic trailing whitespace as part of a caller's token.
+	decoded, valid := decodeCSSIdentifier(unit)
 	if !valid {
 		return raw
 	}
-	return raw[:unitStart] + strings.TrimSpace(strings.ToLower(decoded))
+	return raw[:unitStart] + strings.ToLower(decoded)
 }
 
 func cssViewportResolution(raw string) (float64, bool) {
