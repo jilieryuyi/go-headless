@@ -1092,9 +1092,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return valid
 		case "min-resolution", "max-resolution", "resolution":
 			bound, valid := cssViewportResolution(value)
-			// Colon equality requires a positive <resolution>; zero is still
-			// a valid comparison boundary in range context.
-			return valid && bound > 0
+			// Keep syntax validation separate from matching: negative values
+			// are valid feature operands, although equality cannot match them.
+			// Zero remains invalid for colon-form <resolution> values.
+			return valid && bound != 0
 		}
 		return false
 	}
@@ -1643,11 +1644,16 @@ func cssViewportResolution(raw string) (float64, bool) {
 
 func cssViewportResolutionMatches(raw, feature string) bool {
 	bound, valid := cssViewportResolution(raw)
-	if !valid || bound <= 0 { return false }
+	if !valid { return false }
 	switch feature {
-	case "min-resolution": return 1 >= bound
-	case "max-resolution": return 1 <= bound
-	default: return math.Abs(1-bound) <= 1e-10*math.Max(1, math.Abs(bound))
+	case "min-resolution":
+		// The actual resolution (1dppx) is greater than every negative bound.
+		return 1 >= bound
+	case "max-resolution":
+		return bound > 0 && 1 <= bound
+	default:
+		// Equality requires a positive resolution value.
+		return bound > 0 && math.Abs(1-bound) <= 1e-10*math.Max(1, math.Abs(bound))
 	}
 }
 
