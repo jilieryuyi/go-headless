@@ -14904,7 +14904,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Update the unsupported-style regression to use `wavy`, which is not a valid CSS border style.
 - [x] Keep `groove` covered by the bevel-style raster tests as a supported style.
 - [x] Reuse the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: user-confirmed full-suite pass.
@@ -14914,7 +14914,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Validate every border command's style before color transparency and clipping can bypass rasterization.
 - [x] Centralize supported-style validation and reuse it inside the border rasterizer.
 - [x] Preserve the existing grouped regression in `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: user-confirmed full-suite pass.
@@ -14924,7 +14924,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Use the strip height for top/bottom borders and strip width for left/right borders.
 - [x] Avoid shrinking border effects when a visible edge segment is shorter than its perpendicular thickness.
 - [x] Add horizontal and vertical narrow-segment dotted regressions to the existing raster test group.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: user-confirmed full-suite pass.
@@ -14934,7 +14934,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Assign rectangular corner bands to the top and bottom border commands.
 - [x] Inset left and right border strips to the padding-box vertical span, avoiding overlap with horizontal edges.
 - [x] Add display-list geometry and pairwise overlap regressions to the existing `display_list_test.go`.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: user-confirmed full-suite pass.
@@ -14944,7 +14944,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add a display-list regression with independently sized top, right, bottom, and left borders.
 - [x] Verify top/bottom corner ownership and that inset vertical strips meet the padding-box edges without gaps or overlaps.
 - [x] Reuse the existing `display_list_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: user-confirmed full-suite pass.
@@ -14953,7 +14953,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 - [x] Remove the obsolete `outerHeight` calculation after vertical border strips were constrained to the padding-box height.
 - [x] Keep the Stage 2173 asymmetric-border regression unchanged.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: user-confirmed full-suite pass.
