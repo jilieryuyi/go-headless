@@ -493,10 +493,20 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
+		if o.ctx != nil {
+			if err := o.ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		return nil, errPageRuntimeOwnerClosed
 	case <-o.done:
 		if err := ctx.Err(); err != nil {
 			return nil, err
+		}
+		if o.ctx != nil {
+			if err := o.ctx.Err(); err != nil {
+				return nil, err
+			}
 		}
 		return nil, errPageRuntimeOwnerClosed
 	case o.requests <- request:
