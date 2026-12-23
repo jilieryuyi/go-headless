@@ -16263,7 +16263,19 @@ Implementation progress: complements Stage 2281's whole near-apex cap check with
 - [x] Check the analytical area of all four quadrants, including the 3/8 + 3/8 lower portions and 1/8 + 1/8 upper portions.
 - [x] Cover positive and negative 2^40 coordinate translations and both triangle windings.
 - [x] Keep the regression grouped in raster_test.go; no new test file or production change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a two-dimensional area-additivity invariant after the horizontal split coverage in Stage 2282. Each clipped quadrant is checked independently against the exact similarity-derived area, then all four areas are summed to verify conservation of the original near-apex cap at signed large coordinates.
+
+
+## Stage 2284 — Verify pixel-square and external clip-rectangle intersection (2026-12-24)
+
+- [x] Cover inactive clipping and a clip rectangle containing the whole pixel.
+- [x] Check analytically known left-half and top-half intersection areas.
+- [x] Cover disjoint, edge-tangent, and zero-width clip rectangles.
+- [x] Exercise both triangle windings in the grouped raster_test.go suite.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds direct coverage of the composition between the raster pixel square and the optional command clip rectangle. The fixtures use a right triangle with simple exact areas (1/2 for the full pixel and 3/8 for either half), plus zero-area disjoint/tangent cases. No new test file or production change.
