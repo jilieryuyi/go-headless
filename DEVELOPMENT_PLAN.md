@@ -10475,3 +10475,11 @@ git pull origin main
 go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### CSS media-query lexical scanner follow-up (Stages 1807–1810)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Validate escaped delimiters, escaped quotes, required operator whitespace, and malformed `and`/`or` boundaries | Passed in user-reported full suite | 100% | Retained grouped scanner regressions in `page_pipeline_test.go`. The user reported `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23. Stages 1807–1810 are recorded in `docs/development/`; no new test files were added. CI ignored. |
+
