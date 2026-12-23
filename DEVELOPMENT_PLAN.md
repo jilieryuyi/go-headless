@@ -16161,7 +16161,19 @@ Implementation progress: completes the paired half-plane coverage for the exact 
 - [x] Verify forward/reversed winding, output order, half-plane membership, and duplicate suppression.
 - [x] Keep the grouped regression in raster_test.go; no new test file.
 - [x] Record prior user-confirmed full-suite pass for the previous clipping-boundary stage.
-- [ ] Await user-local full-suite verification for this stage: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: generalizes boundary-degeneracy coverage from a single X/keep-greater case to all four axis/half-plane combinations. This is test-only hardening; production clipping behavior is unchanged.
+
+## Stage 2275 — Verify clipped polygon area across viewport plane orderings (2026-12-24)
+
+- [x] Add a convex diamond fixture with an analytically known viewport-clipped area.
+- [x] Exercise all 24 permutations of the four viewport half-planes.
+- [x] Assert every resulting vertex remains inside the unit viewport.
+- [x] Reapply the full set of clipping planes and verify area remains unchanged.
+- [x] Keep the regression grouped in raster_test.go; no new test file or production change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a composition-level invariant beyond single-plane correctness. The regression checks that left/right/top/bottom clipping order does not change the analytically expected area (0.875), and that a second full clipping pass is idempotent within a tight floating-point tolerance.
