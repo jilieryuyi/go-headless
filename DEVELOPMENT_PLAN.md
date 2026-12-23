@@ -9932,3 +9932,19 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1864 — Preserve unavailable viewport values through nested negation (2026-12-23)
+
+- [x] Audit runtime-value availability checks across recursively nested unary `not`, including query-level negation.
+- [x] Extend the existing `TestCSSViewportNestedUnaryNotComposition` table with zero-width, zero-height, and unavailable-disjunct cases.
+- [x] Assert syntactic validity separately from matching so unavailable values cannot be inverted into a successful query.
+- [x] Keep all regression coverage in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; do not claim tests passed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
