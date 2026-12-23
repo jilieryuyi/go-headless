@@ -695,7 +695,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 	var quote byte
 	for i := 0; i < len(raw); i++ {
 		ch := raw[i]
-		if ch == '\\\\' {
+		if ch == '\\' {
 			next := consumeCSSEscape(raw, i)
 			if next <= i+1 || next > len(raw) {
 				return false
@@ -706,7 +706,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
-			} else if ch == '\\n' || ch == '\\r' || ch == '\\f' {
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				return false
 			}
 			continue
@@ -718,7 +718,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			i = next - 1
 			continue
 		}
-		if ch == '"' || ch == '\\'' {
+		if ch == '"' || ch == '\'' {
 			quote = ch
 			continue
 		}
@@ -727,7 +727,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			var innerQuote byte
 			for ; end < len(raw) && depth > 0; end++ {
 				current := raw[end]
-				if current == '\\\\' {
+				if current == '\\' {
 					next := consumeCSSEscape(raw, end)
 					if next <= end+1 || next > len(raw) { return false }
 					end = next - 1
@@ -742,7 +742,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 					end = next - 1
 					continue
 				}
-				if current == '"' || current == '\\'' {
+				if current == '"' || current == '\'' {
 					innerQuote = current
 					continue
 				}
