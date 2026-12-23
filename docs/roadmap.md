@@ -16752,6 +16752,16 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Support initial/default origin, horizontal and vertical keywords, percentages, and pixel offsets.
 - [x] Apply resolved offsets during tiled raster sampling while preserving independent repeat-axis clipping.
 - [x] Add grouped parser-helper and raster pixel regressions in the existing `display_list_test.go`.
-- [ ] User-local full-suite verification pending; previous repeat-y report still indicates the local checkout may be behind `main`.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 2129 verified without rerunning.
+- [x] CI ignored completely.
+
+
+## Stage 2130 — CSS background-size (2026-12-23)
+
+- [x] Resolve per-layer `background-size` against the padding-box positioning area.
+- [x] Support intrinsic `auto`, explicit pixel/percentage dimensions, one-axis aspect-ratio preservation, `cover`, and `contain`.
+- [x] Scale raster tile sampling while retaining intrinsic source pixels and existing repeat/position offsets.
+- [x] Add grouped sizing calculations and scaled-tile raster regressions in `display_list_test.go`.
+- [ ] User-local full-suite verification pending.
 - [x] CI ignored completely.
 
