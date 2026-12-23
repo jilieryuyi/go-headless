@@ -10654,3 +10654,20 @@ git pull origin main
 go test . -run 'TestCSSViewportRangeChainOperatorValidation|TestCSSViewportMediaTypeWithNestedConditions' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1905 — Isolate remaining escaped media-feature evaluation failures (2026-12-23)
+
+- [x] Add independent assertions for media operator-boundary validation, media-list splitting, conjunction splitting, feature syntax validation, and feature matching for the escaped boolean feature query.
+- [x] Add independent checks for escaped range-unit decoding, range-length parsing, and five-token range parsing in the existing range-chain test.
+- [x] Keep all regression coverage in `page_pipeline_test.go`; no new test file.
+- [ ] Run focused and full local Go tests and use the first failing stage to make the next production fix — awaiting user output; CI ignored.
+
+Details: [Stage 1905 record](docs/development/1905-isolate-escaped-media-feature-evaluation.md).
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run 'TestCSSViewportRangeChainOperatorValidation|TestCSSViewportMediaTypeWithNestedConditions' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
