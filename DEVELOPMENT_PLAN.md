@@ -8375,7 +8375,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report `standard` for both features because the renderer currently has no HDR display or video presentation path.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive matching, direct feature evaluation, stylesheet media integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: HDR rasterization, HDR video decoding/presentation, and configurable output transfer functions are not implemented.
 - Direct `main`; ignore all CI results.
 
@@ -8383,5 +8383,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportDynamicRangeMediaFeatures|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1777 — CSS scripting media feature (2026-12-23)
+
+- [x] Record Stage 1776 complete after the user's reported full-suite pass.
+- [x] Recognize the `scripting` media feature and its `none`, `initial-only`, and `enabled` values.
+- [x] Report `enabled`, reflecting that page JavaScript executes during navigation and browser event-loop checkpoints.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive matching, direct evaluation, stylesheet media integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: scripting capability is currently fixed to enabled; there is no browser option to disable JavaScript or restrict it to initial-only execution.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportScriptingMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
