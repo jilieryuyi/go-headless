@@ -10120,3 +10120,20 @@ git pull origin main
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1875 — Expand reversed negative viewport comparison regression matrix (2026-12-23)
+
+- [x] Add grouped regression cases for all four comparison operators with a negative bound on the left of `width` and `height`.
+- [x] Cover zero-sized viewport dimensions against a negative lower bound.
+- [x] Keep the cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestStylesheetMediaAppliesForViewport)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
