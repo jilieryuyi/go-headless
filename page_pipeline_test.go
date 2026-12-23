@@ -12758,6 +12758,11 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		want    bool
 	}{
 		{name: "aspect ratio equality feature first", feature: "(aspect-ratio = 4/3)", valid: true, want: true},
+		{name: "range equality rejects adjacent decimal below viewport ratio", feature: "(aspect-ratio = 1.3333333333333332)", valid: true, want: false},
+		{name: "range greater-than accepts adjacent decimal below viewport ratio", feature: "(aspect-ratio > 1.3333333333333332)", valid: true, want: true},
+		{name: "range value-first exact decimal comparison", feature: "(1.3333333333333332 < aspect-ratio)", valid: true, want: true},
+		{name: "range exponent ratio exact equality", feature: "(aspect-ratio = 4e0/3e0)", valid: true, want: true},
+		{name: "range exponent ratio exact upper bound", feature: "(aspect-ratio < 4.1e0/3e0)", valid: true, want: true},
 		{name: "single-number ratio uses implicit denominator", feature: "(aspect-ratio = 1.3333333333333333)", valid: true, want: true},
 		{name: "exponent ratio numerator and denominator", feature: "(aspect-ratio = 4e0/3e0)", valid: true, want: true},
 		{name: "exponent ratio greater-than comparison", feature: "(aspect-ratio > 1e0)", valid: true, want: true},
@@ -12779,6 +12784,7 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		{name: "aspect ratio greater feature first", feature: "(aspect-ratio > 1/1)", valid: true, want: true},
 		{name: "aspect ratio less value first", feature: "(1/1 < aspect-ratio)", valid: true, want: true},
 		{name: "aspect ratio inclusive boundary", feature: "(4/3 >= aspect-ratio)", valid: true, want: true},
+		{name: "aspect ratio chain rejects lower decimal bound above actual", feature: "(1.3333333333333334 < aspect-ratio < 1.34)", valid: true, want: false},
 		{name: "aspect ratio unequal", feature: "(aspect-ratio = 16/9)", valid: true, want: false},
 		{name: "resolution equality feature first", feature: "(resolution = 1dppx)", valid: true, want: true},
 		{name: "resolution equality value first", feature: "(1dppx = resolution)", valid: true, want: true},
