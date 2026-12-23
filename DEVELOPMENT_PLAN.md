@@ -12185,3 +12185,19 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1999 — Expose exact missing text-shaping fixture input (2026-12-23)
+
+- [x] Stop guessing whether mixed-flow inline item 2 contains a trailing space; prior fixture-key changes did not resolve the user's repeated report.
+- [x] Improve the shared test-only `fixtureTextShaper` error to print the exact requested text and relevant computed style fields.
+- [x] Reuse the existing `text_layout_test.go`; no new test file and no production behavior change.
+- [ ] Use the next focused test output to identify the real item-2 string, then make the minimal fixture or production correction.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Diagnostic-only change. Go tests were not run remotely. This stage deliberately avoids another speculative fixture edit.
+
+```powershell
+go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
+```
