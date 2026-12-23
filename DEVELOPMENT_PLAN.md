@@ -9407,3 +9407,20 @@ PowerShell verification:
 go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport|TestCSSViewportMediaQueryClauseListsAndBooleanComposition)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1832 — Fail closed for unavailable values in nested media-query negation (2026-12-23)
+
+- [x] Recursively inspect nested media conditions before applying unary `not`.
+- [x] Reject a negated nested condition when any participating viewport feature lacks a runtime value.
+- [x] Preserve normal negation for fully available features and nested conjunction/disjunction syntax.
+- [x] Add focused regression cases to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedNotRequiresAvailableFeatureValues$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
