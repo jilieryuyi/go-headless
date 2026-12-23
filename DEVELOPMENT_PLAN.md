@@ -9619,3 +9619,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1845 — Verify equivalent absolute-length units in viewport range equality (2026-12-23)
+
+- [x] Cover equivalent px, in, cm, mm, pt, pc, and rem values for width and height comparisons.
+- [x] Verify both feature-first and value-first operand order where applicable.
+- [x] Ensure near-but-distinct and clearly different lengths remain unequal.
+- [x] Exercise syntax validation, feature matching, and stylesheet integration.
+- [x] Keep regression cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeLengthEquivalentUnitEquality$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
