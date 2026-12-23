@@ -1142,6 +1142,63 @@ func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
 
 // cssViewportRangeFeatureName identifies range features independently from
 // their operand values so reversed comparisons resolve the feature correctly.
+
+// cssViewportRangeFields splits a viewport range expression on CSS whitespace
+// without splitting a hexadecimal escape from its optional whitespace
+// terminator. strings.Fields is insufficient here: in a token such as
+// "-1r\\65 m", the space terminates the escape and the following "m" remains
+// part of the same CSS dimension token.
+func cssViewportRangeFields(raw string) []string {
+	fields := make([]string, 0, 5)
+	start := -1
+	for i := 0; i < len(raw); {
+		if raw[i] == '\\\\' {
+			if start < 0 {
+				start = i
+			}
+			i++
+			hexStart := i
+			for i < len(raw) && i-hexStart < 6 && isCSSHexDigit(raw[i]) {
+				i++
+			}
+			if i > hexStart {
+				// A single CSS whitespace character terminates a hex escape;
+				// CRLF is one newline sequence and must be consumed together.
+				if i < len(raw) && isCSSWhitespace(raw[i]) {
+					if raw[i] == '\\r' && i+1 < len(raw) && raw[i+1] == '\\n' {
+						i += 2
+					} else {
+						i++
+					}
+				}
+				continue
+			}
+			// A non-hex escape consumes the next code unit as one escaped
+			// character, so escaped whitespace is not a field separator.
+			if i < len(raw) {
+				i++
+			}
+			continue
+		}
+		if isCSSWhitespace(raw[i]) {
+			if start >= 0 {
+				fields = append(fields, raw[start:i])
+				start = -1
+			}
+			i++
+			continue
+		}
+		if start < 0 {
+			start = i
+		}
+		i++
+	}
+	if start >= 0 {
+		fields = append(fields, raw[start:])
+	}
+	return fields
+}
+
 func cssViewportRangeFeatureName(name string) bool {
 	switch cssViewportDeviceFeatureAlias(name) {
 	case "width", "min-width", "max-width",
@@ -2116,7 +2173,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	// Discrete integer display features require colon equality. Other
 	// range-type features (width, height, aspect-ratio, resolution) accept "=".
-	rangeFields := strings.Fields(body)
+	rangeFields := cssViewportRangeFields(body)
 	for i := range rangeFields {
 		rangeFields[i] = cssViewportDeviceFeatureAlias(rangeFields[i])
 	}
