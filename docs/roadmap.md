@@ -16876,3 +16876,10 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Group coverage in the existing `raster_test.go`.
 - [ ] User-local full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
+
+
+### Follow-up — Correct zero-area corner clip suppression (2026-12-24)
+
+- [x] Root cause: generic clip intersection did not guarantee an empty result for zero-area clips.
+- [x] Explicitly skip a border-corner paint command when a non-sentinel clip has zero width or zero height.
+- [ ] User-local full-suite verification pending.
