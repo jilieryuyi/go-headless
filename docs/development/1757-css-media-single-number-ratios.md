@@ -31,3 +31,7 @@ go test ./... -count=1 -v -timeout 300s
 ## Reference
 
 - [CSS Values and Units Level 4 — Ratios](https://www.w3.org/TR/css-values-4/#ratios)
+
+## Follow-up correction
+
+A later full-suite run exposed an incorrect expected value for `(aspect-ratio >= 1)` at an 800×600 viewport. The correct result is true because 800/600 = 1.333…. The test expectation was corrected in Stage 1759; the production evaluator was not changed.
