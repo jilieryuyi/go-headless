@@ -112,6 +112,76 @@ func TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder(t *testin
 	}
 }
 
+func TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure(t *testing.T) {
+	started := make(chan string, 2)
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseImports := func() { releaseOnce.Do(func() { close(release) }) }
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body>ready</body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`@import url("/first.css"); @import url("/second.css");`))
+		case "/first.css", "/second.css":
+			started <- r.URL.Path
+			select {
+			case <-release:
+			case <-r.Context().Done():
+				return
+			}
+			if r.URL.Path == "/first.css" {
+				http.Error(w, "missing stylesheet", http.StatusNotFound)
+				return
+			}
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte("p { color: red; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	defer releaseImports()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	var observed []string
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request != nil && request.URL != nil && strings.HasSuffix(request.URL.Path, ".css") {
+			observed = append(observed, request.URL.Path)
+		}
+	})
+	navigationDone := make(chan error, 1)
+	go func() { navigationDone <- page.Navigate(context.Background(), server.URL) }()
+	for i := 0; i < 2; i++ {
+		select {
+		case <-started:
+		case <-time.After(2 * time.Second):
+			releaseImports()
+			t.Fatal("sibling CSS imports did not both start")
+		}
+	}
+	releaseImports()
+	select {
+	case navErr := <-navigationDone:
+		if navErr == nil || !strings.Contains(navErr.Error(), "first.css") {
+			t.Fatalf("Navigate error = %v, want first.css failure", navErr)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("navigation did not stop after sibling CSS imports completed")
+	}
+	if got, want := strings.Join(observed, ","), "/root.css,/first.css,/second.css"; got != want {
+		t.Fatalf("CSS OnRequest order after sibling failure = %q, want %q", got, want)
+	}
+}
+
 func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T) {
 	importsRelease := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
