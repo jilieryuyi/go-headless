@@ -780,6 +780,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 	parts := make([]string, 0, 2)
 	start, depth := 0, 0
 	var quote byte
+	previousWhitespace := false
 	for i := 0; i < len(raw); i++ {
 		ch := raw[i]
 		if ch == '\\' {
@@ -788,6 +789,9 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 				return nil, false
 			}
 			i = next - 1
+			// Escaped newlines and hexadecimal-escape terminators are
+			// consumed as part of the escape, not as token whitespace.
+			previousWhitespace = false
 			continue
 		}
 		if quote != 0 {
@@ -801,10 +805,12 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 		}
 		if next, comment := skipCSSComment(raw, i); comment {
 			i = next - 1
+			previousWhitespace = false
 			continue
 		}
 		if ch == '"' || ch == '\'' {
 			quote = ch
+			previousWhitespace = false
 			continue
 		}
 		switch ch {
@@ -817,6 +823,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 			depth--
 		}
 		if depth != 0 {
+			previousWhitespace = isCSSMediaWhitespace(ch)
 			continue
 		}
 		matched := false
