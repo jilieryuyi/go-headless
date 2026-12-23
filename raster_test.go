@@ -3304,3 +3304,41 @@ func TestParseRasterPerceptualAlphaIndependence(t *testing.T) {
 	}
 }
 
+// TestParseRasterPerceptualIndividualNoneComponents verifies that each individual missing perceptual component
+// resolves the same way as an explicit zero component in this raster parser.
+func TestParseRasterPerceptualIndividualNoneComponents(t *testing.T) {
+	pairs := []struct {
+		name string
+		missing string
+		zero string
+	}{
+		{name: "Lab/lightness", missing: "lab(none 24 -18)", zero: "lab(0 24 -18)"},
+		{name: "Lab/a", missing: "lab(58 none -18)", zero: "lab(58 0 -18)"},
+		{name: "Lab/b", missing: "lab(58 24 none)", zero: "lab(58 24 0)"},
+		{name: "LCH/lightness", missing: "lch(none 30 37deg)", zero: "lch(0 30 37deg)"},
+		{name: "LCH/chroma", missing: "lch(58 none 37deg)", zero: "lch(58 0 37deg)"},
+		{name: "LCH/hue", missing: "lch(58 30 none)", zero: "lch(58 30 0deg)"},
+		{name: "OKLab/lightness", missing: "oklab(none 0.08 -0.04)", zero: "oklab(0 0.08 -0.04)"},
+		{name: "OKLab/a", missing: "oklab(0.62 none -0.04)", zero: "oklab(0.62 0 -0.04)"},
+		{name: "OKLab/b", missing: "oklab(0.62 0.08 none)", zero: "oklab(0.62 0.08 0)"},
+		{name: "OKLCH/lightness", missing: "oklch(none 0.09 217deg)", zero: "oklch(0 0.09 217deg)"},
+		{name: "OKLCH/chroma", missing: "oklch(0.62 none 217deg)", zero: "oklch(0.62 0 217deg)"},
+		{name: "OKLCH/hue", missing: "oklch(0.62 0.09 none)", zero: "oklch(0.62 0.09 0deg)"},
+	}
+	for _, pair := range pairs {
+		t.Run(pair.name, func(t *testing.T) {
+			got, err := parseRasterColor(pair.missing)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", pair.missing, err)
+			}
+			want, err := parseRasterColor(pair.zero)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", pair.zero, err)
+			}
+			if got != want {
+				t.Errorf("missing component result %#v differs from explicit-zero result %#v", got, want)
+			}
+		})
+	}
+}
+
