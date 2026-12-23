@@ -1510,7 +1510,14 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 				// append the following comparison operator to the same token.
 				terminatedByWhitespace := i+1 < len(raw) && isCSSHexDigit(raw[i+1]) && next > i+1 && isCSSMediaWhitespace(raw[next-1])
 				i = next
-				if terminatedByWhitespace { break }
+				// The whitespace terminates the hexadecimal escape, not the
+				// identifier. Continue the same token when another name code
+				// point (or escape) follows; stop before a range operator or
+				// dimension separator so it remains a distinct token.
+				if terminatedByWhitespace && (i >= len(raw) ||
+					(raw[i] != '\\\\' && !isCSSMediaIdentifierContinuation(raw[i]))) {
+					break
+				}
 				continue
 			}
 			i++
