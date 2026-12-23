@@ -7864,7 +7864,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Recognize whitespace after comments when checking the right boundary of `and`.
 - [x] Reject unterminated comments in the media scanner.
 - [x] Add regression cases to the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1749 is locally verified (2026-12-23).
 - Root cause: comment skipping discarded preceding whitespace state, the right-boundary check inspected only the immediate raw byte, and an unterminated comment could be accepted as balanced input.
 - Fix: preserve logical whitespace through removed comments, scan past comments for the conjunction's right boundary, and require a closing `*/`.
 - Direct `main`; ignore all CI results.
@@ -7873,5 +7873,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1750 — Remove CSS comments before media-query token parsing (2026-12-23)
+
+- [x] Add a lexical comment-removal pass before media type and modifier parsing.
+- [x] Preserve token adjacency: comments are removed without injecting whitespace.
+- [x] Keep escaped comment markers and comment-like text inside quoted strings intact.
+- [x] Reject unterminated comments, invalid escapes, and unterminated strings.
+- [x] Add grouped media-type/modifier and viewport regressions to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: apply CSS comment-removal semantics consistently to the complete media-query parser, not only to the conjunction scanner.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport|TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
