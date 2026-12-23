@@ -13424,3 +13424,57 @@ func TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImportPaths(t *t
 		t.Fatal("document did not commit after resolving escaped reserved characters in CSS import paths")
 	}
 }
+
+
+func TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPath(t *testing.T) {
+	var mainHits, themedHits, paletteHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch {
+		case r.URL.Path == "/assets/css/main.css" && r.URL.Query().Get("version") == "42":
+			mainHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("nested.css?theme=dark");`))
+		case r.URL.Path == "/assets/css/nested.css" && r.URL.Query().Get("theme") == "dark":
+			themedHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("?palette=warm");`))
+		case r.URL.Path == "/assets/css/nested.css" && r.URL.Query().Get("palette") == "warm":
+			paletteHits.Add(1)
+			_, _ = w.Write([]byte("p { color: sienna; }"))
+		case r.URL.Path == "/" :
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case r.URL.Path == "/root.css":
+			_, _ = w.Write([]byte(`@import url("/assets/css/main.css?version=42");`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with query-only nested CSS import: %v", err)
+	}
+	if got := mainHits.Load(); got != 1 {
+		t.Fatalf("query-bearing main stylesheet request count = %d, want 1", got)
+	}
+	if got := themedHits.Load(); got != 1 {
+		t.Fatalf("themed nested stylesheet request count = %d, want 1", got)
+	}
+	if got := paletteHits.Load(); got != 1 {
+		t.Fatalf("query-only palette stylesheet request count = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving a query-only CSS import")
+	}
+}
