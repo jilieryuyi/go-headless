@@ -16562,6 +16562,16 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 
 - [x] Navigate a local HTTP page and render it with matching SFNT shaper and rasterizer.
 - [x] Decode screenshot PNG and check for rendered glyph pixels.
-- [ ] User-local full-suite validation.
+- [x] User reports full-suite validation passed for page screenshot integration.
 - [ ] Continue font selection and broader shaping.
 - [x] Keep tests in font_test.go; work on main, ignore CI.
+
+## Milestone 3 increment — ordered whole-run font selection
+
+- [x] Record user-reported full-suite pass for SFNT page screenshot integration.
+- [x] Add SelectSFNTFont for ordered whole-run Unicode coverage selection.
+- [x] Reject missing glyphs, invalid UTF-8 and invalid candidates; handle empty text.
+- [x] Group regression tests in font_test.go.
+- [ ] User-local full-suite validation of selection.
+- [ ] Implement per-run fallback and complex shaping separately.
+- [x] Work on main; ignore CI.
