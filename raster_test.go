@@ -2149,3 +2149,75 @@ func TestParseRasterLabOKLCHNegativeChromaAndLightnessClamping(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterPerceptualGamutBoundaryContinuity verifies that tiny
+// component changes and hue wraparound do not cause visible channel jumps.
+func TestParseRasterPerceptualGamutBoundaryContinuity(t *testing.T) {
+	type sample struct {
+		name string
+		inputs []string
+	}
+	cases := []sample{
+		{
+			name: "lab-a-axis",
+			inputs: []string{
+				"lab(60 149.9999 0)",
+				"lab(60 150 0)",
+				"lab(60 150.0001 0)",
+				"lch(60 150 0deg)",
+			},
+		},
+		{
+			name: "lab-hue-wrap",
+			inputs: []string{
+				"lch(60 150 359.9999deg)",
+				"lch(60 150 0deg)",
+				"lch(60 150 0.0001deg)",
+			},
+		},
+		{
+			name: "oklab-a-axis",
+			inputs: []string{
+				"oklab(0.6 0.4999999 0)",
+				"oklab(0.6 0.5 0)",
+				"oklab(0.6 0.5000001 0)",
+				"oklch(0.6 0.5 0deg)",
+			},
+		},
+		{
+			name: "oklab-hue-wrap",
+			inputs: []string{
+				"oklch(0.6 0.5 359.99999deg)",
+				"oklch(0.6 0.5 0deg)",
+				"oklch(0.6 0.5 0.00001deg)",
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			colors := make([]color.RGBA, 0, len(tc.inputs))
+			for _, input := range tc.inputs {
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				colors = append(colors, got)
+			}
+			for i := 1; i < len(colors); i++ {
+				previous := []uint8{colors[i-1].R, colors[i-1].G, colors[i-1].B}
+				current := []uint8{colors[i].R, colors[i].G, colors[i].B}
+				for channel := range previous {
+					delta := int(current[channel]) - int(previous[channel])
+					if delta < -1 || delta > 1 {
+						t.Errorf("adjacent samples %q and %q jump by %d in channel %d: %#v -> %#v",
+							tc.inputs[i-1], tc.inputs[i], delta, channel, colors[i-1], colors[i])
+					}
+				}
+				if colors[i].A != colors[0].A {
+					t.Errorf("alpha changed between adjacent samples: %d -> %d", colors[0].A, colors[i].A)
+				}
+			}
+		})
+	}
+}
