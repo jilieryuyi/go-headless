@@ -1564,7 +1564,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	// separators. Decoding a complete range expression would consume the
 	// whitespace terminator of an escaped dimension unit and join the unit
 	// to its following comparison operator before range tokenization.
-	if !strings.ContainsAny(body, " \\t\\r\\n\\f<>:=()") {
+	if !strings.ContainsAny(body, " \t\r\n\f<>:=()") {
 		if decoded, ok := decodeCSSIdentifier(body); ok {
 			body = strings.ToLower(decoded)
 		}
@@ -1846,7 +1846,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	// separators. Decoding a complete range expression would consume the
 	// whitespace terminator of an escaped dimension unit and join the unit
 	// to its following comparison operator before range tokenization.
-	if !strings.ContainsAny(body, " \\t\\r\\n\\f<>:=()") {
+	if !strings.ContainsAny(body, " \t\r\n\f<>:=()") {
 		if decoded, ok := decodeCSSIdentifier(body); ok {
 			body = strings.ToLower(decoded)
 		}
