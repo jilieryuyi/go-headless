@@ -5782,3 +5782,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** Committed to main; awaiting user-local full-suite verification.
 - **Known scope limit:** `calc()`, CSS lengths beyond px, and full 3/4-value position syntax remain unsupported.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2089 — Correct overflow raster assertion outside the parent's border box
+
+- **Failure:** `TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox` sampled pixel (30,15), where the parent's border box ended at x=30. The transparent result was correct for that fixture; it did not demonstrate that descendant paint had overwritten parent content outside the overflow clip.
+- **Fix:** Give the parent a 5px right border while keeping the overflow padding box unchanged, then sample (32,15), a pixel inside the parent's border but outside the descendant clip.
+- **Coverage:** Retain the exact descendant clip intersection assertion and verify blue inside the clip and red parent paint outside it. Keep the test in `display_list_test.go`.
+- **Status:** Test fixture/assertion correction committed to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
