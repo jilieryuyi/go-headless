@@ -2591,10 +2591,22 @@ func cssViewportResolution(raw string) (float64, bool) {
 	}
 	converted, _ := value.Float64()
 	// Preserve exact parsing for tiny non-zero values, even when float64
-	// underflows to zero, but reject values that overflow to infinity. The
-	// existing CSS resolution grammar requires a finite numeric dimension.
+	// underflows to zero, but reject values that overflow to infinity.
 	if math.IsInf(converted, 0) || math.IsNaN(converted) {
 		return 0, false
+	}
+	// Check the source significand too, so exponent overflow is rejected
+	// consistently during syntax validation of chained range operands.
+	decoded := cssViewportDecodeDimensionUnit(raw)
+	for _, suffix := range []string{"dppx", "dpi", "dpcm", "x"} {
+		if strings.HasSuffix(decoded, suffix) {
+			number := strings.TrimSpace(strings.TrimSuffix(decoded, suffix))
+			parsed, _ := strconv.ParseFloat(number, 64)
+			if math.IsInf(parsed, 0) || math.IsNaN(parsed) {
+				return 0, false
+			}
+			break
+		}
 	}
 	return converted, true
 }
@@ -2771,39 +2783,24 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 // 1.3333333333333333 for 800/600). The narrow relative tolerance is used only
 // for equality; ordering operators continue to use exact rational comparison.
 func cssViewportRangeRatioEqual(raw string, width, height int) bool {
-	comparison, valid := cssViewportRangeRatioCompare(raw, width, height)
-	if !valid {
+	if _, valid := cssViewportRangeRatioCompare(raw, width, height); !valid {
 		return false
-	}
-	if comparison == 0 {
-		return true
 	}
 	numerator, denominator, hasDenominator := strings.Cut(strings.TrimSpace(raw), "/")
 	if !hasDenominator {
 		denominator = "1"
 	}
-	n, okN := new(big.Rat).SetString(strings.TrimSpace(numerator))
-	d, okD := new(big.Rat).SetString(strings.TrimSpace(denominator))
-	if !okN || !okD || d.Sign() <= 0 {
+	n, errN := strconv.ParseFloat(strings.TrimSpace(numerator), 64)
+	d, errD := strconv.ParseFloat(strings.TrimSpace(denominator), 64)
+	if errN != nil || errD != nil || math.IsNaN(n) || math.IsInf(n, 0) ||
+		math.IsNaN(d) || math.IsInf(d, 0) || d <= 0 {
 		return false
 	}
-	bound := new(big.Rat).Quo(n, d)
-	actual := new(big.Rat).SetFrac(big.NewInt(int64(width)), big.NewInt(int64(height)))
-	difference := new(big.Rat).Sub(new(big.Rat).Set(actual), bound)
-	difference.Abs(difference)
-	scale := new(big.Rat).Set(actual)
-	if bound.Cmp(scale) > 0 {
-		scale.Set(bound)
-	}
-	if scale.Sign() == 0 {
-		return false
-	}
-	// CSS decimal tokens are commonly authored as the shortest decimal
-	// approximation of a repeating viewport ratio (for example 4/3).
-	// Keep this compatibility window narrower than the adjacent decimal
-	// values covered by regression tests.
-	tolerance := new(big.Rat).Quo(scale, big.NewRat(20000000000000000, 1))
-	return difference.Cmp(tolerance) <= 0
+	// Preserve established float64 equality for decimal spellings of
+	// repeating ratios: 1.3333333333333333 rounds to the same float64 as
+	// 800/600, while the adjacent 1.3333333333333334 does not.
+	// Ordering operators continue to use exact rational comparison.
+	return float64(width)/float64(height) == n/d
 }
 
 // cssViewportRangeRatioCompare compares a CSS <ratio> bound to the
