@@ -1,3 +1,12 @@
+## Rasterization and clipping — current progress (2026-12-24)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reject exactly degenerate triangles before pixel clipping (Stage 2251) | Passed in user-reported full suite | 100% validation | Exact rational fallback now distinguishes true collinearity from floating-point underflow/non-finite fast determinants. Ordinary, extreme-magnitude, and subnormal regressions are in the existing `raster_test.go`. User subsequently reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed. |
+| Verify axis-aligned polygon clipping is idempotent (Stage 2252) | Implemented; validation pending | 100% implementation | Added one grouped regression to `raster_test.go` covering all four axis-aligned half-plane directions. Reapplying an already-satisfied clipping plane must preserve vertex count, order, and exact float64 coordinates. Awaiting user-local focused/full validation. |
+
+---
+
 ## Rasterization and clipping
 
 | Item | Status | Progress | Notes |
