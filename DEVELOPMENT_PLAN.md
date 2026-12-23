@@ -10944,6 +10944,13 @@ go test ./... -count=1 -v -timeout 300s
 - Keep the correction in the existing `page_pipeline_test.go`; no new test file.
 
 
+
+
+### Stage 1920 follow-up 3 — Keep escaped punctuation assertions lexical (2026-12-23)
+
+- [x] Correct the remaining escaped-comma/parentheses assertion to expect the original raw CSS source spelling. `splitCSSMediaTopLevel` is a lexical splitter and preserves source slices; it does not decode CSS identifiers or escapes.
+- [x] Keep the correction in `page_pipeline_test.go`; no production parser change and no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
 ### Stage 1920 follow-up 2 — Correct escaped-token and nested-group assertions (2026-12-23)
 
 - [x] Correct the nested-comment expected segment to retain both structural closing parentheses.
