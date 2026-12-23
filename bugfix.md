@@ -5910,3 +5910,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add a fractional-coordinate, half-alpha regression to the existing `raster_test.go`; no new test file.
 - **Status:** Implementation and regression committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2103 — Oversized ClipRect could expand raster paint area
+
+- **Problem:** The rasterizer treated a positive `ClipRect` as a replacement for `Rect`. A malformed or caller-supplied clip larger than the original command geometry could therefore paint outside the command's intended area.
+- **Fix:** Intersect `Rect` and `ClipRect` before raster bounds calculation. The clip now only narrows paint geometry, consistent with the display-list contract.
+- **Coverage:** Add grouped background and solid-border tests with a clip larger than the command rectangle; assert pixels outside the original rectangle remain transparent. Reuse `raster_test.go`.
+- **Status:** Implementation and tests committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
