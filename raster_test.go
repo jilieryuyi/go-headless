@@ -1255,3 +1255,30 @@ func TestParseRasterColorFunctionPercentTransferBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterColorFunctionNegativeTransferExtension verifies that negative
+// encoded components use each RGB space's extended-range transfer behavior
+// before conversion to sRGB and final output-gamut clipping.
+func TestParseRasterColorFunctionNegativeTransferExtension(t *testing.T) {
+	for _, tc := range []struct {
+		space string
+		input string
+		want  color.RGBA
+	}{
+		{"display-p3", "color(display-p3 -0.1 0.5 0.2 / 75%)", color.RGBA{G: 130, B: 38, A: 191}},
+		{"a98-rgb", "color(a98-rgb -0.1 0.5 0.2 / 75%)", color.RGBA{G: 129, B: 41, A: 191}},
+		{"prophoto-rgb", "color(prophoto-rgb -0.1 0.5 0.2 / 75%)", color.RGBA{G: 161, B: 39, A: 191}},
+		{"rec2020", "color(rec2020 -0.1 0.5 0.2 / 75%)", color.RGBA{G: 148, B: 54, A: 191}},
+	} {
+		t.Run(tc.space, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
