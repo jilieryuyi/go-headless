@@ -12320,3 +12320,58 @@ func TestNavigateStopsRecursiveCSSImportCycles(t *testing.T) {
 		t.Fatal("document did not commit after cyclic CSS import was skipped")
 	}
 }
+
+
+func TestNavigateStopsRedirectedCSSImportCycle(t *testing.T) {
+	var rootHits, redirectHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			rootHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/alias.css"); body { color: black; }`))
+		case "/alias.css":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/root.css", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	var observed []string
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request != nil && request.URL != nil && strings.HasSuffix(request.URL.Path, ".css") {
+			observed = append(observed, request.URL.Path)
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := rootHits.Load(); got != 1 {
+		t.Fatalf("root stylesheet fetch count = %d, want 1", got)
+	}
+	if got := redirectHits.Load(); got != 1 {
+		t.Fatalf("redirected import fetch count = %d, want 1", got)
+	}
+	if len(observed) < 1 || observed[0] != "/root.css" {
+		t.Fatalf("CSS OnRequest sequence = %v, want root stylesheet first", observed)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after redirected CSS import cycle was skipped")
+	}
+}
