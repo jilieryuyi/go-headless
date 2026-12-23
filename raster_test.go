@@ -9752,3 +9752,54 @@ func TestRasterPolygonAxisClippingIsIdempotent(t *testing.T) {
 		})
 	}
 }
+
+// TestRasterExactClippedPolygonAreaIsTranslationInvariant verifies that
+// rational area accumulation is unchanged by a large common coordinate offset.
+func TestRasterExactClippedPolygonAreaIsTranslationInvariant(t *testing.T) {
+	const offset = float64(1 << 40)
+	local := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 1.5, Y: 0},
+		{X: 1.5, Y: 1},
+		{X: 0, Y: 1},
+	}
+	localPlanes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.25, keepGreater: true},
+		{axis: 0, boundary: 1.25, keepGreater: false},
+		{axis: 1, boundary: 0.125, keepGreater: true},
+		{axis: 1, boundary: 0.875, keepGreater: false},
+	}
+	const want = 0.75
+	if got := rasterExactClippedPolygonArea(local, localPlanes); got != want {
+		t.Fatalf("local exact area = %.17g, want %.17g", got, want)
+	}
+
+	translated := make([]PaintPoint, len(local))
+	for i, point := range local {
+		translated[i] = PaintPoint{X: point.X + offset, Y: point.Y - offset}
+	}
+	translatedPlanes := append([]rasterExactClipPlane(nil), localPlanes...)
+	for i := range translatedPlanes {
+		if translatedPlanes[i].axis == 0 {
+			translatedPlanes[i].boundary += offset
+		} else {
+			translatedPlanes[i].boundary -= offset
+		}
+	}
+	for rotation := range translated {
+		for _, reverse := range []bool{false, true} {
+			points := make([]PaintPoint, len(translated))
+			for i := range points {
+				points[i] = translated[(rotation+i)%len(translated)]
+			}
+			if reverse {
+				for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+					points[left], points[right] = points[right], points[left]
+				}
+			}
+			if got := rasterExactClippedPolygonArea(points, translatedPlanes); got != want {
+				t.Errorf("rotation %d, reverse %v: translated exact area = %.17g, want %.17g", rotation, reverse, got, want)
+			}
+		}
+	}
+}
