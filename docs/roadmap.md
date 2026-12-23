@@ -16082,3 +16082,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Progress:** Fix committed; local validation pending.
+
+
+# Stage 1938 — CSS range equality rounding and finite resolution validation (2026-12-23)
+
+- [x] Use float64-rounded equality only for aspect-ratio equality compatibility; preserve exact rational ordering operators.
+- [x] Explicitly reject overflowed resolution dimensions in syntax checks, including chained comparisons, without rejecting tiny underflowing non-zero values.
+- [x] Reuse existing grouped page_pipeline_test.go cases; no test file added.
+- [ ] Await user local focused/full test output; no Go tests run remotely.
+- [x] Ignore CI completely.
+
+**Progress:** Fix committed; local validation pending.
