@@ -5752,3 +5752,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Compatibility:** Both old seven-argument and new eight-argument calls compile without changing the navigation pipeline's shared-cache behavior.
 - **Status:** Compatibility fix committed to main; local checkout must pull the latest main before retesting.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2087 — Correct CSS repeat-y raster expectation
+
+- **Failure:** `TestRasterizeCSSBackgroundRepeatModes/repeat-y` expected pixels at horizontal positions outside the intrinsic image width to be painted.
+- **Standards check:** CSS `repeat-y` repeats only along the vertical axis; the horizontal axis is `no-repeat`. With a 1×1 tile at the background origin, only x=0 is painted, while y=0 and y=1 are both painted.
+- **Fix:** Correct the grouped raster test matrix in the existing `display_list_test.go`; no production raster change is appropriate because the current axis clipping behavior matches CSS.
+- **Status:** Test expectation correction committed; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
