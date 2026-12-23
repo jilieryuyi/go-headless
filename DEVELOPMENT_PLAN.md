@@ -17408,3 +17408,17 @@ Implementation progress: 100% test implementation. The new regression adds 504 o
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression now checks 10,332 ownership decisions (41 exponents × seven interior samples × 36 permutation pairs), up from 4,428 decisions with three samples. The additional samples cover odd and half-step positions that were not exercised by the prior even-step checks. Validation remains pending until the user reports local test results.
+
+
+## Stage 2367 — Verify every interior sample on translated ULP shared edges (2026-12-24)
+
+- [x] Extend the translated sloped-edge regression from three samples to all seven strict-interior ULP steps of its eight-step edge.
+- [x] Cover positive and negative translations at binary exponents -500 through 500 in increments of 25.
+- [x] Derive each edge step from the representable ULP at the translated center.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles at every sample.
+- [x] Require exactly one triangle to own every translated shared-edge interior sample.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The translated regression now checks 20,664 ownership decisions (41 exponents × two signs × seven interior ULP samples × 36 permutation pairs), up from 8,856 decisions with three samples. This complements Stage 2366 by checking the same complete edge partition after translation to positive and negative binade locations. Validation remains pending until the user reports local test results.
