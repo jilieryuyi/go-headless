@@ -141,7 +141,7 @@ func TestFormatTextRunsPreLinePreservesConsecutiveSegmentBreaks(t *testing.T) {
 func TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks(t *testing.T) {
 	style := textStyle("break-spaces", "black")
 	got := FormatTextRuns([]TextRun{{
-		Text:  "a  	b\\n c",
+		Text:  "a  	b\n c",
 		Style: style,
 	}})
 	want := []InlineTextItem{
