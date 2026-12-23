@@ -16779,21 +16779,34 @@ Implementation progress: adds asymmetric partitions instead of equal quadrants. 
 - [x] Verify all four analytically unequal cell areas and total area conservation.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: adds a triangle-specific partition regression. The clipping grid intersects the triangle's axis-aligned edges and diagonal, while outer constraints deliberately coincide with original edges and vertices. Repeated inclusive constraints ensure boundary-coincident vertices are retained without losing or double-counting positive area.
+Implementation progress: adds a triangle-specific partition regression. The clipping grid intersects the triangle's axis-aligned edges and diagonal, while outer constraints deliberately coincide with original edges and vertices. Repeated inclusive constraints ensure boundary-coincident vertices are retained without losing or double-counting positive area. Verified by the user's subsequent successful full-suite run.
 
 
 ## Stage 2321 — Verify clipping-plane order and duplicate-constraint invariance (2026-12-24)
 
 - [x] Add a slanted-triangle clipping case with analytically known intersection area.
-- [x] Exercise all 360 unique orders of four distinct planes plus two duplicate constraints.
+- [x] Exercise all 180 unique orders of four distinct planes plus two duplicate constraints.
 - [x] Check both polygon winding directions.
 - [x] Assert every ordering returns the same exact area.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a permutation-invariance regression for sequential Sutherland–Hodgman clipping. Four distinct axis-aligned constraints include two repeated copies, producing 180 unique multiset permutations (6!/(2!·2!)). Every ordering must retain the expected intersection area for either winding direction. The permutation-count assertion is aligned with the actual number of unique orders. Verified by the user's subsequent successful full-suite run.
+
+
+## Stage 2322 — Verify all distinct clipping-plane permutations (2026-12-24)
+
+- [x] Add an axis-aligned rectangle with four distinct clipping planes.
+- [x] Exercise all 24 permutations without duplicate constraints.
+- [x] Verify the exact rectangular intersection area for every order.
+- [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: adds a permutation-invariance regression for sequential Sutherland–Hodgman clipping. The same axis-aligned constraints, including repeated copies of two planes, are applied in every unique order to a slanted triangle. Each ordering must retain the analytically expected intersection area for either winding direction.
+Implementation progress: complements the duplicate-constraint permutation case with a minimal four-distinct-plane case. This isolates order dependence from duplicate elimination and checks all 4! processing orders against the exact area of the resulting rectangle.
 
