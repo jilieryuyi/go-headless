@@ -5734,3 +5734,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add grouped raster tests in existing `display_list_test.go`; no new test file.
 - **Status:** Implementation committed to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2085 — Update parser checkpoint test call sites
+
+- **Problem:** `handleParserBlockingCheckpoint` gained the stylesheet source-segment cache parameter for preserving nested `@import` URL provenance, but two direct test invocations still used the old function signature. The package test binary therefore failed to compile.
+- **Fix:** Pass an initialized stylesheet-segment cache in the dependency-loading test and `nil` in the stylesheet-failure test, where no import expansion cache is needed.
+- **Coverage:** Update both existing call sites in `page_pipeline_test.go`; no new test file and no production behavior change.
+- **Status:** Compile fix committed to main; awaiting user-local test feedback.
+- **CI:** Ignored completely as requested.
