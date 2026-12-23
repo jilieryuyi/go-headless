@@ -14407,6 +14407,15 @@ Implementation commits: `b38e2bf` (edge-offset parsing), `92d8b43` (percentage e
 
 Implementation progress: 100%; validation: pending user execution.
 
+## Stage 2135 — Correct background clip initial value and geometry regression (2026-12-23)
+- [x] Add CSS initial values: `background-clip: border-box` and `background-origin: padding-box`.
+- [x] Keep the parent background paint assertion aligned with the CSS border-box initial clip.
+- [x] Confirm the explicit padding-box regression expects the border-inset origin `(2px, 2px)`.
+- [ ] Await user-run full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
 ## Stage 2134 — Multi-layer background clip list matching (2026-12-23)
 - [x] Resolve background-color clipping from the final background image layer's repeated background-clip list entry.
 - [x] Preserve border-box initial clipping when no explicit background-clip is present.
