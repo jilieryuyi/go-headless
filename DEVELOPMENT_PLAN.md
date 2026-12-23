@@ -16884,7 +16884,21 @@ Implementation progress: the Stage 2326 regression covered a thin X interval onl
 - [x] Exercise all 24 clipping-plane orders for every axis/start/winding combination.
 - [x] Assert the exact analytic positive area in every case.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the axis-symmetry regression so the same square is supplied from every cyclic start vertex. This isolates any accidental dependency on the polygon's first vertex while preserving the one-ULP strip, both windings, and all clipping-plane permutations. Verified by the user's subsequent successful full-suite run.
+
+
+## Stage 2329 — Verify negative-coordinate ULP-thin intersections (2026-12-24)
+
+- [x] Add one-ULP-wide clipping strips immediately above a negative coordinate.
+- [x] Cover both X and Y thin axes.
+- [x] Check both polygon winding directions and all four cyclic starting vertices.
+- [x] Exercise all 24 clipping-plane orders per combination.
+- [x] Assert the exact analytic positive area.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: extends the axis-symmetry regression so the same square is supplied from every cyclic start vertex. This isolates any accidental dependency on the polygon's first vertex while preserving the one-ULP strip, both windings, and all clipping-plane permutations. The user's latest successful full-suite report validates Stage 2327; Stage 2328 is awaiting its own verification.
+Implementation progress: adds a negative-coordinate counterpart to Stage 2328. The strip spans adjacent representable values around -0.5, while the orthogonal interval has exact unit length. This checks sign-sensitive floating-point spacing without changing the exact clipping implementation.
