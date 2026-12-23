@@ -18699,10 +18699,9 @@ func TestLayoutInlineImageHonorsSingleHTMLDimensionAttribute(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			doc, err := parseDocument(strings.NewReader("<html><head><style>html,body{margin:0}</style></head><body><img " + tc.attributes + " src='/not-decoded.png'></body></html>"))
 			if err != nil { t.Fatal(err) }
-			imageNode := findFirst(doc.root, func(node *xhtml.Node) bool {
-				return node.Type == xhtml.ElementNode && strings.EqualFold(node.Data, "img")
-			})
-			if imageNode == nil { t.Fatal("parsed image element is missing") }
+			images := doc.GetElementsByTagName("img")
+			if len(images) != 1 { t.Fatalf("parsed image elements = %d, want 1", len(images)) }
+			imageNode := images[0].node
 			if tc.wantWidth != 320 && htmlImageAttributeDimension(imageNode, "width") != tc.wantWidth {
 				t.Fatalf("parsed HTML width attribute = %v, want %v", htmlImageAttributeDimension(imageNode, "width"), tc.wantWidth)
 			}
