@@ -5123,3 +5123,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 
 
 | BF-059 | `TestNavigateCSSImportMediaUsesViewport` | The test HTTP handler increments a shared request-hit map while CSS imports are fetched concurrently, causing `fatal error: concurrent map writes`. Protect both handler writes and post-navigation reads with one mutex; production resource-loading concurrency remains unchanged. | Test-side synchronization added; focused/full validation pending |
+
+
+### BF-191 — Nested media `and`/`or` operators rejected at parenthesis boundaries
+
+- **Reported failures:** `TestCSSViewportNestedMediaConditionOperatorPrecedence/comments_separate_nested_conjunction_and_disjunction` and `comments_preserve_second_disjunction_alternative` returned false for otherwise valid nested conditions.
+- **Root cause:** `splitCSSMediaTopLevel` required whitespace on both sides of `and`/`or`. After CSS comments are removed, parentheses themselves delimit the operator tokens; requiring whitespace rejected valid forms such as `(feature)and(feature)` and `(feature)or(feature)`.
+- **Fix:** Treat a closing parenthesis as a valid left token boundary and an opening parenthesis as a valid right token boundary. Keep identifier boundaries strict so merged identifiers such as `screenand` remain invalid.
+- **Coverage:** Extend the existing `TestCSSViewportNestedMediaConditionOperatorPrecedence` matrix with adjacent-parenthesis cases. No new test file.
+- **Validation:** Awaiting user focused/full test results; no pass claimed.
+- **CI:** Ignored completely.
+- **Production commit:** `ed5736ddf1a575288d9b252885d8a153a4eff6ba`.
