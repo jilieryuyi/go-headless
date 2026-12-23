@@ -13703,3 +13703,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestParseRasterHueLargeFiniteUnits|TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2087 — Preserve the neutral axis across RGB color spaces (2026-12-23)
+
+- [x] Add grouped neutral-axis tests for sRGB, linear sRGB, Display P3, A98 RGB, ProPhoto RGB, and Rec. 2020.
+- [x] Cover dark, low, middle, high, and full-scale neutral inputs.
+- [x] Allow at most one byte of channel spread for floating-point matrix rounding.
+- [x] Reuse `raster_test.go`; no new test file or production change.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression tests committed; local execution pending.
+
+```powershell
+go test . -run '^TestParseRasterRGBColorSpacesPreserveNeutralAxis$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
