@@ -681,7 +681,84 @@ func stylesheetMediaApplies(raw string) bool {
 
 // stylesheetMediaAppliesForViewport evaluates media lists and a bounded,
 // deterministic subset of CSS viewport features. Unknown features fail closed.
+// cssMediaOperatorBoundariesValid checks conjunction/disjunction token
+// boundaries on the original source, before comments are removed. Removing a
+// comment first can join adjacent tokens and hide malformed operator syntax.
+func cssMediaOperatorBoundariesValid(raw string) bool {
+	if _, ok := splitCSSMediaTopLevel(raw, "and"); !ok {
+		return false
+	}
+	if _, ok := splitCSSMediaTopLevel(raw, "or"); !ok {
+		return false
+	}
+
+	var quote byte
+	for i := 0; i < len(raw); i++ {
+		ch := raw[i]
+		if ch == '\\\\' {
+			next := consumeCSSEscape(raw, i)
+			if next <= i+1 || next > len(raw) {
+				return false
+			}
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote {
+				quote = 0
+			} else if ch == '\\n' || ch == '\\r' || ch == '\\f' {
+				return false
+			}
+			continue
+		}
+		if next, comment := skipCSSComment(raw, i); comment {
+			if next < 2 || raw[next-2:next] != "*/" {
+				return false
+			}
+			i = next - 1
+			continue
+		}
+		if ch == '"' || ch == '\\'' {
+			quote = ch
+			continue
+		}
+		if ch == '(' {
+			depth, end := 1, i+1
+			var innerQuote byte
+			for ; end < len(raw) && depth > 0; end++ {
+				current := raw[end]
+				if current == '\\\\' {
+					next := consumeCSSEscape(raw, end)
+					if next <= end+1 || next > len(raw) { return false }
+					end = next - 1
+					continue
+				}
+				if innerQuote != 0 {
+					if current == innerQuote { innerQuote = 0 }
+					continue
+				}
+				if next, comment := skipCSSComment(raw, end); comment {
+					if next < 2 || raw[next-2:next] != "*/" { return false }
+					end = next - 1
+					continue
+				}
+				if current == '"' || current == '\\'' {
+					innerQuote = current
+					continue
+				}
+				if current == '(' { depth++ }
+				if current == ')' { depth-- }
+			}
+			if depth != 0 || innerQuote != 0 { return false }
+			if !cssMediaOperatorBoundariesValid(raw[i+1:end-1]) { return false }
+			i = end - 1
+		}
+	}
+	return quote == 0
+}
+
 func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
+	if !cssMediaOperatorBoundariesValid(raw) { return false }
 	var validComments bool
 	raw, validComments = removeCSSMediaComments(raw)
 	if !validComments {
