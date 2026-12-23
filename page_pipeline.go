@@ -928,11 +928,41 @@ func cssMediaWhitespaceBoundaryAfter(raw string, index int) (bool, bool) {
 // cssViewportFeatureCanEvaluate reports whether a feature is recognized,
 // syntactically valid, and has the viewport dimensions needed for evaluation.
 // It keeps query-level "not" from turning unsupported input into a match.
+
+// cssViewportDeviceFeatureAlias maps deprecated device-* media feature names
+// to the corresponding viewport feature. This renderer has no separate
+// physical-device dimensions, so device metrics follow the CSS viewport.
+func cssViewportDeviceFeatureAlias(name string) string {
+	switch name {
+	case "device-width":
+		return "width"
+	case "min-device-width":
+		return "min-width"
+	case "max-device-width":
+		return "max-width"
+	case "device-height":
+		return "height"
+	case "min-device-height":
+		return "min-height"
+	case "max-device-height":
+		return "max-height"
+	case "device-aspect-ratio":
+		return "aspect-ratio"
+	case "min-device-aspect-ratio":
+		return "min-aspect-ratio"
+	case "max-device-aspect-ratio":
+		return "max-aspect-ratio"
+	default:
+		return name
+	}
+}
+
 func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
 		return false
 	}
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	body = cssViewportDeviceFeatureAlias(body)
 	// Range-type media features also support boolean context: a bare width
 	// or height feature is true when its computed viewport value is non-zero.
 	if body == "width" {
@@ -954,6 +984,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+		name = cssViewportDeviceFeatureAlias(name)
 		switch name {
 		case "min-width", "max-width", "width":
 			_, valid := cssViewportLength(value)
@@ -1021,6 +1052,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return false
 	}
 	fields := strings.Fields(body)
+	for i := range fields {
+		fields[i] = cssViewportDeviceFeatureAlias(fields[i])
+	}
 	// Discrete integer display features (such as viewport segment counts)
 	// use colon equality, not range equality. Width/height and resolution are
 	// range-type features and do support the "=" comparison operator.
@@ -1151,6 +1185,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
 	// Media feature names and keyword values are ASCII case-insensitive.
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	body = cssViewportDeviceFeatureAlias(body)
 	// Boolean context for range-type media features tests whether the
 	// corresponding viewport dimension is non-zero.
 	if body == "width" {
@@ -1170,6 +1205,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+		name = cssViewportDeviceFeatureAlias(name)
 		if name == "orientation" {
 			if width <= 0 || height <= 0 { return false }
 			return (value == "landscape" && width > height) || (value == "portrait" && height >= width)
@@ -1275,6 +1311,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	// Discrete integer display features require colon equality. Other
 	// range-type features (width, height, aspect-ratio, resolution) accept "=".
 	rangeFields := strings.Fields(body)
+	for i := range rangeFields {
+		rangeFields[i] = cssViewportDeviceFeatureAlias(rangeFields[i])
+	}
 	if (len(rangeFields) == 3 && rangeFields[1] == "=" &&
 		(isCSSViewportSegmentFeatureToken(rangeFields[0]) || isCSSViewportSegmentFeatureToken(rangeFields[2]))) ||
 		(len(rangeFields) == 5 && isCSSViewportSegmentFeatureToken(rangeFields[2]) &&
