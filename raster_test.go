@@ -8173,3 +8173,54 @@ func TestRasterExactClippedPolygonAreaRejectsNonFiniteVertices(t *testing.T) {
 	}
 }
 
+// TestRasterExactClippedPolygonAreaHandlesExtremeFiniteCoordinates verifies
+// exact clipping and normalized-area conversion at float64 range boundaries.
+func TestRasterExactClippedPolygonAreaHandlesExtremeFiniteCoordinates(t *testing.T) {
+	max := math.MaxFloat64
+	minSubnormal := math.SmallestNonzeroFloat64
+	tests := []struct {
+		name   string
+		points []PaintPoint
+		planes []rasterExactClipPlane
+		want   float64
+	}{
+		{
+			name: "unclipped huge finite triangle saturates coverage",
+			points: []PaintPoint{{X: 0, Y: 0}, {X: max, Y: 0}, {X: 0, Y: max}},
+			want: 1,
+		},
+		{
+			name: "huge finite triangle clipped to unit square",
+			points: []PaintPoint{{X: 0, Y: 0}, {X: max, Y: 0}, {X: 0, Y: max}},
+			planes: []rasterExactClipPlane{
+				{axis: 0, boundary: 0, keepGreater: true},
+				{axis: 0, boundary: 1, keepGreater: false},
+				{axis: 1, boundary: 0, keepGreater: true},
+				{axis: 1, boundary: 1, keepGreater: false},
+			},
+			want: 0.5,
+		},
+		{
+			name: "subnormal triangle area rounds to zero",
+			points: []PaintPoint{{X: 0, Y: 0}, {X: minSubnormal, Y: 0}, {X: 0, Y: minSubnormal}},
+			want: 0,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), tc.points...)
+				if reverse {
+					for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+						points[left], points[right] = points[right], points[left]
+					}
+				}
+				got := rasterExactClippedPolygonArea(points, tc.planes)
+				if got != tc.want {
+					t.Errorf("reverse winding %v: area = %.17g, want %.17g", reverse, got, tc.want)
+				}
+			}
+		})
+	}
+}
+
