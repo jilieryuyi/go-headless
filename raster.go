@@ -364,7 +364,7 @@ func parseRasterHue(s string) (float64, error) {
 func parseRasterPercentage(s string) (float64, error) {
 	s = strings.TrimSpace(s)
 	if !strings.HasSuffix(s, "%") { return 0, errors.New("percentage required") }
-	n, err := parseRasterNumber(strings.TrimSpace(strings.TrimSuffix(s, "%")), 64)
+	n, err := parseRasterNumber(strings.TrimSuffix(s, "%"), 64)
 	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid percentage") }
 	return n / 100, nil
 }
@@ -372,7 +372,7 @@ func parseRasterPercentage(s string) (float64, error) {
 func parseRasterAlpha(s string) (uint8, error) {
 	s = strings.TrimSpace(s)
 	if strings.HasSuffix(s, "%") {
-		n, err := parseRasterNumber(strings.TrimSpace(strings.TrimSuffix(s, "%")), 64)
+		n, err := parseRasterNumber(strings.TrimSuffix(s, "%"), 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 100 { return 0, errors.New("invalid alpha") }
 		return uint8(math.Round(n * 255 / 100)), nil
 	}
