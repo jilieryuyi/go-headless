@@ -14036,6 +14036,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Compare each rendered color with its same-lightness neutral counterpart in linear sRGB.
 - [x] Assert linear-RGB distance from neutral does not decrease as chroma increases.
 - [x] Preserve opaque-alpha checks and reuse `raster_test.go`; no new test file or production-code change.
+- [x] User reported full-suite Go test passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterPerceptualChromaMonotonicity$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2110 — Perceptual color alpha independence (2026-12-23)
+
+- [x] Cover alpha parsing for Lab, LCH, OKLab, and OKLCH inputs.
+- [x] Verify zero, fractional, percentage, and fully opaque alpha values.
+- [x] Verify low/high alpha clamping does not alter converted RGB channels.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
@@ -14043,6 +14061,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterPerceptualChromaMonotonicity$' -count=1 -v
+go test . -run '^TestParseRasterPerceptualAlphaIndependence$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
