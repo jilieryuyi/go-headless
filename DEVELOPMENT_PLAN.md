@@ -7678,7 +7678,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Relax equality tolerance to 1e-10 relative to the compared ratio magnitudes.
 - [x] Keep the Stage 1724 nearby-but-unequal 1/1 regression, whose relative difference remains outside the new tolerance.
 - [x] Add the reported 1.3333333333/1 versus 800/600 case to the existing aspect-ratio table in page_test.go; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1726 is locally verified (2026-12-23).
 - Purpose: accept ordinary decimal approximations of repeating aspect ratios without restoring the old scale-insensitive absolute epsilon.
 - Reported failure: `TestStylesheetMediaAppliesForViewport` expected `(aspect-ratio: 1.3333333333/1)` to match an 800x600 viewport but received false.
 - Production change: compare relative error against 1e-10 times the larger magnitude; this accommodates the decimal rounding error (~2.5e-11 relative) while still rejecting the Stage 1724 near-equal 1/1 regression (~5e-10 relative).
@@ -7688,5 +7688,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestStylesheetMediaAppliesForViewport|TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1727 — Split CSS media lists only at top-level commas (2026-12-23)
+
+- [x] Replace naive comma splitting with a parenthesis-aware media-list scanner.
+- [x] Preserve commas inside parenthesized media features instead of treating them as alternative queries.
+- [x] Reject media lists with unmatched opening or closing parentheses.
+- [x] Add nested-comma and malformed-parenthesis regression cases to the existing page_pipeline_test.go media-query table; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: prevent malformed or unsupported feature values containing commas from accidentally creating a matching media-list alternative.
+- Production change: split only when parenthesis depth is zero; unbalanced lists fail closed.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
