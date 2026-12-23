@@ -8434,7 +8434,7 @@ func TestRasterExactClippedPolygonAreaConservesVertexAlignedGridPartitions(t *te
 			total += got
 		}
 		if total != 1 {
-			t.Errorf("reverse winding %v: unnormalized cell sum = %.17g, want 4", reverse, total)
+			t.Errorf("reverse winding %v: unnormalized cell sum = %.17g, want 1", reverse, total)
 		}
 	}
 }
