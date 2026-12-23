@@ -2088,3 +2088,64 @@ func TestParseRasterLabAndOKLabEquivalentColorSamples(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterLabOKLabGamutClipping verifies that out-of-sRGB-gamut
+// perceptual colors clip each encoded output channel at the final boundary.
+func TestParseRasterLabOKLabGamutClipping(t *testing.T) {
+	type sample struct {
+		name string
+		inputs []string
+		want color.RGBA
+	}
+	cases := []sample{
+		{name: "positive-a", inputs: []string{"lab(60 150 0)", "lch(60 150 0deg)"}, want: color.RGBA{R: 255, B: 154, A: 255}},
+		{name: "negative-a", inputs: []string{"lab(60 -150 0)", "lch(60 150 180deg)"}, want: color.RGBA{G: 188, B: 141, A: 255}},
+		{name: "positive-b", inputs: []string{"lab(60 0 150)", "lch(60 150 90deg)"}, want: color.RGBA{R: 171, G: 143, A: 255}},
+		{name: "negative-b", inputs: []string{"lab(60 0 -150)", "lch(60 150 270deg)"}, want: color.RGBA{G: 160, B: 255, A: 255}},
+		{name: "ok-positive-a", inputs: []string{"oklab(0.6 0.5 0)", "oklch(0.6 0.5 0deg)"}, want: color.RGBA{R: 255, B: 116, A: 255}},
+		{name: "ok-negative-a", inputs: []string{"oklab(0.6 -0.5 0)", "oklch(0.6 0.5 180deg)"}, want: color.RGBA{G: 196, B: 140, A: 255}},
+		{name: "ok-positive-b", inputs: []string{"oklab(0.6 0 0.5)", "oklch(0.6 0.5 90deg)"}, want: color.RGBA{R: 236, G: 47, A: 255}},
+		{name: "ok-negative-b", inputs: []string{"oklab(0.6 0 -0.5)", "oklch(0.6 0.5 270deg)"}, want: color.RGBA{R: 88, B: 255, A: 255}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, input := range tc.inputs {
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				if got != tc.want {
+					t.Errorf("parseRasterColor(%q) = %#v, want %#v", input, got, tc.want)
+				}
+			}
+		})
+	}
+}
+
+// TestParseRasterLabOKLCHNegativeChromaAndLightnessClamping checks the
+// parser's documented rasterization policy for negative chroma and lightness.
+func TestParseRasterLabOKLCHNegativeChromaAndLightnessClamping(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		input string
+		want color.RGBA
+	}{
+		{name: "lab-negative-lightness", input: "lab(-20 0 0)", want: color.RGBA{A: 255}},
+		{name: "lab-above-white-lightness", input: "lab(120 0 0)", want: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{name: "lch-negative-chroma", input: "lch(50 -20 45deg)", want: color.RGBA{R: 119, G: 119, B: 119, A: 255}},
+		{name: "oklab-negative-lightness", input: "oklab(-0.2 0 0)", want: color.RGBA{A: 255}},
+		{name: "oklab-above-white-lightness", input: "oklab(1.2 0 0)", want: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{name: "oklch-negative-chroma", input: "oklch(0.5 -0.2 45deg)", want: color.RGBA{R: 99, G: 99, B: 99, A: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
