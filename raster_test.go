@@ -7487,6 +7487,8 @@ func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixel(t *testing.T) {
 		{
 			name: "crosses left and bottom with partial triangle",
 			clip: Rect{X: -0.5, Y: 0.5, Width: 1, Height: 1},
+			// Within the pixel, the overlap is x in [0, 1/2], y in [1/2, 1],
+			// further bounded by x+y <= 1; its area is integral(1/2-x) dx = 1/8.
 			want: 0.125,
 		},
 	}
