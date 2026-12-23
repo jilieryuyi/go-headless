@@ -13093,7 +13093,7 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Add strict/inclusive equality-boundary cases for equivalent physical CSS lengths.
 - [x] Cover both operand directions and negative physical-length range bounds.
 - [x] Keep tests in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user local focused and full-suite validation.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1947 verified.
 - [x] Ignore CI results completely.
 
 
@@ -13111,6 +13111,16 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Record user-reported full-suite success; Stages 1945 and 1946 are verified.
 - [x] Add malformed CSS length suffix, missing unit, malformed exponent/significand, and escaped-identifier boundary cases.
 - [x] Assert feature syntax validation, matching, and stylesheet media application.
+- [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
+- [ ] Await user local focused and full-suite validation.
+- [x] Ignore CI results completely.
+
+
+### Stage 1948 — CSS viewport length numeric range boundaries
+
+- [x] Record user-reported full-suite success; Stage 1947 verified.
+- [x] Add direct length parser cases for zero, finite subnormal/large values, parse underflow/overflow, and unit-conversion overflow.
+- [x] Assert accepted parsed lengths are finite; reject negative and non-numeric special values.
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
 - [ ] Await user local focused and full-suite validation.
 - [x] Ignore CI results completely.
