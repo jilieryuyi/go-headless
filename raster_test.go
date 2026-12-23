@@ -4282,3 +4282,35 @@ func TestRasterizeBorderCornerFractionalCoverageCompositesOverBackground(t *test
 		t.Errorf("uncovered pixel = %#v", got)
 	}
 }
+
+func TestRasterizeBorderCornerSharedFractionalEdgeCompositesOnce(t *testing.T) {
+	// The shared diagonal passes through subpixel samples. Reversing the
+	// triangle order must not change the result for identical source colors.
+	a := PaintCommand{Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+		Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+		BorderTriangle: [3]PaintPoint{{0.25, 0.25}, {1.75, 0.25}, {1.75, 1.75}}}
+	b := a
+	b.BorderTriangle = [3]PaintPoint{{0.25, 0.25}, {1.75, 1.75}, {0.25, 1.75}}
+	render := func(first, second PaintCommand) *image.RGBA {
+		t.Helper()
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: 2, Height: 2},
+			Items: []PaintCommand{first, second},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return img
+	}
+	ab, ba := render(a, b), render(b, a)
+	if !bytes.Equal(ab.Pix, ba.Pix) {
+		t.Error("shared fractional edge depends on command order")
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got := ab.RGBAAt(x, y); got.A > 128 {
+				t.Errorf("shared edge over-composited at (%d,%d): %#v", x, y, got)
+			}
+		}
+	}
+}
