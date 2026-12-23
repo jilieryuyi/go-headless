@@ -13093,3 +13093,21 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionCSSNumberSyntax$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2057 — CSS color() decimal-token grammar rejection boundaries (2026-12-23)
+
+- [x] Record Stage 2056 valid CSS decimal-number syntax coverage; its user-local validation remains pending.
+- [x] Extend malformed channel-token regressions for sign-only tokens, incomplete exponents, trailing decimal points, repeated decimal points, and malformed signs across all nine supported color spaces.
+- [x] Keep the expanded cases in the existing raster_test.go; no new test file.
+- [x] Correct the parseRasterColorFunction documentation to describe the supported RGB/XYZ conversion pipeline rather than the obsolete sRGB-only behavior.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Test and documentation changes committed. Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionRejectsInvalidChannelTokens$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
