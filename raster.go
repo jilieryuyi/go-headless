@@ -89,6 +89,9 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
   }
   if c.Kind!=PaintBackground && c.Kind!=PaintBorder && c.Kind!=PaintBorderCorner { return nil,fmt.Errorf("goheadless: unsupported paint command %q",c.Kind) }
   if c.Kind==PaintBorder || c.Kind==PaintBorderCorner { if err:=validateRasterBorderStyle(c.BorderStyle); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) } }
+  if c.Kind==PaintBorderCorner {
+   if err:=validateRasterBorderCornerRect(c.Rect); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
+  }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   paintRect := c.Rect
   if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 { paintRect = intersectPaintClip(paintRect, c.ClipRect) }
@@ -106,6 +109,25 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
  return canvas,nil
 }
 
+
+
+// validateRasterBorderCornerRect ensures the source paint geometry is finite
+// and ordered before clipping or integer raster bounds can hide malformed data.
+func validateRasterBorderCornerRect(rect Rect) error {
+ for _, value := range []float64{rect.X, rect.Y, rect.Width, rect.Height} {
+  if math.IsNaN(value) || math.IsInf(value, 0) {
+   return errors.New("border corner paint rectangle contains a non-finite value")
+  }
+ }
+ if rect.Width < 0 || rect.Height < 0 {
+  return errors.New("border corner paint rectangle has a negative dimension")
+ }
+ if math.IsNaN(rect.X+rect.Width) || math.IsInf(rect.X+rect.Width, 0) ||
+  math.IsNaN(rect.Y+rect.Height) || math.IsInf(rect.Y+rect.Height, 0) {
+  return errors.New("border corner paint rectangle has a non-finite edge")
+ }
+ return nil
+}
 
 func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
 	if strings.ToLower(strings.TrimSpace(command.BorderStyle)) != "solid" {
