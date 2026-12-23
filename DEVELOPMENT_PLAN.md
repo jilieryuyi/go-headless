@@ -10399,3 +10399,21 @@ git pull origin main
 go test . -run '^TestCSSViewportNestedMediaConditionOperatorPrecedence$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1891 — Preserve media operator boundaries across comments (2026-12-23)
+
+- [x] Trace why parenthesis-adjacent operators passed without comments but failed when comments were present.
+- [x] Track the previous significant non-comment byte in the media-query scanner, so a comment between `)` and `and`/`or` does not erase the left token boundary.
+- [x] Preserve strict identifier separation; comments are removed without synthesizing whitespace.
+- [x] Correct the media-list comma regression fixture to retain actual whitespace around the comment. The original `screen/*...*/and` input tokenizes as `screenand` and is correctly invalid.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Stage 1888/1889 parser validation remains pending until the full suite is rerun.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^(TestCSSViewportNestedMediaConditionOperatorPrecedence|TestCSSViewportMediaListModifierCombinations)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
