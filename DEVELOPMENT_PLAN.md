@@ -8158,12 +8158,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
 
-### Stage 1767 — CSS media feature negation after comment removal (2026-12-23)
+### Stage 1767 — CSS media feature negation comment-token boundary (2026-12-23)
 
-- [x] Reproduce the token-boundary case where a CSS comment appears between feature-level `not` and its parenthesized feature.
-- [x] Recognize `not/**/(...)` after CSS comment removal without requiring a whitespace character that no longer exists.
-- [x] Cover matching and non-matching viewport conditions, invalid feature values, unavailable dimensions, comma-list continuation, and rejection of feature-level negation combined with top-level `and`.
+- [x] Cover comments between feature-level `not` and its parenthesized condition.
+- [x] Verify that comment removal does not synthesize whitespace: `not/**/(...)` remains an invalid function-like token sequence and fails closed.
+- [x] Verify malformed comment-adjacent negation cannot match by negating a valid, invalid, or unavailable viewport feature.
+- [x] Verify an invalid comma-list item does not prevent a later valid item from matching.
 - [x] Add cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [x] No production change: the existing tokenizer/evaluator already rejects the malformed adjacency; this stage locks down the lexical boundary with regression coverage.
 - [ ] Await user-local focused and full-suite verification; no tests were run in this editing session.
 - Direct `main`; ignore all CI results.
 
