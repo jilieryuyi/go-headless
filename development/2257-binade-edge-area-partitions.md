@@ -25,6 +25,6 @@ No new test file was added.
 - [x] Derive cell expectations from normalized axis fractions rather than raw coordinate products.
 - [x] Update `DEVELOPMENT_PLAN.md`.
 - [x] Commit directly to `main`; ignore CI results.
-- [ ] Await user-local validation of the corrected fraction-based expectations: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reported the full `go test ./... -count=1 -v -timeout 300s` suite passed after the fraction-based expectation correction.
 
-Implementation progress: 100%; validation pending.
+Implementation progress: 100%; validation passed in the user-reported full suite.
