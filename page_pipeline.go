@@ -681,52 +681,86 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 // splitCSSMediaList separates comma-delimited queries only at the top
 // level. Commas inside a parenthesized feature are part of that feature,
 // not media-list separators. Unbalanced parentheses invalidate the list.
+// splitCSSMediaList separates comma-delimited queries only at the top
+// level. Delimiters and parentheses inside CSS strings, escapes, and comments
+// are lexical content, not media-list syntax. Unbalanced input is rejected.
 func splitCSSMediaList(raw string) ([]string, bool) {
-	parts := make([]string, 0, 2)
-	start, depth := 0, 0
-	for i := 0; i < len(raw); i++ {
-		switch raw[i] {
-		case '(':
-			depth++
-		case ')':
-			if depth == 0 { return nil, false }
-			depth--
-		case ',':
-			if depth == 0 {
-				parts = append(parts, strings.TrimSpace(raw[start:i]))
-				start = i + 1
-			}
-		}
-	}
-	if depth != 0 { return nil, false }
-	parts = append(parts, strings.TrimSpace(raw[start:]))
-	return parts, true
+	return splitCSSMediaTopLevel(raw, ",")
 }
 
-// splitCSSMediaAnd splits top-level "and" operators while preserving
-// whitespace flexibility and ignoring text inside feature parentheses.
+// splitCSSMediaAnd splits top-level "and" operators while ignoring CSS
+// strings, escapes, comments, and nested feature parentheses.
 func splitCSSMediaAnd(raw string) []string {
+	parts, balanced := splitCSSMediaTopLevel(raw, "and")
+	if !balanced {
+		return []string{raw}
+	}
+	return parts
+}
+
+// splitCSSMediaTopLevel performs the shared lexical scan used by both media
+// list commas and conjunction operators. CSS comments and escaped bytes are
+// consumed before delimiter or parenthesis handling.
+func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 	parts := make([]string, 0, 2)
 	start, depth := 0, 0
+	var quote byte
 	for i := 0; i < len(raw); i++ {
-		switch raw[i] {
+		ch := raw[i]
+		if ch == '\\\\' {
+			next := consumeCSSEscape(raw, i)
+			if next <= i+1 || next > len(raw) {
+				return nil, false
+			}
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote {
+				quote = 0
+			} else if ch == '\\n' || ch == '\\r' || ch == '\\f' {
+				return nil, false
+			}
+			continue
+		}
+		if next, comment := skipCSSComment(raw, i); comment {
+			i = next - 1
+			continue
+		}
+		if ch == '"' || ch == '\\'' {
+			quote = ch
+			continue
+		}
+		switch ch {
 		case '(':
 			depth++
 		case ')':
-			if depth > 0 { depth-- }
+			if depth == 0 {
+				return nil, false
+			}
+			depth--
 		}
-		if depth != 0 || i+3 > len(raw) || raw[i:i+3] != "and" {
+		if depth != 0 {
 			continue
 		}
-		if i == 0 || i+3 == len(raw) || !isCSSMediaWhitespace(raw[i-1]) || !isCSSMediaWhitespace(raw[i+3]) {
-			continue
+		matched := false
+		if separator == "," {
+			matched = ch == ','
+		} else if separator == "and" && i+3 <= len(raw) && raw[i:i+3] == "and" {
+			matched = (i == 0 || isCSSMediaWhitespace(raw[i-1])) &&
+				(i+3 == len(raw) || isCSSMediaWhitespace(raw[i+3]))
 		}
-		parts = append(parts, strings.TrimSpace(raw[start:i]))
-		start = i+3
-		i += 2
+		if matched {
+			parts = append(parts, strings.TrimSpace(raw[start:i]))
+			start = i + len(separator)
+			i += len(separator) - 1
+		}
+	}
+	if depth != 0 || quote != 0 {
+		return nil, false
 	}
 	parts = append(parts, strings.TrimSpace(raw[start:]))
-	return parts
+	return parts, true
 }
 
 func isCSSMediaWhitespace(ch byte) bool {
