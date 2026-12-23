@@ -16574,3 +16574,17 @@ Implementation progress: composes the two-axis partition invariant from Stage 23
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds explicit contract tests for exact clipping cases not covered by the redundant-plane metamorphic checks. The cases distinguish a valid inclusive boundary from a zero-area contact, ensure contradictory or disjoint constraints cannot manufacture area, and lock down the fallback's invalid-input behavior. Regression-only change; production code is unchanged.
+
+
+
+## Stage 2305 — Correct asymmetric ULP spacing in two-axis grid fixtures (2026-12-24)
+
+- [x] Reproduce the reported one-ULP partition mismatch in `TestRasterExactClippedPolygonAreaConservesTwoAxisGridPartitions`.
+- [x] Identify the fixture defect: `0.5` is a binary exponent boundary, so the representable spacing immediately below it is half the spacing immediately above it.
+- [x] Derive the shared grid step from `math.Nextafter(0.5, math.Inf(1)) - 0.5`, making the X and Y cell widths equal for both one-ULP and eight-ULP cases.
+- [x] Apply the same corrected spacing to Stage 2303's redundant-plane grid regression so both tests describe the same geometry.
+- [x] Keep the changes in the existing `raster_test.go`; no production-code change and no new test file.
+- [ ] Await user-local focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Root cause: the old step `0.5 - math.Nextafter(0.5, 0)` measured the smaller spacing on the lower side of 0.5. Reusing that step above 0.5 silently doubled the represented Y increments, invalidating the test's equal-width grid and analytic per-cell expectations. The fixtures now use the upper-side spacing as the common unit; subtracting integer multiples below 0.5 remains exactly representable at the corresponding half-sized lower spacing. This is a test-fixture correction only. The exact-rational clipping implementation is unchanged.
