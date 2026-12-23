@@ -29,6 +29,8 @@ type ShapedText struct {
 // TextShaper converts text and computed style into shaped clusters and real
 // font metrics. Implementations own font selection/fallback, shaping,
 // cluster boundaries, advances, and language-sensitive break opportunities.
+// Implementations must also return valid font metrics for empty text, which the
+// line builder uses to size empty lines created by explicit hard breaks.
 // This package intentionally supplies no rune-width approximation.
 type TextShaper interface {
 	ShapeText(text string, style TextStyle) (ShapedText, error)
