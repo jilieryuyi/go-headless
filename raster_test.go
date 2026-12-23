@@ -750,3 +750,31 @@ func TestParseRasterXYZOverflow(t *testing.T) {
   })
  }
 }
+
+
+func TestParseRasterColorWideGamutNeutralMidtones(t *testing.T) {
+	// Neutral inputs exercise each color space's transfer curve and matrix
+	// together; all should remain neutral after conversion to sRGB.
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"display-p3", "color(display-p3 0.5 0.5 0.5)", color.RGBA{R: 128, G: 128, B: 128, A: 255}},
+		{"a98-rgb", "color(a98-rgb 0.5 0.5 0.5)", color.RGBA{R: 129, G: 129, B: 129, A: 255}},
+		{"prophoto-rgb", "color(prophoto-rgb 0.5 0.5 0.5)", color.RGBA{R: 146, G: 146, B: 146, A: 255}},
+		{"rec2020", "color(rec2020 0.5 0.5 0.5)", color.RGBA{R: 139, G: 139, B: 139, A: 255}},
+		{"xyz-d65", "color(xyz-d65 0.475227965 0.5 0.544528875)", color.RGBA{R: 188, G: 188, B: 188, A: 255}},
+		{"srgb-linear", "color(srgb-linear 0.5 0.5 0.5)", color.RGBA{R: 188, G: 188, B: 188, A: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
