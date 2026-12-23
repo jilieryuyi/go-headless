@@ -10966,3 +10966,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Retain the literal-token guard for cases such as `screen/**/and`, where the existing malformed-boundary regression remains applicable.
 - [x] Keep all regression coverage in `page_pipeline_test.go`; no new test file.
 - [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+
+### Escaped media identifiers across CSS comments
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve escaped identifier continuity when comments precede media-query operator spellings | Implemented; validation pending | 100% implementation | Updated `cssMediaOperatorBoundariesValid` so an `and`/`or` spelling immediately following a comment joined to an escaped identifier is consumed as part of that identifier, not reconsidered as a logical operator. Added adjacent-comment and real-whitespace controls to the existing grouped `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` cases in `page_pipeline_test.go`. No new test file. Awaiting user local Go test output. CI ignored. |
