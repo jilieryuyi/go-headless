@@ -13010,7 +13010,7 @@ func TestCSSViewportLengthDimensionTokenBoundaries(t *testing.T) {
 		match bool
 	}{
 		{"(width = 800px)", true, true},
-		{`(width = 800p\\78)`, true, true},
+		{`(width = 800p\78)`, true, true},
 		{"(width = 800pxfoo)", false, false},
 		{"(width = 800px2)", false, false},
 		{"(width = 800px/)", false, false},
@@ -13020,7 +13020,7 @@ func TestCSSViewportLengthDimensionTokenBoundaries(t *testing.T) {
 		{"(width = 8e-px)", false, false},
 		{"(width = .epx)", false, false},
 		{"(width = 8..0px)", false, false},
-		{`(width = 800p\\78foo)`, false, false},
+		{`(width = 800p\78foo)`, false, false},
 		{"(width = 0x)", false, false},
 		{"(width = 1unknown)", false, false},
 	} {
