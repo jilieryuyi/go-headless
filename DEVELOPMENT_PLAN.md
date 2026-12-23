@@ -1,3 +1,18 @@
+## Stage 2370 — Cover subnormal samples around zero on a diagonal shared edge (2026-12-24)
+
+- [x] Add a diagonal shared-edge regression using the smallest positive and negative subnormal offsets around the origin.
+- [x] Check every strict-interior subnormal step from -7 ULP through +7 ULP along the shared diagonal.
+- [x] Include both +0/+0 and -0/-0 sample representations at the exact origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every tested shared-edge sample.
+- [x] Reuse the existing \`raster_test.go\`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Direct \`main\`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression covers 576 ownership decisions (16 subnormal/zero samples × 36 permutation pairs). Validation remains pending until the user reports local test results.
+
+---
+
 ## Stage 2369 — Verify diagonal shared-edge ownership is invariant to signed zero (2026-12-24)
 
 - [x] Add a regression for two adjacent triangles sharing a diagonal edge through the origin.
@@ -8,7 +23,7 @@
 - [ ] Await user-local focused and full-suite verification.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 144 ownership decisions (4 signed-zero coordinate combinations × 36 permutation pairs). Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
+Implementation progress: 100% test implementation. The regression covers 144 ownership decisions (4 signed-zero coordinate combinations × 36 permutation pairs). Validation remains pending until the user reports local test results.
 
 ---
 
@@ -17449,4 +17464,4 @@ Implementation progress: 100% test implementation. The regression now checks 10,
 - [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The translated regression now checks 20,664 ownership decisions (41 exponents × two signs × seven interior ULP samples × 36 permutation pairs), up from 8,856 decisions with three samples. This complements Stage 2366 by checking the same complete edge partition after translation to positive and negative binade locations. Validation remains pending until the user reports local test results.
+Implementation progress: 100% test implementation. The translated regression now checks 20,664 ownership decisions (41 exponents × two signs × seven interior ULP samples × 36 permutation pairs), up from 8,856 decisions with three samples. This complements Stage 2366 by checking the same complete edge partition after translation to positive and negative binade locations. Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
