@@ -16867,3 +16867,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add grouped pixel-level regressions in the existing `raster_test.go`.
 - [ ] User-local full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
+
+
+### Raster border-corner clip intersection regressions (2026-12-23)
+
+- [x] Verify partial clips restrict pixels without changing the original triangle geometry.
+- [x] Verify disjoint clips on the left, right, top, and bottom produce no output.
+- [x] Group coverage in the existing `raster_test.go`.
+- [ ] User-local full-suite verification pending.
+- [x] Direct `main`; ignore CI results.
