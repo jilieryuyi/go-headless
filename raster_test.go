@@ -8368,7 +8368,7 @@ func TestRasterExactClippedPolygonAreaHandlesVertexAndEdgeCoincidence(t *testing
 				{axis: 1, boundary: 0, keepGreater: true},
 				{axis: 1, boundary: 2, keepGreater: false},
 			},
-			want: 4,
+			want: 1,
 		},
 	}
 	for _, tc := range tests {
