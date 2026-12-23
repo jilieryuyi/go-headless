@@ -2240,7 +2240,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) {
 			return false
 		}
-		lowerMagnitude, lowerOK := cssViewportLength(strings.TrimPrefix(rangeFields[0], "-"))
+		// Parse both bounds through the signed range-length parser. Keeping
+		// the lower operand signed avoids reconstructing it from a positive
+		// magnitude and ensures inclusive zero upper bounds use the same
+		// numeric comparison path as every other chained range.
+		lower, lowerOK := cssViewportRangeLength(rangeFields[0])
 		upper, upperOK := cssViewportRangeLength(rangeFields[4])
 		if !lowerOK || !upperOK {
 			return false
@@ -2252,7 +2256,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		case "height", "min-height", "max-height":
 			actual = float64(height)
 		}
-		return cssViewportCompare(-lowerMagnitude, rangeFields[1], actual) &&
+		return cssViewportCompare(lower, rangeFields[1], actual) &&
 			cssViewportCompare(actual, rangeFields[3], upper)
 	}
 	// Resolve a reversed viewport-length range immediately. Keeping this
