@@ -89,6 +89,30 @@ html, body { margin: 0; }
 			t.Fatalf("outer %s border has empty geometry: %+v", side, command.Rect)
 		}
 	}
+	// Top/bottom own the corner bands; side edges begin/end at the padding
+	// box, so no two border commands paint the same corner pixels.
+	if got, want := outer[2].Rect.Y, 2.0; got != want {
+		t.Fatalf("right border starts at y=%v, want %v", got, want)
+	}
+	if got, want := outer[2].Rect.Height, 68.0; got != want {
+		t.Fatalf("right border height=%v, want %v", got, want)
+	}
+	if got, want := outer[4].Rect.Y, 2.0; got != want {
+		t.Fatalf("left border starts at y=%v, want %v", got, want)
+	}
+	if got, want := outer[4].Rect.Height, 68.0; got != want {
+		t.Fatalf("left border height=%v, want %v", got, want)
+	}
+	for i := 1; i < 5; i++ {
+		for j := i + 1; j < 5; j++ {
+			a, b := outer[i].Rect, outer[j].Rect
+			if a.X < b.X+b.Width && b.X < a.X+a.Width &&
+				a.Y < b.Y+b.Height && b.Y < a.Y+a.Height {
+				t.Fatalf("border commands overlap at corner: %s=%+v %s=%+v",
+					outer[i].BorderSide, a, outer[j].BorderSide, b)
+			}
+		}
+	}
 	if list.Items[5].Kind != PaintBackground || list.Items[5].Color != "green" {
 		t.Fatalf("child background should follow parent paint commands: %+v", list.Items[5])
 	}
