@@ -8863,3 +8863,49 @@ func TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraintMultiplicit
 		}
 	}
 }
+
+// TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForLineIntersection verifies that every
+// clipping-plane order produces zero area when the intersection collapses to a boundary-aligned line.
+func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForLineIntersection(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 1, Y: 0},
+		{X: 1, Y: 1},
+		{X: 0, Y: 1},
+	}
+	planes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.5, keepGreater: true},
+		{axis: 0, boundary: 0.5, keepGreater: false},
+		{axis: 1, boundary: 0.25, keepGreater: true},
+		{axis: 1, boundary: 0.75, keepGreater: false},
+	}
+	for _, reverse := range []bool{false, true} {
+		points := append([]PaintPoint(nil), polygon...)
+		if reverse {
+			for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+				points[left], points[right] = points[right], points[left]
+			}
+		}
+		permutations := 0
+		var visit func(int)
+		visit = func(index int) {
+			if index == len(planes) {
+				got := rasterExactClippedPolygonArea(points, planes)
+				if got != 0 {
+					t.Errorf("reverse winding %v, permutation %d: line intersection area = %.17g, want 0; planes = %#v", reverse, permutations, got, planes)
+				}
+				permutations++
+				return
+			}
+			for i := index; i < len(planes); i++ {
+				planes[index], planes[i] = planes[i], planes[index]
+				visit(index + 1)
+				planes[index], planes[i] = planes[i], planes[index]
+			}
+		}
+		visit(0)
+		if permutations != 24 {
+			t.Errorf("reverse winding %v: visited %d plane orders, want 24", reverse, permutations)
+		}
+	}
+}
