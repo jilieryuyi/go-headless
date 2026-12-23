@@ -1154,41 +1154,34 @@ func cssViewportAspectRatio(width, height int) (float64, bool) {
 }
 
 func cssViewportRatio(raw string) (float64, bool) {
-	numerator, denominator, ok := strings.Cut(raw, "/")
-	if !ok {
-		return 0, false
-	}
+	numerator, denominator, hasDenominator := strings.Cut(strings.TrimSpace(raw), "/")
 	numerator = strings.TrimSpace(numerator)
-	denominator = strings.TrimSpace(denominator)
+	if hasDenominator {
+		denominator = strings.TrimSpace(denominator)
+	} else {
+		// CSS <ratio> permits a single number, with an implicit denominator of 1.
+		denominator = "1"
+	}
 	if !isCSSViewportNumberToken(numerator) || !isCSSViewportNumberToken(denominator) {
 		return 0, false
 	}
 	n, errN := strconv.ParseFloat(numerator, 64)
 	d, errD := strconv.ParseFloat(denominator, 64)
-	if errN != nil || errD != nil || n <= 0 || d <= 0 ||
+	if errN != nil || errD != nil || n < 0 || d <= 0 ||
 		math.IsNaN(n) || math.IsNaN(d) || math.IsInf(n, 0) || math.IsInf(d, 0) {
 		return 0, false
 	}
 	ratio := n / d
-	return ratio, ratio > 0 && !math.IsNaN(ratio) && !math.IsInf(ratio, 0)
+	return ratio, ratio >= 0 && !math.IsNaN(ratio) && !math.IsInf(ratio, 0)
 }
 
 func cssViewportRatioMatches(raw string, width, height int, feature string) bool {
 	if width <= 0 || height <= 0 { return false }
-	numerator, denominator, ok := strings.Cut(raw, "/")
-	if !ok { return false }
-	numerator = strings.TrimSpace(numerator)
-	denominator = strings.TrimSpace(denominator)
-	// ParseFloat also accepts Go-specific hexadecimal floats; media-query
-	// ratios must use CSS number-token syntax for both components.
-	if !isCSSViewportNumberToken(numerator) || !isCSSViewportNumberToken(denominator) { return false }
-	n, err1 := strconv.ParseFloat(numerator, 64)
-	d, err2 := strconv.ParseFloat(denominator, 64)
-	if err1 != nil || err2 != nil || n <= 0 || d <= 0 || math.IsNaN(n) || math.IsNaN(d) || math.IsInf(n, 0) || math.IsInf(d, 0) { return false }
-	actual, expected := float64(width)/float64(height), n/d
-	// Individually finite positive components can still produce a zero or
-	// infinite quotient when their magnitudes are too far apart.
-	if expected <= 0 || math.IsNaN(expected) || math.IsInf(expected, 0) { return false }
+	expected, valid := cssViewportRatio(raw)
+	if !valid { return false }
+	actual := float64(width) / float64(height)
+	// The ratio parser rejects non-finite quotients, including overflow.
+	if math.IsNaN(actual) || math.IsInf(actual, 0) { return false }
 	switch feature {
 	case "min-aspect-ratio": return actual >= expected
 	case "max-aspect-ratio": return actual <= expected
