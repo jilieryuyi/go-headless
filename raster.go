@@ -278,6 +278,16 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
  // viewport-clipped triangles. Supersample centers can all land on a diagonal
  // (for example y=x), incorrectly assigning an entire pixel to one side.
 func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect, clipActive bool) float64 {
+	// Reject exactly degenerate input triangles before clipping. The fast edge
+	// evaluator can underflow to zero at tiny scales or become non-finite at
+	// extreme scales, so resolve only those ambiguous cases with the exact
+	// predicate over the represented float64 coordinates.
+	areaSign := rasterTriangleEdge(a, b, c.X, c.Y)
+	if areaSign == 0 || math.IsNaN(areaSign) || math.IsInf(areaSign, 0) {
+		if rasterTriangleExactEdgeSign(a, b, c.X, c.Y) == 0 {
+			return 0
+		}
+	}
 	polygon := []PaintPoint{a, b, c}
 	left, top := float64(x), float64(y)
 	right, bottom := left+1, top+1
