@@ -7659,7 +7659,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover uppercase range-syntax feature names.
 - [x] Cover uppercase and mixed-case orientation keywords.
 - [x] Reuse the existing viewport media threshold table in page_test.go; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Purpose: CSS media feature names and keyword values are ASCII case-insensitive; reject no valid query merely because its casing differs.
 - Production change: lowercase the trimmed feature body before colon-form and range-form evaluation; numeric values and unit parsing remain compatible.
 - Direct main; ignore all CI results.
@@ -8285,7 +8285,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support `inverted-colors` values `none` and `inverted`; deterministic default is `none`.
 - [x] Validate unsupported keywords and cover case-insensitive matching plus feature-level `not`.
 - [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: no host-OS accessibility/display preference bridge or per-page preference configuration is implemented; values are deterministic defaults, not detected user settings.
 - Direct `main`; ignore all CI results.
 
@@ -8327,5 +8327,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportDisplayFeatureMatchers|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1774 — Reduced-data preference media feature (2026-12-23)
+
+- [x] Record Stage 1773 and Bugfixes 1773-A/1773-B complete after the user's full-suite pass report.
+- [x] Recognize `prefers-reduced-data` with the supported values `no-preference` and `reduce`.
+- [x] Use deterministic `no-preference` in the absence of a host data-saver preference bridge.
+- [x] Reject unsupported values and cover case-insensitive matching plus feature-level `not`.
+- [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: the renderer does not inspect OS/network data-saver settings and does not expose a per-page reduced-data override; the default is deterministic.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
