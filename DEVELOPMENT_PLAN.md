@@ -7522,7 +7522,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover large finite pixel values that remain representable and large values that overflow during unit conversion.
 - [x] Cover a small representable pixel value to guard against overly broad range rejection.
 - [x] Reuse the existing `page_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; implementation is locally verified (2026-12-23).
 - Purpose: prevent finite numeric tokens from becoming `+Inf` during unit conversion and ensure supported unit factors preserve expected precision.
 - Production change: validate the converted result after multiplication; reject NaN or infinity.
 - Direct `main`; ignore all CI results.
@@ -7542,7 +7542,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reject non-zero numeric tokens such as `1e-999px` when parsing underflows to zero, while preserving valid `0px`, `-0px`, and `0e-999px`.
 - [x] Keep representable small positive values such as `1e-300px` valid; retain existing finite-value and post-unit-conversion overflow checks.
 - [x] Reuse the existing `page_pipeline.go` parser and `page_test.go` table; no new source or test files.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; implementation is locally verified (2026-12-23).
 - Purpose: prevent a non-zero CSS length from silently becoming zero when decimal-to-float conversion underflows, without incorrectly rejecting mathematical zero.
 - Production change: after CSS number-token grammar validation and `ParseFloat`, detect a zero result with a non-zero significand; exponent digits are deliberately excluded from the significand check.
 - Direct `main`; ignore all CI results.
@@ -7561,7 +7561,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep rejecting a non-zero CSS numeric significand when float64 parsing produces zero, independently of the parser's range-error behavior.
 - [x] Retain explicit zero forms such as 0px, -0px, and 0e-999px.
 - [x] Reuse the existing conversion and numeric-token table tests in page_test.go; no additional test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; implementation is locally verified (2026-12-23).
 - Purpose: restore the CSS definition of one point as 96/72 CSS pixels and ensure extreme negative exponents cannot be mistaken for explicit zero.
 - Production change: make the point conversion factor explicitly floating point and isolate the underflow guard after ParseFloat's general error/value checks.
 - Direct main; ignore all CI results.
@@ -7581,7 +7581,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve exact CSS absolute-unit ratios for `in`, `cm`, `mm`, `q`, `pt`, and `pc`, plus existing `px`, `em`, and `rem` factors.
 - [x] Preserve numeric-token validation, underflow rejection, and post-conversion finite-value checks.
 - [x] Reuse existing `page_test.go` conversion and token-grammar tests; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; implementation is locally verified (2026-12-23).
 - Purpose: make unit conversion auditable and eliminate integer-division truncation as a class of regression rather than patching only the `pt` constant.
 - Production change: represent each unit with floating-point numerator and denominator, then divide at runtime before applying the input value.
 - Direct main; ignore all CI results.
@@ -7590,5 +7590,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportLengthNumberTokenGrammar|TestCSSViewportLengthConversionPrecisionAndOverflow)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1722 — Enforce CSS number-token grammar in aspect-ratio components (2026-12-23)
+
+- [x] Validate numerator and denominator with the shared CSS number-token parser before calling ParseFloat.
+- [x] Reject Go-specific hexadecimal float syntax in either ratio component.
+- [x] Cover malformed exponents, non-zero underflow, and overflow in numerator/denominator parsing.
+- [x] Preserve whitespace around the ratio slash and existing positive finite ratio behavior.
+- [x] Reuse the existing aspect-ratio table in page_test.go; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: ensure aspect-ratio media features accept CSS numeric syntax rather than the broader Go floating-point grammar.
+- Production change: trim each ratio component, validate it with isCSSViewportNumberToken, then parse and retain the existing positivity and finite-value checks.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
