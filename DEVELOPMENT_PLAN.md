@@ -14395,12 +14395,22 @@ Implementation commits: `e3f2fae` (repeat modes and display-list metadata), `2fe
 Implementation commits: `b38e2bf` (edge-offset parsing), `92d8b43` (percentage edge-offset reference box), `fe576c8` and `66dac58` (unit regressions), `1d14ca7` (raster regression). Implementation progress: 100%; validation: pending user execution.
 
 ## Stage 2133 — CSS background-origin and background-clip (2026-12-23)
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Add border-box, padding-box, and content-box geometry resolution for background positioning and clipping.
 - [x] Apply background-origin independently per image layer, retaining the CSS initial value of padding-box.
 - [x] Apply background-clip per image layer and to the background color using the last background layer's clip.
 - [x] Extend paint commands with a separate clip rectangle so image positioning and clipping do not overwrite one another.
 - [x] Apply clip rectangles in both solid background and image rasterization.
 - [x] Add grouped display-list geometry and raster-pixel regression coverage in the existing `display_list_test.go`.
+- [ ] Await user-run full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2134 — Multi-layer background clip list matching (2026-12-23)
+- [x] Resolve background-color clipping from the final background image layer's repeated background-clip list entry.
+- [x] Preserve border-box initial clipping when no explicit background-clip is present.
+- [x] Add grouped regression coverage for two image layers with a two-entry clip list.
 - [ ] Await user-run full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Work directly on `main`; ignore all CI results.
 
