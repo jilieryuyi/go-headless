@@ -14754,7 +14754,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2157 — Expand border shorthand colors and verify final border pixels (2026-12-23)
