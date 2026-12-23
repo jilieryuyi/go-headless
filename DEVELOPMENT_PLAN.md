@@ -17364,7 +17364,21 @@ Implementation and validation complete: the regression checks 72 independent per
 - [x] Compare every independently permuted triangle pair against canonical winding-normalized ownership.
 - [x] Assert no vertex is double-owned and that vertex ownership does not change with vertex ordering.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation and validation complete: the regression covers 288 ownership comparisons (two scales × four vertices × six permutations per triangle), including the shared diagonal endpoints. Expected ownership is derived from the canonical tessellation rather than assuming every outer vertex must be included. The user's subsequent full-suite feedback confirms it passes.
+
+
+## Stage 2365 — Verify shared-edge ownership at every interior sample (2026-12-24)
+
+- [x] Mark Stage 2364 passed from the user's full-suite feedback.
+- [x] Extend shared-edge checks from the midpoint to every interior representable step on an eight-step diagonal.
+- [x] Cover minimum-subnormal coordinates and large translated coordinates near 2^500.
+- [x] Independently exercise all six vertex permutations for both adjacent triangles at every sample.
+- [x] Require exactly one owner at each of the seven interior shared-edge samples.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The new regression covers 288 ownership comparisons (two scales × four vertices × six permutations per triangle), including the shared diagonal endpoints. Expected ownership is derived from the canonical tessellation rather than assuming every outer vertex must be included. Validation is pending.
+Implementation progress: 100% test implementation. The new regression adds 504 ownership assertions (two scales × seven interior samples × 36 permutation pairs), detecting localized cracks or double coverage that a midpoint-only check could miss. Validation is pending.
