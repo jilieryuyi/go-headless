@@ -6114,3 +6114,36 @@ func TestRasterizeBorderCornerAcceptsFiniteTrianglesWhoseFastAreaOverflows(t *te
 		t.Fatalf("interior pixel = %#v, want opaque red", got)
 	}
 }
+
+func TestRasterBorderCornerRejectsInvalidRectangleArithmetic(t *testing.T) {
+	validTriangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 0, Y: 2}}
+	cases := []struct {
+		name string
+		rect Rect
+		clip Rect
+		wantErr bool
+	}{
+		{name: "nan paint origin", rect: Rect{X: math.NaN(), Width: 2, Height: 2}, wantErr: true},
+		{name: "infinite paint dimension", rect: Rect{Width: math.Inf(1), Height: 2}, wantErr: true},
+		{name: "negative paint width", rect: Rect{Width: -1, Height: 2}, wantErr: true},
+		{name: "overflowing paint edge", rect: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 2}, wantErr: true},
+		{name: "nan clip origin", rect: Rect{Width: 2, Height: 2}, clip: Rect{X: math.NaN(), Width: 1, Height: 1}, wantErr: true},
+		{name: "negative clip height", rect: Rect{Width: 2, Height: 2}, clip: Rect{Width: 1, Height: -1}, wantErr: true},
+		{name: "overflowing clip edge", rect: Rect{Width: 2, Height: 2}, clip: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 1}, wantErr: true},
+		{name: "zero-area clip", rect: Rect{Width: 2, Height: 2}, clip: Rect{Width: 0, Height: 1}, wantErr: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			dst := image.NewRGBA(image.Rect(0, 0, 3, 3))
+			err := rasterBorderCorner(dst, PaintCommand{
+				Rect: tc.rect, ClipRect: tc.clip, BorderStyle: "solid", BorderTriangle: validTriangle,
+			}, dst.Bounds(), color.RGBA{R: 255, A: 255})
+			if tc.wantErr && err == nil {
+				t.Fatal("invalid rectangle was accepted")
+			}
+			if !tc.wantErr && err != nil {
+				t.Fatalf("valid empty clip returned error: %v", err)
+			}
+		})
+	}
+}
