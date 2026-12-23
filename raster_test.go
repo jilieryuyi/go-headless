@@ -9978,3 +9978,63 @@ func TestClipRasterPolygonAxisPreservesWindingAcrossLargeTranslations(t *testing
 		})
 	}
 }
+
+
+// TestClipRasterPolygonAxisPinsTranslatedIntersectionsExactly verifies that
+// large common coordinate offsets do not move an intersection off its exact
+// clipping plane or perturb the independently interpolated coordinate.
+func TestClipRasterPolygonAxisPinsTranslatedIntersectionsExactly(t *testing.T) {
+	for _, offset := range []float64{float64(1 << 40), -float64(1 << 40), float64(1 << 50), -float64(1 << 50)} {
+		for _, axis := range []int{0, 1} {
+			for _, keepGreater := range []bool{false, true} {
+				direction := "keep-less"
+				if keepGreater {
+					direction = "keep-greater"
+				}
+				t.Run(fmt.Sprintf("offset-%g/axis-%d/%s", offset, axis, direction), func(t *testing.T) {
+					point := func(x, y float64) PaintPoint {
+						if axis == 1 {
+							x, y = y, x
+						}
+						return PaintPoint{X: offset + x, Y: offset + y}
+					}
+					polygon := []PaintPoint{
+						point(0, 0),
+						point(2, 2),
+						point(2, 4),
+					}
+					boundary := offset + 1
+					got := clipRasterPolygonAxis(polygon, axis, boundary, keepGreater)
+					if len(got) < 3 {
+						t.Fatalf("clipping produced %d vertices, want a polygon: %+v", len(got), got)
+					}
+					wantOther := []float64{offset + 1, offset + 2}
+					found := make([]bool, len(wantOther))
+					for i, vertex := range got {
+						clippedCoordinate, otherCoordinate := vertex.X, vertex.Y
+						if axis == 1 {
+							clippedCoordinate, otherCoordinate = vertex.Y, vertex.X
+						}
+						if keepGreater && clippedCoordinate < boundary ||
+							!keepGreater && clippedCoordinate > boundary {
+							t.Errorf("vertex %d violates clipping half-plane: %+v", i, vertex)
+						}
+						if clippedCoordinate == boundary {
+							for j, want := range wantOther {
+								if otherCoordinate == want {
+									found[j] = true
+								}
+							}
+						}
+					}
+					for i, ok := range found {
+						if !ok {
+							t.Errorf("missing exact boundary intersection with other coordinate %.17g; polygon=%+v",
+								wantOther[i], got)
+						}
+					}
+				})
+			}
+		}
+	}
+}
