@@ -2222,16 +2222,20 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		bound, valid := cssViewportRangeLength(rangeFields[0])
 		return valid && cssViewportCompare(bound, rangeFields[1], actual)
 	}
-	// A width/height media feature cannot be matched against a negative
-	// length bound. Reject the token before numeric conversion so sign
-	// handling cannot be lost by unit parsing or future conversion changes.
-	if len(rangeFields) == 3 && isCSSViewportComparisonOperator(rangeFields[1]) {
-		// A negative bound to the right of a width/height feature is an
-		// invalid negative range. A negative bound on the left is valid
-		// (for example, -1px < width) and must retain normal ordering.
-		if cssViewportRangeLengthFeature(rangeFields[0]) && strings.HasPrefix(rangeFields[2], "-") {
-			return false
+	// A negative length bound to the right of a width/height feature is
+	// valid range syntax too. Evaluate it symmetrically with the reversed
+	// form (-1px < width), retaining the sign through unit conversion.
+	if len(rangeFields) == 3 && isCSSViewportComparisonOperator(rangeFields[1]) &&
+		cssViewportRangeLengthFeature(rangeFields[0]) && strings.HasPrefix(rangeFields[2], "-") {
+		var actual float64
+		switch rangeFields[0] {
+		case "width", "min-width", "max-width":
+			actual = float64(width)
+		case "height", "min-height", "max-height":
+			actual = float64(height)
 		}
+		bound, valid := cssViewportRangeLength(rangeFields[2])
+		return valid && cssViewportCompare(actual, rangeFields[1], bound)
 	}
 	// Viewport-segment counts are range features and accept equality comparisons.
 	// Evaluate display-color ranges before the other range feature families.
