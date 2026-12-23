@@ -1,6 +1,8 @@
 package goheadless
 
 import (
+	"math"
+	"strconv"
 	"strings"
 	"image"
 	"image/color"
@@ -765,5 +767,46 @@ func TestRasterizeCSSBackgroundRoundTiles(t *testing.T) {
 	for x := 0; x < 10; x++ {
 		got := color.RGBAModel.Convert(pixels.At(x, 0)).(color.RGBA).A > 0
 		if !got { t.Errorf("round tile left pixel x=%d unpainted", x) }
+	}
+}
+
+
+func TestDocumentDisplayListAppliesCSSBackgroundRepeatModes(t *testing.T) {
+	cases := []struct {
+		name, repeat string
+		width int
+		wantSpace bool
+		wantGap, wantTileWidth float64
+	}{
+		{name: "space", repeat: "space no-repeat", width: 8, wantSpace: true, wantGap: 2, wantTileWidth: 3},
+		{name: "round", repeat: "round no-repeat", width: 10, wantTileWidth: 10.0 / 3.0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><head><style>
+				html,body{margin:0} #tile{width:`+strconv.Itoa(tc.width)+`px;height:1px;margin:0;
+				background-image:url('/tile.png');background-repeat:`+tc.repeat+`;
+				background-size:3px 1px}
+			</style></head><body><div id="tile"></div></body></html>`))
+			if err != nil { t.Fatal(err) }
+			node := doc.QuerySelector("#tile").node
+			tile := image.NewRGBA(image.Rect(0, 0, 3, 1))
+			for x := 0; x < 3; x++ { tile.Set(x, 0, color.RGBA{R: 255, A: 255}) }
+			doc.setBackgroundImageResource(node, tile)
+			list, err := doc.DisplayList(tc.width, 1)
+			if err != nil { t.Fatal(err) }
+			var command *PaintCommand
+			for i := range list.Items {
+				if list.Items[i].Kind == PaintImage && list.Items[i].TagName == "div" {
+					command = &list.Items[i]
+					break
+				}
+			}
+			if command == nil { t.Fatal("background image paint command not found") }
+			if command.SpaceX != tc.wantSpace { t.Errorf("SpaceX=%v, want %v", command.SpaceX, tc.wantSpace) }
+			if math.Abs(command.TileGapX-tc.wantGap) > 1e-9 { t.Errorf("TileGapX=%v, want %v", command.TileGapX, tc.wantGap) }
+			if math.Abs(command.TileWidth-tc.wantTileWidth) > 1e-9 { t.Errorf("TileWidth=%v, want %v", command.TileWidth, tc.wantTileWidth) }
+			if command.RepeatY || command.SpaceY { t.Errorf("vertical repeat metadata = repeat:%v space:%v, want no-repeat", command.RepeatY, command.SpaceY) }
+		})
 	}
 }
