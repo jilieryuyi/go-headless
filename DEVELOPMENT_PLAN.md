@@ -15372,3 +15372,16 @@ Implementation progress: 100%; validation: pending user-local full-suite result.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: 100% for the three identified stale dotted-coverage expectations; overall reported batch validation remains pending the fourth failure detail and full-suite rerun. No production raster behavior changed.
+
+
+## Stage 2209 — Correct narrow-segment dotted border expectations (2026-12-24)
+
+- [x] Correct the horizontal 2px-long / 4px-thick dotted case: pixel (0,0) lies outside the radius-2 circular dot; pixel (1,3) remains painted.
+- [x] Verify the vertical counterpart already carries the matching corrected expectation on main.
+- [x] Confirm the half-pixel dotted strip is 6/16 coverage (96), while dashed half-pixel coverage remains 8/16 (128).
+- [x] Keep all cases in the existing raster_test.go; no production raster change and no new test file.
+- [ ] User must synchronize the local checkout with latest main before rerunning: the supplied vertical and half-pixel expectations (0,0 painted / 128) contradict the already committed main expectations (0,0 clear / 96), indicating the test output came from an older checkout or branch.
+- [ ] Await full-suite verification after synchronization: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: all three reported test expectations are represented correctly on main after this commit; validation remains pending a rerun against the synchronized checkout. No production behavior changed.
