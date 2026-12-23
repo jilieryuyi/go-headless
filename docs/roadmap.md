@@ -16491,8 +16491,22 @@ Implementation: `raster.go`, `raster_test.go`.
 - [x] Read horizontal legacy kern format-0 pairs in design units, including additive and override subtables.
 - [x] Reject invalid glyph IDs and malformed table bounds; missing pairs return zero.
 - [x] Add regression tests to existing font_test.go.
-- [ ] Await user-local full-suite validation for kerning.
+- [ ] User reports full-suite validation passed for kerning.
 - [ ] Integrate kerning into shaping; GPOS and complex-script shaping remain separate work.
 - [x] Work on main; ignore CI.
 
 Implementation: font_metrics.go, font_test.go.
+
+## Milestone 3 increment — basic SFNT shaping (2026-12-23)
+
+- [x] Record user-reported full-suite pass for legacy kerning.
+- [x] Map Unicode scalars to glyphs and scale horizontal metrics to CSS pixels.
+- [x] Apply legacy pair kerning to preceding cluster advances.
+- [x] Return font ascent, descent and line gap, including for empty text.
+- [x] Add regression tests in existing font_test.go.
+- [ ] Await user-local full-suite validation.
+- [ ] Implement matching outline rasterization and connect the text pipeline.
+- [ ] Add complex shaping, GPOS/GSUB, bidi and fallback separately; current shaper is simple horizontal text only.
+- [x] Work on main; ignore CI.
+
+Implementation: font_shaper.go, font_test.go.
