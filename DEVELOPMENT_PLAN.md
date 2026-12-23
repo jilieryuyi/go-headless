@@ -16358,3 +16358,17 @@ Implementation progress: adds a non-symmetric partition invariant to complement 
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: complements Stage 2289's uneven vertical partition with the corresponding horizontal partition. For the unit right triangle x <= 1-y, integrating horizontal width over y intervals [0, 1/4], [1/4, 3/4], and [3/4, 1] yields exact areas 7/32, 1/4, and 1/32. The same total must be conserved for both windings, exercising horizontal clipping planes and non-central shared boundaries.
+
+
+## Stage 2291 — Conserve uneven strip area under signed large translations (2026-12-24)
+
+- [x] Combine the existing uneven vertical-strip partition with translated pixel and clip coordinates.
+- [x] Combine the existing uneven horizontal-strip partition with translated pixel and clip coordinates.
+- [x] Check the analytical strip areas (7/32, 1/4, and 1/32) and total area (1/2).
+- [x] Cover origin and signed +2^40 / -2^40 translations.
+- [x] Exercise both triangle windings.
+- [x] Keep the regression grouped in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: combines the uneven partition invariants from Stages 2289–2290 with the large-coordinate stability checks from Stage 2288. Each strip is translated together with the triangle and integer pixel origin, preserving the exact expected areas while checking both clipping axes and both windings.
