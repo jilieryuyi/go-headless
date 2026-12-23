@@ -14339,7 +14339,17 @@ Next implementation increment: correct relative URL resolution against external 
 - [x] Attach stylesheet-origin metadata to collected CSS rules and identify the winning direct `background-image` declaration for each element.
 - [x] Resolve relative URLs from external stylesheet declarations against that stylesheet's final URL; keep inline declarations and inline style blocks anchored to the document URL.
 - [x] Add regression coverage for an external stylesheet URL and an inline-style override in the existing `page_pipeline_test.go`.
-- [ ] User-local focused and full-suite verification.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed after the stylesheet-origin implementation.
 - [x] Direct main branch; CI ignored.
 
 Known follow-up: imported stylesheet declarations are currently expanded into their parent stylesheet source; preserving each imported file's individual origin requires retaining import-source segments rather than flattening them.
+
+
+## Stage 2127 — Navigation-level CSS background image integration test (2026-12-23)
+
+- [x] Add an end-to-end navigation test that serves a stylesheet-embedded CSS background URL and a real PNG response.
+- [x] Assert the image is fetched exactly once, retained as a CSS background resource, decoded into a display-list image command, and painted with expected raster pixels.
+- [ ] User-local focused and full-suite verification.
+- [x] Direct main branch; CI ignored.
+
+Follow-up remains: preserve individual `@import` stylesheet origins through import expansion; imported CSS is currently flattened into its parent source.
