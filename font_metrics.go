@@ -1,0 +1,76 @@
+package goheadless
+
+import (
+ "encoding/binary"
+ "errors"
+)
+
+// FontMetrics contains unscaled font design units.
+type FontMetrics struct {
+ UnitsPerEm uint16
+ Ascent, Descent, LineGap int16
+ GlyphCount uint16
+}
+
+// Metrics reads the horizontal font-wide metrics from head, hhea and maxp.
+func (f *FontContainer) Metrics() (FontMetrics,error) {
+ var m FontMetrics
+ head,ok:=f.Table("head");if !ok||len(head)<20{return m,errors.New("goheadless: invalid head table")}
+ hhea,ok:=f.Table("hhea");if !ok||len(hhea)<10{return m,errors.New("goheadless: invalid hhea table")}
+ maxp,ok:=f.Table("maxp");if !ok||len(maxp)<6{return m,errors.New("goheadless: invalid maxp table")}
+ m.UnitsPerEm=binary.BigEndian.Uint16(head[18:20])
+ m.Ascent=int16(binary.BigEndian.Uint16(hhea[4:6]))
+ m.Descent=int16(binary.BigEndian.Uint16(hhea[6:8]))
+ m.LineGap=int16(binary.BigEndian.Uint16(hhea[8:10]))
+ m.GlyphCount=binary.BigEndian.Uint16(maxp[4:6])
+ if m.UnitsPerEm<16||m.UnitsPerEm>16384||m.GlyphCount==0{return FontMetrics{},errors.New("goheadless: invalid font metrics")}
+ return m,nil
+}
+
+// GlyphIndex maps a Unicode scalar to a glyph ID using a Unicode cmap.
+// Missing characters map to glyph zero. Formats 4 and 12 are supported.
+func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
+ if r<0||r>0x10ffff||(r>=0xd800&&r<=0xdfff){return 0,errors.New("goheadless: invalid Unicode scalar")}
+ m,err:=f.Metrics();if err!=nil{return 0,err}
+ b,ok:=f.Table("cmap");if !ok||len(b)<4{return 0,errors.New("goheadless: invalid cmap")}
+ u16:=func(p []byte)uint16{return binary.BigEndian.Uint16(p)}
+ n:=int(u16(b[2:4]));if n>(len(b)-4)/8{return 0,errors.New("goheadless: invalid cmap directory")}
+ var sub []byte; best:=0
+ for i:=0;i<n;i++ {
+  e:=b[4+i*8:];platform,enc:=u16(e),u16(e[2:])
+  if platform!=0&&(platform!=3||(enc!=1&&enc!=10)){continue}
+  off:=uint64(binary.BigEndian.Uint32(e[4:]));if off+2>uint64(len(b)){return 0,errors.New("goheadless: invalid cmap offset")}
+  s:=b[int(off):];format:=u16(s);score:=0
+  if format==4{score=1};if format==12{score=2}
+  if score>best{best=score;sub=s}
+ }
+ if best==0{return 0,errors.New("goheadless: no supported Unicode cmap")}
+ var glyph uint32
+ if best==2 {
+  if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 12")}
+  size:=uint64(binary.BigEndian.Uint32(sub[4:]));groups:=uint64(binary.BigEndian.Uint32(sub[12:]))
+  if size<16||size>uint64(len(sub))||groups>(size-16)/12{return 0,errors.New("goheadless: invalid cmap 12 groups")}
+  for i:=uint64(0);i<groups;i++{
+   p:=sub[16+i*12:];start,end,base:=binary.BigEndian.Uint32(p),binary.BigEndian.Uint32(p[4:]),binary.BigEndian.Uint32(p[8:])
+   if start>end||end>0x10ffff{return 0,errors.New("goheadless: invalid cmap 12 range")}
+   if uint32(r)>=start&&uint32(r)<=end{v:=uint64(base)+uint64(uint32(r)-start);if v>=uint64(m.GlyphCount){return 0,errors.New("goheadless: invalid glyph index")};glyph=uint32(v)}
+  }
+ } else {
+  if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 4")}
+  size:=int(u16(sub[2:]));seg2:=int(u16(sub[6:]));n:=seg2/2
+  if size>len(sub)||size<16||seg2%2!=0||n==0||16+8*n>size{return 0,errors.New("goheadless: invalid cmap 4 segments")}
+  sub=sub[:size]
+  for i:=0;i<n;i++{
+   end:=u16(sub[14+2*i:]);start:=u16(sub[16+2*n+2*i:]);delta:=u16(sub[16+4*n+2*i:]);pos:=16+6*n+2*i;off:=u16(sub[pos:])
+   if start>end{return 0,errors.New("goheadless: invalid cmap 4 range")}
+   if r>0xffff||uint32(r)<uint32(start)||uint32(r)>uint32(end){continue}
+   if off==0{glyph=uint32(uint16(uint32(r)+uint32(delta)))}else{
+    p:=pos+int(off)+2*(int(r)-int(start));if p+2>size{return 0,errors.New("goheadless: invalid cmap 4 glyph offset")}
+    g:=u16(sub[p:]);if g!=0{glyph=uint32(uint16(uint32(g)+uint32(delta)))}
+   }
+   break
+  }
+ }
+ if glyph>=uint32(m.GlyphCount){return 0,errors.New("goheadless: invalid glyph index")}
+ return uint16(glyph),nil
+}
