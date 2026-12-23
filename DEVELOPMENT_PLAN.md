@@ -9391,3 +9391,19 @@ PowerShell verification:
 go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport|TestCSSViewportMediaQueryClauseListsAndBooleanComposition|TestCSSViewportNotWithUnavailableViewportDimensions)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1831 — Apply negation only after viewport availability validation (2026-12-23)
+
+- [x] Route simple `not (feature)` queries through the same query-level negation path as media-type `not` modifiers.
+- [x] Validate both feature syntax and runtime viewport-value availability before negating a result.
+- [x] Ensure unavailable dimensions cannot become a match through `not`, including `NOT SCREEN AND (...)`.
+- [x] Reuse the existing regression coverage in `page_pipeline_test.go` and `page_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport|TestCSSViewportMediaQueryClauseListsAndBooleanComposition)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
