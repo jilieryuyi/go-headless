@@ -10049,3 +10049,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1871 — Reject negative width/height range bounds (2026-12-23)
+
+- [x] Reject negative length operands for viewport width/height three-token range expressions.
+- [x] Apply the rule regardless of whether the feature is the left or right operand.
+- [x] Preserve comparison direction for valid non-negative operands.
+- [x] Reuse the existing stylesheet media-query regression cases in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
