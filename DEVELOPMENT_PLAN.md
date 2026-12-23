@@ -17099,6 +17099,18 @@ Implementation progress: production guard and regression coverage complete; full
 - [x] Add grouped edge-function cases with overflowing endpoint deltas, underflowing subnormal products, and large translated near-collinear coordinates.
 - [x] Compare forward signs with the exact rational determinant and require reversed endpoints to produce the exact opposite result.
 - [x] Reuse `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: test and documentation complete; full-suite verification passed.
+
+
+## Stage 2344 — Sweep exact edge signs across the float exponent range (2026-12-24)
+
+- [x] Mark Stage 2343 passed from the user's full-suite feedback.
+- [x] Add deterministic exponent-sweep coverage from subnormal values through near-maximum finite float64 values.
+- [x] Compare each computed edge sign with the exact rational determinant and verify endpoint-reversal antisymmetry.
+- [x] Reuse `raster_test.go`; no new test file.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
