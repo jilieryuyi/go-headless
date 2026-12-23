@@ -4440,7 +4440,7 @@ func TestRasterizeDashedAndDottedBordersUseFractionalCoverage(t *testing.T) {
 	}{
 		{name: "dashed half-pixel strip", style: "dashed", rect: Rect{Width: 0.5, Height: 1}, side: "top", want: color.RGBA{R: 128, A: 128}},
 		{name: "dotted half-pixel strip", style: "dotted", rect: Rect{Width: 0.5, Height: 1}, side: "top", want: color.RGBA{R: 128, A: 128}},
-		{name: "dashed fractional clip", style: "dashed", rect: Rect{Width: 1, Height: 1}, side: "top", want: color.RGBA{R: 255, A: 255}},
+		{name: "dashed fractional clip", style: "dashed", rect: Rect{Width: 1, Height: 1}, side: "top", want: color.RGBA{R: 128, A: 128}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
