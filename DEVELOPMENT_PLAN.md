@@ -7748,14 +7748,14 @@ go test ./... -count=1 -v -timeout 300s
 ```
 
 
-### Stage 1730 — Respect CSS lexical boundaries in media-query splitting (2026-12-23)
+### Stage 1743 — Respect CSS lexical boundaries in media-query splitting (2026-12-23)
 
 - [x] Share a top-level scanner between media-list comma splitting and `and` conjunction splitting.
 - [x] Ignore parentheses and delimiters inside quoted CSS strings.
 - [x] Consume CSS escapes before interpreting delimiters, so escaped quotes and parentheses do not alter scanner state.
 - [x] Ignore delimiters and parentheses inside CSS comments.
 - [x] Reject unmatched parentheses, unterminated strings, and invalid trailing escapes.
-- [x] Add regression cases to the existing `TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers` table in `page_pipeline_test.go`; no new test file.
+- [x] Add direct scanner assertions in `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` and integration cases in the existing media-query table in `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Purpose: prevent text such as `)`, `,`, or `and` inside CSS strings/comments from prematurely ending a media feature or creating a false matching alternative.
 - Production change: replace separate parenthesis-only scans with `splitCSSMediaTopLevel`, which tracks quote state, CSS escapes, comments, and feature-parenthesis depth.
