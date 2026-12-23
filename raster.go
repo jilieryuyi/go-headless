@@ -530,6 +530,10 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 			0.05563008*x-0.20397696*y+1.05697151*z,
 		}
 		for i, v := range linearRGB {
+			// Finite input components can still overflow during matrix conversion.
+			if math.IsNaN(v) || math.IsInf(v, 0) {
+				return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+			}
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
 			rgb[i] = uint8(math.Round(v*255))
