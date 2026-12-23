@@ -9738,3 +9738,20 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportColonRatioDecimalApproximationCompatibility|TestCSSViewportRangeEqualityRejectsNearDistinctRatios|TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1852 — Compare integer aspect ratios exactly before legacy decimal tolerance (2026-12-23)
+
+- [x] Trace the reported false positive to the legacy colon-form aspect-ratio equality tolerance.
+- [x] Compare integer ratio operands against integer viewport dimensions using arbitrary-precision cross multiplication, avoiding both floating-point tolerance and integer overflow.
+- [x] Retain the existing decimal compatibility tolerance for decimal approximations of repeating ratios such as `1.3333333333`.
+- [x] Reuse the existing grouped regression in `page_test.go` for the 2,000,000,000 × 2,000,000,001 viewport; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
