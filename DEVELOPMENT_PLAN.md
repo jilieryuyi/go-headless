@@ -10352,7 +10352,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify comments preserve matching and non-matching nested branches.
 - [x] Verify comments do not legalize invalid mixed `and`/`or` operators at the same nesting level.
 - [x] Cover comments inside a nested media feature name without adding a new test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [ ] Focused and full local Go test verification — user reported two failures in nested comment-separated `and`/`or` cases; fixed in Stage 1890, awaiting retest.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10370,7 +10370,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover comments around `only`/`not` modifiers within comma-separated media items.
 - [x] Verify comment-contained commas inside a media condition do not split the list.
 - [x] Reuse `TestCSSViewportMediaListModifierCombinations` in `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [ ] Focused and full local Go test verification — latest full run reported the Stage 1888 parser failures; retest after Stage 1890 fix.
 - Stage 1888 verification remains pending; this stage does not assume its test result.
 - Direct `main`; ignore all CI results.
 
@@ -10379,5 +10379,23 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1890 — Fix media operator boundaries after CSS comment removal (2026-12-23)
+
+- [x] Reproduce the reported nested conjunction/disjunction failures from Stage 1888.
+- [x] Allow a closing parenthesis to delimit the left side of `and`/`or` after comments are removed.
+- [x] Allow an opening parenthesis to delimit the right side of `and`/`or` without requiring synthetic whitespace.
+- [x] Keep identifier boundaries strict so merged media-type names such as `screenand` are not split into separate tokens.
+- [x] Add no-comment regression cases for adjacent parenthesis boundaries to the existing nested operator-precedence test.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportNestedMediaConditionOperatorPrecedence$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
