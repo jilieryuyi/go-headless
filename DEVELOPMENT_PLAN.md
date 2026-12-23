@@ -15822,7 +15822,7 @@ Implementation progress: interpolation guard and extreme-scale clipping regressi
 - [x] Reject polygons containing NaN or infinite coordinates before interpolation.
 - [x] Add regressions for NaN, positive/negative infinity, and invalid axes.
 - [x] Reuse the existing raster.go and raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: fail-closed validation and focused regressions implemented; validation pending.
@@ -16087,3 +16087,15 @@ Implementation progress: changed the unconstrained intersection coordinate inter
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the previous exact-rational intersection change is now protected by a focused one-ULP regression in both edge directions. The preceding large-coordinate near-apex and pixel-split failures were confirmed fixed by the user's passing full-suite result.
+
+
+## Stage 2269 — Verify IEEE-754 ties-to-even rounding for exact clip intersections (2026-12-24)
+
+- [x] Add exact-midpoint fixtures between adjacent float64 values on both positive and negative sides of 1.
+- [x] Assert the exact-rational intersection converts to the even representable endpoint.
+- [x] Repeat with reversed polygon traversal.
+- [x] Reuse raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the exact-intersection regression from one-ULP accuracy to IEEE-754 halfway cases, ensuring the final rational-to-float conversion follows ties-to-even in either traversal direction.
