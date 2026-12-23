@@ -6632,3 +6632,26 @@ go test . -run '^TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose$' -c
 go test . -run '^(TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff|TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff)$' -count=1 -v -timeout 60s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1674:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. The Close-race test was then tightened so request cancellation is synchronously published before Close, preserving the same simultaneous-ready select condition without depending on goroutine scheduling order.
+
+### Stage 1675 — Parent-context cancellation precedence against explicit Close (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1674 full-suite validation | Complete | 100% | User reports the full Go test suite passed. |
+| Audit parent cancellation against explicit Close | Complete | 100% | The pre-handoff select rechecked request cancellation when `stop` or `done` won, but did not recheck the owner parent context. If parent cancellation and explicit Close were both ready, the caller could nondeterministically receive Owner Closed instead of the parent context error. |
+| Preserve cancellation precedence in shutdown branches | Complete | 100% | The `stop` and `done` branches now recheck request context first, then owner parent context, before returning the explicit-closed error. This keeps precedence consistent: request cancellation, then owner cancellation, then explicit Close. |
+| Add grouped parent/Close regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClose` to `page_test.go`. It cancels the parent context before Close while another request is queued behind an active callback, and verifies the queued caller receives `context.Canceled`. |
+| Validate Stage 1675 shutdown precedence | Pending user local run | 0% validation | Repeat the new parent/Close regression and run it with request/parent/Close precedence regressions and the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; grouped tests in `page_test.go`; incremental plan tracking; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClose$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult)$' -count=1 -v -timeout 60s
+go test ./... -count=1 -v -timeout 300s
+```
