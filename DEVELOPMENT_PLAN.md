@@ -10102,3 +10102,21 @@ git pull origin main
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1874 — Explicit reversed negative viewport range evaluation (2026-12-23)
+
+- [x] Add an early dedicated matcher for three-token expressions with a negative length lower bound and width/height feature on the right.
+- [x] Preserve signed bound parsing and source comparison direction (for example, `-1px < width`).
+- [x] Keep rejection of negative upper bounds such as `width >= -1px`.
+- [x] Reuse existing regression assertions in `page_pipeline_test.go`; no additional test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
