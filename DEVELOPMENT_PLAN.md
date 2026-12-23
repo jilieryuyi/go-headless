@@ -10690,3 +10690,20 @@ git pull origin main
 go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1907 — Decode standalone escaped dimension units (2026-12-23)
+
+- [x] Reproduce the reported root cause from the failing assertion: a zero-length numeric prefix caused an early return before CSS identifier decoding.
+- [x] Allow `cssViewportDecodeDimensionUnit` to decode a standalone escaped unit while preserving complete dimension parsing.
+- [x] Reuse the existing range-chain stage-isolation assertions; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+Details: [Stage 1907 record](docs/development/1907-standalone-escaped-dimension-units.md).
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
