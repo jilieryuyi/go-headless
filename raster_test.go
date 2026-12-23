@@ -613,3 +613,19 @@ func TestParseRasterLabMissingComponents(t *testing.T) {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
 	}
 }
+
+func TestParseRasterModernMissingComponents(t *testing.T) {
+	for _, tc := range []struct{ input string; want color.RGBA }{
+		{"rgb(none 255 none / none)", color.RGBA{G:255}},
+		{"rgba(none 0 255 / 50%)", color.RGBA{B:255,A:128}},
+		{"hsl(none 100% 50%)", color.RGBA{R:255,A:255}},
+		{"hsla(120 none 50% / none)", color.RGBA{R:128,G:128,B:128}},
+		{"hwb(none none none)", color.RGBA{R:255,A:255}},
+		{"hwb(120 0% 0% / none)", color.RGBA{G:255}},
+	} {
+		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+	}
+	for _, input := range []string{"rgb(nones 0 0)", "hsl(0 none% 0%)", "hwb(0 0% 0% / nones)", "rgb(none, 0, 0)", "hsl(none, 0%, 0%)"} {
+		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+	}
+}
