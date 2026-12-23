@@ -7077,7 +7077,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a navigation regression where two sibling stylesheets both import the same absolute nested stylesheet URL.
 - [x] Assert the shared nested stylesheet is fetched exactly once and navigation commits.
 - [x] Keep coverage in the existing `page_test.go`; no new test file.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1696 is locally verified.
 - Purpose: verify the navigation-wide stylesheet cache is shared across recursive sibling branches, not merely within one sibling batch; repeated cross-branch imports must not trigger redundant network requests or consume the count budget twice.
 - Production audit: recursive expansion is sequential after each sibling response is parsed, and the same cache map is passed into each recursive call. This regression locks down that cross-branch cache-sharing contract.
 - Direct `main`; CI ignored.
@@ -7086,5 +7086,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateDeduplicatesCSSImportsSharedAcrossSiblingBranches$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1697 — Deduplicate CSS imports that differ only by URL fragment (2026-12-23)
+
+- [x] Add a regression importing the same stylesheet as `/shared.css#first` and `/shared.css#second`.
+- [x] Assert both fragment variants resolve to one stylesheet fetch and navigation commits.
+- [x] Keep the test in the existing `page_test.go`; no new test file.
+- [ ] Await user local test verification.
+- Purpose: URL fragments identify locations within a resource and must not split the stylesheet cache or trigger duplicate resource downloads.
+- Production audit: `stylesheetURLKey` clones the URL and clears `Fragment` before using it as a cache key; this test locks down that normalization.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateDeduplicatesCSSImportsThatDifferOnlyByFragment$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
