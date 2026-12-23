@@ -3093,3 +3093,50 @@ func TestParseRasterPerceptualPolarCartesianHueEquivalence(t *testing.T) {
 	}
 }
 
+// TestParseRasterPerceptualHueUnitEquivalence verifies equivalent CSS hue
+// angles across degrees, gradians, radians, turns, and wrapped negative angles.
+func TestParseRasterPerceptualHueUnitEquivalence(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		angles []string
+	}{
+		{
+			name: "Lab-LCH",
+			angles: []string{"30deg", "33.333333333333336grad", "0.5235987755982988rad", "0.08333333333333333turn", "390deg", "-330deg"},
+		},
+		{
+			name: "OKLab-OKLCH",
+			angles: []string{"30deg", "33.333333333333336grad", "0.5235987755982988rad", "0.08333333333333333turn", "390deg", "-330deg"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			color := "lch(62 35 %s)"
+			if tc.name == "OKLab-OKLCH" {
+				color = "oklch(0.68 0.14 %s)"
+			}
+			want, err := parseRasterColor(fmt.Sprintf(color, tc.angles[0]))
+			if err != nil {
+				t.Fatalf("parse reference hue: %v", err)
+			}
+			for _, angle := range tc.angles[1:] {
+				t.Run(angle, func(t *testing.T) {
+					got, err := parseRasterColor(fmt.Sprintf(color, angle))
+					if err != nil {
+						t.Fatalf("parse hue %q: %v", angle, err)
+					}
+					for channel, pair := range [][2]uint8{
+							{want.R, got.R}, {want.G, got.G},
+							{want.B, got.B}, {want.A, got.A},
+					} {
+						delta := int(pair[0]) - int(pair[1])
+						if delta < -1 || delta > 1 {
+							t.Errorf("channel %d differs for hue %q: %d vs %d (±1)",
+								channel, angle, pair[0], pair[1])
+						}
+					}
+				})
+			}
+		})
+	}
+}
+
