@@ -8223,8 +8223,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Model the headless environment consistently as having no physical pointing or hover device; only the `none` values match.
 - [x] Validate unsupported keywords without allowing invalid values to match through feature-level `not`.
 - [x] Add regression coverage to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: physical input-device emulation and configurable pointer capabilities are not implemented.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1771 — Raster display scan and grid media features (2026-12-23)
+
+- [x] Record Stage 1770 complete after the user's full-suite pass report.
+- [x] Recognize the `scan` feature with `progressive` and `interlace` values; the raster output matches `progressive`.
+- [x] Recognize the `grid` feature with the discrete values `0` and `1`; the raster output matches `0` (bitmap).
+- [x] Validate feature values case-insensitively where applicable and reject unsupported values.
+- [x] Cover negation of matching, non-matching, and invalid values without allowing invalid values to match.
+- [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- Limitation: scan/grid are deterministic output-surface characteristics; configurable display emulation is not implemented.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
