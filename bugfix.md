@@ -5819,3 +5819,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Preserve the raster checks at y=30 and x=30, respectively, which prove that descendant paint remains visible beyond the parent's clipped axis.
 - **Status:** Test-only geometry correction committed to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2093 — Reject unsupported background-origin and background-clip values
+
+- **Problem:** `background-origin` and `background-clip` lacked property-specific validation, allowing unknown geometry keywords and malformed comma-layer lists to be retained. The paint code silently fell back to padding-box for unknown origin values, which obscured invalid declarations.
+- **Fix:** Validate each layer against the three geometric box values currently implemented by the renderer: `border-box`, `padding-box`, and `content-box`.
+- **Coverage:** Add grouped declaration-parser tests for valid layers, comment normalization, empty layers, unsupported keywords, invalid token combinations, and mixed CSS-wide values in existing `css_test.go`.
+- **Scope:** The `text` clip keyword is intentionally rejected because text-mask clipping is not implemented.
+- **Status:** Parser validation and tests committed to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
