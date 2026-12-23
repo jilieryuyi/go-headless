@@ -10491,3 +10491,21 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Reject malformed `and` / `or` boundaries using the original query, including nested groups and escaped/comment-separated identifiers | Targeted fix committed; awaiting user test result | 99% | Refined the original-source check to recognize plain media-type tokens directly before falling back to escaped-identifier decoding; comments cannot join a media type to `and` / `or`, while ordinary feature identifiers still join normally. Regression coverage remains grouped in `page_pipeline_test.go`; no new test file. See `docs/development/1811-css-media-operator-validation-before-comment-removal.md`. |
 
+
+### Stage 1895 — Expand escaped CSS media feature value coverage (2026-12-23)
+
+- [x] Audit the media-feature normalization path added for escaped feature names and keyword values.
+- [x] Expand grouped regressions across user-preference, display-capability, output-mode, and input-capability discrete media features.
+- [x] Cover hexadecimal CSS escapes with optional whitespace terminators and escaped non-matching values.
+- [x] Verify syntax recognition, direct feature matching, and stylesheet media application through the existing `TestCSSViewportEscapedMediaFeatureIdentifiersAndValues` test in `page_pipeline_test.go`.
+- [x] Keep all tests in the existing module test file; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportEscapedMediaFeatureIdentifiersAndValues$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
