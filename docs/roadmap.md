@@ -15711,3 +15711,15 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
 
 - [Stage 1764 record](development/1764-css-legacy-media-type-aliases.md)
+
+### Stage 1765 — CSS media-query comment tokenization
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover comments around media query clauses | Implemented | 100% implementation | Leading/trailing and inter-token comments covered. |
+| Preserve CSS token boundaries | Implemented | 100% implementation | Adjacent comments do not synthesize whitespace. |
+| Reject unterminated comments | Implemented | 100% implementation | Fail-closed regression added. |
+| Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
+
+- Production behavior unchanged; clarified the media-type validator comment to include deprecated aliases.
+- [Stage 1765 record](development/1765-css-media-query-comment-tokenization.md)
