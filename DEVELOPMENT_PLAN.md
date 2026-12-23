@@ -9552,3 +9552,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedUnaryNotConditions$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1841 — Validate Media Queries Level 4 chained range operator direction (2026-12-23)
+
+- [x] Cover ascending and descending chained width ranges, including inclusive bounds.
+- [x] Verify syntactically valid ranges can still evaluate false when the viewport is outside the bounds.
+- [x] Reject mixed-direction chains and equality operators in chained range syntax.
+- [x] Exercise feature validation, feature matching, and stylesheet media-query integration.
+- [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeChainOperatorDirection$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
