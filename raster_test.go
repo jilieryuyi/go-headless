@@ -4236,6 +4236,46 @@ func TestRasterizeBorderCornerViewportCoverageIntersectsFractionalClip(t *testin
 	}
 }
 
+func TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToVertexWinding(t *testing.T) {
+	vertices := [3]PaintPoint{
+		{X: -1.25, Y: -0.5},
+		{X: 3.5, Y: 0.25},
+		{X: 0.5, Y: 3.75},
+	}
+	permutations := [][3]int{
+		{0, 1, 2}, {0, 2, 1},
+		{1, 0, 2}, {1, 2, 0},
+		{2, 0, 1}, {2, 1, 0},
+	}
+	clip := Rect{X: 0.25, Y: 0.25, Width: 1.5, Height: 1.5}
+	var reference []byte
+	for i, order := range permutations {
+		triangle := [3]PaintPoint{
+			vertices[order[0]], vertices[order[1]], vertices[order[2]],
+		}
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: 2, Height: 2},
+			Items: []PaintCommand{{
+				Kind: PaintBorderCorner,
+				Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+				ClipRect: clip,
+				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				BorderTriangle: triangle,
+			}},
+		})
+		if err != nil {
+			t.Fatalf("permutation %v: %v", order, err)
+		}
+		if i == 0 {
+			reference = append([]byte(nil), img.Pix...)
+			continue
+		}
+		if !bytes.Equal(img.Pix, reference) {
+			t.Errorf("viewport-clipped vertex permutation %v changed exact coverage or compositing", order)
+		}
+	}
+}
+
 func TestRasterizeBorderCornerCoverageIsInvariantToVertexWinding(t *testing.T) {
 	vertices := [3]PaintPoint{
 		{X: 0.25, Y: 0.25},
