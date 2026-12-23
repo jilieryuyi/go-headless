@@ -16022,7 +16022,7 @@ Implementation progress: the reported discrepancies were caused by a nominal-hei
 - [x] Cover sub-pixel-thin, thin, and large-coordinate cases in both winding directions.
 - [x] Derive the expected full area from the represented float64 vertices to account for coordinate-rounding at large offsets.
 - [x] Reuse raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: pixel-partition and clip-boundary stability regression added for three thinness/coordinate cases and both winding directions; user-confirmed full-suite verification passed. The earlier stale-oracle mismatch was resolved by synchronizing the local checkout.
@@ -16035,7 +16035,20 @@ Implementation progress: pixel-partition and clip-boundary stability regression 
 - [x] Cover sub-pixel-thin, thin, and large-coordinate cases in both winding directions.
 - [x] Derive expected values from represented float64 coordinates.
 - [x] Reuse raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: near-apex sliver-area and just-above-apex empty-intersection regressions added; user-confirmed full-suite verification passed.
+
+
+## Stage 2266 — Conserve near-apex sliver area across a pixel boundary (2026-12-24)
+
+- [x] Split the near-apex triangular cap at its vertical symmetry/pixel boundary.
+- [x] Verify each half contributes half the analytic cap area and the sum conserves the full sliver.
+- [x] Cover sub-pixel-thin, thin, and large-coordinate cases in both winding directions.
+- [x] Derive the expected area from represented float64 coordinates.
+- [x] Reuse raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: near-apex sliver-area and just-above-apex empty-intersection regressions added; user-local validation pending.
+Implementation progress: added a combined near-apex clipping and pixel-partition regression to detect sliver loss or double counting at the shared boundary.
