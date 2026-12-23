@@ -2934,6 +2934,85 @@ func TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletio
 // its apply callback finishes once, is not reclassified as pending/discarded,
 // and does not trigger a post-shutdown jobs checkpoint.
 
+// TestPageRuntimeOwnerParentCancellationWaitsForSuccessfulInFlightCompletion
+// verifies a successful host apply is allowed to return before parent shutdown,
+// while its post-apply wake is skipped and cleanup runs exactly once.
+func TestPageRuntimeOwnerParentCancellationWaitsForSuccessfulInFlightCompletion(t *testing.T) {
+	ownerCtx, cancelOwner := context.WithCancel(context.Background())
+	var applyCalls atomic.Int32
+	var discardCalls atomic.Int32
+	var wakeCalls atomic.Int32
+	var cleanupCalls atomic.Int32
+	applyStarted := make(chan struct{})
+	releaseApply := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(
+		ownerCtx,
+		80,
+		nil,
+		func(*headlessjs.Runtime) { wakeCalls.Add(1) },
+		func(*headlessjs.Runtime) { cleanupCalls.Add(1) },
+	)
+	if err != nil {
+		cancelOwner()
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+		generation: 80,
+		kind:       "parent-cancel-during-successful-completion",
+		apply: func(*headlessjs.Runtime, any, error) {
+			applyCalls.Add(1)
+			close(applyStarted)
+			<-releaseApply
+		},
+		discard: func(error) { discardCalls.Add(1) },
+	}); err != nil {
+		close(releaseApply)
+		owner.close()
+		cancelOwner()
+		t.Fatalf("enqueue host completion: %v", err)
+	}
+	select {
+	case <-applyStarted:
+	case <-time.After(time.Second):
+		close(releaseApply)
+		owner.close()
+		cancelOwner()
+		t.Fatal("completion apply did not start")
+	}
+
+	cancelOwner()
+	select {
+	case <-owner.done:
+		close(releaseApply)
+		t.Fatal("owner finished while successful completion apply was still running")
+	default:
+	}
+	if got := cleanupCalls.Load(); got != 0 {
+		t.Fatalf("cleanup calls before completion apply returned = %d, want 0", got)
+	}
+
+	close(releaseApply)
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not finish after successful completion apply returned")
+	}
+	if got := applyCalls.Load(); got != 1 {
+		t.Fatalf("completion apply calls = %d, want exactly once", got)
+	}
+	if got := wakeCalls.Load(); got != 0 {
+		t.Fatalf("post-cancellation wake calls = %d, want 0", got)
+	}
+	if got := discardCalls.Load(); got != 0 {
+		t.Fatalf("discard calls = %d, want 0 for a successfully applied completion", got)
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly once", got)
+	}
+	owner.close()
+}
+
+
 // TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce verifies an
 // in-flight apply panic during shutdown is reported through its discard
 // callback exactly once and never starts a post-shutdown checkpoint.
