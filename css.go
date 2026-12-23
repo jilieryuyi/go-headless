@@ -1087,6 +1087,81 @@ func validCSSPropertyValue(property, value string) bool {
 			return false
 		}
 	}
+func validCSSBackgroundPositionCoordinate(value string) bool {
+	value = strings.ToLower(trimCSSWhitespace(value))
+	unit := ""
+	number := value
+	if strings.HasSuffix(number, "px") {
+		unit = "px"
+		number = strings.TrimSpace(strings.TrimSuffix(number, "px"))
+	} else if strings.HasSuffix(number, "%") {
+		unit = "%"
+		number = strings.TrimSpace(strings.TrimSuffix(number, "%"))
+	}
+	n, err := strconv.ParseFloat(number, 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return false }
+	return unit != "" || n == 0
+}
+
+func cssBackgroundPositionKeywordAxis(value string) string {
+	switch strings.ToLower(value) {
+	case "left", "right": return "x"
+	case "top", "bottom": return "y"
+	case "center": return "either"
+	default: return ""
+	}
+}
+
+func validCSSBackgroundPositionLayer(value string) bool {
+	parts := splitCSSWhitespace(trimCSSWhitespace(value))
+	if len(parts) == 0 || len(parts) > 4 { return false }
+	if len(parts) == 1 {
+		return cssBackgroundPositionKeywordAxis(parts[0]) != "" || validCSSBackgroundPositionCoordinate(parts[0])
+	}
+	if len(parts) == 2 {
+		axes := map[string]bool{}
+		for i, part := range parts {
+			axis := cssBackgroundPositionKeywordAxis(part)
+			if axis == "either" { axis = "" }
+			if axis == "" {
+				if !validCSSBackgroundPositionCoordinate(part) { return false }
+				if i == 0 { axis = "x" } else { axis = "y" }
+			}
+			if axes[axis] { return false }
+			axes[axis] = true
+		}
+		return len(axes) == 2
+	}
+	axes := map[string]bool{}
+	for i := 0; i < len(parts); i++ {
+		part := strings.ToLower(parts[i])
+		axis := cssBackgroundPositionKeywordAxis(part)
+		if axis == "either" { axis = "" }
+		if axis != "" {
+			if axes[axis] { return false }
+			axes[axis] = true
+			if (part == "left" || part == "right" || part == "top" || part == "bottom") &&
+				i+1 < len(parts) && validCSSBackgroundPositionCoordinate(parts[i+1]) {
+				i++
+			}
+			continue
+		}
+		if !validCSSBackgroundPositionCoordinate(part) { return false }
+		if !axes["x"] { axes["x"] = true } else if !axes["y"] { axes["y"] = true } else { return false }
+	}
+	return axes["x"] && axes["y"]
+}
+
+func validCSSBackgroundPosition(value string) bool {
+	value = removeCSSComments(value)
+	layers := splitCSS(value, ',')
+	if len(layers) == 0 { return false }
+	for _, layer := range layers {
+		if !validCSSBackgroundPositionLayer(layer) { return false }
+	}
+	return true
+}
+
 func validCSSBackgroundSizeComponent(value string) bool {
 	value = strings.ToLower(trimCSSWhitespace(value))
 	if value == "auto" { return true }
@@ -1127,7 +1202,7 @@ func validCSSBackgroundSize(value string) bool {
 	return true
 }
 
-	if property == "background-size" {\n\t\treturn validCSSBackgroundSize(value)\n\t}\n	if property == "background-origin" || property == "background-clip" {
+	if property == "background-position" {\n\t\treturn validCSSBackgroundPosition(value)\n\t}\n\tif property == "background-size" {\n\t\treturn validCSSBackgroundSize(value)\n\t}\n	if property == "background-origin" || property == "background-clip" {
 		// The renderer currently models the three geometric background boxes.
 		// Keep comma-separated layer lists aligned with the layer model and
 		// reject unsupported keywords rather than silently treating them as padding-box.
