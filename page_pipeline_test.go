@@ -12312,7 +12312,7 @@ func TestCSSViewportRangeChainDirectionAcrossFeatureFamilies(t *testing.T) {
 		{name: "color depth inclusive exact value", feature: "(8 <= color <= 8)", valid: true, want: true},
 		{name: "color depth strict exact lower boundary", feature: "(8 < color < 9)", valid: true, want: false},
 		{name: "color depth strict exact upper boundary", feature: "(7 < color < 8)", valid: true, want: false},
-		{name: "color depth outside upper bound", feature: "(7 < color < 8)", valid: true, want: false},
+		{name: "color depth outside lower bound", feature: "(9 < color < 10)", valid: true, want: false},
 		{name: "color depth negative lower bound", feature: "(-1 < color <= 8)", valid: true, want: true},
 		{name: "monochrome zero inclusive chain", feature: "(-1 < monochrome <= 0)", valid: true, want: true},
 		{name: "monochrome zero strict chain", feature: "(-1 < monochrome < 0)", valid: true, want: false},
