@@ -163,10 +163,13 @@ Exit gate:
 
 ### P5 — Representative compatibility and hardening
 
+**Status: in progress.** A first compact end-to-end page corpus is now grouped in the existing `page_pipeline_test.go`. It covers article, documentation, landing-page, form, and image-heavy document shapes; all fixtures share an external stylesheet and classic script, verify committed DOM state, and exercise configured PNG screenshot dimensions and a CSS background pixel. The image-heavy case additionally checks both image resources are requested. The new corpus has not yet been run; user-reported full-suite success applies to the immediately preceding revision.
+
 **Outcome:** the MVP is credible beyond hand-crafted unit fixtures.
 
 Work:
-- Build a compact local fixture corpus covering article, documentation, simple landing page, form, and image-heavy page patterns.
+- [x] Add a compact table-driven local fixture corpus covering article, documentation, simple landing page, form, and image-heavy page patterns in the existing `page_pipeline_test.go`.
+- [ ] Run and refine the corpus against local reference-browser output; record supported-subset tolerances.
 - Compare screenshots and geometry against a reference browser for the explicitly supported subset.
 - Track each mismatch as one of: engine defect, unsupported feature, fixture/environment variance, or reference mismatch.
 - Add regression tests for every fixed rendering defect.
@@ -261,7 +264,7 @@ A gate is complete only when its acceptance test exists and passes on the exact 
 
 **P2/P3 have a bounded implementation:** `RasterizeDisplayListWithText` paints supported background/border/text/image commands with clipping and alpha composition; PNG/JPEG encoders and `Page.Screenshot()`, `Page.ScreenshotWithText()`, and format-specific variants are present. Navigation fetches and decodes supported HTML image resources through the shared bounded loader. Text screenshots require matching caller-provided shaping and glyph rasterization backends.
 
-**Next planned phase — P4 minimum automation surface:** first audit existing DOM/Element and JavaScript bridge operations, then add a small stable locator/wait/click/text-input API only where public behavior is missing. Group related tests in existing module test files; do not create one test file per small case. Record focused/full local test results separately. CI results are ignored and must not change task status.
+**P4 minimum automation surface — implemented:** `Page.WaitForSelector`, synthetic `Page.Click`, and bounded text-control `Page.Fill` are present, with grouped regression tests in existing files. The user reported `go test ./... -count=1 -v -timeout 300s` passing on the revision immediately before the current P5 fixture-corpus change. P4 implementation is therefore recorded as tested on that prior revision; the current P5 change remains unverified until a new local run is reported. CI results are ignored.
 
 ## 9. Source documents
 
