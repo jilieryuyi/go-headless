@@ -11912,3 +11912,33 @@ func TestCSSViewportGridMediaFeature(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSViewportNestedNotRequiresAvailableFeatureValues ensures nested MQ4
+// negation cannot turn an unavailable viewport feature into a matching query.
+func TestCSSViewportNestedNotRequiresAvailableFeatureValues(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		query  string
+		width  int
+		height int
+		want   bool
+	}{
+		{name: "unavailable width", query: "(not (width))", width: 0, height: 600, want: false},
+		{name: "unavailable height", query: "(not (height))", width: 800, height: 0, want: false},
+		{name: "unavailable nested conjunction", query: "(not ((width) and (color: 8)))", width: 0, height: 600, want: false},
+		{name: "unavailable nested disjunction", query: "(not ((height) or (color: 8)))", width: 800, height: 0, want: false},
+		{name: "available matching operand", query: "(not (color: 0))", width: 800, height: 600, want: true},
+		{name: "available nonmatching operand", query: "(not (color: 8))", width: 800, height: 600, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !cssViewportMediaConditionCanEvaluate(tc.query, tc.width, tc.height) {
+				t.Fatalf("condition %q should be syntactically valid", tc.query)
+			}
+			if got := cssViewportMediaConditionMatches(tc.query, tc.width, tc.height); got != tc.want {
+				t.Fatalf("cssViewportMediaConditionMatches(%q, %d, %d) = %v, want %v",
+					tc.query, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
