@@ -13889,3 +13889,45 @@ func TestCSSViewportRangeComparisonOperatorBoundaries(t *testing.T) {
 		})
 	}
 }
+
+func TestCSSViewportLengthNumberTokenGrammar(t *testing.T) {
+	tests := []struct { name, raw string; want float64; valid bool }{
+		{name: "integer", raw: "12px", want: 12, valid: true},
+		{name: "leading decimal point", raw: ".5px", want: .5, valid: true},
+		{name: "trailing decimal point", raw: "1.px", want: 1, valid: true},
+		{name: "explicit positive sign", raw: "+2px", want: 2, valid: true},
+		{name: "negative zero", raw: "-0px", want: 0, valid: true},
+		{name: "scientific notation", raw: "1e2px", want: 100, valid: true},
+		{name: "signed exponent", raw: "1.25e+2px", want: 125, valid: true},
+		{name: "negative exponent", raw: "5e-1px", want: .5, valid: true},
+		{name: "outer whitespace", raw: "  12.5PX  ", want: 12.5, valid: true},
+		{name: "unit case insensitive", raw: "2.54CM", want: 96, valid: true},
+		{name: "zero length", raw: "0px", want: 0, valid: true},
+		{name: "space between number and unit", raw: "1 px", valid: false},
+		{name: "tab between number and unit", raw: "1\tpx", valid: false},
+		{name: "space inside number", raw: "1 .5px", valid: false},
+		{name: "missing integer and fraction", raw: ".px", valid: false},
+		{name: "missing exponent digits", raw: "1e px", valid: false},
+		{name: "missing exponent sign digits", raw: "1e+px", valid: false},
+		{name: "hexadecimal float rejected", raw: "0x1p2px", valid: false},
+		{name: "unitless number rejected", raw: "12", valid: false},
+		{name: "unknown unit rejected", raw: "12pixels", valid: false},
+		{name: "duplicate unit rejected", raw: "12pxpx", valid: false},
+		{name: "negative length rejected", raw: "-1px", valid: false},
+		{name: "NaN rejected", raw: "NaNpx", valid: false},
+		{name: "infinity rejected", raw: "Infpx", valid: false},
+		{name: "overflow rejected", raw: "1e999px", valid: false},
+		{name: "underflow rejected", raw: "1e-999px", valid: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, valid := cssViewportLength(tt.raw)
+			if valid != tt.valid {
+				t.Fatalf("cssViewportLength(%q) valid = %t, want %t (value %v)", tt.raw, valid, tt.valid, got)
+			}
+			if valid && math.Abs(got-tt.want) > 1e-9 {
+				t.Errorf("cssViewportLength(%q) = %.12g, want %.12g", tt.raw, got, tt.want)
+			}
+		})
+	}
+}
