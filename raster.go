@@ -398,7 +398,29 @@ func rasterTriangleEdge(a, b PaintPoint, px, py float64) float64 {
 	if reversed {
 		start, end = b, a
 	}
-	value := (end.X-start.X)*(py-start.Y) - (end.Y-start.Y)*(px-start.X)
+	// Keep the ordinary path unchanged for normal viewport coordinates.
+	// At extreme magnitudes the determinant can overflow (or underflow to
+	// zero) even though every input coordinate is finite. Re-evaluate in a
+	// common normalized coordinate space in those cases; only the sign and
+	// exact-zero classification are consumed by triangle coverage.
+	dx, dy := end.X-start.X, end.Y-start.Y
+	qx, qy := px-start.X, py-start.Y
+	scale := math.Max(math.Max(math.Abs(start.X), math.Abs(start.Y)),
+		math.Max(math.Max(math.Abs(end.X), math.Abs(end.Y)),
+			math.Max(math.Abs(px), math.Abs(py))))
+	value := dx*qy - dy*qx
+	if math.IsInf(dx, 0) || math.IsInf(dy, 0) ||
+		math.IsInf(qx, 0) || math.IsInf(qy, 0) ||
+		math.IsInf(value, 0) || (value == 0 && scale != 0) {
+		if scale != 0 {
+			sx, sy := start.X/scale, start.Y/scale
+			ex, ey := end.X/scale, end.Y/scale
+			px, py = px/scale, py/scale
+			dx, dy = ex-sx, ey-sy
+			qx, qy = px-sx, py-sy
+			value = dx*qy - dy*qx
+		}
+	}
 	if reversed {
 		return -value
 	}
