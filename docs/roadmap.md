@@ -16542,3 +16542,8 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Fix missing closing parenthesis in font_raster.go bounds construction (line 74).
 - [ ] User-local full-suite validation after fix.
 - [ ] Continue quadratic contour and page screenshot integration coverage after validation.
+
+## Raster build fix follow-up
+
+- [x] Replace nested bounds expression with four explicit coordinates in font_raster.go to avoid the reported line 74 syntax error.
+- [ ] User-local full-suite validation of this revision.
