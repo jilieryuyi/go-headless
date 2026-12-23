@@ -507,7 +507,7 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
 		command.Rect.Y != math.Trunc(command.Rect.Y) ||
 		command.Rect.Width != math.Trunc(command.Rect.Width) ||
 		command.Rect.Height != math.Trunc(command.Rect.Height)
-	clipActive := command.ClipRect != (Rect{})
+	clipActive = command.ClipRect != (Rect{})
 	if clipActive {
 		clip := command.ClipRect
 		fractional = fractional || clip.X != math.Trunc(clip.X) ||
