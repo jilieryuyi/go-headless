@@ -16112,3 +16112,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep the accepted exponent window [-400, 400].
 - [ ] Await user local test output; no Go tests run remotely.
 - [x] Ignore CI completely.
+
+
+# Stage 1941 — Resolution decimal/exponent conversion boundary coverage (2026-12-23)
+
+- [x] Extend the existing resolution test group with decimal significands, signed exponents, and scientific-notation comparisons across dppx, dpi, and x units.
+- [x] Cover exact, strict, and inclusive comparisons around the renderer's 1dppx value.
+- [x] Cover accepted exponent +400 and rejected exponents +401 / -401.
+- [ ] Await user local test output; no Go tests run remotely.
+- [x] Ignore CI completely.
+
+**Progress:** Regression coverage committed; local validation pending.
