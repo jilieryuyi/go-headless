@@ -17272,8 +17272,20 @@ Implementation progress: adds 492 edge/sample reversal checks across 82 translat
 - [x] Add minimum-subnormal horizontal and diagonal edges whose determinant products underflow to zero in float64.
 - [x] Check positive, negative, and exact-zero determinant signs in both endpoint directions.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: adds nine exact-sign fixtures across overflow, subnormal underflow, and diagonal cancellation cases. These cases specifically ensure the rational fallback preserves mathematical orientation when ordinary float64 determinant arithmetic loses the magnitude or produces a non-finite intermediate.
+
+## Stage 2358 — Lock down non-finite triangle and sample rejection (2026-12-24)
+
+- [x] Mark Stage 2357 verified from the user's full-suite feedback.
+- [x] Extend the existing non-finite top-left containment test with a positive finite-interior control assertion.
+- [x] Preserve coverage of NaN, positive infinity, and negative infinity independently in all six vertex coordinates and both sample coordinates.
+- [x] Keep all 24 malformed-coordinate rejection cases in the existing raster test.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: strengthens the existing 24-case non-finite input matrix with a valid finite interior point, ensuring the guard rejects malformed inputs without making the containment predicate trivially reject valid geometry.
 
