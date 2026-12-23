@@ -1655,10 +1655,10 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	// length bound. Reject the token before numeric conversion so sign
 	// handling cannot be lost by unit parsing or future conversion changes.
 	if len(rangeFields) == 3 && isCSSViewportComparisonOperator(rangeFields[1]) {
+		// A negative bound to the right of a width/height feature is an
+		// invalid negative range. A negative bound on the left is valid
+		// (for example, -1px < width) and must retain normal ordering.
 		if cssViewportRangeLengthFeature(rangeFields[0]) && strings.HasPrefix(rangeFields[2], "-") {
-			return false
-		}
-		if cssViewportRangeLengthFeature(rangeFields[2]) && strings.HasPrefix(rangeFields[0], "-") {
 			return false
 		}
 	}
@@ -1715,8 +1715,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if actual, ok := cssViewportRangeLengthFeatureValue(rangeFields[2], width, height); ok {
 			bound, valid := cssViewportRangeLength(rangeFields[0])
-			if !valid || bound < 0 { return false }
-			// The feature is the right-hand operand, so preserve the source
+			if !valid { return false }
+			// Negative lower bounds are valid when the feature is on the
+			// right-hand side; preserve the source
 			// comparison direction: -1px < width means bound < actual.
 			return cssViewportCompare(bound, rangeFields[1], actual)
 		}
