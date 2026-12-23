@@ -7000,7 +7000,7 @@ Implementation note: `maxCSSImportCount` is a navigation-tree import budget. The
 
 - [x] Add a regression with 129 identical sibling `@import` rules (one above the configured count limit); navigation must succeed because the repeated URL is deduplicated before the budget is incremented.
 - [x] Assert the shared stylesheet is fetched exactly once and the document commits.
-- [ ] Await user local full-suite verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1692 is locally verified.
 - Test remains in `page_test.go`; no new test file. CI remains intentionally ignored.
 
 PowerShell verification:
@@ -7019,4 +7019,21 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Correct the CSS @import count boundary regression fixture and isolate parser vs fetch behavior | Implemented; local test confirmation pending | 90% | The first fixture correction did not resolve the reported runtime result. The fixture now builds one unambiguous CSS prelude using adjacent unquoted `url()` imports and asserts `parseCSSImportPrelude` discovers exactly the requested 128/129 entries before navigation. This distinguishes parser discovery from downstream batch fetching; production limit logic remains unchanged pending local confirmation. |
+| Correct the CSS @import count boundary regression fixture and isolate parser vs fetch behavior | Complete; locally verified | 100% | The fixture builds an unambiguous CSS prelude using adjacent unquoted `url()` imports and asserts `parseCSSImportPrelude` discovers exactly the requested 128/129 entries before navigation. The user's full-suite pass confirms the parser and fetch boundary regression. Production limit logic remains unchanged. |
+
+
+### Stage 1693 — Enforce the CSS @import budget across nested stylesheets (2026-12-23)
+
+- [x] Add aggregate-budget coverage with 64 direct imports plus 64 nested imports; navigation must succeed at exactly 128 total imports.
+- [x] Add aggregate-budget coverage with 64 direct imports plus 65 nested imports; navigation must return the count-limit error and issue no nested stylesheet fetches.
+- [x] Keep the regression in the existing `page_test.go`; do not create a separate test file.
+- [ ] Await user local full-suite verification.
+- Production audit: `expandStylesheetImports` passes one navigation-wide count pointer through recursive expansion. The new regression protects this invariant and ensures nested imports cannot reset the budget.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets$' -count=20 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
