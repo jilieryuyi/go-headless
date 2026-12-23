@@ -5618,3 +5618,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Observed source state:** The current `main` version of `parseRasterAlpha` clamps finite numeric values to `[0, 1]` and percentages to `[0, 100]`; the remaining failure therefore needs isolation rather than another blind range-check change.
 - **Action:** Add direct tests for numeric and percentage clamping plus invalid inputs, and preserve the underlying alpha parser error in Lab/LCH and OKLab/OKLCH color errors.
 - **Status:** Diagnostic regression commit on `main`; awaiting user-local focused test output to identify any remaining environment/source mismatch.
+
+
+## Bugfix 2075 — Correct stale rejection expectations for out-of-range CSS alpha (2026-12-23)
+
+- **Symptom:** Three existing malformed-color tests failed because they expected HSL 101% and Lab/OKLab alpha 2 to be rejected.
+- **Cause:** Those test cases contradicted CSS color alpha semantics and the newly shared parser behavior: finite alpha values are clamped to the valid interval rather than rejected.
+- **Fix:** Remove only the out-of-range alpha examples from malformed-input rejection tables; retain rejection coverage for missing alpha, duplicate separators, malformed components, and invalid color channels. Add integration tests proving lower/upper clamping across HSL, Lab, LCH, OKLab, OKLCH, and `color()`.
+- **Status:** Test corrections and integration regressions committed to `main`; awaiting user-local test verification.
