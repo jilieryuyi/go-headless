@@ -13386,3 +13386,20 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterSRGBLinearChromaticSamplesMatchEncodedSRGB$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2076 — Linear sRGB extended-range clipping (2026-12-23)
+
+- [x] Add exact-output cases for negative and above-one linear sRGB channels, including all-negative and all-above-one colors.
+- [x] Verify percentage channel syntax follows the same transfer and clipping path and preserves independent alpha conversion.
+- [x] Keep tests grouped in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterSRGBLinearExtendedRangeClipping$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
