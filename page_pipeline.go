@@ -733,6 +733,12 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 			mediaType = strings.TrimSpace(parts[0])
 			parts = parts[1:]
 		}
+		// Only the standardized media types are recognized by this bounded
+		// evaluator. An unknown type makes the query invalid; in particular,
+		// a leading "not" must not turn an invalid type into a match.
+		if mediaType != "all" && mediaType != "screen" && mediaType != "print" {
+			continue
+		}
 		matches := mediaType == "all" || mediaType == "screen"
 		if matches {
 			for i, feature := range parts {
