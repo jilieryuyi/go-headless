@@ -6433,7 +6433,9 @@ func TestRasterTrianglePixelIntersectionAreaPreservesThinTriangleArea(t *testing
 				Width: 0.8, Height: 0.8,
 			}
 			pixelX, pixelY := int(offset), int(offset)
-			want := 0.5 * 0.75 * tt.height
+			// Derive the oracle from the represented float64 vertices: adding a tiny
+			// height to a non-zero Y origin can round the stored apex coordinate.
+			want := 0.5 * (triangle[1].X-triangle[0].X) * (triangle[2].Y-triangle[0].Y)
 			tolerance := math.Max(1e-24, want*1e-9)
 			for _, reverse := range []bool{false, true} {
 				points := triangle
@@ -6481,7 +6483,8 @@ func TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries(t *testing.T
 				X: offset + 1, Y: offset + 0.2,
 				Width: 0.5, Height: 0.8,
 			}
-			fullWant := 0.5 * 0.75 * tt.height
+			// Use the actual stored vertex separation rather than the nominal height.
+			fullWant := 0.5 * (triangle[1].X-triangle[0].X) * (triangle[2].Y-triangle[0].Y)
 			halfWant := fullWant / 2
 			tolerance := math.Max(1e-23, fullWant*1e-8)
 			for _, reverse := range []bool{false, true} {
