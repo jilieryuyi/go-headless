@@ -767,7 +767,7 @@ func cssViewportLength(raw string) (float64, bool) {
 	}
 	for _, unit := range units {
 		if strings.HasSuffix(raw, unit.suffix) {
-			value, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix)), 64)
+			value, err := strconv.ParseFloat(strings.TrimSuffix(raw, unit.suffix), 64)
 			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
 			return value * unit.factor, true
 		}
