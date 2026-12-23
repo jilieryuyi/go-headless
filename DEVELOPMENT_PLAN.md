@@ -16328,7 +16328,20 @@ Implementation progress: adds a partition/conservation invariant for the externa
 - [x] Check each quadrant's analytical area (1/4, 1/8, 1/8, and 0).
 - [x] Verify the summed area remains 1/2 for both triangle windings.
 - [x] Keep the regression grouped in raster_test.go; no new test file or production change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: combines the quadrant partition invariant from Stage 2287 with the large-translation stability invariant from Stage 2285. All triangle vertices, pixel origins, and clip rectangles are translated together, so the test isolates loss of local clipping precision rather than changing the geometry. Each quadrant retains its exact area and the four pieces must sum to 1/2 at the origin and signed 2^40 offsets.
+
+
+## Stage 2289 — Conserve clipped triangle area across uneven vertical strips (2026-12-24)
+
+- [x] Partition the unit pixel into vertical strips with widths 1/4, 1/2, and 1/4.
+- [x] Check analytically derived strip areas (7/32, 1/4, and 1/32).
+- [x] Verify the strip areas sum to the un-clipped triangle area of 1/2.
+- [x] Exercise both triangle windings and shared strip boundaries.
+- [x] Keep the regression grouped in raster_test.go; no new test file or production change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a non-symmetric partition invariant to complement the equal four-quadrant split. For the unit right triangle y <= 1-x, integrating its vertical height over x intervals [0, 1/4], [1/4, 3/4], and [3/4, 1] gives exact areas 7/32, 1/4, and 1/32. Their sum must recover 1/2 for either winding, checking clipping at non-central shared boundaries without relying on equal-sized regions.
