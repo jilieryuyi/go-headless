@@ -10739,7 +10739,7 @@ Details: [Stage 1909 record](docs/development/1909-range-tokenization-assertion-
 - [x] Reproduce the reported assertion scope: colon-form `(min-width: 40p\\78)` has two feature/value tokens and must not enter the five-token chained-range assertion.
 - [x] Make the test guard identify an escaped dimension operand in a width-centered comparison expression, requiring the middle `width` feature and an actual range operator. This is more explicit than a generic colon exclusion and cannot select `min-width:` colon syntax.
 - [x] Keep all coverage in the existing `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1910 is verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10747,5 +10747,22 @@ PowerShell verification:
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1911 — Cover escaped legacy device-feature aliases in range syntax (2026-12-23)
+
+- [x] Extend the existing media-query nested-condition regression table to cover escaped `device-width`, `min-device-width`, and `device-aspect-ratio` aliases.
+- [x] Cover boolean, forward range, ascending chained range, and reversed chained range forms using hexadecimal escapes with whitespace terminators.
+- [x] Keep all coverage in `page_pipeline_test.go`; no new test file and no production change unless regressions expose a parser defect.
+- [ ] Focused and full local Go test verification — awaiting user output; do not rerun the previously passed full suite before this change. CI ignored.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportMediaTypeWithNestedConditions$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
