@@ -13033,3 +13033,11 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Tighten the aspect-ratio equality compatibility window for the 4:3 repeating decimal boundary.
 - [ ] Await user local test result.
 - [x] Ignore CI completely.
+
+
+### Stage 1940 — Go 1.23-compatible exact resolution exponent parsing
+
+- [x] Implement explicit decimal/exponent conversion to `big.Rat` for resolution values.
+- [x] Preserve 1e400 and 1e-400 while rejecting out-of-range exponents.
+- [ ] Await user local test result.
+- [x] Ignore CI completely.
