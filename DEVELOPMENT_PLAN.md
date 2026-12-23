@@ -16238,7 +16238,20 @@ Implementation progress: the latest report's output for axis-1/keep-less is math
 - [x] Choose a represented triangle height of 0.015625 (64 ULPs at this magnitude) and retain the top one-eighth cap area oracle.
 - [x] Check both windings and ensure a clip immediately above the apex retains zero area.
 - [x] Keep all cases grouped in raster_test.go; no new test file or production change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: broadens near-apex stability coverage from 1e9 coordinates to signed 2^40 translations. The test derives its expected area from the actually represented vertex coordinates, so it checks preservation of a valid sliver rather than assuming the requested decimal height survived floating-point representation.
+
+
+## Stage 2282 — Conserve near-apex sliver area across pixel splits at signed large coordinates (2026-12-24)
+
+- [x] Extend the existing near-apex pixel-split regression at +2^40.
+- [x] Add the mirrored -2^40 coordinate case.
+- [x] Compare left and right half-pixel clip areas against the analytical half-area and their sum against the unsplit sliver area.
+- [x] Exercise both triangle windings and retain represented-coordinate-derived height and area expectations.
+- [x] Keep coverage in raster_test.go; no new test file or production change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: complements Stage 2281's whole near-apex cap check with an additivity invariant. The same tiny cap is split at its horizontal midpoint; each side must receive half the expected area, and their sum must conserve the original sliver under both windings at signed 2^40 translations.
