@@ -9263,6 +9263,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert syntax validation, direct feature matching, and stylesheet-level matching.
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
 - [x] Record user-reported full-suite success for Stage 1822.
+- [x] Correct Stage 1822's invalid expectation: `700px < width` is valid two-value range syntax; replaced it with malformed `(700px <)`.
 - [ ] Await user-local focused and full-suite verification for Stage 1823.
 - Direct `main`; ignore all CI results.
 
