@@ -5727,15 +5727,19 @@ func expandCSSDeclaration(property, value string) map[string]string {
 	// width, style, and color longhands. Unknown tokens keep the shorthand
 	// intact rather than partially applying an invalid declaration.
 	borderStyle := func(part string) bool {
-		switch asciiLower(part) {
+		decoded, ok := decodeCSSIdentifier(part)
+		if !ok { return false }
+		switch asciiLower(decoded) {
 		case "none", "hidden", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset":
 			return true
 		}
 		return false
 	}
 	borderColor := func(part string) bool {
-		if strings.EqualFold(part, "currentcolor") { return true }
-		_, err := parseRasterColor(part)
+		decoded, ok := decodeCSSIdentifier(part)
+		if !ok { return false }
+		if strings.EqualFold(decoded, "currentcolor") { return true }
+		_, err := parseRasterColor(decoded)
 		return err == nil
 	}
 	expandBorder := func(sides []string) map[string]string {
