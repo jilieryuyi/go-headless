@@ -14303,8 +14303,8 @@ Validation: Code and regression coverage committed; user-local verification pend
 
 ## Stage 2123 — CSS background-image resource discovery and paint (2026-12-23)
 
-- [ ] Discover `url()` image references from computed `background-image` values after all active embedded/external stylesheets and imports are prepared.
-- [ ] Resolve relative URLs against the stylesheet/document base URL with CSS string/URL escape handling and ignore unsupported image functions safely.
+- [x] Implement CSS `url()` image-reference extraction from computed image values, skipping strings/comments and decoding quoted/unquoted CSS escapes.
+- [ ] Resolve extracted relative URLs against the stylesheet/document base URL; unsupported image functions are ignored by the extractor.
 - [ ] Deduplicate canonical image URLs while retaining every element that consumes the resource; preserve deterministic resource order.
 - [ ] Fetch through the existing bounded navigation resource pipeline and decode through the existing raster image decoder; failed optional background images remain non-fatal.
 - [ ] Store decoded background resources on the candidate Document so cancelled/superseded navigation cannot publish stale state.
@@ -14313,4 +14313,4 @@ Validation: Code and regression coverage committed; user-local verification pend
 - [ ] Run user-local focused and full-suite verification.
 - [x] Direct main branch; ignore CI.
 
-Next implementation increment: begin with CSS `url()` token extraction and base-URL resolution tests, then connect discovery/fetch and painting in bounded steps.
+Next implementation increment: connect the tested URL extractor to computed-style resource discovery and stylesheet/document base-URL resolution, then bounded fetch/decode and painting.
