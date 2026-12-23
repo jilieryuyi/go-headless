@@ -5321,3 +5321,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Existing `page_pipeline_test.go`.
 - **Validation:** Awaiting focused and full Go test output.
 - **CI:** Ignored.
+
+
+### BF-210 — Uppercase ASCII produced by CSS escapes in discrete media-feature values
+
+- **Gap:** The media-feature helper lowercased the original source before decoding CSS escapes, but did not normalize the decoded identifier. An escape resolving to uppercase ASCII (for example, `\\4C` in `Light`) therefore produced a value that failed case-insensitive media-feature matching.
+- **Fix:** Normalize both decoded feature names and decoded keyword values to lowercase in `cssViewportDecodeFeatureNameAndValue`, shared by syntax validation and matching.
+- **Regression coverage:** Add uppercase escaped preference and color-gamut values to the existing `TestCSSViewportEscapedMediaFeatureIdentifiersAndValues` table in `page_pipeline_test.go`; no new test file.
+- **Validation:** Awaiting user local focused/full Go test result; no Go tests were run during remote editing.
+- **CI:** Ignored completely.
