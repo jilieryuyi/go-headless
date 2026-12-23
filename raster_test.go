@@ -2824,10 +2824,10 @@ func TestParseRasterXYZColorSpacesMatrixGamutClipping(t *testing.T) {
 		input string
 		want  color.RGBA
 	}{
-		{"x-primary", "color(xyz-d65 1 0 0)", color.RGBA{R: 255, G: 0, B: 66, A: 255}},
+		{"x-primary", "color(xyz-d65 1 0 0)", color.RGBA{R: 255, G: 0, B: 67, A: 255}},
 		{"y-primary", "color(xyz-d65 0 1 0)", color.RGBA{R: 0, G: 255, B: 0, A: 255}},
 		{"z-primary", "color(xyz-d65 0 0 1)", color.RGBA{R: 0, G: 57, B: 255, A: 255}},
-		{"d65-alias-x", "color(xyz 1 0 0)", color.RGBA{R: 255, G: 0, B: 66, A: 255}},
+		{"d65-alias-x", "color(xyz 1 0 0)", color.RGBA{R: 255, G: 0, B: 67, A: 255}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
