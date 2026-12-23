@@ -13351,3 +13351,20 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionRejectsInvalidChannelArityAndSeparators$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2074 — Linear sRGB neutral ramp conversion (2026-12-23)
+
+- [x] Add dark, shadow, midtone, light, and bright neutral samples in linear sRGB.
+- [x] Compare each linear-light sample with its equivalent encoded sRGB sample and assert exact expected 8-bit grayscale output.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterSRGBLinearNeutralRampMatchesEncodedSRGB$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
