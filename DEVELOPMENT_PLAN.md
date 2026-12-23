@@ -9302,7 +9302,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify syntax validity independently from matching, including negative values and integer overflow.
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
 - [x] Record user-reported full-suite success for Stage 1824.
-- [ ] Await user-local focused and full-suite verification for Stage 1825.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1825 verification accepted.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
