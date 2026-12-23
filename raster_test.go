@@ -10972,3 +10972,59 @@ func TestRasterTopLeftSharedOwnershipForSlopedEdgesAcrossExponents(t *testing.T)
 	}
 }
 
+// TestRasterTopLeftSharedOwnershipForSlopedEdgesAtTranslatedULPScales verifies
+// shared-edge ownership when a sloped triangle pair is translated to binade
+// boundaries and its geometry is expressed in local ULP-sized increments.
+func TestRasterTopLeftSharedOwnershipForSlopedEdgesAtTranslatedULPScales(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	for exponent := -500; exponent <= 500; exponent += 25 {
+		for _, sign := range []float64{-1, 1} {
+			center := sign * math.Ldexp(1, exponent)
+			t.Run(fmt.Sprintf("%+g*2^%d", sign, exponent), func(t *testing.T) {
+				step := math.Nextafter(center, math.Inf(1)) - center
+				if !(step > 0) || math.IsInf(step, 0) {
+					t.Fatalf("invalid ULP step at center %.17g: %.17g", center, step)
+				}
+				point := func(x, y float64) PaintPoint {
+					return PaintPoint{X: center + x*step, Y: center + y*step}
+				}
+				a, b := point(0, 0), point(8, 4)
+				c, d := point(4, 8), point(4, -4)
+				first := [3]PaintPoint{a, b, c}
+				second := [3]PaintPoint{b, a, d}
+				samples := []PaintPoint{point(2, 1), point(4, 2), point(6, 3)}
+				for sampleIndex, sample := range samples {
+					for firstPermutation, firstOrder := range permutations {
+						for secondPermutation, secondOrder := range permutations {
+							triangles := [2][3]PaintPoint{first, second}
+							orders := [2][3]int{firstOrder, secondOrder}
+							owners := 0
+							for triangleIndex, triangle := range triangles {
+								order := orders[triangleIndex]
+								ta, tb, tc := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+								orientation := rasterTriangleEdge(ta, tb, tc.X, tc.Y)
+								if orientation == 0 || math.IsNaN(orientation) {
+									t.Fatalf("degenerate translated triangle: %+v", triangle)
+								}
+								if orientation < 0 {
+									tb, tc = tc, tb
+								}
+								if rasterTriangleContainsTopLeft(ta, tb, tc, sample.X, sample.Y) {
+									owners++
+								}
+							}
+							if owners != 1 {
+								t.Errorf("sample %d (%g,%g), permutations %d/%d: owners=%d, want exactly one",
+									sampleIndex, sample.X, sample.Y, firstPermutation, secondPermutation, owners)
+							}
+						}
+					}
+				}
+			})
+		}
+	}
+}
+
