@@ -32,7 +32,7 @@ func (d *Document) setBackgroundImageResource(node *xhtml.Node, decoded image.Im
 	if d.backgroundImageResources == nil {
 		d.backgroundImageResources = make(map[*xhtml.Node][]image.Image)
 	}
-	d.backgroundImageResources[node] = append(d.backgroundImageResources[node], decoded)
+	d.backgroundImageResources[node] = append([]image.Image{decoded}, d.backgroundImageResources[node]...)
 }
 
 type Document struct {
