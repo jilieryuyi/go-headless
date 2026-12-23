@@ -73,3 +73,39 @@ func TestParseRasterColorRejectsNonFiniteAndMismatchedFunctions(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseRasterColorHSLFormsAndHueUnits(t *testing.T) {
+	tests := []struct {
+		name string
+		input string
+		want color.RGBA
+	}{
+		{name:"legacy hsl red", input:"hsl(0, 100%, 50%)", want:color.RGBA{R:255, A:255}},
+		{name:"legacy hsla green", input:"hsla(120, 100%, 50%, 0.5)", want:color.RGBA{G:255, A:128}},
+		{name:"modern space slash blue", input:"hsl(240 100% 50% / 25%)", want:color.RGBA{B:255, A:64}},
+		{name:"turn hue wraps", input:"hsl(1.3333333333333333turn 100% 50%)", want:color.RGBA{B:255, A:255}},
+		{name:"negative radian hue wraps", input:"hsl(-2.0943951023931953rad 100% 50%)", want:color.RGBA{G:255, A:255}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil { t.Fatal(err) }
+			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+		})
+	}
+}
+
+func TestParseRasterColorRejectsInvalidHSL(t *testing.T) {
+	for _, input := range []string{
+		"hsl(0 101% 50%)", "hsl(0 50 50%)", "hsl(NaN 50% 50%)",
+		"hsl(0 50% 50% / 101%)", "hsla(0, 50%, 50%)",
+		"hsl(0, 50%, 50%, 0.5)", "hsl(0 50% 50% /)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
+		})
+	}
+}
