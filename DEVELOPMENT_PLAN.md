@@ -7846,9 +7846,27 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reproduce the lexical edge case where an escaped newline or hexadecimal-escape terminator is incorrectly treated as whitespace before `and`.
 - [x] Track logical preceding whitespace in `splitCSSMediaTopLevel` instead of inspecting the preceding raw byte.
 - [x] Add escaped-newline and hexadecimal-escape-terminator regression cases to the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1748 is locally verified (2026-12-23).
 - Root cause: the scanner skipped CSS escape sequences but later checked `raw[i-1]`; this raw-byte check could mistake whitespace consumed by an escape for a real token boundary.
 - Fix: maintain a logical `previousWhitespace` state, clearing it after escapes, comments, and quoted-string boundaries, and updating it only for unescaped CSS whitespace.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1749 — Honor CSS comment removal at media conjunction boundaries (2026-12-23)
+
+- [x] Preserve real whitespace across comments before an `and` token.
+- [x] Recognize whitespace after comments when checking the right boundary of `and`.
+- [x] Reject unterminated comments in the media scanner.
+- [x] Add regression cases to the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause: comment skipping discarded preceding whitespace state, the right-boundary check inspected only the immediate raw byte, and an unterminated comment could be accepted as balanced input.
+- Fix: preserve logical whitespace through removed comments, scan past comments for the conjunction's right boundary, and require a closing `*/`.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
