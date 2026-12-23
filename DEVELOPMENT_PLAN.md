@@ -14975,10 +14975,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Update the parent-before-child regression to account for the eight triangular corner commands emitted for a four-sided solid border.
 - [x] Keep the parent background, four straight border strips, and all corner joins grouped before child background/border commands.
 - [x] Reuse the existing `display_list_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2177 — Assert the exact asymmetric left-border corner color (2026-12-23)
 
@@ -14995,6 +14995,18 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Apply a consistent top-left fill rule to solid border-corner triangles after normalizing triangle winding.
 - [x] Ensure a pixel center on a shared diagonal is owned by only one adjoining triangle, preventing duplicate alpha compositing.
 - [x] Add a grouped raster regression covering the shared diagonal and pixels on both sides in the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2179 — Antialias fractional solid border-corner geometry (2026-12-23)
+
+- [x] Detect fractional triangle vertices and rasterize those corners with a 4×4 subpixel coverage grid.
+- [x] Preserve the existing pixel-center path for integer-aligned triangles to avoid changing established pixel-exact output.
+- [x] Scale premultiplied source channels and alpha by geometric coverage before source-over compositing.
+- [x] Add a fractional-edge alpha regression to the existing `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
