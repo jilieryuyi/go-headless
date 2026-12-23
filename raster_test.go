@@ -3586,6 +3586,18 @@ func TestRasterizeDashedAndDottedBorders(t *testing.T) {
    painted:[]image.Point{{3,0},{4,1},{3,4},{4,5}},
    clear:[]image.Point{{3,2},{4,3},{3,6},{4,7}},
   },
+  {
+   name:"horizontal dotted segment narrower than border",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:2,Height:4},Color:"purple",BorderStyle:"dotted",BorderSide:"top"},
+   painted:[]image.Point{{0,0},{1,3}},
+   clear:[]image.Point{},
+  },
+  {
+   name:"vertical dotted segment narrower than border",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:4,Height:2},Color:"purple",BorderStyle:"dotted",BorderSide:"left"},
+   painted:[]image.Point{{0,0},{3,1}},
+   clear:[]image.Point{},
+  },
  }
  for _,tc:=range tests {
   t.Run(tc.name,func(t *testing.T){
