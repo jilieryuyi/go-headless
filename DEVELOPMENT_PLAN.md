@@ -12938,3 +12938,11 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionPercentEquivalent$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### CSS color() percentage equivalence follow-ups
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify percentage and normalized numeric equivalence for extended-range channels and alpha | Passed in user-reported full suite | 100% validation | Stage 2047 adds negative and above-one channel/alpha equivalence across all nine supported color spaces. The user subsequently reported `go test ./... -count=1 -v -timeout 300s` passed. Regression remains grouped in `raster_test.go`. |
+| Verify percentage normalization around RGB transfer-curve boundaries | Implemented; validation pending | 100% implementation | Stage 2048 adds paired numeric/percentage samples around sRGB/Display P3, ProPhoto RGB, and Rec.2020 low-end transfer transitions, plus Adobe RGB reference points. Checks channel neutrality and identical raster output; tests remain in `raster_test.go`. Focused local validation pending. |
