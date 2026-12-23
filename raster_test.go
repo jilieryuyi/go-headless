@@ -6574,3 +6574,63 @@ func TestRasterThinTriangleNearApexClipPreservesSliverArea(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRasterThinTriangleNearApexPixelSplitConservesSliverArea checks that
+// splitting a near-apex sliver at a pixel boundary conserves its area.
+func TestRasterThinTriangleNearApexPixelSplitConservesSliverArea(t *testing.T) {
+	tests := []struct {
+		name   string
+		offset float64
+		height float64
+	}{
+		{name: "sub-pixel-thin", height: 1e-9},
+		{name: "thin", height: 1e-6},
+		{name: "large-coordinate", offset: 1e9, height: 1e-5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			offset := tt.offset
+			triangle := [3]PaintPoint{
+				{X: offset + 0.125, Y: offset + 0.25},
+				{X: offset + 0.875, Y: offset + 0.25},
+				{X: offset + 0.5, Y: offset + 0.25 + tt.height},
+			}
+			baseY, apexY := triangle[0].Y, triangle[2].Y
+			height := apexY - baseY
+			if height <= 0 {
+				t.Fatalf("represented triangle height is not positive: %.16g", height)
+			}
+			cutY := apexY - height/8
+			ratio := (apexY - cutY) / height
+			fullArea := 0.5 * (triangle[1].X-triangle[0].X) * height
+			want := fullArea * ratio * ratio
+			midX := offset + 0.5
+			leftClip := Rect{X: offset, Y: cutY, Width: 0.5, Height: 1}
+			rightClip := Rect{X: midX, Y: cutY, Width: 0.5, Height: 1}
+			tolerance := math.Max(1e-24, want*1e-8)
+
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				left := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], int(offset), int(offset), leftClip, true,
+				)
+				right := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], int(offset), int(offset), rightClip, true,
+				)
+				if math.Abs(left-want/2) > tolerance {
+					t.Errorf("reverse winding %v: left near-apex sliver = %.16g, want %.16g", reverse, left, want/2)
+				}
+				if math.Abs(right-want/2) > tolerance {
+					t.Errorf("reverse winding %v: right near-apex sliver = %.16g, want %.16g", reverse, right, want/2)
+				}
+				if math.Abs((left+right)-want) > 2*tolerance {
+					t.Errorf("reverse winding %v: split sliver total = %.16g, want %.16g", reverse, left+right, want)
+				}
+			}
+		})
+	}
+}
