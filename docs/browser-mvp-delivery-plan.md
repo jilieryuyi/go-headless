@@ -266,3 +266,8 @@ Keep each increment narrow, commit it independently, and record local validation
 ## Text layout integration increment
 
 The shaping-backed line builder is now callable from block layout through `Document.LayoutWithTextShaper` and `Page.LayoutWithTextShaper`. Eligible text-only boxes expose measured lines on `LayoutBox.TextLines`, sized against their actual content width. Mixed inline/block groups remain a known gap; text geometry is not yet painted. See [the implementation record](../development/p1-text-lines-attached-to-block-layout.md).
+
+
+## Interleaved inline-flow increment
+
+Measured inline text is now represented as groups around block children in the optional shaping-backed layout path. Their heights contribute to parent flow geometry and later block descendants are displaced accordingly. Full CSS margin-collapse/height-constraint integration and text painting remain outstanding. See [the implementation record](../development/p1-interleaved-inline-flow-groups.md).

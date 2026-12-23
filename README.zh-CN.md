@@ -176,3 +176,8 @@ CGO_ENABLED=0 go vet ./...
 ### 测量型文本行几何
 
 `Document.LayoutWithTextShaper` 和 `Page.LayoutWithTextShaper` 可使用调用方提供的 `TextShaper`，将测量后的文本行附加到符合条件的纯文本块级布局盒。当前不会把混合行内/块级内容错误地扁平化；文字像素绘制和截图仍待实现。详见[实现记录](development/p1-text-lines-attached-to-block-layout.md)。
+
+
+### 交错行内流几何
+
+可选的字体塑形布局路径现在能够在已表示的块级子元素之间生成测量后的行内内容组，并将其高度计入父块的流布局几何。这仍是渐进式模型，尚不等同于完整 CSS 行内格式化，也尚未绘制文字。详见[实现记录](development/p1-interleaved-inline-flow-groups.md)。

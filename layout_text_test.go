@@ -57,6 +57,30 @@ func TestLayoutWithTextShaperDoesNotFlattenMixedBlockContent(t *testing.T) {
 	}
 }
 
+func TestLayoutWithTextShaperInterleavesInlineGroupsAndBlockChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} p{height:10px}</style></head><body><div>before<p></p>after</div></body></html>"))
+	if err != nil { t.Fatal(err) }
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"before": {Clusters: []ShapedCluster{{Text:"before", Advance:24}}, Ascent:8, Descent:2},
+		"after": {Clusters: []ShapedCluster{{Text:"after", Advance:20}}, Ascent:8, Descent:2},
+	}}
+	boxes, err := doc.LayoutWithTextShaper(100,100,shaper)
+	if err != nil { t.Fatal(err) }
+	div := boxes[0].Children[0].Children[0]
+	if len(div.InlineGroups)!=2 { t.Fatalf("inline groups = %#v", div.InlineGroups) }
+	if len(div.Children)!=1 { t.Fatalf("block children = %#v", div.Children) }
+	p := div.Children[0]
+	if p.Content.Y < div.InlineGroups[0].Y+div.InlineGroups[0].Height {
+		t.Fatalf("block child overlaps preceding inline group: p=%+v group=%+v",p,div.InlineGroups[0])
+	}
+	if div.Content.Height < div.InlineGroups[0].Height+div.InlineGroups[1].Height+p.Content.Height {
+		t.Fatalf("parent height does not include inline groups: div=%+v groups=%+v",div,div.InlineGroups)
+	}
+	if div.InlineGroups[1].Y < p.Content.Y+p.Content.Height {
+		t.Fatalf("following inline group overlaps block child: group=%+v p=%+v",div.InlineGroups[1],p)
+	}
+}
+
 func TestLayoutWithTextShaperRejectsNilShaper(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
 	if err != nil {

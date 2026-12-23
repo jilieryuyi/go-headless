@@ -16380,3 +16380,16 @@ PowerShell verification:
 - [ ] Emit text paint commands and rasterize glyphs.
 
 See [the implementation record](../development/p1-text-lines-attached-to-block-layout.md).
+
+
+## Milestone 2 increment — interleaved inline-flow groups
+
+**Status: implemented, local validation pending**
+
+- [x] Split inline text into groups around represented block children.
+- [x] Measure groups against containing-block content width.
+- [x] Include group heights in parent flow geometry and shift later block subtrees.
+- [ ] Integrate inline groups into the primary block-flow pass and recompute margin collapse / height constraints.
+- [ ] Emit text paint commands and rasterize glyphs.
+
+See [the implementation record](../development/p1-interleaved-inline-flow-groups.md).

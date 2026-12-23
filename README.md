@@ -177,3 +177,8 @@ Measured inline line construction is available through `BuildTextLines(items, ma
 ### Measured text-line geometry
 
 `Document.LayoutWithTextShaper` and `Page.LayoutWithTextShaper` attach measured text lines to eligible text-only block layout boxes using a caller-provided `TextShaper`. Mixed inline/block flow is deliberately not flattened; pixel text painting and screenshots remain future work. See [the implementation note](development/p1-text-lines-attached-to-block-layout.md).
+
+
+### Interleaved inline-flow geometry
+
+The optional shaping-backed layout path now exposes measured inline groups between represented block children and includes their height in the containing block's flow geometry. This is an incremental model; full CSS inline formatting and text painting are not yet implemented. See [the implementation note](development/p1-interleaved-inline-flow-groups.md).

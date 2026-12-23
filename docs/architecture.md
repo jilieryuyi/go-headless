@@ -148,3 +148,8 @@ The current inline text pipeline extracts DOM text and applies a bounded CSS whi
 ## Measured inline text geometry
 
 The optional `LayoutWithTextShaper` path attaches measured `TextLine` geometry to text-only `LayoutBox` nodes using the box content width and a caller-supplied `TextShaper`. It preserves nested inline styles and hard breaks. Boxes with block children are intentionally excluded until inline-flow groups can be interleaved with block placement. Text lines are geometry only: the display list and raster backend do not paint them yet.
+
+
+## Interleaved inline-flow groups
+
+The optional shaping-backed layout path splits inline text into measured `InlineFlowGroup` values around block children represented in the layout tree. Group heights contribute to the parent content height and shift subsequent block subtrees. This is a bounded integration; margin-collapse and height-constraint recomputation around inline groups, atomic inline placement, and text painting remain incomplete.

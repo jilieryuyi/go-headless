@@ -41,6 +41,8 @@ type LayoutBox struct {
 	// TextLines contains measured inline text geometry when LayoutWithTextShaper is used.
 	// It remains empty for boxes with block children until mixed inline/block flow is modeled.
 	TextLines []TextLine
+	// InlineGroups records measured inline runs interleaved with this box's block children.
+	InlineGroups []InlineFlowGroup
 
 	// Preserve the positive and negative extrema of margins that collapse
 	// through this box's first/last in-flow descendants. A single summed

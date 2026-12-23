@@ -17,6 +17,15 @@ import (
 // placement, which is not yet represented by LayoutBox. Their child boxes are
 // processed independently. A box with no block children may contain nested
 // inline elements and explicit <br> elements.
+// InlineFlowGroup is a measured run of inline content between block-flow children.
+// Y is absolute in the layout viewport; line fragment X coordinates remain relative
+// to the containing block's content edge.
+type InlineFlowGroup struct {
+	Y float64
+	Height float64
+	Lines []TextLine
+}
+
 func (d *Document) LayoutWithTextShaper(viewportWidth, viewportHeight int, shaper TextShaper) ([]*LayoutBox, error) {
 	if d == nil || d.root == nil {
 		return nil, errors.New("goheadless: document is not initialized")
@@ -35,25 +44,12 @@ func (d *Document) LayoutWithTextShaper(viewportWidth, viewportHeight int, shape
 		if box == nil || box.sourceNode == nil {
 			return nil
 		}
-		// Do not flatten text on both sides of block children into one line
-		// stream. The current block-flow model has no inline-flow group slots.
-		if len(box.Children) == 0 && box.Content.Width > 0 {
-			runs := collectLayoutBoxTextRuns(box.sourceNode, rules, cache)
-			items := FormatTextRuns(runs)
-			if len(items) > 0 {
-				lines, lineErr := BuildTextLines(items, box.Content.Width, shaper)
-				if lineErr != nil {
-					return fmt.Errorf("goheadless: layout text in <%s>: %w", box.TagName, lineErr)
-				}
-				box.TextLines = lines
-			}
-		}
 		for _, child := range box.Children {
 			if err := layoutText(child); err != nil {
 				return err
 			}
 		}
-		return nil
+		return layoutInlineFlowGroups(box, rules, cache, shaper)
 	}
 	for _, box := range boxes {
 		if err := layoutText(box); err != nil {
@@ -61,6 +57,117 @@ func (d *Document) LayoutWithTextShaper(viewportWidth, viewportHeight int, shape
 		}
 	}
 	return boxes, nil
+}
+
+// layoutInlineFlowGroups shapes inline runs in DOM order, splitting them at
+// block-level children already represented by LayoutBox. Each group's height
+// is inserted into the parent flow and subsequent block subtrees are shifted.
+// This is the bounded inline/block integration supported by the current
+// block-flow model; floats, positioned descendants, bidi reordering, atomic
+// inline placement, and full CSS line-box strut rules remain out of scope.
+func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.Node]map[string]string, shaper TextShaper) error {
+	children := flattenedLayoutChildren(box.sourceNode, rules)
+	if len(children) == 0 {
+		return nil
+	}
+	boxByNode := make(map[*xhtml.Node]*LayoutBox, len(box.Children))
+	for _, childBox := range box.Children {
+		if childBox != nil && childBox.sourceNode != nil {
+			boxByNode[childBox.sourceNode] = childBox
+		}
+	}
+	var pending []TextRun
+	var pendingNodes int
+	var groups []InlineFlowGroup
+	insertedHeight := 0.0
+	var previousBlock *LayoutBox
+	flush := func() error {
+		if len(pending) == 0 {
+			pendingNodes = 0
+			return nil
+		}
+		items := FormatTextRuns(pending)
+		if len(items) == 0 {
+			pending = nil
+			pendingNodes = 0
+			return nil
+		}
+		if box.Content.Width <= 0 {
+			return fmt.Errorf("goheadless: cannot lay out inline content in <%s> with non-positive content width", box.TagName)
+		}
+		lines, err := BuildTextLines(items, box.Content.Width, shaper)
+		if err != nil {
+			return fmt.Errorf("goheadless: layout inline group in <%s>: %w", box.TagName, err)
+		}
+		height := 0.0
+		for i := range lines {
+			lines[i].Y += height
+			height += lines[i].Height
+		}
+		y := box.Content.Y
+		if previousBlock != nil {
+			y = previousBlock.Content.Y + previousBlock.Content.Height
+		}
+		y += insertedHeight
+		for i := range lines {
+			lines[i].Y += y
+		}
+		groups = append(groups, InlineFlowGroup{Y: y, Height: height, Lines: lines})
+		insertedHeight += height
+		pending = nil
+		pendingNodes = 0
+		return nil
+	}
+	for _, child := range children {
+		if child.Type == xhtml.TextNode {
+			if child.Parent != nil && child.Parent.Type == xhtml.ElementNode {
+				style := computeNodeStyleCached(child.Parent, rules, cache)
+				visibility := strings.ToLower(strings.TrimSpace(style["visibility"]))
+				if visibility != "hidden" && visibility != "collapse" {
+					pending = append(pending, TextRun{Text: child.Data, Style: textStyleFromComputed(style)})
+					pendingNodes++
+				}
+			}
+			continue
+		}
+		if child.Type != xhtml.ElementNode {
+			continue
+		}
+		style := computeNodeStyleCached(child, rules, cache)
+		display := strings.ToLower(strings.TrimSpace(style["display"]))
+		if display == "none" {
+			continue
+		}
+		if isInlineLevelDisplay(display) {
+			// Atomic inline boxes are not yet placed into line geometry. Their
+			// textual descendants can still contribute text; replaced content
+			// itself remains unpainted.
+			pending = append(pending, collectLayoutBoxTextRuns(child, rules, cache)...)
+			continue
+		}
+		if err := flush(); err != nil {
+			return err
+		}
+		if childBox := boxByNode[child]; childBox != nil {
+			if insertedHeight != 0 {
+				shiftLayoutBoxY(childBox, insertedHeight)
+			}
+			previousBlock = childBox
+		}
+	}
+	if err := flush(); err != nil {
+		return err
+	}
+	if len(groups) == 0 {
+		return nil
+	}
+	box.InlineGroups = groups
+	// Text groups occupy normal-flow height. Add their measured contribution
+	// before the parent's min/max-height constraints have already been applied
+	// by the block layout pass; this post-layout adjustment is intentionally
+	// bounded and does not claim full CSS height constraint recomputation.
+	box.Content.Height += insertedHeight
+	return nil
 }
 
 // LayoutWithTextShaper lays out the current page using its configured
