@@ -8081,3 +8081,19 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1762 — Reject unknown CSS media types under negation (2026-12-23)
+
+- [x] Recognize only the supported standardized media types `all`, `screen`, and `print`.
+- [x] Reject unknown media types before applying query-level `not`, preventing invalid queries from becoming matches.
+- [x] Preserve expected behavior for `all`, `print`, `not print`, and `not all`.
+- [x] Add unknown, negated-unknown, and `only` unknown media-type cases to the existing `TestStylesheetMediaAppliesForViewport` table.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
