@@ -805,3 +805,15 @@ func TestParseRasterColorFunctionPercentComponents(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseRasterXYZD50NeutralMidtone(t *testing.T) {
+	got, err := parseRasterColor("color(xyz-d50 48.21478382% 50% 41.255230125%)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := color.RGBA{R: 188, G: 188, B: 188, A: 255}
+	if got != want {
+		t.Fatalf("parseRasterColor(xyz-d50 neutral midpoint) = %#v, want %#v", got, want)
+	}
+}
