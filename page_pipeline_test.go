@@ -3879,6 +3879,10 @@ func TestNavigatePreservesInlineImportCascadePositions(t *testing.T) {
 // every imported stylesheet uses its own final response URL as the base for
 // the next relative @import, including multiple redirect hops.
 func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing.T) {
+	var imageData bytes.Buffer
+	pixel := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	pixel.Set(0, 0, color.RGBA{R: 255, A: 255})
+	if err := png.Encode(&imageData, pixel); err != nil { t.Fatal(err) }
 	hits := make(map[string]int)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits[r.URL.Path]++
@@ -3901,7 +3905,7 @@ func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing
 			_, _ = w.Write([]byte(`.target { font-size: 21px; background-image: url("../img/bg.png"); }`))
 		case "/shared/v4/img/bg.png":
 			w.Header().Set("Content-Type", "image/png")
-			_, _ = w.Write([]byte("not-a-real-image"))
+			_, _ = w.Write(imageData.Bytes())
 		default:
 			http.NotFound(w, r)
 		}
