@@ -16288,3 +16288,16 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+## Stage 1971 — Keep resolution equality compatibility tolerance scoped to DPCM
+
+**Status: implementation committed; local validation pending.**
+
+- [x] Confirm the production comparison path applies the compatibility tolerance only after decoding a `dpcm` operand; `dpi` and `dppx` retain exact rational ordering.
+- [x] Extend the existing `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go` with 12 positive/negative near-threshold `dpi`/`dppx` strict and inclusive comparisons, covering both operand directions.
+- [x] Keep tests in the existing module file; no new test file and no production change.
+- [ ] Await user-local focused and full-suite Go test results.
+- [x] Ignore CI results completely.
+
+**Implementation:** `2c1c2066f306f08df41079007bce671d3c3fad88`.
