@@ -17123,6 +17123,18 @@ Implementation progress: test and documentation complete; full-suite verificatio
 - [x] Generate reproducible finite float64 coordinates spanning signs, mantissas, and the full finite exponent range.
 - [x] Compare 512 edge evaluations against the exact rational determinant and verify endpoint-reversal antisymmetry.
 - [x] Reuse `raster_test.go`; no new test file or production change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: test and documentation complete; full-suite verification passed.
+
+
+## Stage 2346 — Validate top-left coverage invariance and shared-edge ownership (2026-12-24)
+
+- [x] Mark Stage 2345 passed from the user's full-suite feedback.
+- [x] Verify cyclic rotations of a consistently wound triangle preserve inside, outside, and boundary sample classifications.
+- [x] Verify samples along a shared diagonal are assigned to exactly one of two adjacent triangles.
+- [x] Reuse `raster_test.go`; no new test file.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
