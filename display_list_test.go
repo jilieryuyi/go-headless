@@ -1,11 +1,11 @@
 package goheadless
 
 import (
+	"image"
+	"image/color"
 	"math"
 	"strconv"
 	"strings"
-	"image"
-	"image/color"
 	"testing"
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
