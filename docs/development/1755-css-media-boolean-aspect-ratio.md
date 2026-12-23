@@ -16,9 +16,12 @@ Extend the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipel
 
 ## Status
 
-Implementation committed directly to `main`; local verification pending. CI ignored.
+Implementation committed directly to `main`; user reported the full local test suite passed after this stage's changes. CI ignored.
 
 ## Validation
+
+User-reported result: `go test ./... -count=1 -v -timeout 300s` — all tests passed. No repeat run was performed.
+
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
