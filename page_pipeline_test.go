@@ -1703,14 +1703,14 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 		},
 		{
 			name: "escaped comma and escaped parentheses remain lexical content",
-			source: `screen\,\(feature\), print`,
+			source: `screen\2c \28 feature\29, print`,
 			separator: ",",
 			want: []string{`screen\,\(feature\)`, "print"},
 			valid: true,
 		},
 		{
 			name: "nested comments cannot alter parenthesis depth",
-			source: "((feature: value/* ) , and */) and print",
+			source: "((feature: value/* ) , and */)) and print",
 			separator: "and",
 			want: []string{"((feature: value/* ) , and */)", "print"},
 			valid: true,
