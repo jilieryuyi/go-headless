@@ -6130,3 +6130,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; this is additional regression coverage for the exact clipping invariant.
 - **Status:** Test committed directly to `main` in `8c9eaffbd4e67d7b47ca82c6a2a9ebb30727057c`; focused and full local validation pending.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2127 — ULP-thin positive intersection lacked Y-axis symmetry coverage
+
+- **Gap:** The plane-order regression for a one-ULP-wide positive intersection constrained the thin dimension on X only; the symmetric Y-axis path was not directly covered.
+- **Coverage:** Added grouped X/Y cases to `TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes` in the existing `raster_test.go`. Each case checks all 24 plane orders, both windings, and the exact analytic area.
+- **Production behavior:** No change; this is symmetry regression coverage for the existing exact clipping implementation.
+- **Status:** Test committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
