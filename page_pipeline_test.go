@@ -13081,6 +13081,7 @@ func TestCSSViewportRangeLengthSignedZeroAndSubnormal(t *testing.T) {
 		{"-0e+100px", true, true},
 		{"+0px", true, false},
 		{"-1e-320px", true, true},
+		{"-0e-320px", true, true},
 		{"-1e-400px", false, false},
 		{"--0px", false, false},
 		{"-+0px", false, false},
