@@ -1666,7 +1666,7 @@ func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
 		{"(aspect-ratio: 0/1)", 800, 600, false},
 		{"(min-aspect-ratio: 0)", 800, 600, true},
 		{"(aspect-ratio: 4/0)", 800, 600, false},
-		{"(aspect-ratio >= 1)", 800, 600, false},
+		{"(aspect-ratio >= 1)", 800, 600, true},
 		{"(aspect-ratio >= 1)", 800, 800, true},
 		{"(1 <= aspect-ratio)", 800, 800, true},
 		{"(1 < aspect-ratio < 2)", 800, 600, true},
