@@ -960,6 +960,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return height > 0 && valid
 		case "orientation":
 			return width > 0 && height > 0 && (value == "landscape" || value == "portrait")
+		case "prefers-color-scheme":
+			return value == "light" || value == "dark"
+		case "prefers-reduced-motion":
+			return value == "reduce" || value == "no-preference"
 		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
 			if width <= 0 || height <= 0 { return false }
 			_, valid := cssViewportRatio(value)
@@ -1046,6 +1050,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		if name == "orientation" {
 			if width <= 0 || height <= 0 { return false }
 			return (value == "landscape" && width > height) || (value == "portrait" && height >= width)
+		}
+		// This headless renderer has no host-OS preference bridge. Use
+		// deterministic CSS initial preferences rather than guessing host state.
+		if name == "prefers-color-scheme" {
+			return value == "light"
+		}
+		if name == "prefers-reduced-motion" {
+			return value == "no-preference"
 		}
 		if name == "min-width" || name == "max-width" || name == "width" {
 			return cssViewportLengthMatches(value, width, name)
