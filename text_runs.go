@@ -20,6 +20,7 @@ type TextStyle struct {
 	TextAlign     string
 	TextTransform string
 	VerticalAlign string
+	Visibility string
 }
 
 // TextRun is one non-empty DOM text node in rendered tree order. Text is kept
@@ -62,6 +63,10 @@ func (d *Document) TextRuns() []TextRun {
 				return
 			}
 			style := computeNodeStyleCached(node.Parent, rules, cache)
+			visibility := strings.ToLower(strings.TrimSpace(style["visibility"]))
+			if visibility == "hidden" || visibility == "collapse" {
+				return
+			}
 			runs = append(runs, TextRun{
 				Text: node.Data,
 				Style: TextStyle{
@@ -75,6 +80,7 @@ func (d *Document) TextRuns() []TextRun {
 					TextAlign: strings.TrimSpace(style["text-align"]),
 					TextTransform: strings.TrimSpace(style["text-transform"]),
 					VerticalAlign: strings.TrimSpace(style["vertical-align"]),
+					Visibility: strings.TrimSpace(style["visibility"]),
 				},
 			})
 			return
