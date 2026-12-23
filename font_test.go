@@ -104,3 +104,23 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if o.Contours[0][0]!=(GlyphPoint{10,5,true})||o.Contours[0][1]!=(GlyphPoint{20,5,true}){t.Fatalf("points=%+v",o.Contours)}
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted cyclic composite")}
 }
+
+func TestPointMatchedCompositeGlyph(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],3)
+ simple:=make([]byte,17);binary.BigEndian.PutUint16(simple,1);binary.BigEndian.PutUint16(simple[10:],1);simple[14]=0x31;simple[15]=0x33;simple[16]=20
+ // First component is translated; second attaches its first point to the first component's second point.
+ comp:=make([]byte,26);binary.BigEndian.PutUint16(comp,0xffff)
+ binary.BigEndian.PutUint16(comp[10:],0x23);binary.BigEndian.PutUint16(comp[12:],0);binary.BigEndian.PutUint16(comp[14:],10)
+ binary.BigEndian.PutUint16(comp[18:],1);binary.BigEndian.PutUint16(comp[20:],0);binary.BigEndian.PutUint16(comp[22:],1)
+ bad:=append([]byte{},comp...);binary.BigEndian.PutUint16(bad[22:],9)
+ glyf:=append(append(append(append([]byte{},simple...),comp...),bad...),[]byte{}...)
+ loca:=make([]byte,16);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=2{t.Fatalf("outline=%+v err=%v",o,err)}
+ if o.Contours[0][1]!=o.Contours[1][0]||o.Contours[1][1]!=(GlyphPoint{50,0,true}){t.Fatalf("points=%+v",o.Contours)}
+ if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted invalid attachment")}
+}
