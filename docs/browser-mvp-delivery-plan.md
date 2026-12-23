@@ -299,3 +299,8 @@ A first raster path now paints background and solid-border rectangles, clips to 
 - Successful image HTTP responses with malformed or unsupported raster bytes now produce a non-fatal diagnostic through `Page.ResourceErrors()`; the page candidate can still commit.
 - Regression coverage extends the existing image-resource test in `page_pipeline_test.go`, keeping related tests together.
 - This new change is pending local verification. Next: test stylesheet/resource failure boundaries and record reference-browser screenshot comparisons and tolerances.
+
+
+## P5 stylesheet transaction regression
+
+The existing `page_pipeline_test.go` suite now covers a top-level external stylesheet returning HTTP 503 after a previously successful navigation. The test asserts that the candidate fails with a useful status diagnostic while the prior `Document` and status code remain committed and candidate DOM does not leak. This regression has been added but is pending user-run validation; no tests were run during this increment.
