@@ -15972,7 +15972,19 @@ Implementation progress: the four independently clipped pixel contributions sum 
 - [x] Sum the six per-pixel intersections and compare with the clip rectangle's analytic area.
 - [x] Repeat with reversed triangle winding to ensure partitioning and winding do not change the total.
 - [x] Reuse raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: multi-row/multi-column area-conservation regression added for both triangle windings; user-confirmed full-suite validation passed.
+
+
+## Stage 2261 — Verify clipped area conservation across a shared triangle edge (2026-12-24)
+
+- [x] Split a 2×2 square into two triangles sharing a diagonal and clip the pair with a fractional rectangle.
+- [x] Sum both triangles' per-pixel intersection areas over the 2×2 pixel region and compare with the analytic clip area.
+- [x] Repeat with reversed winding for both triangles to detect shared-edge gaps or double-counting.
+- [x] Reuse raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: multi-row/multi-column area-conservation regression added for both triangle windings; user-local validation pending.
+Implementation progress: shared-diagonal area-conservation regression added for both winding directions; user-local validation pending.
