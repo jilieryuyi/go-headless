@@ -16484,7 +16484,21 @@ Implementation progress: extends the ULP fallback regression beyond the one-axis
 - [x] Exercise one-ULP and eight-ULP diagonal slivers in both triangle windings.
 - [x] Assert the analytically expected positive area, not merely nonzero output.
 - [x] Reuse raster_test.go; do not create another test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: directly exercises the exact-rational clipping fallback with the same four represented clip boundaries in every possible order. This isolates the mathematical order-invariance contract from the production fast-path trigger and detects mutable-rational aliasing, duplicate-vertex, or boundary-intersection errors introduced by successive clipping passes.
+
+
+
+## Stage 2300 — Conserve exact area when partitioning ULP-scale slivers (2026-12-24)
+
+- [x] Add a one/eight-ULP diagonal-cap fixture with analytically known total area.
+- [x] Split the cap at an interior vertical plane into two positive-area regions.
+- [x] Verify the two exact-rational partition areas sum to the unsplit area.
+- [x] Check both triangle winding orders.
+- [x] Reuse raster_test.go; no additional test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: verifies conservation rather than only order invariance. The source cap is bounded by x >= 0.5-delta, x <= 0.5, y >= 0.5 and the triangle hypotenuse x+y <= 1, so its exact area is delta²/2. An interior x-plane divides it into two positive pieces; their rational areas must add back to the original cap for one-ULP and eight-ULP widths, regardless of triangle winding. This isolates exact clipping/area arithmetic and leaves production behavior unchanged.
