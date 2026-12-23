@@ -5778,3 +5778,62 @@ func TestRasterTriangleTopLeftCoverageSurvivesExtremeCoordinateScales(t *testing
 		})
 	}
 }
+
+func TestRasterTriangleClippedPixelAreaIsInvariantToLargeIntegerTranslation(t *testing.T) {
+	baseTriangle := [3]PaintPoint{
+		{X: 0.125, Y: 0.125},
+		{X: 1.875, Y: 0.125},
+		{X: 0.125, Y: 1.875},
+	}
+	baseClip := Rect{X: 0.25, Y: 0.25, Width: 1.25, Height: 1.25}
+	baseArea := rasterTrianglePixelIntersectionArea(
+		baseTriangle[0], baseTriangle[1], baseTriangle[2],
+		0, 0, baseClip, true,
+	)
+	const offset = float64(1 << 40)
+	translatedTriangle := baseTriangle
+	for i := range translatedTriangle {
+		translatedTriangle[i].X += offset
+		translatedTriangle[i].Y += offset
+	}
+	translatedClip := Rect{
+		X: baseClip.X + offset, Y: baseClip.Y + offset,
+		Width: baseClip.Width, Height: baseClip.Height,
+	}
+	translatedArea := rasterTrianglePixelIntersectionArea(
+		translatedTriangle[0], translatedTriangle[1], translatedTriangle[2],
+		int(offset), int(offset), translatedClip, true,
+	)
+	if math.Abs(translatedArea-baseArea) > 1e-9 {
+		t.Fatalf("large-translation clipped area = %.12f, want origin area %.12f", translatedArea, baseArea)
+	}
+}
+
+func TestRasterTriangleClippedPolygonTranslationPreservesLocalIntersections(t *testing.T) {
+	base := []PaintPoint{
+		{X: -0.75, Y: 0.25},
+		{X: 2.5, Y: -0.5},
+		{X: 3.25, Y: 2.75},
+		{X: -0.25, Y: 3.5},
+	}
+	const offset = float64(1 << 40)
+	clipAtOrigin := clipRasterPolygonAxis(base, 0, 0.25, true)
+	clipAtOrigin = clipRasterPolygonAxis(clipAtOrigin, 1, 0.5, true)
+	translated := make([]PaintPoint, len(base))
+	for i, point := range base {
+		translated[i] = PaintPoint{X: point.X + offset, Y: point.Y + offset}
+	}
+	clipTranslated := clipRasterPolygonAxis(translated, 0, offset+0.25, true)
+	clipTranslated = clipRasterPolygonAxis(clipTranslated, 1, offset+0.5, true)
+	if len(clipTranslated) != len(clipAtOrigin) {
+		t.Fatalf("translated clipping produced %d vertices, want %d: %v", len(clipTranslated), len(clipAtOrigin), clipTranslated)
+	}
+	for i, point := range clipTranslated {
+		local := PaintPoint{X: point.X - offset, Y: point.Y - offset}
+		want := clipAtOrigin[i]
+		if math.Abs(local.X-want.X) > 1e-3 || math.Abs(local.Y-want.Y) > 1e-3 {
+			t.Errorf("translated vertex %d = %+v (local %+v), want %+v", i, point, local, want)
+		}
+	}
+}
+
