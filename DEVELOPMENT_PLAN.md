@@ -15693,7 +15693,18 @@ Implementation progress: clipping intersections now pin the constrained coordina
 - [x] Remove a repeated first/last vertex so subsequent clipping passes do not receive a zero-length closing edge.
 - [x] Add regressions for adjacent duplicates and duplicate closure at exact clip boundaries.
 - [x] Reuse `raster.go` and `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: polygon clipping now emits a compact vertex sequence without adjacent or closing duplicates; user-confirmed full-suite validation passed.
+
+## Stage 2237 — Verify polygon clipping idempotence and axis-order invariance (2026-12-24)
+
+- [x] Verify clipping a polygon against the same axis-aligned boundary twice produces an identical vertex sequence.
+- [x] Verify applying horizontal and vertical clipping planes in either order produces the same intersection area.
+- [x] Assert both clipping orders avoid adjacent duplicate vertices.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production code change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: polygon clipping now emits a compact vertex sequence without adjacent or closing duplicates; implementation 100%, user-local validation pending.
+Implementation progress: idempotence and clipping-axis order invariance regressions added; implementation 100%, user-local validation pending.
