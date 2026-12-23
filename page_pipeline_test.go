@@ -12329,6 +12329,18 @@ func TestCSSViewportRangeChainDirectionAcrossFeatureFamilies(t *testing.T) {
 		{name: "vertical segments outside lower bound", feature: "(2 > vertical-viewport-segments > 1)", valid: true, want: false},
 		{name: "integer range fractional bound rejected", feature: "(0.5 < color < 9)", valid: false, want: false},
 		{name: "integer range exponent bound rejected", feature: "(1e2 < color < 200)", valid: false, want: false},
+		{name: "monochrome fractional lower bound rejected", feature: "(0.5 < monochrome < 2)", valid: false, want: false},
+		{name: "monochrome exponent upper bound rejected", feature: "(0 < monochrome < 1e2)", valid: false, want: false},
+		{name: "color index fractional upper bound rejected", feature: "(0 < color-index < 1.5)", valid: false, want: false},
+		{name: "color index exponent lower bound rejected", feature: "(1e1 < color-index < 20)", valid: false, want: false},
+		{name: "horizontal segments fractional bound rejected", feature: "(0 < horizontal-viewport-segments < 1.5)", valid: false, want: false},
+		{name: "horizontal segments exponent bound rejected", feature: "(1e0 < horizontal-viewport-segments < 2)", valid: false, want: false},
+		{name: "vertical segments fractional bound rejected", feature: "(0.5 < vertical-viewport-segments < 2)", valid: false, want: false},
+		{name: "vertical segments exponent bound rejected", feature: "(0 < vertical-viewport-segments < 2e0)", valid: false, want: false},
+		{name: "monochrome mixed direction rejected", feature: "(1 > monochrome < 0)", valid: false, want: false},
+		{name: "color index mixed direction rejected", feature: "(0 < color-index > 2)", valid: false, want: false},
+		{name: "horizontal segments mixed direction rejected", feature: "(2 > horizontal-viewport-segments < 0)", valid: false, want: false},
+		{name: "vertical segments mixed direction rejected", feature: "(0 < vertical-viewport-segments > 2)", valid: false, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
