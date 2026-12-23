@@ -10774,14 +10774,18 @@ func TestRasterAdjacentTrianglesOwnBothDiagonalOrientationsAcrossScales(t *testi
 			}
 			for _, split := range triangulations {
 				t.Run(split.name, func(t *testing.T) {
-					for step := 0; step <= 16; step++ {
+					// The diagonal endpoints are also outer square corners. Their
+					// inclusion is governed by the other incident outer edge, so
+					// they are not suitable for the exactly-one-owner invariant.
+					// Check only strict interior points of the shared diagonal.
+					for step := 1; step < 16; step++ {
 						fraction := float64(step) / 16
 						x := split.start.X + (split.end.X-split.start.X)*fraction
 						y := split.start.Y + (split.end.Y-split.start.Y)*fraction
 						firstOwns := rasterTriangleContainsTopLeft(split.first[0], split.first[1], split.first[2], x, y)
 						secondOwns := rasterTriangleContainsTopLeft(split.second[0], split.second[1], split.second[2], x, y)
 						if firstOwns == secondOwns {
-							t.Errorf("step %d shared sample (%g,%g): first=%v second=%v; want exactly one owner", step, x, y, firstOwns, secondOwns)
+							t.Errorf("step %d shared-edge interior sample (%g,%g): first=%v second=%v; want exactly one owner", step, x, y, firstOwns, secondOwns)
 						}
 					}
 				})
