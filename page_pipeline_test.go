@@ -1673,6 +1673,61 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			separator: "and",
 			valid: false,
 		},
+		{
+			name: "comma inside deeply nested quoted content",
+			source: `((feature: "comma, and ) or (") and (min-width: 1px)), print`,
+			separator: ",",
+			want: []string{`((feature: "comma, and ) or (") and (min-width: 1px))`, "print"},
+			valid: true,
+		},
+		{
+			name: "logical operators inside nested group do not split outer query",
+			source: "screen and ((min-width: 1px) or (orientation: landscape))",
+			separator: "and",
+			want: []string{"screen", "((min-width: 1px) or (orientation: landscape))"},
+			valid: true,
+		},
+		{
+			name: "comma after closed comment is a list separator",
+			source: "screen/* hidden comma , */ , print",
+			separator: ",",
+			want: []string{"screen/* hidden comma , */", "print"},
+			valid: true,
+		},
+		{
+			name: "comment between escaped token and comma does not swallow separator",
+			source: `screen\\2c /**/ , print`,
+			separator: ",",
+			want: []string{`screen\\2c /**/`, "print"},
+			valid: true,
+		},
+		{
+			name: "escaped comma and escaped parentheses remain lexical content",
+			source: `screen\\,\\(feature\\), print`,
+			separator: ",",
+			want: []string{`screen\\,\\(feature\\)`, "print"},
+			valid: true,
+		},
+		{
+			name: "nested comments cannot alter parenthesis depth",
+			source: "((feature: value/* ) , and */) and print",
+			separator: "and",
+			want: []string{"((feature: value/* ) , and */)", "print"},
+			valid: true,
+		},
+		{
+			name: "unterminated comment after valid separator invalidates entire input",
+			source: "screen, print/* unterminated",
+			separator: ",",
+			valid: false,
+		},
+		{
+			name: "escaped operator spelling remains unsplit inside nested group",
+			source: `screen and ((min-width: 1px) o\\72 (orientation: landscape))`,
+			separator: "and",
+			want: []string{"screen", `((min-width: 1px) o\\72 (orientation: landscape))`},
+			valid: true,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, valid := splitCSSMediaTopLevel(tc.source, tc.separator)
