@@ -6331,3 +6331,20 @@ go test . -run '^TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequest
 go test . -run '^(TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult|TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1660 — Correct parent-context cancellation test synchronization (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose parent-cancellation test failure | Complete | 100% | TestPageRuntimeOwnerParentCancellationOverridesRequestError waited on owner.stop, but parent-context cancellation closes ownerCtx.Done() and terminates the owner goroutine; it does not promise to close the explicit-close signal owner.stop. |
+| Correct grouped cancellation regressions | Implemented; validation pending | 100% implementation | Updated both Stage 1658 and Stage 1659 tests in page_test.go to synchronize on ownerCtx.Done() after cancelOwner(). This tests the actual cancellation contract and avoids relying on explicit owner.close() semantics. |
+| Verify cancellation/error/success paths | Pending user local run | 0% validation | Run both focused tests repeatedly, then adjacent cancellation/panic/cleanup cases and the full test suite. |
+| Keep production code and CI untouched | Complete | 100% | No production change, no new test file, direct main commits; CI ignored as requested. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult)$' -count=50 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult|TestPageRuntimeOwnerParentCancellationTakesPrecedenceOverRequestError|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
