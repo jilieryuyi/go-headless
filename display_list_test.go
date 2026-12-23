@@ -6,7 +6,6 @@ import (
 	"image/color"
 	"testing"
 
-	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestDisplayListWithTextShaperInterleavesTextAndBlockPaint(t *testing.T) {
@@ -537,7 +536,7 @@ func TestDocumentDisplayListPaintsLoadedBlockImageAtLayoutBounds(t *testing.T) {
 	source.Set(1, 0, color.RGBA{G:255, A:255})
 	node := doc.QuerySelector("img").node
 	if node == nil { t.Fatal("image node missing") }
-	doc.imageResources = map[*xhtml.Node]image.Image{node: source}
+	doc.setImageResource(node, source)
 	list, err := doc.DisplayList(4, 2)
 	if err != nil { t.Fatal(err) }
 	if len(list.Items) != 1 || list.Items[0].Kind != PaintImage { t.Fatalf("display list = %#v, want one image command", list.Items) }
