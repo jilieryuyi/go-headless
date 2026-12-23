@@ -10032,3 +10032,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1870 — Stabilize min-/max-device viewport range syntax validation (2026-12-23)
+
+- [x] Add an explicit early validation path for three-token viewport length range expressions after legacy alias normalization.
+- [x] Recognize `min-width`, `max-width`, `min-height`, and `max-height` in either operand position before dispatching to display-feature and resolution parsers.
+- [x] Preserve range-operator validation and length-bound parsing; runtime availability remains a separate matching concern.
+- [x] Keep existing regression tests in `page_pipeline_test.go`.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
