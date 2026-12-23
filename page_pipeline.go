@@ -700,7 +700,15 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 			negated := false
 		negateFirstFeature := false
 		fields := strings.Fields(clause)
-		if len(fields) > 0 && fields[0] == "not" {
+		if strings.HasPrefix(clause, "not(") {
+			// Comments are removed before tokenization. If a comment sits
+			// between the feature-level "not" keyword and its parenthesized
+			// condition, the resulting tokens remain distinct even though
+			// there is no whitespace in the source string.
+			clause = strings.TrimSpace(clause[len("not"):])
+			fields = strings.Fields(clause)
+			negateFirstFeature = true
+		} else if len(fields) > 0 && fields[0] == "not" {
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
 			fields = strings.Fields(clause)
 			if len(fields) > 0 && strings.HasPrefix(clause, "(") {
