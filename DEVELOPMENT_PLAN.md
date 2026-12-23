@@ -7785,3 +7785,22 @@ PowerShell verification:
 go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1745 — Preserve prior media conjunction splits before malformed trailing groups (2026-12-23)
+
+- [x] Reproduce `TestSplitCSSMediaAndParenthesisBoundaries/unclosed_parenthesis_shields_following_and`.
+- [x] Preserve top-level `and` separators found before an unmatched opening parenthesis.
+- [x] Keep the malformed trailing group intact and preserve the scanner's invalid status so media-query evaluation still fails closed.
+- [x] Reuse the existing `TestSplitCSSMediaAndParenthesisBoundaries` test in `page_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause: the scanner discarded all previously collected segments when the final parenthesis depth was nonzero, and `splitCSSMediaAnd` then returned the entire raw input as one segment.
+- Fix: return the recognized prefix segments plus the opaque malformed tail with `balanced=false`; only the conjunction splitter uses those partial segments. Media-list and evaluator validity checks continue to reject malformed input.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestSplitCSSMediaAndParenthesisBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
