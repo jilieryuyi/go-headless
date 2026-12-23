@@ -1063,6 +1063,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 	start, depth := 0, 0
 	var quote byte
 	previousWhitespace := false
+	var previousNonCommentByte byte
 	for i := 0; i < len(raw); i++ {
 		ch := raw[i]
 		if ch == '\\' {
@@ -1071,9 +1072,10 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 				return nil, false
 			}
 			i = next - 1
-			// Escaped newlines and hexadecimal-escape terminators are
-			// consumed as part of the escape, not as token whitespace.
+			// Escapes are significant tokens, not whitespace or parenthesis
+			// boundaries for a following media operator.
 			previousWhitespace = false
+			previousNonCommentByte = '\\'
 			continue
 		}
 		if quote != 0 {
@@ -1097,6 +1099,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 		if ch == '"' || ch == '\'' {
 			quote = ch
 			previousWhitespace = false
+			previousNonCommentByte = ch
 			continue
 		}
 		switch ch {
@@ -1125,17 +1128,19 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 			// "and"/"or", and the opening parenthesis of the next operand may
 			// directly follow it. Identifiers still require real whitespace,
 			// so e.g. "screenand(...)" cannot be split as a media modifier.
-			leftBoundary := i == 0 || previousWhitespace || raw[i-1] == ')'
+			leftBoundary := i == 0 || previousWhitespace || previousNonCommentByte == ')'
 			matched = leftBoundary && rightBoundary
 		}
 		if matched {
 			parts = append(parts, strings.TrimSpace(raw[start:i]))
 			start = i + len(separator)
+			previousNonCommentByte = raw[i+len(separator)-1]
 			i += len(separator) - 1
 			previousWhitespace = false
 			continue
 		}
 		previousWhitespace = isCSSMediaWhitespace(ch)
+		previousNonCommentByte = ch
 	}
 	if depth != 0 {
 		// Preserve already recognized top-level separators for callers that
