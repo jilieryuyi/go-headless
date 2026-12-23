@@ -5724,3 +5724,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Extend the existing redirected nested-import integration test so the deepest imported stylesheet references a relative background image; assert that the image request resolves beneath that stylesheet's redirected final directory. No new test file.
 - **Status:** Implementation committed to main; awaiting user-local focused and full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2084 — CSS background repeat modes (2026-12-23)
+
+- **Problem:** CSS background images were stretched to fill the entire padding box regardless of `background-repeat`, rather than painted as intrinsic-size tiles.
+- **Fix:** Add tile metadata to image paint commands and rasterize CSS backgrounds at intrinsic dimensions with independent horizontal/vertical repetition. HTML replaced-image scaling continues through the existing non-tiled path.
+- **Supported values:** `repeat` (initial default), `no-repeat`, `repeat-x`, and `repeat-y`; multi-layer declarations select the corresponding repeat value.
+- **Coverage:** Add grouped raster tests in existing `display_list_test.go`; no new test file.
+- **Status:** Implementation committed to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
