@@ -6965,3 +6965,8 @@ go test ./... -count=1 -v -timeout 300s
 - The user reported `TestNavigateStopsRedirectedCSSImportCycle` failed because the ordinary recursive-cycle test had accidentally received the redirect-specific expected count during a broad text replacement. The ordinary cycle has exactly one `/root.css` request; only the redirect-cycle test expects two because following the redirect makes a second request to `/root.css`.
 - Corrected both assertions in their respective test functions: `TestNavigateStopsRecursiveCSSImportCycles` expects 1 root request, and `TestNavigateStopsRedirectedCSSImportCycle` expects 2 root-endpoint hits plus 1 alias request. No production code change was needed.
 - The user's reported full-suite run also exercises the Stage 1690 CSS import depth boundary tests; however, the suite as a whole remains failed until the corrected redirected-cycle test is rerun locally.
+### Follow-up test fixes — 2026-12-23
+
+- Corrected the CSS cycle request-count assertions in their respective test scopes: the ordinary recursive cycle expects one `/root.css` request; the redirected cycle expects two `/root.css` endpoint hits because the HTTP redirect is followed, plus one `/alias.css` request. This prevents the two expectations from being accidentally swapped again.
+- Stabilized `TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion`: completion apply callbacks signal before their corresponding wake-handler invocation, so waiting only for both apply signals allowed the final assertion to race the second wake. The test now waits on a dedicated buffered signal from each wake-handler call before asserting the count.
+- These are test-only corrections; no production behavior was changed. Awaiting the user's next local full-suite result.
