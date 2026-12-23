@@ -691,6 +691,36 @@ func isCSSMediaIdentifierContinuation(ch byte) bool {
 		(ch >= '0' && ch <= '9') || ch >= 0x80
 }
 
+// cssMediaIdentifierStartBeforeComment finds the start of the identifier
+// immediately before a comment. Whitespace consumed as the terminator of a
+// hexadecimal CSS escape is part of that identifier, not a token boundary.
+func cssMediaIdentifierStartBeforeComment(raw string, end int) int {
+	start := end
+	for start > 0 {
+		previous := raw[start-1]
+		if isCSSMediaIdentifierContinuation(previous) || previous == '\\\\' {
+			start--
+			continue
+		}
+		if isCSSWhitespace(previous) {
+			whitespaceStart := start - 1
+			if previous == '\\n' && whitespaceStart > 0 && raw[whitespaceStart-1] == '\\r' {
+				whitespaceStart--
+			}
+			digitStart := whitespaceStart
+			for digitStart > 0 && whitespaceStart-digitStart < 6 && isCSSHexDigit(raw[digitStart-1]) {
+				digitStart--
+			}
+			if digitStart > 0 && digitStart < whitespaceStart && raw[digitStart-1] == '\\\\' {
+				start = digitStart - 1
+				continue
+			}
+		}
+		break
+	}
+	return start
+}
+
 func cssMediaOperatorBoundariesValid(raw string) bool {
 	var quote byte
 	previousWhitespace := false
@@ -730,10 +760,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			// A comment cannot create the missing boundary between a known
 			// media type and a following logical operator. Keep this separate
 			// from ordinary identifier joining: e.g. col/*...*/or is "color".
-			identifierStart := i
-			for identifierStart > 0 && isCSSMediaIdentifierContinuation(raw[identifierStart-1]) {
-				identifierStart--
-			}
+			identifierStart := cssMediaIdentifierStartBeforeComment(raw, i)
 			if identifierStart < i {
 				mediaTypeToken := strings.ToLower(raw[identifierStart:i])
 				isMediaType := isCSSMediaType(mediaTypeToken)

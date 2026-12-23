@@ -49,3 +49,10 @@ The user confirmed the full local suite passed after the prior batch. The next g
 ## Follow-up — CSS whitespace code-point boundaries
 
 The next grouped regression batch extends the same operator-boundary table to CSS whitespace characters: tab, line feed, carriage return, and form feed are accepted around logical operators, while vertical tab is not CSS whitespace. An uppercase `AND` case also verifies the operator's ASCII case-insensitive spelling. These are test-only additions; the latest escaped-keyword batch has not yet received a user test result, and no production behavior is claimed as newly validated.
+
+
+## Bug fix — escaped media-type token backtracking
+
+A user-reported full-suite failure showed that `scr\\65 en/**/and(...)` was incorrectly accepted. The backward scan from the comment treated the optional whitespace terminator of the hexadecimal CSS escape as an ordinary token separator, so it decoded only the suffix `en` instead of the complete media type `screen`.
+
+The scanner now uses `cssMediaIdentifierStartBeforeComment`, which walks backward across a whitespace byte (including CRLF) when that byte terminates a preceding hexadecimal escape of up to six digits. Regression cases cover the original space terminator plus tab and CRLF terminators. This fix is pending the user's next local test result.
