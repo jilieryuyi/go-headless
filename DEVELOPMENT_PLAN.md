@@ -15538,7 +15538,17 @@ Implementation progress: fractional clipping and shared-edge behavior now have a
 - [x] Add a triangle whose paint rectangle and vertices extend beyond the top and left viewport boundaries.
 - [x] Assert fully covered, partially covered, and outside-triangle pixels at the viewport edge.
 - [x] Reuse `raster_test.go`; no new test file and no production code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: viewport-edge clipping now has explicit triangle coverage assertions; user-confirmed full-suite validation passed.
+
+## Stage 2224 — Verify border-corner clipping at right and bottom viewport edges (2026-12-24)
+
+- [x] Add a triangle extending beyond the viewport's right and bottom edges.
+- [x] Assert an interior fully covered pixel, a partially covered edge pixel, and an outside-triangle pixel.
+- [x] Reuse `raster_test.go`; no new test file and no production code change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: viewport-edge clipping now has explicit triangle coverage assertions; validation pending.
+Implementation progress: right/bottom viewport-edge clipping now has a dedicated coverage regression complementing Stage 2223; validation pending.
