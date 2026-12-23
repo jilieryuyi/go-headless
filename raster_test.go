@@ -2769,3 +2769,48 @@ func TestParseRasterXYZColorSpacesNeutralAxisMonotonic(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZColorSpacesNeutralGrayQuantization verifies that neutral
+// XYZ values round-trip to representative sRGB gray code values without
+// accumulating matrix/adaptation error across the 8-bit output range.
+func TestParseRasterXYZColorSpacesNeutralGrayQuantization(t *testing.T) {
+	type whitePoint struct {
+		space string
+		x, y, z float64
+	}
+	whitePoints := []whitePoint{
+		{"xyz", 0.95047, 1, 1.08883},
+		{"xyz-d65", 0.95047, 1, 1.08883},
+		{"xyz-d50", 0.96422, 1, 0.82521},
+	}
+	levels := []uint8{1, 2, 16, 32, 64, 96, 127, 128, 160, 192, 224, 254, 255}
+	for _, wp := range whitePoints {
+		t.Run(wp.space, func(t *testing.T) {
+			for _, level := range levels {
+				encoded := float64(level) / 255
+				linear := encoded / 12.92
+				if encoded > 0.04045 {
+					linear = math.Pow((encoded+0.055)/1.055, 2.4)
+				}
+				input := fmt.Sprintf("color(%s %.12f %.12f %.12f)", wp.space,
+					wp.x*linear, wp.y*linear, wp.z*linear)
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				for channelName, channel := range map[string]uint8{
+					"red": got.R, "green": got.G, "blue": got.B,
+				} {
+					delta := int(channel) - int(level)
+					if delta < -1 || delta > 1 {
+						t.Errorf("%s gray level %d converted to %d (delta %d), want within one code value",
+							channelName, level, channel, delta)
+					}
+				}
+				if got.A != 255 {
+					t.Errorf("gray level %d alpha = %d, want 255", level, got.A)
+				}
+			}
+		})
+	}
+}
