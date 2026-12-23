@@ -10942,3 +10942,12 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Balance both opening parentheses in the nested-comment fixture; the comment-contained closing parenthesis remains non-structural.
 - [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
 - Keep the correction in the existing `page_pipeline_test.go`; no new test file.
+
+
+### Stage 1920 follow-up 2 — Correct escaped-token and nested-group assertions (2026-12-23)
+
+- [x] Correct the nested-comment expected segment to retain both structural closing parentheses.
+- [x] Use one CSS escape introducer in escaped media-type and identifier fixtures (not a doubled literal backslash).
+- [x] Assert lexical splitting behavior rather than treating a non-operator token sequence as a grammar error: escaped identifiers plus comments remain one unsplit segment.
+- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- Existing test file only; no production code changes.
