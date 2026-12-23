@@ -2521,3 +2521,38 @@ func TestParseRasterColorFunctionNoneComponentsResolveToZero(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterRGBColorSpacesPrimaryRampsMonotonic verifies that increasing
+// one encoded primary from black to full intensity never decreases its
+// corresponding output sRGB channel across supported RGB color spaces.
+func TestParseRasterRGBColorSpacesPrimaryRampsMonotonic(t *testing.T) {
+	spaces := []string{"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb", "rec2020"}
+	primaryNames := []string{"red", "green", "blue"}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for primary := 0; primary < 3; primary++ {
+				t.Run(primaryNames[primary], func(t *testing.T) {
+					var previous uint8
+					for step := 0; step <= 100; step++ {
+						channels := [3]int{0, 0, 0}
+						channels[primary] = step
+						input := fmt.Sprintf("color(%s %.2f %.2f %.2f)", space,
+							float64(channels[0])/100, float64(channels[1])/100, float64(channels[2])/100)
+						got, err := parseRasterColor(input)
+						if err != nil {
+							t.Fatalf("parseRasterColor(%q): %v", input, err)
+						}
+						output := []uint8{got.R, got.G, got.B}[primary]
+						if step > 0 && output < previous {
+							t.Fatalf("%s primary output decreased at input %.2f: %d < %d", primaryNames[primary], float64(step)/100, output, previous)
+						}
+						previous = output
+					}
+					if previous != 255 {
+						t.Fatalf("full %s primary = %d, want 255", primaryNames[primary], previous)
+					}
+				})
+			}
+		})
+	}
+}
