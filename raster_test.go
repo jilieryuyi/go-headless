@@ -10772,3 +10772,41 @@ func TestRasterAdjacentTrianglesOwnBothDiagonalOrientationsAcrossScales(t *testi
 		})
 	}
 }
+
+
+// TestRasterTopLeftSharedDiagonalOwnershipAcrossEquivalentTriangleOrderings verifies that the diagonal shared by two adjacent triangles
+// is owned by exactly one triangle for every equivalent vertex ordering.
+func TestRasterTopLeftSharedDiagonalOwnershipAcrossEquivalentTriangleOrderings(t *testing.T) {
+	a := PaintPoint{X: 0, Y: 0}
+	b := PaintPoint{X: 4, Y: 0}
+	c := PaintPoint{X: 4, Y: 4}
+	d := PaintPoint{X: 0, Y: 4}
+	triangles := [][3]PaintPoint{{a, b, c}, {a, c, d}}
+	samples := []PaintPoint{{X: 1, Y: 1}, {X: 2, Y: 2}, {X: 3, Y: 3}}
+	permutations := [][3]int{{0, 1, 2}, {1, 2, 0}, {2, 0, 1}, {0, 2, 1}, {2, 1, 0}, {1, 0, 2}}
+	for sampleIndex, sample := range samples {
+		for leftIndex, left := range permutations {
+			for rightIndex, right := range permutations {
+				owned := 0
+				for triangleIndex, triangle := range triangles {
+					order := left
+					if triangleIndex == 1 {
+						order = right
+					}
+					v0, v1, v2 := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+					area := rasterTriangleEdge(v0, v1, v2.X, v2.Y)
+					if area < 0 {
+						v1, v2 = v2, v1
+					}
+					if rasterTriangleContainsTopLeft(v0, v1, v2, sample.X, sample.Y) {
+						owned++
+					}
+				}
+				if owned != 1 {
+					t.Errorf("sample %d (%g,%g), left permutation %d, right permutation %d: shared-edge owners = %d, want exactly 1",
+						sampleIndex, sample.X, sample.Y, leftIndex, rightIndex, owned)
+				}
+			}
+		}
+	}
+}
