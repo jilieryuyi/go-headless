@@ -6097,3 +6097,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Changed the assertion to require that the expected `(0, wantY)` intersection exists, without rejecting the other valid boundary intersection. The exact midpoint is still checked for both polygon traversal directions and all normal/subnormal cases.
 - **Status:** Corrected test committed directly to `main`; user confirmed the latest full-suite validation passed.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2123 — Exact midpoint clipping coverage for cyclic polygon rotations
+
+- **Gap:** Existing exact-midpoint cases covered both traversal directions but only one starting vertex, leaving cyclic input rotation untested.
+- **Coverage:** The existing `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` now tests all three cyclic starting vertices for both windings and all normal/subnormal midpoint fixtures.
+- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
+- **CI:** Ignored completely.
