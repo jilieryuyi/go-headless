@@ -17253,3 +17253,15 @@ Implementation progress: adds 8,856 ownership combinations across 82 positive/ne
 
 Implementation progress: adds 432 deterministic ownership combinations across twelve edge directions. This isolates the directional half-open predicate from exponent and translation effects, checking both signs and shallow/steep slopes as well as horizontal and vertical shared boundaries.
 
+## Stage 2356 — Verify exact edge-reversal antisymmetry at translated ULP scales (2026-12-24)
+
+- [x] Record the user's passing full-suite feedback for Stages 2352–2355.
+- [x] Add deterministic edge/sample fixtures at positive and negative translated powers of two from exponent -500 through 500.
+- [x] Check exact sign antisymmetry for shared-edge midpoints, adjacent representable points on both sides, off-edge points, and both endpoints.
+- [x] Assert the reversed edge result is exactly the negation of the forward result, including exact-zero cases.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: adds 492 edge/sample reversal checks across 82 translated coordinate fixtures. The test directly protects the canonical-endpoint-order invariant used by `rasterTriangleEdge`, including points one representable float above or below the mathematical shared edge.
+
