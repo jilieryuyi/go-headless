@@ -661,6 +661,25 @@ func TestCSSBackgroundPositionEdgeOffsets(t *testing.T) {
 	}
 }
 
+func TestRasterizeCSSBackgroundPositionEdgeOffsets(t *testing.T) {
+	tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+	x, y := cssBackgroundPositionOffset("right 1px bottom 1px", 4, 3, 1, 1)
+	list := &DisplayList{
+		Viewport: Rect{Width: 4, Height: 3},
+		Items: []PaintCommand{{Kind: PaintImage, Rect: Rect{Width: 4, Height: 3}, Image: tile, SourceRect: tile.Bounds(), TileImage: true, RepeatX: false, RepeatY: false, TileOffsetX: x, TileOffsetY: y}},
+	}
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	for py := 0; py < 3; py++ {
+		for px := 0; px < 4; px++ {
+			got := color.RGBAModel.Convert(pixels.At(px, py)).(color.RGBA).A > 0
+			want := px == 2 && py == 1
+			if got != want { t.Errorf("pixel (%d,%d) painted=%v, want %v", px, py, got, want) }
+		}
+	}
+}
+
 func TestRasterizeCSSBackgroundPosition(t *testing.T) {
  tile:=image.NewRGBA(image.Rect(0,0,1,1)); tile.Set(0,0,color.RGBA{R:255,A:255})
  x,y:=cssBackgroundPositionOffset("right bottom",3,2,1,1)
