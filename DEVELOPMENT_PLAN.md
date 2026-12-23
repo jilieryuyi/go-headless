@@ -9476,12 +9476,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify an invalid media type or invalid condition does not suppress a separate valid alternative.
 - [x] Cover empty list entries, all-failing alternatives, and first-match behavior.
 - [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1836 is validated.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1837 — Verify CSS comment removal around media modifiers and operators (2026-12-23)
+
+- [x] Add end-to-end cases for comments between `only`/`not` and media types, and around top-level `and`.
+- [x] Verify commas and unmatched delimiters inside comments do not affect media-list tokenization.
+- [x] Cover comments inside feature values, malformed comment termination, and required operator whitespace.
+- [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
