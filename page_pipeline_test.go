@@ -1489,6 +1489,20 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			want: []string{"screen\\61 nd", "(min-width: 1px)"},
 			valid: true,
 		},
+		{
+			name: "hex escape terminating whitespace is not a conjunction boundary",
+			source: "screen\\20 and (min-width: 1px)",
+			separator: "and",
+			want: []string{"screen\\20 and (min-width: 1px)"},
+			valid: true,
+		},
+		{
+			name: "escaped newline is not a conjunction boundary",
+			source: "screen\\\nand (min-width: 1px)",
+			separator: "and",
+			want: []string{"screen\\\nand (min-width: 1px)"},
+			valid: true,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, valid := splitCSSMediaTopLevel(tc.source, tc.separator)
