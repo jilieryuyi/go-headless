@@ -726,9 +726,19 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
 			fields = strings.Fields(clause)
 			if len(fields) > 0 && strings.HasPrefix(clause, "(") {
-				// Media Queries Level 4 permits a feature-level "not".
-				// It negates the first condition only, so a following "and"
-				// remains outside the negation.
+				// A parenthesized media feature retains the legacy feature-level
+				// behavior. A parenthesized media condition is a complete MQ4
+				// operand and is negated as a unit.
+				if !cssViewportFeatureCanEvaluate(clause, width, height) {
+					if !cssViewportMediaConditionCanEvaluate(clause, width, height) {
+						continue
+					}
+					if !cssViewportMediaConditionMatches(clause, width, height) {
+						return true
+					}
+					continue
+				}
+				// A simple feature-level "not" negates the feature only.
 				negateFirstFeature = true
 			} else {
 				negated = true
