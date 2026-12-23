@@ -1175,3 +1175,54 @@ func TestParseRasterColorFunctionPercentExtendedRangeEquivalent(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterColorFunctionPercentTransferBoundaries verifies percentage
+// normalization immediately around transfer-curve breakpoints. The test uses
+// both sides of each supported RGB encoding's important low-end transition,
+// ensuring percentage syntax follows the same conversion path as numeric
+// syntax rather than introducing a separate rounding or scaling behavior.
+func TestParseRasterColorFunctionPercentTransferBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		space string
+		values []string
+	}{
+		{"srgb", []string{"0.0031307", "0.0031308", "0.0031309", "0.040449", "0.04045", "0.040451"}},
+		{"srgb-linear", []string{"0.0031307", "0.0031308", "0.0031309", "0.040449", "0.04045", "0.040451"}},
+		{"display-p3", []string{"0.0031307", "0.0031308", "0.0031309", "0.040449", "0.04045", "0.040451"}},
+		{"a98-rgb", []string{"0.0001", "0.001", "0.01", "0.1", "0.5", "0.9"}},
+		{"prophoto-rgb", []string{"0.0312499", "0.03125", "0.0312501", "0.1", "0.5", "0.9"}},
+		{"rec2020", []string{"0.0812427", "0.0812428", "0.0812429", "0.1", "0.5", "0.9"}},
+	} {
+		t.Run(tc.space, func(t *testing.T) {
+			for _, value := range tc.values {
+				percent := strconv.FormatFloat(mustParseRasterTestFloat(t, value)*100, 'f', -1, 64) + "%"
+				numericInput := "color(" + tc.space + " " + value + " " + value + " " + value + ")"
+				percentInput := "color(" + tc.space + " " + percent + " " + percent + " " + percent + ")"
+				gotNumeric, err := parseRasterColor(numericInput)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", numericInput, err)
+				}
+				gotPercent, err := parseRasterColor(percentInput)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", percentInput, err)
+				}
+				if gotPercent != gotNumeric {
+					t.Errorf("percentage form %q = %#v, numeric form %q = %#v",
+						percentInput, gotPercent, numericInput, gotNumeric)
+				}
+				if gotNumeric.R != gotNumeric.G || gotNumeric.G != gotNumeric.B {
+					t.Errorf("neutral boundary input %q produced non-neutral output %#v", numericInput, gotNumeric)
+				}
+			}
+		})
+	}
+}
+
+func mustParseRasterTestFloat(t *testing.T, value string) float64 {
+	t.Helper()
+	parsed, err := strconv.ParseFloat(value, 64)
+	if err != nil {
+		t.Fatalf("parse test float %q: %v", value, err)
+	}
+	return parsed
+}
