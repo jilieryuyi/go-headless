@@ -641,3 +641,19 @@ func TestParseRasterLegacyEmptyAlpha(t *testing.T) {
 		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
 	}
 }
+
+func TestParseRasterColorNumberSyntax(t *testing.T) {
+ for _, input := range []string{
+  "rgb(0x1p0 0 0)", "rgb(1_0 0 0)", "rgb(1. 0 0)",
+  "hsl(0x1p0 100% 50%)", "hwb(0 0% 0% / 0x1p-1)",
+  "lab(50 0x1p0 0)", "oklab(0.5 0 1_0)", "color(srgb 0x1p0 0 0)",
+ } {
+  t.Run(input,func(t *testing.T){if _,err:=parseRasterColor(input);err==nil{t.Fatalf("expected error for %q",input)}})
+ }
+ for _, tc:=range []struct{input string; want color.RGBA}{
+  {"rgb(1e2 0 0)",color.RGBA{R:100,A:255}},
+  {"rgb(+.5 0 0 / 5e-1)",color.RGBA{R:1,A:128}},
+ } {
+  t.Run(tc.input,func(t *testing.T){got,err:=parseRasterColor(tc.input);if err!=nil||got!=tc.want{t.Fatalf("got %v, %v; want %v",got,err,tc.want)}})
+ }
+}
