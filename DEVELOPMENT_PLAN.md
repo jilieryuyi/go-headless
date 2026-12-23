@@ -8853,3 +8853,20 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1799 — Correct negative-range semantics for CSS resolution comparisons (2026-12-23)
+
+- [x] Keep negative `<resolution>` bounds syntactically valid in range-comparison forms, but make the media feature evaluate false when a comparison enters the negative range.
+- [x] Apply the same rule to reversed comparisons and chained comparisons; reject a chain if either resolution bound is negative.
+- [x] Preserve zero as a valid comparison boundary (`resolution > 0dppx`, `resolution >= 0dpi`, and `0dpcm < resolution` match the renderer's 1dppx baseline); continue rejecting zero in colon equality and `min-` / `max-` positive-value forms.
+- [x] Cover dppx, dpi, dpcm, and x negative-bound behavior, plus zero-bound comparisons, in the existing `page_pipeline_test.go`; no new test file.
+- [x] Correct the earlier Stage 1797 expectation that treated negative comparison bounds as ordinary mathematical values. Stage 1799 supersedes those matching expectations while retaining syntax validation for negative range bounds.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
