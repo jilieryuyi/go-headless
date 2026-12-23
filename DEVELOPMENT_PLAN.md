@@ -14568,10 +14568,10 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Support the single-token repeat-x and repeat-y aliases; reject combining those aliases with a second axis keyword.
 - [x] Strip CSS comments before validation and reject empty layers, extra tokens, unknown keywords, and mixed CSS-wide keywords.
 - [x] Add grouped valid/invalid declaration tests in the existing `css_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2141 follow-up — Correct axis-specific overflow clip intersection expectations (2026-12-23)
@@ -14639,6 +14639,18 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Correct two-value background-position resolution when CSS places the vertical keyword before the horizontal keyword.
 - [x] Keep ambiguous `center` attached to the axis implied by its paired keyword (for example, `center left` and `bottom center`).
 - [x] Add grouped offset regressions for `center left`, `center right`, `bottom center`, and `top center` in existing `display_list_test.go`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2148 — Verify cover/contain sizing through display-list integration (2026-12-23)
+
+- [x] Add end-to-end display-list cases for `background-size: cover` and `contain` using a 40×20 image in a 100×80 positioning area.
+- [x] Assert computed tile dimensions and centered crop/letterbox offsets (`cover`: 160×80 at -30,0; `contain`: 100×50 at 0,15).
+- [x] Assert `background-repeat: no-repeat` remains reflected in the generated paint command.
+- [x] Keep coverage grouped in existing `display_list_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
