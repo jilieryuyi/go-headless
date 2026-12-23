@@ -3435,3 +3435,15 @@ func TestEncodeJPEGCompositesTransparencyOverWhite(t *testing.T) {
 	got := color.RGBAModel.Convert(img.At(0, 0)).(color.RGBA)
 	if got.R < 245 || got.G < 245 || got.B < 245 { t.Fatalf("transparent pixel should composite over white, got %#v", got) }
 }
+
+func TestEncodeJPEGWithText(t *testing.T) {
+	list := &DisplayList{Viewport: Rect{Width: 24, Height: 12}, Items: []PaintCommand{
+		{Kind: PaintText, Rect: Rect{X: 1, Y: 6, Width: 16, Height: 6}, Baseline: 11, Text: "A", Color: "black", TextStyle: TextStyle{FontSize: "6px"}},
+	}}
+	data, err := EncodeJPEGWithTextAndQuality(list, BitmapFont{}, 95)
+	if err != nil { t.Fatal(err) }
+	img, err := jpeg.Decode(bytes.NewReader(data))
+	if err != nil { t.Fatal(err) }
+	if img.Bounds().Dx() != 24 || img.Bounds().Dy() != 12 { t.Fatalf("bounds = %v", img.Bounds()) }
+	if _, err := EncodeJPEGWithText(list, BitmapFont{}); err != nil { t.Fatal(err) }
+}
