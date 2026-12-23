@@ -7153,7 +7153,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert the original origin does not receive the relative nested request.
 - [x] Assert navigation commits after resolving the cross-origin nested stylesheet.
 - [x] Keep the test in the existing `page_test.go`; no new test file.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1700 is locally verified.
 - Purpose: lock down the CSS URL base rule: relative imports in a redirected stylesheet resolve against the response's final URL, including a change of origin.
 - Production audit: `expandStylesheetImports` passes `finalURL` to `ParseStylesheet` and uses it as the recursive base URL.
 - Direct `main`; CI ignored.
@@ -7162,5 +7162,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1701 — Resolve relative CSS imports after multiple cross-origin redirects (2026-12-23)
+
+- [x] Add a navigation regression with an origin stylesheet redirecting through an intermediate origin to a final stylesheet on a third origin.
+- [x] Verify the relative nested import is fetched from the final response URL's directory and origin.
+- [x] Assert neither the original nor intermediate redirect origin receives the relative nested request.
+- [x] Assert the final stylesheet and nested stylesheet are each fetched exactly once and navigation commits.
+- [x] Reuse the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: extend Stage 1700 from a single cross-origin redirect to a multi-hop redirect chain, ensuring relative CSS URL resolution uses the last response URL rather than an earlier redirect target.
+- Production audit: `expandStylesheetImports` already passes `loaded.FinalURL` into `ParseStylesheet` and recursive expansion; this regression protects that invariant across multiple redirect hops.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
