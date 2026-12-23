@@ -15456,12 +15456,12 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Run focused test (15s), then full suite (60s) | Awaiting user local output | 0% | Capture the full stack if the isolated test fails. CI ignored completely. No new test file. |
 
 
-### Stage 1730 — CSS media-query lexical boundaries
+### Stage 1743 — CSS media-query lexical boundaries
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Share a lexical scanner for media-list commas and top-level `and` | Implemented; local verification pending | 100% implementation | Handles strings, escapes, comments, and nested parentheses; malformed strings/escapes and unbalanced parentheses fail closed. |
-| Add grouped lexical-boundary regressions | Implemented; local verification pending | 100% implementation | Added to the existing media-query table in `page_pipeline_test.go`; no new test file. |
+| Add grouped lexical-boundary regressions | Implemented; local verification pending | 100% implementation | Added direct scanner assertions and integration cases in the existing `page_pipeline_test.go`; no new test file. |
 | Verify focused regression and full local suite | Awaiting user output | 0% validation | Stage 1730 commands are recorded in `DEVELOPMENT_PLAN.md`. CI ignored. |
 
-- [Stage 1730 record](development/1730-css-media-query-lexical-boundaries.md)
+- [Stage 1743 record](development/1743-css-media-query-lexical-boundaries.md)
