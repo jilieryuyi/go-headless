@@ -14815,3 +14815,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2162 — Correct dotted border mark alignment (2026-12-23)
+
+- [x] Center each dotted mark half a border-width from the strip origin.
+- [x] Repeat round marks at two-border-width intervals with symmetric pixel coverage.
+- [x] Preserve horizontal and vertical border-side handling and clipping.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
