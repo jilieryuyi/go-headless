@@ -14632,3 +14632,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2147 — Resolve reversed two-keyword background positions (2026-12-23)
+
+- [x] Correct two-value background-position resolution when CSS places the vertical keyword before the horizontal keyword.
+- [x] Keep ambiguous `center` attached to the axis implied by its paired keyword (for example, `center left` and `bottom center`).
+- [x] Add grouped offset regressions for `center left`, `center right`, `bottom center`, and `top center` in existing `display_list_test.go`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
