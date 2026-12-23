@@ -17225,5 +17225,5 @@ Implementation progress: test expectation corrected; validation pending. At thes
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: adds 1,224 ownership combinations over 41 exponent scales, three points per shared edge, and all independent vertex orderings. Unlike the square fixtures, the shared edge is sloped, so the regression also exercises the top-left direction predicate for non-horizontal, non-vertical boundaries.
+Implementation progress: adds 4,428 ownership combinations over 41 exponent scales, three points per shared edge, and all independent vertex orderings. Unlike the square fixtures, the shared edge is sloped, so the regression also exercises the top-left direction predicate for non-horizontal, non-vertical boundaries.
 
