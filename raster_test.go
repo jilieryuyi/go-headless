@@ -7,6 +7,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"math"
 	"strings"
 	"testing"
 )
@@ -2216,6 +2217,68 @@ func TestParseRasterPerceptualGamutBoundaryContinuity(t *testing.T) {
 				}
 				if colors[i].A != colors[0].A {
 					t.Errorf("alpha changed between adjacent samples: %d -> %d", colors[0].A, colors[i].A)
+				}
+			}
+		})
+	}
+}
+
+
+// TestParseRasterHueLargeFiniteUnits verifies that hue normalization reduces
+// large finite values before unit conversion, avoiding intermediate overflow.
+func TestParseRasterHueLargeFiniteUnits(t *testing.T) {
+	cases := []struct {
+		name string
+		input string
+		want float64
+	}{
+		{name: "large-degrees", input: "1e20deg", want: 280},
+		{name: "negative-large-degrees", input: "-1e20deg", want: 80},
+		{name: "large-gradians", input: "1e308grad", want: 0},
+		{name: "large-turns", input: "1e308turn", want: 0},
+		{name: "large-radians", input: "1e308rad", want: math.Mod(1e308, 2*math.Pi) * (180 / math.Pi)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterHue(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterHue(%q): %v", tc.input, err)
+			}
+			if math.IsNaN(got) || math.IsInf(got, 0) || got < 0 || got >= 360 {
+				t.Fatalf("parseRasterHue(%q) = %v, want finite hue in [0, 360)", tc.input, got)
+			}
+			if math.Abs(got-tc.want) > 1e-10 {
+				t.Fatalf("parseRasterHue(%q) = %.15g, want %.15g", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
+// TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits ensures the Lab/LCH
+// and OKLab/OKLCH conversion paths share the overflow-safe hue normalization.
+func TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		lch string
+		oklch string
+		wantHue string
+	}{
+		{name: "degrees", lch: "lch(60 20 1e20deg)", oklch: "oklch(0.6 0.08 1e20deg)", wantHue: "280deg"},
+		{name: "gradians", lch: "lch(60 20 1e308grad)", oklch: "oklch(0.6 0.08 1e308grad)", wantHue: "0deg"},
+		{name: "turns", lch: "lch(60 20 1e308turn)", oklch: "oklch(0.6 0.08 1e308turn)", wantHue: "0deg"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, pair := range [][2]string{{tc.lch, "lch(60 20 " + tc.wantHue + ")"}, {tc.oklch, "oklch(0.6 0.08 " + tc.wantHue + ")"}} {
+				got, err := parseRasterColor(pair[0])
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", pair[0], err)
+				}
+				want, err := parseRasterColor(pair[1])
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", pair[1], err)
+				}
+				if got != want {
+					t.Errorf("parseRasterColor(%q) = %#v, want equivalent %q = %#v", pair[0], got, pair[1], want)
 				}
 			}
 		})
