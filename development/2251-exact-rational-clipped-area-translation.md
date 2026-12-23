@@ -13,7 +13,7 @@ Reduce intermediate rational arithmetic in the exact-area fallback without chang
 - [x] Translate each exact polygon vertex by the first vertex before the shoelace accumulation.
 - [ ] Keep all translated coordinates as `big.Rat`; do not convert intersections to float64 before area accumulation.
 - [ ] Preserve zero-area handling and saturation at normalized coverage 1.
-- [ ] Add regression cases to the existing `raster_test.go` for large common offsets, reversed winding, and cyclic vertex rotations.
+- [x] Add a regression to the existing `raster_test.go` for a large common offset, reversed winding, and cyclic vertex rotations.
 - [ ] Validate focused raster tests and the full local Go suite; record user-provided results.
 - [ ] Update `DEVELOPMENT_PLAN.md` and this stage record after validation.
 
@@ -25,4 +25,4 @@ Reduce intermediate rational arithmetic in the exact-area fallback without chang
 
 ## Status
 
-Implementation committed as `ad7439b6c870fbecf9d5269f0482478233e0f5a0`. Focused and full local validation are pending; no test pass is claimed.
+Implementation committed as `ad7439b6c870fbecf9d5269f0482478233e0f5a0`; grouped regression committed as `5b67179030c06e2ea766dfb66fe5426d6760f3ed`. Focused and full local validation are pending; no test pass is claimed.
