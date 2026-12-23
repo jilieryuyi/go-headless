@@ -2087,6 +2087,8 @@ func TestCSSViewportEscapedMediaFeatureIdentifiersAndValues(t *testing.T) {
 		{name: "escaped preference value with tab terminator", query: "(prefers-color-scheme: l\\69\tght)", valid: true, match: true},
 		{name: "escaped preference value with CRLF terminator", query: "(prefers-color-scheme: l\\69\r\nght)", valid: true, match: true},
 		{name: "escaped preference value", query: "(prefers-color-scheme: l\\69 ght)", valid: true, match: true},
+		{name: "escaped uppercase preference value", query: "(prefers-color-scheme: \\4C ight)", valid: true, match: true},
+		{name: "escaped uppercase color gamut value", query: "(color-gamut: \\53 RGB)", valid: true, match: true},
 		{name: "escaped nonmatching preference value", query: "(prefers-color-scheme: d\\61 rk)", valid: true, match: false},
 		{name: "escaped color gamut value", query: "(color-gamut: s\\72 gb)", valid: true, match: true},
 		{name: "escaped dynamic range value", query: "(dynamic-range: s\\74 andard)", valid: true, match: true},
