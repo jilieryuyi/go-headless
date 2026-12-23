@@ -13614,3 +13614,82 @@ func TestNavigateEvaluatesCSSImportMediaListsAtEveryRecursiveLevel(t *testing.T)
 		t.Fatal("document did not commit after evaluating recursive CSS import media lists")
 	}
 }
+
+// TestNavigateEvaluatesOnlyAndNotQualifiersForRecursiveCSSImports verifies
+// media-type qualifiers are applied to root and nested imports without
+// fetching imports excluded by a negated media type.
+func TestNavigateEvaluatesOnlyAndNotQualifiersForRecursiveCSSImports(t *testing.T) {
+	var onlyRootHits, notRootHits, parentHits atomic.Int32
+	var onlyNestedHits, notNestedHits, excludedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/only-root.css") only screen; @import url("/not-root.css") not print; @import url("/parent.css") screen;`))
+		case "/only-root.css":
+			onlyRootHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`h1 { color: teal; }`))
+		case "/not-root.css":
+			notRootHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`h2 { color: teal; }`))
+		case "/parent.css":
+			parentHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/only-nested.css") only screen; @import url("/not-nested.css") not print; @import url("/excluded.css") not screen;`))
+		case "/only-nested.css":
+			onlyNestedHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`p { color: green; }`))
+		case "/not-nested.css":
+			notNestedHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`p { color: blue; }`))
+		case "/excluded.css":
+			excludedHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`p { color: red; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with only/not CSS import media qualifiers: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"root only screen import": onlyRootHits.Load(),
+		"root not print import": notRootHits.Load(),
+		"nested parent stylesheet": parentHits.Load(),
+		"nested only screen import": onlyNestedHits.Load(),
+		"nested not print import": notNestedHits.Load(),
+		"nested not screen import": excludedHits.Load(),
+	} {
+		want := int32(1)
+		if name == "nested not screen import" {
+			want = 0
+		}
+		if got != want {
+			t.Errorf("%s fetch count = %d, want %d", name, got, want)
+		}
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after evaluating only/not recursive CSS import qualifiers")
+	}
+}
