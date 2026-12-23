@@ -20,7 +20,7 @@ strong { font-weight: 700; }
 	}
 	runs := doc.TextRuns()
 	if len(runs) != 4 {
-		t.Fatalf("text runs = %#v, want three visible DOM text nodes", runs)
+		t.Fatalf("text runs = %#v, want four visible DOM text nodes", runs)
 	}
 	if runs[0].Text != " first " || runs[1].Text != "second" || runs[2].Text != "shown again" || runs[3].Text != " last\n" {
 		t.Fatalf("text runs did not preserve DOM text verbatim: %#v", runs)
