@@ -137,3 +137,19 @@ func TestFormatTextRunsPreLinePreservesConsecutiveSegmentBreaks(t *testing.T) {
 		t.Fatalf("pre-line consecutive segment breaks = %#v, want %#v", got, want)
 	}
 }
+
+func TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks(t *testing.T) {
+	style := textStyle("break-spaces", "black")
+	got := FormatTextRuns([]TextRun{{
+		Text:  "a  	b\\n c",
+		Style: style,
+	}})
+	want := []InlineTextItem{
+		{Kind: InlineTextContent, Text: "a  	b", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: " c", Style: style, AllowSoftWrap: true},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("break-spaces should preserve spaces, tabs, and line-edge whitespace: got %#v, want %#v", got, want)
+	}
+}
