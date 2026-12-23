@@ -10,7 +10,7 @@
 - [ ] Await user-local focused and full-suite verification.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's next local test report.
+Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
 ---
 
@@ -22,10 +22,10 @@ Implementation progress: 100% test implementation. The regression covers 360 own
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every shared-edge sample.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
-- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.nd full-suite verification for Stages 2379–2380.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Stage 2379 remains implemented but awaits its own user-local verification report; Stage 2380 validation is likewise pending.
+Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Both stages are implemented and validated by the user's subsequent full-suite pass.
 
 ---
 
@@ -38,7 +38,7 @@ Implementation progress: 100% test implementation. The regression covers 360 own
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every shared-edge sample.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
-- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.nd full-suite verification.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's next local test report.
