@@ -1,0 +1,168 @@
+package goheadless
+
+import (
+	"errors"
+	"fmt"
+	"math"
+)
+
+// TextFragment is a measured, positioned run fragment within a line.
+type TextFragment struct {
+	Text   string
+	Style  TextStyle
+	X      float64
+	Width  float64
+	Ascent float64
+	Descent float64
+}
+
+// TextLine is one completed inline line. Baseline is measured from the line's
+// top edge. Width is the sum of fragment advances; Height includes resolved
+// line-height leading and never falls below the maximum font ascent+descent.
+type TextLine struct {
+	Y        float64
+	Width    float64
+	Height   float64
+	Baseline float64
+	Ascent   float64
+	Descent  float64
+	Fragments []TextFragment
+}
+
+type measuredTextCluster struct {
+	cluster ShapedCluster
+	style TextStyle
+	ascent float64
+	descent float64
+	lineHeight float64
+}
+
+type textLineBuilder struct {
+	lines []TextLine
+	current []measuredTextCluster
+	width float64
+	maxWidth float64
+	y float64
+}
+
+func (b *textLineBuilder) append(cluster measuredTextCluster) {
+	b.current = append(b.current, cluster)
+	b.width += cluster.cluster.Advance
+}
+
+func (b *textLineBuilder) lastBreak() int {
+	for i := len(b.current)-1; i >= 0; i-- {
+		if b.current[i].cluster.BreakAfter {
+			return i+1
+		}
+	}
+	return 0
+}
+
+func (b *textLineBuilder) emit(count int) {
+	if count < 0 || count > len(b.current) {
+		count = len(b.current)
+	}
+	line := TextLine{Y: b.y}
+	for i := 0; i < count; i++ {
+		item := b.current[i]
+		line.Width += item.cluster.Advance
+		if item.ascent > line.Ascent { line.Ascent = item.ascent }
+		if item.descent > line.Descent { line.Descent = item.descent }
+		if item.lineHeight > line.Height { line.Height = item.lineHeight }
+		n := len(line.Fragments)
+		if n > 0 && line.Fragments[n-1].Style == item.style {
+			line.Fragments[n-1].Text += item.cluster.Text
+			line.Fragments[n-1].Width += item.cluster.Advance
+		} else {
+			line.Fragments = append(line.Fragments, TextFragment{
+				Text: item.cluster.Text, Style: item.style, Width: item.cluster.Advance,
+				Ascent: item.ascent, Descent: item.descent,
+			})
+		}
+	}
+	if metricsHeight := line.Ascent + line.Descent; metricsHeight > line.Height {
+		line.Height = metricsHeight
+	}
+	line.Baseline = (line.Height-line.Ascent-line.Descent)/2 + line.Ascent
+	x := 0.0
+	for i := range line.Fragments {
+		line.Fragments[i].X = x
+		x += line.Fragments[i].Width
+	}
+	b.lines = append(b.lines, line)
+	b.y += line.Height
+}
+
+func (b *textLineBuilder) flushHardBreak() {
+	b.emit(len(b.current))
+	b.current = nil
+	b.width = 0
+}
+
+func (b *textLineBuilder) add(cluster measuredTextCluster, allowWrap bool) {
+	b.append(cluster)
+	if !allowWrap || b.width <= b.maxWidth {
+		return
+	}
+	for b.width > b.maxWidth {
+		breakAt := b.lastBreak()
+		if breakAt == 0 {
+			return
+		}
+		prefix := append([]measuredTextCluster(nil), b.current[:breakAt]...)
+		tail := append([]measuredTextCluster(nil), b.current[breakAt:]...)
+		oldWidth := b.width
+		b.current = prefix
+		b.width = 0
+		for _, item := range prefix { b.width += item.cluster.Advance }
+		b.emit(len(b.current))
+		b.current = tail
+		b.width = oldWidth-b.width
+	}
+}
+
+// BuildTextLines shapes normalized inline items and greedily constructs lines
+// within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
+// are used; hard breaks always end a line, and items with AllowSoftWrap=false
+// cannot create soft breaks. A single unbreakable segment may overflow.
+func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper) ([]TextLine, error) {
+	if math.IsNaN(maxWidth) || math.IsInf(maxWidth, 0) || maxWidth <= 0 {
+		return nil, errors.New("goheadless: text line width must be finite and positive")
+	}
+	if shaper == nil {
+		return nil, errors.New("goheadless: text line builder requires a text shaper")
+	}
+	builder := textLineBuilder{maxWidth: maxWidth}
+	for itemIndex, item := range items {
+		switch item.Kind {
+		case InlineTextHardBreak:
+			builder.flushHardBreak()
+		case InlineTextContent:
+			if item.Text == "" { continue }
+			shaped, err := shaper.ShapeText(item.Text, item.Style)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: shape inline item %d: %w", itemIndex, err)
+			}
+			if err := ValidateShapedText(item.Text, shaped); err != nil {
+				return nil, fmt.Errorf("goheadless: invalid shaping result for inline item %d: %w", itemIndex, err)
+			}
+			lineHeight, err := ResolveTextLineHeight(item.Style, shaped)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: resolve line-height for inline item %d: %w", itemIndex, err)
+			}
+			for _, cluster := range shaped.Clusters {
+				builder.add(measuredTextCluster{
+					cluster: cluster, style: item.Style, ascent: shaped.Ascent,
+					descent: shaped.Descent, lineHeight: lineHeight,
+				}, item.AllowSoftWrap && cluster.BreakAfter)
+			}
+		default:
+			return nil, fmt.Errorf("goheadless: unsupported inline text item kind %d at index %d", item.Kind, itemIndex)
+		}
+	}
+	if len(builder.current) > 0 {
+		builder.emit(len(builder.current))
+	}
+	return builder.lines, nil
+}
