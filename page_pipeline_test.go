@@ -1781,13 +1781,13 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		feature string
 		valid   bool
 	}{
-        {`(min-width: 40p\\78)`, true},
-        {`(min-width: 40\\70 x)`, true},
-        {`(min-width: 900p\\78)`, true},
+        {`(min-width: 40p\78)`, true},
+        {`(min-width: 40\70 x)`, true},
+        {`(min-width: 900p\78)`, true},
 		{"(-1px < width < 900px)", true},
-		{( `40p\\78 < width < 900px` ), true},
-		{( `900px > width > 40p\\78` ), true},
-		{( `900p\\78 > width > 700p\\78` ), false},
+		{`(40p\78 < width < 900px)`, true},
+		{`(900px > width > 40p\78)`, true},
+		{`(900p\78 > width > 700p\78)`, true},
 		{"(-1px <= width <= 800px)", true},
 		{"(900px > width > 700px)", true},
 		{"(900px >= width >= 800px)", true},
