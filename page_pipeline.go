@@ -2358,8 +2358,25 @@ func cssViewportNumberTokenHasNonZeroDigit(raw string) bool {
 // cssViewportResolution converts CSS resolution units to dppx. This renderer
 // maps one output pixel to one CSS pixel, so its effective screen resolution is
 // exactly 1dppx (96dpi).
-func cssViewportResolution(raw string) (float64, bool) {
+func cssViewportDecodeDimensionUnit(raw string) string {
 	raw = strings.TrimSpace(strings.ToLower(raw))
+	numberEnd := cssViewportDimensionNumberEnd(raw)
+	if numberEnd <= 0 || numberEnd >= len(raw) {
+		return raw
+	}
+	unit := raw[numberEnd:]
+	if !strings.ContainsRune(unit, '\\') {
+		return raw
+	}
+	decoded, valid := decodeCSSIdentifier(unit)
+	if !valid {
+		return raw
+	}
+	return raw[:numberEnd] + strings.ToLower(decoded)
+}
+
+func cssViewportResolution(raw string) (float64, bool) {
+	raw = cssViewportDecodeDimensionUnit(raw)
 	units := []struct { suffix string; factor float64 }{
 		{"dppx", 1}, {"dpi", 1.0 / 96.0}, {"dpcm", 2.54 / 96.0}, {"x", 1},
 	}
@@ -2406,7 +2423,7 @@ func cssViewportResolutionMatches(raw, feature string) bool {
 // exact decimal arithmetic. This avoids treating nearby but distinct decimal
 // values as equal due to a broad floating-point tolerance.
 func cssViewportResolutionCompareOne(raw string) (int, bool) {
-	raw = strings.TrimSpace(strings.ToLower(raw))
+	raw = cssViewportDecodeDimensionUnit(raw)
 	units := []struct {
 		suffix string
 		numerator, denominator int64
@@ -2468,7 +2485,7 @@ func cssViewportCompareOrdering(comparison int, operator string) bool {
 }
 
 func cssViewportResolutionIsNonPositive(raw string) bool {
-	raw = strings.TrimSpace(strings.ToLower(raw))
+	raw = cssViewportDecodeDimensionUnit(raw)
 	for _, suffix := range []string{"dppx", "dpi", "dpcm", "x"} {
 		if strings.HasSuffix(raw, suffix) {
 			value, ok := new(big.Rat).SetString(strings.TrimSpace(strings.TrimSuffix(raw, suffix)))
