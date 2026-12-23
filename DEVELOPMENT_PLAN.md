@@ -15682,7 +15682,18 @@ Implementation progress: local-origin shoelace accumulation and large-coordinate
 - [x] Add horizontal and vertical boundary-intersection regressions.
 - [x] Add an extreme finite-coordinate regression that verifies clipping does not produce NaN or infinity.
 - [x] Reuse `raster.go` and `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: clipping intersections now pin the constrained coordinate exactly and use overflow-resistant interpolation; user-confirmed full-suite validation passed.
+
+## Stage 2236 — Remove duplicate vertices generated at clipping boundaries (2026-12-24)
+
+- [x] Avoid appending the same point twice when an edge crosses into a vertex already lying exactly on the clipping plane.
+- [x] Remove a repeated first/last vertex so subsequent clipping passes do not receive a zero-length closing edge.
+- [x] Add regressions for adjacent duplicates and duplicate closure at exact clip boundaries.
+- [x] Reuse `raster.go` and `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: clipping intersections now pin the constrained coordinate exactly and use overflow-resistant interpolation; implementation 100%, user-local validation pending.
+Implementation progress: polygon clipping now emits a compact vertex sequence without adjacent or closing duplicates; implementation 100%, user-local validation pending.
