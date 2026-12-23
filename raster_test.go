@@ -1546,6 +1546,7 @@ func TestParseRasterXYZD50D65PercentageChromaticSample(t *testing.T) {
 		want  color.RGBA
 	}{
 		{"d65-percentages", "color(xyz-d65 28.4830765230% 16.1664809902% 14.1914004627% / 50%)", color.RGBA{R: 204, G: 51, B: 102, A: 128}},
+		{"xyz-alias-percentages", "color(xyz 28.4830765230% 16.1664809902% 14.1914004627% / 50%)", color.RGBA{R: 204, G: 51, B: 102, A: 128}},
 		{"d50-percentages", "color(xyz-d50 29.5069360579% 16.6134293550% 10.6502683450% / 50%)", color.RGBA{R: 204, G: 51, B: 102, A: 128}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
