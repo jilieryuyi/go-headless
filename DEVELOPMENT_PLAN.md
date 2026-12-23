@@ -15928,8 +15928,10 @@ Implementation progress: horizontal half-open clip boundaries passed user-local 
 - [x] Verify pixels above and below the clip remain untouched while an interior pixel is painted.
 - [x] Reuse raster_test.go; no new test file.
 - [x] Fix integer-aligned, non-fractional rasterization to enforce clip bounds at the pixel-center sample; fractional and viewport-clipped paths retain their existing coverage rules.
-- [x] Reproduce and cover the horizontal clip leak reported by user; the same shared branch now protects vertical clips.
+- [x] Reproduce the horizontal and vertical clip leaks reported by user.
+- [x] Route all active-clip pixels through geometric triangle/pixel/clip intersection, avoiding both sample-path bypasses and enforcing the clip rectangle directly.
+- [x] Keep the existing half-open horizontal and vertical regression cases in raster_test.go.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: fixed the integer-aligned clip bypass found by the horizontal boundary regression; horizontal and vertical cases share the corrected pixel-center clip predicate.
+Implementation progress: replaced the unreliable clip-dependent sample-path split with geometric intersection for every active clip; both reported boundary leaks are addressed by the same path.
