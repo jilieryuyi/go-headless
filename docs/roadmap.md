@@ -16719,3 +16719,11 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add grouped raster regressions for repeat modes and multi-layer selection in existing `display_list_test.go`.
 - [ ] User-local full-suite verification.
 - [x] CI ignored completely.
+
+
+### Follow-up — Parser checkpoint test signature alignment (2026-12-23)
+
+- [x] Update both direct `handleParserBlockingCheckpoint` test invocations to pass the new stylesheet source-segment cache argument.
+- [x] Keep the change test-only; production code behavior is unchanged.
+- [ ] Await user-local full-suite verification.
+- [x] CI ignored completely.
