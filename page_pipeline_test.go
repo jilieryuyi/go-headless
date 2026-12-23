@@ -13083,6 +13083,7 @@ func TestCSSViewportRangeLengthSignedZeroAndSubnormal(t *testing.T) {
 		{"-1e-320px", true, true},
 		{"-1e-400px", false, false},
 		{"--0px", false, false},
+		{"-+0px", false, false},
 	} {
 		t.Run(tc.raw, func(t *testing.T) {
 			got, ok := cssViewportRangeLength(tc.raw)
