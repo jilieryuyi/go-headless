@@ -206,6 +206,7 @@ func TestRasterizeDisplayListAlphaPreservesTransparencyOnEmptyCanvas(t *testing.
 		})
 	}
 }
+
 func TestRasterizeDisplayListAlphaCompositesTranslucentLayersOnTransparentCanvas(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 1, Height: 1},
