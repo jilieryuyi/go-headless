@@ -7517,6 +7517,50 @@ func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixel(t *testing.T) {
 // TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixelAtLargeOffsets
 // verifies multi-edge clip intersections remain stable after translating the
 // complete triangle, pixel, and external clip rectangle.
+// TestRasterTrianglePixelIntersectionAreaPreservesULPScaleCornerSlivers verifies
+// that intersections only a few representable float64 steps wide retain their
+// positive geometric area instead of collapsing onto the triangle diagonal.
+func TestRasterTrianglePixelIntersectionAreaPreservesULPScaleCornerSlivers(t *testing.T) {
+	triangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+	ulp := 0.5 - math.Nextafter(0.5, 0)
+	for _, tc := range []struct {
+		name  string
+		steps float64
+	}{
+		{name: "one ulp", steps: 1},
+		{name: "eight ulps", steps: 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			delta := tc.steps * ulp
+			want := 0.5 * delta * delta
+			clips := []struct {
+				name string
+				clip Rect
+			}{
+				{name: "near diagonal from left", clip: Rect{X: 0.5 - delta, Y: 0.5, Width: 0.5 + delta, Height: 0.5}},
+				{name: "near diagonal from top", clip: Rect{X: 0.5, Y: 0.5 - delta, Width: 0.5, Height: 0.5 + delta}},
+			}
+			for _, clip := range clips {
+				t.Run(clip.name, func(t *testing.T) {
+					for _, reverse := range []bool{false, true} {
+						points := triangle
+						if reverse {
+							points[1], points[2] = points[2], points[1]
+						}
+						got := rasterTrianglePixelIntersectionArea(
+							points[0], points[1], points[2], 0, 0, clip.clip, true,
+						)
+						if got <= 0 || math.Abs(got-want) > want*1e-8 {
+							t.Errorf("reverse winding %v: ULP-scale sliver area = %.17g, want %.17g",
+								reverse, got, want)
+						}
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixelAtLargeOffsets(t *testing.T) {
 	const offset = float64(1 << 40)
 	tests := []struct {
