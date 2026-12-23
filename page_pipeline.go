@@ -1348,7 +1348,7 @@ func cssViewportDisplayFeatureName(name string) (base, operator string, ok bool)
 		base, operator = strings.TrimPrefix(base, "max-"), "<="
 	}
 	switch base {
-	case "color", "monochrome", "color-index":
+	case "color", "monochrome", "color-index", "horizontal-viewport-segments", "vertical-viewport-segments":
 		return base, operator, true
 	default:
 		return "", "", false
@@ -1365,6 +1365,8 @@ func cssViewportDisplayFeatureValue(name string) (float64, bool) {
 		return 8, true // 8 bits per RGB color component in the raster output.
 	case "monochrome", "color-index":
 		return 0, true // True-color bitmap; no monochrome/color-index planes.
+	case "horizontal-viewport-segments", "vertical-viewport-segments":
+		return 1, true // Conventional non-foldable viewport has one segment per axis.
 	default:
 		return 0, false
 	}
