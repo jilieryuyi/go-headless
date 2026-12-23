@@ -1535,3 +1535,28 @@ func TestParseRasterColorFunctionRejectsInvalidChannelTokens(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZD50D65PercentageChromaticSample verifies that XYZ channel
+// percentages normalize consistently for D50 and D65 inputs, while alpha
+// percentages retain the expected 8-bit conversion.
+func TestParseRasterXYZD50D65PercentageChromaticSample(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"d65-percentages", "color(xyz-d65 28.4830765230% 16.1664809902% 14.1914004627% / 50%)", color.RGBA{R: 204, G: 51, B: 102, A: 128}},
+		{"d50-percentages", "color(xyz-d50 29.5069360579% 16.6134293550% 10.6502683450% / 50%)", color.RGBA{R: 204, G: 51, B: 102, A: 128}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
