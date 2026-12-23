@@ -2,6 +2,7 @@
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
+| Localize exact rational clipped-polygon area accumulation | Implemented; validation pending | 100% implementation | The exact fallback now subtracts the first polygon vertex from each rational vertex before shoelace accumulation. This is an exact translation (no float conversion), preserving area, winding behavior, and the normalized cap while reducing large common coordinate components in intermediate products. Reuses existing raster tests; no new test file. Commit: `ad7439b6c870fbecf9d5269f0482478233e0f5a0`. CI ignored. |
 | Fix normalized clipped-polygon area test format vet mismatch | Passed in user-reported full suite | 100% validation | Changed the expected value from an explicitly typed integer-like declaration to the floating-point constant `1.0`, matching the `%.17g` diagnostic format without changing the expected numeric value or comparison behavior. Updated `raster_test.go` on `main`; CI is ignored. |
 
 # Development Plan
