@@ -4627,6 +4627,11 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 	if err := page.Navigate(nil, server.URL+"/invalid-context"); err == nil || !strings.Contains(err.Error(), "context must not be nil") {
 		t.Fatalf("nil-context Navigate error = %v, want context validation error", err)
 	}
+	canceledCtx, cancelCanceledNavigation := context.WithCancel(context.Background())
+	cancelCanceledNavigation()
+	if err := page.Navigate(canceledCtx, server.URL+"/pre-canceled"); !errors.Is(err, context.Canceled) {
+		t.Fatalf("pre-canceled Navigate error = %v, want context.Canceled", err)
+	}
 
 	releaseValidResponse()
 	select {
