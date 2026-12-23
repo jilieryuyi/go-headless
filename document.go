@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"image"
+	"net/url"
 	"strings"
 	"unicode"
 
@@ -40,6 +41,7 @@ type Document struct {
 	onChange func()
 	externalStyleSheets map[*xhtml.Node]string
 	parsedStyleSheets map[*xhtml.Node][]cssRule
+	stylesheetBaseURLs map[*xhtml.Node]*url.URL
 	imageResources map[*xhtml.Node]image.Image
 	backgroundImageResources map[*xhtml.Node][]image.Image
 }
