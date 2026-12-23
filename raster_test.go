@@ -8025,3 +8025,62 @@ func TestRasterExactClippedPolygonAreaHandlesBoundaryAndEmptyIntersections(t *te
 		t.Errorf("empty polygon area = %.17g, want 0", got)
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaIgnoresRedundantPolygonVertices verifies
+// duplicate and collinear input vertices do not change exact clipped area.
+func TestRasterExactClippedPolygonAreaIgnoresRedundantPolygonVertices(t *testing.T) {
+	ulp := math.Nextafter(0.5, math.Inf(1)) - 0.5
+	for _, tc := range []struct {
+		name  string
+		steps float64
+	}{
+		{name: "one ulp", steps: 1},
+		{name: "eight ulps", steps: 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			delta := tc.steps * ulp
+			base := []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+			withCollinear := []PaintPoint{
+				{X: 0, Y: 0}, {X: 0.5, Y: 0}, {X: 1, Y: 0},
+				{X: 0.5, Y: 0.5}, {X: 0, Y: 1}, {X: 0, Y: 0.5},
+			}
+			withDuplicates := []PaintPoint{
+				{X: 0, Y: 0}, {X: 0, Y: 0},
+				{X: 1, Y: 0}, {X: 1, Y: 0},
+				{X: 0, Y: 1}, {X: 0, Y: 1},
+				{X: 0, Y: 0},
+			}
+			planes := []rasterExactClipPlane{
+				{axis: 0, boundary: 0.5 - 2*delta, keepGreater: true},
+				{axis: 0, boundary: 0.5, keepGreater: false},
+				{axis: 1, boundary: 0.5, keepGreater: true},
+				{axis: 1, boundary: 0.5 + 2*delta, keepGreater: false},
+			}
+			want := 2 * delta * delta
+			variants := []struct {
+				name   string
+				points []PaintPoint
+			}{
+				{name: "original", points: base},
+				{name: "collinear edge vertices", points: withCollinear},
+				{name: "consecutive and closing duplicates", points: withDuplicates},
+			}
+			for _, reverse := range []bool{false, true} {
+				for _, variant := range variants {
+					points := append([]PaintPoint(nil), variant.points...)
+					if reverse {
+						for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+							points[left], points[right] = points[right], points[left]
+						}
+					}
+					got := rasterExactClippedPolygonArea(points, planes)
+					if math.Abs(got-want) > want*1e-8 {
+						t.Errorf("reverse winding %v, polygon %s: area = %.17g, want %.17g",
+							reverse, variant.name, got, want)
+					}
+				}
+			}
+		})
+	}
+}
