@@ -3898,7 +3898,10 @@ func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing
 			_, _ = w.Write([]byte(`@import "tokens/base.css"; .target { color: blue; }`))
 		case "/shared/v4/tokens/base.css":
 			w.Header().Set("Content-Type", "text/css")
-			_, _ = w.Write([]byte(`.target { font-size: 21px; }`))
+			_, _ = w.Write([]byte(`.target { font-size: 21px; background-image: url("../img/bg.png"); }`))
+		case "/shared/v4/img/bg.png":
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write([]byte("not-a-real-image"))
 		default:
 			http.NotFound(w, r)
 		}
@@ -3916,6 +3919,7 @@ func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing
 		"/cdn/v3/parts/colors.css": 1,
 		"/shared/v4/colors.css": 1,
 		"/shared/v4/tokens/base.css": 1,
+		"/shared/v4/img/bg.png": 1,
 	} {
 		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
 	}
