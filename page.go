@@ -366,12 +366,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			model.Source = expandedSource
 			candidate.stylesheets = append(candidate.stylesheets, model)
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
-			if imageRequestNode := imageRequests[i].node; imageRequestNode != nil {
-				if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
-					if doc.imageResources == nil { doc.imageResources = make(map[*xhtml.Node]image.Image) }
-					doc.imageResources[imageRequestNode] = decoded
-				}
-			}
 			if stylesheet.node != nil {
 				doc.externalStyleSheets[stylesheet.node] = model.Source
 				doc.parsedStyleSheets[stylesheet.node] = model.rules
@@ -465,6 +459,12 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 				continue
 			}
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
+			if imageRequestNode := imageRequests[i].node; imageRequestNode != nil {
+				if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
+					if doc.imageResources == nil { doc.imageResources = make(map[*xhtml.Node]image.Image) }
+					doc.imageResources[imageRequestNode] = decoded
+				}
+			}
 			request := &http.Request{Method: http.MethodGet, URL: cloneURL(imageURL), Header: imageRequests[i].Header.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
