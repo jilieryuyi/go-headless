@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-23  
 **Branch:** `main`  
-**Status:** Passed in user-reported full-suite validation.
+**Status:** Fix implemented; awaiting fresh user-local validation.
 
 ## Scope
 
@@ -18,4 +18,4 @@ Extend percentage-versus-number equivalence coverage beyond the nominal 0–1 ch
 
 ## Validation
 
-The user reported that `go test ./... -count=1 -v -timeout 300s` passed after this stage. No redundant test execution was performed. CI results are intentionally ignored.
+The subsequent user-reported full-suite run exposed 18 failures because extended-range XYZ channels and out-of-range alpha were rejected. The parser fix is now committed; a fresh user-local full-suite run is required to validate the corrected behavior. CI results are intentionally ignored.
