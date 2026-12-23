@@ -15595,6 +15595,18 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Recognize bare `(aspect-ratio)` | Implemented; local verification pending | 100% implementation | Boolean range context is supported. |
 | Require both viewport dimensions | Implemented; local verification pending | 100% implementation | Missing width or height remains false, including under feature-level negation. |
 | Cover case-insensitive and unavailable-dimension cases | Implemented; local verification pending | 100% implementation | Reuses the existing viewport media test table. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | User reported all tests passed after Stage 1755 changes; CI ignored. |
 
 - [Stage 1755 record](development/1755-css-media-boolean-aspect-ratio.md)
+
+
+### Stage 1756 — Aspect-ratio range media features
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Evaluate range comparisons against viewport aspect ratio | Implemented; local verification pending | 100% implementation | Supports feature-first and value-first comparisons. |
+| Support chained range comparisons | Implemented; local verification pending | 100% implementation | Both bounds must be valid positive ratios. |
+| Reject malformed ratios and unavailable viewport dimensions | Implemented; local verification pending | 100% implementation | Requires finite positive numerator and denominator. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1756 record](development/1756-css-media-aspect-ratio-ranges.md)
