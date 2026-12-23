@@ -201,17 +201,20 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 			return errors.New("border corner triangle vertex lies outside its paint rectangle")
 		}
 	}
-	area := rasterTriangleEdge(a, b, c.X, c.Y)
-	if math.IsNaN(area) || math.IsInf(area, 0) {
-		return errors.New("border corner triangle area is non-finite")
+	// Resolve winding from the fast determinant in the common case. A zero
+	// or non-finite result is ambiguous at subnormal/extreme scales, so use
+	// the exact predicate over the represented float64 coordinates.
+	areaSign := rasterTriangleEdge(a, b, c.X, c.Y)
+	if areaSign == 0 || math.IsNaN(areaSign) || math.IsInf(areaSign, 0) {
+		areaSign = float64(rasterTriangleExactEdgeSign(a, b, c.X, c.Y))
 	}
-	if math.Abs(area) < 1e-9 {
+	if areaSign == 0 {
 		return nil
 	}
 	// Normalize winding so every triangle uses the same half-open edge rule.
 	// Shared edges are then owned by exactly one adjoining triangle, avoiding
 	// double alpha compositing where a pixel center lies on the diagonal.
-	if area < 0 {
+	if areaSign < 0 {
 		b, c = c, b
 	}
 	sourceColor := premultipliedRasterColor(col)
