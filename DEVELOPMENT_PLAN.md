@@ -11044,6 +11044,23 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Extend the existing `TestCSSViewportRangeComparisonOperandOrder` table with LF-terminated hexadecimal escapes in width feature names and resolution units.
 - [x] Keep LF cases adjacent to the existing Tab, CRLF, and Form Feed cases; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1924 verified. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1925 — Cover six-digit CSS hexadecimal escape boundaries in media ranges (2026-12-23)
+
+- [x] Add six-digit hexadecimal escape cases for the `width` feature identifier and `dppx` resolution unit.
+- [x] Add boundary cases proving a seventh hexadecimal digit is not consumed as part of the same escape and does not accidentally resolve to the intended identifier/unit.
+- [x] Keep all cases in the existing `TestCSSViewportRangeComparisonOperandOrder` table in `page_pipeline_test.go`; no new test file or production-code change.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
 
