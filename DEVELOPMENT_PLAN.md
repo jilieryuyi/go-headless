@@ -11217,3 +11217,15 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a common early guard in `cssViewportFeatureMatches` for negative right-hand length operands on width/height features, before specialized and generic range evaluation.
 - [x] Preserve negative-bound parsing for other feature families and for width/height value-first comparisons; only feature-first negative bounds are rejected.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+
+
+### Stage 1556 — CSS escaped discrete feature ASCII case normalization
+
+- [x] Record the user's successful full-suite result after the escaped discrete feature-name/value implementation; do not rerun it.
+- [x] Audit CSS escape decoding for case normalization after escape expansion.
+- [x] Normalize decoded feature names and keyword values to ASCII lowercase in the shared helper used by validation and matching.
+- [x] Add uppercase decoded-ASCII regressions to the existing page_pipeline_test.go table; no new test file.
+- [ ] Await user local test output for Stage 1556; no Go tests were run during remote editing.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local test feedback. The preceding Stage 1555 test batch is treated as passing based on the user's report.
