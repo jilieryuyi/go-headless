@@ -1620,15 +1620,18 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			return ok && valid && cssViewportCompare(bound, rangeFields[1], actual)
 		}
 		if rangeFields[0] == "resolution" {
-			bound, valid := cssViewportResolution(rangeFields[2])
-			// CSS MQ4 false-in-negative semantics are directional: comparisons
-			// against negative bounds using =, <, or <= are false, while >
-			// and >= retain their ordinary mathematical result.
-			return valid && cssViewportCompare(1, rangeFields[1], bound)
+			if _, valid := cssViewportResolution(rangeFields[2]); !valid {
+				return false
+			}
+			boundToOne, valid := cssViewportResolutionCompareOne(rangeFields[2])
+			return valid && cssViewportCompareOrdering(-boundToOne, rangeFields[1])
 		}
 		if rangeFields[2] == "resolution" {
-			bound, valid := cssViewportResolution(rangeFields[0])
-			return valid && cssViewportCompare(bound, rangeFields[1], 1)
+			if _, valid := cssViewportResolution(rangeFields[0]); !valid {
+				return false
+			}
+			boundToOne, valid := cssViewportResolutionCompareOne(rangeFields[0])
+			return valid && cssViewportCompareOrdering(boundToOne, rangeFields[1])
 		}
 		if actual, ok := cssViewportDisplayFeatureValue(rangeFields[0]); ok {
 			bound, valid := cssViewportInteger(rangeFields[2])
@@ -1663,11 +1666,13 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	if len(rangeFields) == 5 && rangeFields[2] == "resolution" {
 		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
-		lower, lowerOK := cssViewportResolution(rangeFields[0])
-		upper, upperOK := cssViewportResolution(rangeFields[4])
+		if _, lowerOK := cssViewportResolution(rangeFields[0]); !lowerOK { return false }
+		if _, upperOK := cssViewportResolution(rangeFields[4]); !upperOK { return false }
+		lowerToOne, lowerOK := cssViewportResolutionCompareOne(rangeFields[0])
+		upperToOne, upperOK := cssViewportResolutionCompareOne(rangeFields[4])
 		return lowerOK && upperOK &&
-			cssViewportCompare(lower, rangeFields[1], 1) &&
-			cssViewportCompare(1, rangeFields[3], upper)
+			cssViewportCompareOrdering(lowerToOne, rangeFields[1]) &&
+			cssViewportCompareOrdering(-upperToOne, rangeFields[3])
 	}
 	if len(rangeFields) == 5 {
 		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
@@ -1942,6 +1947,24 @@ func cssViewportResolutionCompareOne(raw string) (int, bool) {
 		return value.Cmp(big.NewRat(1, 1)), true
 	}
 	return 0, false
+}
+
+// cssViewportCompareOrdering applies a range operator to an exact ordering
+// result: -1 means left < right, 0 means equal, and 1 means left > right.
+func cssViewportCompareOrdering(comparison int, operator string) bool {
+	switch operator {
+	case "<":
+		return comparison < 0
+	case "<=":
+		return comparison <= 0
+	case ">":
+		return comparison > 0
+	case ">=":
+		return comparison >= 0
+	case "=":
+		return comparison == 0
+	}
+	return false
 }
 
 func cssViewportResolutionIsNonPositive(raw string) bool {
