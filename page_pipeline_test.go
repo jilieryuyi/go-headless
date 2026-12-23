@@ -3596,6 +3596,30 @@ func TestDiscoverBackgroundImageResources(t *testing.T) {
 	}
 }
 
+func TestDiscoverBackgroundImageResourcesUsesWinningStylesheetOrigin(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><link rel="stylesheet" href="/css/site.css"></head><body>
+		<div class="external" id="external"></div>
+		<div class="external" id="inline" style="background-image:url('../inline.png')"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	documentURL, _ := url.Parse("https://example.test/pages/index.html")
+	stylesheetURL, _ := url.Parse("https://cdn.example/assets/css/site.css")
+	link := doc.QuerySelector("link").node
+	doc.parsedStyleSheets = map[*xhtml.Node][]cssRule{
+		link: parseCSS(".external { background-image: url('../images/bg.png'); }", 0),
+	}
+	doc.stylesheetBaseURLs = map[*xhtml.Node]*url.URL{link: stylesheetURL}
+
+	requests := doc.DiscoverBackgroundImageResources(documentURL)
+	if len(requests) != 2 { t.Fatalf("background requests = %#v, want external and inline URLs", requests) }
+	if got, want := requests[0].URL.String(), "https://cdn.example/assets/images/bg.png"; got != want {
+		t.Errorf("external stylesheet background URL = %q, want %q", got, want)
+	}
+	if got, want := requests[1].URL.String(), "https://example.test/inline.png"; got != want {
+		t.Errorf("inline style background URL = %q, want %q", got, want)
+	}
+}
+
 func TestDiscoverBackgroundImageResourcesSkipsInvalidAndUnsupportedURLs(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<div style="background-image:linear-gradient(red, blue), url(data:image/png;base64,AAAA), url(javascript:alert(1)), url(https://example.test/a.png)"></div>`))
 	if err != nil { t.Fatal(err) }
