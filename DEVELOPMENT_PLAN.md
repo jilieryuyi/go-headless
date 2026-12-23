@@ -7902,7 +7902,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Skip empty list entries while evaluating non-empty media queries.
 - [x] Preserve default application for an actually empty media attribute.
 - [x] Add media-only and viewport regression cases to the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1751 locally verified (2026-12-23).
 - Semantics: invalid empty entries do not match by themselves; valid alternatives in the same comma-separated list can still match.
 - Direct `main`; ignore all CI results.
 
@@ -7910,5 +7910,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1752 — Support feature-level `not` in CSS media conditions (2026-12-23)
+
+- [x] Distinguish feature-level `not (condition)` from query-level `not screen`.
+- [x] Negate only the first feature condition so `not (A) and (B)` evaluates as `(!A) && B`.
+- [x] Keep unknown or unavailable features fail-closed when negation would otherwise turn them into matches.
+- [x] Add viewport and no-viewport regression cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
