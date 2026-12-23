@@ -390,7 +390,19 @@ func scalePremultipliedRasterColor(source color.RGBA, numerator, denominator int
 // rasterTriangleEdge returns the signed edge function for point p relative to
 // directed edge a-b. Positive values are inside a counter-clockwise triangle.
 func rasterTriangleEdge(a, b PaintPoint, px, py float64) float64 {
-	return (b.X-a.X)*(py-a.Y) - (b.Y-a.Y)*(px-a.X)
+	// Evaluate a geometric edge in one canonical endpoint order. Reversing
+	// the directed edge then negates the exact same floating-point result,
+	// rather than repeating the determinant with a different rounding path.
+	reversed := a.X > b.X || (a.X == b.X && a.Y > b.Y)
+	start, end := a, b
+	if reversed {
+		start, end = b, a
+	}
+	value := (end.X-start.X)*(py-start.Y) - (end.Y-start.Y)*(px-start.X)
+	if reversed {
+		return -value
+	}
+	return value
 }
 
 func rasterTriangleContainsTopLeft(a, b, c PaintPoint, px, py float64) bool {
