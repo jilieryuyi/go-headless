@@ -13764,6 +13764,7 @@ func TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries(t *testing.T) 
 		want bool
 	}{
 		{name: "exact aspect ratio", query: "(aspect-ratio: 16/9)", width: 1600, height: 900, want: true},
+		{name: "decimal approximation of repeating ratio", query: "(aspect-ratio: 1.3333333333/1)", width: 800, height: 600, want: true},
 		{name: "nearby but unequal ratio", query: "(aspect-ratio: 1/1)", width: 2000000000, height: 2000000001, want: false},
 		{name: "minimum ratio equality", query: "(min-aspect-ratio: 16/9)", width: 1600, height: 900, want: true},
 		{name: "maximum ratio equality", query: "(max-aspect-ratio: 16/9)", width: 1600, height: 900, want: true},
