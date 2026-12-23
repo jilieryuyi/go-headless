@@ -4302,6 +4302,87 @@ func TestRasterTrianglePixelIntersectionAreaIsStableAtLargeCoordinates(t *testin
 	}
 }
 
+func TestClipRasterPolygonAxisPinsIntersectionsToBoundary(t *testing.T) {
+	tests := []struct {
+		name       string
+		axis       int
+		boundary   float64
+		keepGreater bool
+		polygon    []PaintPoint
+		want       PaintPoint
+	}{
+		{
+			name: "vertical",
+			axis: 0, boundary: 2.5, keepGreater: true,
+			polygon: []PaintPoint{{X: 0, Y: 1}, {X: 4, Y: 3}, {X: 4, Y: 5}},
+			want: PaintPoint{X: 2.5, Y: 2.25},
+		},
+		{
+			name: "horizontal",
+			axis: 1, boundary: 2.5, keepGreater: true,
+			polygon: []PaintPoint{{X: 1, Y: 0}, {X: 3, Y: 4}, {X: 5, Y: 4}},
+			want: PaintPoint{X: 2.25, Y: 2.5},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := clipRasterPolygonAxis(tt.polygon, tt.axis, tt.boundary, tt.keepGreater)
+			if len(got) == 0 {
+				t.Fatal("clipping unexpectedly removed polygon")
+			}
+			found := false
+			for _, point := range got {
+				value := point.X
+				if tt.axis == 1 {
+					value = point.Y
+				}
+				if value == tt.boundary {
+					other := point
+					if tt.axis == 0 {
+						if other.Y == tt.want.Y {
+							found = true
+						}
+					} else if other.X == tt.want.X {
+						found = true
+					}
+				}
+			}
+			if !found {
+				t.Fatalf("clipped polygon %v does not contain exact boundary intersection %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestClipRasterPolygonAxisInterpolatesWithoutDeltaOverflow(t *testing.T) {
+	const huge = 1e308
+	polygon := []PaintPoint{
+		{X: -huge, Y: -huge},
+		{X: huge, Y: huge},
+		{X: huge, Y: -huge},
+	}
+	got := clipRasterPolygonAxis(polygon, 0, 0, true)
+	if len(got) < 3 {
+		t.Fatalf("clipped polygon has %d vertices, want at least 3: %v", len(got), got)
+	}
+	for _, point := range got {
+		if math.IsNaN(point.X) || math.IsInf(point.X, 0) ||
+			math.IsNaN(point.Y) || math.IsInf(point.Y, 0) {
+			t.Fatalf("clipping produced non-finite intersection: %+v", point)
+		}
+	}
+	found := false
+	for _, point := range got {
+		if point.X == 0 && point.Y == 0 {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("clipping did not preserve the finite origin intersection: %v", got)
+	}
+}
+
 func TestRasterizeBorderCornerViewportClippedCoverageAtPixelAlignedClipBoundary(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
