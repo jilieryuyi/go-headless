@@ -7,6 +7,7 @@ import (
  "image"
  "image/color"
  "image/draw"
+	"image/jpeg"
  "image/png"
  "math"
  "strconv"
@@ -49,6 +50,38 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
   rect,ok:=rasterRect(c.Rect,canvas.Bounds()); if ok && col.A>0 { premultiplied:=color.RGBA{R:uint8((uint16(col.R)*uint16(col.A)+127)/255),G:uint8((uint16(col.G)*uint16(col.A)+127)/255),B:uint8((uint16(col.B)*uint16(col.A)+127)/255),A:col.A}; draw.Draw(canvas,rect,&image.Uniform{C:premultiplied},image.Point{},draw.Over) }
  }
  return canvas,nil
+}
+
+// EncodeJPEG rasterizes a display list and encodes an opaque JPEG at the default quality.
+func EncodeJPEG(list *DisplayList) ([]byte, error) {
+	return EncodeJPEGWithQuality(list, DefaultJPEGQuality)
+}
+
+// EncodeJPEGWithQuality rasterizes a display list and encodes an opaque JPEG.
+// Transparent pixels are composited over white because JPEG has no alpha channel.
+func EncodeJPEGWithQuality(list *DisplayList, quality int) ([]byte, error) {
+	if quality < 1 || quality > 100 {
+		return nil, errors.New("goheadless: JPEG quality must be between 1 and 100")
+	}
+	img, err := RasterizeDisplayList(list)
+	if err != nil { return nil, err }
+	opaque := image.NewRGBA(img.Bounds())
+	draw.Draw(opaque, opaque.Bounds(), &image.Uniform{C: color.White}, image.Point{}, draw.Src)
+	draw.Draw(opaque, opaque.Bounds(), img, image.Point{}, draw.Over)
+	var b bytes.Buffer
+	if err := jpeg.Encode(&b, opaque, &jpeg.Options{Quality: quality}); err != nil {
+		return nil, fmt.Errorf("goheadless: encode JPEG: %w", err)
+	}
+	return b.Bytes(), nil
+}
+
+// ScreenshotJPEG returns a JPEG screenshot using the page's configured quality.
+func (p *Page) ScreenshotJPEG() ([]byte, error) {
+	list, err := p.DisplayList()
+	if err != nil { return nil, err }
+	quality := p.renderConfig.JPEGQuality
+	if quality == 0 { quality = DefaultJPEGQuality }
+	return EncodeJPEGWithQuality(list, quality)
 }
 
 // EncodePNG rasterizes a display list and encodes its pixels as PNG.
