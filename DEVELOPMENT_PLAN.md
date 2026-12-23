@@ -16408,7 +16408,7 @@ Implementation progress: follows Stage 2292 by checking nontrivial clip/pixel in
 - [x] Recheck corner-crossing, whole-pixel, and partial-triangle intersections.
 - [x] Verify exact clipped areas and both triangle windings.
 - [x] Keep the regression grouped in raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends Stage 2293's multi-edge pixel/clip cases into signed large coordinate frames. The complete geometry is translated together, while the expected local intersection areas remain 1/4, 1/8, 1/2, and 1/8. Both winding orders are checked at the origin and at ±2^40. Also removed a duplicate declaration of the Stage 2293 regression test found during the current main-branch review; Stage 2293 remains awaiting explicit user test confirmation.
@@ -16419,7 +16419,19 @@ Implementation progress: extends Stage 2293's multi-edge pixel/clip cases into s
 - [x] Rechecked the reported failing fixture against the unit right triangle and pixel bounds.
 - [x] Confirmed the left/bottom clip `Rect{X: -0.5, Y: 0.5, Width: 1, Height: 1}` retains a triangular region of area 1/8, not zero.
 - [x] Kept the expected value at 0.125 and documented the geometric derivation inline in raster_test.go.
-- [ ] Await user-local full-suite verification after syncing the latest main revision.
+- [x] User confirmed full-suite verification after syncing the latest main revision: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Diagnostic: inside the unit pixel, the clip leaves x in [0, 1/2] and y in [1/2, 1], while the triangle imposes y <= 1-x. Integrating the remaining height (1/2-x) over x from 0 to 1/2 gives 1/8. The reported output (actual 0.125, expected 0) therefore indicates the local expected fixture is stale relative to main; no rasterizer production-code change is justified.
+
+
+## Stage 2295 — Preserve ULP-scale slivers at the triangle diagonal (2026-12-24)
+
+- [x] Construct positive-area corner intersections one and eight float64 ULPs wide near the unit right triangle's hypotenuse.
+- [x] Check the analytically expected sliver area (delta²/2), rather than an absolute tolerance that would hide loss of tiny coverage.
+- [x] Exercise both symmetric clipping orientations and both triangle windings.
+- [x] Keep the regression grouped in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the existing near-apex and thin-triangle coverage tests to a distinct precision boundary: a clip rectangle leaves only a tiny triangular sliver adjacent to the hypotenuse, with its width defined in representable float64 steps. The expected area scales quadratically with the ULP distance, so the assertion detects accidental collapse to zero as well as material relative area loss. Both axis-symmetric clip orientations and both winding orders are covered; production code is unchanged pending the regression result.
