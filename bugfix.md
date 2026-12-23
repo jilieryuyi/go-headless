@@ -5198,12 +5198,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 
 ### BF-198 — Escaped resolution feature and range-unit combinations need regression coverage
 
-- **Scope:** Strengthen CSS Media Queries resolution feature coverage at the identifier and range-token layers.
-- **Coverage added:** Escaped `resolution` in colon syntax, ascending and descending chained ranges, and escaped resolution units in chained range operands.
-- **Implementation:** Test-only unless the new cases expose a parser defect. Reuse `TestCSSViewportResolutionNegativeRange` in `page_pipeline_test.go`.
-- **Validation:** User reported `go test ./... -count=1 -v -timeout 300s` passed after adding the escaped cases. Closed.
+- **Reported failure:** The three escaped resolution chained-range cases failed syntax validation and matching in `TestCSSViewportResolutionNegativeRange`.
+- **Root cause:** The Go raw-string fixtures contained two consecutive backslashes before the hexadecimal digits (for example, `\\\\72` in the Go source), encoding an escaped backslash rather than a CSS hexadecimal escape for the identifier. The same mistake affected the escaped `dppx` unit operands.
+- **Fix:** Correct each fixture to use exactly one backslash before `72`, `70`, and `78`. Do not weaken the production CSS tokenizer or identifier decoder to accept the malformed test input.
+- **Scope:** Test-only correction in the existing `page_pipeline_test.go`; no new test file and no production code change.
+- **Validation:** Awaiting user focused/full test results after correction; do not claim a pass.
 - **CI:** Ignored completely.
-
 
 ### BF-199 — Escaped integer display-feature identifiers need colon and range coverage
 
