@@ -11045,3 +11045,40 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	fetcher.mu.Unlock()
 	if active != 0 { t.Fatalf("async fetch workers still active after cancellation: %d", active) }
 }
+
+func TestCSSViewportGridMediaFeature(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
+		{"(grid)", true, false},
+		{"(GRID)", true, false},
+		{"(grid: 0)", true, true},
+		{"(grid: 1)", true, false},
+		{"(grid: 2)", false, false},
+		{"(min-grid: 0)", false, false},
+		{"(max-grid: 1)", false, false},
+		{"(grid = 0)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"not (grid)", true},
+		{"not (grid: 0)", false},
+		{"not (grid: 1)", true},
+		{"not (grid: 2)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
