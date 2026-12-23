@@ -16601,3 +16601,16 @@ Root cause: the old step `0.5 - math.Nextafter(0.5, 0)` measured the smaller spa
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: tests a polygon-representation invariant distinct from clipping-plane invariants. Repeating a vertex or subdividing a straight edge must not alter the represented triangle or the exact ULP-scale clipped area. The regression uses the one/eight-ULP cap, checks the expected area `2delta²`, and reverses each input sequence to cover both windings. Production code is unchanged pending local test feedback.
+
+
+## Stage 2307 — Verify cyclic-start invariance with redundant polygon vertices (2026-12-24)
+
+- [x] Extend Stage 2306's duplicate/collinear-vertex regression to every cyclic starting vertex.
+- [x] Exercise original, collinearly subdivided, and duplicate/closed-duplicate polygon representations.
+- [x] Check both winding directions for one-ULP and eight-ULP clipping caps.
+- [x] Assert the same analytic clipped area for every representation and cyclic start.
+- [x] Reuse the existing `raster_test.go`; no additional test file and no production-code changes.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: strengthens the polygon-representation invariant by rotating every test polygon through all of its possible starting vertices after constructing each winding. This includes the repeated closing point case, where the cyclic start can move across the duplicate boundary. Every arrangement must preserve the exact one/eight-ULP clipped cap area `2delta²`. Stage 2306 remains pending user-local verification; this extension is also pending.
