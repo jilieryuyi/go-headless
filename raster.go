@@ -385,6 +385,69 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
 		axisStart, crossStart = command.Rect.Y, command.Rect.X
 	}
 
+	// Fractional double/bevel strips classify each subpixel before blending.
+	// Aggregate the mutually exclusive shade samples into one premultiplied
+	// pixel so the two bevel halves never source-over composite on each other.
+	fractionalStyle := command.Rect.X != math.Trunc(command.Rect.X) ||
+		command.Rect.Y != math.Trunc(command.Rect.Y) ||
+		command.Rect.Width != math.Trunc(command.Rect.Width) ||
+		command.Rect.Height != math.Trunc(command.Rect.Height)
+	clipActive := command.ClipRect != (Rect{})
+	if clipActive {
+		clip := command.ClipRect
+		fractionalStyle = fractionalStyle || clip.X != math.Trunc(clip.X) ||
+			clip.Y != math.Trunc(clip.Y) || clip.Width != math.Trunc(clip.Width) ||
+			clip.Height != math.Trunc(clip.Height)
+	}
+	if fractionalStyle && (style == "double" || style == "groove" || style == "ridge" || style == "inset" || style == "outset") {
+		const samplesPerAxis = 4
+		const sampleTotal = samplesPerAxis * samplesPerAxis
+		right, bottom := command.Rect.X+command.Rect.Width, command.Rect.Y+command.Rect.Height
+		clipRight, clipBottom := command.ClipRect.X+command.ClipRect.Width, command.ClipRect.Y+command.ClipRect.Height
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				var darkCount, lightCount int
+				for sy := 0; sy < samplesPerAxis; sy++ {
+					for sx := 0; sx < samplesPerAxis; sx++ {
+						px := float64(x)+(float64(sx)+0.5)/samplesPerAxis
+						py := float64(y)+(float64(sy)+0.5)/samplesPerAxis
+						inside := px >= command.Rect.X && px < right && py >= command.Rect.Y && py < bottom
+						if clipActive {
+							inside = inside && px >= command.ClipRect.X && px < clipRight && py >= command.ClipRect.Y && py < clipBottom
+						}
+						if !inside { continue }
+						cross := py-crossStart
+						if !horizontal { cross = px-crossStart }
+					if style == "double" {
+						if thickness < 3 || cross < thickness/3 || cross >= 2*thickness/3 { darkCount++ }
+						continue
+					}
+					topOrLeft := side == "top" || side == "left"
+					outerDark := topOrLeft
+					if style == "outset" || style == "ridge" { outerDark = !outerDark }
+					dark := outerDark
+					if style == "groove" || style == "ridge" {
+						if cross >= thickness/2 { dark = !dark }
+					}
+					if dark { darkCount++ } else { lightCount++ }
+				}
+				}
+				if darkCount+lightCount == 0 { continue }
+				darkFactor, lightFactor := 0.65, 1.35
+				if style == "double" { darkFactor, lightFactor = 1, 1 }
+				darkColor := premultipliedRasterColor(shadeRasterBorderColor(col, darkFactor))
+				lightColor := premultipliedRasterColor(shadeRasterBorderColor(col, lightFactor))
+				if style == "double" { lightCount = 0 }
+				combine := func(d, l uint8) uint8 {
+					return uint8((int(d)*darkCount+int(l)*lightCount+sampleTotal/2)/sampleTotal)
+				}
+				covered := color.RGBA{R:combine(darkColor.R,lightColor.R),G:combine(darkColor.G,lightColor.G),B:combine(darkColor.B,lightColor.B),A:combine(darkColor.A,lightColor.A)}
+				draw.Draw(dst,image.Rect(x,y,x+1,y+1),&image.Uniform{C:covered},image.Point{},draw.Over)
+			}
+		}
+		return nil
+	}
+
 	if style == "double" {
 		if thickness < 3 {
 			draw.Draw(dst, bounds, &image.Uniform{C: premultipliedRasterColor(col)}, image.Point{}, draw.Over)
