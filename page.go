@@ -279,29 +279,51 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// navigation. Repeated @imports still occupy each source position, while
 	// their network payload is fetched only once per canonical URL.
 	if len(stylesheetRequests) > 0 {
-		if doc.externalStyleSheets == nil { doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests)) }
+		if doc.externalStyleSheets == nil {
+			doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests))
+		}
+		// Top-level stylesheets are independent network requests. Fetch them
+		// through the bounded batch path, then parse and notify in discovery
+		// order so CSS cascade order and observer ordering remain deterministic.
+		pendingStylesheets := make([]ResourceRequest, 0, len(stylesheetRequests))
+		pendingStylesheetRefs := make([]ResourceRequest, 0, len(stylesheetRequests))
 		for _, stylesheet := range stylesheetRequests {
 			if stylesheet.node != nil {
-				if _, prepared := doc.parsedStyleSheets[stylesheet.node]; prepared { continue }
+				if _, prepared := doc.parsedStyleSheets[stylesheet.node]; prepared {
+					continue
+				}
 			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
 			headers := make(http.Header)
 			headers.Set("Accept", "text/css,*/*;q=0.1")
-			limit := p.pipeline.maxResourceBytes
-			if limit <= 0 { limit = defaultMaxResourceBytes }
-			loaded, fetchErr := p.pipeline.fetcher.Fetch(navigationCtx, ResourceRequest{
+			request := ResourceRequest{
 				URL: cloneURL(stylesheet.URL), Kind: ResourceKindStylesheet,
 				Initiator: stylesheet.Initiator, Order: stylesheet.Order,
 				Method: http.MethodGet, Header: headers, node: stylesheet.node,
-			}, limit, candidate.budget)
-			if fetchErr != nil {
-				if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
-				return fmt.Errorf("goheadless: load stylesheet %s: %w", stylesheet.URL.Redacted(), fetchErr)
 			}
-			if loaded == nil { return fmt.Errorf("goheadless: load stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted()) }
-			request := &http.Request{Method: http.MethodGet, URL: cloneURL(stylesheet.URL), Header: headers.Clone()}
+			pendingStylesheets = append(pendingStylesheets, request)
+			pendingStylesheetRefs = append(pendingStylesheetRefs, stylesheet)
+		}
+		limit := p.pipeline.maxResourceBytes
+		if limit <= 0 {
+			limit = defaultMaxResourceBytes
+		}
+		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, pendingStylesheets, limit, candidate.budget)
+		for i, result := range results {
+			stylesheet := pendingStylesheetRefs[i]
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
+			if result.err != nil {
+				return fmt.Errorf("goheadless: load stylesheet %s: %w", stylesheet.URL.Redacted(), result.err)
+			}
+			loaded := result.response
+			if loaded == nil {
+				return fmt.Errorf("goheadless: load stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted())
+			}
+			request := &http.Request{Method: http.MethodGet, URL: cloneURL(stylesheet.URL), Header: pendingStylesheets[i].Header.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 			response.Request = request
@@ -313,18 +335,30 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 				return fmt.Errorf("goheadless: load stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
 			}
 			finalStylesheetURL := loaded.FinalURL
-			if finalStylesheetURL == nil { finalStylesheetURL = stylesheet.URL }
+			if finalStylesheetURL == nil {
+				finalStylesheetURL = stylesheet.URL
+			}
 			source := string(loaded.Body)
 			model, parseErr := processor.ParseStylesheet(navigationCtx, source, finalStylesheetURL)
-			if parseErr != nil { return fmt.Errorf("goheadless: parse stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr) }
-			if model == nil { return fmt.Errorf("goheadless: parse stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted()) }
+			if parseErr != nil {
+				return fmt.Errorf("goheadless: parse stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr)
+			}
+			if model == nil {
+				return fmt.Errorf("goheadless: parse stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted())
+			}
 			rootKey := stylesheetURLKey(finalStylesheetURL)
 			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, source, finalStylesheetURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, 0, new(int))
-			if importErr != nil { return importErr }
+			if importErr != nil {
+				return importErr
+			}
 			if expandedSource != source {
 				model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, finalStylesheetURL)
-				if parseErr != nil { return fmt.Errorf("goheadless: parse expanded stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr) }
-				if model == nil { return fmt.Errorf("goheadless: parse expanded stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted()) }
+				if parseErr != nil {
+					return fmt.Errorf("goheadless: parse expanded stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr)
+				}
+				if model == nil {
+					return fmt.Errorf("goheadless: parse expanded stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted())
+				}
 			}
 			model.Href = cloneURL(finalStylesheetURL)
 			model.Order = stylesheet.Order
