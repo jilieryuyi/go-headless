@@ -14322,3 +14322,12 @@ Next implementation increment: correct relative URL resolution against external 
 - [x] Fix both `isCSSNameChar` calls in `parseCSSImageURLs` to pass rune values rather than bytes.
 - [ ] User-local full-suite verification.
 - [x] Direct main branch; CI ignored.
+
+
+## Stage 2125 — CSS background layer compositing order (2026-12-23)
+
+- [x] Trace the blue-frontmost regression to the order in which decoded background resources are stored on each element.
+- [x] Preserve CSS front-to-back layer order when decoded resources are associated with a node, including repeated calls for successive discovered layers.
+- [x] Keep display-list emission back-to-front so raster source-over compositing leaves the first CSS background layer on top.
+- [ ] User-local focused and full-suite verification.
+- [x] Direct main branch; CI ignored.
