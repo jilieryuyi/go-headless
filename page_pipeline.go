@@ -985,6 +985,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "none" || value == "scroll" || value == "optional-paged" || value == "paged"
 		case "overflow-inline":
 			return value == "none" || value == "scroll"
+		case "display-mode":
+			return value == "browser" || value == "minimal-ui" || value == "standalone" || value == "fullscreen" || value == "window-controls-overlay"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1183,6 +1185,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// non-scrollable viewport mode.
 		if name == "overflow-block" || name == "overflow-inline" {
 			return value == "scroll"
+		}
+		// This renderer exposes ordinary browser presentation; it does not
+		// emulate installed-app, fullscreen, or browser-chrome display modes.
+		if name == "display-mode" {
+			return value == "browser"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
 			return value == "none"
