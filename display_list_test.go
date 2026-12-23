@@ -985,3 +985,61 @@ html,body{margin:0} #tile{width:4px;height:4px;background-image:url('/tile.png')
 		})
 	}
 }
+
+
+// Fixed CSS backgrounds use the viewport for image positioning while keeping
+// the element's background-clip as the raster clip.
+func TestDocumentDisplayListFixedBackgroundAttachmentUsesViewportOrigin(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;background-image:url('/tile.png');
+background-attachment:fixed;background-repeat:no-repeat;background-size:2px 1px;}
+</style></head><body><div id="tile"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node := doc.QuerySelector("#tile").node
+	tile := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+	tile.Set(1, 0, color.RGBA{B: 255, A: 255})
+	doc.setBackgroundImageResource(node, tile)
+	list, err := doc.DisplayList(4, 1)
+	if err != nil { t.Fatal(err) }
+	var command *PaintCommand
+	for i := range list.Items {
+		if list.Items[i].Kind == PaintImage && list.Items[i].TagName == "div" {
+			command = &list.Items[i]
+			break
+		}
+	}
+	if command == nil { t.Fatal("fixed background image paint command not found") }
+	if command.Rect != list.Viewport { t.Errorf("fixed background positioning rect = %+v, want viewport %+v", command.Rect, list.Viewport) }
+	if command.ClipRect.X != 1 || command.ClipRect.Width != 2 { t.Errorf("fixed background clip = %+v, want element box x=1 width=2", command.ClipRect) }
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	got := color.RGBAModel.Convert(pixels.At(1, 0)).(color.RGBA)
+	if got.B == 0 || got.R != 0 { t.Fatalf("viewport-anchored fixed background pixel = %#v, want blue source pixel", got) }
+}
+
+// Scroll is the initial attachment value; local currently uses the same
+// non-fixed positioning until scroll-container offsets are modeled.
+func TestDocumentDisplayListBackgroundAttachmentScrollDefaults(t *testing.T) {
+	for _, declaration := range []string{"", "background-attachment:scroll;"} {
+		t.Run(declaration, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;background-image:url('/tile.png');`+declaration+`}
+</style></head><body><div id="tile"></div></body></html>`))
+			if err != nil { t.Fatal(err) }
+			node := doc.QuerySelector("#tile").node
+			tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
+			tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+			doc.setBackgroundImageResource(node, tile)
+			list, err := doc.DisplayList(4, 1)
+			if err != nil { t.Fatal(err) }
+			for _, command := range list.Items {
+				if command.Kind == PaintImage && command.TagName == "div" {
+					if command.Rect.X != 1 { t.Errorf("scroll positioning rect x=%v, want element x=1", command.Rect.X) }
+					return
+				}
+			}
+			t.Fatal("background image paint command not found")
+		})
+	}
+}
