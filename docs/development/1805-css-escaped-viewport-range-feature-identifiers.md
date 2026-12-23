@@ -18,12 +18,12 @@ Recognize CSS-escaped viewport feature names in Media Queries Level 4 comparison
 - [x] Decode escaped feature identifiers in forward range comparisons.
 - [x] Decode escaped feature identifiers in reversed range comparisons.
 - [x] Decode escaped feature identifiers in chained range comparisons.
-- [ ] Verify Stage 1805 with focused and full local tests.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after this stage.
 - [x] Commit directly to `main`; CI ignored.
 
 ## Verification
 
-The user-reported Stage 1804 full-suite pass predates this stage's code changes and is not counted as Stage 1805 validation.
+User-reported validation: `go test ./... -count=1 -v -timeout 300s` — all tests passed (2026-12-23).
 
 ```powershell
 go test . -run '^TestCSSViewportMediaTypeWithNestedConditions$' -count=50 -v -timeout 180s
