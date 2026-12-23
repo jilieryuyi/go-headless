@@ -11995,3 +11995,27 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSViewportNegatedMediaTypeRejectsInvalidConditions(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		query  string
+		width  int
+		height int
+	}{
+		{name: "unknown feature", query: "not screen and (unknown-feature: x)", width: 800, height: 600},
+		{name: "invalid nested feature", query: "not screen and ((unknown-feature: x) and (color: 8))", width: 800, height: 600},
+		{name: "empty nested conjunction operand", query: "not screen and ((width) and ())", width: 800, height: 600},
+		{name: "invalid comparison", query: "not screen and ((width > nope))", width: 800, height: 600},
+		{name: "invalid media feature value", query: "not screen and (orientation: sideways)", width: 800, height: 600},
+		{name: "valid media type but invalid nested disjunction", query: "not screen and ((width) or (unknown-feature: x))", width: 800, height: 600},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = true, want false",
+					tc.query, tc.width, tc.height)
+			}
+		})
+	}
+}
