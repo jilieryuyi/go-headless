@@ -15,7 +15,7 @@ Add square, portrait, and landscape cases to the existing `TestStylesheetMediaAp
 
 ## Status
 
-Implementation committed directly to `main`; local verification pending. CI ignored.
+Implementation committed directly to `main`; a later full-suite run exposed an incorrect expectation in an aspect-ratio range test, not an orientation defect. The expectation was corrected in Stage 1759. Local verification is pending. CI ignored.
 
 ## Validation
 
