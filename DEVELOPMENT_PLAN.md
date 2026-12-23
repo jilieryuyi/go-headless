@@ -14154,3 +14154,22 @@ Commands:
     git pull --ff-only origin main
     go test . -run '^(TestEncodeJPEGAndQualityValidation|TestEncodeJPEGCompositesTransparencyOverWhite)$' -count=1 -v
     go test ./... -count=1 -v -timeout 300s
+
+
+### Stage 2116 — Dispatch page screenshots by configured output format (2026-12-23)
+
+- [x] Add Page.Screenshot with PNG/JPEG dispatch using RenderConfig.OutputFormat; JPEG remains the default for empty format.
+- [x] Add Page.ScreenshotWithText dispatch with explicit matching TextShaper and TextRasterizer.
+- [x] Return explicit errors for unsupported formats and nil page receivers.
+- [x] Group output-format dispatch and decode tests in existing raster_test.go.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [ ] Add navigation-backed screenshot integration coverage and assess output quality/size.
+- [x] Work directly on main; ignore all CI results.
+
+Validation: Code and tests committed; user-local validation pending.
+
+Commands:
+
+    git pull --ff-only origin main
+    go test . -run '^TestPageScreenshot' -count=1 -v
+    go test ./... -count=1 -v -timeout 300s
