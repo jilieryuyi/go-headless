@@ -64,7 +64,14 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 			mode = "normal"
 		}
 		allowWrap := mode != "nowrap" && mode != "pre"
-		collapseAll := mode == "normal" || mode == "nowrap" || mode == ""
+		if run.HardBreak {
+			pendingSpace = false
+			items = append(items, InlineTextItem{
+				Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
+			})
+			continue
+		}
+		collapseAll := mode == "normal" || mode == "nowrap"
 		collapseSpaces := collapseAll || mode == "pre-line"
 		preserveBreaks := mode == "pre" || mode == "pre-wrap" || mode == "pre-line" || mode == "break-spaces"
 
