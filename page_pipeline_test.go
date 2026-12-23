@@ -1811,6 +1811,19 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		{"(700px <)", false},
 		{"(700px < unknown-feature < 900px)", false},
 	} {
+		if strings.Contains(tc.feature, "40p\\78") {
+			if got := cssViewportDecodeDimensionUnit("p\\78"); got != "px" {
+				t.Fatalf("cssViewportDecodeDimensionUnit(%q) = %q, want px", "p\\78", got)
+			}
+			if got, ok := cssViewportRangeLength("40p\\78"); !ok || got != 40 {
+				t.Fatalf("cssViewportRangeLength(%q) = %v, %v, want 40, true", "40p\\78", got, ok)
+			}
+			body := strings.TrimSpace(tc.feature[1:len(tc.feature)-1])
+			fields := strings.Fields(cssViewportDecodeRangeFeatureIdentifiers(body))
+			if len(fields) != 5 || fields[2] != "width" {
+				t.Fatalf("escaped range tokenization = %#v, want five tokens with width in the feature position", fields)
+			}
+		}
 		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
 			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
 		}
