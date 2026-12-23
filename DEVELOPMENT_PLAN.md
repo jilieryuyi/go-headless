@@ -6455,3 +6455,21 @@ go test . -run '^TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlig
 go test . -run '^(TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1667 — Explicit Close during ordinary in-flight wake handler (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1666 validation | Complete | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. No repeat run. |
+| Audit ordinary wake shutdown path | Complete | 100% | Parent cancellation and explicit Close were covered for completion-triggered wake handlers, while ordinary wake handling had parent-cancellation coverage only. Exercise the distinct explicit-stop path while the ordinary wake callback is executing. |
+| Add grouped explicit-close regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler` to `page_test.go`. It blocks an ordinary notification wake handler, calls Close concurrently, checks Close and cleanup do not finish early, then verifies wake and cleanup each run exactly once. Uses a once-guarded release with deferred cleanup. No production change or new test file. |
+| Validate focused and full suite | Pending user local run | 0% validation | Repeat the new test, run adjacent ordinary/completion wake and concurrent-close tests, then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main` changes; grouped tests; no CI inspection. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler$' -count=100 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler|TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler|TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
