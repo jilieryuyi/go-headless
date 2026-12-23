@@ -4606,3 +4606,22 @@ func TestRasterizeVerticalFractionalDashedAndDottedBordersRespectPatternPhase(t 
 		}
 	}
 }
+
+
+func TestRasterizeFractionalDottedBordersUseCircularDotCoverage(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 4, Height: 3},
+		Items: []PaintCommand{{
+			Kind: PaintBorder, Rect: Rect{Y: 0.25, Width: 4, Height: 2},
+			BorderSide: "top", BorderStyle: "dotted", Color: "red",
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// With a 2px border, the dot radius is 1px. Of the 16 samples
+	// in pixel (0,0), 13 fall inside the circle centered at (1,1.25).
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 207, A: 207}); got != want {
+		t.Fatalf("fractional dotted circular coverage = %#v, want %#v", got, want)
+	}
+}
