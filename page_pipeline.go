@@ -1019,6 +1019,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return false
 	}
 	fields := strings.Fields(body)
+	// Reject the unsupported equality token before feature-name fallback or
+	// any special-case evaluator can reinterpret it as a valid range query.
+	if len(fields) == 3 && fields[1] == "=" {
+		return false
+	}
+	if len(fields) == 5 && (fields[1] == "=" || fields[3] == "=") {
+		return false
+	}
 	if len(fields) == 3 {
 		if !isCSSViewportComparisonOperator(fields[1]) { return false }
 		if fields[0] == "aspect-ratio" || fields[2] == "aspect-ratio" {
@@ -1244,6 +1252,13 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		if name == "min-resolution" || name == "max-resolution" || name == "resolution" {
 			return cssViewportResolutionMatches(value, name)
 		}
+		return false
+	}
+	// Equality in media feature syntax uses a colon, never an "=" range
+	// token. Reject it before generic feature evaluators can consume it.
+	fields := strings.Fields(body)
+	if (len(fields) == 3 && fields[1] == "=") ||
+		(len(fields) == 5 && (fields[1] == "=" || fields[3] == "=")) {
 		return false
 	}
 	// Evaluate display-color ranges before the other range feature families.
