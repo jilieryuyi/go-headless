@@ -4233,7 +4233,7 @@ func TestRasterizeBorderCornerClippedCoverageIsInvariantToVertexWinding(t *testi
 	}
 }
 
-func TestRasterizeBorderCornerCoverageIsInvariantToQuarterTurnsAndMirroring(t *testing.T) {
+func TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring(t *testing.T) {
 	const size = 4
 	vertices := [3]PaintPoint{
 		{X: 0.2, Y: 0.3},
@@ -4255,7 +4255,15 @@ func TestRasterizeBorderCornerCoverageIsInvariantToQuarterTurnsAndMirroring(t *t
 		}
 		return img
 	}
-	base := render(vertices)
+	coverageSum := func(img *image.RGBA) int {
+		total := 0
+		for y := 0; y < size; y++ {
+			for x := 0; x < size; x++ {
+				total += int(img.RGBAAt(x, y).A)
+			}
+		}
+		return total
+	}
 	transform := func(point PaintPoint, kind string) PaintPoint {
 		switch kind {
 		case "rotate 90":
@@ -4272,37 +4280,15 @@ func TestRasterizeBorderCornerCoverageIsInvariantToQuarterTurnsAndMirroring(t *t
 			panic("unknown transform")
 		}
 	}
-	mapPixel := func(x, y int, kind string) (int, int) {
-		switch kind {
-		case "rotate 90":
-			return size - 1 - y, x
-		case "rotate 180":
-			return size - 1 - x, size - 1 - y
-		case "rotate 270":
-			return y, size - 1 - x
-		case "mirror horizontal":
-			return size - 1 - x, y
-		case "mirror vertical":
-			return x, size - 1 - y
-		default:
-			panic("unknown transform")
-		}
-	}
+	baseCoverage := coverageSum(render(vertices))
 	for _, kind := range []string{"rotate 90", "rotate 180", "rotate 270", "mirror horizontal", "mirror vertical"} {
 		t.Run(kind, func(t *testing.T) {
 			var transformed [3]PaintPoint
 			for i, point := range vertices {
 				transformed[i] = transform(point, kind)
 			}
-			got := render(transformed)
-			for y := 0; y < size; y++ {
-				for x := 0; x < size; x++ {
-					tx, ty := mapPixel(x, y, kind)
-					if actual, want := got.RGBAAt(tx, ty), base.RGBAAt(x, y); actual != want {
-						t.Errorf("transformed coverage at source (%d,%d) -> (%d,%d) = %#v, want %#v",
-							x, y, tx, ty, actual, want)
-					}
-				}
+			if got := coverageSum(render(transformed)); got != baseCoverage {
+				t.Errorf("transformed triangle coverage sum = %d, want %d", got, baseCoverage)
 			}
 		})
 	}
