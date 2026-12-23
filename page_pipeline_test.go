@@ -12181,6 +12181,11 @@ func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
 		{name: "empty list entries do not suppress valid alternative", query: ",, only screen,", width: 800, height: 600, want: true},
 		{name: "valid alternatives all fail", query: "only print, not screen", width: 800, height: 600, want: false},
 		{name: "matching first alternative short circuits later invalid item", query: "screen, not unknown-media", width: 800, height: 600, want: true},
+		{name: "comma inside comment does not split first alternative", query: "screen/*, not print*/, print", width: 800, height: 600, want: true},
+		{name: "comment after list comma preserves second alternative", query: "print,/* second alternative */screen", width: 800, height: 600, want: true},
+		{name: "comments around modifiers preserve each list item", query: "only/* modifier */ screen, not/* modifier */ print", width: 800, height: 600, want: true},
+		{name: "comment comma inside condition does not split media list", query: "screen/*, print */and (min-width: 600px)", width: 800, height: 600, want: true},
+		{name: "commented comma and false alternatives remain false", query: "screen and ((min-width: 900px) or (orientation: portrait))/*, screen */, print", width: 800, height: 600, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
