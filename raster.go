@@ -460,7 +460,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 	}
 	fields := strings.Fields(body)
-	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3" && fields[0] != "a98-rgb" && fields[0] != "prophoto-rgb" && fields[0] != "rec2020") {
+	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3" && fields[0] != "a98-rgb" && fields[0] != "prophoto-rgb" && fields[0] != "rec2020" && fields[0] != "xyz" && fields[0] != "xyz-d65" && fields[0] != "xyz-d50") {
 		return color.RGBA{}, fmt.Errorf("unsupported or invalid CSS color %q", s)
 	}
 	linear := fields[0] == "srgb-linear"
@@ -481,6 +481,25 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 		channels[i] = n
 		rgb[i] = uint8(math.Round(n * 255))
+	}
+	if fields[0] == "xyz" || fields[0] == "xyz-d65" || fields[0] == "xyz-d50" {
+		x, y, z := channels[0], channels[1], channels[2]
+		if fields[0] == "xyz-d50" {
+			// Bradford adaptation from D50 to D65.
+			x, y, z = 0.95547342*x-0.02309845*y+0.06325924*z,
+				-0.02836971*x+1.00999540*y+0.02104144*z,
+				0.01231401*x-0.02050765*y+1.33036593*z
+		}
+		linearRGB := [3]float64{
+			3.24096994*x-1.53738318*y-0.49861076*z,
+			-0.96924364*x+1.87596750*y+0.04155506*z,
+			0.05563008*x-0.20397696*y+1.05697151*z,
+		}
+		for i, v := range linearRGB {
+			v = math.Max(0, math.Min(1, v))
+			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
+			rgb[i] = uint8(math.Round(v*255))
+		}
 	}
 	if fields[0] == "rec2020" {
 		// BT.2020 uses the inverse camera transfer function and D65 primaries.
