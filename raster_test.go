@@ -4725,14 +4725,14 @@ func TestRasterizeFractionalDottedBordersRespectFractionalThickness(t *testing.T
 	}
 }
 
-func TestRasterizeFractionalDottedBordersAreSymmetricAcrossOppositeSides(t *testing.T) {
-	render := func(rect Rect, side string) *image.RGBA {
+func TestRasterizeFractionalDashedAndDottedBordersAreSymmetricAcrossOppositeSides(t *testing.T) {
+	render := func(rect Rect, side, style string) *image.RGBA {
 		t.Helper()
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 6, Height: 6},
 			Items: []PaintCommand{{
 				Kind: PaintBorder, Rect: rect,
-				BorderSide: side, BorderStyle: "dotted", Color: "red",
+				BorderSide: side, BorderStyle: style, Color: "red",
 			}},
 		})
 		if err != nil {
@@ -4751,13 +4751,15 @@ func TestRasterizeFractionalDottedBordersAreSymmetricAcrossOppositeSides(t *test
 		}
 	}
 
-	t.Run("top and bottom", func(t *testing.T) {
-		rect := Rect{X: 0.25, Y: 0.25, Width: 4, Height: 2}
-		assertSame("horizontal dotted symmetry", render(rect, "top"), render(rect, "bottom"))
-	})
-	t.Run("left and right", func(t *testing.T) {
-		rect := Rect{X: 0.25, Y: 0.25, Width: 2, Height: 4}
-		assertSame("vertical dotted symmetry", render(rect, "left"), render(rect, "right"))
-	})
+	for _, style := range []string{"dashed", "dotted"} {
+		t.Run(style+"/horizontal", func(t *testing.T) {
+			rect := Rect{X: 0.25, Y: 0.25, Width: 4, Height: 2}
+			assertSame(style+" horizontal symmetry", render(rect, "top", style), render(rect, "bottom", style))
+		})
+		t.Run(style+"/vertical", func(t *testing.T) {
+			rect := Rect{X: 0.25, Y: 0.25, Width: 2, Height: 4}
+			assertSame(style+" vertical symmetry", render(rect, "left", style), render(rect, "right", style))
+		})
+	}
 }
 
