@@ -17210,7 +17210,7 @@ Implementation progress: test expectation corrected for both diagonal orientatio
 - [x] Preserve all six vertex permutations for each triangle and both diagonal orientations at every coordinate center.
 - [x] Clarify diagnostics to identify the tested point as an interior sample.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: test expectation corrected; validation pending. At these ULP-spaced scales, the two endpoint samples are also outer square corners and are not governed solely by shared-edge ownership. The midpoint remains the decisive crack/overlap invariant.
@@ -17222,7 +17222,7 @@ Implementation progress: test expectation corrected; validation pending. At thes
 - [x] Sweep binary scales from 2^-500 through 2^500 in deterministic exponent steps.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles and assert exactly one owner at every shared-edge sample.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: adds 4,428 ownership combinations over 41 exponent scales, three points per shared edge, and all independent vertex orderings. Unlike the square fixtures, the shared edge is sloped, so the regression also exercises the top-left direction predicate for non-horizontal, non-vertical boundaries.
@@ -17235,7 +17235,7 @@ Implementation progress: adds 4,428 ownership combinations over 41 exponent scal
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Assert exactly one owner for each of three strict-interior shared-edge samples at every translated scale.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: adds 8,856 ownership combinations across 82 positive/negative translated exponent fixtures. This complements Stage 2353's origin-centered exponent sweep by testing cancellation-sensitive coordinates near large positive and negative offsets, with geometry sized in representable ULP steps. Stage 2353 remains implemented but awaits its own user-local verification.
@@ -17248,7 +17248,7 @@ Implementation progress: adds 8,856 ownership combinations across 82 positive/ne
 - [x] Exercise all six vertex permutations independently for both triangles.
 - [x] Assert exactly one owner at every shared-edge midpoint.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: adds 432 deterministic ownership combinations across twelve edge directions. This isolates the directional half-open predicate from exponent and translation effects, checking both signs and shallow/steep slopes as well as horizontal and vertical shared boundaries.
@@ -17260,8 +17260,20 @@ Implementation progress: adds 432 deterministic ownership combinations across tw
 - [x] Check exact sign antisymmetry for shared-edge midpoints, adjacent representable points on both sides, off-edge points, and both endpoints.
 - [x] Assert the reversed edge result is exactly the negation of the forward result, including exact-zero cases.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: adds 492 edge/sample reversal checks across 82 translated coordinate fixtures. The test directly protects the canonical-endpoint-order invariant used by `rasterTriangleEdge`, including points one representable float above or below the mathematical shared edge.
+
+## Stage 2357 — Verify exact edge signs at overflow and subnormal scales (2026-12-24)
+
+- [x] Mark Stages 2355 and 2356 verified from the user's full-suite feedback.
+- [x] Add a maximum-finite-coordinate edge whose float64 endpoint subtraction overflows.
+- [x] Add minimum-subnormal horizontal and diagonal edges whose determinant products underflow to zero in float64.
+- [x] Check positive, negative, and exact-zero determinant signs in both endpoint directions.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: adds nine exact-sign fixtures across overflow, subnormal underflow, and diagonal cancellation cases. These cases specifically ensure the rational fallback preserves mathematical orientation when ordinary float64 determinant arithmetic loses the magnitude or produces a non-finite intermediate.
 
