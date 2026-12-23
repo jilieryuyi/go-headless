@@ -12969,7 +12969,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Record the Stage 2049 stale range-assertion reconciliation as implemented; user-local validation remains pending.
 - [x] Add a shared finite-intermediate guard for color-space conversion results.
-- [x] Reject overflow from linear sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec.2020, and XYZ D50/D65 conversion paths rather than silently clipping non-finite intermediates.
+- [x] Reject overflow from nonlinear Display P3, Adobe RGB, ProPhoto RGB, Rec.2020, and XYZ D50/D65 conversion paths rather than silently clipping non-finite intermediates; linear sRGB's inverse transfer remains finite for finite inputs.
 - [x] Add grouped overflow regression cases to the existing raster_test.go; no new test file.
 - [ ] Await user-local focused and full-suite validation.
 - [x] Work directly on main; ignore all CI results.
