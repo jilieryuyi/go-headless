@@ -16553,7 +16553,15 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Record user-reported full-suite pass after raster build fix.
 - [x] Add an off-curve first-point regression to existing font_test.go.
 - [x] Check changed coverage, preserved inner hole and antialiased edge pixels.
-- [ ] User-local full-suite validation of quadratic regression.
-- [ ] Add full page screenshot integration coverage with SFNT backend.
+- [x] User reports full-suite validation passed for quadratic regression.
+- [x] Add full page screenshot integration coverage with SFNT backend (local validation pending).
 - [ ] Continue font selection and broader shaping after integration coverage.
 - [x] Work directly on main; ignore CI.
+
+## Milestone 3 increment — SFNT page screenshot integration
+
+- [x] Navigate a local HTTP page and render it with matching SFNT shaper and rasterizer.
+- [x] Decode screenshot PNG and check for rendered glyph pixels.
+- [ ] User-local full-suite validation.
+- [ ] Continue font selection and broader shaping.
+- [x] Keep tests in font_test.go; work on main, ignore CI.
