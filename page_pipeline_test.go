@@ -1370,8 +1370,10 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 			t.Fatalf("Navigate at maximum allowed depth: %v", err)
 		}
-		if want := int32(maxCSSImportDepth); hits.Load() != want {
-			t.Errorf("stylesheet requests at maximum depth = %d, want %d", hits.Load(), want)
+		// The counter includes the top-level /css/0.css stylesheet in
+		// addition to the maxCSSImportDepth nested @import requests.
+		if want := int32(maxCSSImportDepth + 1); hits.Load() != want {
+			t.Errorf("stylesheet requests at maximum depth = %d, want %d (one top-level stylesheet plus %d imports)", hits.Load(), want, maxCSSImportDepth)
 		}
 	})
 
