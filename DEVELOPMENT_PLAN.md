@@ -15278,3 +15278,13 @@ Implementation progress: 100% regression implementation; validation: pending use
 - [x] Direct `main`; CI results ignored.
 
 Implementation progress: 100%; validation: pending user execution.
+
+### Stage 2201 follow-up — double-border expected color (2026-12-24)
+
+- [x] Investigate the two reported failures in `double_top` and `double_left`.
+- [x] Confirm production behavior: `double` uses shade factor 1.0, preserving the original color; bevel shading factors 0.65/1.35 apply to groove/ridge/inset/outset.
+- [x] Correct the test expectation from premultiplied channel 42 to 64 for the half-covered `#808080` pixel; alpha remains 128.
+- [x] Keep production rasterization unchanged because the observed `{64,64,64,128}` is the correct premultiplied base-color result.
+- [ ] Await user-local full-suite verification.
+
+Implementation progress: regression expectation corrected; validation: pending user execution.
