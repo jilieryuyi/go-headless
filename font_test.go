@@ -161,6 +161,15 @@ func TestSFNTShaper(t *testing.T) {
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ // Whole-run selection respects candidate order and missing glyphs.
+ selected,err:=SelectSFNTFont("AB",[]*FontContainer{f,f})
+ if err!=nil||selected!=f{t.Fatalf("font selection: %v",err)}
+ if _,err=SelectSFNTFont("AC",[]*FontContainer{f});err==nil{t.Fatal("accepted missing glyph")}
+ if _,err=SelectSFNTFont("A",nil);err==nil{t.Fatal("accepted empty font list")}
+ if _,err=SelectSFNTFont("A",[]*FontContainer{nil});err==nil{t.Fatal("accepted nil candidate")}
+ if _,err=SelectSFNTFont(string([]byte{0xff}),[]*FontContainer{f});err==nil{t.Fatal("accepted invalid UTF-8")}
+ selected,err=SelectSFNTFont("",[]*FontContainer{f})
+ if err!=nil||selected!=f{t.Fatalf("empty text selection: %v",err)}
  s:=SFNTShaper{Font:f};style:=TextStyle{FontSize:"20px"}
  shaped,err:=s.ShapeText("AB",style);if err!=nil{t.Fatal(err)}
  if shaped.Ascent!=16||shaped.Descent!=4||len(shaped.Clusters)!=2||shaped.Clusters[0].Advance!=9.4||shaped.Clusters[1].Advance!=10{t.Fatalf("shaped=%+v",shaped)}
