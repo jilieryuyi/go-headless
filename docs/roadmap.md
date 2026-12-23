@@ -15476,3 +15476,14 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Verify focused tests and full suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`. CI ignored. |
 
 - [Stage 1744 record](development/1744-negated-media-feature-without-viewport.md)
+
+
+### Stage 1745 — Preserve conjunction splits before malformed trailing groups
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Retain top-level `and` separators found before an unmatched opening parenthesis | Implemented; local verification pending | 100% implementation | The malformed tail stays a single segment; scanner validity remains false. |
+| Keep malformed media queries fail-closed | Implemented; local verification pending | 100% implementation | Partial segments are used only by the conjunction splitter; list/evaluator validation still rejects invalid syntax. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1745 record](development/1745-media-conjunction-split-malformed-tail.md)
