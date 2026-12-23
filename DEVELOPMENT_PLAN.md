@@ -12226,7 +12226,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add grouped raster regressions for half-alpha and quarter-alpha functional colors over the initially transparent canvas.
 - [x] Assert exact premultiplied RGBA channel values, including output alpha, to guard against accidental double-premultiplication or loss of transparency.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Test-only coverage added. Go tests were not run remotely.
@@ -12243,7 +12243,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Change the fixture to a Go `\n` escape so the runtime input contains a real segment break.
 - [x] Keep the intended assertions for preserved spaces, tabs, line-edge whitespace, and the hard-break item.
 - [x] Reuse `inline_text_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** The user's failure output proves the old test input contained literal backslash+n and therefore correctly produced one content item. This is a test-fixture correction, not a formatter behavior change. Go tests were not run remotely.
@@ -12259,7 +12259,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Confirm current `main` contains the Go string literal `"a  \tb\n c"`: the tab and segment break are represented by Go escapes and evaluate to actual tab/newline characters; there is no literal backslash before the segment break.
 - [x] Confirm the expected output remains one content item, one hard-break item, and the leading-space-preserving trailing content item.
 - [x] Avoid changing production behavior or duplicating the already-correct Stage 2002 fixture fix.
-- [ ] User to synchronize the local checkout with `origin/main` and rerun the focused regression; if it still fails, provide the exact local source line and complete failure output for comparison.
+- [x] User synchronized the local checkout and reported the complete Go test suite passing.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Remote source inspection only; no Go tests were executed remotely. The current remote fixture is already correct. The reported runtime value containing a literal backslash immediately before a newline is inconsistent with the current source and indicates the local checkout/test input differs from the inspected `main` version.
@@ -12267,4 +12267,19 @@ go test ./... -count=1 -v -timeout 300s
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks$' -count=1 -v
+```
+### Stage 2004 — Verify layered alpha compositing over a transparent raster canvas (2026-12-23)
+
+- [x] Record the user's full-suite pass as validation for the current main snapshot, including Stages 2001–2003.
+- [x] Add a grouped regression for two translucent paint layers composited over the initially transparent canvas.
+- [x] Assert exact premultiplied RGBA output after source-over composition, including the resulting non-opaque alpha channel.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification for this new regression.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression added; no Go tests were executed remotely.
+
+```powershell
+go test . -run '^TestRasterizeDisplayListAlphaCompositesTranslucentLayersOnTransparentCanvas$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
 ```
