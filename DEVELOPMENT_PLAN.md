@@ -4,11 +4,11 @@
 - [x] Exercise all four (+0/-0) combinations for the sample's X and Y coordinates.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own the shared-edge sample for every combination.
-- [x] Reuse the existing \`raster_test.go\`; no new test file and no production-code change.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite verification.
-- [x] Direct \`main\`; ignore all CI results.
+- [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 144 ownership decisions (4 signed-zero coordinate combinations × 36 permutation pairs). Validation remains pending until the user reports local test results.
+Implementation progress: 100% test implementation. The regression covers 144 ownership decisions (4 signed-zero coordinate combinations × 36 permutation pairs). Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
 ---
 
@@ -17446,7 +17446,7 @@ Implementation progress: 100% test implementation. The regression now checks 10,
 - [x] Exercise all six vertex permutations independently for both adjacent triangles at every sample.
 - [x] Require exactly one triangle to own every translated shared-edge interior sample.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The translated regression now checks 20,664 ownership decisions (41 exponents × two signs × seven interior ULP samples × 36 permutation pairs), up from 8,856 decisions with three samples. This complements Stage 2366 by checking the same complete edge partition after translation to positive and negative binade locations. Validation remains pending until the user reports local test results.
