@@ -273,7 +273,16 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		case request := <-o.requests:
 			select {
 			case <-o.stop:
-				request.result <- pageRuntimeOwnerResult{err: errPageRuntimeOwnerClosed}
+				// A request can be accepted by the handoff select at the same
+				// time that shutdown becomes ready. Preserve cancellation
+				// precedence even on this post-handoff shutdown path.
+				if err := request.ctx.Err(); err != nil {
+					request.result <- pageRuntimeOwnerResult{err: err}
+				} else if err := ctx.Err(); err != nil {
+					request.result <- pageRuntimeOwnerResult{err: err}
+				} else {
+					request.result <- pageRuntimeOwnerResult{err: errPageRuntimeOwnerClosed}
+				}
 				return
 			default:
 			}
