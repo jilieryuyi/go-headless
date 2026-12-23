@@ -636,7 +636,9 @@ func stylesheetMediaApplies(raw string) bool {
 func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 	raw = strings.ToLower(strings.TrimSpace(raw))
 	if raw == "" { return true }
-	for _, clause := range strings.Split(raw, ",") {
+	clauses, balanced := splitCSSMediaList(raw)
+	if !balanced { return false }
+	for _, clause := range clauses {
 		clause = strings.TrimSpace(clause)
 		negated := false
 		fields := strings.Fields(clause)
@@ -666,6 +668,31 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		if matches { return true }
 	}
 	return false
+}
+
+// splitCSSMediaList separates comma-delimited queries only at the top
+// level. Commas inside a parenthesized feature are part of that feature,
+// not media-list separators. Unbalanced parentheses invalidate the list.
+func splitCSSMediaList(raw string) ([]string, bool) {
+	parts := make([]string, 0, 2)
+	start, depth := 0, 0
+	for i := 0; i < len(raw); i++ {
+		switch raw[i] {
+		case '(':
+			depth++
+		case ')':
+			if depth == 0 { return nil, false }
+			depth--
+		case ',':
+			if depth == 0 {
+				parts = append(parts, strings.TrimSpace(raw[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	if depth != 0 { return nil, false }
+	parts = append(parts, strings.TrimSpace(raw[start:]))
+	return parts, true
 }
 
 // splitCSSMediaAnd splits top-level "and" operators while preserving
