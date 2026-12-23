@@ -6053,3 +6053,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** Implementation committed directly to `main` in `4b6ad90`; user-local focused and full-suite verification pending. Do not mark validated until the user reports passing results.
 - **Plan:** `DEVELOPMENT_PLAN.md` updated; rasterization item tracked at 90% pending user-local validation.
 - **CI:** Ignored completely as requested.
+
+
+## Follow-up — residual large-coordinate near-apex area error
+
+- **New evidence:** After local-coordinate clipping, the user reran the full suite. Both existing `large-coordinate` near-apex regressions still failed, with both windings agreeing. The cap result was `5.321837193150714e-08` versus `5.32184328351702e-08`; pixel halves were each `2.660918596575357e-08` versus `2.66092164175851e-08`.
+- **Refined root cause:** Local coordinates removed absolute-coordinate quantization, but a rounded crossing parameter followed by FMA still rounded the unconstrained intersection coordinate too early. Repeated clipping can amplify that small coordinate error relative to the tiny cap area.
+- **Change:** `clipRasterPolygonAxis` now calculates the crossing parameter and interpolated coordinate with `math/big.Rat` from the exact rational values of the represented float64 inputs, converting to float64 only once at the final coordinate. Exact arithmetic is only used for generated clipping intersections.
+- **Commit:** `deeea88d6955fd3c637aa98da4ea93959dad3af8`, directly on `main`.
+- **Validation:** Pending user-local focused and full-suite test results. Do not mark fixed until confirmed. CI ignored.
