@@ -4156,6 +4156,30 @@ func TestRasterizeBorderCornerDisjointClipPaintsNothing(t *testing.T) {
 }
 
 
+func TestRasterizeBorderCornerClipsTriangleAtRightAndBottomViewportEdges(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{{
+			Kind: PaintBorderCorner,
+			Rect: Rect{Width: 4, Height: 4},
+			Color: "red", BorderStyle: "solid",
+			BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {4, 4}},
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := img.RGBAAt(1, 0); got != (color.RGBA{R: 255, A: 255}) {
+		t.Errorf("interior pixel = %#v, want opaque red", got)
+	}
+	if got := img.RGBAAt(1, 1); got.A == 0 || got.A == 255 {
+		t.Errorf("triangle should partially cover bottom-right viewport pixel: %#v", got)
+	}
+	if got := img.RGBAAt(0, 1); got.A != 0 {
+		t.Errorf("outside-triangle viewport pixel should remain transparent: %#v", got)
+	}
+}
+
 func TestRasterizeBorderCornerClipsTriangleToViewport(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
