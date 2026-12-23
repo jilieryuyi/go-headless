@@ -15347,3 +15347,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Commit directly to `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2207 — Correct fractional-thickness circular dotted coverage (2026-12-24)
+
+- [x] Recalculate the 4×4 sample grid for the 1.5px dotted-border regression using the implemented circular-dot geometry (radius 0.75px, center at half the border thickness).
+- [x] Correct the stale seven-sample expectation to eleven covered samples (11/16), producing premultiplied red/alpha 175.
+- [x] Retain the vertical left/right dotted mark expectation at 32 (2/16); the sampled circle/clip intersection covers two samples, not four.
+- [x] Keep all regressions grouped in the existing `raster_test.go`; no new test file and no production behavior change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user-local full-suite result.
