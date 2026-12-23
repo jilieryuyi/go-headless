@@ -9835,3 +9835,19 @@ go test . -run '^(TestStylesheetMediaAppliesViewportRangesAndUnits|TestCSSViewpo
 go test ./... -count=1 -v -timeout 300s
 ```
 
+### Stage 1858 — Restore rounded dpcm equality across parser paths (2026-12-23)
+
+- [x] Trace the remaining failures to the dpcm compatibility check not consistently preserving the legacy floating-point unit-conversion behavior for both rounded decimal spellings and MQ4 equality operands.
+- [x] Evaluate the dpcm compatibility case using the same finite-value conversion expression as the legacy resolution parser before falling back to exact rational ordering.
+- [x] Keep the tolerance limited to dpcm values within (10^{-10}) dppx of 1; other units retain exact rational comparisons and clearly distinct dpcm values remain unequal.
+- [x] Reuse the existing grouped stylesheet range and equivalent-unit equality regressions in `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesViewportRangesAndUnits|TestCSSViewportRangeResolutionEquivalentUnitEquality|TestCSSViewportResolutionNegativeRange)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
