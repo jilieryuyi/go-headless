@@ -243,7 +243,7 @@ func parseCSSImageURLs(value string) []string {
 			i = next
 			continue
 		}
-		if !isCSSNameChar(value[i]) && value[i] != '-' {
+		if !isCSSNameChar(rune(value[i])) && value[i] != '-' {
 			i++
 			continue
 		}
