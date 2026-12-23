@@ -30658,6 +30658,40 @@ func TestComputedStyleIgnoresTemplateContainedStyles(t *testing.T) {
 }
 
 
+func TestCSSBackgroundRepeatValueValidation(t *testing.T) {
+	valid := []string{
+		"repeat", "no-repeat", "space", "round", "repeat-x", "repeat-y",
+		"repeat no-repeat", "space round", "ROUND SPACE",
+		"repeat, no-repeat", "space round, repeat-x",
+		"repeat /* x axis */, no-repeat",
+	}
+	for _, value := range valid {
+		if !validCSSPropertyValue("background-repeat", value) {
+			t.Errorf("valid background-repeat %q was rejected", value)
+		}
+		declarations := parseCSSDeclarations("background-repeat: " + value + ";")
+		want := removeCSSComments(value)
+		if got, ok := declarations["background-repeat"]; !ok || got.value != want {
+			t.Errorf("declaration %q parsed as %#v (present=%v), want %q", value, got, ok, want)
+		}
+	}
+
+	invalid := []string{
+		"", "invalid", "repeat-x no-repeat", "repeat-y round",
+		"repeat repeat repeat", "repeat,", ",repeat", "repeat,,round",
+		"repeat bogus", "inherit, repeat", "space round no-repeat",
+	}
+	for _, value := range invalid {
+		if validCSSPropertyValue("background-repeat", value) {
+			t.Errorf("invalid background-repeat %q was accepted", value)
+		}
+		declarations := parseCSSDeclarations("background-repeat: " + value + ";")
+		if _, ok := declarations["background-repeat"]; ok {
+			t.Errorf("invalid declaration %q was retained", value)
+		}
+	}
+}
+
 func TestCSSBackgroundAttachmentValueValidation(t *testing.T) {
 	valid := []string{
 		"scroll", "fixed", "local", "FIXED",
