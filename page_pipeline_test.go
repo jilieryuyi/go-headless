@@ -1708,6 +1708,20 @@ func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
 		{"(600px < width < 900px)", 500, 600, false},
 		{"(900px > width > 600px)", 800, 600, true},
 		{"(width >= 10vw)", 800, 600, false},
+		{"(height >= 400px)", 800, 600, true},
+		{"(height > 600px)", 800, 600, false},
+		{"(400px < height)", 800, 600, true},
+		{"(600px >= height)", 800, 600, true},
+		{"(height < 700px)", 800, 600, true},
+		{"(400px < height < 700px)", 800, 600, true},
+		{"(700px > height > 400px)", 800, 600, true},
+		{"(height >= 50em)", 800, 600, false},
+		{"(height = 37.5rem)", 800, 600, true},
+		{"(height >= -1px)", 800, 600, false},
+		{"(height >= NaNpx)", 800, 600, false},
+		{"(400px < height < Infpx)", 800, 600, false},
+		{"(height >= 400px)", 800, 0, false},
+		{"(400px < height < 700px)", 800, 0, false},
 	} {
 		if got := stylesheetMediaAppliesForViewport(tc.media, tc.width, tc.height); got != tc.want {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", tc.media, tc.width, tc.height, got, tc.want)
