@@ -5564,3 +5564,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Existing `display_list_test.go`, `DEVELOPMENT_PLAN.md`, and `bugfix.md`.
 - **Validation:** Awaiting user-local focused and full-suite test output; no remote Go test run.
 - **CI:** Ignored completely.
+
+
+### BF-237 — Repeated missing fixture requires exact shaper-input diagnostics
+
+- **Failures:** The same two mixed-flow DisplayList tests continue to report a missing fixture at inline item 2 after the earlier `three ` / `three` fixture revisions.
+- **Assessment:** The error previously hid the requested text, so the item index alone was insufficient to establish the fixture key. Further speculative key changes are not justified.
+- **Diagnostic fix:** Update the shared test-only `fixtureTextShaper` to include the exact requested text plus white-space, font-size, and line-height values in its error.
+- **Next step:** Use the user's focused test output to identify the actual shaping request, then fix the precise fixture or production normalization path.
+- **Files:** Existing `text_layout_test.go`, `DEVELOPMENT_PLAN.md`, and `bugfix.md`.
+- **Validation:** Diagnostic change awaits user-local focused test execution; no remote Go test run.
+- **CI:** Ignored completely.
