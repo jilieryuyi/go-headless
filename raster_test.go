@@ -3893,3 +3893,32 @@ func TestRasterizeFractionalSolidBorderCornerSharedDiagonalCompositesOnce(t *tes
 		}
 	}
 }
+
+
+func TestRasterizeBorderCornerRejectsNonFiniteVertices(t *testing.T) {
+	invalid := []struct {
+		name string
+		point PaintPoint
+	}{
+		{name: "nan x", point: PaintPoint{X: math.NaN(), Y: 1}},
+		{name: "nan y", point: PaintPoint{X: 1, Y: math.NaN()}},
+		{name: "positive infinity x", point: PaintPoint{X: math.Inf(1), Y: 1}},
+		{name: "negative infinity y", point: PaintPoint{X: 1, Y: math.Inf(-1)}},
+	}
+	for _, tc := range invalid {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 4, Height: 4},
+				Items: []PaintCommand{{
+					Kind: PaintBorderCorner,
+					Rect: Rect{Width: 4, Height: 4},
+					Color: "red", BorderStyle: "solid",
+					BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, tc.point},
+				}},
+			})
+			if err == nil || !strings.Contains(err.Error(), "non-finite coordinate") {
+				t.Fatalf("expected non-finite border-corner coordinate error, got %v", err)
+			}
+		})
+	}
+}
