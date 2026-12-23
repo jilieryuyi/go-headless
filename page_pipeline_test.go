@@ -11942,3 +11942,31 @@ func TestCSSViewportNestedNotRequiresAvailableFeatureValues(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSViewportTopLevelNotRequiresAvailableNestedValues(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		query  string
+		width  int
+		height int
+		want   bool
+	}{
+		{name: "unavailable nested width", query: "not ((width) and (color: 8))", width: 0, height: 600, want: false},
+		{name: "unavailable nested height", query: "not ((height) or (color: 0))", width: 800, height: 0, want: false},
+		{name: "available nested conjunction false", query: "not ((width) and (color: 0))", width: 800, height: 600, want: false},
+		{name: "available nested conjunction true", query: "not ((width) and (color: 0))", width: 0, height: 600, want: false},
+		{name: "available nested disjunction false", query: "not ((width) or (color: 0))", width: 800, height: 600, want: false},
+		{name: "available nested disjunction true", query: "not ((width) or (color: 8))", width: 800, height: 600, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !cssViewportMediaConditionCanEvaluate(strings.TrimPrefix(tc.query, "not "), tc.width, tc.height) {
+				t.Fatalf("operand of %q should be syntactically valid", tc.query)
+			}
+			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v",
+					tc.query, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
