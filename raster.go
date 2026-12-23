@@ -68,8 +68,31 @@ func EncodeJPEGWithQuality(list *DisplayList, quality int) ([]byte, error) {
 	opaque := image.NewRGBA(img.Bounds())
 	draw.Draw(opaque, opaque.Bounds(), &image.Uniform{C: color.White}, image.Point{}, draw.Src)
 	draw.Draw(opaque, opaque.Bounds(), img, image.Point{}, draw.Over)
+	return encodeRasterJPEG(opaque, quality)
+}
+
+// EncodeJPEGWithText rasterizes a display list with the supplied glyph backend
+// and encodes it at the default JPEG quality.
+func EncodeJPEGWithText(list *DisplayList, rasterizer TextRasterizer) ([]byte, error) {
+	return EncodeJPEGWithTextAndQuality(list, rasterizer, DefaultJPEGQuality)
+}
+
+// EncodeJPEGWithTextAndQuality rasterizes text and encodes an opaque JPEG.
+func EncodeJPEGWithTextAndQuality(list *DisplayList, rasterizer TextRasterizer, quality int) ([]byte, error) {
+	if quality < 1 || quality > 100 {
+		return nil, errors.New("goheadless: JPEG quality must be between 1 and 100")
+	}
+	img, err := RasterizeDisplayListWithText(list, rasterizer)
+	if err != nil { return nil, err }
+	opaque := image.NewRGBA(img.Bounds())
+	draw.Draw(opaque, opaque.Bounds(), &image.Uniform{C: color.White}, image.Point{}, draw.Src)
+	draw.Draw(opaque, opaque.Bounds(), img, image.Point{}, draw.Over)
+	return encodeRasterJPEG(opaque, quality)
+}
+
+func encodeRasterJPEG(img image.Image, quality int) ([]byte, error) {
 	var b bytes.Buffer
-	if err := jpeg.Encode(&b, opaque, &jpeg.Options{Quality: quality}); err != nil {
+	if err := jpeg.Encode(&b, img, &jpeg.Options{Quality: quality}); err != nil {
 		return nil, fmt.Errorf("goheadless: encode JPEG: %w", err)
 	}
 	return b.Bytes(), nil
@@ -82,6 +105,16 @@ func (p *Page) ScreenshotJPEG() ([]byte, error) {
 	quality := p.renderConfig.JPEGQuality
 	if quality == 0 { quality = DefaultJPEGQuality }
 	return EncodeJPEGWithQuality(list, quality)
+}
+
+// ScreenshotJPEGWithText builds a shaped display list and renders it to JPEG.
+func (p *Page) ScreenshotJPEGWithText(shaper TextShaper, rasterizer TextRasterizer) ([]byte, error) {
+	if shaper == nil || rasterizer == nil { return nil, errors.New("goheadless: text shaper and rasterizer are required") }
+	list, err := p.DisplayListWithTextShaper(shaper)
+	if err != nil { return nil, err }
+	quality := p.renderConfig.JPEGQuality
+	if quality == 0 { quality = DefaultJPEGQuality }
+	return EncodeJPEGWithTextAndQuality(list, rasterizer, quality)
 }
 
 // EncodePNG rasterizes a display list and encodes its pixels as PNG.
