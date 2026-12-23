@@ -7727,3 +7727,22 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1729 — Verify case-insensitive CSS media types and modifiers (2026-12-23)
+
+- [x] Add uppercase and mixed-case media type coverage for `screen` and `all`.
+- [x] Add uppercase `only` and `not` modifier coverage.
+- [x] Verify negation still applies to the complete media-type-and-feature condition.
+- [x] Reuse `TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers` in `page_pipeline_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: lock down ASCII case-insensitive media type and modifier matching, including the scope of `not`, without broadening the supported grammar.
+- Production audit: `stylesheetMediaAppliesForViewport` normalizes the media query before parsing modifier and media-type tokens; the new cases exercise that existing behavior.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
