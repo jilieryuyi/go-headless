@@ -43,7 +43,10 @@ func TestValidateShapedTextRejectsInvalidClustersAndMetrics(t *testing.T) {
 func TestResolveTextLineHeightNormalUsesFontMetrics(t *testing.T) {
 	got, err := ResolveTextLineHeight(
 		TextStyle{LineHeight: "normal"},
-		ShapedText{Ascent: 9, Descent: 3, LineGap: 2},
+		ShapedText{
+			Clusters: []ShapedCluster{{Text: "sample", Advance: 31}},
+			Ascent: 9, Descent: 3, LineGap: 2,
+		},
 	)
 	if err != nil {
 		t.Fatal(err)
