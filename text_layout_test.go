@@ -74,7 +74,8 @@ func TestBuildTextLinesHardBreakProducesEmptyAndTrailingLines(t *testing.T) {
 	}}
 	lines, err := BuildTextLines(items, 100, shaper)
 	if err != nil { t.Fatal(err) }
-	if len(lines) != 3 || len(lines[0].Fragments) != 0 || lines[1].Fragments[0].Text != "x" || len(lines[2].Fragments) != 0 {
+	if len(lines) != 4 || len(lines[0].Fragments) != 0 || lines[1].Fragments[0].Text != "x" ||
+		len(lines[2].Fragments) != 0 || len(lines[3].Fragments) != 0 {
 		t.Fatalf("hard-break lines = %#v", lines)
 	}
 }
