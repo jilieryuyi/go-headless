@@ -979,6 +979,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "standard" || value == "high"
 		case "scripting":
 			return value == "none" || value == "initial-only" || value == "enabled"
+		case "update":
+			return value == "none" || value == "slow" || value == "fast"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1166,6 +1168,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// event-loop checkpoints, so scripting is available and enabled.
 		if name == "scripting" {
 			return value == "enabled"
+		}
+		// The renderer supports prompt, event-driven visual updates; it does
+		// not model slow-refresh or non-updating output devices.
+		if name == "update" {
+			return value == "fast"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
 			return value == "none"
