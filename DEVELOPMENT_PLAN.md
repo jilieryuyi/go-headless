@@ -15446,3 +15446,15 @@ Implementation progress: regression coverage added; validation pending user exec
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: regression expectation corrected based on geometric phase; validation pending user execution.
+
+## Stage 2215 — Correct fractional dashed-border edge coverage expectation (2026-12-24)
+
+- [x] Trace the failing pixel in `TestRasterizeFractionalDashedBorderCompositesCoverageOverBackground` to the border rectangle's actual vertical extent: `[0.25, 2.25)`.
+- [x] Confirm pixel `(3,2)` is not uncovered: its final row contains four covered samples out of sixteen (one-quarter geometric coverage).
+- [x] Correct the assertion to expect `color.RGBA{R: 32, B: 223, A: 255}`, matching half-alpha red composited at 4/16 coverage over opaque blue.
+- [x] Preserve the existing 4×4 supersampling and premultiplied source-over rasterizer; no production behavior change.
+- [x] Reuse the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: the incorrect edge-pixel expectation has been corrected; validation pending user execution.
