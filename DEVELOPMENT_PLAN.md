@@ -15125,6 +15125,17 @@ Implementation progress: 100%; validation: pending user confirmation.
 - [x] Cover horizontal and vertical collinear vertices, repeated vertices, and near-zero-area geometry.
 - [x] Assert every output pixel remains transparent for each degenerate triangle.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production behavior change.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2191 — Transparent border corners preserve existing pixels (2026-12-24)
+
+- [x] Add regression coverage for fully transparent corner colors over an opaque background.
+- [x] Cover both no-clip sentinel and a non-empty clip; compare complete pixel buffers.
+- [x] Reuse existing `raster_test.go`; production behavior unchanged.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
