@@ -5655,3 +5655,10 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Change:** Add an explicit image-node attribute scanner for HTML presentational dimensions and strengthen the existing regression to assert the parser-to-layout input before checking geometry.
 - **Verification:** Pending user-local test run. The new assertions will distinguish attribute retention from later layout sizing.
 - **CI:** Ignored as requested.
+
+
+## Verification update (2026-12-23)
+
+- User reports `go test ./... -count=1 -v -timeout 300s` passed after the single-axis HTML image dimension follow-up.
+- This verifies the inline image intrinsic-size, CSS aspect-ratio, HTML single-axis dimension, and parsed-attribute regression coverage in the current `main` state.
+- Bugfixes 2076, 2077, and 2078 are considered verified by the user-reported full-suite run.
