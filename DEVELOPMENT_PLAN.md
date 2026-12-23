@@ -14726,6 +14726,18 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Verify image commands are emitted back-to-front and final pixels preserve source alpha while compositing in CSS paint order.
 - [x] Verify a no-repeat front layer leaves the back layer visible outside its painted tile.
 - [x] Keep the regression in existing `display_list_test.go`; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2155 — Verify per-layer background clipping in final raster output (2026-12-23)
+
+- [x] Add a two-layer raster integration case using distinct `content-box` and `padding-box` background clips.
+- [x] Verify the front image is composited only inside its content-box clip while the back image remains visible in the padding-only region.
+- [x] Compare final pixels against explicit alpha-compositing references over the element background color.
+- [x] Keep the regression in existing `display_list_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
