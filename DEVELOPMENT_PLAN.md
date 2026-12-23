@@ -15257,3 +15257,15 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Commit directly to `main`; CI failures do not block continued development.
 
 Implementation progress: 100%; validation: pending user confirmation.
+
+
+## Stage 2201 — Verify exact fractional double and bevel border shade coverage (2026-12-24)
+
+- [x] Add grouped exact-pixel regressions for fractional clipping of double, groove, ridge, inset, and outset borders.
+- [x] Cover top/bottom and left/right shade orientation, including the dark/light half selection.
+- [x] Assert both premultiplied channel values and geometric alpha coverage, rather than checking alpha alone.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% regression implementation; validation: pending user execution.
