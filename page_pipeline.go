@@ -972,6 +972,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "progressive" || value == "interlace"
 		case "grid":
 			return value == "0" || value == "1"
+		case "color", "min-color", "max-color", "monochrome", "min-monochrome", "max-monochrome", "color-index", "min-color-index", "max-color-index":
+			_, valid := cssViewportInteger(value)
+			return valid
 		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
 			if width <= 0 || height <= 0 { return false }
 			_, valid := cssViewportRatio(value)
@@ -990,6 +993,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			if fields[2] == "aspect-ratio" { bound = fields[0] }
 			_, valid := cssViewportRatio(bound)
 			return valid && width > 0 && height > 0
+		}
+		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
+			bound, valid := cssViewportInteger(fields[2])
+			return valid && cssViewportCompare(actual, fields[1], bound)
+		}
+		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			bound, valid := cssViewportInteger(fields[0])
+			return valid && cssViewportCompare(bound, fields[1], actual)
 		}
 		if fields[0] == "resolution" || fields[2] == "resolution" {
 			bound := fields[2]
@@ -1011,6 +1022,15 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		_, lowerOK := cssViewportRatio(fields[0])
 		_, upperOK := cssViewportRatio(fields[4])
 		return lowerOK && upperOK && width > 0 && height > 0
+	}
+	if len(fields) == 5 {
+		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			lower, lowerOK := cssViewportInteger(fields[0])
+			upper, upperOK := cssViewportInteger(fields[4])
+			return lowerOK && upperOK &&
+				cssViewportCompare(lower, fields[1], actual) &&
+				cssViewportCompare(actual, fields[3], upper)
+		}
 	}
 	if len(fields) == 5 && fields[2] == "resolution" {
 		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
@@ -1082,6 +1102,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if name == "grid" {
 			return value == "0"
+		}
+		if strings.Contains(name, "color") || strings.Contains(name, "monochrome") {
+			return cssViewportDisplayFeatureMatches(name, value)
 		}
 		if name == "min-width" || name == "max-width" || name == "width" {
 			return cssViewportLengthMatches(value, width, name)
@@ -1156,6 +1179,54 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			cssViewportCompare(actual, fields[3], upper)
 	}
 	return false
+}
+
+
+func cssViewportInteger(raw string) (float64, bool) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return 0, false
+	}
+	for i := 0; i < len(raw); i++ {
+		if raw[i] < '0' || raw[i] > '9' {
+			return 0, false
+		}
+	}
+	value, err := strconv.ParseUint(raw, 10, 64)
+	if err != nil {
+		return 0, false
+	}
+	return float64(value), true
+}
+
+func cssViewportDisplayFeatureValue(name string) (float64, bool) {
+	switch name {
+	case "color":
+		return 8, true // 8 bits per RGB color component in the raster output.
+	case "monochrome", "color-index":
+		return 0, true // True-color bitmap; no monochrome/color-index planes.
+	default:
+		return 0, false
+	}
+}
+
+func cssViewportDisplayFeatureMatches(name, raw string) bool {
+	bound, valid := cssViewportInteger(raw)
+	if !valid {
+		return false
+	}
+	actual, ok := cssViewportDisplayFeatureValue(name)
+	if !ok {
+		return false
+	}
+	switch name {
+	case "min-color", "min-monochrome", "min-color-index":
+		return actual >= bound
+	case "max-color", "max-monochrome", "max-color-index":
+		return actual <= bound
+	default:
+		return actual == bound
+	}
 }
 
 func cssViewportFeatureValue(name string, width, height int) (float64, bool) {
