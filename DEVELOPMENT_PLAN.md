@@ -9722,3 +9722,19 @@ git pull --ff-only origin main
 git log -1 --oneline
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1851 — Bound legacy aspect-ratio approximation tolerance (2026-12-23)
+
+- [x] Reproduce the large-near-unity ratio false positive caused by the widened `1e-9` colon-form tolerance.
+- [x] Tighten only legacy colon-form decimal compatibility back to `1e-10`, which still accepts the established `1.3333333333` approximation to 4/3.
+- [x] Add a regression case for `(aspect-ratio: 1/1)` at a 2,000,000,000 × 2,000,000,001 viewport; it must remain unequal.
+- [x] Keep MQ4 range equality tolerance at `1e-15` and do not change range ordering.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportColonRatioDecimalApproximationCompatibility|TestCSSViewportRangeEqualityRejectsNearDistinctRatios|TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
