@@ -8139,3 +8139,37 @@ func TestRasterExactClippedPolygonAreaRejectsDegeneratePolygons(t *testing.T) {
 	}
 }
 
+// TestRasterExactClippedPolygonAreaRejectsNonFiniteVertices verifies invalid
+// coordinates are rejected before conversion to exact rational values.
+func TestRasterExactClippedPolygonAreaRejectsNonFiniteVertices(t *testing.T) {
+	valid := PaintPoint{X: 0.5, Y: 0.5}
+	invalid := []struct {
+		name  string
+		point PaintPoint
+	}{
+		{name: "nan x", point: PaintPoint{X: math.NaN(), Y: valid.Y}},
+		{name: "positive infinity x", point: PaintPoint{X: math.Inf(1), Y: valid.Y}},
+		{name: "negative infinity x", point: PaintPoint{X: math.Inf(-1), Y: valid.Y}},
+		{name: "nan y", point: PaintPoint{X: valid.X, Y: math.NaN()}},
+		{name: "positive infinity y", point: PaintPoint{X: valid.X, Y: math.Inf(1)}},
+		{name: "negative infinity y", point: PaintPoint{X: valid.X, Y: math.Inf(-1)}},
+	}
+	planes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0, keepGreater: true},
+		{axis: 0, boundary: 1, keepGreater: false},
+		{axis: 1, boundary: 0, keepGreater: true},
+		{axis: 1, boundary: 1, keepGreater: false},
+	}
+	for _, tc := range invalid {
+		t.Run(tc.name, func(t *testing.T) {
+			points := []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+			points[1] = tc.point
+			for _, clipPlanes := range [][]rasterExactClipPlane{nil, planes} {
+				if got := rasterExactClippedPolygonArea(points, clipPlanes); got != 0 {
+					t.Errorf("clipped %v: area = %.17g, want 0", clipPlanes != nil, got)
+				}
+			}
+		})
+	}
+}
+
