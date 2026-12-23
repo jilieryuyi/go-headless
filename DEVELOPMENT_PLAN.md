@@ -11711,3 +11711,18 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1972 — Preserve dpcm tolerance boundaries across numeric and escaped unit spellings (2026-12-23)
+
+- [x] Mirror the lower and upper inclusive dpcm-to-dppx equality tolerance boundaries using scientific-notation operands.
+- [x] Verify the lower tolerance boundary and immediately-outside value remain consistent when the dpcm unit is CSS-escaped.
+- [x] Reuse `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go`; add no test file and make no production changes.
+- [ ] Await user-local focused and full-suite verification for Stages 1968–1972.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local validation pending. No Go tests were run remotely.
+
+```powershell
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
