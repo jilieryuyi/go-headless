@@ -12707,10 +12707,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Record user-local full-suite pass for Stage 2031.
 - [x] Require hexadecimal digits only in CSS hex colors, rejecting signs before decoding.
 - [x] Add grouped valid and invalid regressions in raster_test.go.
-- [ ] Await user-local full-suite validation.
+- [x] User-local full-suite validation passed.
 - [x] Work directly on main; ignore all CI results.
 
 **Validation:** Source and regression cases committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2033 — XYZ conversion overflow guard
+
+- [x] Record user-local full-suite pass for Stage 2032.
+- [x] Reject non-finite intermediate XYZ-to-sRGB conversion results.
+- [x] Add grouped overflow regressions in raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and tests committed; no remote Go tests executed.
 
 ```powershell
 git pull --ff-only origin main
