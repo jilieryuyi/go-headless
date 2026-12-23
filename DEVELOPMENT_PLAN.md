@@ -14289,3 +14289,13 @@ Commands:
 - [x] Direct main-branch development; ignore all CI results.
 
 Validation: Code and regression coverage committed; user-local verification pending.
+
+
+## Stage 2122 — Read HTML image dimensions directly from the image node (2026-12-23)
+
+- [x] Re-examine the two remaining single-axis failures after the HTML dimension parser was added.
+- [x] Make HTML presentational-dimension lookup explicitly scan the image node's own attributes rather than relying on the generic DOM attribute accessor.
+- [x] Extend the existing single-axis image regression to assert the parsed image node exposes the expected HTML attribute value before layout.
+- [ ] Await user-local focused and full-suite verification; the new assertion distinguishes HTML parsing/attribute retention from layout sizing.
+- [ ] If attribute assertions pass but geometry fails, continue tracing the replaced-image width/height used-value path; if they fail, repair the HTML parser/DOM normalization boundary.
+- [x] Direct main branch; ignore CI.
