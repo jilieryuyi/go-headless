@@ -30695,7 +30695,7 @@ func TestCSSBackgroundRepeatValueValidation(t *testing.T) {
 func TestCSSBackgroundPositionValueValidation(t *testing.T) {
 	valid := []string{
 		"left", "right", "top", "bottom", "center", "0", "0px", "25%", "-10px",
-		"left top", "center center", "right 10px", "25% 75%", "top left",
+		"left top", "center center", "center 10px", "10px center", "right 10px", "25% 75%", "top left",
 		"left 10px top", "top 10px left", "right 10px bottom 20px",
 		"bottom 5% right 12px", "left, center", "left top, right bottom",
 		"center /* x */, bottom",
