@@ -195,7 +195,7 @@ The phase tests verify selected mark/gap pixels. This additional invariant check
 
 ### Stage 1734 — Verify clipped translucent fractional dash/dot symmetry
 
-**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+**Status: VERIFIED BY USER-REPORTED FULL-SUITE PASS.**
 
 - [x] Record the user's full-suite pass for Stage 1733; no rerun is needed.
 - [x] Extend opposite-side symmetry fixtures for dashed and dotted borders with translucent colors and fractional clips.
@@ -206,6 +206,20 @@ The phase tests verify selected mark/gap pixels. This additional invariant check
 - [x] Work directly on `main`; ignore CI results completely.
 
 This adds compositing and sample-level clipping to the symmetry invariant. It checks that alpha coverage remains identical across opposite sides when fractional clipping trims the dashed/dotted raster output.
+
+### Stage 1735 — Verify fractional dashed-border thickness coverage
+
+**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+
+- [x] Record the user's full-suite pass for Stage 1734; no rerun is needed.
+- [x] Add fractional dashed-border thickness cases at 0.5px and 1.5px.
+- [x] Cover horizontal and vertical strips, including opposite sides.
+- [x] Assert exact 4×4 subpixel coverage and ensure fractional clips do not paint adjacent pixels.
+- [x] Keep the cases in the existing `raster_test.go`; no new test file or production change.
+- [ ] User-local full-suite validation with `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore CI results completely.
+
+The existing fractional-thickness regression exercises dotted borders only. This increment closes the corresponding dashed-border gap and checks both half-pixel and one-and-a-half-pixel strips in both orientations.
 
 ## Milestone 5 — JavaScript runtime
 
