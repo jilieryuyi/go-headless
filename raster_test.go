@@ -2587,3 +2587,48 @@ func TestParseRasterRGBColorSpacesExtendedRangeClipping(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZColorSpacesExtendedRangeClipping verifies that finite
+// extended-range XYZ inputs are converted and clipped safely for both D65
+// aliases and the D50-adapted path.
+func TestParseRasterXYZColorSpacesExtendedRangeClipping(t *testing.T) {
+	cases := []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"positive-x", "10 0 0", color.RGBA{R: 255, B: 197, A: 255}},
+		{"positive-y", "0 10 0", color.RGBA{G: 255, A: 255}},
+		{"positive-z", "0 0 10", color.RGBA{G: 173, B: 255, A: 255}},
+		{"negative-x", "-10 0 0", color.RGBA{G: 255, A: 255}},
+		{"negative-y", "0 -10 0", color.RGBA{R: 255, B: 255, A: 255}},
+		{"negative-z", "0 0 -10", color.RGBA{R: 255, A: 255}},
+		{"all-high", "10 10 10", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"all-negative", "-10 -10 -10", color.RGBA{A: 255}},
+	}
+	for _, space := range []string{"xyz", "xyz-d65", "xyz-d50"} {
+		t.Run(space, func(t *testing.T) {
+			for _, tc := range cases {
+				t.Run(tc.name, func(t *testing.T) {
+					input := "color(" + space + " " + tc.input + ")"
+					got, err := parseRasterColor(input)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", input, err)
+					}
+					want := tc.want
+					if space == "xyz-d50" {
+						switch tc.name {
+						case "positive-x":
+							want = color.RGBA{R: 255, B: 221, A: 255}
+						case "positive-z":
+							want = color.RGBA{G: 156, B: 255, A: 255}
+						}
+					}
+					if got != want {
+						t.Errorf("parseRasterColor(%q) = %#v, want %#v", input, got, want)
+					}
+				})
+			}
+		})
+	}
+}
