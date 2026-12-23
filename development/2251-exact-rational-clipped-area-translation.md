@@ -10,7 +10,7 @@ Reduce intermediate rational arithmetic in the exact-area fallback without chang
 
 ## Planned work
 
-- [ ] Translate each exact polygon vertex by the first vertex before the shoelace accumulation.
+- [x] Translate each exact polygon vertex by the first vertex before the shoelace accumulation.
 - [ ] Keep all translated coordinates as `big.Rat`; do not convert intersections to float64 before area accumulation.
 - [ ] Preserve zero-area handling and saturation at normalized coverage 1.
 - [ ] Add regression cases to the existing `raster_test.go` for large common offsets, reversed winding, and cyclic vertex rotations.
@@ -25,4 +25,4 @@ Reduce intermediate rational arithmetic in the exact-area fallback without chang
 
 ## Status
 
-Queued after the user-reported full-suite pass for the preceding raster clipping stage. No implementation or validation is claimed in this record.
+Implementation committed as `ad7439b6c870fbecf9d5269f0482478233e0f5a0`. Focused and full local validation are pending; no test pass is claimed.
