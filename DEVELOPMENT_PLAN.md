@@ -15227,6 +15227,19 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Use the existing 4×4 sample grid when solid border geometry or its clip has fractional edges.
 - [x] Apply half-open rectangle and clip tests per sample, then scale premultiplied source color by geometric coverage before source-over compositing.
 - [x] Add grouped half-pixel strip, fractional clip, and quarter-area regressions to `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; CI failures do not block continued development.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2199 — Antialias fractional dashed and dotted border strips (2026-12-24)
+
+- [x] Preserve the integer-aligned pixel-center path and its existing pattern phase.
+- [x] Sample fractional dashed/dotted geometry and clips on the shared 4×4 grid.
+- [x] Evaluate dash/dot phase and perpendicular dot thickness at each covered sample.
+- [x] Scale premultiplied source color by geometric/pattern coverage before source-over compositing.
+- [x] Add grouped half-pixel dashed/dotted strip and fractional-clip regressions to `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; CI failures do not block continued development.
 
