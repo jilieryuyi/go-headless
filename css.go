@@ -39,7 +39,7 @@ func (s ComputedStyle) Properties() map[string]string {
 
 type cssDeclaration struct { value string; important bool; order int }
 type cssSelector struct { parts []string; combinators []byte; namespaces map[string]string; defaultNamespace *string }
-type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; namespaces map[string]string; defaultNamespace *string }
+type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; namespaces map[string]string; defaultNamespace *string; sourceURL *neturl.URL }
 type cssSpecificity struct {
 	inline int
 	ids int
@@ -55,7 +55,7 @@ func (s cssSpecificity) compare(other cssSpecificity) int {
 	return 0
 }
 
-type cssCandidate struct { value string; important bool; specificity cssSpecificity; order int; declarationOrder int }
+type cssCandidate struct { value string; important bool; specificity cssSpecificity; order int; declarationOrder int; sourceURL *neturl.URL }
 
 // initialCSSValues contains initial values for the CSS properties whose
 // defaults are modeled by this package. Unknown properties remain absent.
@@ -128,13 +128,17 @@ func collectCSSRules(document *Document) []cssRule {
 				rules = append(rules, parseCSS(source.String(), len(rules))...)
 			}
 		case "link":
+			baseURL := document.stylesheetBaseURLs[node]
 			if parsed, ok := document.parsedStyleSheets[node]; ok {
 				for _, rule := range parsed {
 					rule.order += len(rules)
+					rule.sourceURL = cloneURL(baseURL)
 					rules = append(rules, rule)
 				}
 			} else if source, ok := document.externalStyleSheets[node]; ok {
-				rules = append(rules, parseCSS(source, len(rules))...)
+				parsedRules := parseCSS(source, len(rules))
+				for index := range parsedRules { parsedRules[index].sourceURL = cloneURL(baseURL) }
+				rules = append(rules, parsedRules...)
 			}
 		}
 	})
@@ -4581,6 +4585,38 @@ func maxCSSSelectorListSpecificityFromRelative(source string) cssSpecificity {
 		}
 	}
 	return maximum
+}
+
+// computedCSSPropertyBaseURL returns the stylesheet URL of the winning direct
+// declaration for a non-inherited property. Inline declarations use the
+// document fallback URL. This keeps relative url() references anchored to the
+// stylesheet that authored the winning background-image value.
+func computedCSSPropertyBaseURL(node *xhtml.Node, rules []cssRule, property string) *neturl.URL {
+	if node == nil { return nil }
+	candidates := make(map[string]cssCandidate)
+	for _, rule := range rules {
+		for _, selector := range rule.selectors {
+			if !selector.matches(node) { continue }
+			specificity := selectorSpecificity(selector)
+			if declaration, ok := rule.declarations[property]; ok {
+				applyCandidate(candidates, property, cssCandidate{
+					value: declaration.value, important: declaration.important,
+					specificity: specificity, order: rule.order,
+					declarationOrder: declaration.order, sourceURL: rule.sourceURL,
+				})
+			}
+		}
+	}
+	if inline := attribute(node, "style"); inline != "" {
+		if declaration, ok := parseCSSDeclarations(inline)[property]; ok {
+			applyCandidate(candidates, property, cssCandidate{
+				value: declaration.value, important: declaration.important,
+				specificity: cssSpecificity{inline: 1}, order: int(^uint(0)>>1),
+				declarationOrder: declaration.order,
+			})
+		}
+	}
+	return candidates[property].sourceURL
 }
 
 func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
