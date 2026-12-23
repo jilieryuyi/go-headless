@@ -706,74 +706,9 @@ func splitCSSMediaList(raw string) ([]string, bool) {
 // splitCSSMediaAnd splits top-level "and" operators while ignoring CSS
 // strings, escapes, comments, and nested feature parentheses.
 func splitCSSMediaAnd(raw string) []string {
-	// Conjunction splitting is intentionally tolerant of an unmatched opening
-	// parenthesis in the final segment. Earlier top-level separators are still
-	// meaningful to callers that inspect the split, while media evaluation
-	// separately rejects the malformed query.
-	parts := make([]string, 0, 2)
-	start, depth := 0, 0
-	var quote byte
-	previousWhitespace := false
-	for i := 0; i < len(raw); i++ {
-		ch := raw[i]
-		if ch == '\\' {
-			next := consumeCSSEscape(raw, i)
-			if next <= i+1 || next > len(raw) {
-				return []string{raw}
-			}
-			i = next - 1
-			// Escaped newlines and the optional whitespace terminating a
-			// hexadecimal escape are consumed by the escape, not token
-			// separators for a following media-type conjunction.
-			previousWhitespace = false
-			continue
-		}
-		if quote != 0 {
-			if ch == quote {
-				quote = 0
-			} else if ch == '\n' || ch == '\r' || ch == '\f' {
-				return []string{raw}
-			}
-			continue
-		}
-		if next, comment := skipCSSComment(raw, i); comment {
-			if next < 2 || raw[next-2:next] != "*/" {
-				return nil, false
-			}
-			// CSS comments are removed before tokenization. Preserve any
-			// real whitespace immediately before the comment.
-			i = next - 1
-			continue
-		}
-		if ch == '"' || ch == '\'' {
-			quote = ch
-			previousWhitespace = false
-			continue
-		}
-		switch ch {
-		case '(':
-			depth++
-		case ')':
-			if depth == 0 {
-				return []string{raw}
-			}
-			depth--
-		}
-		if depth != 0 {
-			continue
-		}
-		if i+3 <= len(raw) && raw[i:i+3] == "and" &&
-			(i == 0 || isCSSMediaWhitespace(raw[i-1])) &&
-			(i+3 == len(raw) || isCSSMediaWhitespace(raw[i+3])) {
-			parts = append(parts, strings.TrimSpace(raw[start:i]))
-			start = i + 3
-			i += 2
-		}
-	}
-	if quote != 0 {
-		return []string{raw}
-	}
-	parts = append(parts, strings.TrimSpace(raw[start:]))
+	// Reuse the shared CSS-aware scanner. It preserves separators found before
+	// a malformed trailing group while reporting invalidity to strict callers.
+	parts, _ := splitCSSMediaTopLevel(raw, "and")
 	return parts
 }
 
