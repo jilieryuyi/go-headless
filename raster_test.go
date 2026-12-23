@@ -6816,11 +6816,9 @@ func TestClipRasterPolygonAxisHandlesBoundaryVerticesAndDegeneratePolygons(t *te
 			point.X, point.Y = point.Y, point.X
 		}
 		if !keepGreater {
-			if axis == 0 {
-				point.X = -point.X
-			} else {
-				point.Y = -point.Y
-			}
+			// Axis 1 is swapped into X above, so X is the selected
+			// clipping coordinate for both axis cases here.
+			point.X = -point.X
 		}
 		return point
 	}
