@@ -3589,8 +3589,10 @@ func TestRasterizeDashedAndDottedBorders(t *testing.T) {
   {
    name:"horizontal dotted segment narrower than border",
    command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:2,Height:4},Color:"purple",BorderStyle:"dotted",BorderSide:"top"},
-   painted:[]image.Point{{0,0},{1,3}},
-   clear:[]image.Point{},
+   // The circular dot is centered at (2,2) with radius 2. The
+   // center of pixel (0,0) lies just outside that circle.
+   painted:[]image.Point{{1,3}},
+   clear:[]image.Point{{0,0}},
   },
   {
    name:"vertical dotted segment narrower than border",
