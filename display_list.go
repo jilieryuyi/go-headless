@@ -17,9 +17,8 @@ const (
 	// PaintBackground fills an element's background painting area selected by
 	// background-clip.
 	PaintBackground PaintCommandKind = "background"
-	// PaintBorder paints one solid border edge. Dashed, dotted, double,
-	// groove, ridge, inset, and outset styles are retained as metadata but
-	// are not rasterized by the first backend.
+	// PaintBorder paints one CSS border edge. The raster backend currently
+	// supports solid, dashed, dotted, and double styles.
 	PaintBorder PaintCommandKind = "border"
 	// PaintText emits one shaped text cluster at its measured baseline.
 	PaintText PaintCommandKind = "text"
@@ -280,6 +279,7 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		color := strings.TrimSpace(style["border-"+side+"-color"])
 		if color == "" || strings.EqualFold(color, "currentcolor") {
 			color = strings.TrimSpace(style["color"])
+			if color == "" { color = "black" }
 		}
 		list.Items = append(list.Items, PaintCommand{
 			Kind: PaintBorder,
