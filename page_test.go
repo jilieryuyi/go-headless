@@ -11424,3 +11424,98 @@ func TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff(t *testing.T) {
 		t.Fatal("Close did not return after active request finished")
 	}
 }
+
+// TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff verifies shutdown releases every caller queued on the unbuffered
+// request handoff while the owner is busy with an in-flight callback.
+func TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff(t *testing.T) {
+	const queuedRequests = 16
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 79, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 79, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	var callbackCalls atomic.Int32
+	started := make(chan struct{}, queuedRequests)
+	results := make(chan error, queuedRequests)
+	for i := 0; i < queuedRequests; i++ {
+		go func() {
+			started <- struct{}{}
+			_, requestErr := owner.doForGeneration(context.Background(), 79, func(*headlessjs.Runtime) (any, error) {
+				callbackCalls.Add(1)
+				return "unexpected", nil
+			})
+			results <- requestErr
+		}()
+	}
+	for i := 0; i < queuedRequests; i++ {
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			t.Fatalf("only %d of %d queued request callers started", i, queuedRequests)
+		}
+	}
+	// The active callback prevents the owner from receiving any of these
+	// unbuffered handoffs; let all callers enter their select before shutdown.
+	time.Sleep(25 * time.Millisecond)
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not publish shutdown")
+	}
+
+	for i := 0; i < queuedRequests; i++ {
+		select {
+		case requestErr := <-results:
+			if !errors.Is(requestErr, errPageRuntimeOwnerClosed) {
+				t.Fatalf("queued request %d error = %v, want owner closed", i+1, requestErr)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("queued request %d did not return after shutdown", i+1)
+		}
+	}
+	if got := callbackCalls.Load(); got != 0 {
+		t.Fatalf("queued request callbacks executed = %d, want 0", got)
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request error = %v, want nil", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not return after active request finished")
+	}
+}
