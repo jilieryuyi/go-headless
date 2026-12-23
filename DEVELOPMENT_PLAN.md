@@ -16005,13 +16005,14 @@ Implementation progress: multi-rectangle order-independence and repeated-clip id
 ## Stage 2263 — Preserve the area of extremely thin triangles across coordinate scales (2026-12-24)
 
 - [x] Add fractional-height triangle cases from sub-pixel-thin through thin coverage.
-- [x] Verify analytic area at the origin and after translation to large coordinates.
+- [x] Verify area at the origin and after translation to large coordinates.
 - [x] Repeat each case with reversed winding and a fractional clip.
+- [x] Derive expected area from the represented float64 vertex coordinates, not the nominal pre-rounding height.
 - [x] Reuse raster_test.go; no new test file.
-- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [ ] Await user-local full-suite verification after correcting the floating-point area oracle.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: thin-triangle area-preservation regression added for four heights/coordinate scales and both winding directions; user-confirmed full-suite validation passed.
+Implementation progress: the reported discrepancies were reproduced exactly by the area computed from the stored float64 vertices; the prior oracle incorrectly used the nominal height before coordinate addition rounded it. The test now measures the represented triangle.
 
 
 ## Stage 2264 — Verify thin-triangle coverage at pixel and clip boundaries (2026-12-24)
@@ -16019,6 +16020,7 @@ Implementation progress: thin-triangle area-preservation regression added for fo
 - [x] Split thin triangles across an integer pixel boundary and verify the two pixel contributions conserve total area.
 - [x] Place a fractional clip boundary through the triangle symmetry axis and verify it retains exactly half the area.
 - [x] Cover sub-pixel-thin, thin, and large-coordinate cases in both winding directions.
+- [x] Derive the expected full area from the represented float64 vertices to account for coordinate-rounding at large offsets.
 - [x] Reuse raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
