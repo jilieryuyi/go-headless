@@ -166,3 +166,6 @@ Text extraction for the next rendering stage is available through `Document.Text
 
 
 The initial inline text preprocessing step is available through `FormatTextRuns()`: it models the common `white-space` modes, cross-run collapsible whitespace, and preserved segment breaks. It does not measure glyphs or construct lines.
+
+
+The text shaping boundary is defined by `TextShaper` and `ShapedText` in `text_metrics.go`. A backend must provide shaped clusters, measured advances, legal break opportunities, and font ascent/descent/line-gap metrics. `ResolveTextLineHeight()` supports `normal`, unitless multipliers, and px values. No concrete font backend or text renderer is included yet.
