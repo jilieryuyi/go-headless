@@ -14826,3 +14826,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2163 — Refresh unsupported border-style regression (2026-12-23)
+
+- [x] Keep dotted marks centered at half-width offsets; current main implementation uses circular marks with a two-width period.
+- [x] Change the unsupported-style regression from `double` to `groove`, because `double` is a supported renderer style.
+- [x] Confirm the parent paint-order assertion on main expects the explicitly declared blue border.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
