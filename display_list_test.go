@@ -1324,7 +1324,9 @@ background-size:1px 1px,2px 1px}
 	// back image, then front image. draw.Over also checks alpha accumulation.
 	want := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	draw.Draw(want, want.Bounds(), &image.Uniform{C: color.RGBA{G: 255, A: 255}}, image.Point{}, draw.Src)
-	draw.Draw(want, image.Rect(0, 0, 2, 1), back, image.Point{}, draw.Over)
+	for x := 0; x < 2; x++ {
+		draw.Draw(want, image.Rect(x, 0, x+1, 1), back, image.Point{}, draw.Over)
+	}
 	draw.Draw(want, image.Rect(0, 0, 1, 1), front, image.Point{}, draw.Over)
 	for x := 0; x < 2; x++ {
 		got := color.RGBAModel.Convert(pixels.At(x, 0)).(color.RGBA)
