@@ -22,6 +22,6 @@ No new test file was added.
 - [x] Add grouped monotonicity regression.
 - [x] Update `DEVELOPMENT_PLAN.md`.
 - [x] Commit directly to `main`; CI is ignored.
-- [ ] Await user-local validation: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reported the full `go test ./... -count=1 -v -timeout 300s` suite passed.
 
-Implementation progress: 100%; validation pending.
+Implementation progress: 100%; validation passed in the user-reported full suite.
