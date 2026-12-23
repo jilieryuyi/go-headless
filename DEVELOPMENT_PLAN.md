@@ -9002,6 +9002,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve existing feature-level `not` semantics and query-modifier behavior for media types.
 - [x] Validate the entire nested operand before inversion; malformed or unknown-feature operands must not become matches through negation.
 - [x] Add matching, non-matching, unknown-feature, and mixed-operator regression cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1809 — Verify the `only` media-query modifier (2026-12-23)
+
+- [x] Audit the existing modifier handling: `only` qualifies a recognized media type and is not valid before a feature-only query.
+- [x] Add regression coverage for `only screen`, `only print`, `only all`, uppercase keywords, media-type conjunctions, and invalid/missing/unknown media types.
+- [x] Keep all cases in the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
