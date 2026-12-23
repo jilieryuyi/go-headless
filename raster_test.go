@@ -2,6 +2,8 @@ package goheadless
 
 import (
  "bytes"
+ "fmt"
+ "strings"
  "image/color"
  "image"
  "errors"
