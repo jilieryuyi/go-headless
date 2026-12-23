@@ -3580,6 +3580,12 @@ func TestRasterizeDashedAndDottedBorders(t *testing.T) {
    painted:[]image.Point{{0,3},{1,4},{4,3},{5,4}},
    clear:[]image.Point{{2,3},{3,4},{6,3},{7,4}},
   },
+  {
+   name:"vertical dotted",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{X:3,Width:2,Height:8},Color:"green",BorderStyle:"dotted",BorderSide:"left"},
+   painted:[]image.Point{{3,0},{4,1},{3,4},{4,5}},
+   clear:[]image.Point{{3,2},{4,3},{3,6},{4,7}},
+  },
  }
  for _,tc:=range tests {
   t.Run(tc.name,func(t *testing.T){
