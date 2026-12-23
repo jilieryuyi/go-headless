@@ -973,6 +973,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "reduce" || value == "no-preference"
 		case "prefers-reduced-data":
 			return value == "reduce" || value == "no-preference"
+		case "light-level":
+			return value == "dim" || value == "normal" || value == "washed"
 		case "color-gamut", "video-color-gamut":
 			return value == "srgb" || value == "p3" || value == "rec2020"
 		case "dynamic-range", "video-dynamic-range":
@@ -1187,6 +1189,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if name == "prefers-reduced-data" {
 			return value == "no-preference"
+		}
+		// No ambient-light sensor is modeled. Use the conventional normal
+		// environment as a deterministic baseline.
+		if name == "light-level" {
+			return value == "normal"
 		}
 		// The renderer raster output is limited to the sRGB gamut.
 		// Wider P3 and Rec. 2020 output capabilities are not advertised.
