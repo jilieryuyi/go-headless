@@ -2998,3 +2998,47 @@ func TestParseRasterXYZD50SecondaryPrimariesScaled(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterPerceptualNeutralGrayQuantization verifies that neutral
+// sRGB gray levels round-trip through Lab/LCH and OKLab/OKLCH with bounded
+// 8-bit quantization error across the full channel range.
+func TestParseRasterPerceptualNeutralGrayQuantization(t *testing.T) {
+	labCurve := func(value float64) float64 {
+		if value > 216.0/24389.0 {
+			return math.Cbrt(value)
+		}
+		return value*(841.0/108.0) + 4.0/29.0
+	}
+	for gray := 0; gray <= 255; gray++ {
+		encoded := float64(gray) / 255
+		linear := encoded / 12.92
+		if encoded > 0.04045 {
+			linear = math.Pow((encoded+0.055)/1.055, 2.4)
+		}
+		labLightness := 116*labCurve(linear) - 16
+		okLightness := math.Cbrt(linear)
+		inputs := []string{
+			fmt.Sprintf("lab(%.12f 0 0)", labLightness),
+			fmt.Sprintf("lch(%.12f 0 137deg)", labLightness),
+			fmt.Sprintf("oklab(%.12f 0 0)", okLightness),
+			fmt.Sprintf("oklch(%.12f 0 271deg)", okLightness),
+		}
+		for _, input := range inputs {
+			got, err := parseRasterColor(input)
+			if err != nil {
+				t.Fatalf("gray %d: parseRasterColor(%q): %v", gray, input, err)
+			}
+			for channel, actual := range []uint8{got.R, got.G, got.B} {
+				delta := int(actual) - gray
+				if delta < -1 || delta > 1 {
+					t.Errorf("gray %d via %q channel %d = %d, want %d (±1); full color %#v",
+						gray, input, channel, actual, gray, got)
+				}
+			}
+			if got.A != 255 {
+				t.Errorf("gray %d via %q alpha = %d, want 255", gray, input, got.A)
+			}
+		}
+	}
+}
+
