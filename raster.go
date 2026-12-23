@@ -359,7 +359,19 @@ func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, kee
 		// avoids overflowing (to-from) for finite endpoints with large opposite
 		// signs, while assigning the clipped coordinate exactly to its plane.
 		other := func(fromValue, toValue float64) float64 {
-			return fromValue*(1-t) + toValue*t
+			value := fromValue*(1-t) + toValue*t
+			// A convex combination must remain within its endpoint interval.
+			// Floating-point rounding can violate that property by one ULP,
+			// which can move a previously clipped coordinate outside an earlier
+			// clipping plane during a later axis pass.
+			minimum, maximum := math.Min(fromValue, toValue), math.Max(fromValue, toValue)
+			if value < minimum {
+				return minimum
+			}
+			if value > maximum {
+				return maximum
+			}
+			return value
 		}
 		if axis == 0 {
 			return PaintPoint{X: boundary, Y: other(from.Y, to.Y)}
