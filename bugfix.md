@@ -5626,3 +5626,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Cause:** Those test cases contradicted CSS color alpha semantics and the newly shared parser behavior: finite alpha values are clamped to the valid interval rather than rejected.
 - **Fix:** Remove only the out-of-range alpha examples from malformed-input rejection tables; retain rejection coverage for missing alpha, duplicate separators, malformed components, and invalid color channels. Add integration tests proving lower/upper clamping across HSL, Lab, LCH, OKLab, OKLCH, and `color()`.
 - **Status:** Test corrections and integration regressions committed to `main`; awaiting user-local test verification.
+
+
+## Bugfix 2076 — Empty-block cleanup erased intrinsic image height (2026-12-23)
+
+- Failures: TestLayoutInlineImageUsesIntrinsicDimensions returned an 80x0 content box instead of 80x40; TestLayoutInlineImagePreservesAspectRatioForCSSWidth returned 40x0 instead of 40x20.
+- Root cause: layoutBlock correctly derived image width and intrinsic/aspect-ratio height. Its final empty-block cleanup then called emptyBlockSubtree, which considered any childless element with no vertical edges empty. An img is a replaced element whose content is intrinsic, not an empty block.
+- Fix: Make emptyBlockSubtree reject replaced image elements before inspecting descendants. This preserves decoded intrinsic height and CSS-scaled aspect-ratio height without changing ordinary empty-block margin collapse.
+- Coverage: Reuse the existing two regressions in layout_test.go; no new test file.
+- Status: Fix committed to main; awaiting user-local focused and full-suite verification.
+- CI: Ignored completely.
