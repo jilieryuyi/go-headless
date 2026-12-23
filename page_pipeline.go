@@ -735,7 +735,14 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 				identifierStart--
 			}
 			if identifierStart < i {
-				if mediaType, ok := decodeCSSIdentifier(raw[identifierStart:i]); ok && isCSSMediaType(strings.ToLower(mediaType)) {
+				mediaTypeToken := strings.ToLower(raw[identifierStart:i])
+				isMediaType := isCSSMediaType(mediaTypeToken)
+				if !isMediaType {
+					if decoded, ok := decodeCSSIdentifier(raw[identifierStart:i]); ok {
+						isMediaType = isCSSMediaType(strings.ToLower(decoded))
+					}
+				}
+				if isMediaType {
 					operatorStart := next
 					for operatorStart < len(raw) {
 						commentEnd, anotherComment := skipCSSComment(raw, operatorStart)
