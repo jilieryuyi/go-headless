@@ -15907,5 +15907,15 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify exactly `maxCSSImportCount` sibling imports are accepted.
 - [x] Assert the expected number of stylesheet requests at both boundaries.
 - [x] Keep boundary cases in the existing `TestNavigateCSSImportFailuresAndLimits` test; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reported full-suite verification passed (2026-12-23). CI ignored.
 - [Stage 1802 record](development/1802-css-import-resource-limit-boundaries.md)
+
+
+### Stage 1803 — Shared CSS import cache across top-level stylesheets (2026-12-23)
+
+- [x] Add coverage for two top-level stylesheets importing the same absolute URL.
+- [x] Assert the shared imported resource is fetched once.
+- [x] Assert imported rules remain effective in both cascade positions.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [Stage 1803 record](development/1803-shared-css-import-cache-across-stylesheets.md)
