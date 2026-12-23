@@ -15114,6 +15114,17 @@ Implementation progress: 100%; validation: pending user confirmation.
 - [x] Use translucent color so the regression detects both coverage changes and accidental duplicate compositing.
 - [x] Compare complete raster pixel buffers against the reference ordering.
 - [x] Reuse the existing `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user confirmation.
+
+
+## Stage 2190 — Verify degenerate solid border-corner triangles paint nothing (2026-12-24)
+
+- [x] Cover horizontal and vertical collinear vertices, repeated vertices, and near-zero-area geometry.
+- [x] Assert every output pixel remains transparent for each degenerate triangle.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production behavior change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
