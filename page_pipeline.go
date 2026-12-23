@@ -704,7 +704,8 @@ func isCSSMediaWhitespace(ch byte) bool {
 
 func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
-	body := strings.TrimSpace(raw[1:len(raw)-1])
+	// Media feature names and keyword values are ASCII case-insensitive.
+	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		if name == "orientation" {
