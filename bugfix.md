@@ -5134,3 +5134,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** Awaiting user focused/full test results; no pass claimed.
 - **CI:** Ignored completely.
 - **Production commit:** `ed5736ddf1a575288d9b252885d8a153a4eff6ba`.
+
+
+### BF-192 — Comments erased the closing-parenthesis boundary before media operators
+
+- **Reported failures:** The two nested comment-separated `and`/`or` cases from `TestCSSViewportNestedMediaConditionOperatorPrecedence` continued to fail after the initial parenthesis-boundary fix.
+- **Root cause:** The media scanner skipped comment bytes but determined the left operator boundary from `raw[i-1]`. When a comment immediately followed a closing parenthesis, the byte immediately before the operator was the comment's `/`, not the preceding `)`; the valid boundary was therefore lost.
+- **Fix:** Track the previous significant non-comment byte and use it when recognizing a closing-parenthesis boundary. Keep comments token-neutral and do not synthesize whitespace.
+- **Related fixture correction:** `screen/*, print */and ...` removes to `screenand ...`, which is not a valid media-type/operator boundary. The comma-in-comment test now uses whitespace around the comment to test list splitting independently.
+- **Validation:** Awaiting user focused/full test results; no pass claimed.
+- **CI:** Ignored completely.
+- **Production commit:** `2a8f54e5f2a2dd43f376c4f18d6c27a16ee10363`.
