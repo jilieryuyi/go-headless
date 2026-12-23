@@ -209,7 +209,7 @@ This adds compositing and sample-level clipping to the symmetry invariant. It ch
 
 ### Stage 1735 — Verify fractional dashed-border thickness coverage
 
-**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+**Status: VERIFIED BY USER-REPORTED FULL-SUITE PASS.**
 
 - [x] Record the user's full-suite pass for Stage 1734; no rerun is needed.
 - [x] Add fractional dashed-border thickness cases at 0.5px and 1.5px.
@@ -220,6 +220,20 @@ This adds compositing and sample-level clipping to the symmetry invariant. It ch
 - [x] Work directly on `main`; ignore CI results completely.
 
 The existing fractional-thickness regression exercises dotted borders only. This increment closes the corresponding dashed-border gap and checks both half-pixel and one-and-a-half-pixel strips in both orientations.
+
+### Stage 1736 — Verify fractional dotted-thickness symmetry
+
+**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+
+- [x] Record the user's full-suite pass for Stage 1735; no rerun is needed.
+- [x] Compare opposite-side dotted output at 0.5px and 1.5px thicknesses.
+- [x] Cover top/bottom and left/right orientations with fractional clipping.
+- [x] Compare every pixel in the complete 6×6 raster output.
+- [x] Keep the regression in the existing `raster_test.go`; no new test file or production change.
+- [ ] User-local full-suite validation with `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore CI results completely.
+
+This complements Stage 1735's dashed-thickness coverage and the existing single-case dotted coverage assertion. It checks that fractional dotted geometry and clipping remain symmetric for both thin and thicker strips.
 
 ## Milestone 5 — JavaScript runtime
 
