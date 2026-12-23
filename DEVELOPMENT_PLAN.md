@@ -15240,6 +15240,19 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Evaluate dash/dot phase and perpendicular dot thickness at each covered sample.
 - [x] Scale premultiplied source color by geometric/pattern coverage before source-over compositing.
 - [x] Add grouped half-pixel dashed/dotted strip and fractional-clip regressions to `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; CI failures do not block continued development.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2200 — Antialias fractional double and bevel border strips (2026-12-24)
+
+- [x] Sample fractional double, groove, ridge, inset, and outset geometry and clips on the shared 4×4 grid.
+- [x] Evaluate double-line bands and bevel shade regions at each covered sample.
+- [x] Aggregate mutually exclusive dark/light sample colors into one premultiplied pixel before source-over compositing, avoiding intra-command shade overdraw.
+- [x] Preserve existing integer-aligned raster paths.
+- [x] Add grouped fractional-clip coverage regressions for all five styles to `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; CI failures do not block continued development.
 
