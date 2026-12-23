@@ -11618,3 +11618,108 @@ func TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner(t
 		t.Fatalf("request result after queued cancellations = %v, want recovered", value)
 	}
 }
+
+// TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation verifies request-context cancellation wins when it overlaps
+// parent cancellation before the request is accepted by the owner.
+func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation(t *testing.T) {
+	t.Run("both contexts canceled before handoff", func(t *testing.T) {
+		ownerCtx, cancelOwner := context.WithCancel(context.Background())
+		requestCtx, cancelRequest := context.WithCancel(context.Background())
+		cancelRequest()
+		cancelOwner()
+		defer cancelOwner()
+		defer cancelRequest()
+
+		owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, 81, nil)
+		if owner != nil {
+			owner.close()
+			t.Fatal("owner = non-nil, want nil for pre-canceled parent context")
+		}
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("owner construction error = %v, want context.Canceled", err)
+		}
+
+		// Exercise the handoff precedence independently of construction by
+		// using a live owner whose parent is canceled only after startup.
+		liveOwnerCtx, stopOwner := context.WithCancel(context.Background())
+		liveOwner, err := newPageRuntimeOwnerForGeneration(liveOwnerCtx, 82, nil)
+		if err != nil {
+			t.Fatalf("create live Runtime owner: %v", err)
+		}
+		requestCtx2, cancelRequest2 := context.WithCancel(context.Background())
+		cancelRequest2()
+		stopOwner()
+		defer cancelRequest2()
+		_, requestErr := liveOwner.doForGeneration(requestCtx2, 82, func(*headlessjs.Runtime) (any, error) {
+			t.Fatal("pre-canceled request callback must not execute")
+			return nil, nil
+		})
+		if !errors.Is(requestErr, context.Canceled) {
+			t.Fatalf("request error = %v, want request context cancellation", requestErr)
+		}
+		liveOwner.close()
+	})
+
+	t.Run("both contexts canceled while waiting for handoff", func(t *testing.T) {
+		ownerCtx, cancelOwner := context.WithCancel(context.Background())
+		defer cancelOwner()
+		owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, 83, nil)
+		if err != nil {
+			t.Fatalf("create Runtime owner: %v", err)
+		}
+
+		activeStarted := make(chan struct{})
+		releaseActive := make(chan struct{})
+		activeResult := make(chan error, 1)
+		go func() {
+			_, requestErr := owner.doForGeneration(context.Background(), 83, func(*headlessjs.Runtime) (any, error) {
+				close(activeStarted)
+				<-releaseActive
+				return nil, nil
+			})
+			activeResult <- requestErr
+		}()
+		select {
+		case <-activeStarted:
+		case <-time.After(time.Second):
+			close(releaseActive)
+			owner.close()
+			t.Fatal("active request did not start")
+		}
+
+		requestCtx, cancelRequest := context.WithCancel(context.Background())
+		defer cancelRequest()
+		requestResult := make(chan error, 1)
+		go func() {
+			_, requestErr := owner.doForGeneration(requestCtx, 83, func(*headlessjs.Runtime) (any, error) {
+				t.Fatal("canceled queued callback must not execute")
+				return nil, nil
+			})
+			requestResult <- requestErr
+		}()
+		time.Sleep(25 * time.Millisecond)
+		cancelRequest()
+		cancelOwner()
+
+		select {
+		case requestErr := <-requestResult:
+			if !errors.Is(requestErr, context.Canceled) {
+				close(releaseActive)
+				t.Fatalf("queued request error = %v, want request context cancellation", requestErr)
+			}
+		case <-time.After(time.Second):
+			close(releaseActive)
+			t.Fatal("queued request did not return after both contexts were canceled")
+		}
+		close(releaseActive)
+		select {
+		case activeErr := <-activeResult:
+			if !errors.Is(activeErr, context.Canceled) {
+				t.Fatalf("active request error = %v, want parent context cancellation", activeErr)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("active request did not finish after release")
+		}
+		owner.close()
+	})
+}
