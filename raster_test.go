@@ -304,7 +304,7 @@ func TestParseRasterColorHWBFunction(t *testing.T) {
 		{name: "half white red", input: "hwb(0 50% 0%)", want: color.RGBA{R: 255, G: 128, B: 128, A: 255}},
 		{name: "half black red", input: "hwb(0 0% 50%)", want: color.RGBA{R: 128, A: 255}},
 		{name: "whiteness and blackness normalize to gray", input: "hwb(240 60% 60%)", want: color.RGBA{R: 128, G: 128, B: 128, A: 255}},
-		{name: "hue units and alpha", input: "hwb(0.5turn 0% 0% / 25%)", want: color.RGBA{B: 255, A: 64}},
+		{name: "hue units and alpha", input: "hwb(0.5turn 0% 0% / 25%)", want: color.RGBA{G: 255, B: 255, A: 64}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
