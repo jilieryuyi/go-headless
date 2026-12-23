@@ -966,6 +966,49 @@ func TestDocumentDisplayListAppliesCSSBackgroundRepeatModes(t *testing.T) {
 }
 
 
+// Every background-image layer has its own repeat, position and size values.
+// The display list stores back-to-front paint order while retaining the CSS
+// front-to-back layer-to-resource association.
+func TestDocumentDisplayListResolvesBackgroundPropertiesPerLayer(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		html,body{margin:0} #tile{width:10px;height:8px;
+		background-image:url('/front.png'),url('/back.png');
+		background-repeat:no-repeat,repeat-x;
+		background-position:left top,right bottom;
+		background-size:4px 2px,6px 3px}
+	</style></head><body><div id="tile"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node := doc.QuerySelector("#tile").node
+	front := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	back := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	doc.setBackgroundImageResource(node, front)
+	doc.setBackgroundImageResource(node, back)
+	list, err := doc.DisplayList(10, 8)
+	if err != nil { t.Fatal(err) }
+	var commands []PaintCommand
+	for _, item := range list.Items {
+		if item.Kind == PaintImage && item.TagName == "div" { commands = append(commands, item) }
+	}
+	if len(commands) != 2 { t.Fatalf("background image commands = %d, want 2", len(commands)) }
+	// Back layer is emitted first for back-to-front compositing.
+	backLayer, frontLayer := commands[0], commands[1]
+	if backLayer.Image != back || frontLayer.Image != front {
+		t.Fatalf("layer resource order = (%p,%p), want back %p then front %p", backLayer.Image, frontLayer.Image, back, front)
+	}
+	if backLayer.TileWidth != 6 || backLayer.TileHeight != 3 || backLayer.TileOffsetX != 4 || backLayer.TileOffsetY != 5 {
+		t.Errorf("back layer size/offset = (%v,%v)/(%v,%v), want (6,3)/(4,5)", backLayer.TileWidth, backLayer.TileHeight, backLayer.TileOffsetX, backLayer.TileOffsetY)
+	}
+	if !backLayer.RepeatX || backLayer.RepeatY {
+		t.Errorf("back layer repeat = (%v,%v), want (true,false)", backLayer.RepeatX, backLayer.RepeatY)
+	}
+	if frontLayer.TileWidth != 4 || frontLayer.TileHeight != 2 || frontLayer.TileOffsetX != 0 || frontLayer.TileOffsetY != 0 {
+		t.Errorf("front layer size/offset = (%v,%v)/(%v,%v), want (4,2)/(0,0)", frontLayer.TileWidth, frontLayer.TileHeight, frontLayer.TileOffsetX, frontLayer.TileOffsetY)
+	}
+	if frontLayer.RepeatX || frontLayer.RepeatY {
+		t.Errorf("front layer repeat = (%v,%v), want (false,false)", frontLayer.RepeatX, frontLayer.RepeatY)
+	}
+}
+
 // Cover and contain sizing must resolve against the selected background positioning area
 // and carry the centered crop/letterbox offset into the paint command.
 func TestDocumentDisplayListAppliesCSSBackgroundCoverAndContain(t *testing.T) {
