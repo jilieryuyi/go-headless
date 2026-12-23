@@ -789,7 +789,9 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		if (negated || negateFirstFeature) && len(parts) > 0 {
 			canEvaluate := true
 			for _, feature := range parts {
-				if !cssViewportFeatureCanEvaluate(strings.TrimSpace(feature), width, height) {
+				feature = strings.TrimSpace(feature)
+				if !cssViewportFeatureCanEvaluate(feature, width, height) ||
+					!cssViewportFeatureValueAvailable(feature, width, height) {
 					canEvaluate = false
 					break
 				}
@@ -804,6 +806,51 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 	return false
 }
 
+
+// cssViewportFeatureValueAvailable reports whether the current viewport
+// supplies the runtime value needed by a syntactically valid viewport feature.
+// This is intentionally separate from cssViewportFeatureCanEvaluate: an
+// unavailable value must not be turned into a match by a leading "not".
+func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
+	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
+		return false
+	}
+	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	body = cssViewportDeviceFeatureAlias(body)
+	feature := ""
+	if name, _, ok := strings.Cut(body, ":"); ok {
+		feature = strings.TrimSpace(name)
+	} else {
+		fields := strings.Fields(body)
+		switch len(fields) {
+		case 1:
+			feature = fields[0]
+		case 3:
+			if isCSSViewportComparisonOperator(fields[1]) {
+				if fields[0] == "width" || fields[0] == "height" || fields[0] == "aspect-ratio" {
+					feature = fields[0]
+				} else {
+					feature = fields[2]
+				}
+			}
+		case 5:
+			if isCSSViewportComparisonOperator(fields[1]) && isCSSViewportComparisonOperator(fields[3]) {
+				feature = fields[2]
+			}
+		}
+	}
+	feature = cssViewportDeviceFeatureAlias(feature)
+	switch feature {
+	case "width", "min-width", "max-width":
+		return width > 0
+	case "height", "min-height", "max-height":
+		return height > 0
+	case "aspect-ratio", "min-aspect-ratio", "max-aspect-ratio", "orientation":
+		return width > 0 && height > 0
+	default:
+		return true
+	}
+}
 
 // isCSSMediaType reports whether a media type is standardized or retained as
 // a legacy alias. Legacy types are valid query syntax even when this renderer
