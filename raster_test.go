@@ -7205,6 +7205,66 @@ func TestRasterTrianglePixelIntersectionAreaConservesFourQuadrants(t *testing.T)
 	}
 }
 
+// TestRasterTrianglePixelIntersectionAreaConservesTranslatedQuadrants verifies
+// that quadrant area additivity is stable when the complete geometry is shifted
+// to large positive and negative coordinates.
+func TestRasterTrianglePixelIntersectionAreaConservesTranslatedQuadrants(t *testing.T) {
+	const offset = float64(1 << 40)
+	quadrants := []struct {
+		name string
+		dx, dy float64
+		want float64
+	}{
+		{name: "lower-left", dx: 0, dy: 0, want: 0.25},
+		{name: "lower-right", dx: 0.5, dy: 0, want: 0.125},
+		{name: "upper-left", dx: 0, dy: 0.5, want: 0.125},
+		{name: "upper-right", dx: 0.5, dy: 0.5, want: 0},
+	}
+	for _, translation := range []struct {
+		name string
+		delta float64
+	}{
+		{name: "origin", delta: 0},
+		{name: "positive large", delta: offset},
+		{name: "negative large", delta: -offset},
+	} {
+		t.Run(translation.name, func(t *testing.T) {
+			delta := translation.delta
+			triangle := [3]PaintPoint{
+				{X: delta, Y: delta},
+				{X: delta + 1, Y: delta},
+				{X: delta, Y: delta + 1},
+			}
+			pixelX, pixelY := int(delta), int(delta)
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				total := 0.0
+				for _, quadrant := range quadrants {
+					clip := Rect{
+						X: delta + quadrant.dx, Y: delta + quadrant.dy,
+						Width: 0.5, Height: 0.5,
+					}
+					got := rasterTrianglePixelIntersectionArea(
+						points[0], points[1], points[2], pixelX, pixelY, clip, true,
+					)
+					if math.Abs(got-quadrant.want) > 1e-12 {
+						t.Errorf("reverse winding %v, %s: area = %.16g, want %.16g",
+							reverse, quadrant.name, got, quadrant.want)
+					}
+					total += got
+				}
+				if math.Abs(total-0.5) > 4e-12 {
+					t.Errorf("reverse winding %v: translated quadrant area = %.16g, want 0.5",
+						reverse, total)
+				}
+			}
+		})
+	}
+}
+
 // TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect checks
 // that translating the triangle, pixel, and external clip rectangle together
 // preserves the exact clipped area at large positive and negative coordinates.
