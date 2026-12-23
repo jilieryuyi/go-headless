@@ -16765,8 +16765,22 @@ Implementation progress: extends translation-invariance coverage beyond uniform 
 - [x] Verify each of the four unequal-area cells against analytic expectations.
 - [x] Verify partition-sum conservation and both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds asymmetric partitions instead of equal quadrants. The clipping grid uses a one-ULP-wide interval on one side and a two-ULP-wide interval on the other, with a different split ratio on Y. This makes the four expected cell areas unequal and exercises area conservation under mixed coordinate scales and winding directions. Verified by the user's subsequent successful full-suite run.
+
+
+## Stage 2320 — Verify vertex- and edge-aligned triangle partitions (2026-12-24)
+
+- [x] Add a right-triangle partition with exact binary-fraction clipping boundaries.
+- [x] Cover clip planes coincident with original triangle edges and vertices.
+- [x] Include redundant inclusive constraints on coincident outer edges.
+- [x] Verify all four analytically unequal cell areas and total area conservation.
+- [x] Check both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: adds asymmetric partitions instead of equal quadrants. The clipping grid uses a one-ULP-wide interval on one side and a two-ULP-wide interval on the other, with a different split ratio on Y. This makes the four expected cell areas unequal and exercises area conservation under mixed coordinate scales and winding directions.
+Implementation progress: adds a triangle-specific partition regression. The clipping grid intersects the triangle's axis-aligned edges and diagonal, while outer constraints deliberately coincide with original edges and vertices. Repeated inclusive constraints ensure boundary-coincident vertices are retained without losing or double-counting positive area.
 
