@@ -1,0 +1,107 @@
+package goheadless
+
+// InlineTextItemKind identifies a text item produced before line construction.
+type InlineTextItemKind uint8
+
+const (
+	// InlineTextContent contains text whose glyph advances are not measured yet.
+	InlineTextContent InlineTextItemKind = iota
+	// InlineTextHardBreak represents a preserved CSS segment break.
+	InlineTextHardBreak
+)
+
+// InlineTextItem is normalized inline content with its originating computed
+// style. AllowSoftWrap is false for white-space modes that prohibit soft wraps.
+type InlineTextItem struct {
+	Kind           InlineTextItemKind
+	Text           string
+	Style          TextStyle
+	AllowSoftWrap  bool
+}
+
+// FormatTextRuns applies the modeled CSS white-space preprocessing to DOM text
+// runs. It joins collapsible whitespace across adjacent DOM/style boundaries,
+// normalizes preserved CR/LF/FF segment breaks to hard-break items, and retains
+// source styles for emitted content. It does not perform line breaking,
+// shaping, glyph measurement, or line-box construction.
+func FormatTextRuns(runs []TextRun) []InlineTextItem {
+	var items []InlineTextItem
+	var pendingSpace bool
+	var pendingStyle TextStyle
+	var pendingWrap bool
+
+	appendContent := func(text string, style TextStyle, allowWrap bool) {
+		if text == "" {
+			return
+		}
+		if n := len(items); n > 0 && items[n-1].Kind == InlineTextContent &&
+			items[n-1].Style == style && items[n-1].AllowSoftWrap == allowWrap {
+			items[n-1].Text += text
+			return
+		}
+		items = append(items, InlineTextItem{
+			Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: allowWrap,
+		})
+	}
+	flushSpace := func() {
+		if pendingSpace {
+			appendContent(" ", pendingStyle, pendingWrap)
+			pendingSpace = false
+		}
+	}
+
+	for _, run := range runs {
+		mode := run.Style.WhiteSpace
+		if mode == "" {
+			mode = "normal"
+		}
+		mode = trimCSSWhitespace(mode)
+		allowWrap := mode != "nowrap" && mode != "pre"
+		collapseAll := mode == "normal" || mode == "nowrap" || mode == ""
+		collapseSpaces := collapseAll || mode == "pre-line"
+		preserveBreaks := mode == "pre" || mode == "pre-wrap" || mode == "pre-line" || mode == "break-spaces"
+
+		runes := []rune(run.Text)
+		for i := 0; i < len(runes); i++ {
+			r := runes[i]
+			isSegmentBreak := r == '\n' || r == '\r' || r == '\f'
+			if r == '\r' && i+1 < len(runes) && runes[i+1] == '\n' {
+				i++
+			}
+
+			if preserveBreaks && isSegmentBreak {
+				// CSS pre-line discards collapsible spaces immediately before
+				// a segment break; the line formatter handles line-edge trimming.
+				pendingSpace = false
+				items = append(items, InlineTextItem{
+					Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
+				})
+				continue
+			}
+			if collapseAll && isCSSInlineWhitespace(r) || collapseSpaces && (r == ' ' || r == '\t') {
+				if !pendingSpace {
+					pendingSpace = true
+					pendingStyle = run.Style
+					pendingWrap = allowWrap
+				}
+				continue
+			}
+			if collapseAll && isSegmentBreak {
+				if !pendingSpace {
+					pendingSpace = true
+					pendingStyle = run.Style
+					pendingWrap = allowWrap
+				}
+				continue
+			}
+			flushSpace()
+			appendContent(string(r), run.Style, allowWrap)
+		}
+	}
+	flushSpace()
+	return items
+}
+
+func isCSSInlineWhitespace(r rune) bool {
+	return r == ' ' || r == '\t' || r == '\n' || r == '\r' || r == '\f'
+}
