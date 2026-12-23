@@ -12375,3 +12375,68 @@ func TestNavigateStopsRedirectedCSSImportCycle(t *testing.T) {
 		t.Fatal("document did not commit after redirected CSS import cycle was skipped")
 	}
 }
+
+
+func TestNavigateEnforcesCSSImportDepthBoundary(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		deepest    int
+		wantErr    bool
+		wantStyles int32
+	}{
+		{name: "exact limit succeeds", deepest: maxCSSImportDepth, wantStyles: maxCSSImportDepth + 1},
+		{name: "one beyond limit fails before fetching next stylesheet", deepest: maxCSSImportDepth + 1, wantErr: true, wantStyles: maxCSSImportDepth + 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var stylesheetHits atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/" {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+					_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/s0.css"></head><body><p>ready</p></body></html>`))
+					return
+				}
+				var index int
+				if _, err := fmt.Sscanf(r.URL.Path, "/s%d.css", &index); err != nil {
+					http.NotFound(w, r)
+					return
+				}
+				stylesheetHits.Add(1)
+				w.Header().Set("Content-Type", "text/css; charset=utf-8")
+				if index < tc.deepest {
+					_, _ = fmt.Fprintf(w, `@import url("/s%d.css");`, index+1)
+					return
+				}
+				_, _ = w.Write([]byte("p { color: red; }"))
+			}))
+			defer server.Close()
+
+			browser, err := New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer browser.Close()
+			page, err := browser.NewPage()
+			if err != nil {
+				t.Fatal(err)
+			}
+			page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+			err = page.Navigate(context.Background(), server.URL+"/")
+			if tc.wantErr {
+				if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("CSS @import nesting exceeds limit %d", maxCSSImportDepth)) {
+					t.Fatalf("Navigate error = %v, want CSS import depth limit error", err)
+				}
+			} else if err != nil {
+				t.Fatalf("Navigate at exact depth limit: %v", err)
+			}
+			if got := stylesheetHits.Load(); got != tc.wantStyles {
+				t.Fatalf("stylesheet fetch count = %d, want %d", got, tc.wantStyles)
+			}
+			if !tc.wantErr {
+				if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+					t.Fatal("document did not commit at the exact CSS import depth limit")
+				}
+			}
+		})
+	}
+}
