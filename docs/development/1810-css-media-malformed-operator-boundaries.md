@@ -23,10 +23,12 @@ The previous fix made the splitter decline to split these operator tokens, but d
 - [x] Reproduce the three reported conditions by tracing the shared scanner and fallback parser path.
 - [x] Make malformed operator-plus-parenthesis boundaries invalidate the scan.
 - [x] Add scanner-level regression coverage.
-- [ ] Verify focused and full local tests after this correction.
+- [x] Verify focused and full local tests: the user reported `go test ./... -count=1 -v -timeout 300s` passed after the follow-up fixes.n.
 - [x] Commit directly to `main`; CI ignored.
 
 ## Verification
+
+**User validation:** `go test ./... -count=1 -v -timeout 300s` — passed (reported 2026-12-23). No CI results were inspected or used.
 
 The user-reported full-suite run failed before this correction. No passing result is claimed for this stage.
 
