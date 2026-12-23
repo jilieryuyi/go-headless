@@ -467,6 +467,29 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 }
 
 
+// rasterColorByte clips a finite encoded channel to the output sRGB byte range.
+func rasterColorByte(v float64) uint8 {
+	if math.IsNaN(v) || v <= 0 { return 0 }
+	if v >= 1 { return 255 }
+	return uint8(math.Round(v * 255))
+}
+
+// parseRasterColorFunctionAlpha applies CSS color() alpha clamping after
+// parsing either a number or percentage. Unlike legacy rgb() parsing, the
+// modern color() syntax accepts finite out-of-range alpha values.
+func parseRasterColorFunctionAlpha(s string) (uint8, error) {
+	s = strings.TrimSpace(s)
+	percent := strings.HasSuffix(s, "%")
+	if percent { s = strings.TrimSuffix(s, "%") }
+	n, err := parseRasterNumber(s, 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+		return 0, errors.New("invalid alpha")
+	}
+	if percent { n /= 100 }
+	n = math.Max(0, math.Min(1, n))
+	return uint8(math.Round(n * 255)), nil
+}
+
 // parseRasterColorFunction parses the sRGB color() form supported by the raster
 // backend. Other color spaces are rejected because the output pipeline is sRGB-only.
 func parseRasterColorFunction(s string) (color.RGBA, error) {
@@ -502,11 +525,11 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		if percent { number = strings.TrimSuffix(number, "%") }
 		n, err := parseRasterNumber(number, 64)
 		if percent { n /= 100 }
-		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || (!xyz && n > 1) {
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
 		}
 		if linear {
-			// Convert linear-light sRGB components to the encoded sRGB output space.
+			// The linear segment also applies to negative extended-range values.
 			if n <= 0.0031308 {
 				n *= 12.92
 			} else {
@@ -514,7 +537,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 			}
 		}
 		channels[i] = n
-		if !xyz { rgb[i] = uint8(math.Round(n * 255)) }
+		if !xyz { rgb[i] = rasterColorByte(n) }
 	}
 	if fields[0] == "xyz" || fields[0] == "xyz-d65" || fields[0] == "xyz-d50" {
 		x, y, z := channels[0], channels[1], channels[2]
@@ -536,7 +559,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 			}
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
-			rgb[i] = uint8(math.Round(v*255))
+			rgb[i] = rasterColorByte(v)
 		}
 	}
 	if fields[0] == "rec2020" {
