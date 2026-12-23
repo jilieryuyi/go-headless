@@ -13551,3 +13551,31 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterOKLabOKLCHNeutralRamp$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2082 validation update — OKLab/OKLCH neutral-ramp precision and monotonicity (2026-12-23)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 2082.
+- [x] Mark Stage 2082 implementation and full-suite validation complete.
+- [x] Continue without repeating the already-passed full suite.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+
+### Stage 2083 — Lab/LCH and OKLab/OKLCH equivalent color samples (2026-12-23)
+
+- [x] Add a grouped regression test to existing `raster_test.go` for equivalent color representations across Lab, LCH, OKLab, and OKLCH.
+- [x] Cover four in-gamut chromatic samples: rose, sky blue, leaf green, and blue-gray.
+- [x] Assert each representation converts to the expected sRGB channels within ±1 byte and preserves opaque alpha.
+- [x] Keep all cases in the existing raster test file; no production changes.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterLabAndOKLabEquivalentColorSamples$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
