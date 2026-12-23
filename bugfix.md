@@ -5245,7 +5245,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Input:** `s\\63 reen/**/and (min-width: 1px)`. The CSS hexadecimal escape's terminating whitespace belongs to the escaped identifier; removing the comment joins the following `and` spelling to that identifier, so it is not a logical operator.
 - **Fix:** In `cssMediaOperatorBoundariesValid`, explicitly consume an `and`/`or` spelling after one or more comments when the preceding unseparated identifier contains a CSS escape. This prevents the spelling from being reconsidered as a fresh operator token. Literal media-type checks and real whitespace boundaries remain separate.
 - **Regression coverage:** Extended the existing lexical-boundary table in `page_pipeline_test.go` with adjacent comments and a positive control containing real whitespace before the comment. No new test file.
-- **Validation:** Implementation and regression cases committed; local Go test execution is pending. Do not treat the fix as validated until `go test ./... -count=1 -v -timeout 300s` passes.
+- **Validation:** User reports the full suite passed after the follow-up fix: `go test ./... -count=1 -v -timeout 300s`. Verified.ntation and regression cases committed; local Go test execution is pending. Do not treat the fix as validated until `go test ./... -count=1 -v -timeout 300s` passes.
 - **CI:** Ignored completely.
 
 
@@ -5255,7 +5255,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Cause:** The prior fix correctly prevented a comment from exposing `and` as a new token after an escaped identifier, but it did not separately reject the malformed operator spelling immediately followed by `(`. This allowed a known escaped media-type prefix to bypass the required whitespace after `and`.
 - **Fix:** In `cssMediaOperatorBoundariesValid`, when the escaped identifier prefix decodes to a known media type and a comment-adjacent `and`/`or` spelling is immediately followed by `(`, return invalid. The check uses `decodeCSSIdentifier`, so space, tab, and CRLF hexadecimal-escape terminators share the same behavior.
 - **Regression coverage:** The three reported cases already exist in the grouped `TestCSSViewportMediaCommentsAroundModifiersAndOperators` table in `page_pipeline_test.go`; retained in place, no new test file.
-- **Validation:** Fix committed; local Go tests are pending. Do not mark validated until the focused and full test commands pass.
+- **Validation:** User reports the full suite passed after the follow-up fix: `go test ./... -count=1 -v -timeout 300s`. Verified.nding. Do not mark validated until the focused and full test commands pass.
 - **CI:** Ignored completely.
 
 
@@ -5265,5 +5265,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Cause:** BF-203 depended on decoding the escaped prefix as a recognized media type. That recognition path was too narrow for the actual tokenization path and did not reliably reject the joined token before the parenthesis.
 - **Fix:** When a comment follows an escaped identifier and the following `and`/`or` spelling is immediately followed by `(`, reject the query directly. After comment removal, the escaped prefix and operator spelling are one identifier; the parenthesis cannot create a valid logical-operator boundary. This avoids relying on media-type decoding at this lexical-validation stage.
 - **Regression tests:** Retain the three existing failing cases in `TestCSSViewportMediaCommentsAroundModifiersAndOperators`; no new test file.
-- **Validation:** Code committed; focused and full local test results pending.
+- **Validation:** User reports the full suite passed after the follow-up fix: `go test ./... -count=1 -v -timeout 300s`. Verified.nd full local test results pending.
 - **CI:** Ignored as requested.
