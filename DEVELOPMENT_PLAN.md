@@ -8423,3 +8423,22 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportUpdateMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1779 — CSS overflow media features (2026-12-23)
+
+- [x] Add `overflow-block` values `none`, `scroll`, `optional-paged`, and `paged` to media-feature validation.
+- [x] Add `overflow-inline` values `none` and `scroll` to media-feature validation.
+- [x] Report `scroll` on both axes: the raster viewport supports scrolling; paged-media output is not implemented.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover both features, case-insensitive matching, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: no paged-media output device or separate non-scrollable viewport mode is modeled.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportOverflowMediaFeatures|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
