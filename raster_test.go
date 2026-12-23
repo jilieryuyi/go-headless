@@ -4172,8 +4172,8 @@ func TestRasterizeBorderCornerClipsTriangleAtRightAndBottomViewportEdges(t *test
 	if got := img.RGBAAt(1, 0); got != (color.RGBA{R: 255, A: 255}) {
 		t.Errorf("interior pixel = %#v, want opaque red", got)
 	}
-	if got := img.RGBAAt(1, 1); got.A == 0 || got.A == 255 {
-		t.Errorf("triangle should partially cover bottom-right viewport pixel: %#v", got)
+	if got := img.RGBAAt(1, 1); got != (color.RGBA{R: 128, A: 128}) {
+		t.Errorf("triangle should cover exactly half of the bottom-right viewport pixel: %#v", got)
 	}
 	if got := img.RGBAAt(0, 1); got.A != 0 {
 		t.Errorf("outside-triangle viewport pixel should remain transparent: %#v", got)
@@ -4196,11 +4196,11 @@ func TestRasterizeBorderCornerClipsTriangleToViewport(t *testing.T) {
 	if got := img.RGBAAt(0, 0); got != (color.RGBA{R: 255, A: 255}) {
 		t.Errorf("fully covered viewport pixel = %#v, want opaque red", got)
 	}
-	if got := img.RGBAAt(1, 0); got.A == 0 || got.A == 255 {
-		t.Errorf("triangle crossing viewport edge should partially cover pixel (1,0): %#v", got)
+	if got := img.RGBAAt(1, 0); got != (color.RGBA{R: 128, A: 128}) {
+		t.Errorf("triangle crossing viewport edge should cover exactly half of pixel (1,0): %#v", got)
 	}
-	if got := img.RGBAAt(0, 1); got.A == 0 || got.A == 255 {
-		t.Errorf("triangle crossing viewport edge should partially cover pixel (0,1): %#v", got)
+	if got := img.RGBAAt(0, 1); got != (color.RGBA{R: 128, A: 128}) {
+		t.Errorf("triangle crossing viewport edge should cover exactly half of pixel (0,1): %#v", got)
 	}
 	if got := img.RGBAAt(1, 1); got.A != 0 {
 		t.Errorf("outside-triangle viewport pixel should remain transparent: %#v", got)
