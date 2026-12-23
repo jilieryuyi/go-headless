@@ -6307,3 +6307,40 @@ func TestRasterTrianglePixelIntersectionAreaConservesMultiRowClipArea(t *testing
 		}
 	}
 }
+
+
+// TestRasterSharedEdgeTrianglePairConservesClippedArea verifies that two
+// triangles forming a square neither lose nor double-count area along their
+// shared diagonal when independently clipped per pixel.
+func TestRasterSharedEdgeTrianglePairConservesClippedArea(t *testing.T) {
+	square := [4]PaintPoint{
+		{X: 0, Y: 0},
+		{X: 2, Y: 0},
+		{X: 2, Y: 2},
+		{X: 0, Y: 2},
+	}
+	triangles := [2][3]PaintPoint{
+		{square[0], square[1], square[2]},
+		{square[0], square[2], square[3]},
+	}
+	clip := Rect{X: 0.25, Y: 0.25, Width: 1.5, Height: 1.5}
+	const want = 2.25 // clip width × height; the triangle pair covers it.
+	for _, reverse := range []bool{false, true} {
+		total := 0.0
+		for _, triangle := range triangles {
+			if reverse {
+				triangle[1], triangle[2] = triangle[2], triangle[1]
+			}
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					total += rasterTrianglePixelIntersectionArea(
+						triangle[0], triangle[1], triangle[2], x, y, clip, true,
+					)
+				}
+			}
+		}
+		if math.Abs(total-want) > 1e-12 {
+			t.Fatalf("reverse winding %v: shared-edge area sum = %.16g, want %.16g", reverse, total, want)
+		}
+	}
+}
