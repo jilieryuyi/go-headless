@@ -8762,3 +8762,71 @@ func TestRasterExactClippedPolygonAreaConservesVertexAndEdgeAlignedTriangleParti
 		}
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder verifies that equivalent clipping constraints
+// produce the same exact area regardless of processing order, including repeated inclusive planes.
+func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 1, Y: 0},
+		{X: 0, Y: 1},
+	}
+	basePlanes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.25, keepGreater: true},
+		{axis: 0, boundary: 0.75, keepGreater: false},
+		{axis: 1, boundary: 0.125, keepGreater: true},
+		{axis: 1, boundary: 0.625, keepGreater: false},
+	}
+	// Include duplicate constraints at different positions in the sequence.
+	planes := []rasterExactClipPlane{
+		basePlanes[0],
+		basePlanes[1],
+		basePlanes[2],
+		basePlanes[3],
+		basePlanes[0],
+		basePlanes[3],
+	}
+	const want = 5.0 / 32.0
+	for _, reverse := range []bool{false, true} {
+		points := append([]PaintPoint(nil), polygon...)
+		if reverse {
+			for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+				points[left], points[right] = points[right], points[left]
+			}
+		}
+		permutations := 0
+		var visit func(int)
+		visit = func(index int) {
+			if index == len(planes) {
+				got := rasterExactClippedPolygonArea(points, planes)
+				if got != want {
+					t.Errorf("reverse winding %v, permutation %d: area = %.17g, want %.17g; planes = %#v", reverse, permutations, got, want, planes)
+				}
+				permutations++
+				return
+			}
+			seen := make([]rasterExactClipPlane, 0, len(planes)-index)
+			for i := index; i < len(planes); i++ {
+				duplicate := false
+				for _, prior := range seen {
+					if prior == planes[i] {
+						duplicate = true
+						break
+					}
+				}
+				if duplicate {
+					continue
+				}
+				seen = append(seen, planes[i])
+				planes[index], planes[i] = planes[i], planes[index]
+				visit(index + 1)
+				planes[index], planes[i] = planes[i], planes[index]
+			}
+		}
+		visit(0)
+		if permutations != 360 {
+			t.Errorf("reverse winding %v: visited %d unique plane orders, want 360", reverse, permutations)
+		}
+	}
+}
