@@ -14547,3 +14547,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Keep the regression in existing `display_list_test.go`; direct `main`; ignore CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2141 — Preserve axis-specific overflow clipping in display-list painting (2026-12-23)
+
+- [x] Apply the padding-box clip only on axes whose computed overflow is non-visible.
+- [x] Preserve the viewport extent on an axis whose computed overflow remains visible, since raster output is already viewport-bounded.
+- [x] Intersect the axis-specific clip with inherited ancestor clips.
+- [x] Add grouped horizontal-only and vertical-only raster regressions in the existing `display_list_test.go`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
