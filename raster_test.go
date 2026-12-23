@@ -3587,6 +3587,18 @@ func TestRasterizeDashedAndDottedBorders(t *testing.T) {
    clear:[]image.Point{{3,2},{4,3},{3,6},{4,7}},
   },
   {
+   name:"horizontal bottom dotted",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Y:7,Width:8,Height:2},Color:"green",BorderStyle:"dotted",BorderSide:"bottom"},
+   painted:[]image.Point{{0,7},{1,8},{4,7},{5,8}},
+   clear:[]image.Point{{2,7},{3,8},{6,7},{7,8}},
+  },
+  {
+   name:"vertical right dotted",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{X:7,Width:2,Height:8},Color:"green",BorderStyle:"dotted",BorderSide:"right"},
+   painted:[]image.Point{{7,0},{8,1},{7,4},{8,5}},
+   clear:[]image.Point{{7,2},{8,3},{7,6},{8,7}},
+  },
+  {
    name:"horizontal dotted segment narrower than border",
    command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:2,Height:4},Color:"purple",BorderStyle:"dotted",BorderSide:"top"},
    // The circular dot is centered at (2,2) with radius 2. The
