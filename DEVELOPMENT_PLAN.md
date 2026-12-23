@@ -12530,10 +12530,26 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Diagnose the XYZ D65 white-point failure: Z=1.08905775 was rejected by the shared normalized RGB range check.
 - [x] Allow nonnegative XYZ components above 1 while retaining normalized RGB bounds and finite-value validation.
 - [x] Keep XYZ conversion and output gamut clipping; existing XYZ regression covers D65 white.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** User-local full-suite validation passed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2021 — Missing CSS color() components
+
+- [x] Record user-local full-suite pass for Stage 2020.
+- [x] Resolve standalone color() missing channel and alpha keywords (none) to zero for raster output.
+- [x] Keep malformed keywords and duplicate alpha separators rejected.
+- [x] Add grouped regression cases in existing raster_test.go.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore CI.
 
-**Validation:** Source fix committed; no remote Go tests executed.
+**Validation:** Source and tests committed; no remote Go tests executed.
 
 ```powershell
 git pull --ff-only origin main
