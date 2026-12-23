@@ -7601,9 +7601,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover malformed exponents, non-zero underflow, and overflow in numerator/denominator parsing.
 - [x] Preserve whitespace around the ratio slash and existing positive finite ratio behavior.
 - [x] Reuse the existing aspect-ratio table in page_test.go; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1722 is locally verified (2026-12-23).
 - Purpose: ensure aspect-ratio media features accept CSS numeric syntax rather than the broader Go floating-point grammar.
 - Production change: trim each ratio component, validate it with isCSSViewportNumberToken, then parse and retain the existing positivity and finite-value checks.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1723 — Reject CSS aspect-ratio quotient underflow and overflow (2026-12-23)
+
+- [x] Validate the computed positive ratio quotient after parsing individually valid finite numerator and denominator tokens.
+- [x] Reject quotient underflow to zero and quotient overflow to infinity before feature comparisons.
+- [x] Cover both range failures in the existing aspect-ratio table in page_test.go.
+- [x] Preserve valid ratio parsing, CSS number-token grammar, and min/max comparison semantics.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: prevent finite positive ratio components with extreme magnitude differences from producing a zero or infinite expected ratio and yielding misleading media-query matches.
+- Production change: validate the computed quotient as strictly positive and finite before comparing it with the viewport ratio.
 - Direct main; ignore all CI results.
 
 PowerShell verification:
