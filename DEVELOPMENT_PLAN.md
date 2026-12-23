@@ -6747,6 +6747,44 @@ go test ./... -count=1 -v -timeout 300s
 
 - **Stage 1679 (initial pre-canceled-context preflight):** Marked validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed. The follow-up race-window hardening below is a new change and still requires validation.
 
+### User validation update — 2026-12-23
+
+- **Stage 1680:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1681 — Exercise real cancellation while waiting for navigation lock (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Strengthen the navigation publication-race regression | Complete | 100% implementation | Replaced the synthetic context that returned cancellation on its second `Err()` call with a wrapper around a real `context.WithCancel` context. |
+| Force the actual lock-wait interleaving | Complete | 100% implementation | The test holds `page.navMu`, starts a navigation, waits until its initial context preflight is observed, cancels the real context, and then releases the mutex. This deterministically places cancellation between preflight and intent publication. |
+| Preserve the active navigation assertion | Complete | 100% implementation | The existing test continues to release and verify the original blocked valid navigation, including its successful commit and lifecycle callbacks. No new test function or test file. |
+| Validate Stage 1681 | Pending user local run | 0% validation | Run the focused regression repeatedly and then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests grouped in `page_test.go`; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1679 full-suite validation | Complete | 100% | User reports the full suite passed after the initial pre-canceled navigation-intent guard. |
+| Audit the preflight-to-publication race window | Complete | 100% | A context could be canceled after the early `ctx.Err()` preflight but before `Navigate` acquired `navMu`; without a second check it could still increment `navSeq` and cancel the active candidate. |
+| Recheck cancellation under the navigation state lock | Complete | 100% implementation | Added a second `ctx.Err()` check after the closed-page check and immediately before reading/replacing `p.navCancel` and advancing `navSeq`. This is the navigation-intent publication/linearization point. |
+| Add deterministic regression for cancellation in the race window | Complete | 100% implementation | Extended the existing rejected-intent test in `page_test.go` with a small context whose first `Err()` check succeeds and second returns `context.Canceled`. This deterministically exercises cancellation between preflight and publication without timing sleeps or a new test function/file. |
+| Validate Stage 1680 | Pending user local run | 0% validation | Run the focused regression repeatedly and then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests remain grouped in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+ -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
 ### Stage 1680 — Recheck cancellation at navigation-intent publication (2026-12-23)
 
 | Item | Status | Progress | Notes |
