@@ -15607,6 +15607,18 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Evaluate range comparisons against viewport aspect ratio | Implemented; local verification pending | 100% implementation | Supports feature-first and value-first comparisons. |
 | Support chained range comparisons | Implemented; local verification pending | 100% implementation | Both bounds must be valid positive ratios. |
 | Reject malformed ratios and unavailable viewport dimensions | Implemented; local verification pending | 100% implementation | Requires finite positive numerator and denominator. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | User reported all tests passed after Stage 1756 changes; CI ignored. |
 
 - [Stage 1756 record](development/1756-css-media-aspect-ratio-ranges.md)
+
+
+### Stage 1757 — Single-number CSS ratios
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Accept a single number as a ratio with denominator 1 | Implemented; local verification pending | 100% implementation | Follows CSS `<ratio>` grammar. |
+| Share ratio parsing across valued and range features | Implemented; local verification pending | 100% implementation | Keeps syntax validation consistent. |
+| Cover zero numerator and invalid denominator | Implemented; local verification pending | 100% implementation | Zero numerator is a degenerate ratio; denominator must be positive. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1757 record](development/1757-css-media-single-number-ratios.md)
