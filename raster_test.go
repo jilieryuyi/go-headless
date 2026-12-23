@@ -1188,6 +1188,31 @@ func TestParseRasterXYZReferenceWhitepoints(t *testing.T) {
 	}
 }
 
+// TestParseRasterXYZD50D65EquivalentNeutralMidpoint verifies that equivalent
+// D50 and D65 tristimulus values produce the same neutral sRGB midpoint after
+// chromatic adaptation.
+func TestParseRasterXYZD50D65EquivalentNeutralMidpoint(t *testing.T) {
+	inputs := []struct {
+		name  string
+		value string
+	}{
+		{"d65", "color(xyz-d65 0.47522796 0.5 0.54452896)"},
+		{"d50", "color(xyz-d50 0.4821478382 0.5 0.41255230125)"},
+	}
+	want := color.RGBA{R: 188, G: 188, B: 188, A: 255}
+	for _, tc := range inputs {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.value)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.value, err)
+			}
+			if got != want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.value, got, want)
+			}
+		})
+	}
+}
+
 // TestParseRasterWideGamutNeutralRamps verifies neutral-channel preservation
 // and monotonic output across the supported wide-gamut RGB transfer pipelines.
 func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
