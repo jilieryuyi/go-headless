@@ -11997,6 +11997,28 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 }
 
 
+func TestCSSViewportNestedMediaConditionOperatorPrecedence(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		query string
+		want  bool
+	}{
+		{name: "nested disjunction grouped inside conjunction", query: "screen and ((min-width: 600px) and ((orientation: landscape) or (color: 8)))", want: true},
+		{name: "nested disjunction remains grouped when false", query: "screen and ((min-width: 900px) and ((orientation: landscape) or (color: 8)))", want: false},
+		{name: "nested disjunction matches second alternative", query: "screen and ((min-width: 900px) or (orientation: landscape))", want: true},
+		{name: "nested disjunction rejects both alternatives", query: "screen and ((min-width: 900px) or (orientation: portrait))", want: false},
+		{name: "mixed and or at same level is invalid", query: "screen and ((min-width: 600px) and (orientation: landscape) or (color: 8))", want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tc.query, 800, 600); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v",
+					tc.query, got, tc.want)
+			}
+		})
+	}
+}
+
+
 func TestCSSViewportNegatedMediaTypeRejectsInvalidConditions(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
