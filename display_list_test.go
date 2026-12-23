@@ -1089,12 +1089,10 @@ background-attachment:fixed,scroll;background-repeat:no-repeat;background-size:2
 
 func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
-<html><head><style>
-html, body { margin: 0; }
-.scroller { width: 20px; height: 20px; padding: 5px; overflow: hidden; background-color: red; }
-.child { width: 40px; height: 40px; background-color: blue; }
-</style></head><body>
-<div class="scroller"><div class="child"></div></div>
+<html><body style="margin: 0">
+<div style="width: 20px; height: 20px; padding: 5px; overflow: hidden; background-color: red">
+  <div style="width: 40px; height: 40px; background-color: blue"></div>
+</div>
 </body></html>`))
 	if err != nil { t.Fatal(err) }
 	list, err := doc.DisplayList(80, 80)
@@ -1131,13 +1129,12 @@ html, body { margin: 0; }
 
 func TestDocumentDisplayListNestedOverflowClipsIntersect(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
-<html><head><style>
-html, body { margin: 0; }
-.outer { width: 50px; height: 50px; overflow: hidden; }
-.inner { width: 20px; height: 20px; overflow: clip; }
-.child { width: 80px; height: 80px; background-color: blue; }
-</style></head><body>
-<div class="outer"><div class="inner"><div class="child"></div></div></div>
+<html><body style="margin: 0">
+<div style="width: 50px; height: 50px; overflow: hidden">
+  <div style="width: 20px; height: 20px; overflow: clip">
+    <div style="width: 80px; height: 80px; background-color: blue"></div>
+  </div>
+</div>
 </body></html>`))
 	if err != nil { t.Fatal(err) }
 	list, err := doc.DisplayList(100, 100)
