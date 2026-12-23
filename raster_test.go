@@ -7539,6 +7539,9 @@ func TestRasterTrianglePixelIntersectionAreaPreservesULPScaleCornerSlivers(t *te
 			}{
 				{name: "near diagonal from left", clip: Rect{X: 0.5 - delta, Y: 0.5, Width: 0.5 + delta, Height: 0.5}},
 				{name: "near diagonal from top", clip: Rect{X: 0.5, Y: 0.5 - delta, Width: 0.5, Height: 0.5 + delta}},
+				// The corner case crosses both near and far clip planes while
+				// retaining the same analytically sized diagonal triangle.
+				{name: "near diagonal from corner", clip: Rect{X: 0.5 - delta, Y: 0.5, Width: 3 * delta, Height: 2 * delta}},
 			}
 			for _, clip := range clips {
 				t.Run(clip.name, func(t *testing.T) {
