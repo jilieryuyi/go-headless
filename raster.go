@@ -109,7 +109,14 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
     paintRect = intersectPaintClip(paintRect, c.ClipRect)
    }
   } else if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 {
-   paintRect = intersectPaintClip(paintRect, c.ClipRect)
+   // Dashed and dotted borders evaluate clipping at subpixel sample
+   // positions inside rasterBorder. Keep their original strip bounds here
+   // so a narrow fractional clip cannot truncate the pattern's sampling
+   // domain before phase and coverage are evaluated.
+   style := strings.ToLower(strings.TrimSpace(c.BorderStyle))
+   if c.Kind != PaintBorder || (style != "dashed" && style != "dotted") {
+    paintRect = intersectPaintClip(paintRect, c.ClipRect)
+   }
   }
   rect,ok:=rasterRect(paintRect,canvas.Bounds())
   if ok && col.A>0 {
