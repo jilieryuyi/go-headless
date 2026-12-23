@@ -7936,12 +7936,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Accept CSS unitless zero when parsing a viewport media-feature length.
 - [x] Continue rejecting non-zero unitless numbers instead of interpreting them as pixels.
 - [x] Add equality, comparison, and chained-range regressions to the existing `TestStylesheetMediaAppliesViewportRangesAndUnits` table in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 1753 changes; locally verified (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesViewportRangesAndUnits$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1754 — Support boolean width and height media features (2026-12-23)
+
+- [x] Recognize bare `(width)` and `(height)` media features.
+- [x] Match boolean context when the corresponding viewport dimension is available and non-zero.
+- [x] Keep missing viewport dimensions non-matching, including under feature-level `not` (fail closed).
+- [x] Add case-insensitive and unavailable-dimension regressions to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
