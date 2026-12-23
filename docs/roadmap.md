@@ -15881,3 +15881,12 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no additional test file.
 - [ ] Focused and full local Go tests — awaiting user output; CI ignored.
 - [Stage 1799 record](development/1799-viewport-stylesheet-preference-filtering.md)
+
+
+### Stage 1800 — User-preference media filtering for CSS imports (2026-12-23)
+
+- [x] Cover matching `@import` conditions for reduced-motion, color-scheme, and reduced-transparency defaults.
+- [x] Verify a non-matching reduced-data import is not fetched.
+- [x] Assert imported stylesheet contents and HTTP request counts in the existing `TestNavigateCSSImportMediaUsesViewport` test; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [Stage 1800 record](development/1800-css-import-preference-media-filtering.md)
