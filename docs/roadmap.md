@@ -15897,5 +15897,15 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover a nested `@import` with a matching reduced-motion preference.
 - [x] Verify a nested reduced-data import with a non-matching condition is not fetched.
 - [x] Assert nested stylesheet contents and HTTP request counts within the existing `TestNavigateCSSImportMediaUsesViewport` test; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reported full-suite verification passed (2026-12-23). CI ignored.
 - [Stage 1801 record](development/1801-nested-css-import-preference-propagation.md)
+
+
+### Stage 1802 — CSS import resource-limit boundary coverage (2026-12-23)
+
+- [x] Verify exactly `maxCSSImportDepth` nested imports are accepted.
+- [x] Verify exactly `maxCSSImportCount` sibling imports are accepted.
+- [x] Assert the expected number of stylesheet requests at both boundaries.
+- [x] Keep boundary cases in the existing `TestNavigateCSSImportFailuresAndLimits` test; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [Stage 1802 record](development/1802-css-import-resource-limit-boundaries.md)
