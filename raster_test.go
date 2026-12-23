@@ -2424,3 +2424,56 @@ func TestParseRasterRGBColorSpacesChromaticReferenceSamples(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterColorFunctionAlphaIsIndependentOfColorSpace verifies that
+// alpha parsing and clamping are consistent across supported RGB and XYZ
+// encodings, without changing the converted color channels.
+func TestParseRasterColorFunctionAlphaIsIndependentOfColorSpace(t *testing.T) {
+	inputs := []struct {
+		name string
+		base string
+	}{
+		{"srgb", "color(srgb 0.25 0.5 0.75"},
+		{"srgb-linear", "color(srgb-linear 0.25 0.5 0.75"},
+		{"display-p3", "color(display-p3 0.25 0.5 0.75"},
+		{"a98-rgb", "color(a98-rgb 0.25 0.5 0.75"},
+		{"prophoto-rgb", "color(prophoto-rgb 0.25 0.5 0.75"},
+		{"rec2020", "color(rec2020 0.25 0.5 0.75"},
+		{"xyz-d65", "color(xyz-d65 0.25 0.5 0.75"},
+		{"xyz-d50", "color(xyz-d50 0.25 0.5 0.75"},
+	}
+	alphas := []struct {
+		name  string
+		value string
+		want  uint8
+	}{
+		{"zero", "0", 0},
+		{"quarter", "0.25", 64},
+		{"half-percent", "50%", 128},
+		{"opaque", "1", 255},
+		{"clamped-high", "1.5", 255},
+	}
+	for _, input := range inputs {
+		t.Run(input.name, func(t *testing.T) {
+			opaque, err := parseRasterColor(input.base + ")")
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", input.base+")", err)
+			}
+			for _, alpha := range alphas {
+				t.Run(alpha.name, func(t *testing.T) {
+					value := input.base + " / " + alpha.value + ")"
+					got, err := parseRasterColor(value)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", value, err)
+					}
+					if got.R != opaque.R || got.G != opaque.G || got.B != opaque.B {
+						t.Errorf("alpha changed converted RGB: got %#v, opaque baseline %#v", got, opaque)
+					}
+					if got.A != alpha.want {
+						t.Errorf("alpha result = %d, want %d for %q", got.A, alpha.want, alpha.value)
+					}
+				})
+			}
+		})
+	}
+}
