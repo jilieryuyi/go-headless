@@ -16173,7 +16173,7 @@ Implementation progress: generalizes boundary-degeneracy coverage from a single 
 - [x] Assert every resulting vertex remains inside the unit viewport.
 - [x] Reapply the full set of clipping planes and verify area remains unchanged.
 - [x] Keep the regression grouped in raster_test.go; no new test file or production change.
-- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.: go test ./... -count=1 -v -timeout 300s.
+- [ ] Await user-local verification against the corrected main revision: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a composition-level invariant beyond single-plane correctness. The regression checks that left/right/top/bottom clipping order does not change the analytically expected area (0.875), and that a second full clipping pass is idempotent within a tight floating-point tolerance.
@@ -16183,7 +16183,7 @@ Implementation progress: adds a composition-level invariant beyond single-plane 
 - [x] Trace the reported Y-axis/keep-less failures to the regression fixture transform helper.
 - [x] Normalize the selected axis into X, then negate X for keep-less.
 - [x] Preserve the existing all-axis/all-half-plane cases in raster_test.go.
-- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.: go test ./... -count=1 -v -timeout 300s.
+- [ ] Await user-local verification against the corrected main revision: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: corrected the fixture transform after the first attempted fix introduced a second mistake. The helper swaps X/Y for axis 1 before applying the negative-side reflection, so the selected clipping coordinate is X after that swap for both axes. The prior change negated Y in the already-swapped representation and reproduced the reported failures; this correction restores the consistent transformed-coordinate rule. No production clipping code changed.
@@ -16193,7 +16193,7 @@ Implementation progress: corrected the fixture transform after the first attempt
 - [x] Re-evaluate the failing Y-axis/keep-less fixture against the axis-swap transform.
 - [x] Reflect the selected clipping coordinate after optional X/Y swapping: X for axis 0 and Y for axis 1.
 - [x] Keep all clipping directions and existing boundary/degenerate fixtures intact.
-- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.: go test ./... -count=1 -v -timeout 300s.
+- [ ] Await user-local verification against the corrected main revision: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the reported repeated failure was caused by the previous fix reflecting Y after the fixture had already swapped axes. The helper swaps coordinates only to map the canonical fixture onto the selected axis. After that swap, the selected clipping coordinate is Y for axis 1, so keep-less must reflect Y; axis 0 reflects X. This is a test-fixture correction only.
@@ -16219,3 +16219,13 @@ Implementation progress: extends clipping-order and area invariance coverage fro
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the prior transform incorrectly reflected X unconditionally. For axis 1, the optional swap maps the canonical fixture's X clipping coordinate onto Y; the keep-less fixture must therefore reflect Y, not X. The production clipping algorithm is unchanged. The new large-translation/order regression from Stage 2278 remains awaiting verification as part of the full suite.
+
+## Stage 2280 — Reconcile repeated axis-1/keep-less failure report with main revision (2026-12-24)
+
+- [x] Inspect the current main-branch fixture transform and the reported failing output.
+- [x] Confirm the current main implementation swaps X/Y, then reflects Y for axis 1; the reported negative-X vertices correspond to the earlier unconditional-X reflection instead.
+- [x] Preserve the corrected fixture implementation from commit b7037d984f7a2a8b1025ca1fe5b89bac13b9497f; no further code change is justified by output that does not match that revision.
+- [ ] User to synchronize local checkout with origin/main and rerun the full suite.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: the latest report's output for axis-1/keep-less is mathematically the result of reflecting X after the axis swap, while the current main fixture reflects Y and should produce the corresponding positive-X / non-positive-Y polygon. This indicates the test was executed against a checkout older than the latest fixture correction. Avoided another speculative transform edit; awaiting confirmation from the synchronized revision.
