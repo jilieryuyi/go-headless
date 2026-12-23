@@ -16613,7 +16613,7 @@ Implementation progress: tests a polygon-representation invariant distinct from 
 - [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: strengthens the polygon-representation invariant by rotating every test polygon through all of its possible starting vertices after constructing each winding. This includes the repeated closing point case, where the cyclic start can move across the duplicate boundary. Every arrangement must preserve the exact one/eight-ULP clipped cap area `2delta²`. Stage 2306 remains pending user-local verification; this extension is also pending.
+Implementation progress: strengthens the polygon-representation invariant by rotating every test polygon through all of its possible starting vertices after constructing each winding. This includes the repeated closing point case, where the cyclic start can move across the duplicate boundary. Every arrangement must preserve the exact one/eight-ULP clipped cap area `2delta²`. User confirmed the full local suite passed, validating both Stage 2306 and this cyclic-start extension.
 
 
 ## Stage 2308 — Reject degenerate polygons in exact clipping (2026-12-24)
