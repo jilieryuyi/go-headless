@@ -267,8 +267,17 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 						}
 					}
 				}
-			} else if rasterTriangleContainsTopLeft(a, b, c, float64(x)+0.5, float64(y)+0.5) {
-				coverage = samplesPerAxis * samplesPerAxis
+			} else {
+				// Integer-aligned triangles use pixel-center coverage, but the
+				// clip still applies to that sample. Without this check an
+				// integer clip is silently ignored on the non-fractional path.
+				px, py := float64(x)+0.5, float64(y)+0.5
+				insideClip := !clipActive ||
+					(px >= command.ClipRect.X && px < command.ClipRect.X+command.ClipRect.Width &&
+						py >= command.ClipRect.Y && py < command.ClipRect.Y+command.ClipRect.Height)
+				if insideClip && rasterTriangleContainsTopLeft(a, b, c, px, py) {
+					coverage = samplesPerAxis * samplesPerAxis
+				}
 			}
 			if coverage == 0 {
 				continue
