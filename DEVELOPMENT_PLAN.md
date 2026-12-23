@@ -8843,7 +8843,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep the alias integrated with positive colon values and Media Queries range semantics; zero is accepted as a comparison boundary but rejected in colon equality.
 - [x] Add regression coverage for equality, comparisons, `min-` / `max-`, uppercase unit spelling, and zero handling in the existing page_pipeline_test.go.
 - [x] Fix zero-valued range-bound handling; update the older negative-dpi expectation to match negative-range comparison semantics.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Specification: CSS Values and Units Level 4 defines `x` as a resolution unit alias for `dppx`: https://www.w3.org/TR/css-values-4/#resolution
 - Direct `main`; ignore all CI results.
 
@@ -8861,7 +8861,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve zero as a valid comparison boundary (`resolution > 0dppx`, `resolution >= 0dpi`, and `0dpcm < resolution` match the renderer's 1dppx baseline); continue rejecting zero in colon equality and `min-` / `max-` positive-value forms.
 - [x] Cover dppx, dpi, dpcm, and x negative-bound behavior, plus zero-bound comparisons, in the existing `page_pipeline_test.go`; no new test file.
 - [x] Correct the earlier Stage 1797 expectation that treated negative comparison bounds as ordinary mathematical values. Stage 1799 supersedes those matching expectations while retaining syntax validation for negative range bounds.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -8877,7 +8877,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Evaluate `min-resolution` against the actual 1dppx baseline so a negative bound matches; keep `max-resolution` false for negative bounds.
 - [x] Keep `resolution: <negative>` as a valid but non-matching feature, allowing `not (...)` to invert the result correctly.
 - [x] Retain the existing regression cases in `page_pipeline_test.go`; no additional test file required.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -8893,5 +8893,20 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Treat finite non-zero negative operands as syntactically valid; leave matching semantics to `cssViewportResolutionMatches`.
 - [x] Preserve `min-resolution` negative-bound matching, `max-resolution` negative-bound non-matching, and negation behavior.
 - [x] Keep regression coverage grouped in `page_pipeline_test.go`; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+### Stage 1802 — Boolean-context validity for zero-valued integer display features (2026-12-23)
+
+- [x] Treat bare range-type integer display features as syntactically evaluable independently of their current numeric value.
+- [x] Preserve false matching for zero-valued `monochrome` and `color-index` while allowing `not (monochrome)` and `not (color-index)` to match.
+- [x] Add direct boolean-context and stylesheet-negation regressions to the existing `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportDisplayFeatureRangeNegation$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
