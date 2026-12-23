@@ -2289,7 +2289,7 @@ func cssViewportLength(raw string) (float64, bool) {
 	// cannot alter the number/unit boundary.
 	if numberEnd := cssViewportDimensionNumberEnd(raw); numberEnd > 0 && numberEnd < len(raw) {
 		unit := raw[numberEnd:]
-		if strings.ContainsRune(unit, '\\\\') {
+		if strings.Contains(unit, "\\") {
 			if decoded, valid := decodeCSSIdentifier(unit); valid {
 				raw = raw[:numberEnd] + strings.ToLower(decoded)
 			}
