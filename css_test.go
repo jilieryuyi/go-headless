@@ -30692,6 +30692,40 @@ func TestCSSBackgroundRepeatValueValidation(t *testing.T) {
 	}
 }
 
+func TestCSSBackgroundSizeValueValidation(t *testing.T) {
+	valid := []string{
+		"auto", "cover", "contain", "0", "0px", "0%",
+		"120px", "75%", "120px auto", "auto 75%", "0 0",
+		"cover, contain", "120px auto, 50% 25%",
+		"auto /* intrinsic width */, 100px",
+	}
+	for _, value := range valid {
+		if !validCSSPropertyValue("background-size", value) {
+			t.Errorf("valid background-size %q was rejected", value)
+		}
+		declarations := parseCSSDeclarations("background-size: " + value + ";")
+		want := removeCSSComments(value)
+		if got, ok := declarations["background-size"]; !ok || got.value != want {
+			t.Errorf("declaration %q parsed as %#v (present=%v), want %q", value, got, ok, want)
+		}
+	}
+	invalid := []string{
+		"", "none", "cover auto", "contain 20px", "20", "-1px",
+		"-10%", "NaNpx", "Infpx", "20em", "10vw",
+		"10px 20px 30px", "auto auto auto", "20px,",
+		", cover", "20px,,30px", "20px bogus", "inherit, cover",
+	}
+	for _, value := range invalid {
+		if validCSSPropertyValue("background-size", value) {
+			t.Errorf("invalid background-size %q was accepted", value)
+		}
+		declarations := parseCSSDeclarations("background-size: " + value + ";")
+		if _, ok := declarations["background-size"]; ok {
+			t.Errorf("invalid declaration %q was retained", value)
+		}
+	}
+}
+
 func TestCSSBackgroundOriginAndClipValueValidation(t *testing.T) {
 	for _, property := range []string{"background-origin", "background-clip"} {
 		valid := []string{
