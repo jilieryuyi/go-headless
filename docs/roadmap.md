@@ -16883,3 +16883,10 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Root cause: generic clip intersection did not guarantee an empty result for zero-area clips.
 - [x] Explicitly skip a border-corner paint command when a non-sentinel clip has zero width or zero height.
 - [ ] User-local full-suite verification pending.
+
+
+### Stage 2188 — Border-corner zero-area clip defense
+
+- Keep the display-list early skip and independently enforce the same no-paint rule at the `rasterBorderCorner` boundary.
+- This defense-in-depth prevents triangle coverage from running for explicitly supplied zero-area clips.
+- User-local full-suite verification pending.
