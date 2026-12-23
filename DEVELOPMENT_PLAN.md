@@ -10214,7 +10214,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Use the shared viewport length-feature predicate when validating five-token width/height chains.
 - [x] Accept the same legacy `min-width`, `max-width`, `min-height`, and `max-height` feature aliases in syntax validation that the matcher already supports.
 - [x] Add grouped regression cases to `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10222,5 +10222,22 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^(TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportRangeChainOperatorValidation)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1881 — Expand viewport length alias range-chain coverage (2026-12-23)
+
+- [x] Extend the existing grouped chain test matrix to cover descending comparisons for all four legacy width/height aliases.
+- [x] Add out-of-bound cases to verify both operands participate in matching rather than syntax-only acceptance.
+- [x] Reuse `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
