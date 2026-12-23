@@ -2012,3 +2012,81 @@ func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
 		previous = tc.want
 	}
 }
+
+
+// TestParseRasterLabAndOKLabEquivalentColorSamples verifies that the same
+// in-gamut sRGB colors expressed in Lab, LCH, OKLab, and OKLCH stay within
+// one 8-bit channel value after conversion.
+func TestParseRasterLabAndOKLabEquivalentColorSamples(t *testing.T) {
+	tests := []struct {
+		name string
+		want color.RGBA
+		inputs []string
+	}{
+		{
+			name: "rose",
+			want: color.RGBA{R: 204, G: 51, B: 102, A: 255},
+			inputs: []string{
+				"lab(47.770008872 62.070402944 8.871869014)",
+				"lch(47.770008872 62.701235884 8.134325593deg)",
+				"oklab(0.569532899 0.190016634 0.019779860)",
+				"oklch(0.569532899 0.191043357 5.942824195deg)",
+			},
+		},
+		{
+			name: "sky-blue",
+			want: color.RGBA{R: 51, G: 153, B: 230, A: 255},
+			inputs: []string{
+				"lab(60.220778636 -9.574210788 -48.078702494)",
+				"lch(60.220778636 49.022720709 258.737663203deg)",
+				"oklab(0.661060882 -0.059990660 -0.133832747)",
+				"oklch(0.661060882 0.146663163 245.855645346deg)",
+			},
+		},
+		{
+			name: "leaf-green",
+			want: color.RGBA{R: 128, G: 200, B: 40, A: 255},
+			inputs: []string{
+				"lab(73.763756056 -40.892543445 65.145760665)",
+				"lch(73.763756056 76.916644766 122.116838852deg)",
+				"oklab(0.756839501 -0.130235714 0.145926560)",
+				"oklch(0.756839501 0.195591160 131.748094101deg)",
+			},
+		},
+		{
+			name: "blue-gray",
+			want: color.RGBA{R: 64, G: 128, B: 192, A: 255},
+			inputs: []string{
+				"lab(51.622344185 -5.241026588 -40.270999605)",
+				"lch(51.622344185 40.610611531 262.584977883deg)",
+				"oklab(0.587208597 -0.039537251 -0.111860560)",
+				"oklch(0.587208597 0.118642232 250.533983396deg)",
+			},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, input := range tc.inputs {
+				t.Run(input[:strings.IndexByte(input, '(')], func(t *testing.T) {
+					got, err := parseRasterColor(input)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", input, err)
+					}
+					for channel, pair := range map[string][2]uint8{
+						"red": {got.R, tc.want.R},
+						"green": {got.G, tc.want.G},
+						"blue": {got.B, tc.want.B},
+					} {
+						delta := int(pair[0]) - int(pair[1])
+						if delta < -1 || delta > 1 {
+							t.Errorf("%s channel = %d, want %d (±1); full color %#v", channel, pair[0], pair[1], got)
+						}
+					}
+					if got.A != 255 {
+						t.Errorf("alpha = %d, want 255", got.A)
+					}
+				})
+			}
+		})
+	}
+}
