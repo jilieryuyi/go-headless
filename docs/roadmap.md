@@ -17126,3 +17126,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Continue P5 with stylesheet/subresource failure boundaries and document commit/rollback invariants.
 - [ ] Compare representative output against a reference browser and record explicit tolerances / unsupported differences.
 - [x] Direct `main`; CI results ignored.
+
+
+### P5 — Stylesheet failure transaction boundary (2026-12-24)
+
+- [x] Add `TestNavigateStylesheetFailurePreservesCommittedDocument` to the existing `page_pipeline_test.go` integration suite.
+- [x] Cover a successful initial navigation followed by a candidate navigation whose external stylesheet returns HTTP 503.
+- [x] Assert the failed candidate reports the stylesheet status, does not replace the committed Document, preserves the previously committed status code, and does not leak candidate DOM.
+- [ ] Await user-run validation for this new regression test; no tests were executed during this increment.
+- [ ] Continue P5 by checking CSS import failure rollback and resource observer/callback ordering on failed candidates.
+- [ ] Compare representative screenshot output with a reference browser and document supported tolerances.
+- [x] Direct `main`; CI results ignored.
