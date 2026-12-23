@@ -290,14 +290,23 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 	}
 	fields := strings.Fields(body)
-	if len(fields) != 4 || fields[0] != "srgb" {
+	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear") {
 		return color.RGBA{}, fmt.Errorf("unsupported or invalid CSS color %q", s)
 	}
+	linear := fields[0] == "srgb-linear"
 	var rgb [3]uint8
 	for i, field := range fields[1:] {
 		n, err := strconv.ParseFloat(field, 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 1 {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+		if linear {
+			// Convert linear-light sRGB components to the encoded sRGB output space.
+			if n <= 0.0031308 {
+				n *= 12.92
+			} else {
+				n = 1.055*math.Pow(n, 1.0/2.4) - 0.055
+			}
 		}
 		rgb[i] = uint8(math.Round(n * 255))
 	}
