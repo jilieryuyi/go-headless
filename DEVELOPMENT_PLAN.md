@@ -15334,3 +15334,16 @@ Implementation progress: 100%; validation: passed.
 - [x] Commit directly to `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2206 — Correct dotted coverage regressions after circular rasterization (2026-12-24)
+
+- [x] Diagnose the reported six failures as stale square/rectangular dotted-mark coverage expectations after Stage 2204 changed dots to circles.
+- [x] Update horizontal and vertical fractional dotted mark expectations from two samples to the exact circular two-sample coverage value (32/255 premultiplied red and alpha).
+- [x] Correct Stage 2205's 1.5px circular-dot expected coverage to seven of sixteen samples (112/255), based on the actual 4×4 sample positions and clip.
+- [x] Preserve dashed expectations and gap/clip assertions unchanged.
+- [x] Reuse `raster_test.go`; no new test file or production change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
