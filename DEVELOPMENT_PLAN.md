@@ -6314,3 +6314,20 @@ go test . -run '^TestPageRuntimeOwnerParentCancellationOverridesRequestError$' -
 go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp|TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1659 — Parent cancellation discards a successful in-flight request result (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit parent-cancellation result precedence | Complete | 100% | Stage 1658 covers a partial value plus ordinary callback error; existing cancellation/panic coverage exercises a panicking callback. Add the successful-callback counterpart so all three callback outcomes prove parent cancellation is authoritative. |
+| Add grouped successful-result cancellation regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult` to the existing `page_test.go`. It cancels the owner context while a request callback is blocked, then lets the callback return a successful value; it verifies the value is discarded, `context.Canceled` is returned, owner shutdown completes, and cleanup runs exactly once. No production change or new test file. |
+| Validate successful-result cancellation precedence | Pending user local run | 0% validation | Run the focused regression repeatedly, adjacent parent/request cancellation, request-error/panic, and cleanup tests, then the full suite. |
+| Preserve grouped tests and ignore CI | Complete | 100% | Reused `page_test.go`; work is committed directly to `main`. CI is ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult$' -count=50 -v -timeout 60s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult|TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
