@@ -82,8 +82,15 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 			return nil
 		}
 		items := FormatTextRuns(pending)
-		if len(items) == 0 {
-			pending = nil
+		pending = nil
+		hasLineContent := false
+		for _, item := range items {
+			if item.Kind == InlineTextHardBreak || (item.Kind == InlineTextContent && !isLayoutWhitespaceText(item.Text)) {
+				hasLineContent = true
+				break
+			}
+		}
+		if !hasLineContent {
 			return nil
 		}
 		if box.Content.Width <= 0 {
@@ -100,7 +107,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 		}
 		y := box.Content.Y
 		if previousBlock != nil {
-			y = previousBlock.Content.Y + previousBlock.Content.Height
+			y = previousBlock.Content.Y + previousBlock.Content.Height + previousBlock.BorderBottom + previousBlock.PaddingBottom + previousBlock.MarginBottom
 		}
 		if previousBlock == nil {
 			y += insertedHeight

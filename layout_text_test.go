@@ -81,6 +81,17 @@ func TestLayoutWithTextShaperInterleavesInlineGroupsAndBlockChildren(t *testing.
 	}
 }
 
+func TestLayoutWithTextShaperIgnoresWhitespaceOnlyFlowGroups(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0}</style></head><body><div> \n <p></p> \t </div></body></html>"))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.LayoutWithTextShaper(100,100,fixtureTextShaper{results: map[string]ShapedText{}})
+	if err != nil { t.Fatal(err) }
+	div := boxes[0].Children[0].Children[0]
+	if len(div.InlineGroups) != 0 {
+		t.Fatalf("whitespace around block children must not create line boxes: %#v", div.InlineGroups)
+	}
+}
+
 func TestLayoutWithTextShaperRejectsNilShaper(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
 	if err != nil {

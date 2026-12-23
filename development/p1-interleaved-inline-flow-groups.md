@@ -4,7 +4,7 @@
 
 The shaping-backed layout path now splits a block's inline content into groups at represented block-level children. Each group is measured with the containing block's actual content width and exposed as `LayoutBox.InlineGroups`; line Y positions are absolute viewport coordinates. Group heights are inserted into normal flow by shifting following block subtrees and increasing the parent content height.
 
-Nested inline styles and `<br>` are retained by the existing DOM text-run collector. A block's own leaf text remains represented in `TextLines` through the same group mechanism (a leaf is one inline group).
+Whitespace-only groups at block boundaries are discarded so indentation between block children does not create spurious line boxes. Nested inline styles and `<br>` are retained by the existing DOM text-run collector. A block's own leaf text remains represented in `TextLines` through the same group mechanism (a leaf is one inline group).
 
 ## Boundaries
 
