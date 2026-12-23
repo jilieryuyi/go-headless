@@ -16,7 +16,7 @@ Verify that viewport and user-preference media conditions continue to be applied
 
 - [x] Add nested matching and non-matching import fixtures.
 - [x] Assert recursive import content and request behavior.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] User reported full-suite verification passed (2026-12-23).
 - [x] CI ignored as requested.
 
 ## Verification
