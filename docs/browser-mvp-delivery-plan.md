@@ -271,3 +271,8 @@ The shaping-backed line builder is now callable from block layout through `Docum
 ## Interleaved inline-flow increment
 
 Measured inline text is now represented as groups around block children in the optional shaping-backed layout path. Their heights contribute to parent flow geometry and later block descendants are displaced accordingly. Full CSS margin-collapse/height-constraint integration and text painting remain outstanding. See [the implementation record](../development/p1-interleaved-inline-flow-groups.md).
+
+
+## Text display-list increment
+
+`DisplayListWithTextShaper` now emits measured text fragments as ordered `PaintText` commands interleaved with block backgrounds, borders, and descendants. The existing `DisplayList` remains text-free. Rasterization and PNG encoding remain the next rendering milestones. See [the implementation record](../development/p1-text-display-list-commands.md).

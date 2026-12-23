@@ -153,3 +153,8 @@ The optional `LayoutWithTextShaper` path attaches measured `TextLine` geometry t
 ## Interleaved inline-flow groups
 
 The optional shaping-backed layout path splits inline text into measured `InlineFlowGroup` values around block children represented in the layout tree. Group heights contribute to the parent content height and shift subsequent block subtrees. This is a bounded integration; margin-collapse and height-constraint recomputation around inline groups, atomic inline placement, and text painting remain incomplete.
+
+
+## Text display-list commands
+
+The optional `DisplayListWithTextShaper` API emits `PaintText` commands carrying shaped cluster text, CSS text style, measured rectangle, color, and baseline. Inline groups are interleaved with block-child painting by their flow index. The legacy `DisplayList` remains text-free. No glyph rasterizer or image encoder is included yet.

@@ -18,6 +18,8 @@ import (
 // Y is absolute in the layout viewport; line fragment X coordinates remain relative
 // to the containing block's content edge.
 type InlineFlowGroup struct {
+	// BeforeChildIndex is the number of block children painted before this group.
+	BeforeChildIndex int
 	Y float64
 	Height float64
 	Lines []TextLine
@@ -114,6 +116,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 	var groups []InlineFlowGroup
 	insertedHeight := 0.0
 	var previousBlock *LayoutBox
+	blockChildIndex := 0
 	flush := func() error {
 		if len(pending) == 0 {
 			return nil
@@ -152,7 +155,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 		for i := range lines {
 			lines[i].Y += y
 		}
-		groups = append(groups, InlineFlowGroup{Y: y, Height: height, Lines: lines})
+		groups = append(groups, InlineFlowGroup{BeforeChildIndex: blockChildIndex, Y: y, Height: height, Lines: lines})
 		insertedHeight += height
 		pending = nil
 		return nil
@@ -191,6 +194,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 				shiftLayoutBoxY(childBox, insertedHeight)
 			}
 			previousBlock = childBox
+			blockChildIndex++
 		}
 	}
 	if err := flush(); err != nil {

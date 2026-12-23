@@ -16,6 +16,8 @@ const (
 	// groove, ridge, inset, and outset styles are retained as metadata but
 	// are not rasterized by the first backend.
 	PaintBorder PaintCommandKind = "border"
+	// PaintText emits one shaped text cluster at its measured baseline.
+	PaintText PaintCommandKind = "text"
 )
 
 // PaintCommand is one ordered, CSS-pixel paint operation. Rect is clipped
@@ -29,6 +31,9 @@ type PaintCommand struct {
 	BorderStyle string
 	TagName string
 	BorderSide string
+	Text string
+	TextStyle TextStyle
+	Baseline float64
 }
 
 // DisplayList is the deterministic, page-local sequence of paint operations
@@ -40,9 +45,7 @@ type DisplayList struct {
 
 // Document.DisplayList builds the initial display list for a CSS-pixel
 // viewport. It emits element backgrounds and visible border edges in paint
-// order (parent before descendants). Text, inline formatting, stacking
-// contexts, clipping, opacity, and replaced elements are intentionally not
-// emitted until their layout/paint contracts are implemented.
+// order; text is included by DisplayListWithTextShaper.
 func (d *Document) DisplayList(viewportWidth, viewportHeight int) (*DisplayList, error) {
 	if d == nil || d.root == nil {
 		return nil, errors.New("goheadless: document is not initialized")
@@ -57,6 +60,41 @@ func (d *Document) DisplayList(viewportWidth, viewportHeight int) (*DisplayList,
 		appendLayoutPaintCommands(list, box, rules)
 	}
 	return list, nil
+}
+
+// DisplayListWithTextShaper builds layout and a display list containing
+// measured text clusters. The caller supplies the shaping/font backend;
+// glyph rasterization remains the responsibility of a later paint backend.
+func (d *Document) DisplayListWithTextShaper(viewportWidth, viewportHeight int, shaper TextShaper) (*DisplayList, error) {
+	if d == nil || d.root == nil {
+		return nil, errors.New("goheadless: document is not initialized")
+	}
+	boxes, err := d.LayoutWithTextShaper(viewportWidth, viewportHeight, shaper)
+	if err != nil {
+		return nil, err
+	}
+	list := &DisplayList{Viewport: Rect{Width: float64(viewportWidth), Height: float64(viewportHeight)}}
+	rules := collectCSSRules(d)
+	for _, box := range boxes {
+		appendLayoutPaintCommandsWithText(list, box, rules)
+	}
+	return list, nil
+}
+
+// DisplayListWithTextShaper builds the page display list with measured text
+// commands using the caller-provided shaping backend.
+func (p *Page) DisplayListWithTextShaper(shaper TextShaper) (*DisplayList, error) {
+	if p == nil {
+		return nil, errors.New("goheadless: page has no document")
+	}
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	if p.document == nil {
+		return nil, errors.New("goheadless: page has no document")
+	}
+	return p.document.DisplayListWithTextShaper(
+		p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight, shaper,
+	)
 }
 
 // DisplayList builds the page's current display list using its configured
@@ -76,6 +114,14 @@ func (p *Page) DisplayList() (*DisplayList, error) {
 }
 
 func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRule) {
+	appendLayoutPaintCommandsInternal(list, box, rules, false)
+}
+
+func appendLayoutPaintCommandsWithText(list *DisplayList, box *LayoutBox, rules []cssRule) {
+	appendLayoutPaintCommandsInternal(list, box, rules, true)
+}
+
+func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules []cssRule, includeText bool) {
 	if list == nil || box == nil || box.sourceNode == nil {
 		return
 	}
@@ -137,7 +183,38 @@ func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRul
 	appendBorder("bottom", Rect{X: borderLeft, Y: borderBottom, Width: outerWidth, Height: box.BorderBottom}, box.BorderBottom)
 	appendBorder("left", Rect{X: borderLeft, Y: borderTop, Width: box.BorderLeft, Height: outerHeight}, box.BorderLeft)
 
-	for _, child := range box.Children {
-		appendLayoutPaintCommands(list, child, rules)
+	if !includeText {
+		for _, child := range box.Children {
+			appendLayoutPaintCommandsInternal(list, child, rules, false)
+		}
+		return
+	}
+	groupIndex := 0
+	for childIndex, child := range box.Children {
+		for groupIndex < len(box.InlineGroups) && box.InlineGroups[groupIndex].BeforeChildIndex == childIndex {
+			appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
+			groupIndex++
+		}
+		appendLayoutPaintCommandsInternal(list, child, rules, true)
+	}
+	for groupIndex < len(box.InlineGroups) {
+		appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
+		groupIndex++
+	}
+}
+
+func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group InlineFlowGroup) {
+	for _, line := range group.Lines {
+		for _, fragment := range line.Fragments {
+			list.Items = append(list.Items, PaintCommand{
+				Kind: PaintText,
+				Rect: Rect{X: box.Content.X + fragment.X, Y: line.Y, Width: fragment.Width, Height: line.Height},
+				Color: fragment.Style.Color,
+				TagName: box.TagName,
+				Text: fragment.Text,
+				TextStyle: fragment.Style,
+				Baseline: line.Y + line.Baseline,
+			})
+		}
 	}
 }

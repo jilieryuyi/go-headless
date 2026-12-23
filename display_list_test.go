@@ -5,6 +5,45 @@ import (
 	"testing"
 )
 
+func TestDisplayListWithTextShaperInterleavesTextAndBlockPaint(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{background-color:blue} p{height:10px;background-color:red}</style></head><body><div>before<p>inside</p>after</div></body></html>"))
+	if err != nil { t.Fatal(err) }
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"before": {Clusters: []ShapedCluster{{Text:"before", Advance:24}}, Ascent:8, Descent:2},
+		"inside": {Clusters: []ShapedCluster{{Text:"inside", Advance:20}}, Ascent:8, Descent:2},
+		"after": {Clusters: []ShapedCluster{{Text:"after", Advance:20}}, Ascent:8, Descent:2},
+	}}
+	list, err := doc.DisplayListWithTextShaper(100,100,shaper)
+	if err != nil { t.Fatal(err) }
+	var got []string
+	var kinds []PaintCommandKind
+	for _, item := range list.Items {
+		if item.Kind == PaintText { got = append(got,item.Text) }
+		kinds = append(kinds,item.Kind)
+	}
+	if strings.Join(got,",") != "before,inside,after" { t.Fatalf("text paint order = %v",got) }
+	firstText, paragraphBackground, secondText := -1,-1,-1
+	for i,item := range list.Items {
+		if item.Kind == PaintText && item.Text == "before" { firstText=i }
+		if item.Kind == PaintBackground && item.TagName == "p" { paragraphBackground=i }
+		if item.Kind == PaintText && item.Text == "inside" { secondText=i }
+	}
+	if firstText < 0 || paragraphBackground <= firstText || secondText <= paragraphBackground {
+		t.Fatalf("block/text paint order is incorrect: %v",kinds)
+	}
+	if list.Items[secondText].Baseline == 0 || list.Items[secondText].TextStyle.FontSize == "" {
+		t.Fatalf("text command lost baseline/style metadata: %+v",list.Items[secondText])
+	}
+}
+
+func TestDisplayListWithoutTextShaperRemainsTextFree(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body><p>hello</p></body></html>"))
+	if err != nil { t.Fatal(err) }
+	list, err := doc.DisplayList(100,100)
+	if err != nil { t.Fatal(err) }
+	for _, item := range list.Items { if item.Kind == PaintText { t.Fatal("legacy DisplayList unexpectedly emitted text") } }
+}
+
 func TestDocumentDisplayListBuildsParentBeforeChildPaintOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><head><style>

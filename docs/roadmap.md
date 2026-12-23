@@ -16393,3 +16393,15 @@ See [the implementation record](../development/p1-text-lines-attached-to-block-l
 - [ ] Emit text paint commands and rasterize glyphs.
 
 See [the implementation record](../development/p1-interleaved-inline-flow-groups.md).
+
+
+## Milestone 2 increment — text display-list commands
+
+**Status: implemented, local validation pending**
+
+- [x] Emit measured text fragments as `PaintText` commands.
+- [x] Preserve inline-group / block-child paint order.
+- [x] Keep the existing text-free `DisplayList` API compatible.
+- [ ] Add glyph rasterization, clipping, color parsing, and PNG encoding.
+
+See [the implementation record](../development/p1-text-display-list-commands.md).

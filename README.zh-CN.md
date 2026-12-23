@@ -181,3 +181,8 @@ CGO_ENABLED=0 go vet ./...
 ### 交错行内流几何
 
 可选的字体塑形布局路径现在能够在已表示的块级子元素之间生成测量后的行内内容组，并将其高度计入父块的流布局几何。这仍是渐进式模型，尚不等同于完整 CSS 行内格式化，也尚未绘制文字。详见[实现记录](development/p1-interleaved-inline-flow-groups.md)。
+
+
+### 文本显示列表命令
+
+`Document.DisplayListWithTextShaper` 和 `Page.DisplayListWithTextShaper` 可将测量后的文字片段加入有序显示列表，并保留行内内容与块级子元素之间的绘制顺序。该接口需要调用方提供 `TextShaper`；字形光栅化和 PNG 截图仍待实现。详见[实现记录](development/p1-text-display-list-commands.md)。

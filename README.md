@@ -182,3 +182,8 @@ Measured inline line construction is available through `BuildTextLines(items, ma
 ### Interleaved inline-flow geometry
 
 The optional shaping-backed layout path now exposes measured inline groups between represented block children and includes their height in the containing block's flow geometry. This is an incremental model; full CSS inline formatting and text painting are not yet implemented. See [the implementation note](development/p1-interleaved-inline-flow-groups.md).
+
+
+### Text display-list commands
+
+`Document.DisplayListWithTextShaper` and `Page.DisplayListWithTextShaper` add measured text fragments to the ordered display list while preserving inline/block paint order. A caller-provided `TextShaper` is required; glyph rasterization and PNG screenshots are still future work. See [the implementation note](development/p1-text-display-list-commands.md).
