@@ -15888,5 +15888,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover matching `@import` conditions for reduced-motion, color-scheme, and reduced-transparency defaults.
 - [x] Verify a non-matching reduced-data import is not fetched.
 - [x] Assert imported stylesheet contents and HTTP request counts in the existing `TestNavigateCSSImportMediaUsesViewport` test; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reported full-suite verification passed (2026-12-23). CI ignored.
 - [Stage 1800 record](development/1800-css-import-preference-media-filtering.md)
+
+
+### Stage 1801 — Nested CSS import preference propagation (2026-12-23)
+
+- [x] Cover a nested `@import` with a matching reduced-motion preference.
+- [x] Verify a nested reduced-data import with a non-matching condition is not fetched.
+- [x] Assert nested stylesheet contents and HTTP request counts within the existing `TestNavigateCSSImportMediaUsesViewport` test; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [Stage 1801 record](development/1801-nested-css-import-preference-propagation.md)
