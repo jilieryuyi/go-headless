@@ -1232,6 +1232,34 @@ func (p *Page) Click(ctx context.Context, selector string) error {
 	return nil
 }
 
+// Fill sets the value of a supported text input or textarea, then dispatches
+// bubbling synthetic input and change events. It does not emulate keyboard
+// input, selection/caret behavior, validation, or native form submission.
+func (p *Page) Fill(ctx context.Context, selector, value string) error {
+	if p == nil {
+		return errors.New("goheadless: page is not initialized")
+	}
+	if ctx == nil {
+		return errors.New("goheadless: context must not be nil")
+	}
+	if strings.TrimSpace(selector) == "" {
+		return errors.New("goheadless: selector must not be empty")
+	}
+	encodedSelector, err := json.Marshal(selector)
+	if err != nil {
+		return fmt.Errorf("goheadless: encode fill selector: %w", err)
+	}
+	encodedValue, err := json.Marshal(value)
+	if err != nil {
+		return fmt.Errorf("goheadless: encode fill value: %w", err)
+	}
+	source := fmt.Sprintf("(function(){const target=document.querySelector(%s);if(!target)throw new Error('goheadless: fill target not found');target.value=%s;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));return true;})()", encodedSelector, encodedValue)
+	if _, err := p.Eval(ctx, source); err != nil {
+		return fmt.Errorf("goheadless: fill %q: %w", selector, err)
+	}
+	return nil
+}
+
 // Title returns the text content of the first title element.
 func (p *Page) Title() (string, error) {
 	if p == nil { return "", errors.New("goheadless: page has no document") }
