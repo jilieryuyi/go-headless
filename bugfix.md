@@ -6027,3 +6027,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; this locks down the existing degenerate-triangle behavior.
 - **Status:** Regression committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2116 — Transparent corner compositing coverage
+
+- **Gap:** No focused full-buffer regression for transparent corner paint over existing opaque pixels.
+- **Coverage:** Compare output with the original background for both absent and active clips.
+- **Status:** Test committed directly to `main`; user-local verification pending. No production changes.
+- **CI:** Ignored completely.
