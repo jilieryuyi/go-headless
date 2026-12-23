@@ -14276,3 +14276,16 @@ Commands:
     git pull --ff-only origin main
     go test . -run '^(TestLayoutInlineImageUsesIntrinsicDimensions|TestLayoutInlineImagePreservesAspectRatioForCSSWidth|TestLayoutInlineImagePreservesAspectRatioForCSSHeight)$' -count=1 -v
     go test ./... -count=1 -v -timeout 300s
+
+
+## Stage 2121 — Correct HTML image dimension attributes and preserve replaced height (2026-12-23)
+
+- [x] Diagnose HTML `width`/`height` attributes: HTML uses unitless non-negative integer pixel dimensions, unlike CSS lengths; passing them to the CSS `px` parser silently discarded them.
+- [x] Add a dedicated HTML image dimension parser and use it only for the HTML attributes.
+- [x] Explicitly prevent the final empty-block height cleanup from running on replaced images.
+- [x] Add parser boundary coverage to the existing `layout_test.go`; retain the grouped intrinsic sizing and single-axis attribute regressions.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [ ] Continue inline line-box placement and CSS background-image resource loading.
+- [x] Direct main-branch development; ignore all CI results.
+
+Validation: Code and regression coverage committed; user-local verification pending.
