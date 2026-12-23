@@ -11285,3 +11285,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local retest.
+
+
+### Stage 1937 — CSS resolution finite-bound and ratio equality regressions
+
+- [x] Reject CSS resolution range operands whose exact rational value overflows float64 to infinity, while preserving valid tiny non-zero exponent values that underflow to zero.
+- [x] Keep aspect-ratio decimal equality compatibility narrowly scoped and add reversed single-number equality coverage.
+- [x] Retain adjacent-decimal non-equality regressions in the existing grouped test table.
+- [ ] Await user local test result.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local full-suite retest.
