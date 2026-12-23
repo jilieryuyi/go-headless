@@ -12290,12 +12290,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support optional decimal and percentage alpha using the existing alpha parser.
 - [x] Reject unsupported color spaces, malformed channel counts, non-finite values, out-of-range channels, and malformed alpha syntax.
 - [x] Add grouped valid/invalid parser regressions to the existing `raster_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Source and regression updates committed. Go tests were not executed remotely.
+**Validation:** User-local full-suite validation passed. Go tests were not executed remotely.
 
 ```powershell
 go test . -run '^(TestParseRasterColorSRGBFunction|TestParseRasterColorRejectsUnsupportedColorFunctionForms)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+### Stage 2006 — Support CSS color(srgb-linear ...) output conversion (2026-12-23)
+
+- [x] Record the user's full-suite pass for Stage 2005.
+- [x] Extend CSS `color()` parsing to accept the `srgb-linear` color space.
+- [x] Convert linear-light sRGB channels to encoded sRGB using the CSS sRGB transfer curve before 8-bit quantization.
+- [x] Preserve optional decimal/percentage alpha handling and reject unsupported color spaces or invalid channels.
+- [x] Add grouped black, white, midpoint, and alpha regressions to the existing `raster_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Parser and regression updates committed. Go tests were not executed remotely.
+
+```powershell
+go test . -run '^TestParseRasterColorSRGBLinearFunction$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
