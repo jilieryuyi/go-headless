@@ -215,10 +215,22 @@ func rasterImage(canvas *image.RGBA, command PaintCommand) error {
 	if source.Empty() { return nil }
 	for y := target.Min.Y; y < target.Max.Y; y++ {
 		for x := target.Min.X; x < target.Max.X; x++ {
-			sx := source.Min.X + int(math.Floor((float64(x)+0.5-command.Rect.X)*float64(source.Dx())/command.Rect.Width))
-			sy := source.Min.Y + int(math.Floor((float64(y)+0.5-command.Rect.Y)*float64(source.Dy())/command.Rect.Height))
-			if sx < source.Min.X { sx = source.Min.X }; if sx >= source.Max.X { sx = source.Max.X-1 }
-			if sy < source.Min.Y { sy = source.Min.Y }; if sy >= source.Max.Y { sy = source.Max.Y-1 }
+			var sx, sy int
+			if command.TileImage {
+				sx = source.Min.X + int(math.Floor(float64(x)+0.5-command.Rect.X))
+				sy = source.Min.Y + int(math.Floor(float64(y)+0.5-command.Rect.Y))
+				if command.RepeatX {
+					sx = source.Min.X + positiveModulo(sx-source.Min.X, source.Dx())
+				} else if sx < source.Min.X || sx >= source.Max.X { continue }
+				if command.RepeatY {
+					sy = source.Min.Y + positiveModulo(sy-source.Min.Y, source.Dy())
+				} else if sy < source.Min.Y || sy >= source.Max.Y { continue }
+			} else {
+				sx = source.Min.X + int(math.Floor((float64(x)+0.5-command.Rect.X)*float64(source.Dx())/command.Rect.Width))
+				sy = source.Min.Y + int(math.Floor((float64(y)+0.5-command.Rect.Y)*float64(source.Dy())/command.Rect.Height))
+				if sx < source.Min.X { sx = source.Min.X }; if sx >= source.Max.X { sx = source.Max.X-1 }
+				if sy < source.Min.Y { sy = source.Min.Y }; if sy >= source.Max.Y { sy = source.Max.Y-1 }
+			}
 			draw.Draw(canvas, image.Rect(x,y,x+1,y+1), command.Image, image.Pt(sx,sy), draw.Over)
 		}
 	}
@@ -1141,4 +1153,13 @@ var rasterNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]*\.[0-9]+|[0-9]+)(?:
 func parseRasterNumber(s string, bits int) (float64, error) {
  if !rasterNumberPattern.MatchString(s) { return 0, fmt.Errorf("invalid CSS number %q", s) }
  return strconv.ParseFloat(s, bits)
+}
+
+
+// positiveModulo returns a non-negative remainder for image tile coordinates.
+func positiveModulo(value, modulus int) int {
+	if modulus <= 0 { return 0 }
+	result := value % modulus
+	if result < 0 { result += modulus }
+	return result
 }
