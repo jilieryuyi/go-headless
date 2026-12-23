@@ -10066,3 +10066,21 @@ PowerShell verification:
 go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1872 — Reject negative viewport length tokens before conversion (2026-12-23)
+
+- [x] Add a lexical sign check in viewport feature matching for three-token width/height ranges.
+- [x] Reject a negative length bound whether it appears before or after the feature.
+- [x] Keep syntax validation and runtime matching separate; unrelated feature families retain their existing negative-range rules.
+- [x] Reuse the existing stylesheet media-query tests in `page_pipeline_test.go`.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
