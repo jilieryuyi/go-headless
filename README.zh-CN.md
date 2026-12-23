@@ -165,3 +165,6 @@ CGO_ENABLED=0 go vet ./...
 
 
 初步行内文本预处理接口为 `FormatTextRuns()`：覆盖常见 `white-space` 模式、跨文本节点空白折叠和保留的段落换行；目前仍不测量字形，也不构造行盒。
+
+
+字体塑形接口已由 `text_metrics.go` 中的 `TextShaper` 和 `ShapedText` 定义。后端必须提供塑形簇、实际 advance、合法换行机会以及 ascent/descent/line gap 字体度量。`ResolveTextLineHeight()` 支持 `normal`、无单位倍率和 px 值。目前尚未集成具体字体后端或文字渲染器。
