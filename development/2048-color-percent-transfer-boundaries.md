@@ -18,6 +18,10 @@ Exercise percentage channel normalization at low-end transfer-function boundarie
 - Kept all coverage in the existing `raster_test.go`; no new test file.
 - No production code changed.
 
+## Build-fix follow-up
+
+- Removed the test-only `strconv` dependency and its float-parsing helper. Boundary samples now carry explicit numeric/percentage string pairs, so the test has no dependency on that import.
+
 ## Validation
 
 The user's latest full-suite pass validates Stage 2047. Stage 2048's new focused test has not yet been run. Please run:
