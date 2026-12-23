@@ -1074,13 +1074,13 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			_, valid := cssViewportRatio(bound)
 			return valid && width > 0 && height > 0
 		}
-		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
-			bound, valid := cssViewportInteger(fields[2])
-			return valid && cssViewportCompare(actual, fields[1], bound)
+		if _, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
+			_, valid := cssViewportInteger(fields[2])
+			return valid
 		}
-		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			bound, valid := cssViewportInteger(fields[0])
-			return valid && cssViewportCompare(bound, fields[1], actual)
+		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			_, valid := cssViewportInteger(fields[0])
+			return valid
 		}
 		if fields[0] == "resolution" || fields[2] == "resolution" {
 			bound := fields[2]
@@ -1104,17 +1104,15 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return lowerOK && upperOK && width > 0 && height > 0
 	}
 	if len(fields) == 5 {
-		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
 			if (fields[1] == "=" || fields[3] == "=") &&
 				isCSSViewportSegmentFeatureToken(fields[2]) ||
 				!isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
 				return false
 			}
-			lower, lowerOK := cssViewportInteger(fields[0])
-			upper, upperOK := cssViewportInteger(fields[4])
-			return lowerOK && upperOK &&
-				cssViewportCompare(lower, fields[1], actual) &&
-				cssViewportCompare(actual, fields[3], upper)
+			_, lowerOK := cssViewportInteger(fields[0])
+			_, upperOK := cssViewportInteger(fields[4])
+			return lowerOK && upperOK
 		}
 	}
 	if len(fields) == 5 && fields[2] == "resolution" {
