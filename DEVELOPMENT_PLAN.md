@@ -7502,7 +7502,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reject whitespace between the numeric token and its unit, malformed exponents, unitless values, unknown/duplicated units, and non-finite or out-of-range values.
 - [x] Cover zero and negative-zero values and verify fractional conversion precision.
 - [x] Reuse the existing `page_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1717 is locally verified (2026-12-23).
 - Purpose: ensure viewport length parsing follows CSS numeric-token grammar rather than accepting every syntax supported by Go `strconv.ParseFloat`.
 - Production change: add a small CSS number-token validator and require the number and unit to be contiguous before parsing.
 - Direct `main`; ignore all CI results.
@@ -7511,5 +7511,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportLengthNumberTokenGrammar$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1718 — Test CSS viewport length conversion precision and overflow (2026-12-23)
+
+- [x] Reject non-finite results produced by multiplying an otherwise finite CSS length number by its unit conversion factor.
+- [x] Verify fractional conversion precision for `in`, `cm`, `mm`, `q`, `pt`, `pc`, `em`, and `rem`.
+- [x] Cover large finite pixel values that remain representable and large values that overflow during unit conversion.
+- [x] Cover a small representable pixel value to guard against overly broad range rejection.
+- [x] Reuse the existing `page_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: prevent finite numeric tokens from becoming `+Inf` during unit conversion and ensure supported unit factors preserve expected precision.
+- Production change: validate the converted result after multiplication; reject NaN or infinity.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthConversionPrecisionAndOverflow$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
