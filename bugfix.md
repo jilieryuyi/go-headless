@@ -5636,3 +5636,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Coverage: Reuse the existing two regressions in layout_test.go; no new test file.
 - Status: Fix committed to main; awaiting user-local focused and full-suite verification.
 - CI: Ignored completely.
+
+
+## Bugfix 2077 — HTML image dimensions parsed as CSS lengths (2026-12-23)
+
+- **Failures:** CSS-width-scaled inline image height remained zero; single HTML width/height attribute cases fell back to 320px width or zero height.
+- **Root cause:** HTML `img width` and `height` attributes are unitless integer pixel dimensions. The implementation incorrectly passed them to `layoutLengthValue`, which intentionally accepts CSS lengths such as `48px` and rejects bare `48` / `24`.
+- **Fix:** Add `htmlImageDimension` for non-negative integer HTML dimensions and use it as the undecoded-image fallback. Also bypass final empty-block cleanup explicitly for replaced image elements, so their used height cannot be cleared by generic block logic.
+- **Coverage:** Add parser boundary cases in the existing `layout_test.go`; keep image sizing regressions grouped in that file.
+- **Status:** Committed to `main`; user-local verification pending.
+- **CI:** Ignored as requested.
