@@ -1505,7 +1505,12 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 			if raw[i] == '\\' {
 				next := consumeCSSEscape(raw, i)
 				if next <= i+1 || next > len(raw) { return raw }
+				// A hexadecimal escape may consume one whitespace terminator.
+				// That whitespace also ends this range operand token; do not
+				// append the following comparison operator to the same token.
+				terminatedByWhitespace := next > i+1 && isCSSMediaWhitespace(raw[next-1])
 				i = next
+				if terminatedByWhitespace { break }
 				continue
 			}
 			i++
