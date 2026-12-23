@@ -9137,6 +9137,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover negative width bounds and ensure invalid negative viewport dimensions do not become matches.
 - [x] Cover query-level negation of negative-resolution comparisons.
 - [x] Keep regression cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1817 — Square viewport orientation and aspect-ratio boundaries (2026-12-23)
+
+- [x] Verify CSS portrait/landscape classification for square viewports.
+- [x] Cover exact 1:1 aspect-ratio equality in colon and MQ4 comparison forms.
+- [x] Cover reversed equality, inclusive chained ranges, and strict boundary rejection.
+- [x] Add rectangular viewport orientation controls to ensure square-specific cases do not mask ordinary behavior.
+- [x] Keep cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
