@@ -4236,6 +4236,46 @@ func TestRasterizeBorderCornerViewportCoverageIntersectsFractionalClip(t *testin
 	}
 }
 
+func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(t *testing.T) {
+	triangle := [3]PaintPoint{
+		{X: -1.25, Y: -0.5},
+		{X: 3.5, Y: 0.25},
+		{X: 0.5, Y: 3.75},
+	}
+	render := func(clip Rect, withClip bool) *image.RGBA {
+		t.Helper()
+		command := PaintCommand{
+			Kind: PaintBorderCorner,
+			Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+			Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+			BorderTriangle: triangle,
+		}
+		if withClip {
+			command.ClipRect = clip
+		}
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: 2, Height: 2},
+			Items: []PaintCommand{command},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return img
+	}
+	withoutClip := render(Rect{}, false)
+	for _, clip := range []Rect{
+		{X: -0.75, Y: -0.5, Width: 3.5, Height: 3.25},
+		{X: -10.25, Y: -8.5, Width: 20.5, Height: 18.25},
+	} {
+		t.Run(fmt.Sprintf("clip_%g_%g_%g_%g", clip.X, clip.Y, clip.Width, clip.Height), func(t *testing.T) {
+			withClip := render(clip, true)
+			if !bytes.Equal(withClip.Pix, withoutClip.Pix) {
+				t.Errorf("clip rectangle wholly containing viewport changed exact coverage or compositing")
+			}
+		})
+	}
+}
+
 func TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToIntegerTranslation(t *testing.T) {
 	vertices := [3]PaintPoint{
 		{X: -1.25, Y: -0.5},
