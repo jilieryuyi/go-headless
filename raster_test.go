@@ -7888,3 +7888,80 @@ func TestRasterExactClippedPolygonAreaIgnoresRedundantClipPlanes(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaConservesGridWithRedundantPlanes verifies
+// that duplicate and nonrestrictive constraints do not disturb per-cell area
+// or total-area conservation when a ULP-scale cap is partitioned on both axes.
+func TestRasterExactClippedPolygonAreaConservesGridWithRedundantPlanes(t *testing.T) {
+	ulp := 0.5 - math.Nextafter(0.5, 0)
+	for _, tc := range []struct {
+		name  string
+		steps float64
+	}{
+		{name: "one ulp", steps: 1},
+		{name: "eight ulps", steps: 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			delta := tc.steps * ulp
+			triangle := []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+			x0, x1, x2 := 0.5-2*delta, 0.5-delta, 0.5
+			y0, y1, y2 := 0.5, 0.5+delta, 0.5+2*delta
+			cells := []struct {
+				name string
+				xmin, xmax, ymin, ymax float64
+				want float64
+			}{
+				{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: delta * delta},
+				{name: "upper-left", xmin: x0, xmax: x1, ymin: y1, ymax: y2, want: 0.5 * delta * delta},
+				{name: "lower-right", xmin: x1, xmax: x2, ymin: y0, ymax: y1, want: 0.5 * delta * delta},
+				{name: "upper-right-empty", xmin: x1, xmax: x2, ymin: y1, ymax: y2, want: 0},
+			}
+			wantTotal := 2 * delta * delta
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), triangle...)
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				total := 0.0
+				for _, cell := range cells {
+					base := []rasterExactClipPlane{
+						{axis: 0, boundary: cell.xmin, keepGreater: true},
+						{axis: 0, boundary: cell.xmax, keepGreater: false},
+						{axis: 1, boundary: cell.ymin, keepGreater: true},
+						{axis: 1, boundary: cell.ymax, keepGreater: false},
+					}
+					redundant := append([]rasterExactClipPlane(nil), base...)
+					redundant = append(redundant,
+						base[0], base[1], base[2], base[3],
+						rasterExactClipPlane{axis: 0, boundary: cell.xmin - 4*delta, keepGreater: true},
+						rasterExactClipPlane{axis: 0, boundary: cell.xmax + 4*delta, keepGreater: false},
+						rasterExactClipPlane{axis: 1, boundary: cell.ymin - 4*delta, keepGreater: true},
+						rasterExactClipPlane{axis: 1, boundary: cell.ymax + 4*delta, keepGreater: false},
+					)
+					baseline := rasterExactClippedPolygonArea(points, base)
+					got := rasterExactClippedPolygonArea(points, redundant)
+					reversed := append([]rasterExactClipPlane(nil), redundant...)
+					for left, right := 0, len(reversed)-1; left < right; left, right = left+1, right-1 {
+						reversed[left], reversed[right] = reversed[right], reversed[left]
+					}
+					reversedArea := rasterExactClippedPolygonArea(points, reversed)
+					tolerance := wantTotal * 1e-8
+					if math.Abs(baseline-cell.want) > tolerance {
+						t.Errorf("reverse winding %v, cell %s: baseline area = %.17g, want %.17g", reverse, cell.name, baseline, cell.want)
+					}
+					if math.Abs(got-baseline) > tolerance {
+						t.Errorf("reverse winding %v, cell %s: redundant-plane area = %.17g, baseline = %.17g", reverse, cell.name, got, baseline)
+					}
+					if math.Abs(reversedArea-baseline) > tolerance {
+						t.Errorf("reverse winding %v, cell %s: reversed redundant-plane area = %.17g, baseline = %.17g", reverse, cell.name, reversedArea, baseline)
+					}
+					total += got
+				}
+				if math.Abs(total-wantTotal) > wantTotal*1e-8 {
+					t.Errorf("reverse winding %v: redundant-plane grid area = %.17g, want %.17g", reverse, total, wantTotal)
+				}
+			}
+		})
+	}
+}
