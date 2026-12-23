@@ -708,7 +708,9 @@ func TestParseRasterColorFunctionMissingComponentsAcrossSpaces(t *testing.T) {
 			}
 		})
 	}
-}func TestParseRasterLabMissingComponents(t *testing.T) {
+}
+
+func TestParseRasterLabMissingComponents(t *testing.T) {
 	for _, tc := range []struct{ input string; want color.RGBA }{
 		{"lab(none none none)", color.RGBA{A:255}},
 		{"lch(none none none / none)", color.RGBA{}},
