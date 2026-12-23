@@ -11361,3 +11361,22 @@ PowerShell verification:
 go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1951 — Reject repeated signs in CSS range lengths (2026-12-23)
+
+- [x] Fix `cssViewportRangeLength` so a leading minus consumes exactly one sign and a second leading plus/minus is rejected.
+- [x] Preserve valid signed-zero and negative subnormal length operands.
+- [x] Extend the existing `TestCSSViewportRangeLengthSignedZeroAndSubnormal` table with the malformed `-+0px` case alongside `--0px`.
+- [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results completely; work directly on `main`.
+
+**Validation:** Fix and regression coverage committed; local test feedback pending.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
