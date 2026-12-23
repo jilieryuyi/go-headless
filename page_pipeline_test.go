@@ -12977,6 +12977,14 @@ func TestCSSViewportRangeLengthEquivalentUnitEquality(t *testing.T) {
 		{name: "width uppercase scientific notation unit", feature: "(width = 8E2PX)", width: 800, height: 600, want: true},
 		{name: "width scientific notation remains distinct", feature: "(width = 8.000001e2px)", width: 800, height: 600, want: false},
 		{name: "different width remains unequal", feature: "(width = 801px)", width: 800, height: 600, want: false},
+		{name: "physical length strict greater rejects equality", feature: "(width > 25.4mm)", width: 96, height: 600, want: false},
+		{name: "physical length inclusive greater accepts equality", feature: "(width >= 25.4mm)", width: 96, height: 600, want: true},
+		{name: "physical length strict less rejects equality", feature: "(width < 72pt)", width: 96, height: 600, want: false},
+		{name: "physical length inclusive less accepts equality", feature: "(width <= 72pt)", width: 96, height: 600, want: true},
+		{name: "reversed physical length strict comparison rejects equality", feature: "(25.4mm < width)", width: 96, height: 600, want: false},
+		{name: "reversed physical length inclusive comparison accepts equality", feature: "(25.4mm <= width)", width: 96, height: 600, want: true},
+		{name: "negative physical length lower bound", feature: "(-25.4mm < width)", width: 96, height: 600, want: true},
+		{name: "negative physical length upper bound remains false", feature: "(width < -25.4mm)", width: 96, height: 600, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := cssViewportFeatureCanEvaluate(tc.feature, tc.width, tc.height); !got {
