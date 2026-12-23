@@ -17201,3 +17201,16 @@ Implementation progress: test expectation corrected; validation pending. The rep
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: test expectation corrected for both diagonal orientations and every existing scale/translation fixture; validation pending. Outer endpoints remain covered by dedicated boundary-focused tests and are no longer incorrectly treated as interior shared-edge samples.
+
+
+## Stage 2352 — Exclude outer corners from adjacent-float shared-edge ownership (2026-12-24)
+
+- [x] Trace the 27 failures to sample indices 0 and 2: the diagonal endpoints coincide with the square's outer corners.
+- [x] Limit the exactly-one-owner assertion to sample index 1, the strict-interior representable point between adjacent-float endpoints.
+- [x] Preserve all six vertex permutations for each triangle and both diagonal orientations at every coordinate center.
+- [x] Clarify diagnostics to identify the tested point as an interior sample.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: test expectation corrected; validation pending. At these ULP-spaced scales, the two endpoint samples are also outer square corners and are not governed solely by shared-edge ownership. The midpoint remains the decisive crack/overlap invariant.
