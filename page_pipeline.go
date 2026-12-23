@@ -625,6 +625,53 @@ func runParserBlockingScriptSession(
 	}
 }
 
+// removeCSSMediaComments applies CSS comment removal before media-query
+// token parsing. Comments are removed without inserting whitespace, so tokens
+// on either side remain adjacent exactly as CSS tokenization requires.
+func removeCSSMediaComments(raw string) (string, bool) {
+	var out strings.Builder
+	out.Grow(len(raw))
+	var quote byte
+	for i := 0; i < len(raw); {
+		ch := raw[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(raw, i)
+			if next <= i+1 || next > len(raw) {
+				return "", false
+			}
+			out.WriteString(raw[i:next])
+			i = next
+			continue
+		}
+		if quote != 0 {
+			out.WriteByte(ch)
+			if ch == quote {
+				quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+				return "", false
+			}
+			i++
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			out.WriteByte(ch)
+			i++
+			continue
+		}
+		if next, comment := skipCSSComment(raw, i); comment {
+			if next < 2 || raw[next-2:next] != "*/" {
+				return "", false
+			}
+			i = next
+			continue
+		}
+		out.WriteByte(ch)
+		i++
+	}
+	return out.String(), quote == 0
+}
+
 // stylesheetMediaApplies retains media-type-only matching for callers without
 // viewport dimensions. Navigation uses stylesheetMediaAppliesForViewport.
 func stylesheetMediaApplies(raw string) bool {
@@ -634,6 +681,11 @@ func stylesheetMediaApplies(raw string) bool {
 // stylesheetMediaAppliesForViewport evaluates media lists and a bounded,
 // deterministic subset of CSS viewport features. Unknown features fail closed.
 func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
+	var validComments bool
+	raw, validComments = removeCSSMediaComments(raw)
+	if !validComments {
+		return false
+	}
 	raw = strings.ToLower(strings.TrimSpace(raw))
 	if raw == "" { return true }
 	clauses, balanced := splitCSSMediaList(raw)
