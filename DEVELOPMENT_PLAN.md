@@ -10756,7 +10756,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the existing media-query nested-condition regression table to cover escaped `device-width`, `min-device-width`, and `device-aspect-ratio` aliases.
 - [x] Cover boolean, forward range, ascending chained range, and reversed chained range forms using hexadecimal escapes with whitespace terminators.
 - [x] Keep all coverage in `page_pipeline_test.go`; no new test file and no production change unless regressions expose a parser defect.
-- [ ] Focused and full local Go test verification — awaiting user output; do not rerun the previously passed full suite before this change. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1911 is verified. CI ignored.
 - Direct `main`; CI ignored.
 
 PowerShell verification:
@@ -10764,5 +10764,23 @@ PowerShell verification:
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportMediaTypeWithNestedConditions$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1912 — Extend escaped resolution feature and unit coverage to range chains (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportResolutionNegativeRange` table with an escaped colon-form resolution feature name.
+- [x] Cover escaped resolution identifiers in ascending and descending chained range expressions.
+- [x] Cover escaped `dppx` and `dpi`-family dimension-unit decoding at range operands, including a hexadecimal escape whitespace terminator.
+- [x] Keep all cases in `page_pipeline_test.go`; no new test file and no production change unless regressions expose a parser defect.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
