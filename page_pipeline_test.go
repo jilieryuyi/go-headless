@@ -12228,6 +12228,12 @@ func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 		{name: "comment inside feature value is removed", query: "screen and (min-width: 6/* value */00px)", want: true},
 		{name: "comment cannot repair missing conjunction whitespace", query: "screen/**/and(min-width: 600px)", want: false},
 		{name: "unterminated comment rejects complete query", query: "screen, only/**/ print/*", want: false},
+		{name: "comment inside negative integer lower bound", query: "screen and (-1/* lower bound */ < color <= 8)", want: true},
+		{name: "comment inside integer feature name", query: "screen and (9 > col/* feature name */or >= 7)", want: true},
+		{name: "comment between range operator and feature", query: "screen and (-1 </**/ color <= 8)", want: true},
+		{name: "comment between feature and second range operator", query: "screen and (-1 < color </**/ 9)", want: true},
+		{name: "comment between range operator characters", query: "screen and (9 > color >/**/= 8)", want: true},
+		{name: "comment does not make mixed direction valid", query: "screen and (9 > color /* direction */ < 7)", want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := stylesheetMediaAppliesForViewport(tc.query, 800, 600); got != tc.want {
