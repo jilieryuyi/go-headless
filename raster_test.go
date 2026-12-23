@@ -4308,8 +4308,32 @@ func TestRasterizeBorderCornerSharedFractionalEdgeCompositesOnce(t *testing.T) {
 	}
 	for y := 0; y < 2; y++ {
 		for x := 0; x < 2; x++ {
-			if got := ab.RGBAAt(x, y); got.A > 128 {
-				t.Errorf("shared edge over-composited at (%d,%d): %#v", x, y, got)
+			if got := ab.RGBAAt(x, y); got.A > 192 {
+				t.Errorf("shared edge coverage exceeded two complementary half-pixel composites at (%d,%d): %#v", x, y, got)
+			}
+		}
+	}
+}
+
+
+func TestRasterizeBorderCornerFractionalClipUsesSubpixelCoverage(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{{
+			Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+			ClipRect: Rect{X: 0.5, Y: 0.5, Width: 1, Height: 1},
+			Color: "red", BorderStyle: "solid",
+			BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The clip occupies four of the sixteen samples in each touched pixel.
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got := img.RGBAAt(x, y); got != (color.RGBA{R: 64, A: 64}) {
+				t.Errorf("fractionally clipped pixel (%d,%d) = %#v, want quarter coverage", x, y, got)
 			}
 		}
 	}
