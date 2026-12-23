@@ -1541,6 +1541,8 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		if actual, ok := cssViewportFeatureValue(rangeFields[2], width, height); ok {
 			bound, valid := cssViewportRangeLength(rangeFields[0])
 			if !valid { return false }
+			// The feature is the right-hand operand, so preserve the source
+			// comparison direction: -1px < width means bound < actual.
 			return cssViewportCompare(bound, rangeFields[1], actual)
 		}
 	}
