@@ -12915,6 +12915,15 @@ func TestCSSViewportRangeResolutionEquivalentUnitEquality(t *testing.T) {
 		{name: "equivalent unit chained strict range excludes boundary", feature: "(96dpi < resolution <= 37.7952755906dpcm)", want: false},
 		{name: "dpcm outside conversion tolerance stays unequal", feature: "(resolution = 37.7952756dpcm)", want: false},
 		{name: "unequal resolution remains false", feature: "(2dppx = resolution)", want: false},
+		{name: "uppercase DPPX is equivalent to one", feature: "(resolution = 1DPPX)", want: true},
+		{name: "uppercase DPI is equivalent to one", feature: "(96DPI = resolution)", want: true},
+		{name: "uppercase DPCM is equivalent within decimal tolerance", feature: "(resolution = 37.7952755906DPCM)", want: true},
+		{name: "escaped DPPX unit remains equivalent", feature: `(resolution = 1dpp\\78)`, want: true},
+		{name: "escaped DPI unit remains equivalent value first", feature: `(96d\\70 i = resolution)`, want: true},
+		{name: "escaped DPCM unit remains equivalent", feature: `(resolution = 37.7952755906d\\70 cm)`, want: true},
+		{name: "escaped unit strict comparison preserves equality", feature: `(resolution > 1dp\\70 x)`, want: false},
+		{name: "escaped unit inclusive comparison preserves equality", feature: `(1dp\\70 x <= resolution)`, want: true},
+		{name: "uppercase non-equivalent DPI remains unequal", feature: "(resolution = 97DPI)", want: false},
 		{name: "negative resolution equality remains false", feature: "(resolution = -1dppx)", want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
