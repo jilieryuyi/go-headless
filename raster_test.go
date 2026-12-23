@@ -3928,3 +3928,32 @@ func TestRasterizeBorderCornerRejectsNonFiniteVertices(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterizeBorderCornerRejectsVerticesOutsidePaintRect(t *testing.T) {
+	invalid := []struct {
+		name  string
+		point PaintPoint
+	}{
+		{name: "left", point: PaintPoint{X: -0.01, Y: 1}},
+		{name: "right", point: PaintPoint{X: 4.01, Y: 1}},
+		{name: "top", point: PaintPoint{X: 1, Y: -0.01}},
+		{name: "bottom", point: PaintPoint{X: 1, Y: 4.01}},
+	}
+	for _, tc := range invalid {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 4, Height: 4},
+				Items: []PaintCommand{{
+					Kind: PaintBorderCorner,
+					Rect: Rect{Width: 4, Height: 4},
+					Color: "red", BorderStyle: "solid",
+					BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, tc.point},
+				}},
+			})
+			if err == nil || !strings.Contains(err.Error(), "outside its paint rectangle") {
+				t.Fatalf("expected out-of-bounds border-corner vertex error, got %v", err)
+			}
+		})
+	}
+}
