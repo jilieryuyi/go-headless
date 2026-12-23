@@ -9265,12 +9265,30 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Record user-reported full-suite success for Stage 1822.
 - [x] Correct Stage 1822's invalid expectation: `700px < width` is valid two-value range syntax; replaced it with malformed `(700px <)`.
 - [x] Add an explicit positive regression case for `(700px < width)` to prevent the valid two-value range form from being reclassified as invalid.
-- [ ] Await user-local focused and full-suite verification for Stage 1823.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1823 verification accepted.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportIntegerDisplayRangeChainsWithNegativeBounds$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1824 — Integer display-feature operand token boundaries (2026-12-23)
+
+- [x] Add coverage for explicit positive signs and leading zeros in integer operands.
+- [x] Cover signed zero, invalid decimal/unit-bearing operands, and signed 64-bit overflow.
+- [x] Assert syntax validation, direct feature matching, and stylesheet-level matching.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [x] Record user-reported full-suite success for Stage 1823.
+- [ ] Await user-local focused and full-suite verification for Stage 1824.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
