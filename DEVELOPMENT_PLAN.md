@@ -14353,3 +14353,15 @@ Known follow-up: imported stylesheet declarations are currently expanded into th
 - [x] Direct main branch; CI ignored.
 
 Follow-up remains: preserve individual `@import` stylesheet origins through import expansion; imported CSS is currently flattened into its parent source.
+
+
+## Stage 2128 — CSS background repeat modes (2026-12-23)
+
+- [x] Extend `PaintCommand` with background tile mode and independent X/Y repetition metadata; normal replaced-image scaling remains unchanged.
+- [x] Apply the CSS initial repeat behavior and support `no-repeat`, `repeat-x`, and `repeat-y` per background-image layer.
+- [x] Rasterize tiles at their intrinsic pixel dimensions, clipping non-repeated axes to the background painting area.
+- [x] Add colocated coverage in `display_list_test.go` for repeat defaults, no-repeat, repeat-x, repeat-y, and per-layer repeat selection.
+- [ ] User-local full-suite verification pending.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation: committed. The next background-image increment can add CSS `background-position` and `background-size` while preserving this tile behavior.
