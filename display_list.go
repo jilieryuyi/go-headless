@@ -309,7 +309,7 @@ func cssBackgroundRepeatAxes(value string) (bool, bool) {
 // cssBackgroundPositionOffset resolves the supported CSS background-position
 // subset against the free space between the positioning area and intrinsic tile.
 // Percentages apply to that free space, not to the area dimensions.
-func cssBackgroundPositionOffset(value string, areaWidth, areaHeight float64, imageWidth, imageHeight int) (float64, float64) {
+func cssBackgroundPositionOffset(value string, areaWidth, areaHeight float64, imageWidth, imageHeight float64) (float64, float64) {
  parts := strings.Fields(strings.ToLower(trimCSSWhitespace(value)))
  if len(parts) == 0 { return 0, 0 }
  xPart, yPart := "50%", "50%"
