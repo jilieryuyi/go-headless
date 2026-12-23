@@ -112,7 +112,7 @@ func TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries(t *t
 	want := []InlineTextItem{
 		{Kind: InlineTextContent, Text: "alpha beta", Style: style, AllowSoftWrap: true},
 		{Kind: InlineTextHardBreak, Style: style, AllowSoftWrap: true},
-		{Kind: InlineTextContent, Text: "gamma ", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "gamma", Style: style, AllowSoftWrap: true},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("pre-line edge whitespace across DOM boundaries = %#v, want %#v", got, want)
