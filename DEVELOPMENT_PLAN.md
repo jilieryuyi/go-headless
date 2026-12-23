@@ -10592,3 +10592,18 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1901 — Preserve CSS hex-escape terminators as range-token boundaries (2026-12-23)
+
+- [x] Trace repeated escaped-length range failures to `cssViewportDecodeRangeFeatureIdentifiers`: the tokenizer consumed the hexadecimal escape's whitespace terminator but continued appending the following comparison operator to the same token.
+- [x] End the current operand token when `consumeCSSEscape` consumes a CSS whitespace terminator; the outer tokenizer then skips that separator and reads the comparison operator independently.
+- [x] Reuse `TestCSSViewportRangeChainOperatorValidation`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
