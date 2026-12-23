@@ -15897,7 +15897,17 @@ Implementation progress: robust winding/degeneracy classification implemented; u
 - [x] Preserve valid zero-area clip behavior (paint nothing).
 - [x] Add focused invalid-rectangle and empty-clip regressions in raster_test.go.
 - [x] Reuse raster.go and raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: shared paint/clip rectangle validation and focused malformed-input regressions passed user-local full-suite verification.
+
+## Stage 2254 — Verify empty border-corner clips are strict no-ops (2026-12-24)
+
+- [x] Extend the zero-area clip cases to cover both zero width and zero height.
+- [x] Assert that an empty clip leaves every destination pixel unchanged, not merely that no error is returned.
+- [x] Reuse the existing rasterBorderCorner test in raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: border-corner rasterization now reuses the existing shared paint/clip rectangle validators, avoiding duplicated validation logic; validation pending.
+Implementation progress: empty-clip side-effect assertions added; validation pending.
