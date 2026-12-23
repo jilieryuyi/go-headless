@@ -182,12 +182,10 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		tileWidth, tileHeight := imageWidth, imageHeight
 		if len(sizeLayers) > 0 { tileWidth, tileHeight = cssBackgroundSize(sizeLayers[i%len(sizeLayers)], paddingBox.Width, paddingBox.Height, imageWidth, imageHeight) }
 		if repeatModeX == "round" {
-			count := math.Max(1, math.Round(paddingBox.Width/tileWidth))
-			tileWidth = paddingBox.Width/count
+			tileWidth = cssBackgroundRoundTileSize(paddingBox.Width, tileWidth)
 		}
 		if repeatModeY == "round" {
-			count := math.Max(1, math.Round(paddingBox.Height/tileHeight))
-			tileHeight = paddingBox.Height/count
+			tileHeight = cssBackgroundRoundTileSize(paddingBox.Height, tileHeight)
 		}
 		position := "0% 0%"
 		if len(positionLayers) > 0 { position = positionLayers[i%len(positionLayers)] }
@@ -320,6 +318,15 @@ func cssBackgroundRepeatModes(value string) (string, string) {
 func cssBackgroundRepeatAxes(value string) (bool, bool) {
 	x, y := cssBackgroundRepeatModes(value)
 	return x == "repeat" || x == "space" || x == "round", y == "repeat" || y == "space" || y == "round"
+}
+
+// cssBackgroundRoundTileSize adjusts one tile so an integer number fills the axis.
+func cssBackgroundRoundTileSize(area, tile float64) float64 {
+	if area <= 0 || tile <= 0 || math.IsNaN(area) || math.IsNaN(tile) || math.IsInf(area, 0) || math.IsInf(tile, 0) {
+		return tile
+	}
+	count := math.Max(1, math.Round(area/tile))
+	return area / count
 }
 
 // cssBackgroundSpaceAxis computes the gap and origin for space repetition.
