@@ -502,8 +502,23 @@ func cssBackgroundPositionOffset(value string, areaWidth, areaHeight float64, im
 	if len(parts) <= 2 {
 		xPart, yPart := "50%", "50%"
 		if len(parts) == 1 {
-			if parts[0] == "top" || parts[0] == "bottom" { yPart = parts[0] } else { xPart = parts[0] }
-		} else { xPart, yPart = parts[0], parts[1] }
+			if parts[0] == "top" || parts[0] == "bottom" {
+				yPart = parts[0]
+			} else {
+				xPart = parts[0]
+			}
+		} else {
+			xPart, yPart = parts[0], parts[1]
+			firstIsVertical := parts[0] == "top" || parts[0] == "bottom"
+			secondIsHorizontal := parts[1] == "left" || parts[1] == "right"
+			if firstIsVertical && secondIsHorizontal {
+				// CSS also permits the vertical keyword before the horizontal
+				// keyword; keep center attached to the axis it qualifies.
+				xPart, yPart = parts[1], parts[0]
+			} else if parts[0] == "center" && secondIsHorizontal {
+				xPart, yPart = parts[1], parts[0]
+			}
+		}
 		return cssBackgroundPositionAxisOffset(xPart, freeX), cssBackgroundPositionAxisOffset(yPart, freeY)
 	}
 
