@@ -334,19 +334,26 @@ func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect
 	polygon := []PaintPoint{la, lb, lc}
 	left, top := localX, localY
 	right, bottom := left+1, top+1
-	polygon = clipRasterPolygonAxis(polygon, 0, left, true)
-	polygon = clipRasterPolygonAxis(polygon, 0, right, false)
-	polygon = clipRasterPolygonAxis(polygon, 1, top, true)
-	polygon = clipRasterPolygonAxis(polygon, 1, bottom, false)
+	planes := []rasterExactClipPlane{
+		{axis: 0, boundary: left, keepGreater: true},
+		{axis: 0, boundary: right, keepGreater: false},
+		{axis: 1, boundary: top, keepGreater: true},
+		{axis: 1, boundary: bottom, keepGreater: false},
+	}
 	if clipActive {
 		clipLeft, clipTop := clip.X-baseOrigin.X, clip.Y-baseOrigin.Y
-		polygon = clipRasterPolygonAxis(polygon, 0, clipLeft, true)
-		polygon = clipRasterPolygonAxis(polygon, 0, clipLeft+clip.Width, false)
-		polygon = clipRasterPolygonAxis(polygon, 1, clipTop, true)
-		polygon = clipRasterPolygonAxis(polygon, 1, clipTop+clip.Height, false)
+		planes = append(planes,
+			rasterExactClipPlane{axis: 0, boundary: clipLeft, keepGreater: true},
+			rasterExactClipPlane{axis: 0, boundary: clipLeft + clip.Width, keepGreater: false},
+			rasterExactClipPlane{axis: 1, boundary: clipTop, keepGreater: true},
+			rasterExactClipPlane{axis: 1, boundary: clipTop + clip.Height, keepGreater: false},
+		)
+	}
+	for _, plane := range planes {
+		polygon = clipRasterPolygonAxis(polygon, plane.axis, plane.boundary, plane.keepGreater)
 	}
 	if len(polygon) < 3 {
-		return 0
+		return rasterExactClippedPolygonArea([]PaintPoint{la, lb, lc}, planes)
 	}
 	// Translate vertices to a local origin before applying the shoelace
 	// formula. This avoids catastrophic cancellation when viewport coordinates
@@ -366,10 +373,126 @@ func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect
 		compensation = (sum - area) - adjusted
 		area = sum
 	}
+	if math.IsNaN(area) || math.IsInf(area, 0) || area == 0 {
+		return rasterExactClippedPolygonArea([]PaintPoint{la, lb, lc}, planes)
+	}
+	return math.Min(1, math.Abs(area)*0.5)
+}
+
+
+type rasterExactClipPlane struct {
+	axis        int
+	boundary    float64
+	keepGreater bool
+}
+
+// rasterExactClippedPolygonArea is the precision fallback for intersections
+// whose exact rational vertices cannot all be represented as float64. It clips
+// the original localized triangle against the same represented float64 planes,
+// but retains rational intersection coordinates through the shoelace sum.
+func rasterExactClippedPolygonArea(points []PaintPoint, planes []rasterExactClipPlane) float64 {
+	type exactPoint struct {
+		x, y big.Rat
+	}
+	toRat := func(value float64) big.Rat {
+		var result big.Rat
+		result.SetFloat64(value)
+		return result
+	}
+	polygon := make([]exactPoint, len(points))
+	for i, point := range points {
+		polygon[i] = exactPoint{x: toRat(point.X), y: toRat(point.Y)}
+	}
+	for _, plane := range planes {
+		if plane.axis != 0 && plane.axis != 1 || math.IsNaN(plane.boundary) || math.IsInf(plane.boundary, 0) {
+			return 0
+		}
+		boundary := toRat(plane.boundary)
+		coordinate := func(point exactPoint) *big.Rat {
+			if plane.axis == 0 {
+				return &point.x
+			}
+			return &point.y
+		}
+		inside := func(point exactPoint) bool {
+			cmp := coordinate(point).Cmp(&boundary)
+			if plane.keepGreater {
+				return cmp >= 0
+			}
+			return cmp <= 0
+		}
+		intersection := func(from, to exactPoint) exactPoint {
+			var numerator, denominator, parameter big.Rat
+			numerator.Sub(&boundary, coordinate(from))
+			denominator.Sub(coordinate(to), coordinate(from))
+			parameter.Quo(&numerator, &denominator)
+			var result exactPoint
+			if plane.axis == 0 {
+				result.x.Set(&boundary)
+				var delta big.Rat
+				delta.Sub(&to.y, &from.y)
+				result.y.Mul(&delta, &parameter)
+				result.y.Add(&result.y, &from.y)
+			} else {
+				result.y.Set(&boundary)
+				var delta big.Rat
+				delta.Sub(&to.x, &from.x)
+				result.x.Mul(&delta, &parameter)
+				result.x.Add(&result.x, &from.x)
+			}
+			return result
+		}
+		equal := func(a, b exactPoint) bool {
+			return a.x.Cmp(&b.x) == 0 && a.y.Cmp(&b.y) == 0
+		}
+		appendUnique := func(result []exactPoint, point exactPoint) []exactPoint {
+			if len(result) > 0 && equal(result[len(result)-1], point) {
+				return result
+			}
+			return append(result, point)
+		}
+		if len(polygon) == 0 {
+			return 0
+		}
+		result := make([]exactPoint, 0, len(polygon)+1)
+		previous := polygon[len(polygon)-1]
+		previousInside := inside(previous)
+		for _, current := range polygon {
+			currentInside := inside(current)
+			if currentInside {
+				if !previousInside {
+					result = appendUnique(result, intersection(previous, current))
+				}
+				result = appendUnique(result, current)
+			} else if previousInside {
+				result = appendUnique(result, intersection(previous, current))
+			}
+			previous, previousInside = current, currentInside
+		}
+		if len(result) > 1 && equal(result[0], result[len(result)-1]) {
+			result = result[:len(result)-1]
+		}
+		polygon = result
+	}
+	if len(polygon) < 3 {
+		return 0
+	}
+	var twiceArea big.Rat
+	for i, point := range polygon {
+		next := polygon[(i+1)%len(polygon)]
+		var positive, negative, term big.Rat
+		positive.Mul(&point.x, &next.y)
+		negative.Mul(&next.x, &point.y)
+		term.Sub(&positive, &negative)
+		twiceArea.Add(&twiceArea, &term)
+	}
+	twiceArea.Abs(&twiceArea)
+	twiceArea.Quo(&twiceArea, big.NewRat(2, 1))
+	area, _ := twiceArea.Float64()
 	if math.IsNaN(area) || math.IsInf(area, 0) {
 		return 0
 	}
-	return math.Min(1, math.Abs(area)*0.5)
+	return math.Min(1, area)
 }
 
 func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, keepGreater bool) []PaintPoint {
