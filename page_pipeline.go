@@ -853,6 +853,9 @@ func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
 		return false
 	}
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	if decoded, ok := decodeCSSIdentifier(body); ok {
+		body = strings.ToLower(decoded)
+	}
 	feature := ""
 	if name, _, ok := strings.Cut(body, ":"); ok {
 		feature = strings.TrimSpace(name)
@@ -879,6 +882,9 @@ func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
 				feature = fields[2]
 			}
 		}
+	}
+	if decoded, ok := decodeCSSIdentifier(feature); ok {
+		feature = strings.ToLower(decoded)
 	}
 	feature = cssViewportDeviceFeatureAlias(feature)
 	switch feature {
@@ -1275,6 +1281,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return false
 	}
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	if decoded, ok := decodeCSSIdentifier(body); ok {
+		body = strings.ToLower(decoded)
+	}
+	if name, value, ok := strings.Cut(body, ":"); ok {
+		if decoded, valid := decodeCSSIdentifier(strings.TrimSpace(name)); valid {
+			body = strings.TrimSpace(decoded) + ":" + value
+		}
+	}
 	body = cssViewportDeviceFeatureAlias(body)
 	// Range-type media features also support boolean context. Their syntax
 	// remains valid even when the current viewport has no usable dimensions;
@@ -1306,6 +1320,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+		if decoded, valid := decodeCSSIdentifier(name); valid {
+			name = strings.ToLower(decoded)
+		}
 		name = cssViewportDeviceFeatureAlias(name)
 		// Resolution colon forms have their own syntax rule: every finite,
 		// non-zero resolution operand is valid, including negative values.
