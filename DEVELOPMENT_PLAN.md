@@ -14432,3 +14432,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Work directly on `main`; ignore all CI results.
 
 Implementation commit: `1da760f` (test expectation correction). Production round-sizing logic is unchanged because its nearest-integer calculation is consistent with the CSS behavior.
+
+
+## Stage 2136 — Preserve zero-sized CSS background images (2026-12-23)
+
+- [x] Treat zero width/height values in `background-size` as valid CSS dimensions instead of falling back to intrinsic image dimensions.
+- [x] Keep negative dimensions invalid and retain the existing intrinsic-size fallback for malformed/negative values in this bounded parser.
+- [x] Skip zero-area background image layers before creating paint commands, preventing raster fallback from painting the source image.
+- [x] Add grouped size parsing cases and document-to-display-list regressions in the existing `display_list_test.go`; no new test file.
+- [ ] Await user-run focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
