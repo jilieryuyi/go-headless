@@ -13595,3 +13595,20 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterOKLabOKLCHNeutralRamp$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Follow-up build-fix — OKLab neutral-ramp table declaration (2026-12-23)
+
+- [x] Replace the inline range-over-composite-literal form with a separately declared `cases` slice to remove the parser ambiguity at raster_test.go:1994.
+- [x] Preserve all seven test samples, expected byte values, and monotonicity assertions.
+- [x] Keep the correction limited to the existing raster test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Syntax simplification committed; awaiting user-local execution.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterOKLabOKLCHNeutralRamp$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
