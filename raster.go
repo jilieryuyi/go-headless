@@ -783,7 +783,9 @@ func parseRasterLab(s string) (color.RGBA, error) {
 	if alpha != "" {
 		var err error
 		opacity, err = parseRasterAlpha(alpha)
-		if err != nil { return bad() }
+		if err != nil {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q: alpha %q: %w", s, alpha, err)
+		}
 	}
 	// Lab -> XYZ D50 -> XYZ D65 (Bradford) -> linear sRGB.
 	fy := (l + 16) / 116
@@ -851,7 +853,9 @@ func parseRasterOKLab(s string) (color.RGBA, error) {
 	if alpha != "" {
 		var err error
 		opacity, err = parseRasterAlpha(alpha)
-		if err != nil { return bad() }
+		if err != nil {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q: alpha %q: %w", s, alpha, err)
+		}
 	}
 	ll := l + 0.3963377774*a + 0.2158037573*b
 	mm := l - 0.1055613458*a - 0.0638541728*b
