@@ -4486,3 +4486,45 @@ func TestRasterizeDoubleAndBevelBordersUseFractionalCoverage(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage(t *testing.T) {
+	cases := []struct {
+		name  string
+		style string
+		side  string
+		want  color.RGBA
+	}{
+		{name: "double top", style: "double", side: "top", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "double left", style: "double", side: "left", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "groove top dark half", style: "groove", side: "top", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "groove bottom light half", style: "groove", side: "bottom", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
+		{name: "ridge top light half", style: "ridge", side: "top", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
+		{name: "ridge bottom dark half", style: "ridge", side: "bottom", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "inset top", style: "inset", side: "top", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "inset left", style: "inset", side: "left", want: color.RGBA{R: 42, G: 42, B: 42, A: 128}},
+		{name: "outset top", style: "outset", side: "top", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
+		{name: "outset left", style: "outset", side: "left", want: color.RGBA{R: 87, G: 87, B: 87, A: 128}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			clip := Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1}
+			if tc.side == "left" || tc.side == "right" {
+				clip = Rect{X: 0, Y: 0.25, Width: 1, Height: 0.5}
+			}
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 1, Height: 1},
+				Items: []PaintCommand{{
+					Kind: PaintBorder, Rect: Rect{Width: 4, Height: 4},
+					ClipRect: clip, BorderSide: tc.side, BorderStyle: tc.style, Color: "#808080",
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := img.RGBAAt(0, 0); got != tc.want {
+				t.Fatalf("fractional %s pixel = %#v, want exact shade/coverage %#v", tc.name, got, tc.want)
+			}
+		})
+	}
+}
