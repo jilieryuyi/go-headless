@@ -843,6 +843,21 @@ html,body{margin:0}
 	if colorCommand.ClipRect != want {
 		t.Fatalf("background color clip = %+v, want final image layer's padding-box %+v", colorCommand.ClipRect, want)
 	}
+	// Transparent image layers must leave the clipped background color visible,
+	// while the background color must not leak beyond the selected clip box.
+	got, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	assertPixel := func(x, y int, expected color.RGBA) {
+		t.Helper()
+		actual := color.RGBAModel.Convert(got.At(x, y)).(color.RGBA)
+		if actual != expected {
+			t.Errorf("raster pixel (%d,%d) = %#v, want %#v", x, y, actual, expected)
+		}
+	}
+	assertPixel(3, 3, color.RGBA{R: 255, A: 255}) // padding-box background
+	assertPixel(5, 5, color.RGBA{R: 255, A: 255}) // outside content, inside padding
+	assertPixel(1, 1, color.RGBA{A: 255}) // opaque border, outside background clip
+	assertPixel(31, 21, color.RGBA{}) // outside border and background clip
 }
 
 func TestRasterizeBackgroundImageRespectsClipRect(t *testing.T) {
