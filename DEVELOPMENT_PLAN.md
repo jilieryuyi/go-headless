@@ -7774,7 +7774,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reproduce the reported failure: `stylesheetMediaApplies("NOT SCREEN AND (MIN-WIDTH: 700PX)")` must remain false when no viewport is available.
 - [x] Prevent `not` from inverting a feature query when viewport dimensions are unavailable.
 - [x] Add regression coverage to the existing media-only and viewport media-query test tables in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1827 verification accepted.
 - Root cause: `stylesheetMediaApplies` delegates with a zero-sized viewport; the feature evaluates false, then the query-level `not` incorrectly inverted that unevaluable result to true.
 - Fix: when a query contains feature clauses and the required viewport dimensions are unavailable, reject the clause before applying negation. With a real viewport, normal whole-query negation remains unchanged.
 - Direct `main`; ignore all CI results.
@@ -9341,5 +9341,21 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportIntegerDisplayFeatureColonSignedOperands$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1828 — Separate media-feature syntax validity from viewport values (2026-12-23)
+
+- [x] Remove runtime viewport-dimension checks from syntax validation for width, height, aspect-ratio, and orientation features.
+- [x] Keep boolean and colon-form range features syntactically valid when viewport dimensions are zero; matching remains false when no usable viewport exists.
+- [x] Apply the same separation to reversed comparisons and chained width/height/aspect-ratio ranges, including legacy device-dimension aliases.
+- [x] Add regression coverage to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaFeatureSyntaxIndependentOfViewportValues$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
