@@ -10294,3 +10294,20 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1885 — Synchronize concurrent request accounting in CSS import media navigation test (2026-12-23)
+
+- [x] Protect the shared request-hit map in `TestNavigateCSSImportMediaUsesViewport` with a mutex because CSS imports are fetched concurrently by the navigation pipeline.
+- [x] Protect post-navigation map reads with the same mutex so the test has an explicit synchronization boundary.
+- [x] Reuse the existing `page_pipeline_test.go`; no additional test file and no production-code change.
+- [ ] Focused and full local Go test verification — awaiting user output; the reported failure is a fatal concurrent map write in the test HTTP handler.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestNavigateCSSImportMediaUsesViewport$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
