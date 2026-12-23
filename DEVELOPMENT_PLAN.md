@@ -10724,3 +10724,11 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1909 — Scope escaped range tokenization assertion correctly (2026-12-23)
+
+- [x] Trace the reported two-token result to a colon-form `min-width: 40p\\78` case.
+- [x] Restrict the five-token assertion to range expressions; colon-form features retain their correct two-token shape.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+Details: [Stage 1909 record](docs/development/1909-range-tokenization-assertion-scope.md).
