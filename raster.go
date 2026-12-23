@@ -177,14 +177,44 @@ func validateRasterBorderCornerClipRect(rect Rect) error {
 }
 
 func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
-	// Enforce clip semantics at the rasterizer boundary as well as in the
-	// display-list dispatcher. This keeps direct/internal callers safe and
-	// prevents a zero-area clip from ever reaching triangle coverage.
-	if command.ClipRect != (Rect{}) && (command.ClipRect.Width == 0 || command.ClipRect.Height == 0) {
-		return nil
-	}
 	if strings.ToLower(strings.TrimSpace(command.BorderStyle)) != "solid" {
 		return errors.New("border corner rasterization currently requires solid style")
+	}
+	// Validate rectangle arithmetic before using right/bottom edges in vertex
+	// containment or clip tests. Finite inputs can still overflow when added.
+	rectValues := []float64{command.Rect.X, command.Rect.Y, command.Rect.Width, command.Rect.Height}
+	for _, value := range rectValues {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return errors.New("border corner paint rectangle contains a non-finite value")
+		}
+	}
+	if command.Rect.Width < 0 || command.Rect.Height < 0 {
+		return errors.New("border corner paint rectangle has a negative dimension")
+	}
+	paintRight := command.Rect.X + command.Rect.Width
+	paintBottom := command.Rect.Y + command.Rect.Height
+	if math.IsInf(paintRight, 0) || math.IsInf(paintBottom, 0) {
+		return errors.New("border corner paint rectangle edge is non-finite")
+	}
+	clipActive := command.ClipRect != (Rect{})
+	if clipActive {
+		clipValues := []float64{command.ClipRect.X, command.ClipRect.Y, command.ClipRect.Width, command.ClipRect.Height}
+		for _, value := range clipValues {
+			if math.IsNaN(value) || math.IsInf(value, 0) {
+				return errors.New("border corner clip rectangle contains a non-finite value")
+			}
+		}
+		if command.ClipRect.Width < 0 || command.ClipRect.Height < 0 {
+			return errors.New("border corner clip rectangle has a negative dimension")
+		}
+		if math.IsInf(command.ClipRect.X+command.ClipRect.Width, 0) ||
+			math.IsInf(command.ClipRect.Y+command.ClipRect.Height, 0) {
+			return errors.New("border corner clip rectangle edge is non-finite")
+		}
+		// A valid zero-area clip paints nothing.
+		if command.ClipRect.Width == 0 || command.ClipRect.Height == 0 {
+			return nil
+		}
 	}
 	a, b, c := command.BorderTriangle[0], command.BorderTriangle[1], command.BorderTriangle[2]
 	for _, point := range [3]PaintPoint{a, b, c} {
@@ -193,8 +223,6 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 			return errors.New("border corner triangle contains a non-finite coordinate")
 		}
 	}
-	paintRight := command.Rect.X + command.Rect.Width
-	paintBottom := command.Rect.Y + command.Rect.Height
 	for _, point := range [3]PaintPoint{a, b, c} {
 		if point.X < command.Rect.X || point.X > paintRight ||
 			point.Y < command.Rect.Y || point.Y > paintBottom {
@@ -218,7 +246,6 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 		b, c = c, b
 	}
 	sourceColor := premultipliedRasterColor(col)
-	clipActive := command.ClipRect != (Rect{})
 	fractional := a.X != math.Trunc(a.X) || a.Y != math.Trunc(a.Y) ||
 		b.X != math.Trunc(b.X) || b.Y != math.Trunc(b.Y) ||
 		c.X != math.Trunc(c.X) || c.Y != math.Trunc(c.Y)
