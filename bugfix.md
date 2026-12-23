@@ -5919,3 +5919,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add grouped background and solid-border tests with a clip larger than the command rectangle; assert pixels outside the original rectangle remain transparent. Reuse `raster_test.go`.
 - **Status:** Implementation and tests committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2104 — Fractional triangle shared-edge samples need exclusive ownership
+
+- **Problem:** Fractional solid-border corners use a 4×4 subpixel grid. The existing shared-edge regression exercised only integer-aligned pixel centers, leaving the subpixel samples on fractional diagonals without direct regression coverage.
+- **Fix:** Preserve the top-left edge ownership rule through the fractional coverage path and add a test that two adjacent fractional triangles tile one region without applying translucent source-over twice to diagonal samples.
+- **Coverage:** Reuse `raster_test.go`; verify all pixels in the tiled region have exactly one half-alpha contribution.
+- **Status:** Regression test committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
