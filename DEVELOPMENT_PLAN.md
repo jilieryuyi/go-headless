@@ -17008,7 +17008,19 @@ Implementation progress: broadens the saturation contract beyond axis-aligned re
 - [x] Exercise all 24 clipping-plane permutations for every case.
 - [x] Cover all cyclic triangle starts and both winding directions.
 - [x] Reuse the existing `raster_test.go`; no production-code change or new test file.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: complements the existing rectangular line/point tests with non-rectangular source geometry. A right triangle is clipped to a vertical segment, a single vertex, or no intersection. Every plane ordering and equivalent polygon representation must report exactly zero area.
+
+
+## Stage 2338 — Reject invalid clipping constraints independent of plane order (2026-12-24)
+
+- [x] Add invalid-axis, NaN-boundary, positive-infinity, and negative-infinity clipping-plane cases.
+- [x] Place each invalid plane among three valid constraints and exercise all 24 permutations.
+- [x] Verify invalid input always produces zero normalized area, even after valid constraints have already clipped the polygon.
+- [x] Reuse the existing `raster_test.go`; no production-code change or new test file.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: strengthens the invalid-input contract beyond single-plane checks by ensuring validation cannot depend on constraint ordering or partial clipping performed before an invalid plane is encountered.
