@@ -1,3 +1,17 @@
+## Stage 2369 — Verify diagonal shared-edge ownership is invariant to signed zero (2026-12-24)
+
+- [x] Add a regression for two adjacent triangles sharing a diagonal edge through the origin.
+- [x] Exercise all four (+0/-0) combinations for the sample's X and Y coordinates.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own the shared-edge sample for every combination.
+- [x] Reuse the existing \`raster_test.go\`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Direct \`main\`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression covers 144 ownership decisions (4 signed-zero coordinate combinations × 36 permutation pairs). Validation remains pending until the user reports local test results.
+
+---
+
 ## Stage 2368 — Verify shared-edge ownership is invariant to signed zero (2026-12-24)
 
 - [x] Add a grouped regression for shared horizontal edges whose endpoint Y coordinates independently use +0 and -0.
@@ -5,10 +19,10 @@
 - [x] Exercise all six vertex permutations independently for both adjacent triangles across all 32 signed-zero combinations.
 - [x] Require exactly one triangle to own every shared-edge sample.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 3,456 ownership decisions (32 signed-zero combinations × 3 edge samples × 36 permutation pairs). Validation remains pending until the user reports local results.
+Implementation progress: 100% test implementation. The regression covers 3,456 ownership decisions (32 signed-zero combinations × 3 edge samples × 36 permutation pairs). Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
 ---
 
@@ -16,9 +30,9 @@ Implementation progress: 100% test implementation. The regression covers 3,456 o
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Make the adjacent-float shared-edge permutation test index explicit | Implemented; validation pending | 100% implementation | Replaced the range tuple binding with an explicit index loop and indexed triangle lookup in the existing `raster_test.go`. This resolves the reported undefined/mismatched triangle-index reference without adding a test file or changing the coverage assertions. Commit: `baac8f0b4f3ec989f4c8f959e00f20208af5cf6a`. Awaiting user-local full-suite confirmation; CI is intentionally ignored. |
+| Make the adjacent-float shared-edge permutation test index explicit | Passed in user-reported full suite | 100% validation | Replaced the range tuple binding with an explicit index loop and indexed triangle lookup in the existing `raster_test.go`. The user-reported full-suite run passed after the repair. Commit: `baac8f0b4f3ec989f4c8f959e00f20208af5cf6a`. CI ignored. |
 
-**Next action:** run the existing full local test command once to validate this compile repair and the pending Stage 2261 collinear-subdivision regression. If it passes, mark both items validated and continue raster edge/area invariants; if it fails, fix only the reported local failure before advancing.
+**Result:** the user reported `go test ./... -count=1 -v -timeout 300s` passed. The compile repair and Stage 2261 regression are now validated; continue raster edge/area invariants.
 
 ---
 
@@ -36,7 +50,7 @@ Implementation progress: 100% test implementation. The regression covers 3,456 o
 | Verify clipped coverage is monotonic as constraints tighten (Stage 2258) | Passed in user-reported full suite | 100% validation | Added a grouped `raster_test.go` property regression checking every prefix of all 24 axis-aligned plane orders, both windings, and every cyclic start. Adding a half-plane constraint must never increase normalized coverage. User reported the full `go test ./... -count=1 -v -timeout 300s` suite passed. |
 | Verify exact clipped-area conversion at subnormal boundaries (Stage 2259) | Passed in user-reported full suite | 100% validation | Added grouped cases to `raster_test.go` for half the smallest subnormal (ties-to-even zero), the smallest and largest subnormals, the smallest normal, and its immediate successor. Both polygon windings are checked against exact float64 bit patterns. User reported the full `go test ./... -count=1 -v -timeout 300s` suite passed. |
 | Verify exact clipped area is invariant to redundant input vertices (Stage 2260) | Passed in user-reported full suite | 100% validation | Added a grouped regression in `raster_test.go` for consecutive duplicate vertices, explicit closing vertices, and both combined, across every cyclic start and both windings; exact float64 bit patterns must match the original polygon's area. User reported the full `go test ./... -count=1 -v -timeout 300s` suite passed. |
-| Verify exact clipped area is invariant to collinear edge subdivision (Stage 2261) | Implemented; validation pending | 100% implementation | Added a grouped regression in `raster_test.go` inserting three exact dyadic interior points on every edge; checks bitwise area invariance across all cyclic starts and both windings. Awaiting user-local validation. |
+| Verify exact clipped area is invariant to collinear edge subdivision (Stage 2261) | Passed in user-reported full suite | 100% validation | Added a grouped regression in `raster_test.go` inserting three exact dyadic interior points on every edge; checks bitwise area invariance across all cyclic starts and both windings. The user-reported full-suite run passed. |
 
 ---
 
@@ -17418,10 +17432,10 @@ Implementation progress: 100% test implementation. The new regression adds 504 o
 - [x] Exercise all six vertex permutations independently for both adjacent triangles at every sample.
 - [x] Require exactly one triangle to own every shared-edge interior sample.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression now checks 10,332 ownership decisions (41 exponents × seven interior samples × 36 permutation pairs), up from 4,428 decisions with three samples. The additional samples cover odd and half-step positions that were not exercised by the prior even-step checks. Validation remains pending until the user reports local test results.
+Implementation progress: 100% test implementation. The regression now checks 10,332 ownership decisions (41 exponents × seven interior samples × 36 permutation pairs), up from 4,428 decisions with three samples. The additional samples cover odd and half-step positions that were not exercised by the prior even-step checks. Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
 
 ## Stage 2367 — Verify every interior sample on translated ULP shared edges (2026-12-24)
