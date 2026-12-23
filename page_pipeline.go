@@ -779,12 +779,15 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			identifierStart := cssMediaIdentifierStartBeforeComment(raw, i)
 			if identifierStart < i {
 				mediaTypeToken := strings.ToLower(raw[identifierStart:i])
-				isMediaType := isCSSMediaType(mediaTypeToken)
-				if !isMediaType {
-					if decoded, ok := decodeCSSIdentifier(raw[identifierStart:i]); ok {
-						isMediaType = isCSSMediaType(strings.ToLower(decoded))
-					}
-				}
+				// Do not decode a partial identifier ending at a comment to
+				// recognize a media type. The comment is removed before CSS
+				// tokenization, so an escaped prefix followed by "and"/"or"
+				// continues the same identifier (for example,
+				// s\\63 reen/**/and becomes screenand), not an operator.
+				// Keep the missing-whitespace guard for literal media-type
+				// tokens such as screen/**/and.
+				isMediaType := !strings.Contains(mediaTypeToken, "\\") &&
+					isCSSMediaType(mediaTypeToken)
 				if isMediaType {
 					operatorStart := next
 					for operatorStart < len(raw) {
