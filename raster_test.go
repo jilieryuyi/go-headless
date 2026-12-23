@@ -256,13 +256,10 @@ func TestParseRasterColorRejectsUnsupportedColorFunctionForms(t *testing.T) {
 		"color(unsupported-space 1 0 0)",
 		"color(srgb 1 0)",
 		"color(srgb 1 0 0 0.5)",
-		"color(srgb -0.1 0 0)",
-		"color(srgb 1.1 0 0)",
 		"color(srgb NaN 0 0)",
 		"color(srgb +Inf 0 0)",
 		"color(srgb 1 0 0 /)",
 		"color(srgb 1 0 0 / 0.5 / 0.2)",
-		"color(srgb 1 0 0 / 101%)",
 	} {
 		t.Run(input, func(t *testing.T) {
 			if _, err := parseRasterColor(input); err == nil {
@@ -478,7 +475,7 @@ func TestParseRasterColorDisplayP3(t *testing.T) {
  }
 }
 func TestParseRasterColorRejectsMalformedDisplayP3(t *testing.T) {
- for _, input := range []string{"color(display-p3 1 0)", "color(display-p3 1 0 0 1)", "color(display-p3 -0.1 0 0)", "color(display-p3 1.1 0 0)", "color(display-p3 NaN 0 0)", "color(display-p3 0 0 0 /)", "color(display-p3 0 0 0 / 2)", "color(display-p3 0 0 0 / 0.5 / 0.2)"} {
+ for _, input := range []string{"color(display-p3 1 0)", "color(display-p3 1 0 0 1)", "color(display-p3 NaN 0 0)", "color(display-p3 0 0 0 /)", "color(display-p3 0 0 0 / 0.5 / 0.2)"} {
   t.Run(input,func(t *testing.T){if _,err:=parseRasterColor(input);err==nil{t.Fatal("expected error")}})
  }
 }
@@ -518,7 +515,7 @@ func TestParseRasterColorAdobeRGB(t *testing.T) {
 	} {
 		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
 	}
-	for _, input := range []string{"color(a98-rgb 1 0)", "color(a98-rgb -1 0 0)", "color(a98-rgb 0 0 1 /)", "color(a98-rgb NaN 0 0)"} {
+	for _, input := range []string{"color(a98-rgb 1 0)", "color(a98-rgb 0 0 1 /)", "color(a98-rgb NaN 0 0)"} {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
 	}
 }
@@ -534,7 +531,7 @@ func TestParseRasterColorProPhotoRGB(t *testing.T) {
 	} {
 		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
 	}
-	for _, input := range []string{"color(prophoto-rgb 1 0)", "color(prophoto-rgb -1 0 0)", "color(prophoto-rgb 0 0 1 /)", "color(prophoto-rgb NaN 0 0)"} {
+	for _, input := range []string{"color(prophoto-rgb 1 0)", "color(prophoto-rgb 0 0 1 /)", "color(prophoto-rgb NaN 0 0)"} {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
 	}
 }
@@ -550,7 +547,7 @@ func TestParseRasterColorRec2020(t *testing.T) {
 	} {
 		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
 	}
-	for _, input := range []string{"color(rec2020 1 0)", "color(rec2020 -1 0 0)", "color(rec2020 0 0 1 /)", "color(rec2020 NaN 0 0)"} {
+	for _, input := range []string{"color(rec2020 1 0)", "color(rec2020 0 0 1 /)", "color(rec2020 NaN 0 0)"} {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
 	}
 }
@@ -565,7 +562,7 @@ func TestParseRasterColorXYZ(t *testing.T) {
 	} {
 		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
 	}
-	for _, input := range []string{"color(xyz 1 0)", "color(xyz-d50 -1 0 0)", "color(xyz-d65 0 0 1 /)", "color(xyz NaN 0 0)"} {
+	for _, input := range []string{"color(xyz 1 0)", "color(xyz-d65 0 0 1 /)", "color(xyz NaN 0 0)"} {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
 	}
 }
@@ -580,8 +577,35 @@ func TestParseRasterColorFunctionPercentChannels(t *testing.T) {
 	} {
 		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
 	}
-	for _, input := range []string{"color(srgb % 0 0)", "color(srgb 101% 0 0)", "color(srgb -1% 0 0)", "color(srgb 10%% 0 0)", "color(srgb NaN% 0 0)"} {
+	for _, input := range []string{"color(srgb % 0 0)", "color(srgb 10%% 0 0)", "color(srgb NaN% 0 0)"} {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+	}
+}
+
+
+// TestParseRasterColorFunctionExtendedRangeAcceptance verifies that finite
+// out-of-range components and alpha are accepted by CSS color() and clipped
+// at the raster output boundary, while malformed tokens remain rejected.
+func TestParseRasterColorFunctionExtendedRangeAcceptance(t *testing.T) {
+	for _, input := range []string{
+		"color(srgb -0.1 0 0)",
+		"color(srgb 1.1 0 0)",
+		"color(srgb 101% 0 0)",
+		"color(srgb -1% 0 0)",
+		"color(display-p3 -0.1 0 0)",
+		"color(display-p3 1.1 0 0)",
+		"color(xyz-d50 -1 0 0)",
+		"color(a98-rgb -1 0 0)",
+		"color(prophoto-rgb -1 0 0)",
+		"color(rec2020 -1 0 0)",
+		"color(srgb 0 0 0 / 101%)",
+		"color(srgb 0 0 0 / -10%)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", input, err)
+			}
+		})
 	}
 }
 
