@@ -69,3 +69,10 @@ The user reported six failures in the grouped operator-boundary tests. Inspectio
 
 
 The redundant duplicate case named `escaped media type helper retains escape terminator whitespace` was removed because it asserted the same input and expected value as the primary escaped-media-type regression. The corrected table now distinguishes real whitespace code points from literal escaped letters.
+
+
+## Next task — decode escaped discrete media-feature identifiers and values
+
+The user reported the full local suite passing after the whitespace-test correction. The next conformance gap is CSS escape handling in discrete media features: the evaluator decoded a feature name but left the value side of `name: value` untouched. This could reject valid escaped spellings such as `(prefers-color-scheme: l\\69 ght)` even though CSS identifiers permit escapes.
+
+Implementation: normalize both the feature name and the keyword value with the existing `decodeCSSIdentifier` helper in both syntax validation and matching. Added grouped regression coverage in the existing `page_pipeline_test.go` for escaped feature names, matching and nonmatching preference values, color-gamut, dynamic-range, and an escaped invalid keyword. The new tests await the user's local full-suite result.

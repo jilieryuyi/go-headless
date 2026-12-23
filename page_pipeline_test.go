@@ -1930,6 +1930,35 @@ func TestCSSViewportIntegerDisplayFeatureColonSignedOperands(t *testing.T) {
 	}
 }
 
+
+func TestCSSViewportEscapedMediaFeatureIdentifiersAndValues(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		query string
+		valid bool
+		match bool
+	}{
+		{name: "escaped feature name", query: "(prefers-color-sch\\65 me: light)", valid: true, match: true},
+		{name: "escaped preference value", query: "(prefers-color-scheme: l\\69 ght)", valid: true, match: true},
+		{name: "escaped nonmatching preference value", query: "(prefers-color-scheme: d\\61 rk)", valid: true, match: false},
+		{name: "escaped color gamut value", query: "(color-gamut: s\\72 gb)", valid: true, match: true},
+		{name: "escaped dynamic range value", query: "(dynamic-range: s\\74 andard)", valid: true, match: true},
+		{name: "escaped invalid preference value", query: "(prefers-color-scheme: b\\61 d)", valid: false, match: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.query, 800, 600); got != tc.valid {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.query, got, tc.valid)
+			}
+			if got := cssViewportFeatureMatches(tc.query, 800, 600); got != tc.match {
+				t.Fatalf("cssViewportFeatureMatches(%q) = %v, want %v", tc.query, got, tc.match)
+			}
+			if got := stylesheetMediaAppliesForViewport(tc.query, 800, 600); got != tc.match {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", tc.query, got, tc.match)
+			}
+		})
+	}
+}
+
 func TestCSSViewportColorGamutMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
 		feature string

@@ -1530,6 +1530,26 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 	return strings.Join(tokens, " ")
 }
 
+// cssViewportDecodeFeatureNameAndValue applies CSS identifier escapes to both
+// sides of a discrete media-feature colon. Feature names and keyword values
+// are CSS identifiers; leaving the value undecoded would make escaped spellings
+// pass tokenization but fail syntax validation or matching.
+func cssViewportDecodeFeatureNameAndValue(body string) string {
+	name, value, ok := strings.Cut(body, ":")
+	if !ok {
+		return body
+	}
+	name = strings.TrimSpace(name)
+	value = strings.TrimSpace(value)
+	if decoded, valid := decodeCSSIdentifier(name); valid {
+		name = decoded
+	}
+	if decoded, valid := decodeCSSIdentifier(value); valid {
+		value = decoded
+	}
+	return name + ": " + value
+}
+
 func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
 		return false
@@ -1538,11 +1558,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if decoded, ok := decodeCSSIdentifier(body); ok {
 		body = strings.ToLower(decoded)
 	}
-	if name, value, ok := strings.Cut(body, ":"); ok {
-		if decoded, valid := decodeCSSIdentifier(strings.TrimSpace(name)); valid {
-			body = strings.TrimSpace(decoded) + ":" + value
-		}
-	}
+	body = cssViewportDecodeFeatureNameAndValue(body)
 	body = cssViewportDecodeRangeFeatureIdentifiers(body)
 	body = cssViewportDeviceFeatureAlias(body)
 	// Range-type media features also support boolean context. Their syntax
@@ -1818,11 +1834,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if decoded, ok := decodeCSSIdentifier(body); ok {
 		body = strings.ToLower(decoded)
 	}
-	if name, value, ok := strings.Cut(body, ":"); ok {
-		if decoded, valid := decodeCSSIdentifier(strings.TrimSpace(name)); valid {
-			body = strings.TrimSpace(decoded) + ":" + value
-		}
-	}
+	body = cssViewportDecodeFeatureNameAndValue(body)
 	body = cssViewportDecodeRangeFeatureIdentifiers(body)
 	body = cssViewportDeviceFeatureAlias(body)
 	// Boolean context for range-type media features tests whether the
