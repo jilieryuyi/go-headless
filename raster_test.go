@@ -2477,3 +2477,47 @@ func TestParseRasterColorFunctionAlphaIsIndependentOfColorSpace(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterColorFunctionNoneComponentsResolveToZero verifies CSS Color 4
+// missing-component semantics for supported color() spaces. In this standalone
+// raster conversion, each none channel resolves to zero and none alpha to zero.
+func TestParseRasterColorFunctionNoneComponentsResolveToZero(t *testing.T) {
+	spaces := []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb",
+		"prophoto-rgb", "rec2020", "xyz", "xyz-d65", "xyz-d50",
+	}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for channel := 0; channel < 3; channel++ {
+				fields := []string{"0.25", "0.5", "0.75"}
+				zeroFields := append([]string(nil), fields...)
+				fields[channel] = "none"
+				zeroFields[channel] = "0"
+				input := "color(" + space + " " + strings.Join(fields, " ") + ")"
+				zeroInput := "color(" + space + " " + strings.Join(zeroFields, " ") + ")"
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				want, err := parseRasterColor(zeroInput)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", zeroInput, err)
+				}
+				if got != want {
+					t.Errorf("none component %d = %#v, want zero-component equivalent %#v", channel, got, want)
+				}
+			}
+			noneAlpha, err := parseRasterColor("color(" + space + " 0.25 0.5 0.75 / none)")
+			if err != nil {
+				t.Fatalf("parseRasterColor(none alpha): %v", err)
+			}
+			zeroAlpha, err := parseRasterColor("color(" + space + " 0.25 0.5 0.75 / 0)")
+			if err != nil {
+				t.Fatalf("parseRasterColor(zero alpha): %v", err)
+			}
+			if noneAlpha != zeroAlpha {
+				t.Errorf("none alpha = %#v, want zero-alpha equivalent %#v", noneAlpha, zeroAlpha)
+			}
+		})
+	}
+}
