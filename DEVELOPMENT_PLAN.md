@@ -12424,3 +12424,24 @@ go test ./... -count=1 -v -timeout 300s
 git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2014 — Reconcile repeated P3 failure with main (2026-12-23)
+
+- [x] Re-inspect main raster_test.go: unsupported-space replaces display-p3 in the rejection test; half-intensity P3 red expects 140.
+- [x] The repeated failure still reports the old display-p3 rejection and expected 138; these literals are absent from the current main test cases.
+- [ ] Confirm local checkout and test source match main before making further changes.
+- [ ] Await user-local full-suite validation of Stage 2013.
+- [x] Work on main; ignore CI.
+
+**Validation:** Source inspection only. The repeated output corresponds to the pre-2013 fixture; do not revert the correct conversion or reject supported P3. Check local HEAD and file contents before rerunning.
+
+```powershell
+git status --short
+git branch --show-current
+git fetch origin
+git log -1 --oneline HEAD
+git log -1 --oneline origin/main
+git diff origin/main -- raster_test.go
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
