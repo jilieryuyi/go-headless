@@ -16251,7 +16251,19 @@ Implementation progress: broadens near-apex stability coverage from 1e9 coordina
 - [x] Compare left and right half-pixel clip areas against the analytical half-area and their sum against the unsplit sliver area.
 - [x] Exercise both triangle windings and retain represented-coordinate-derived height and area expectations.
 - [x] Keep coverage in raster_test.go; no new test file or production change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: complements Stage 2281's whole near-apex cap check with an additivity invariant. The same tiny cap is split at its horizontal midpoint; each side must receive half the expected area, and their sum must conserve the original sliver under both windings at signed 2^40 translations.
+
+
+## Stage 2283 — Conserve near-apex sliver area across two-dimensional quadrant splits (2026-12-24)
+
+- [x] Extend the near-apex sliver partition regression to simultaneous X/Y splits.
+- [x] Check the analytical area of all four quadrants, including the 3/8 + 3/8 lower portions and 1/8 + 1/8 upper portions.
+- [x] Cover positive and negative 2^40 coordinate translations and both triangle windings.
+- [x] Keep the regression grouped in raster_test.go; no new test file or production change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a two-dimensional area-additivity invariant after the horizontal split coverage in Stage 2282. Each clipped quadrant is checked independently against the exact similarity-derived area, then all four areas are summed to verify conservation of the original near-apex cap at signed large coordinates.
