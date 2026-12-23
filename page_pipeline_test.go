@@ -2386,6 +2386,38 @@ func TestCSSViewportNavControlsMediaFeature(t *testing.T) {
 	}
 }
 
+func TestCSSViewportMediaFeatureSyntaxIndependentOfViewportValues(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+	}{
+		{"(width)"},
+		{"(height)"},
+		{"(aspect-ratio)"},
+		{"(width: 800px)"},
+		{"(min-width: 600px)"},
+		{"(height: 600px)"},
+		{"(max-height: 900px)"},
+		{"(aspect-ratio: 4/3)"},
+		{"(orientation: portrait)"},
+		{"(800px < width)"},
+		{"(600px < height < 900px)"},
+		{"(1/1 < aspect-ratio < 2/1)"},
+		{"(device-width: 800px)"},
+		{"(device-height: 600px)"},
+		{"(device-aspect-ratio: 4/3)"},
+	} {
+		if !cssViewportFeatureCanEvaluate(tc.feature, 0, 0) {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q, 0, 0) = false, want true", tc.feature)
+		}
+		if cssViewportFeatureMatches(tc.feature, 0, 0) {
+			t.Errorf("cssViewportFeatureMatches(%q, 0, 0) = true, want false", tc.feature)
+		}
+		if stylesheetMediaAppliesForViewport(tc.feature, 0, 0) {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q, 0, 0) = true, want false", tc.feature)
+		}
+	}
+}
+
 func TestCSSViewportLegacyDeviceDimensionMediaFeatures(t *testing.T) {
 	for _, tc := range []struct { media string; valid, match bool }{
 		{"(device-width: 800px)", true, true},
