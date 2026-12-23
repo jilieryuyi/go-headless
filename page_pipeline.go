@@ -822,8 +822,13 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	if width <= 0 || height <= 0 { return false }
 	numerator, denominator, ok := strings.Cut(raw, "/")
 	if !ok { return false }
-	n, err1 := strconv.ParseFloat(strings.TrimSpace(numerator), 64)
-	d, err2 := strconv.ParseFloat(strings.TrimSpace(denominator), 64)
+	numerator = strings.TrimSpace(numerator)
+	denominator = strings.TrimSpace(denominator)
+	// ParseFloat also accepts Go-specific hexadecimal floats; media-query
+	// ratios must use CSS number-token syntax for both components.
+	if !isCSSViewportNumberToken(numerator) || !isCSSViewportNumberToken(denominator) { return false }
+	n, err1 := strconv.ParseFloat(numerator, 64)
+	d, err2 := strconv.ParseFloat(denominator, 64)
 	if err1 != nil || err2 != nil || n <= 0 || d <= 0 || math.IsNaN(n) || math.IsNaN(d) || math.IsInf(n, 0) || math.IsInf(d, 0) { return false }
 	actual, expected := float64(width)/float64(height), n/d
 	switch feature {
