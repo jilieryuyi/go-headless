@@ -1028,7 +1028,7 @@ func TestParseRasterXYZD50D65GamutClipping(t *testing.T) {
 		{"xyz d65 negative red and upper green", "color(xyz-d65 0.1 0.9 0.8 / 75%)", color.RGBA{G: 255, B: 213, A: 191}},
 		{"xyz d65 upper red and negative green", "color(xyz 0.8 0.1 0.8 / 25%)", color.RGBA{R: 255, B: 240, A: 64}},
 		{"xyz d50 negative red and upper green", "color(xyz-d50 0.1 0.9 0.8 / 50%)", color.RGBA{G: 255, B: 246, A: 128}},
-		{"xyz d50 upper red negative green and upper blue", "color(xyz-d50 0.8 0.1 0.8)", color.RGBA{R: 255, B: 0, B: 255, A: 255}},
+		{"xyz d50 upper red negative green and upper blue", "color(xyz-d50 0.8 0.1 0.8)", color.RGBA{R: 255, G: 0, B: 255, A: 255}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := parseRasterColor(tc.input)
