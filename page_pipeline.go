@@ -886,6 +886,17 @@ func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
 	if decoded, ok := decodeCSSIdentifier(feature); ok {
 		feature = strings.ToLower(decoded)
 	}
+	body = cssViewportDecodeRangeFeatureIdentifiers(body)
+	fields := strings.Fields(body)
+	if len(fields) == 3 && isCSSViewportComparisonOperator(fields[1]) {
+		if cssViewportRangeFeatureName(fields[0]) {
+			feature = fields[0]
+		} else if cssViewportRangeFeatureName(fields[2]) {
+			feature = fields[2]
+		}
+	} else if len(fields) == 5 && isCSSViewportComparisonOperator(fields[1]) && isCSSViewportComparisonOperator(fields[3]) {
+		feature = fields[2]
+	}
 	feature = cssViewportDeviceFeatureAlias(feature)
 	switch feature {
 	case "width", "min-width", "max-width":
@@ -1276,6 +1287,46 @@ func cssViewportIntegerRangeCanEvaluate(fields []string) bool {
 	return lowerOK && upperOK
 }
 
+// cssViewportDecodeRangeFeatureIdentifiers decodes CSS escapes in the feature-name
+// position of range expressions. Its tokenizer keeps the optional whitespace
+// terminator of a hexadecimal escape attached to the identifier token.
+func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
+	tokens := make([]string, 0, 5)
+	for i := 0; i < len(raw); {
+		if isCSSMediaWhitespace(raw[i]) {
+			i++
+			continue
+		}
+		start := i
+		for i < len(raw) && !isCSSMediaWhitespace(raw[i]) {
+			if raw[i] == '\\' {
+				next := consumeCSSEscape(raw, i)
+				if next <= i+1 || next > len(raw) { return raw }
+				i = next
+				continue
+			}
+			i++
+		}
+		tokens = append(tokens, raw[start:i])
+	}
+	var featureIndexes []int
+	switch len(tokens) {
+	case 3:
+		featureIndexes = []int{0, 2}
+	case 5:
+		featureIndexes = []int{2}
+	default:
+		return raw
+	}
+	for _, index := range featureIndexes {
+		if !strings.Contains(tokens[index], "\\") { continue }
+		decoded, ok := decodeCSSIdentifier(tokens[index])
+		if !ok { return raw }
+		tokens[index] = strings.ToLower(decoded)
+	}
+	return strings.Join(tokens, " ")
+}
+
 func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
 		return false
@@ -1289,6 +1340,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			body = strings.TrimSpace(decoded) + ":" + value
 		}
 	}
+	body = cssViewportDecodeRangeFeatureIdentifiers(body)
 	body = cssViewportDeviceFeatureAlias(body)
 	// Range-type media features also support boolean context. Their syntax
 	// remains valid even when the current viewport has no usable dimensions;
@@ -1568,6 +1620,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			body = strings.TrimSpace(decoded) + ":" + value
 		}
 	}
+	body = cssViewportDecodeRangeFeatureIdentifiers(body)
 	body = cssViewportDeviceFeatureAlias(body)
 	// Boolean context for range-type media features tests whether the
 	// corresponding viewport dimension is non-zero.
