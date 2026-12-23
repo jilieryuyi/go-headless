@@ -13228,13 +13228,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a percentage-channel regression for the `xyz` alias using the D65-equivalent chromatic sample.
 - [x] Verify the alias produces the same sRGB channels and rounded alpha as the explicit `xyz-d65` form.
 - [x] Keep the case in the existing `TestParseRasterXYZD50D65PercentageChromaticSample` test in `raster_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression case committed. Go tests were not executed remotely. CI intentionally ignored.
+**Validation:** User-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterXYZD50D65PercentageChromaticSample$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2065 — CSS XYZ missing-component semantics (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2064.
+- [x] Verify each XYZ tristimulus channel accepts `none` as zero independently for `xyz-d65`, the `xyz` alias, and `xyz-d50`.
+- [x] Verify `none` alpha matches the omitted-alpha default in all three XYZ forms.
+- [x] Keep coverage in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed. Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZMissingComponents$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
