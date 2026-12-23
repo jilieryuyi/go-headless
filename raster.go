@@ -218,6 +218,18 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 	fractional := a.X != math.Trunc(a.X) || a.Y != math.Trunc(a.Y) ||
 		b.X != math.Trunc(b.X) || b.Y != math.Trunc(b.Y) ||
 		c.X != math.Trunc(c.X) || c.Y != math.Trunc(c.Y)
+	// Integer-aligned vertices can still produce fractional viewport-edge
+	// coverage when the viewport cuts through the triangle. In that case,
+	// pixel-center sampling alone can classify a pixel center on the diagonal
+	// as outside and discard the pixel's otherwise covered area.
+	viewport := dst.Bounds()
+	for _, point := range [3]PaintPoint{a, b, c} {
+		if point.X < float64(viewport.Min.X) || point.X > float64(viewport.Max.X) ||
+			point.Y < float64(viewport.Min.Y) || point.Y > float64(viewport.Max.Y) {
+			fractional = true
+			break
+		}
+	}
 	if clipActive {
 		clip := command.ClipRect
 		fractional = fractional || clip.X != math.Trunc(clip.X) ||
