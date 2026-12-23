@@ -11336,3 +11336,91 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForPendingDiscardDrain(t *testing.T
 		t.Fatalf("cleanup calls after Close = %d, want exactly once", got)
 	}
 }
+
+// TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff verifies a request blocked on the unbuffered owner handoff is
+// rejected when shutdown wins, and its callback never runs.
+func TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 78, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	activeStarted := make(chan struct{})
+	releaseActive := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseActive) }) }
+	defer release()
+
+	activeResult := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.doForGeneration(context.Background(), 78, func(*headlessjs.Runtime) (any, error) {
+			close(activeStarted)
+			<-releaseActive
+			return nil, nil
+		})
+		activeResult <- requestErr
+	}()
+	select {
+	case <-activeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("active owner request did not start")
+	}
+
+	var queuedCallbackCalls atomic.Int32
+	queuedCallStarted := make(chan struct{})
+	queuedResult := make(chan error, 1)
+	go func() {
+		close(queuedCallStarted)
+		_, requestErr := owner.doForGeneration(context.Background(), 78, func(*headlessjs.Runtime) (any, error) {
+			queuedCallbackCalls.Add(1)
+			return "unexpected", nil
+		})
+		queuedResult <- requestErr
+	}()
+	select {
+	case <-queuedCallStarted:
+	case <-time.After(time.Second):
+		t.Fatal("queued request goroutine did not start")
+	}
+	// The active callback prevents the second request from completing its
+	// unbuffered handoff. Allow the caller to reach that handoff before Close.
+	time.Sleep(25 * time.Millisecond)
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-owner.stop:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not publish shutdown")
+	}
+
+	select {
+	case requestErr := <-queuedResult:
+		if !errors.Is(requestErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("waiting request error = %v, want owner closed", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("request waiting on owner handoff did not return after shutdown")
+	}
+	if got := queuedCallbackCalls.Load(); got != 0 {
+		t.Fatalf("waiting request callback calls = %d, want 0", got)
+	}
+
+	release()
+	select {
+	case requestErr := <-activeResult:
+		if requestErr != nil {
+			t.Fatalf("active request error = %v, want nil", requestErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active request did not finish after release")
+	}
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not return after active request finished")
+	}
+}
