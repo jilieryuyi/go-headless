@@ -112,6 +112,12 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 		return errors.New("border corner rasterization currently requires solid style")
 	}
 	a, b, c := command.BorderTriangle[0], command.BorderTriangle[1], command.BorderTriangle[2]
+	for _, point := range [3]PaintPoint{a, b, c} {
+		if math.IsNaN(point.X) || math.IsInf(point.X, 0) ||
+			math.IsNaN(point.Y) || math.IsInf(point.Y, 0) {
+			return errors.New("border corner triangle contains a non-finite coordinate")
+		}
+	}
 	area := rasterTriangleEdge(a, b, c.X, c.Y)
 	if math.Abs(area) < 1e-9 {
 		return nil
