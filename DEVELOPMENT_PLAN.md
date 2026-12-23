@@ -7620,9 +7620,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reject quotient underflow to zero and quotient overflow to infinity before feature comparisons.
 - [x] Cover both range failures in the existing aspect-ratio table in page_test.go.
 - [x] Preserve valid ratio parsing, CSS number-token grammar, and min/max comparison semantics.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1723 is locally verified (2026-12-23).
 - Purpose: prevent finite positive ratio components with extreme magnitude differences from producing a zero or infinite expected ratio and yielding misleading media-query matches.
 - Production change: validate the computed quotient as strictly positive and finite before comparing it with the viewport ratio.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1724 — Tighten CSS aspect-ratio equality tolerance (2026-12-23)
+
+- [x] Replace the absolute equality epsilon with a scale-aware relative tolerance.
+- [x] Keep exact/effectively equal ratios stable across different numeric magnitudes.
+- [x] Add a regression where a very large viewport ratio is close to, but not equal to, 1/1 and must not match.
+- [x] Reuse the existing aspect-ratio table in page_test.go; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: prevent the former absolute 1e-9 tolerance from treating distinct ratios as equal, especially when their difference is small relative to large viewport dimensions.
+- Production change: compare the absolute difference against 1e-12 times the larger ratio magnitude.
 - Direct main; ignore all CI results.
 
 PowerShell verification:
