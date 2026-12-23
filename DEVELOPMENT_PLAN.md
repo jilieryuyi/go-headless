@@ -1,3 +1,16 @@
+## Stage 2455 — Ensure async-script microtasks drain before deferred execution (2026-12-24)
+
+- [x] Reproduce the reported failing path from the supplied test and inspect async/defer scheduling.
+- [x] Keep Stage 2454 validation pending; the reported full-suite run failed in an async/defer ordering test.
+- [x] Add an owner-thread Promise/microtask checkpoint after ready async completions are applied and before each deferred script proceeds.
+- [x] Preserve Runtime ownership by running the checkpoint through the navigation generation's Runtime owner.
+- [ ] Await user-local full-suite verification after the fix.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% code change. The fix explicitly drains pending Runtime Promise jobs and browser microtasks at the async-to-defer scheduling boundary, rather than relying only on the preceding async task's checkpoint. Validation is pending user-local test feedback.
+
+---
+
 ## Stage 2454 — Verify exact subnormal samples on the positive-thirty-eight-thirds shared edge (2026-12-24)
 
 - [x] Mark Stage 2453 passed from the user's full-suite feedback; do not rerun the full suite.
