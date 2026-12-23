@@ -6511,3 +6511,66 @@ func TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries(t *testing.T
 		})
 	}
 }
+
+
+// TestRasterThinTriangleNearApexClipPreservesSliverArea verifies the small
+// triangular cap left by a clip boundary close to the apex, and confirms
+// that moving the boundary one representable float above the apex removes it.
+func TestRasterThinTriangleNearApexClipPreservesSliverArea(t *testing.T) {
+	tests := []struct {
+		name   string
+		offset float64
+		height float64
+	}{
+		{name: "sub-pixel-thin", height: 1e-9},
+		{name: "thin", height: 1e-6},
+		{name: "large-coordinate", offset: 1e9, height: 1e-5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			offset := tt.offset
+			triangle := [3]PaintPoint{
+				{X: offset + 0.125, Y: offset + 0.25},
+				{X: offset + 0.875, Y: offset + 0.25},
+				{X: offset + 0.5, Y: offset + 0.25 + tt.height},
+			}
+			baseY := triangle[0].Y
+			apexY := triangle[2].Y
+			height := apexY - baseY
+			if height <= 0 {
+				t.Fatalf("represented triangle height is not positive: %.16g", height)
+			}
+			// Keep the top one-eighth of the triangle. The expected cap
+			// area follows from similarity, using represented coordinates.
+			cutY := apexY - height/8
+			ratio := (apexY - cutY) / height
+			fullArea := 0.5 * (triangle[1].X-triangle[0].X) * height
+			want := fullArea * ratio * ratio
+			clip := Rect{X: offset, Y: cutY, Width: 1, Height: 1}
+			tolerance := math.Max(1e-24, want*1e-8)
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				got := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], int(offset), int(offset), clip, true,
+				)
+				if math.Abs(got-want) > tolerance {
+					t.Errorf("reverse winding %v: near-apex cap area = %.16g, want %.16g (tolerance %.3g)", reverse, got, want, tolerance)
+				}
+
+				// A clip boundary immediately above the represented apex
+				// is tangent-free and must leave no positive-area polygon.
+				aboveApex := math.Nextafter(apexY, math.Inf(1))
+				emptyClip := Rect{X: offset, Y: aboveApex, Width: 1, Height: 1}
+				empty := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], int(offset), int(offset), emptyClip, true,
+				)
+				if empty != 0 {
+					t.Errorf("reverse winding %v: clip above apex retained area %.16g, want 0", reverse, empty)
+				}
+			}
+		})
+	}
+}
