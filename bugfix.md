@@ -6009,3 +6009,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Defensive change:** Added a second guard at the start of `rasterBorderCorner`; a non-sentinel clip with either dimension equal to zero returns without rasterizing the triangle.
 - **Rationale:** The rasterizer itself now enforces the invariant, rather than depending solely on its current caller to suppress the command.
 - **Status:** Committed to `main`; user-local full-suite verification pending.
+
+
+## Bugfix 2114 — Missing winding-permutation coverage for fractional border corners
+
+- **Gap:** The rasterizer normalizes triangle winding, but no focused regression compared the resulting pixels for every ordering of the same three vertices.
+- **Coverage:** Add a six-permutation test using fractional coordinates and a translucent source color; compare complete output buffers to catch both coverage differences and double compositing.
+- **Production behavior:** No change expected; this stage verifies the existing winding-normalization contract.
+- **Status:** Regression committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
