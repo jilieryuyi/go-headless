@@ -1,3 +1,18 @@
+## Stage 2389 — Verify subnormal ownership on a positive-eleven-thirds-slope shared diagonal (2026-12-24)
+
+- [x] Preserve Stage 2388's negative-eleven-thirds fixture and pending validation status.
+- [x] Add the mirrored adjacent-triangle shared-edge fixture with exact slope +11/3.
+- [x] Check symmetric nonzero subnormal coordinate pairs and all four signed-zero X/Y representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every shared-edge sample.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The mirrored regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending; CI results are intentionally ignored.
+
+---
+
 ## Stage 2388 — Verify subnormal ownership on a negative-eleven-thirds-slope shared diagonal (2026-12-24)
 
 - [x] Preserve Stage 2387's negative-ten-thirds fixture and pending validation status.
