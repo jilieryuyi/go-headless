@@ -9965,3 +9965,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1866 — Fix viewport availability regressions in nested media ranges (2026-12-23)
+
+- [x] Correct the regression assertion so available and unavailable values are checked against their intended expectations.
+- [x] Mark zero-height orientation and unavailable disjunction cases explicitly as unavailable.
+- [x] Fix feature-name extraction for reversed range comparisons, including legacy `device-width` aliases.
+- [x] Keep all tests in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; do not claim tests passed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
