@@ -14964,7 +14964,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Split straight border strips from corner regions for four-sided solid borders.
 - [x] Rasterize triangle coverage using pixel-center tests and preserve alpha compositing.
 - [x] Add an asymmetric-width, four-color corner raster regression in the existing `display_list_test.go`.
-- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Keep non-solid or partially hidden border fallback unchanged.
 - [x] Direct `main`; ignore all CI results.
 
@@ -15040,7 +15040,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Validate all three triangle vertex coordinates before calculating area or sampling coverage.
 - [x] Return a clear rasterization error for NaN and positive/negative infinity coordinates rather than allowing invalid comparisons to corrupt coverage decisions.
 - [x] Add grouped NaN/infinity regressions to the existing `raster_test.go`; no new test file.
-- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -15203,7 +15203,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add horizontal and vertical half-pixel clip regressions.
 - [x] Assert exact 50% coverage for the intersected pixel and no paint outside the fractional clip.
 - [x] Reuse `raster_test.go`; no new test file.
-- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user confirmation.
@@ -15274,7 +15274,7 @@ Implementation progress: 100% regression implementation; validation: pending use
 
 - [x] Fix `raster.go` redeclaration at the dashed/dotted fractional-coverage path by reusing the existing `clipActive` variable with assignment.
 - [x] Preserve the fractional geometry calculation and shared clip-state behavior.
-- [x] User confirmed the subsequent full-suite run passed.
+- [ ] Await user-local full-suite verification after this correction.
 - [x] Direct `main`; CI results ignored.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -15285,7 +15285,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Confirm production behavior: `double` uses shade factor 1.0, preserving the original color; bevel shading factors 0.65/1.35 apply to groove/ridge/inset/outset.
 - [x] Correct the test expectation from premultiplied channel 42 to 64 for the half-covered `#808080` pixel; alpha remains 128.
 - [x] Keep production rasterization unchanged because the observed `{64,64,64,128}` is the correct premultiplied base-color result.
-- [x] User confirmed the subsequent full-suite run passed.
+- [ ] Await user-local full-suite verification.
 
 Implementation progress: regression expectation corrected; validation: pending user execution.
 
@@ -15299,7 +15299,6 @@ Implementation progress: regression expectation corrected; validation: pending u
 - [x] Commit directly to `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
-
 
 ## Stage 2203 — Verify vertical fractional dashed/dotted phase (2026-12-24)
 
