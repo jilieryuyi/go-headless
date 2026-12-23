@@ -10707,3 +10707,20 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1908 — Decode terminal escaped units directly (2026-12-23)
+
+- [x] Record that Stage 1907 did not resolve the repeated user-reported failure; Stage 1907 is not marked verified.
+- [x] Change dimension-unit decoding to pass the original escaped unit token directly to `decodeCSSIdentifier`, without synthetic trailing whitespace.
+- [x] Preserve optional numeric-prefix handling for standalone unit tokens and complete dimensions.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+Details: [Stage 1908 record](docs/development/1908-direct-terminal-unit-escape-decoding.md).
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
