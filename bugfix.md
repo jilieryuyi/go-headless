@@ -5370,5 +5370,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** Signed-zero and negative-subnormal bounds were covered in feature-first comparisons, but equivalent value-first forms were not paired for each strict/inclusive direction.
 - **Expected behavior:** Reversing operands and reversing the comparison operator must preserve the result, including when the bound is negative zero or a representable negative subnormal.
 - **Coverage:** Add paired cases to `TestCSSViewportRangeComparisonOperandOrder` in `page_pipeline_test.go`. No production change and no new test file.
+- **Validation:** User reports `go test ./... -count=1 -v -timeout 300s` passed. Verified.
+- **CI:** Ignored completely.
+
+### BF-216 — Resolution signed-zero and subnormal bounds need operand-order parity
+
+- **Gap:** Resolution ranges already cover signed zero and negative bounds in chained forms, but direct feature-first and value-first comparisons lacked paired negative-zero and subnormal cases.
+- **Expected behavior:** Reversing the operands and comparison direction must preserve strict/inclusive results for resolution quantities, including negative zero and representable negative subnormal values.
+- **Coverage:** Extend `TestCSSViewportRangeComparisonOperandOrder` in `page_pipeline_test.go` with paired `dppx` comparisons. No production change and no new test file.
 - **Validation:** Awaiting user-local focused/full Go test output.
 - **CI:** Ignored completely.
