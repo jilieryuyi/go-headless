@@ -322,7 +322,14 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	childClip := inheritedClip
 	overflowX, overflowY := computedOverflowAxes(style)
 	if overflowX != "visible" || overflowY != "visible" {
-		childClip = intersectPaintClip(childClip, paddingBox)
+		if childClip.Width > 0 && childClip.Height > 0 {
+			childClip = intersectPaintClip(childClip, paddingBox)
+			if childClip.Width <= 0 || childClip.Height <= 0 {
+				return
+			}
+		} else {
+			childClip = paddingBox
+		}
 	}
 
 	if !includeText {
@@ -334,9 +341,10 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	groupIndex := 0
 	for childIndex, child := range box.Children {
 		for groupIndex < len(box.InlineGroups) && box.InlineGroups[groupIndex].BeforeChildIndex == childIndex {
+			before := len(list.Items)
 			appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
 			if childClip.Width > 0 && childClip.Height > 0 {
-				list.Items = applyPaintCommandClip(list.Items, len(list.Items)-len(box.InlineGroups[groupIndex].Lines), childClip)
+				list.Items = applyPaintCommandClip(list.Items, before, childClip)
 			}
 			groupIndex++
 		}
