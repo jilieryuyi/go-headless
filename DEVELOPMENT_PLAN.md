@@ -12755,13 +12755,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a neutral D50 XYZ midpoint test using percentage components.
 - [x] Verify Bradford D50-to-D65 adaptation and XYZ-to-linear-sRGB conversion preserve a neutral 50% gray result.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-local full-suite validation passed. No remote Go tests executed.
+
+### Stage 2037 — XYZ D50 primary chromatic adaptation regressions
+
+- [x] Record user-local full-suite pass for Stage 2036.
+- [x] Add reference XYZ D50 red, green, and blue primary samples derived from the sRGB/D50 conversion matrix.
+- [x] Verify Bradford adaptation and subsequent sRGB conversion reproduce the expected primary channels without cross-channel contamination.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression case committed. No Go tests were executed remotely; user-local focused and full-suite validation pending.
+**Validation:** Regression cases committed. No Go tests were executed remotely; user-local focused and full-suite validation pending.
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZD50NeutralMidtone$' -count=1 -v
+go test . -run '^TestParseRasterXYZD50SRGBPrimaries$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
