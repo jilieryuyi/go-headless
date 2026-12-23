@@ -9704,3 +9704,21 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportColonRatioDecimalApproximationCompatibility|TestCSSViewportRangeEqualityRejectsNearDistinctRatios|TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1850 — Diagnose stale local aspect-ratio range test (2026-12-23)
+
+- [x] Compare the reported failing expression with the current `main` test source.
+- [x] Confirm current `main` uses `(aspect-ratio > 1.3333333333333)` and `(aspect-ratio >= 1.3333333333333)`, not the stale reported bound `1.33333333333334`.
+- [x] Preserve mathematically correct range ordering; do not weaken the MQ4 comparator to satisfy an incorrect greater-than expectation.
+- [ ] User to synchronize the local checkout with `main`, then rerun the full test suite.
+
+The reported failure is from a checkout that does not contain the Stage 1849 test update (commit `a73c9024cdd18fc196f1138bbd132d81e0061a0e`).
+
+PowerShell synchronization and verification:
+
+```powershell
+git switch main
+git pull --ff-only origin main
+git log -1 --oneline
+go test ./... -count=1 -v -timeout 300s
+```
