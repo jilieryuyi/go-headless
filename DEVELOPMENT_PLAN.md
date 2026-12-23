@@ -14525,3 +14525,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Test-only change; direct `main`; ignore CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2140 follow-up — Assert effective descendant/ancestor clip intersection (2026-12-23)
+
+- [x] Correct the single-level overflow assertion: the ancestor padding-box clip is 0,0–30,30, while the descendant background box begins at 5,5.
+- [x] Expect the effective command clip intersection `{X:5,Y:5,Width:25,Height:25}`.
+- [x] Retain raster assertions for visible pixels inside the clip and parent pixels outside it.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Test-only correction; no production paint clipping behavior changed.
+
+Implementation progress: 100%; validation: pending user execution.
