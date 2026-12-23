@@ -9761,6 +9761,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify a large scaled integer ratio matches its exact viewport dimensions.
 - [x] Verify the same ratio does not match a viewport with an adjacent height, even when floating-point conversion could collapse the distinction.
 - [x] Keep regression cases in the existing `page_test.go`; no new test file.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1854 — Compare integer aspect-ratio ranges without floating-point rounding (2026-12-23)
+
+- [x] Generalize arbitrary-precision integer ratio comparison to return exact ordering as well as equality.
+- [x] Apply exact cross-multiplication to `min-aspect-ratio`, `max-aspect-ratio`, and equality forms when both ratio operands are integers.
+- [x] Keep decimal and exponent ratio operands on the existing finite floating-point compatibility path.
+- [x] Add large-ratio tests immediately above and below minimum/maximum boundaries in the existing `page_test.go`.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
