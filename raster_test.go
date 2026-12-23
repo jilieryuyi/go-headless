@@ -583,6 +583,27 @@ func TestParseRasterColorFunctionPercentChannels(t *testing.T) {
 }
 
 
+
+// TestParseRasterColorFunctionRejectsConversionOverflow ensures finite CSS
+// components are rejected when a color-space transfer curve or matrix overflows.
+func TestParseRasterColorFunctionRejectsConversionOverflow(t *testing.T) {
+	for _, input := range []string{
+		"color(srgb-linear 1e308 0 0)",
+		"color(display-p3 1e308 0 0)",
+		"color(a98-rgb 1e308 0 0)",
+		"color(prophoto-rgb 1e308 0 0)",
+		"color(rec2020 1e308 0 0)",
+		"color(xyz-d65 1e308 0 0)",
+		"color(xyz-d50 1e308 0 0)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected conversion overflow error for %q", input)
+			}
+		})
+	}
+}
+
 // TestParseRasterColorFunctionExtendedRangeAcceptance verifies that finite
 // out-of-range components and alpha are accepted by CSS color() and clipped
 // at the raster output boundary, while malformed tokens remain rejected.
