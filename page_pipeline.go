@@ -975,6 +975,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "reduce" || value == "no-preference"
 		case "color-gamut":
 			return value == "srgb" || value == "p3" || value == "rec2020"
+		case "dynamic-range", "video-dynamic-range":
+			return value == "standard" || value == "high"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1152,6 +1154,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// Wider P3 and Rec. 2020 output capabilities are not advertised.
 		if name == "color-gamut" {
 			return value == "srgb"
+		}
+		// The renderer currently produces standard-dynamic-range raster output.
+		// It does not expose HDR display or HDR video presentation capabilities.
+		if name == "dynamic-range" || name == "video-dynamic-range" {
+			return value == "standard"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
 			return value == "none"
