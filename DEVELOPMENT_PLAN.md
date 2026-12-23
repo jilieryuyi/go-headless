@@ -15288,3 +15288,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification.
 
 Implementation progress: regression expectation corrected; validation: pending user execution.
+
+## Stage 2202 — Verify fractional dashed/dotted pattern phase (2026-12-24)
+
+- [x] Inspect fractional dashed/dotted sample classification and confirm phase is measured from the border-axis origin.
+- [x] Add grouped exact-pixel regressions for fractional mark coverage and adjacent pattern gaps for both dashed and dotted styles.
+- [x] Assert premultiplied channel and alpha values for partial coverage, and verify clipping does not paint the neighboring pixel.
+- [x] Reuse `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Commit directly to `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
