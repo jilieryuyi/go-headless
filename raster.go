@@ -543,9 +543,13 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
 					phase := positiveModuloFloat(axis-axisStart, period)
 					paint := phase < mark
 					if style == "dotted" {
-						crossOffset := cross-thickness/2
-						paint = phase >= 0 && phase < thickness &&
-							math.Abs(crossOffset) <= (thickness-1)/2+0.5
+						// A dotted border is a sequence of circular dots, not
+						// rectangular marks. Measure both axis and cross-axis
+						// distance from the center of the current dot.
+						radius := thickness / 2
+						axisOffset := phase - radius
+						crossOffset := cross - radius
+						paint = axisOffset*axisOffset+crossOffset*crossOffset <= radius*radius
 					}
 				if paint { coverage++ }
 				}
