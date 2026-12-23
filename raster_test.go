@@ -6051,3 +6051,41 @@ func TestRasterTrianglePixelIntersectionAreaIsWindingInvariantAtExtremeScale(t *
 	}
 }
 
+func TestRasterTrianglePixelIntersectionAreaRejectsExactlyDegenerateTriangles(t *testing.T) {
+	cases := []struct {
+		name     string
+		triangle [3]PaintPoint
+	}{
+		{
+			name: "ordinary collinear",
+			triangle: [3]PaintPoint{
+				{X: -2, Y: -2}, {X: 0, Y: 0}, {X: 2, Y: 2},
+			},
+		},
+		{
+			name: "extreme collinear",
+			triangle: [3]PaintPoint{
+				{X: -1e308, Y: -1e308}, {X: 0, Y: 0}, {X: 1e308, Y: 1e308},
+			},
+		},
+		{
+			name: "subnormal collinear",
+			triangle: [3]PaintPoint{
+				{X: -2 * math.SmallestNonzeroFloat64, Y: 0},
+				{X: 0, Y: 0},
+				{X: 2 * math.SmallestNonzeroFloat64, Y: 0},
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := rasterTrianglePixelIntersectionArea(
+				tc.triangle[0], tc.triangle[1], tc.triangle[2], 0, 0, Rect{}, false,
+			)
+			if got != 0 {
+				t.Fatalf("degenerate triangle produced pixel area %g, want 0", got)
+			}
+		})
+	}
+}
+
