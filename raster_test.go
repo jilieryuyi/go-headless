@@ -7157,3 +7157,47 @@ func TestRasterTrianglePixelIntersectionAreaCombinesPixelAndClipRect(t *testing.
 		})
 	}
 }
+
+
+// TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect checks
+// that translating the triangle, pixel, and external clip rectangle together
+// preserves the exact clipped area at large positive and negative coordinates.
+func TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect(t *testing.T) {
+	const offset = float64(1 << 40)
+	const want = 0.25
+	for _, translation := range []struct {
+		name string
+		delta float64
+	}{
+		{name: "origin", delta: 0},
+		{name: "positive large", delta: offset},
+		{name: "negative large", delta: -offset},
+	} {
+		t.Run(translation.name, func(t *testing.T) {
+			triangle := [3]PaintPoint{
+				{X: translation.delta, Y: translation.delta},
+				{X: translation.delta + 2, Y: translation.delta},
+				{X: translation.delta, Y: translation.delta + 2},
+			}
+			clip := Rect{
+				X: translation.delta + 0.125,
+				Y: translation.delta + 0.125,
+				Width: 0.5,
+				Height: 0.5,
+			}
+			pixelX, pixelY := int(translation.delta), int(translation.delta)
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				got := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], pixelX, pixelY, clip, true,
+				)
+				if math.Abs(got-want) > 1e-12 {
+					t.Errorf("reverse winding %v: translated intersection area = %.16g, want %.16g", reverse, got, want)
+				}
+			}
+		})
+	}
+}
