@@ -417,7 +417,7 @@ func TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren(
 			{Text: "two", Advance: 15},
 		}, Ascent: 8, Descent: 2},
 		"": {Ascent: 8, Descent: 2},
-		"three ": {Clusters: []ShapedCluster{{Text: "three", Advance: 20}, {Text: " ", Advance: 4}}, Ascent: 8, Descent: 2},
+		"three": {Clusters: []ShapedCluster{{Text: "three", Advance: 20}}, Ascent: 8, Descent: 2},
 		"middle": {Clusters: []ShapedCluster{{Text: "middle", Advance: 24}}, Ascent: 8, Descent: 2},
 		"tail": {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
 	}}
@@ -483,7 +483,7 @@ func TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren(t *t
 			{Text: " ", Advance: 4},
 			{Text: "two", Advance: 15},
 		}, Ascent: 8, Descent: 2},
-		"three ": {Clusters: []ShapedCluster{{Text: "three", Advance: 20}, {Text: " ", Advance: 4}}, Ascent: 8, Descent: 2},
+		"three": {Clusters: []ShapedCluster{{Text: "three", Advance: 20}}, Ascent: 8, Descent: 2},
 		"middle": {Clusters: []ShapedCluster{{Text: "middle", Advance: 24}}, Ascent: 8, Descent: 2},
 		"tail": {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
 	}}
