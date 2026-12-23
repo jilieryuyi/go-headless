@@ -1966,12 +1966,11 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 		{"(-2 < horizontal-viewport-segments = 1)", true, true},
 		{"(-1 = horizontal-viewport-segments)", true, false},
 		{"(1 = horizontal-viewport-segments <= 2)", true, true},
-		{"(horizontal-viewport-segments = 1 = 2)", true, false},
+		{"(horizontal-viewport-segments = 1 = 2)", false, false},
 		{"(0 <= horizontal-viewport-segments = 1)", true, true},
 		{"(-2 < horizontal-viewport-segments = 1)", true, true},
 		{"(1 = horizontal-viewport-segments <= 2)", true, true},
-		{"(horizontal-viewport-segments = 1 = 2)", true, false},
-		{"(0 = horizontal-viewport-segments = 2)", true, true},
+		{"(0 = horizontal-viewport-segments = 2)", true, false},
 		{"(-1 < horizontal-viewport-segments = 1)", true, true},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
@@ -2408,7 +2407,7 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		{"(7 < color < 9)", 800, 600, true},
 		{"(7 < color < 8)", 800, 600, false},
 		{"(color > 7.5)", 800, 600, false},
-		{"(color > -1)", 800, 600, false},
+		{"(color > -1)", 800, 600, true},
 		{"not (color: 7)", 800, 600, true},
 		{"not (monochrome: 1)", 800, 600, true},
 		{"not (color-index: 1)", 800, 600, true},
