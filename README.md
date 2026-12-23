@@ -163,3 +163,6 @@ The first layout pass is available through `Page.Layout()` (using the page's con
 
 
 Text extraction for the next rendering stage is available through `Document.TextRuns()`. It preserves DOM text-node order and whitespace and attaches the modeled computed text-style subset; it does not perform inline layout, font measurement, or rendering.
+
+
+The initial inline text preprocessing step is available through `FormatTextRuns()`: it models the common `white-space` modes, cross-run collapsible whitespace, and preserved segment breaks. It does not measure glyphs or construct lines.
