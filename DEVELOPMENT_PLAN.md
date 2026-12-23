@@ -12946,3 +12946,11 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Verify percentage and normalized numeric equivalence for extended-range channels and alpha | Passed in user-reported full suite | 100% validation | Stage 2047 adds negative and above-one channel/alpha equivalence across all nine supported color spaces. The user subsequently reported `go test ./... -count=1 -v -timeout 300s` passed. Regression remains grouped in `raster_test.go`. |
 | Verify percentage normalization around RGB transfer-curve boundaries | Implemented; validation pending | 100% implementation | Stage 2048 adds paired numeric/percentage samples around sRGB/Display P3, ProPhoto RGB, and Rec.2020 low-end transfer transitions, plus Adobe RGB reference points. Checks channel neutrality and identical raster output; tests remain in `raster_test.go`. Focused local validation pending. |
+
+
+### CSS color() extended-range clamping and transfer handling
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct extended-range channel and alpha handling in CSS `color()` | Implemented; validation pending | 100% implementation | User's full-suite feedback exposed rejection of negative and above-one XYZ channels and out-of-range alpha in Stage 2047. `color()` now accepts finite extended-range components, applies signed transfer handling where required, clips converted sRGB output channels, and clamps modern `color()` alpha (including percentages). Legacy RGB alpha parsing remains unchanged. Regression coverage stays grouped in `raster_test.go`; awaiting a fresh user-local full-suite result. |
+| Validate percentage equivalence around transfer-function boundaries | Implemented; validation pending | 100% implementation | Stage 2048 boundary coverage is present in `raster_test.go`. Its focused test has not yet been confirmed by user-local execution. |
