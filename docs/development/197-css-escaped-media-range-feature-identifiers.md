@@ -1,6 +1,6 @@
 # BF-197 — Continue escaped media feature identifiers after hex terminators
 
-**Status: implementation committed; local test execution pending.**
+**Status: first tokenizer fix committed; follow-up regression still reported. Root cause not yet confirmed.**
 
 ## Report
 
@@ -26,7 +26,8 @@ The tokenizer must distinguish:
 - [x] Preserve a token boundary before range operators and dimension separators.
 - [x] Keep the existing escaped-dimension chain coverage (for example, `40p\\78 < width < 900px`) as regression protection.
 - [x] Add a combined case using both an escaped feature identifier and escaped length unit: `min-\\77 idth >= 600p\\78`.
-- [ ] User reruns the targeted media-query tests and full test suite; record actual results.
+- [x] Add stage-isolation assertions in the existing `page_pipeline_test.go` for decoded token output, syntax validation, and direct feature matching. These distinguish tokenizer/matcher failures from media-query splitting/evaluation failures.
+- [ ] User reruns the targeted media-query tests and full test suite; inspect which stage-isolation assertion fails before making another production-code change.
 
 ## Validation
 
