@@ -10897,7 +10897,7 @@ func TestRasterTopLeftSharedEdgeOwnershipAtAdjacentFloatBoundaries(t *testing.T)
 								triangles := [2][3]PaintPoint{split.first, split.second}
 								orders := [2][3]int{leftOrder, rightOrder}
 								owners := 0
-								for triangleIndex, triangle := range triangles {
+								for _, triangle := range triangles {
 									order := orders[triangleIndex]
 									a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
 									if edge := rasterTriangleEdge(a, b, c.X, c.Y); edge == 0 {
