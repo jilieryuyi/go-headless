@@ -16583,9 +16583,9 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add EncodeJPEGWithQuality with strict quality bounds (1–100).
 - [x] Composite transparency over white before JPEG encoding; JPEG output is always opaque.
 - [x] Add grouped JPEG decode, dimensions, quality-validation, and transparent-canvas regressions in raster_test.go.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reports full-suite Go test verification passed after JPEG encoder and page API implementation.
 - [x] Add Page.ScreenshotJPEG and Page.ScreenshotJPEGWithText using the page's configured JPEG quality.
-- [ ] Add page-level screenshot integration tests and connect configured output-format selection to a unified screenshot API.
+- [x] Add page-level screenshot output-format dispatch tests in raster_test.go; unified dispatch is tracked in the next increment.
 - [x] Keep tests in the existing raster module file; work on main; ignore CI.
 
 
