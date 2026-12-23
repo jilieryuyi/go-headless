@@ -15838,3 +15838,15 @@ Implementation progress: fail-closed validation and focused regressions implemen
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: endpoint-bounded interpolation and focused regression implemented; validation pending.
+
+
+## Stage 2249 — Enforce clipping half-plane invariants on emitted vertices (2026-12-24)
+
+- [x] Normalize every emitted vertex against the active clipping half-plane after polygon assembly.
+- [x] Preserve exact clipping-plane coordinates when floating-point interpolation or pre-existing endpoint rounding leaves a one-ULP violation.
+- [x] Add a focused regression for output half-plane invariants across extreme finite inputs.
+- [x] Reuse raster.go and raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: active-plane invariant enforcement and regression implemented; validation pending.
