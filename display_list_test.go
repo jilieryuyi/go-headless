@@ -68,11 +68,13 @@ html, body { margin: 0; }
 	if list.Viewport != (Rect{Width: 320, Height: 240}) {
 		t.Fatalf("viewport = %+v", list.Viewport)
 	}
-	if got, want := len(list.Items), 7; got != want {
+	// The parent emits a background, four straight border strips, and
+	// eight triangular corner joins before either child command.
+	if got, want := len(list.Items), 15; got != want {
 		t.Fatalf("paint command count = %d, want %d: %#v", got, want, list.Items)
 	}
 
-	outer := list.Items[:5]
+	outer := list.Items[:13]
 	if outer[0].Kind != PaintBackground || outer[0].TagName != "div" || outer[0].Color != "red" {
 		t.Fatalf("outer background command = %+v", outer[0])
 	}
@@ -113,11 +115,16 @@ html, body { margin: 0; }
 			}
 		}
 	}
-	if list.Items[5].Kind != PaintBackground || list.Items[5].Color != "green" {
-		t.Fatalf("child background should follow parent paint commands: %+v", list.Items[5])
+	for i := 5; i < len(outer); i++ {
+		if outer[i].Kind != PaintBorderCorner {
+			t.Fatalf("parent corner command %d = %+v, want triangular corner paint", i, outer[i])
+		}
 	}
-	if list.Items[6].Kind != PaintBorder || list.Items[6].BorderSide != "bottom" || list.Items[6].Color != "black" {
-		t.Fatalf("child border command = %+v", list.Items[6])
+	if list.Items[13].Kind != PaintBackground || list.Items[13].Color != "green" {
+		t.Fatalf("child background should follow parent paint commands: %+v", list.Items[13])
+	}
+	if list.Items[14].Kind != PaintBorder || list.Items[14].BorderSide != "bottom" || list.Items[14].Color != "black" {
+		t.Fatalf("child border command = %+v", list.Items[14])
 	}
 	for _, command := range list.Items {
 		if command.Color == "yellow" {
@@ -1682,5 +1689,5 @@ html,body{margin:0}.box{width:20px;height:10px;padding:0;border-width:4px 3px 2p
 	red:=color.RGBAModel.Convert(img.At(4,1)).(color.RGBA)
 	purple:=color.RGBAModel.Convert(img.At(1,4)).(color.RGBA)
 	if red.R<=red.B||red.R<=red.G{t.Fatalf("top-owned corner pixel=%#v,want red",red)}
-	if purple.R<=purple.G||purple.R<=purple.B{t.Fatalf("left-owned corner pixel=%#v,want purple",purple)}
+	if purple != (color.RGBA{R:0x80,G:0,B:0x80,A:0xff}) { t.Fatalf("left-owned corner pixel=%#v,want opaque CSS purple (128,0,128)",purple) }
 }
