@@ -1091,8 +1091,8 @@ func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><head><style>
 html, body { margin: 0; }
-.scroller { width: 20px; height: 20px; padding: 5px; overflow: hidden; background: red; }
-.child { width: 40px; height: 40px; background: blue; }
+.scroller { width: 20px; height: 20px; padding: 5px; overflow: hidden; background-color: red; }
+.child { width: 40px; height: 40px; background-color: blue; }
 </style></head><body>
 <div class="scroller"><div class="child"></div></div>
 </body></html>`))
@@ -1135,7 +1135,7 @@ func TestDocumentDisplayListNestedOverflowClipsIntersect(t *testing.T) {
 html, body { margin: 0; }
 .outer { width: 50px; height: 50px; overflow: hidden; }
 .inner { width: 20px; height: 20px; overflow: clip; }
-.child { width: 80px; height: 80px; background: blue; }
+.child { width: 80px; height: 80px; background-color: blue; }
 </style></head><body>
 <div class="outer"><div class="inner"><div class="child"></div></div></div>
 </body></html>`))
