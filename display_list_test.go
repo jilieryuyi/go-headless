@@ -588,7 +588,7 @@ func TestRasterizeCSSBackgroundRepeatModes(t *testing.T) {
 		{name: "default repeat", repeat: "", want: [3][2]bool{{true,true},{true,true},{true,true}}},
 		{name: "no-repeat", repeat: "no-repeat", want: [3][2]bool{{true,false},{false,false},{false,false}}},
 		{name: "repeat-x", repeat: "repeat-x", want: [3][2]bool{{true,false},{true,false},{true,false}}},
-		{name: "repeat-y", repeat: "repeat-y", want: [3][2]bool{{true,true},{false,true},{false,true}}},
+		{name: "repeat-y", repeat: "repeat-y", want: [3][2]bool{{true,true},{false,false},{false,false}}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
