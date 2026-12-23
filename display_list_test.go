@@ -802,6 +802,40 @@ html,body{margin:0}
 	}
 }
 
+func TestCSSBackgroundColorClipUsesFinalImageLayerValue(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0}
+.box{width:20px;height:10px;padding:4px;border:2px solid black;
+ background-color:red;background-image:url('/back.png'),url('/front.png');
+ background-clip:content-box,padding-box}
+</style></head><body><div class="box"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(100, 80)
+	if err != nil { t.Fatal(err) }
+	var target *LayoutBox
+	var findBox func(*LayoutBox)
+	findBox = func(current *LayoutBox) {
+		if current == nil || target != nil { return }
+		if current.TagName == "div" { target = current; return }
+		for _, child := range current.Children { findBox(child) }
+	}
+	for _, root := range boxes { findBox(root) }
+	if target == nil { t.Fatal("styled div layout box not found") }
+	tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	backgrounds := map[*xhtml.Node][]image.Image{target.sourceNode: []image.Image{tile, tile}}
+	list := &DisplayList{Viewport: Rect{Width: 100, Height: 80}}
+	appendLayoutPaintCommands(list, target, collectCSSRules(doc), nil, backgrounds)
+	var colorCommand *PaintCommand
+	for i := range list.Items {
+		if list.Items[i].Kind == PaintBackground { colorCommand = &list.Items[i]; break }
+	}
+	if colorCommand == nil { t.Fatal("background color command missing") }
+	want := Rect{X: 2, Y: 2, Width: 28, Height: 18}
+	if colorCommand.ClipRect != want {
+		t.Fatalf("background color clip = %+v, want final image layer's padding-box %+v", colorCommand.ClipRect, want)
+	}
+}
+
 func TestRasterizeBackgroundImageRespectsClipRect(t *testing.T) {
 	tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
