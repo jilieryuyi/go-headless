@@ -16859,7 +16859,20 @@ Implementation progress: extends the degenerate-intersection matrix from line se
 - [x] Exercise all 24 permutations of the four clipping planes.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a near-degenerate but strictly positive intersection between the zero-area line/point cases and ordinary positive-area cases. The strip spans exactly one representable step above 0.5 and has a 0.5-high Y interval, so its expected area is the exact product of those dimensions. Every clipping-plane order must preserve that nonzero area in either winding direction.
+
+
+## Stage 2327 — Verify ULP-thin positive intersections on both clipping axes (2026-12-24)
+
+- [x] Extend one-ULP-wide positive-area clipping coverage from X-only to both X and Y.
+- [x] Use the same exact representable one-ULP interval above 0.5 on the thin axis.
+- [x] Exercise all 24 clipping-plane orders for each axis.
+- [x] Check both polygon winding directions and the analytic area.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [ ] Await user-local verification of this stage: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: the Stage 2326 regression covered a thin X interval only. This symmetric follow-up transposes the thin dimension to Y while retaining the same 0.5-high orthogonal interval. It verifies that exact clipping is axis-symmetric under all plane orders and both windings. The user's latest full-suite pass validates Stage 2326; Stage 2327 itself is newly added and awaits local verification.
