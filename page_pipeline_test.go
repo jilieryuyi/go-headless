@@ -12442,6 +12442,8 @@ func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 		name      string
 		query     string
 		condition string
+		width     int
+		height    int
 		valid     bool
 		want      bool
 	}{
@@ -12453,17 +12455,24 @@ func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 		{name: "mixed-case nested unary operators", query: "(NoT (nOt (MIN-WIDTH: 600PX)))", valid: true, want: true},
 		{name: "unknown feature remains invalid under double negation", query: "(not (not (unknown-feature: value)))", valid: false, want: false},
 		{name: "unknown feature cannot be hidden in a conjunction", query: "((not (unknown-feature: value)) and (min-width: 700px))", valid: false, want: false},
+		{name: "unavailable width is not inverted by nested double negation", query: "(not (not (min-width: 1px)))", width: 0, height: 600, valid: true, want: false},
+		{name: "unavailable orientation is not inverted by nested negation", query: "(not (orientation: portrait))", width: 800, height: 0, valid: true, want: false},
+		{name: "unavailable disjunct prevents outer negation", query: "(not ((min-width: 1px) or (orientation: portrait)))", width: 0, height: 600, valid: true, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			condition := tc.condition
 			if condition == "" {
 				condition = tc.query
 			}
-			if got := cssViewportMediaConditionCanEvaluate(condition, 800, 600); got != tc.valid {
+			width, height := tc.width, tc.height
+			if width == 0 && height == 0 {
+				width, height = 800, 600
+			}
+			if got := cssViewportMediaConditionCanEvaluate(condition, width, height); got != tc.valid {
 				t.Fatalf("cssViewportMediaConditionCanEvaluate(%q) = %v, want %v", condition, got, tc.valid)
 			}
-			if got := stylesheetMediaAppliesForViewport(tc.query, 800, 600); got != tc.want {
-				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", tc.query, got, tc.want)
+			if got := stylesheetMediaAppliesForViewport(tc.query, width, height); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", tc.query, width, height, got, tc.want)
 			}
 		})
 	}
