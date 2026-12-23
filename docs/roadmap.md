@@ -16093,3 +16093,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Progress:** Fix committed; local validation pending.
+
+
+# Stage 1939 — Resolution exponent range and aspect-ratio equality boundary (2026-12-23)
+
+- [x] Keep resolution comparisons rational and allow 1e400 / 1e-400 despite float64 overflow/underflow.
+- [x] Apply an explicit exponent safety bound of [-400, 400], rejecting 1e999.
+- [x] Narrow ratio equality compatibility to accept the intended 4:3 decimal but reject its adjacent upper decimal.
+- [ ] Await user local focused/full test output; no Go tests run remotely.
+- [x] Ignore CI completely.
+
+**Progress:** Fix committed; local validation pending.
