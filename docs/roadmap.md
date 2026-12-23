@@ -15529,3 +15529,14 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
 
 - [Stage 1749 record](development/1749-css-comments-media-conjunction-boundaries.md)
+
+
+### Stage 1750 — CSS comment removal before media-query token parsing
+
+- [x] Remove comments before parsing media modifiers and media types, without inserting whitespace.
+- [x] Preserve escaped comment markers and quoted string contents.
+- [x] Reject malformed comment/string/escape input.
+- [x] Add grouped regressions to the existing media-query tests in `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Stage 1749 local full-suite validation recorded from user feedback.
+- Direct `main`; CI ignored.
