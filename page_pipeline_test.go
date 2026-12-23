@@ -1582,6 +1582,31 @@ func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
 
 // TestStylesheetMediaAppliesForViewport evaluates supported CSS viewport
 // media features using the same dimensions supplied to page rendering.
+func TestCSSViewportDisplayFeatureMatchers(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		want bool
+	}{
+		{"(min-color: 8)", true},
+		{"(min-monochrome: 0)", true},
+		{"(max-monochrome: 0)", true},
+		{"(max-color-index: 0)", true},
+		{"(8 <= color)", true},
+		{"(color > 7)", true},
+		{"(7 < color < 9)", true},
+		{"(0 = monochrome)", true},
+		{"(1 > color-index)", true},
+		{"(7 < color < 8)", false},
+	} {
+		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.want)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.want)
+		}
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	for _, tc := range []struct {
 		media string
