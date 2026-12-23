@@ -81,7 +81,7 @@ func (d *Document) TextRuns() []TextRun {
 			hidden = false
 		}
 		if node.Type == xhtml.TextNode {
-			if node.Data == "" || hidden || node.Parent == nil || node.Parent.Type != xhtml.ElementNode {
+			if node.Data == "" || hidden || node.Parent == nil || node.Parent.Type != xhtml.ElementNode || (strings.EqualFold(node.Parent.Data, "html") && strings.TrimSpace(node.Data) == "") {
 				return
 			}
 			style := computeNodeStyleCached(node.Parent, rules, cache)
