@@ -6061,4 +6061,4 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Refined root cause:** Local coordinates removed absolute-coordinate quantization, but a rounded crossing parameter followed by FMA still rounded the unconstrained intersection coordinate too early. Repeated clipping can amplify that small coordinate error relative to the tiny cap area.
 - **Change:** `clipRasterPolygonAxis` now calculates the crossing parameter and interpolated coordinate with `math/big.Rat` from the exact rational values of the represented float64 inputs, converting to float64 only once at the final coordinate. Exact arithmetic is only used for generated clipping intersections.
 - **Commit:** `deeea88d6955fd3c637aa98da4ea93959dad3af8`, directly on `main`.
-- **Validation:** Pending user-local focused and full-suite test results. Do not mark fixed until confirmed. CI ignored.
+- **Validation:** User confirmed `go test ./... -count=1 -v -timeout 300s` passed. Marked validated. CI ignored.
