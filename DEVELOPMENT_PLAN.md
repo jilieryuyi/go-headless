@@ -16099,3 +16099,15 @@ Implementation progress: the previous exact-rational intersection change is now 
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the exact-intersection regression from one-ULP accuracy to IEEE-754 halfway cases, ensuring the final rational-to-float conversion follows ties-to-even in either traversal direction.
+
+
+## Stage 2270 — Verify ties-to-even clipping at the subnormal boundary (2026-12-24)
+
+- [x] Extend exact-midpoint intersection coverage to adjacent positive subnormal values.
+- [x] Extend coverage to adjacent negative subnormal values.
+- [x] Assert halfway results round to the even subnormal significand in both signs.
+- [x] Reuse the existing ties-to-even test in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the clipping intersection rounding regression to the smallest representable magnitudes, where a premature floating-point interpolation can underflow or choose the wrong adjacent subnormal.
