@@ -6655,3 +6655,26 @@ go test . -run '^TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClos
 go test . -run '^(TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult)$' -count=1 -v -timeout 60s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1675:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate full-suite run was performed.
+
+### Stage 1676 — Parent cancellation precedence after request handoff during Close (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1675 full-suite validation | Complete | 100% | User reports the full Go test suite passed. |
+| Audit the owner-loop request receive/shutdown race | Complete | 100% | The outer owner select may accept an unbuffered request at the same time `stop` becomes ready. The post-receive stop check returned Owner Closed immediately, without checking the request context or parent context, unlike the pre-handoff path. |
+| Preserve cancellation precedence after handoff | Complete | 100% | The post-receive shutdown branch now checks request cancellation first, then parent-context cancellation, and returns explicit Owner Closed only when neither context is canceled. |
+| Add concurrent handoff/shutdown regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff` in `page_test.go`. It repeatedly races an idle request handoff with parent cancellation and explicit Close, handles both already-dispatched and rejected requests, and asserts parent cancellation remains the returned error. |
+| Validate Stage 1676 handoff precedence | Pending user local run | 0% validation | Run the new regression repeatedly, combine it with the Stage 1675 parent/Close and Stage 1674 request/Close tests, then run the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; grouped tests in `page_test.go`; incremental plan tracking; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff$' -count=100 -v -timeout 180s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff|TestPageRuntimeOwnerQueuedRequestParentCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerParentCancellationOverridesRequestError)$' -count=1 -v -timeout 60s
+go test ./... -count=1 -v -timeout 300s
+```
