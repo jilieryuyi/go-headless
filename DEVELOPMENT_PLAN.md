@@ -8636,7 +8636,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support boolean, colon, and Media Queries Level 4 range comparison forms, including reversed and chained comparisons.
 - [x] Map legacy device dimensions to the configured CSS viewport because the renderer has no independent physical-device metrics.
 - [x] Add validation, matching, stylesheet integration, invalid-feature, case-insensitivity, and negation coverage to the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Compatibility note: these device-* features are deprecated CSS syntax; support is retained for legacy stylesheets. The values reflect viewport dimensions, not physical screen dimensions.
 - Direct `main`; ignore all CI results.
 
@@ -8644,6 +8644,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportLegacyDeviceDimensionMediaFeatures|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1787 — Separate display-feature range validity from matching (2026-12-23)
+
+- [x] Make three-token integer display-feature range validation check only supported feature names, operators, and integer syntax.
+- [x] Make chained integer display-feature range validation check only supported operators and valid integer bounds.
+- [x] Keep actual comparison evaluation in `cssViewportFeatureMatches`, so a valid non-matching condition remains eligible for feature-level or query-level negation.
+- [x] Add regression coverage for color depth, monochrome, forward/reversed/chained ranges, invalid bounds, and `not (...)` behavior in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause: `cssViewportFeatureCanEvaluate` compared actual display values while checking syntax. Negation uses this function to distinguish invalid syntax from valid false conditions; combining the two incorrectly suppressed valid negated queries.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportDisplayFeatureRangeNegation$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
