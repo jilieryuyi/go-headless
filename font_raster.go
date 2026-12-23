@@ -71,7 +71,7 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
  }
  if len(edges)==0{return nil,nil}
  for _,v:=range []float64{minX,minY,maxX,maxY}{if math.IsNaN(v)||math.IsInf(v,0)||math.Abs(v)>1<<20{return nil,errors.New("goheadless: invalid outline bounds")}}
- bounds:=image.Rect(int(math.Floor(minX)),int(math.Floor(minY)),int(math.Ceil(maxX)),int(math.Ceil(maxY))
+ bounds:=image.Rect(int(math.Floor(minX)),int(math.Floor(minY)),int(math.Ceil(maxX)),int(math.Ceil(maxY)))
  w,h:=bounds.Dx(),bounds.Dy()
  if w<=0||h<=0{return nil,nil}
  if w>4096||h>4096||w*h>4*1024*1024||int64(w)*int64(h)*int64(len(edges))>100000000{return nil,errors.New("goheadless: text raster budget exceeded")}
