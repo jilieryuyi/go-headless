@@ -1618,7 +1618,7 @@ func cssViewportNumberTokenHasNonZeroDigit(raw string) bool {
 func cssViewportResolution(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
 	units := []struct { suffix string; factor float64 }{
-		{"dppx", 1}, {"dpi", 1.0 / 96.0}, {"dpcm", 2.54 / 96.0},
+		{"dppx", 1}, {"dpi", 1.0 / 96.0}, {"dpcm", 2.54 / 96.0}, {"x", 1},
 	}
 	for _, unit := range units {
 		if !strings.HasSuffix(raw, unit.suffix) { continue }
