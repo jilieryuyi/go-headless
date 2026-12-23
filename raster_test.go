@@ -5856,3 +5856,34 @@ func TestRasterTriangleEdgePreservesExactCollinearZeroAtOrdinaryScale(t *testing
 	}
 }
 
+func TestRasterTriangleTopLeftExcludesAllExactHypotenuseSamples(t *testing.T) {
+	a := PaintPoint{X: 0.25, Y: 0}
+	b := PaintPoint{X: 1.25, Y: 0}
+	c := PaintPoint{X: 0.25, Y: 1}
+	for _, point := range []PaintPoint{
+		{X: 0.375, Y: 0.875},
+		{X: 0.625, Y: 0.625},
+		{X: 0.875, Y: 0.375},
+	} {
+		if rasterTriangleContainsTopLeft(a, b, c, point.X, point.Y) {
+			t.Errorf("non-top-left hypotenuse sample %+v was included", point)
+		}
+	}
+}
+
+func TestRasterTriangleEdgeExactSignAtExtremeScale(t *testing.T) {
+	s := 1e160
+	a := PaintPoint{X: 0, Y: 0}
+	b := PaintPoint{X: 4 * s, Y: 0}
+	c := PaintPoint{X: 0, Y: 4 * s}
+	p := PaintPoint{X: s, Y: s}
+	for _, edge := range [][2]PaintPoint{{a, b}, {b, c}, {c, a}} {
+		if got := rasterTriangleEdge(edge[0], edge[1], p.X, p.Y); !(got > 0) {
+			t.Errorf("interior point has non-positive edge value %g for edge %+v", got, edge)
+		}
+	}
+	if !rasterTriangleContainsTopLeft(a, b, c, p.X, p.Y) {
+		t.Fatal("interior point was excluded at extreme coordinate scale")
+	}
+}
+
