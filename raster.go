@@ -347,19 +347,31 @@ func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, kee
 		return PaintPoint{X: other(from.X, to.X), Y: boundary}
 	}
 	result := make([]PaintPoint, 0, len(polygon)+1)
+	appendUnique := func(point PaintPoint) {
+		if len(result) > 0 && result[len(result)-1] == point {
+			return
+		}
+		result = append(result, point)
+	}
 	previous := polygon[len(polygon)-1]
 	previousInside := inside(previous)
 	for _, current := range polygon {
 		currentInside := inside(current)
 		if currentInside {
 			if !previousInside {
-				result = append(result, intersection(previous, current))
+				appendUnique(intersection(previous, current))
 			}
-			result = append(result, current)
+			appendUnique(current)
 		} else if previousInside {
-			result = append(result, intersection(previous, current))
+			appendUnique(intersection(previous, current))
 		}
 		previous, previousInside = current, currentInside
+	}
+	// A vertex on the clipping plane can be emitted both as the first and
+	// last output point. Keep the polygon open-ended to avoid a zero-length
+	// closing edge in subsequent clipping passes.
+	if len(result) > 1 && result[0] == result[len(result)-1] {
+		result = result[:len(result)-1]
 	}
 	return result
 }
