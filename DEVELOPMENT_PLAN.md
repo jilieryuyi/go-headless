@@ -7767,3 +7767,21 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1744 — Keep unevaluable media features closed under negation (2026-12-23)
+
+- [x] Reproduce the reported failure: `stylesheetMediaApplies("NOT SCREEN AND (MIN-WIDTH: 700PX)")` must remain false when no viewport is available.
+- [x] Prevent `not` from inverting a feature query when viewport dimensions are unavailable.
+- [x] Add regression coverage to the existing media-only and viewport media-query test tables in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause: `stylesheetMediaApplies` delegates with a zero-sized viewport; the feature evaluates false, then the query-level `not` incorrectly inverted that unevaluable result to true.
+- Fix: when a query contains feature clauses and the required viewport dimensions are unavailable, reject the clause before applying negation. With a real viewport, normal whole-query negation remains unchanged.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
