@@ -16193,7 +16193,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the existing `TestCSSViewportRangeLengthEquivalentUnitEquality` group with exact q, mm, cm, pt, and pc conversions to CSS pixels.
 - [x] Cover scientific-notation lengths, signed significands, uppercase exponent/unit spelling, and a near-but-distinct negative case.
 - [x] Keep all cases in `page_pipeline_test.go`; no new test file.
-- [ ] Await the user's local focused and full-suite test result; no Go tests were run during this GitHub editing session.
+- [x] User reports the full Go test suite passed; Stage 1945 verified.
 - [x] Work directly on `main`; ignore CI completely.
 
 **Progress:** Regression coverage added; production implementation unchanged pending test evidence; local validation pending.
@@ -16213,7 +16213,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover feature-first and value-first operand order for equivalent mm/pt lengths.
 - [x] Cover negative physical-length range bounds on both comparison directions.
 - [x] Keep all regressions in `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] User reports the full Go test suite passed; Stage 1946 verified.
 - [x] Work directly on `main`; ignore CI completely.
 
 **Progress:** Regression coverage committed; local validation pending.
@@ -16234,7 +16234,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover valid escaped px, malformed suffixes, missing units, incomplete exponents, malformed significands, and escaped identifiers followed by identifier characters.
 - [x] Assert syntax availability, matching, and stylesheet application consistently reject malformed length dimensions.
 - [x] Keep coverage in `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] User reports the full Go test suite passed; Stage 1947 verified.
 - [x] Work directly on `main`; ignore CI completely.
 
 **Progress:** Regression coverage committed; local validation pending.
