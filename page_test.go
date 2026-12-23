@@ -13810,3 +13810,39 @@ func TestCSSViewportMediaQueryClauseListsAndBooleanComposition(t *testing.T) {
 		})
 	}
 }
+
+func TestSplitCSSMediaAndParenthesisBoundaries(t *testing.T) {
+	tests := []struct { name, input string; want []string }{
+		{name: "and inside feature parentheses is preserved", input: "screen and (custom: a and b) and (min-width: 600px)", want: []string{"screen", "(custom: a and b)", "(min-width: 600px)"}},
+		{name: "and inside nested parentheses is preserved", input: "screen and ((custom: a and b)) and (min-width: 600px)", want: []string{"screen", "((custom: a and b))", "(min-width: 600px)"}},
+		{name: "and substring is not an operator", input: "screen and (brand: android) and (min-width: 600px)", want: []string{"screen", "(brand: android)", "(min-width: 600px)"}},
+		{name: "all supported whitespace forms", input: "screen\nand\t(min-width: 600px)\fand\r(max-width: 1200px)", want: []string{"screen", "(min-width: 600px)", "(max-width: 1200px)"}},
+		{name: "unclosed parenthesis shields following and", input: "screen and ((custom: a and b) and (min-width: 600px)", want: []string{"screen", "((custom: a and b) and (min-width: 600px)"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := splitCSSMediaAnd(tt.input)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("splitCSSMediaAnd(%q) = %#v, want %#v", tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCSSViewportMediaMalformedParenthesisBoundaries(t *testing.T) {
+	tests := []struct { name, query string; want bool }{
+		{name: "unclosed feature parenthesis", query: "screen and (min-width: 600px", want: false},
+		{name: "extra closing feature parenthesis", query: "screen and (min-width: 600px))", want: false},
+		{name: "nested feature wrapper is unsupported", query: "screen and ((min-width: 600px))", want: false},
+		{name: "unmatched opening wrapper", query: "screen and ((min-width: 600px)", want: false},
+		{name: "unmatched closing before feature", query: "screen) and (min-width: 600px)", want: false},
+		{name: "valid sibling after balanced feature", query: "screen and (custom: a and b) and (min-width: 600px)", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tt.query, 1280, 800); got != tt.want {
+				t.Errorf("stylesheetMediaAppliesForViewport(%q) = %t, want %t", tt.query, got, tt.want)
+			}
+		})
+	}
+}
