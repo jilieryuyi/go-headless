@@ -27,6 +27,18 @@ import (
 	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
+// cancelOnSecondErrContext models cancellation between Navigate's preflight
+// check and its navigation-intent publication point.
+type cancelOnSecondErrContext struct { calls atomic.Int32 }
+
+func (*cancelOnSecondErrContext) Deadline() (time.Time, bool) { return time.Time{}, false }
+func (*cancelOnSecondErrContext) Done() <-chan struct{} { return nil }
+func (c *cancelOnSecondErrContext) Err() error {
+	if c.calls.Add(1) >= 2 { return context.Canceled }
+	return nil
+}
+func (*cancelOnSecondErrContext) Value(any) any { return nil }
+
 func TestNavigateAndInspectDocument(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got := r.Header.Get("User-Agent"); got != defaultUserAgent {
@@ -4631,6 +4643,9 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 	cancelCanceledNavigation()
 	if err := page.Navigate(canceledCtx, server.URL+"/pre-canceled"); !errors.Is(err, context.Canceled) {
 		t.Fatalf("pre-canceled Navigate error = %v, want context.Canceled", err)
+	}
+	if err := page.Navigate(&cancelOnSecondErrContext{}, server.URL+"/canceled-before-publication"); !errors.Is(err, context.Canceled) {
+		t.Fatalf("context canceled before intent publication error = %v, want context.Canceled", err)
 	}
 
 	releaseValidResponse()
