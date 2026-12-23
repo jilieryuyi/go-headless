@@ -14739,7 +14739,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Verify the front image is composited only inside its content-box clip while the back image remains visible in the padding-only region.
 - [x] Compare final pixels against explicit alpha-compositing references over the element background color.
 - [x] Keep the regression in existing `display_list_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
