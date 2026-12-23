@@ -10276,6 +10276,53 @@ func TestRasterExactClippedPolygonAreaIsMonotonicAsConstraintsTighten(t *testing
 
 // TestRasterExactClippedPolygonAreaIgnoresRedundantInputVertices verifies
 // that zero-length boundary edges do not change exact polygon coverage.
+
+
+// TestRasterExactClippedPolygonAreaIsInvariantToCollinearEdgeSubdivision
+// verifies that inserting points along existing straight edges preserves area.
+func TestRasterExactClippedPolygonAreaIsInvariantToCollinearEdgeSubdivision(t *testing.T) {
+	base := []PaintPoint{
+		{X: 0.125, Y: 0.25},
+		{X: 0.875, Y: 0.25},
+		{X: 0.75, Y: 0.875},
+		{X: 0.25, Y: 0.75},
+	}
+	want := rasterExactClippedPolygonArea(base, nil)
+	if want <= 0 || want >= 1 {
+		t.Fatalf("fixture area = %.17g, want a value strictly between zero and one", want)
+	}
+	for rotation := range base {
+		for _, reverse := range []bool{false, true} {
+			points := make([]PaintPoint, len(base))
+			for i := range points {
+				points[i] = base[(rotation+i)%len(base)]
+			}
+			if reverse {
+				for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+					points[left], points[right] = points[right], points[left]
+				}
+			}
+			subdivided := make([]PaintPoint, 0, len(points)*4)
+			for i, from := range points {
+				to := points[(i+1)%len(points)]
+				subdivided = append(subdivided, from)
+				for _, numerator := range []float64{1, 2, 3} {
+					fraction := numerator / 4
+					subdivided = append(subdivided, PaintPoint{
+						X: from.X + (to.X-from.X)*fraction,
+						Y: from.Y + (to.Y-from.Y)*fraction,
+					})
+				}
+			}
+			got := rasterExactClippedPolygonArea(subdivided, nil)
+			if math.Float64bits(got) != math.Float64bits(want) {
+				t.Errorf("rotation %d, reverse %v: subdivided area = %.17g (%016x), want %.17g (%016x)",
+					rotation, reverse, got, math.Float64bits(got), want, math.Float64bits(want))
+			}
+		}
+	}
+}
+
 func TestRasterExactClippedPolygonAreaIgnoresRedundantInputVertices(t *testing.T) {
 	base := []PaintPoint{
 		{X: 0.125, Y: 0.25},
