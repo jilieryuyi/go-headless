@@ -14706,7 +14706,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2153 — Verify background-repeat modes in final raster output (2026-12-23)
@@ -14714,6 +14714,18 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Add a grouped document-to-display-list-to-raster regression for `repeat-x`, vertical repeat, `no-repeat`, `space`, and `round`.
 - [x] Assert painted and transparent pixel positions for each mode, covering the full CSS-to-raster path.
 - [x] Keep all cases in existing `display_list_test.go`; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2154 — Verify layered background alpha compositing and paint order (2026-12-23)
+
+- [x] Add a two-layer raster integration case with translucent front and back images over an element background color.
+- [x] Verify image commands are emitted back-to-front and final pixels preserve source alpha while compositing in CSS paint order.
+- [x] Verify a no-repeat front layer leaves the back layer visible outside its painted tile.
+- [x] Keep the regression in existing `display_list_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
