@@ -3957,3 +3957,34 @@ func TestRasterizeBorderCornerRejectsVerticesOutsidePaintRect(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterizeBorderCornerRejectsInvalidPaintRectangles(t *testing.T) {
+ invalid := []struct {
+  name string
+  rect Rect
+  want string
+ }{
+  {name: "nan x", rect: Rect{X: math.NaN(), Width: 4, Height: 4}, want: "non-finite value"},
+  {name: "infinite width", rect: Rect{Width: math.Inf(1), Height: 4}, want: "non-finite value"},
+  {name: "negative width", rect: Rect{Width: -1, Height: 4}, want: "negative dimension"},
+  {name: "negative height", rect: Rect{Width: 4, Height: -1}, want: "negative dimension"},
+  {name: "overflowing right edge", rect: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 4}, want: "non-finite edge"},
+  {name: "overflowing bottom edge", rect: Rect{Y: math.MaxFloat64, Width: 4, Height: math.MaxFloat64}, want: "non-finite edge"},
+ }
+ for _, tc := range invalid {
+  t.Run(tc.name, func(t *testing.T) {
+   _, err := RasterizeDisplayList(&DisplayList{
+    Viewport: Rect{Width: 4, Height: 4},
+    Items: []PaintCommand{{
+     Kind: PaintBorderCorner, Rect: tc.rect,
+     Color: "transparent", BorderStyle: "solid",
+     BorderTriangle: [3]PaintPoint{{0, 0}, {1, 0}, {0, 1}},
+    }},
+   })
+   if err == nil || !strings.Contains(err.Error(), tc.want) {
+    t.Fatalf("expected %q paint-rectangle error, got %v", tc.want, err)
+   }
+  })
+ }
+}
