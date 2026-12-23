@@ -4563,3 +4563,46 @@ func TestRasterizeFractionalDashedAndDottedBordersRespectPatternPhase(t *testing
 		})
 	}
 }
+
+
+func TestRasterizeVerticalFractionalDashedAndDottedBordersRespectPatternPhase(t *testing.T) {
+	for _, side := range []string{"left", "right"} {
+		for _, style := range []string{"dashed", "dotted"} {
+			t.Run(side+"/"+style+"/mark", func(t *testing.T) {
+				img, err := RasterizeDisplayList(&DisplayList{
+					Viewport: Rect{Width: 1, Height: 5},
+					Items: []PaintCommand{{
+						Kind: PaintBorder, Rect: Rect{Y: -1, Width: 1, Height: 8},
+						ClipRect: Rect{X: 0, Y: 1.75, Width: 1, Height: 0.25},
+						BorderSide: side, BorderStyle: style, Color: "red",
+					}},
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got, want := img.RGBAAt(0, 1), (color.RGBA{R: 64, A: 64}); got != want {
+					t.Fatalf("vertical fractional %s %s mark = %#v, want %#v", side, style, got, want)
+				}
+				if got := img.RGBAAt(0, 2); got.A != 0 {
+					t.Fatalf("vertical fractional %s %s escaped mark clip: %#v", side, style, got)
+				}
+			})
+			t.Run(side+"/"+style+"/gap", func(t *testing.T) {
+				img, err := RasterizeDisplayList(&DisplayList{
+					Viewport: Rect{Width: 1, Height: 5},
+					Items: []PaintCommand{{
+						Kind: PaintBorder, Rect: Rect{Y: -1, Width: 1, Height: 8},
+						ClipRect: Rect{X: 0, Y: 2.25, Width: 1, Height: 0.25},
+						BorderSide: side, BorderStyle: style, Color: "red",
+					}},
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := img.RGBAAt(0, 2); got.A != 0 {
+					t.Fatalf("vertical fractional %s %s gap was painted: %#v", side, style, got)
+				}
+			})
+		}
+	}
+}
