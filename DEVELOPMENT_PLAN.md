@@ -9018,6 +9018,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Audit the existing modifier handling: `only` qualifies a recognized media type and is not valid before a feature-only query.
 - [x] Add regression coverage for `only screen`, `only print`, `only all`, uppercase keywords, media-type conjunctions, and invalid/missing/unknown media types.
 - [x] Keep all cases in the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1810 — Query-level `not` modifier with media types (2026-12-23)
+
+- [x] Audit query-level `not` semantics: negate the complete media-type query, including its `and`-combined feature conditions.
+- [x] Add regressions for `not screen`, `not print`, `not all`, uppercase modifiers, feature conjunctions, and invalid/repeated modifier combinations.
+- [x] Keep the cases grouped in the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
