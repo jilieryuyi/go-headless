@@ -17289,3 +17289,15 @@ Implementation progress: adds nine exact-sign fixtures across overflow, subnorma
 
 Implementation progress: strengthens the existing 24-case non-finite input matrix with a valid finite interior point, ensuring the guard rejects malformed inputs without making the containment predicate trivially reject valid geometry.
 
+## Stage 2359 — Reject degenerate triangles in top-left coverage (2026-12-24)
+
+- [x] Add horizontal, vertical, and diagonal collinear triangle fixtures.
+- [x] Add repeated-vertex fixtures representing zero-area triangles.
+- [x] Exercise all six vertex permutations for every degenerate fixture.
+- [x] Check multiple samples on each degenerate support line, including vertices and interior line points.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: adds 78 rejection assertions across five zero-area triangle shapes. This checks that half-open edge inclusion cannot accidentally turn a collinear or repeated-vertex triangle into covered raster area, independent of winding and vertex ordering.
+
