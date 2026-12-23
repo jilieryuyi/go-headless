@@ -6978,6 +6978,21 @@ go test ./... -count=1 -v -timeout 300s
 - Production fix commit: `67386153971abea8b457c0a67ac97083909e3a9d`. Test clarification commit: `0715db10fa2433c71496664e339d7b1c117f6e64`. Awaiting focused and full local test results; CI remains intentionally ignored.
 ### CSS import depth diagnostic follow-up — 2026-12-23
 
-- The user's latest full-suite result still reports 18 stylesheet HTTP hits in the one-beyond-depth case. The production guard remains in `expandStylesheetImports` before request-batch construction, but aggregate count alone does not identify whether the extra hit is `s17.css` (a depth-guard bypass) or a duplicate request for an earlier stylesheet.
-- Added per-path request accounting to `TestNavigateEnforcesCSSImportDepthBoundary`; on a count mismatch the test now prints the exact request distribution. This diagnostic is intentionally used before changing the depth semantics again, so a duplicate top-level stylesheet fetch is not mistaken for an over-depth import.
-- Diagnostic test commit: `613ee0733e0f50cb3e9a58f0e171b4e72d98f9c5`. Awaiting focused test output with per-path counts. Do not mark the depth boundary verified yet.
+- The prior aggregate-count failure was followed by a successful full-suite run from the user after the per-path diagnostic was added. The CSS import depth boundary is now locally verified by that full-suite result.
+- Retained per-path request accounting in `TestNavigateEnforcesCSSImportDepthBoundary`; on a future count mismatch the test prints the exact request distribution.
+- Diagnostic test commit: `613ee0733e0f50cb3e9a58f0e171b4e72d98f9c5`. User subsequently reported `go test ./... -count=1 -v -timeout 300s` passed; mark the depth-boundary correction verified.
+### Stage 1691 — CSS @import count boundary — 2026-12-23
+
+- [x] Add boundary coverage for exactly `maxCSSImportCount` (128) distinct sibling imports; navigation must succeed and all 128 imported stylesheets must be fetched.
+- [x] Add boundary coverage for one over the limit (129); navigation must return the CSS import count limit error before any imported stylesheet request is issued.
+- [ ] Await user local focused and full-suite verification.
+- Keep coverage in `page_test.go`; do not add a separate test file. CI remains intentionally ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateEnforcesCSSImportCountBoundary$' -count=20 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+Implementation note: `maxCSSImportCount` is a navigation-tree import budget. The root `<link rel="stylesheet">` is not part of the 128 `@import` count. Duplicate URLs in one sibling batch and cache hits are deduplicated before the count is incremented.
