@@ -14481,3 +14481,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Work directly on `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2140 — Propagate overflow clips through descendant display-list painting (2026-12-23)
+
+- [x] Derive descendant clip regions from computed overflow axes and the container padding box.
+- [x] Intersect nested ancestor clips with each descendant paint command's own clip without changing its positioning rectangle.
+- [x] Remove paint commands whose visible intersection is empty.
+- [x] Cover overflow:hidden padding-box clipping, raster pixels beyond the clip edge, and nested overflow:clip intersections in existing `display_list_test.go`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
