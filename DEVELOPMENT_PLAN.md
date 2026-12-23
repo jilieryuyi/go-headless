@@ -7884,7 +7884,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep escaped comment markers and comment-like text inside quoted strings intact.
 - [x] Reject unterminated comments, invalid escapes, and unterminated strings.
 - [x] Add grouped media-type/modifier and viewport regressions to the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after this stage's changes; locally verified (2026-12-23).
 - Purpose: apply CSS comment-removal semantics consistently to the complete media-query parser, not only to the conjunction scanner.
 - Direct `main`; ignore all CI results.
 
