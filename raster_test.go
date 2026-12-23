@@ -6178,3 +6178,24 @@ func TestRasterBorderCornerClipUsesHalfOpenPixelBounds(t *testing.T) {
 		}
 	}
 }
+
+func TestRasterBorderCornerClipUsesHalfOpenVerticalPixelBounds(t *testing.T) {
+	dst := image.NewRGBA(image.Rect(0, 0, 3, 3))
+	err := rasterBorderCorner(dst, PaintCommand{
+		Rect: Rect{Width: 3, Height: 3},
+		ClipRect: Rect{X: 0, Y: 1, Width: 3, Height: 1},
+		BorderStyle: "solid",
+		BorderTriangle: [3]PaintPoint{{X: 0, Y: 0}, {X: 3, Y: 0}, {X: 0, Y: 3}},
+	}, dst.Bounds(), color.RGBA{R: 255, A: 255})
+	if err != nil {
+		t.Fatalf("rasterize vertically clipped border corner: %v", err)
+	}
+	if got := dst.RGBAAt(0, 1); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("pixel inside vertical clip = %#v, want opaque red", got)
+	}
+	for _, point := range []image.Point{{X: 0, Y: 0}, {X: 0, Y: 2}} {
+		if got := dst.RGBAAt(point.X, point.Y); got != (color.RGBA{}) {
+			t.Errorf("pixel outside half-open vertical clip at %v = %#v, want transparent", point, got)
+		}
+	}
+}
