@@ -5203,7 +5203,8 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** The chained-range decoder tokenized on whitespace before isolating the middle feature identifier. CSS hexadecimal escape terminator whitespace inside that identifier must not be treated as an identifier/token boundary.
 - **Fix:** In `cssViewportDecodeRangeFeatureIdentifiers`, isolate the feature span between the first and second comparison operators, decode it as one CSS identifier, then continue normal tokenization. Unit escape decoding remains handled by `cssViewportDecodeDimensionUnit`.
 - **Scope:** Production parser fix in `page_pipeline.go`; existing regression cases remain in `page_pipeline_test.go`. No new test file.
-- **Validation:** Awaiting user focused/full test results after parser fix; do not claim a pass.
+- **Additional build fix:** The follow-up build exposed invalid Go interpreted-string escapes in the existing range tests (`\78`-style CSS escapes written with only one source backslash). Corrected the Go literals to encode the intended single CSS backslash; audited the file for further illegal hex escapes in interpreted strings.
+- **Validation:** Awaiting user focused/full test results after parser and Go literal fixes; do not claim a pass.
 - **CI:** Ignored completely.
 
 ### BF-199 — Escaped integer display-feature identifiers need colon and range coverage
