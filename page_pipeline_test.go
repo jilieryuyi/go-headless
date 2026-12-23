@@ -12448,7 +12448,7 @@ func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 		{name: "tab separates conjunction tokens", query: "screen\tand\t(min-width: 600px)", want: true},
 		{name: "line feed separates conjunction tokens", query: "screen\nand\n(min-width: 600px)", want: true},
 		{name: "carriage return separates conjunction tokens", query: "screen\rand\r(min-width: 600px)", want: true},
-		{name: "form feed separates disjunction tokens", query: "((min-width: 600px)\\for\\f(orientation: landscape))", want: true},
+		{name: "form feed separates disjunction tokens", query: "((min-width: 600px)\for\f(orientation: landscape))", want: true},
 		{name: "vertical tab is not CSS media whitespace", query: "screen\\vand\\v(min-width: 600px)", want: false},
 		{name: "logical operators are ASCII case insensitive", query: "screen AND (min-width: 600px)", want: true},
 		{name: "escaped conjunction spelling is not an operator", query: "screen a\\6e d (min-width: 600px)", want: false},
