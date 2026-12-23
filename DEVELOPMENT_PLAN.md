@@ -12306,12 +12306,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Convert linear-light sRGB channels to encoded sRGB using the CSS sRGB transfer curve before 8-bit quantization.
 - [x] Preserve optional decimal/percentage alpha handling and reject unsupported color spaces or invalid channels.
 - [x] Add grouped black, white, midpoint, and alpha regressions to the existing `raster_test.go`; no new test file.
+- [x] User reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-local full-suite validation passed. Go tests were not executed remotely.
+
+```powershell
+go test . -run '^TestParseRasterColorSRGBLinearFunction$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+### Stage 2007 — Support CSS Color 4 hwb() notation (2026-12-23)
+
+- [x] Record the user's full-suite pass for Stage 2006.
+- [x] Parse modern `hwb(hue whiteness blackness / alpha)` syntax.
+- [x] Reuse existing hue-unit and percentage parsers; normalize whiteness/blackness when their sum is at least 100%.
+- [x] Support optional decimal/percentage alpha and reject malformed channel counts, missing percentage units, out-of-range values, and malformed alpha.
+- [x] Add grouped valid/invalid regressions to the existing `raster_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Parser and regression updates committed. Go tests were not executed remotely.
 
 ```powershell
-go test . -run '^TestParseRasterColorSRGBLinearFunction$' -count=1 -v
+go test . -run '^(TestParseRasterColorHWBFunction|TestParseRasterColorRejectsMalformedHWBFunction)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
