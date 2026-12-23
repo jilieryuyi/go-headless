@@ -5857,3 +5857,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Keep background-position and background-size helpers at package scope; restore their dispatch inside validCSSPropertyValue after the container-type branch.
 - **Verification:** Source structure checked after the correction. Await the user's local full-suite run; no test command was rerun.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2097 — Accept centered two-value background positions
+
+- **Problem:** The two-component `background-position` validator treated the `center` keyword as an axis-neutral token and then rejected it, so valid values such as `center center` were discarded during declaration parsing.
+- **Fix:** In two-value syntax, assign `center` to the horizontal axis in the first position and the vertical axis in the second position. Explicit left/right and top/bottom axis keywords retain their existing validation; numeric coordinates retain positional axis assignment.
+- **Coverage:** Extend the existing `TestCSSBackgroundPositionValueValidation` table with `center center`, `center 10px`, and `10px center`. No new test file.
+- **Status:** Fix and regression cases committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
