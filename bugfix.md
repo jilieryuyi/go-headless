@@ -5292,5 +5292,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Stage 1924 adds LF-terminated CSS hexadecimal escapes for width feature identifiers and resolution units.
 - **Expected behavior:** LF terminates the hexadecimal escape and is consumed as CSS whitespace; it must not become part of the next range token.
 - **Files:** Existing `page_pipeline_test.go`; no new test file.
+- **Validation:** User reports the full suite passed: `go test ./... -count=1 -v -timeout 300s`. Verified.
+- **CI:** Ignored.
+
+
+### BF-208 — Six-digit CSS hexadecimal escape boundaries in media ranges
+
+- **Coverage:** Stage 1925 tests six-digit escapes in range feature identifiers and resolution units, plus a seventh-hex-digit boundary.
+- **Expected behavior:** CSS hexadecimal escapes consume no more than six hexadecimal digits. A following seventh hex digit belongs to subsequent identifier content and must not be swallowed into the escape.
+- **Files:** Existing `page_pipeline_test.go`; no new test file.
 - **Validation:** Awaiting user focused/full Go test output.
 - **CI:** Ignored.
