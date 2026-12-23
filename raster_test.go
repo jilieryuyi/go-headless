@@ -6089,3 +6089,28 @@ func TestRasterTrianglePixelIntersectionAreaRejectsExactlyDegenerateTriangles(t 
 	}
 }
 
+// TestRasterizeBorderCornerAcceptsFiniteTrianglesWhoseFastAreaOverflows verifies
+// that winding classification does not reject valid geometry merely because
+// the unscaled determinant overflows float64.
+func TestRasterizeBorderCornerAcceptsFiniteTrianglesWhoseFastAreaOverflows(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{{
+			Kind: PaintBorderCorner,
+			Rect: Rect{Width: 1e200, Height: 1e200},
+			BorderTriangle: [3]PaintPoint{
+				{X: 0, Y: 0},
+				{X: 1e200, Y: 0},
+				{X: 0, Y: 1e200},
+			},
+			BorderStyle: "solid",
+			Color:       "red",
+		}},
+	})
+	if err != nil {
+		t.Fatalf("finite extreme-scale triangle was rejected: %v", err)
+	}
+	if got := img.RGBAAt(0, 0); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("interior pixel = %#v, want opaque red", got)
+	}
+}
