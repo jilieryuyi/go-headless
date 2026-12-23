@@ -12594,6 +12594,57 @@ func TestNavigateDeduplicatesCSSImportsThatDifferOnlyByFragment(t *testing.T) {
 	}
 }
 
+func TestNavigateDeduplicatesRedirectedCSSImportByFinalURL(t *testing.T) {
+	var aliasHits, finalHits, branchHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url(/alias.css); @import url(/branch.css);`))
+		case "/alias.css":
+			aliasHits.Add(1)
+			http.Redirect(w, r, "/final.css", http.StatusFound)
+		case "/branch.css":
+			branchHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url(/final.css);`))
+		case "/final.css":
+			finalHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`p { color: rgb(1, 2, 3); }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with redirected CSS import reused by its final URL: %v", err)
+	}
+	if got := aliasHits.Load(); got != 1 {
+		t.Fatalf("redirect alias request count = %d, want 1", got)
+	}
+	if got := branchHits.Load(); got != 1 {
+		t.Fatalf("sibling branch request count = %d, want 1", got)
+	}
+	if got := finalHits.Load(); got != 1 {
+		t.Fatalf("final stylesheet request count = %d, want 1 (redirect target only)", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after reusing the redirected stylesheet cache entry")
+	}
+}
+
 func TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets(t *testing.T) {
 	const directImports = maxCSSImportCount / 2
 	for _, tc := range []struct {
