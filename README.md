@@ -7,7 +7,7 @@
 
 A native Go headless browser engine for HTML/CSS parsing, an initial JavaScript runtime, style calculation, and layout — built with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
 
-> **Status:** Early development. The experimental implementation includes HTTP navigation, HTML5 parsing, an initial DOM bridge, classic JavaScript execution, a CSS cascade subset, and early block-flow layout. Pixel painting, screenshots, and full browser automation are not implemented yet.
+> **Status:** Experimental development. The engine includes HTTP navigation, HTML5 parsing, DOM inspection/mutation, classic JavaScript execution, a bounded CSS/layout subset, shaping-backed text layout, an ordered display list, and a pure-Go raster/screenshot path for supported backgrounds, borders, text, and images. Full browser automation and broad standards compatibility remain incomplete.
 
 ## Rendering defaults
 
@@ -20,7 +20,7 @@ browser, err := goheadless.New(
 )
 ```
 
-Supported configured output formats are JPEG (default) and PNG. The raster backend exposes PNG and JPEG encoders; JPEG quality defaults to 90 and can be configured from 1 to 100. Background/border rasterization and text rasterization are available through explicit APIs; broader browser rendering remains incomplete.
+Supported configured output formats are JPEG (default) and PNG. The raster backend exposes PNG and JPEG encoders; JPEG quality defaults to 90 and can be configured from 1 to 100. `Page.Screenshot()` uses the configured format. Pages containing text paint commands require `Page.ScreenshotWithText(shaper, rasterizer)` with matching caller-supplied font backends; image decoding/painting is supported for bounded HTML image resources. This is a deliberately limited renderer, not full browser rendering.
 
 ## Architecture at a glance
 
@@ -36,10 +36,10 @@ Browser (shared HTTP client + defaults)
             ├─ JavaScript runtime -> supported classic scripts + DOM bridge
             ├─ CSS: tokenize -> parse -> selector match -> cascade
             └─ Style computation -> block-flow layout
-                 └─ [planned] display list -> paint/raster -> JPEG or PNG
+                 └─ display list -> bounded raster -> JPEG or PNG
 ```
 
-The public API is exposed through Browser, Page, Document, and Element. Browser configuration and the HTTP client are shared; each Page owns its current document, navigation metadata, and lifecycle state. DOM nodes and computed document state are page-local. The network layer loads top-level navigation and classic external JavaScript; broader subresource loading remains future work. CSS parsing/cascade and layout are bounded subsets. Display-list construction, pixel painting, image encoding, and full browser automation are not implemented.
+The public API is exposed through Browser, Page, Document, and Element. Browser configuration and the HTTP client are shared; each Page owns its current document, navigation metadata, and lifecycle state. DOM nodes and computed document state are page-local. The network layer uses a shared bounded resource loader for navigation, external stylesheets/imports, classic scripts, and supported HTML image resources. CSS parsing/cascade and layout remain bounded subsets. Display-list generation, pixel rasterization, PNG/JPEG encoding, and screenshot APIs are implemented for the supported paint model; full browser automation and broad browser compatibility remain future work.
 
 Lifecycle hooks observe implemented boundaries: `OnLoad` means HTML parsing and supported classic script execution have completed and the resulting Document has been committed. The runtime is deliberately incomplete: it does not model parser-time script execution, modules, or async/defer scheduling.
 
@@ -114,9 +114,11 @@ A successful subsequent navigation installs a fresh JavaScript realm for the new
 - Query elements by simple tag, ID, or class selectors.
 - Compute an initial subset of CSS styles from embedded `<style>` blocks and inline `style` attributes, including basic specificity, source order, `!important`, and inheritance.
 - Inspect response status, final URL, and headers.
-- Inspect the initial block-flow paint model with `Document.DisplayList(width, height)` or `Page.DisplayList()`; it emits background and border commands in parent-before-descendant order; the raster backend paints solid, dashed, dotted, and double border edges.
+- Inspect the ordered paint model with `Document.DisplayList(width, height)` / `Page.DisplayList()` or use `Page.Screenshot()` for the configured PNG/JPEG format.
+- Render measured text through the optional shaping-backed layout/display-list APIs and `Page.ScreenshotWithText(shaper, rasterizer)`; callers provide matching font shaping and glyph rasterization backends.
+- Decode and paint bounded PNG/JPEG/GIF image resources for supported block and atomic inline image boxes.
 
-The JavaScript environment is an initial subset: classic scripts execute sequentially after HTML parsing; module scripts, parser-time execution, event-loop tasks, timers, workers, fetch/XHR and full browser APIs are not implemented. `async` and `defer` scheduling semantics are not modeled. Script source and execution time are bounded, and script errors fail navigation without replacing the previous document. The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only an early block-flow subset; pixel rendering is not implemented yet.
+The JavaScript environment is an initial subset: classic scripts execute sequentially after HTML parsing; module scripts, parser-time execution, event-loop tasks, timers, workers, fetch/XHR and full browser APIs are not implemented. `async` and `defer` scheduling semantics are not modeled. Script source and execution time are bounded, and script errors fail navigation without replacing the previous document. The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only a bounded block-flow and optional shaping-backed inline subset; raster output and screenshot APIs exist for supported paint commands, but full CSS layout/painting and automation are not implemented.
 
 ## Quick start
 
