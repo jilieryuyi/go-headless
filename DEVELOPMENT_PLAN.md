@@ -15429,10 +15429,10 @@ Implementation progress: regression coverage added and full-suite validation pas
 - [x] Compare fractional dotted output for left and right sides using identical vertical geometry.
 - [x] Compare every pixel, ensuring circular-dot coverage is invariant under opposite-side selection.
 - [x] Keep tests in the existing `raster_test.go`; no new test file and no production change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: regression coverage added; validation pending user execution.
+Implementation progress: regression coverage added; user-confirmed full-suite validation passed.
 
 
 ## Stage 2214 — Correct bottom fractional dash/dot phase regression (2026-12-24)
@@ -15442,10 +15442,10 @@ Implementation progress: regression coverage added; validation pending user exec
 - [x] Keep the gap assertion in the actual gap interval and assert its corresponding pixel remains transparent.
 - [x] Preserve the negative horizontal origin so phase anchoring remains covered.
 - [x] Reuse `raster_test.go`; production rasterization is unchanged because the observed output matches the phase calculation.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: regression expectation corrected based on geometric phase; validation pending user execution.
+Implementation progress: regression expectation corrected based on geometric phase; user-confirmed full-suite validation passed.
 
 ## Stage 2215 — Correct fractional dashed-border edge coverage expectation (2026-12-24)
 
@@ -15454,20 +15454,20 @@ Implementation progress: regression expectation corrected based on geometric pha
 - [x] Correct the assertion to expect `color.RGBA{R: 32, B: 223, A: 255}`, matching half-alpha red composited at 4/16 coverage over opaque blue.
 - [x] Preserve the existing 4×4 supersampling and premultiplied source-over rasterizer; no production behavior change.
 - [x] Reuse the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: the incorrect edge-pixel expectation has been corrected; validation pending user execution.
+Implementation progress: the incorrect edge-pixel expectation has been corrected; user-confirmed full-suite validation passed.
 
 ## Stage 2216 — Diagnose repeated stale fractional dashed-border test report (2026-12-24)
 
 - [x] Re-fetch `raster_test.go` from remote `main` and verify the failing test now expects the 4/16 edge composite `{R: 32, B: 223, A: 255}`.
 - [x] Confirm the reported local failure still names the obsolete assertion text `uncovered background pixel` and expects pure blue, which is absent from the current remote test block.
 - [x] Confirm remote `main` already contains Stage 2215's correction; do not make a duplicate production or test-code change.
-- [ ] Await local checkout synchronization and rerun the full test suite.
+- [x] User synchronized the checkout and confirmed the full suite passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: remote fix verified; this report is diagnosed as execution against stale local source or a different checkout. No new code change required.
+Implementation progress: remote fix verified; user synchronized the checkout and confirmed the full suite passed. No duplicate code change required.
 
 ## Stage 2217 — Complete fractional double/bevel border side coverage (2026-12-24)
 
