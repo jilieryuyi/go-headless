@@ -1975,3 +1975,40 @@ func TestParseRasterLabLCHD50NeutralRamp(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterOKLabOKLCHNeutralRamp verifies neutral output and monotonic
+// encoded-sRGB lightness for OKLab and zero-chroma OKLCH.
+func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
+	for _, tc := range []struct {
+		name, oklab, oklch string
+		want uint8
+	}{
+		{"black", "oklab(0 0 0)", "oklch(0 0 0deg)", 0},
+		{"dark", "oklab(10% 0 0)", "oklch(10% 0 137deg)", 3},
+		{"quarter", "oklab(25% 0 0)", "oklch(25% 0 271deg)", 34},
+		{"midpoint", "oklab(50% 0 0)", "oklch(50% 0 42deg)", 99},
+		{"three-quarter", "oklab(75% 0 0)", "oklch(75% 0 319deg)", 174},
+		{"bright", "oklab(90% 0 0)", "oklch(90% 0 0.75turn)", 222},
+		{"white", "oklab(100% 0 0)", "oklch(100% 0 0.5turn)", 255},
+	}
+	var previous uint8
+	for i, tc := range tc {
+		t.Run(tc.name, func(t *testing.T) {
+			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
+			for _, input := range []string{tc.oklab, tc.oklch} {
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				if got != want {
+					t.Errorf("parseRasterColor(%q) = %#v, want %#v", input, got, want)
+				}
+			}
+		})
+		if i > 0 && tc.want <= previous {
+			t.Fatalf("test ramp is not strictly increasing at %s: %d <= %d", tc.name, tc.want, previous)
+		}
+		previous = tc.want
+	}
+}
