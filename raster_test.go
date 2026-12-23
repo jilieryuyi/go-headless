@@ -1002,7 +1002,7 @@ func TestParseRasterAdobeProPhotoGamutClipping(t *testing.T) {
 		{"adobe rgb negative red", "color(a98-rgb 0.1 0.9 0.8 / 75%)", color.RGBA{G: 230, B: 208, A: 191}},
 		{"adobe rgb upper red and blue", "color(a98-rgb 0.99 0.05 0.99)", color.RGBA{R: 255, G: 5, B: 255, A: 255}},
 		{"prophoto negative red", "color(prophoto-rgb 0.1 0.9 0.8 / 25%)", color.RGBA{G: 255, B: 211, A: 64}},
-		{"prophoto upper red and blue", "color(prophoto-rgb 0.99 0.05 0.99)", color.RGBA{R: 255, B: 0, A: 255}},
+		{"prophoto upper red and blue", "color(prophoto-rgb 0.99 0.05 0.99)", color.RGBA{R: 255, G: 0, B: 255, A: 255}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := parseRasterColor(tc.input)
