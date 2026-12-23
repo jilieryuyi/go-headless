@@ -5554,3 +5554,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Existing `inline_text_test.go`, `DEVELOPMENT_PLAN.md`, and `bugfix.md`.
 - **Validation:** The new regression awaits user-local execution; no remote Go test run.
 - **CI:** Ignored completely.
+
+
+### BF-236 — Mixed-flow item-2 fixture uses a nonexistent trailing-space variant
+
+- **Failures:** The pre-wrap and pre-line mixed-flow DisplayList tests both report a missing shaping fixture at inline item 2.
+- **Cause:** Both tests' third normalized item is the text `three`. The pre-wrap source has no whitespace after `three`; the pre-line source has trailing collapsible whitespace, which `FormatTextRuns` discards at the formatting-context end. Therefore neither path asks the shaper for `three `.
+- **Correction:** Replace the erroneous `three ` fixtures and two-cluster results with the exact `three` key and its single text cluster in both tests.
+- **Files:** Existing `display_list_test.go`, `DEVELOPMENT_PLAN.md`, and `bugfix.md`.
+- **Validation:** Awaiting user-local focused and full-suite test output; no remote Go test run.
+- **CI:** Ignored completely.
