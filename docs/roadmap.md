@@ -16622,3 +16622,10 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Discover/fetch/paint CSS `background-image: url(...)` values.
 - [ ] User-local focused and full-suite verification.
 - [x] Work directly on main; ignore CI.
+
+
+## Regression fix — transparent source fixture alpha representation (2026-12-23)
+
+- [x] Correct the semi-transparent blue fixture to use `image.NRGBA` and `color.NRGBA`; `color.RGBA` channels are premultiplied by contract, so a blue channel of 255 with alpha 128 was an invalid source pixel.
+- [x] Keep the production `draw.Over` image compositing implementation unchanged; it correctly handles valid `image.Image` color models.
+- [ ] User-local full-suite verification.
