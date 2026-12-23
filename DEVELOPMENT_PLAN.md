@@ -12908,6 +12908,26 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert equal encoded RGB channels for neutral inputs across each conversion pipeline.
 - [x] Assert strictly increasing output across representative input levels.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User reported `go test ./... -count=1 -v -timeout 300s` passed.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterWideGamutNeutralRamps$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2046 — CSS color() percentage equivalence across color spaces (2026-12-23)
+
+- [x] Record user-reported full-suite pass for Stage 2045.
+- [x] Add numeric-versus-percentage equivalence coverage for sRGB and sRGB-linear.
+- [x] Add equivalence coverage for Display P3, Adobe RGB, ProPhoto RGB, and Rec.2020.
+- [x] Add equivalence coverage for XYZ, XYZ-D65, and XYZ-D50.
+- [x] Assert alpha equivalence between normalized numeric and percentage syntax.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local focused and full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -12915,6 +12935,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterWideGamutNeutralRamps$' -count=1 -v
+go test . -run '^TestParseRasterColorFunctionPercentEquivalent$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
