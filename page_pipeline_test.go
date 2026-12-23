@@ -12370,6 +12370,7 @@ func TestCSSViewportColonRatioDecimalApproximationCompatibility(t *testing.T) {
 		{feature: "(aspect-ratio: 1.3333333333)", width: 800, height: 600, want: true},
 		{feature: "(aspect-ratio: 1.3333333333/1)", width: 1600, height: 1200, want: true},
 		{feature: "(aspect-ratio: 1.333333/1)", width: 800, height: 600, want: false},
+		{feature: "(aspect-ratio: 1/1)", width: 2000000000, height: 2000000001, want: false},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.feature, tc.width, tc.height); !got {
 			t.Fatalf("cssViewportFeatureCanEvaluate(%q) = false, want true", tc.feature)
