@@ -2537,6 +2537,12 @@ func cssViewportLength(raw string) (float64, bool) {
 // be negative; callers use this only for range operands, never min/max values.
 func cssViewportRangeLength(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
+	// Reject malformed repeated signs before stripping the one permitted
+	// leading range sign. This keeps --0px and -+0px invalid even though
+	// ParseFloat accepts a signed zero after token normalization.
+	if strings.HasPrefix(raw, "--") || strings.HasPrefix(raw, "-+") {
+		return 0, false
+	}
 	if strings.HasPrefix(raw, "-") {
 		// Consume exactly one range sign. Passing a second sign through to
 		// cssViewportLength would let malformed tokens such as "--0px"
