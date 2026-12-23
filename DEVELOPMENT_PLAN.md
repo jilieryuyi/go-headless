@@ -7173,7 +7173,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert neither the original nor intermediate redirect origin receives the relative nested request.
 - [x] Assert the final stylesheet and nested stylesheet are each fetched exactly once and navigation commits.
 - [x] Reuse the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1701 is locally verified.
 - Purpose: extend Stage 1700 from a single cross-origin redirect to a multi-hop redirect chain, ensuring relative CSS URL resolution uses the last response URL rather than an earlier redirect target.
 - Production audit: `expandStylesheetImports` already passes `loaded.FinalURL` into `ParseStylesheet` and recursive expansion; this regression protects that invariant across multiple redirect hops.
 - Direct `main`; CI ignored.
@@ -7182,5 +7182,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1702 — Deduplicate CSS imports that converge after multi-hop redirects (2026-12-23)
+
+- [x] Add a regression with two distinct sibling import URLs that resolve through different redirect chains to the same final stylesheet URL.
+- [x] One chain crosses an intermediate origin; the other redirects directly to the final origin.
+- [x] Assert each alias and intermediate redirect endpoint is requested once, while the shared final stylesheet is fetched only once.
+- [x] Assert navigation commits after the shared final-URL cache entry is reused.
+- [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: extend Stage 1698's final-URL cache guarantee to multiple redirect hops and distinct redirect chains converging on one canonical stylesheet URL.
+- Production audit: `expandStylesheetImports` stores the expanded result under both the requested import key and `stylesheetURLKey(loaded.FinalURL)`; the test protects cross-chain reuse of that final key.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
