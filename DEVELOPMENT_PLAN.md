@@ -6985,7 +6985,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Add boundary coverage for exactly `maxCSSImportCount` (128) distinct sibling imports; navigation must succeed and all 128 imported stylesheets must be fetched.
 - [x] Add boundary coverage for one over the limit (129); navigation must return the CSS import count limit error before any imported stylesheet request is issued.
-- [ ] Await user local focused and full-suite verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`.
 - Keep coverage in `page_test.go`; do not add a separate test file. CI remains intentionally ignored.
 
 PowerShell verification:
@@ -6996,3 +6996,21 @@ go test ./... -count=1 -v -timeout 300s
 ```
 
 Implementation note: `maxCSSImportCount` is a navigation-tree import budget. The root `<link rel="stylesheet">` is not part of the 128 `@import` count. Duplicate URLs in one sibling batch and cache hits are deduplicated before the count is incremented.
+### Stage 1692 — Duplicate CSS imports and budget accounting — 2026-12-23
+
+- [x] Add a regression with 129 identical sibling `@import` rules (one above the configured count limit); navigation must succeed because the repeated URL is deduplicated before the budget is incremented.
+- [x] Assert the shared stylesheet is fetched exactly once and the document commits.
+- [ ] Await user local full-suite verification.
+- Test remains in `page_test.go`; no new test file. CI remains intentionally ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateDoesNotCountDuplicateCSSImportsAgainstLimit$' -count=20 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### CSS import count boundary verification — 2026-12-23
+
+- Stage 1691 exact-limit (128 distinct imports) and over-limit (129 distinct imports) boundary tests are covered in `TestNavigateEnforcesCSSImportCountBoundary`.
+- User reported the full local suite passed. Stage 1691 is locally verified; no production code change was required.
