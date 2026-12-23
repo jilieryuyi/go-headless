@@ -1155,8 +1155,8 @@ func isCSSViewportComparisonOperator(operator string) bool {
 }
 
 // cssViewportDisplayFeatureRangeMatches evaluates MQ4 comparison syntax
-// for color-depth integer features. The bool reports whether this expression
-// names a display-color feature, independently of whether it matches.
+// for integer-valued display features. The bool reports whether this expression
+// names a supported integer feature, independently of whether it matches.
 func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 	fields := strings.Fields(body)
 	if len(fields) == 3 {
