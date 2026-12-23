@@ -9857,13 +9857,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover chained ranges where equivalent `dpi` and rounded `dpcm` values meet at the actual 1dppx output boundary.
 - [x] Verify values outside the narrow dpcm conversion tolerance remain unequal.
 - [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1860 — Verify resolution chain strict and inclusive boundaries (2026-12-23)
+
+- [x] Add ascending and descending resolution chains with equivalent `dpi` and rounded `dpcm` operands at the exact 1dppx output boundary.
+- [x] Cover strict versus inclusive operators independently at both ends of each chain direction.
+- [x] Confirm equivalent rounded dpcm bounds compare equal in ascending and descending chains.
+- [x] Keep regression cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportRangeChainDirectionAcrossFeatureFamilies|TestCSSViewportRangeResolutionEquivalentUnitEquality)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
