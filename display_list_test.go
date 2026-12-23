@@ -644,3 +644,26 @@ func TestRasterizeCSSBackgroundPosition(t *testing.T) {
  pixels,err:=RasterizeDisplayList(list); if err!=nil {t.Fatal(err)}
  for py:=0;py<2;py++ { for px:=0;px<3;px++ { got:=color.RGBAModel.Convert(pixels.At(px,py)).(color.RGBA).A>0; want:=px==2&&py==1; if got!=want {t.Errorf("pixel (%d,%d) painted=%v, want %v",px,py,got,want)} } }
 }
+
+
+func TestCSSBackgroundSize(t *testing.T) {
+ cases:=[]struct{name,value string; areaW,areaH,imageW,imageH,wantW,wantH float64}{
+  {name:"default auto",value:"",areaW:100,areaH:80,imageW:40,imageH:20,wantW:40,wantH:20},
+  {name:"explicit dimensions",value:"20px 10px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:20,wantH:10},
+  {name:"one dimension preserves ratio",value:"20px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:20,wantH:10},
+  {name:"auto width",value:"auto 10px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:20,wantH:10},
+  {name:"percentage",value:"50% 25%",areaW:100,areaH:80,imageW:40,imageH:20,wantW:50,wantH:20},
+  {name:"cover",value:"cover",areaW:100,areaH:80,imageW:40,imageH:20,wantW:160,wantH:80},
+  {name:"contain",value:"contain",areaW:100,areaH:80,imageW:40,imageH:20,wantW:100,wantH:50},
+ }
+ for _,tc:=range cases { t.Run(tc.name,func(t *testing.T){w,h:=cssBackgroundSize(tc.value,tc.areaW,tc.areaH,tc.imageW,tc.imageH); if w!=tc.wantW||h!=tc.wantH {t.Errorf("size=(%v,%v), want (%v,%v)",w,h,tc.wantW,tc.wantH)} }) }
+}
+
+func TestRasterizeCSSBackgroundSizeScalesTiles(t *testing.T) {
+ tile:=image.NewRGBA(image.Rect(0,0,2,1)); tile.Set(0,0,color.RGBA{R:255,A:255}); tile.Set(1,0,color.RGBA{B:255,A:255})
+ w,h:=cssBackgroundSize("4px 2px",4,2,2,1)
+ list:=&DisplayList{Viewport:Rect{Width:4,Height:2},Items:[]PaintCommand{{Kind:PaintImage,Rect:Rect{Width:4,Height:2},Image:tile,SourceRect:tile.Bounds(),TileImage:true,RepeatX:false,RepeatY:false,TileWidth:w,TileHeight:h}}}
+ pixels,err:=RasterizeDisplayList(list); if err!=nil {t.Fatal(err)}
+ red:=color.RGBAModel.Convert(pixels.At(0,0)).(color.RGBA); blue:=color.RGBAModel.Convert(pixels.At(3,0)).(color.RGBA)
+ if red.R==0||blue.B==0 {t.Fatalf("scaled tile endpoints = red %#v, blue %#v",red,blue)}
+}
