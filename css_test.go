@@ -30692,6 +30692,41 @@ func TestCSSBackgroundRepeatValueValidation(t *testing.T) {
 	}
 }
 
+func TestCSSBackgroundOriginAndClipValueValidation(t *testing.T) {
+	for _, property := range []string{"background-origin", "background-clip"} {
+		valid := []string{
+			"border-box", "padding-box", "content-box",
+			"content-box, padding-box", "border-box, content-box, padding-box",
+			"padding-box /* first layer */, content-box",
+		}
+		for _, value := range valid {
+			if !validCSSPropertyValue(property, value) {
+				t.Errorf("valid %s value %q was rejected", property, value)
+			}
+			declarations := parseCSSDeclarations(property + ": " + value + ";")
+			want := removeCSSComments(value)
+			if got, ok := declarations[property]; !ok || got.value != want {
+				t.Errorf("%s declaration %q parsed as %#v (present=%v), want %q", property, value, got, ok, want)
+			}
+		}
+		invalid := []string{
+			"", "text", "fill-box", "stroke-box", "view-box",
+			"padding-box border-box", "border-box,", ",content-box",
+			"padding-box,,content-box", "content-box, text",
+			"inherit, padding-box",
+		}
+		for _, value := range invalid {
+			if validCSSPropertyValue(property, value) {
+				t.Errorf("invalid %s value %q was accepted", property, value)
+			}
+			declarations := parseCSSDeclarations(property + ": " + value + ";")
+			if _, ok := declarations[property]; ok {
+				t.Errorf("invalid %s declaration %q was retained", property, value)
+			}
+		}
+	}
+}
+
 func TestCSSBackgroundAttachmentValueValidation(t *testing.T) {
 	valid := []string{
 		"scroll", "fixed", "local", "FIXED",
