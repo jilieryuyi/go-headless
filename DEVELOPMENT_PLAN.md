@@ -10607,3 +10607,17 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1902 — Cover CSS hexadecimal escape whitespace variants in media ranges (2026-12-23)
+
+- [x] Tighten the range tokenizer boundary check so only hexadecimal escapes can consume a whitespace terminator as part of the escape; simple escaped characters are not mistaken for hexadecimal terminators.
+- [x] Extend the existing `TestCSSViewportRangeChainOperatorValidation` table with tab and CRLF terminator cases; keep tests in the existing file.
+- [ ] Focused and full local Go test verification for Stages 1901–1902 — awaiting user output; CI ignored.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
