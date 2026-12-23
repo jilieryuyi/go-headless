@@ -12464,6 +12464,90 @@ func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
 }
 
 
+func TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets(t *testing.T) {
+	const directImports = maxCSSImportCount / 2
+	for _, tc := range []struct {
+		name          string
+		nestedImports int
+		wantErr       bool
+		wantNested    int32
+	}{
+		{name: "aggregate exact limit succeeds", nestedImports: maxCSSImportCount - directImports, wantNested: maxCSSImportCount - directImports},
+		{name: "aggregate one beyond limit fails before nested fetch", nestedImports: maxCSSImportCount - directImports + 1, wantErr: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var directHits atomic.Int32
+			var nestedHits atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "text/css; charset=utf-8")
+				if r.URL.Path == "/" {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+					_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+					return
+				}
+				if r.URL.Path == "/root.css" {
+					var source strings.Builder
+					for i := 0; i < directImports; i++ {
+						_, _ = fmt.Fprintf(&source, "@import url(/direct-%d.css);", i)
+					}
+					_, _ = w.Write([]byte(source.String()))
+					return
+				}
+				var directIndex int
+				if _, err := fmt.Sscanf(r.URL.Path, "/direct-%d.css", &directIndex); err == nil && directIndex >= 0 && directIndex < directImports {
+					directHits.Add(1)
+					if directIndex == 0 {
+						var source strings.Builder
+						for i := 0; i < tc.nestedImports; i++ {
+							_, _ = fmt.Fprintf(&source, "@import url(/nested-%d.css);", i)
+						}
+						_, _ = w.Write([]byte(source.String()))
+					}
+					return
+				}
+				var nestedIndex int
+				if _, err := fmt.Sscanf(r.URL.Path, "/nested-%d.css", &nestedIndex); err == nil && nestedIndex >= 0 && nestedIndex < tc.nestedImports {
+					nestedHits.Add(1)
+					return
+				}
+				http.NotFound(w, r)
+			}))
+			defer server.Close()
+
+			browser, err := New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer browser.Close()
+			page, err := browser.NewPage()
+			if err != nil {
+				t.Fatal(err)
+			}
+			page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+			err = page.Navigate(context.Background(), server.URL+"/")
+			if tc.wantErr {
+				if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("CSS @import count exceeds limit %d", maxCSSImportCount)) {
+					t.Fatalf("Navigate error = %v, want aggregate CSS import count limit error", err)
+				}
+			} else if err != nil {
+				t.Fatalf("Navigate at aggregate CSS import count limit: %v", err)
+			}
+			if got := directHits.Load(); got != directImports {
+				t.Fatalf("direct stylesheet fetch count = %d, want %d", got, directImports)
+			}
+			if got := nestedHits.Load(); got != tc.wantNested {
+				t.Fatalf("nested stylesheet fetch count = %d, want %d", got, tc.wantNested)
+			}
+			if !tc.wantErr {
+				if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+					t.Fatal("document did not commit at the aggregate CSS import count limit")
+				}
+			}
+		})
+	}
+}
+
 func TestNavigateDoesNotCountDuplicateCSSImportsAgainstLimit(t *testing.T) {
 	const duplicateImports = maxCSSImportCount + 1
 	var sharedHits atomic.Int32
