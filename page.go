@@ -113,6 +113,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if parsed.Host == "" {
 		return errors.New("goheadless: navigation URL must include a host")
 	}
+	// A context that is already canceled is not a navigation intent: reject it
+	// before advancing navSeq or canceling the currently active candidate.
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("goheadless: navigation context canceled: %w", err)
+	}
 
 	// A newer valid navigation intent actively cancels the previous candidate.
 	// Keep navSeq as the final guard because cancellation may race with progress.
