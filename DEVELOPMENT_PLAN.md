@@ -6813,3 +6813,26 @@ PowerShell verification:
 go test . -run '^TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Test feedback update — 2026-12-23
+
+- The user's full-suite run reported one failure: `TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder`. Inspection showed its custom `concurrentScriptTestFetcher` replaced the page's HTTP loader for every navigation resource, but its `bodies` fixture omitted the navigation entry path `/`. The fetcher therefore returned its fallback body instead of HTML, so the document never discovered `/root.css` or either sibling import. This was a test-fixture defect, not a failure of the batch loader.
+- **Stage 1684:** Its new failure-observer regression was not listed among the failed tests; keep the stage implementation complete, with overall suite validation pending until the corrected full-suite run.
+ 
+### Stage 1685 — Repair the sibling CSS import concurrency test fixture (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Diagnose the reported failure | Complete | 100% | Confirmed the test's custom Fetcher served every resource, including the document URL, but had no HTML body configured for `/`. |
+| Supply the navigation document through the custom Fetcher | Complete | 100% implementation | Added the expected HTML document to `concurrentScriptTestFetcher.bodies["/"]`; it links to `/root.css`, whose body declares the two gated sibling imports. |
+| Preserve concurrency assertions | Complete | 100% implementation | Kept the two-import overlap gate, active-fetch assertion, deterministic `OnRequest` order assertion, and committed-document assertion unchanged. |
+| Validate Stage 1685 | Pending user local run | 0% validation | Run the focused test repeatedly and then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; existing `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
