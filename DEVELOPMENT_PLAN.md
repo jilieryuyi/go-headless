@@ -14616,6 +14616,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Accept left/right/top/bottom/center keywords and finite px/percentage coordinates; only unitless zero is accepted.
 - [x] Reject duplicate axis edges, malformed edge-offset combinations, unsupported units, excessive components, and empty layers.
 - [x] Strip CSS comments and add grouped declaration-parser coverage in existing css_test.go; no new test file.
+- [x] Fix compile failure: restore validCSSPropertyValue closing boundary and move background-position/size helpers to file scope.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
