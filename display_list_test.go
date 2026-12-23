@@ -547,3 +547,31 @@ func TestDocumentDisplayListPaintsLoadedBlockImageAtLayoutBounds(t *testing.T) {
 	if c := color.RGBAModel.Convert(got.At(0,0)).(color.RGBA); c.R != 255 || c.G != 0 { t.Fatalf("first pixel = %#v", c) }
 	if c := color.RGBAModel.Convert(got.At(1,0)).(color.RGBA); c.G != 255 || c.R != 0 { t.Fatalf("second pixel = %#v", c) }
 }
+
+
+func TestDocumentDisplayListPaintsCSSBackgroundImageLayers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		html,body{margin:0} #tile{width:2px;height:1px;margin:0;background-image:url('/back.png'),url('/front.png')}
+	</style></head><body><div id="tile"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node := doc.QuerySelector("#tile").node
+	back := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	back.Set(0, 0, color.RGBA{B: 255, A: 255})
+	front := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	front.Set(0, 0, color.RGBA{R: 255, A: 255})
+	doc.setBackgroundImageResource(node, back)
+	doc.setBackgroundImageResource(node, front)
+	list, err := doc.DisplayList(2, 1)
+	if err != nil { t.Fatal(err) }
+	var images []PaintCommand
+	for _, item := range list.Items {
+		if item.Kind == PaintImage && item.TagName == "div" { images = append(images, item) }
+	}
+	if len(images) != 2 { t.Fatalf("background image commands = %d, want 2", len(images)) }
+	got, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	pixel := color.RGBAModel.Convert(got.At(0, 0)).(color.RGBA)
+	if pixel.R != 255 || pixel.B != 0 {
+		t.Fatalf("frontmost background pixel = %#v, want red front layer", pixel)
+	}
+}
