@@ -187,4 +187,23 @@ func TestSFNTRasterizer(t *testing.T) {
  if mask.AlphaAt(5,-7).A!=255{t.Fatalf("interior=%v",mask.AlphaAt(5,-7))}
  empty,err:=s.RasterizeText("",style);if err!=nil||empty!=nil{t.Fatalf("empty=%v err=%v",empty,err)}
  if _,err=(SFNTRasterizer{}).RasterizeText("A",style);err==nil{t.Fatal("accepted nil font")}
+ // Two oppositely wound rectangles: the inner contour must remain a hole.
+ ring:=make([]byte,12+2+8+32)
+ binary.BigEndian.PutUint16(ring,2)
+ binary.BigEndian.PutUint16(ring[10:],3);binary.BigEndian.PutUint16(ring[12:],7)
+ for i:=0;i<8;i++{ring[16+i]=1}
+ xs:=[]int16{0,500,500,0,100,100,400,400}
+ ys:=[]int16{0,0,700,700,100,600,600,100}
+ pos:=24;var prev int16
+ for _,v:=range xs{binary.BigEndian.PutUint16(ring[pos:],uint16(v-prev));pos+=2;prev=v}
+ prev=0
+ for _,v:=range ys{binary.BigEndian.PutUint16(ring[pos:],uint16(v-prev));pos+=2;prev=v}
+ tables[len(tables)-1].data=ring
+ binary.BigEndian.PutUint32(loca[4:],uint32(len(ring)))
+ data=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ mask,err=(SFNTRasterizer{Font:f}).RasterizeText("A",style);if err!=nil||mask==nil{t.Fatalf("ring: %v",err)}
+ if mask.AlphaAt(5,-7).A!=0||mask.AlphaAt(0,-7).A==0{t.Fatalf("ring hole or rim incorrect")}
+
 }
