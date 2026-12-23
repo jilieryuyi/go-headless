@@ -34,6 +34,9 @@ const (
 type PaintCommand struct {
 	Kind PaintCommandKind
 	Rect Rect
+	// ClipRect optionally restricts painting without changing the positioning
+	// area represented by Rect. A zero-sized ClipRect means no extra clipping.
+	ClipRect Rect
 	Color string
 	BorderStyle string
 	TagName string
@@ -152,13 +155,24 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		Width: box.Content.Width + box.PaddingLeft + box.PaddingRight,
 		Height: box.Content.Height + box.PaddingTop + box.PaddingBottom,
 	}
+	borderBox := Rect{
+		X: paddingBox.X - box.BorderLeft,
+		Y: paddingBox.Y - box.BorderTop,
+		Width: paddingBox.Width + box.BorderLeft + box.BorderRight,
+		Height: paddingBox.Height + box.BorderTop + box.BorderBottom,
+	}
+	contentBox := box.Content
+
+	clipLayers := splitCSS(style["background-clip"], ',')
+	colorClip := borderBox
+	if len(clipLayers) > 0 {
+		colorClip = cssBackgroundBoxRect(clipLayers[len(clipLayers)-1], borderBox, paddingBox, contentBox)
+	}
 	background := strings.TrimSpace(style["background-color"])
 	if background != "" && !strings.EqualFold(background, "transparent") {
 		list.Items = append(list.Items, PaintCommand{
-			Kind: PaintBackground,
-			Rect: paddingBox,
-			Color: background,
-			TagName: box.TagName,
+			Kind: PaintBackground, Rect: borderBox, ClipRect: colorClip,
+			Color: background, TagName: box.TagName,
 		})
 	}
 
@@ -169,9 +183,19 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	repeatLayers := splitCSS(style["background-repeat"], ',')
 	positionLayers := splitCSS(style["background-position"], ',')
 	sizeLayers := splitCSS(style["background-size"], ',')
+	originLayers := splitCSS(style["background-origin"], ',')
 	for i := len(backgroundImages) - 1; i >= 0; i-- {
 		decoded := backgroundImages[i]
-		if decoded == nil || paddingBox.Width <= 0 || paddingBox.Height <= 0 {
+		if decoded == nil { continue }
+		positioningArea := paddingBox
+		if len(originLayers) > 0 {
+			positioningArea = cssBackgroundBoxRect(originLayers[i%len(originLayers)], borderBox, paddingBox, contentBox)
+		}
+		clippingArea := borderBox
+		if len(clipLayers) > 0 {
+			clippingArea = cssBackgroundBoxRect(clipLayers[i%len(clipLayers)], borderBox, paddingBox, contentBox)
+		}
+		if positioningArea.Width <= 0 || positioningArea.Height <= 0 || clippingArea.Width <= 0 || clippingArea.Height <= 0 {
 			continue
 		}
 		repeatModeX, repeatModeY := "repeat", "repeat"
@@ -180,24 +204,24 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		}
 		imageWidth, imageHeight := float64(decoded.Bounds().Dx()), float64(decoded.Bounds().Dy())
 		tileWidth, tileHeight := imageWidth, imageHeight
-		if len(sizeLayers) > 0 { tileWidth, tileHeight = cssBackgroundSize(sizeLayers[i%len(sizeLayers)], paddingBox.Width, paddingBox.Height, imageWidth, imageHeight) }
+		if len(sizeLayers) > 0 { tileWidth, tileHeight = cssBackgroundSize(sizeLayers[i%len(sizeLayers)], positioningArea.Width, positioningArea.Height, imageWidth, imageHeight) }
 		if repeatModeX == "round" {
-			tileWidth = cssBackgroundRoundTileSize(paddingBox.Width, tileWidth)
+			tileWidth = cssBackgroundRoundTileSize(positioningArea.Width, tileWidth)
 		}
 		if repeatModeY == "round" {
-			tileHeight = cssBackgroundRoundTileSize(paddingBox.Height, tileHeight)
+			tileHeight = cssBackgroundRoundTileSize(positioningArea.Height, tileHeight)
 		}
 		position := "0% 0%"
 		if len(positionLayers) > 0 { position = positionLayers[i%len(positionLayers)] }
-		offsetX, offsetY := cssBackgroundPositionOffset(position, paddingBox.Width, paddingBox.Height, tileWidth, tileHeight)
+		offsetX, offsetY := cssBackgroundPositionOffset(position, positioningArea.Width, positioningArea.Height, tileWidth, tileHeight)
 		repeatX, repeatY := repeatModeX == "repeat" || repeatModeX == "round", repeatModeY == "repeat" || repeatModeY == "round"
 		spaceX, spaceY := repeatModeX == "space", repeatModeY == "space"
-		gapX, repeatSpaceX, spaceOffsetX := cssBackgroundSpaceAxis(paddingBox.Width, tileWidth, offsetX)
-		gapY, repeatSpaceY, spaceOffsetY := cssBackgroundSpaceAxis(paddingBox.Height, tileHeight, offsetY)
+		gapX, repeatSpaceX, spaceOffsetX := cssBackgroundSpaceAxis(positioningArea.Width, tileWidth, offsetX)
+		gapY, repeatSpaceY, spaceOffsetY := cssBackgroundSpaceAxis(positioningArea.Height, tileHeight, offsetY)
 		if spaceX { repeatX, offsetX = repeatSpaceX, spaceOffsetX }
 		if spaceY { repeatY, offsetY = repeatSpaceY, spaceOffsetY }
 		list.Items = append(list.Items, PaintCommand{
-			Kind: PaintImage, Rect: paddingBox, Image: decoded,
+			Kind: PaintImage, Rect: positioningArea, ClipRect: clippingArea, Image: decoded,
 			SourceRect: decoded.Bounds(), TagName: box.TagName,
 			TileImage: true, RepeatX: repeatX, RepeatY: repeatY,
 			TileOffsetX: offsetX, TileOffsetY: offsetY, TileWidth: tileWidth, TileHeight: tileHeight,
@@ -293,6 +317,22 @@ func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group Inl
 	}
 }
 
+
+
+// cssBackgroundBoxRect resolves the box keywords shared by background-origin
+// and background-clip. Invalid and unsupported values use the CSS initial box.
+func cssBackgroundBoxRect(value string, borderBox, paddingBox, contentBox Rect) Rect {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "border-box":
+		return borderBox
+	case "content-box":
+		return contentBox
+	case "padding-box", "":
+		return paddingBox
+	default:
+		return paddingBox
+	}
+}
 
 // cssBackgroundRepeatAxes returns the supported repeat axes for one background
 // layer. Unsupported repeat keywords conservatively fall back to CSS's initial
