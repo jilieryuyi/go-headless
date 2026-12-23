@@ -16122,3 +16122,15 @@ Implementation progress: extends the clipping intersection rounding regression t
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: protects clipping from dependence on which polygon vertex is first in the input slice, in addition to the existing winding-direction and IEEE-754 rounding coverage.
+
+
+## Stage 2272 — Verify exact midpoint rounding on both clipping axes (2026-12-24)
+
+- [x] Run the positive and negative normal midpoint fixtures through X-axis clipping.
+- [x] Run the positive and negative subnormal midpoint fixtures through Y-axis clipping.
+- [x] Cover both polygon windings and every cyclic starting vertex on both axes.
+- [x] Reuse the existing ties-to-even regression in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the exact rational intersection rounding regression to the Y-axis path as well as X-axis clipping, while preserving the existing sign, subnormal, winding, and cyclic-rotation coverage. Stage 2271 remains pending the user's reported full-suite result.
