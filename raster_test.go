@@ -3798,3 +3798,29 @@ func TestRasterizeSolidBorderCornerSharedDiagonalCompositesOnce(t *testing.T) {
 		t.Fatalf("blue face pixel = %#v, want %#v", got, color.RGBA{B: 128, A: 128})
 	}
 }
+
+
+func TestRasterizeFractionalSolidBorderCornerUsesSubpixelCoverage(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{{
+			Kind: PaintBorderCorner,
+			Rect: Rect{X: 0.5, Width: 1.5, Height: 2},
+			Color: "rgba(255, 0, 0, 0.5)",
+			BorderStyle: "solid",
+			BorderTriangle: [3]PaintPoint{{0.5, 0}, {2, 0}, {0.5, 2}},
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Exactly half of the first pixel is covered by this vertical edge.
+	// Half-alpha red over transparent therefore yields one-quarter alpha.
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 64, A: 64}); got != want {
+		t.Fatalf("fractional corner coverage = %#v, want %#v", got, want)
+	}
+	// Pixels fully inside the triangle retain the source's original alpha.
+	if got, want := img.RGBAAt(0, 1), (color.RGBA{R: 64, A: 64}); got != want {
+		t.Fatalf("fractional corner lower pixel = %#v, want %#v", got, want)
+	}
+}
