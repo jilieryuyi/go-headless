@@ -14308,9 +14308,9 @@ Validation: Code and regression coverage committed; user-local verification pend
 - [x] Deduplicate canonical image URLs while retaining every consuming element and deterministic discovery order.
 - [x] Feed discovered background requests into the existing bounded image-fetch batch and decode path; optional image fetch/decode failures remain non-fatal.
 - [x] Store decoded images on the candidate Document and associate shared URLs with every consuming element; publication remains gated by the existing navigation commit.
-- [ ] Emit background PaintImage commands in correct element background paint order and clip to the supported background painting area.
-- [ ] Add discovery, URL resolution, fetch/decode, and raster pixel regressions to existing resource/display-list/raster test files; avoid new test files unless module separation requires them.
+- [x] Emit CSS background layers above background color and below borders/content, back-to-front, using the element padding box as the initial painting area.
+- [x] Add discovery and raster pixel/layer-order regressions to existing `page_pipeline_test.go` and `display_list_test.go`; no new test files.
 - [ ] Run user-local focused and full-suite verification.
 - [x] Direct main branch; ignore CI.
 
-Next implementation increment: paint decoded CSS background images in the display list, add pixel-level coverage, and then correct URL resolution for external stylesheet origins.
+Next implementation increment: correct relative URL resolution against external stylesheet origins, add navigation-level fetch/observer coverage, and broaden CSS background sizing/position/repeat handling.
