@@ -8981,10 +8981,10 @@ go test ./... -count=1 -v -timeout 300s
 
 ### Stage 1807 — Unary `not` in nested parenthesized media conditions (2026-12-23)
 
-- [ ] Support grammar-valid nested negation such as `((not (orientation: portrait)) and (min-width: 700px))` inside feature-only disjunctions.
-- [ ] Require `not` to negate exactly one valid parenthesized media-in-parens operand; reject repeated, missing, or unknown operands.
-- [ ] Keep recursive validation separate from matching so invalid negated features cannot become true through inversion.
-- [ ] Add focused positive, negative, and malformed-negation cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [x] Support grammar-valid nested negation such as `((not (orientation: portrait)) and (min-width: 700px))` inside feature-only disjunctions.
+- [x] Require `not` to negate exactly one valid parenthesized media-in-parens operand; reject repeated, missing, or unknown operands.
+- [x] Keep recursive validation separate from matching so invalid negated features cannot become true through inversion.
+- [x] Add focused positive, negative, and malformed-negation cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
