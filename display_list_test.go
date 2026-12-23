@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"testing"
 
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestDisplayListWithTextShaperInterleavesTextAndBlockPaint(t *testing.T) {
