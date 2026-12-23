@@ -1651,6 +1651,31 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	for i := range rangeFields {
 		rangeFields[i] = cssViewportDeviceFeatureAlias(rangeFields[i])
 	}
+	// Chained viewport ranges with a negative lower bound need their own
+	// early path as well. Parse the magnitude separately so the signed
+	// lower operand is retained, and treat a zero viewport dimension as a
+	// valid numeric value for the range comparison.
+	if len(rangeFields) == 5 &&
+		cssViewportRangeLengthFeature(rangeFields[2]) &&
+		strings.HasPrefix(rangeFields[0], "-") {
+		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) {
+			return false
+		}
+		lowerMagnitude, lowerOK := cssViewportLength(strings.TrimPrefix(rangeFields[0], "-"))
+		upper, upperOK := cssViewportRangeLength(rangeFields[4])
+		if !lowerOK || !upperOK {
+			return false
+		}
+		var actual float64
+		switch rangeFields[2] {
+		case "width", "min-width", "max-width":
+			actual = float64(width)
+		case "height", "min-height", "max-height":
+			actual = float64(height)
+		}
+		return cssViewportCompare(-lowerMagnitude, rangeFields[1], actual) &&
+			cssViewportCompare(actual, rangeFields[3], upper)
+	}
 	// Resolve a reversed viewport-length range immediately. Keeping this
 	// explicit path ahead of the generic feature-family dispatch ensures a
 	// valid negative lower bound (for example, -1px < width) is compared
