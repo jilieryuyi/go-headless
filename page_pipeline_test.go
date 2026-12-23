@@ -1348,6 +1348,33 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum allowed nesting depth", func(t *testing.T) {
+		hits := 0
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/" {
+				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/css/0.css">`))
+				return
+			}
+			n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/css/"), ".css"))
+			if err != nil { http.NotFound(w, r); return }
+			hits++
+			if n < maxCSSImportDepth {
+				_, _ = w.Write([]byte(`@import "`+strconv.Itoa(n+1)+`.css";`))
+				return
+			}
+			_, _ = w.Write([]byte(`.depth-boundary { color: green; }`))
+		}))
+		defer server.Close()
+		client := server.Client()
+		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-depth-boundary")}
+		if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+			t.Fatalf("Navigate at maximum allowed depth: %v", err)
+		}
+		if want := maxCSSImportDepth; hits != want {
+			t.Errorf("stylesheet requests at maximum depth = %d, want %d", hits, want)
+		}
+	})
+
 	t.Run("import count limit", func(t *testing.T) {
 		var imports strings.Builder
 		for i := 0; i < maxCSSImportCount+1; i++ {
@@ -1370,9 +1397,40 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 			t.Fatal("Navigate succeeded beyond the CSS import count limit")
 		}
 	})
+
+	 t.Run("maximum allowed import count", func(t *testing.T) {
+		var imports strings.Builder
+		for i := 0; i < maxCSSImportCount; i++ {
+			imports.WriteString(`@import "`)
+			imports.WriteString(strconv.Itoa(i))
+			imports.WriteString(`.css";`)
+		}
+		hits := 0
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/" {
+				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/main.css">`))
+				return
+			}
+			if r.URL.Path == "/main.css" {
+				_, _ = w.Write([]byte(imports.String()))
+				return
+			}
+			hits++
+			_, _ = w.Write([]byte(`.count-boundary { color: green; }`))
+		}))
+		defer server.Close()
+		client := server.Client()
+		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-count-boundary")}
+		if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+			t.Fatalf("Navigate at maximum allowed import count: %v", err)
+		}
+		if want := maxCSSImportCount; hits != want {
+			t.Errorf("import requests at maximum count = %d, want %d", hits, want)
+		}
+	})
 }
 
-
+ 
 func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 	var imageHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
