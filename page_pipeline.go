@@ -808,10 +808,12 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 							// "and(" or "or(" is malformed: comments cannot supply
 							// the whitespace required after a logical operator.
 							if end < len(raw) && raw[end] == '(' {
-								decodedMediaType, validEscape := decodeCSSIdentifier(mediaTypeToken)
-								if validEscape && isCSSMediaType(strings.ToLower(decodedMediaType)) {
-									return false
-								}
+								// With no real whitespace before the comment,
+								// the escaped prefix and operator spelling form
+								// one identifier after comment removal. The
+								// following parenthesis cannot turn that joined
+								// identifier into a valid media-type conjunction.
+								return false
 							}
 							joinedEscapedIdentifierOperator = true
 							i = end - 1
