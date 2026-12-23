@@ -5687,6 +5687,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Problem:** Background image references in external stylesheets were resolved against the document URL, which is incorrect when the stylesheet is hosted at a different path or origin.
 - **Change:** Track the final URL of each external stylesheet on the Document, carry it onto collected CSS rules, and resolve each element's winning direct `background-image` declaration against its authoring stylesheet. Inline style declarations continue to use the document URL.
 - **Coverage:** Add a focused discovery regression proving external stylesheet-relative resolution and inline-style override behavior in the existing `page_pipeline_test.go`.
-- **Verification:** Awaiting user-local focused and full-suite test results.
+- **Verification:** User reports `go test ./... -count=1 -v -timeout 300s` passed after the stylesheet-origin implementation.
 - **Known limitation:** Flattened `@import` expansions still lose per-import source URL provenance and are tracked as follow-up work.
+- **CI:** Ignored as requested.
+
+
+## Bugfix 2082 — Navigation-level CSS background resource coverage (2026-12-23)
+
+- **Purpose:** Close the integration-test gap between CSS background URL discovery and actual navigation resource loading/painting.
+- **Coverage:** Add a local HTTP-server test that serves a PNG from a CSS `background-image`, asserts one fetch and retained resource metadata/body, then checks display-list image painting and raster pixels.
+- **Verification:** Awaiting user-local focused and full-suite test results.
 - **CI:** Ignored as requested.
