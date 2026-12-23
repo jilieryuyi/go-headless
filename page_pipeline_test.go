@@ -1415,6 +1415,77 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 
 // TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers covers the supported
 // media-type grammar while keeping viewport feature queries inactive.
+func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name, source, separator string
+		want []string
+		valid bool
+	}{
+		{
+			name: "comma inside quoted string and nested close parenthesis",
+			source: "(feature: \"close ) , screen\"), print",
+			separator: ",",
+			want: []string{"(feature: \"close ) , screen\")", "print"},
+			valid: true,
+		},
+		{
+			name: "comma inside comment",
+			source: "screen /* , print ) */ , all",
+			separator: ",",
+			want: []string{"screen /* , print ) */", "all"},
+			valid: true,
+		},
+		{
+			name: "escaped quote inside string",
+			source: "(feature: \"escaped \\\" ) , screen\"), print",
+			separator: ",",
+			want: []string{"(feature: \"escaped \\\" ) , screen\")", "print"},
+			valid: true,
+		},
+		{
+			name: "and inside string",
+			source: "screen and (feature: \"word and )\")",
+			separator: "and",
+			want: []string{"screen", "(feature: \"word and )\")"},
+			valid: true,
+		},
+		{
+			name: "and inside comment",
+			source: "screen /* and print ) */ and (min-width: 1px)",
+			separator: "and",
+			want: []string{"screen /* and print ) */", "(min-width: 1px)"},
+			valid: true,
+		},
+		{
+			name: "unterminated string",
+			source: "screen and (feature: \"unterminated)",
+			separator: ",",
+			valid: false,
+		},
+		{
+			name: "unmatched close parenthesis",
+			source: "screen)",
+			separator: ",",
+			valid: false,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, valid := splitCSSMediaTopLevel(tc.source, tc.separator)
+			if valid != tc.valid {
+				t.Fatalf("splitCSSMediaTopLevel validity = %v, want %v (parts %q)", valid, tc.valid, got)
+			}
+			if len(got) != len(tc.want) {
+				t.Fatalf("splitCSSMediaTopLevel parts = %q, want %q", got, tc.want)
+			}
+			for i := range tc.want {
+				if got[i] != tc.want[i] {
+					t.Errorf("part %d = %q, want %q", i, got[i], tc.want[i])
+				}
+			}
+		})
+	}
+}
+
 func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
 	for _, tc := range []struct { media string; want bool }{
 		{"", true}, {"screen", true}, {"all", true},
