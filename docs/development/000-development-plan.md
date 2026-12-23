@@ -13025,3 +13025,11 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Reject resolution exponent overflow during syntax validation, including chained range operands; preserve tiny non-zero underflow cases.
 - [ ] Await user local test result.
 - [x] Ignore CI completely.
+
+
+### Stage 1939 — Resolution exponent range and aspect-ratio equality boundary
+
+- [x] Preserve exact rational resolution values through exponent magnitude 400, with a bounded parser rejecting exponent magnitude above 400.
+- [x] Tighten the aspect-ratio equality compatibility window for the 4:3 repeating decimal boundary.
+- [ ] Await user local test result.
+- [x] Ignore CI completely.
