@@ -368,6 +368,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			if stylesheet.node != nil {
 				doc.externalStyleSheets[stylesheet.node] = model.Source
 				doc.parsedStyleSheets[stylesheet.node] = model.rules
+				if doc.stylesheetBaseURLs == nil { doc.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
+				doc.stylesheetBaseURLs[stylesheet.node] = cloneURL(finalStylesheetURL)
 			}
 		}
 	}
@@ -421,6 +423,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		styleOrder++
 		candidate.stylesheets = append(candidate.stylesheets, model)
 		doc.parsedStyleSheets[node] = model.rules
+		if doc.stylesheetBaseURLs == nil { doc.stylesheetBaseURLs = make(map[*xhtml.Node]*url.URL) }
+		doc.stylesheetBaseURLs[node] = cloneURL(finalURL)
 	})
 	if embeddedStyleErr != nil { return embeddedStyleErr }
 
