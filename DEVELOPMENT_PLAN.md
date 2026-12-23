@@ -14755,3 +14755,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2157 — Expand border shorthand colors and verify final border pixels (2026-12-23)
+
+- [x] Expand supported `border` and side-border shorthand components into width, style, and color longhands.
+- [x] Preserve unknown or duplicate shorthand tokens as the original declaration instead of partially applying them.
+- [x] Add grouped CSS parser tests for all-edge and single-side shorthand expansion in existing `css_test.go`.
+- [x] Update the background-clip/border raster integration to verify the declared red border color is actually painted.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: implementation and regression coverage added; validation pending user execution.
