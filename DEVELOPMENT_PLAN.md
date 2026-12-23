@@ -12571,6 +12571,21 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Resolve none channels and alpha to zero in modern rgb(), rgba(), hsl(), hsla() and hwb() syntax.
 - [x] Preserve rejection of missing keywords in legacy comma syntax and malformed values.
 - [x] Add grouped regression cases to raster_test.go.
+- [x] User-local full-suite validation passed.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and tests committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2024 — Legacy color empty alpha validation
+
+- [x] Record user-local full-suite pass for Stage 2023.
+- [x] Reject empty alpha fields in legacy comma-separated rgba() and hsla() syntax.
+- [x] Add grouped invalid and valid zero-alpha regressions to raster_test.go.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore CI.
 
