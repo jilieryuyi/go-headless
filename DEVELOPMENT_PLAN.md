@@ -10774,7 +10774,9 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover escaped resolution identifiers in ascending and descending chained range expressions.
 - [x] Cover escaped `dppx` dimension-unit decoding at both chained-range operands, including a hexadecimal escape whitespace terminator.
 - [x] Keep all cases in `page_pipeline_test.go`; no new test file and no production change unless regressions expose a parser defect.
-- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1912 is verified. CI ignored.
+- [x] Add escaped resolution and unit range-chain cases in the existing test table.
+- [ ] Correct the regression fixtures: the initial raw strings contained doubled backslashes, which represented escaped backslash characters rather than CSS hexadecimal identifier escapes. Replace them with one backslash per CSS escape.
+- [ ] Focused and full local Go test verification after fixture correction — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
