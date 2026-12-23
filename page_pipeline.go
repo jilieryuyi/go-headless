@@ -973,7 +973,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "reduce" || value == "no-preference"
 		case "prefers-reduced-data":
 			return value == "reduce" || value == "no-preference"
-		case "color-gamut":
+		case "color-gamut", "video-color-gamut":
 			return value == "srgb" || value == "p3" || value == "rec2020"
 		case "dynamic-range", "video-dynamic-range":
 			return value == "standard" || value == "high"
@@ -1166,7 +1166,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		// The renderer raster output is limited to the sRGB gamut.
 		// Wider P3 and Rec. 2020 output capabilities are not advertised.
-		if name == "color-gamut" {
+		if name == "color-gamut" || name == "video-color-gamut" {
 			return value == "srgb"
 		}
 		// The renderer currently produces standard-dynamic-range raster output.
