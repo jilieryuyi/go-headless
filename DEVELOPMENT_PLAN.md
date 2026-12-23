@@ -16516,3 +16516,14 @@ Implementation progress: verifies conservation rather than only order invariance
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the one-dimensional conservation regression to simultaneous X/Y partitions. The cap spans x=[0.5-2delta, 0.5] and y=[0.5, 0.5+2delta], bounded by x+y<=1. Four grid cells include three occupied regions with analytic areas delta², delta²/2, and delta²/2, plus one empty corner. Their sum must equal the original cap area 2delta² for one-ULP and eight-ULP scales and both winding orders. Production code remains unchanged.
+
+
+
+### Stage 2301 build-failure follow-up (2026-12-24)
+
+- [x] Fix the reported undefined `width` reference in the earlier ULP corner-sliver regression; restore its expected area to `delta²/2`.
+- [x] Correct Stage 2300's whole-cap expected area to `(2delta)²/2 = 2delta²`, matching the documented two-delta-wide geometry.
+- [x] Keep both corrections in the existing raster_test.go; no new test file.
+- [x] Direct main; ignore all CI results.
+
+Root cause: a broad text replacement while adjusting Stage 2300's partition midpoint changed the expected-area expression in an unrelated Stage 2298 test and left the Stage 2300 expected value inconsistent with its documented cap width. Both expressions are now scoped to their respective fixtures. Await user-local full-suite verification after syncing this correction.
