@@ -685,30 +685,29 @@ func stylesheetMediaApplies(raw string) bool {
 // boundaries on the original source, before comments are removed. Removing a
 // comment first can join adjacent tokens and hide malformed operator syntax.
 func cssMediaOperatorBoundariesValid(raw string) bool {
-	if _, ok := splitCSSMediaTopLevel(raw, "and"); !ok {
-		return false
-	}
-	if _, ok := splitCSSMediaTopLevel(raw, "or"); !ok {
-		return false
-	}
-
 	var quote byte
+	previousWhitespace := false
+	var previousNonCommentByte byte
 	for i := 0; i < len(raw); i++ {
 		ch := raw[i]
-		if ch == '\\' {
+		if ch == '\\\\' {
 			next := consumeCSSEscape(raw, i)
 			if next <= i+1 || next > len(raw) {
 				return false
 			}
 			i = next - 1
+			previousWhitespace = false
+			previousNonCommentByte = '\\\\'
 			continue
 		}
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
-			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+			} else if ch == '\\n' || ch == '\\r' || ch == '\\f' {
 				return false
 			}
+			previousNonCommentByte = ch
+			previousWhitespace = false
 			continue
 		}
 		if next, comment := skipCSSComment(raw, i); comment {
@@ -716,43 +715,50 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 				return false
 			}
 			i = next - 1
+			// Comments disappear, but do not create whitespace. Preserve
+			// whitespace that was already present before the comment.
 			continue
 		}
-		if ch == '"' || ch == '\'' {
+		if ch == '"' || ch == '\\'' {
 			quote = ch
+			previousWhitespace = false
+			previousNonCommentByte = ch
 			continue
 		}
-		if ch == '(' {
-			depth, end := 1, i+1
-			var innerQuote byte
-			for ; end < len(raw) && depth > 0; end++ {
-				current := raw[end]
-				if current == '\\' {
-					next := consumeCSSEscape(raw, end)
-					if next <= end+1 || next > len(raw) { return false }
-					end = next - 1
-					continue
-				}
-				if innerQuote != 0 {
-					if current == innerQuote { innerQuote = 0 }
-					continue
-				}
-				if next, comment := skipCSSComment(raw, end); comment {
-					if next < 2 || raw[next-2:next] != "*/" { return false }
-					end = next - 1
-					continue
-				}
-				if current == '"' || current == '\'' {
-					innerQuote = current
-					continue
-				}
-				if current == '(' { depth++ }
-				if current == ')' { depth-- }
+
+		for _, operator := range []string{"and", "or"} {
+			if i+len(operator) > len(raw) || raw[i:i+len(operator)] != operator {
+				continue
 			}
-			if depth != 0 || innerQuote != 0 { return false }
-			if !cssMediaOperatorBoundariesValid(raw[i+1:end-1]) { return false }
-			i = end - 1
+			// Only inspect complete identifier tokens. Longer identifiers such
+			// as "android" and "order" are not media operators.
+			if i+len(operator) < len(raw) {
+				next := raw[i+len(operator)]
+				if isCSSIdentifierContinuation(next) || next == '\\\\' {
+					continue
+				}
+			}
+			leftBoundary := i == 0 || previousWhitespace || previousNonCommentByte == ')'
+			if !leftBoundary {
+				return false
+			}
+			nextIndex := i + len(operator)
+			for nextIndex < len(raw) {
+				next, comment := skipCSSComment(raw, nextIndex)
+				if !comment {
+					break
+				}
+				if next < 2 || raw[next-2:next] != "*/" {
+					return false
+				}
+				nextIndex = next
+			}
+			if nextIndex >= len(raw) || !isCSSMediaWhitespace(raw[nextIndex]) {
+				return false
+			}
 		}
+		previousWhitespace = isCSSMediaWhitespace(ch)
+		previousNonCommentByte = ch
 	}
 	return quote == 0
 }
