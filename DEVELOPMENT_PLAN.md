@@ -9155,7 +9155,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover reversed equality, inclusive chained ranges, and strict boundary rejection.
 - [x] Add rectangular viewport orientation controls to ensure square-specific cases do not mask ordinary behavior.
 - [x] Keep cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted..
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
