@@ -16303,7 +16303,7 @@ Implementation progress: extends Stage 2284's pixel/clip composition checks into
 - [x] Cover NaN clip origins and infinite clip origins/extents.
 - [x] Check zero coverage for every invalid/empty rectangle under both triangle windings.
 - [x] Extend the existing grouped raster_test.go regression; no new test file or production change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the pixel/clip intersection regression with malformed or zero-area external clip rectangles. These cases should produce no polygon area rather than leaking coverage or propagating non-finite geometry. This is regression coverage only; production behavior is unchanged.
@@ -16315,7 +16315,20 @@ Implementation progress: extends the pixel/clip intersection regression with mal
 - [x] Verify the four areas sum to the un-clipped triangle area of 1/2.
 - [x] Exercise both triangle windings and shared quadrant boundaries.
 - [x] Keep the regression grouped in raster_test.go; no new test file or production change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a partition/conservation invariant for the external clip rectangle path. The unit right triangle is split by the pixel's horizontal and vertical midlines; the lower-left quadrant is fully covered, the two off-diagonal quadrants each contain a 1/8 triangular region, and the upper-right quadrant is empty. Summing the four independently clipped areas must recover exactly 1/2 without shared-edge double counting.
+
+
+## Stage 2288 — Preserve four-quadrant clip area under signed large translations (2026-12-24)
+
+- [x] Translate the unit right triangle, pixel origin, and all four quadrant clips together.
+- [x] Cover the origin and signed +2^40 / -2^40 coordinate frames.
+- [x] Check each quadrant's analytical area (1/4, 1/8, 1/8, and 0).
+- [x] Verify the summed area remains 1/2 for both triangle windings.
+- [x] Keep the regression grouped in raster_test.go; no new test file or production change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: combines the quadrant partition invariant from Stage 2287 with the large-translation stability invariant from Stage 2285. All triangle vertices, pixel origins, and clip rectangles are translated together, so the test isolates loss of local clipping precision rather than changing the geometry. Each quadrant retains its exact area and the four pieces must sum to 1/2 at the origin and signed 2^40 offsets.
