@@ -6,6 +6,7 @@
 | Verify axis-aligned polygon clipping is idempotent (Stage 2252) | Passed in user-reported full suite | 100% validation | Added one grouped regression to `raster_test.go` covering all four axis-aligned half-plane directions. Reapplying an already-satisfied clipping plane preserves vertex count, order, and exact float64 coordinates. User reported `go test ./... -count=1 -v -timeout 300s` passed. |
 | Verify axis-aligned polygon clipping preserves winding (Stage 2253) | Passed in user-reported full suite | 100% validation | Added a grouped property regression in `raster_test.go`: all 24 viewport-plane orders, both input windings, and every cyclic starting vertex preserve signed clipped area. User reported `go test ./... -count=1 -v -timeout 300s` passed. |
 | Verify axis-aligned polygon clipping preserves winding under large translations (Stage 2254) | Implemented; validation pending | 100% implementation | Added a grouped regression in `raster_test.go` for large positive and negative coordinate offsets, all 24 plane orders, both windings, and every cyclic start; signed clipped area must remain unchanged. Awaiting user-local full-suite validation. |
+| Verify translated polygon clipping intersections remain exactly pinned (Stage 2255) | Implemented; validation pending | 100% implementation | Added a grouped regression in `raster_test.go` for ±2^40 and ±2^50 offsets, both axes, and both half-plane directions. It checks exact clipping-plane coordinates, expected interpolated coordinates, and half-plane membership. Awaiting user-local validation. |
 
 ---
 
