@@ -4,6 +4,9 @@ import (
  "encoding/binary"
  "bytes"
  "image/png"
+ "context"
+ "net/http"
+ "net/http/httptest"
  "testing"
 )
 
@@ -198,7 +201,28 @@ func TestSFNTRasterizer(t *testing.T) {
  img,err:=png.Decode(bytes.NewReader(pngData));if err!=nil{t.Fatal(err)}
  red,green,blue,alpha:=img.At(7,9).RGBA()
  if red!=65535||green!=0||blue!=0||alpha!=65535{t.Fatalf("PNG glyph pixel=%d,%d,%d,%d",red,green,blue,alpha)}
-  // Two oppositely wound rectangles: the inner contour must remain a hole.
+  // Exercise the real page pipeline with the same shaper and rasterizer.
+ server:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  w.Header().Set("Content-Type","text/html")
+  _,_=w.Write([]byte("<html><body style='margin:0;background:white'><span style='font-size:20px;color:red'>A</span></body></html>"))
+ }))
+ defer server.Close()
+ browser,err:=New();if err!=nil{t.Fatal(err)}
+ defer browser.Close()
+ page,err:=browser.NewPage();if err!=nil{t.Fatal(err)}
+ if err=page.Navigate(context.Background(),server.URL);err!=nil{t.Fatal(err)}
+ shot,err:=page.ScreenshotPNGWithText(SFNTShaper{Font:f},s)
+ if err!=nil{t.Fatal(err)}
+ rendered,err:=png.Decode(bytes.NewReader(shot));if err!=nil{t.Fatal(err)}
+ found:=false
+ for y:=rendered.Bounds().Min.Y;y<rendered.Bounds().Max.Y&&!found;y++ {
+  for x:=rendered.Bounds().Min.X;x<rendered.Bounds().Max.X;x++ {
+   r,g,b,a:=rendered.At(x,y).RGBA()
+   if r>60000&&g<10000&&b<10000&&a>60000{found=true;break}
+  }
+ }
+ if !found{t.Fatal("page screenshot has no red SFNT glyph pixels")}
+ // Two oppositely wound rectangles: the inner contour must remain a hole.
  ring:=make([]byte,24+32)
  binary.BigEndian.PutUint16(ring,2)
  binary.BigEndian.PutUint16(ring[10:],3);binary.BigEndian.PutUint16(ring[12:],7)
