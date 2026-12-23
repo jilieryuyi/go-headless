@@ -14663,6 +14663,17 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Assert CSS front-to-back resource association is preserved while paint commands are emitted back-to-front.
 - [x] Assert each layer receives its own size, position offset, and repeat-axis metadata.
 - [x] Keep regression coverage in existing `display_list_test.go`; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2150 — Verify per-layer background-origin and background-clip geometry (2026-12-23)
+
+- [x] Extend the existing two-layer display-list integration fixture with distinct content-box and padding-box origin/clip values.
+- [x] Assert each layer uses its own positioning area and clipping rectangle, in addition to its existing independent size, position, and repeat settings.
+- [x] Keep coverage grouped in existing `display_list_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
