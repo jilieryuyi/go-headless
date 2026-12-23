@@ -13334,3 +13334,20 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Work directly on main; ignore all CI results.
 
 **Validation:** Inspected the reported source boundary and corrected the missing newline. Awaiting user-local `go test ./... -count=1 -v -timeout 300s`; CI intentionally ignored.
+
+
+### Stage 2073 — CSS color() channel arity and separator rejection (2026-12-23)
+
+- [x] Add table-driven rejection cases for zero, one, two, and four channels across all nine supported color spaces.
+- [x] Cover invalid comma-separated legacy syntax, missing/extra closing parentheses, and unsupported color-space identifiers.
+- [x] Keep coverage in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionRejectsInvalidChannelArityAndSeparators$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
