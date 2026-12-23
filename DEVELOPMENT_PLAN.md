@@ -14214,3 +14214,11 @@ Commands:
     git pull --ff-only origin main
     go test . -run '^(TestDocumentDisplayListPaintsLoadedBlockImageAtLayoutBounds|TestNavigateDecodesAndPaintsLoadedBlockImage)$' -count=1 -v
     go test ./... -count=1 -v -timeout 300s
+
+
+### Stage 2118 regression fix — alpha fixture uses non-premultiplied source color (2026-12-23)
+
+- [x] Investigate `TestRasterizeDisplayListImageScalingCroppingAndAlpha`: the semi-transparent blue test pixel was constructed as `color.RGBA{B:255,A:128}`, which violates Go's premultiplied-alpha contract for `image.RGBA`.
+- [x] Correct the fixture to `image.NRGBA` / `color.NRGBA`, expressing straight-alpha blue as intended; keep the renderer's standard `draw.Over` compositing path unchanged.
+- [ ] User-local focused and full-suite test verification.
+
