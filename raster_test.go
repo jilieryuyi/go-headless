@@ -10629,3 +10629,38 @@ func TestRasterTriangleEdgeMatchesExactSignAcrossFloatExponentRange(t *testing.T
 		})
 	}
 }
+
+
+// TestRasterTriangleEdgeMatchesExactSignForDeterministicFiniteBitPatterns
+// differentially checks the fast edge path against exact rational arithmetic.
+func TestRasterTriangleEdgeMatchesExactSignForDeterministicFiniteBitPatterns(t *testing.T) {
+	state := uint64(0x9e3779b97f4a7c15)
+	nextFinite := func() float64 {
+		// xorshift64* gives reproducible, broadly distributed sign, exponent,
+		// and mantissa bits. Restrict the exponent to finite IEEE-754 values.
+		state ^= state >> 12
+		state ^= state << 25
+		state ^= state >> 27
+		bits := state * 0x2545f4914f6cdd1d
+		exponent := (bits >> 52) % 0x7ff
+		bits = (bits & (uint64(1)<<63 | (uint64(1)<<52 - 1))) | exponent<<52
+		return math.Float64frombits(bits)
+	}
+	for i := 0; i < 512; i++ {
+		a := PaintPoint{X: nextFinite(), Y: nextFinite()}
+		b := PaintPoint{X: nextFinite(), Y: nextFinite()}
+		sample := PaintPoint{X: nextFinite(), Y: nextFinite()}
+		want := rasterTriangleExactEdgeSign(a, b, sample.X, sample.Y)
+		got := rasterTriangleEdge(a, b, sample.X, sample.Y)
+		reversed := rasterTriangleEdge(b, a, sample.X, sample.Y)
+		if math.IsNaN(got) || math.IsNaN(reversed) {
+			t.Fatalf("case %d: finite bit patterns produced NaN: a=%+v b=%+v sample=%+v", i, a, b, sample)
+		}
+		if (got > 0) != (want > 0) || (got < 0) != (want < 0) {
+			t.Errorf("case %d: edge sign %g differs from exact sign %g; a=%+v b=%+v sample=%+v", i, got, want, a, b, sample)
+		}
+		if reversed != -got {
+			t.Errorf("case %d: reversed edge result %g, want %g", i, reversed, -got)
+		}
+	}
+}
