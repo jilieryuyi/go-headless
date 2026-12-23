@@ -11918,3 +11918,15 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Work directly on `main`; ignore all CI.
 
 **Validation:** Changes committed; no tests run locally.
+
+
+### Stage 1984 — Restore segmented inline text around block children for display-list paint order (2026-12-23)
+
+- [x] Remove parent-wide suppression of inline runs when a visible block child exists.
+- [x] Flush inline runs before each block child and resume a new group after it, preserving DOM paint order.
+- [x] Keep mixed-content parent text in `InlineGroups` rather than flattening it into the parent's legacy `TextLines`.
+- [x] Extend the existing mixed-content layout fixture with shaping results for its actual before/inside/after text.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI.
+
+**Validation:** Changes committed; no tests run locally.
