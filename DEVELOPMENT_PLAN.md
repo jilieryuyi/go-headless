@@ -7812,7 +7812,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Replace the conjunction splitter's dependency on the shared all-or-nothing scanner with a dedicated lexical pass.
 - [x] Preserve earlier top-level `and` separators while keeping the unmatched-parenthesis tail intact.
 - [x] Preserve fail-closed behavior for unmatched closing parentheses, unterminated strings, and invalid CSS escapes.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1746 is locally verified (2026-12-23).
 - Root cause: the shared scanner's all-or-nothing validity result continued to discard the desired prefix in the reported malformed-tail case. A dedicated conjunction pass makes the tolerant splitting contract explicit without weakening media-query validation.
 - Direct `main`; ignore all CI results.
 
