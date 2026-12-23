@@ -738,8 +738,10 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 					}
 					continue
 				}
-				// A simple feature-level "not" negates the feature only.
-				negateFirstFeature = true
+				// A simple parenthesized feature is a complete query
+				// operand here. Route it through query-level negation so
+				// unavailable viewport values are rejected before inversion.
+				negated = true
 			} else {
 				negated = true
 				// A query modifier cannot be repeated or nested before a media
@@ -783,24 +785,23 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 				}
 			}
 		}
-		// The media-only wrapper has no viewport dimensions. A feature
-		// condition cannot be evaluated in that mode, so do not let a
-		// leading "not" turn an unavailable/unknown feature into a match.
-		if (negated || negateFirstFeature) && len(parts) > 0 {
-			canEvaluate := true
+		// Validate syntax and runtime availability before applying any
+		// negation. In particular, an unavailable viewport value is not a
+		// false result that "not" may invert into a match.
+		if negated {
 			for _, feature := range parts {
 				feature = strings.TrimSpace(feature)
 				if !cssViewportFeatureCanEvaluate(feature, width, height) ||
 					!cssViewportFeatureValueAvailable(feature, width, height) {
-					canEvaluate = false
+					matches = false
+					negated = false
 					break
 				}
 			}
-			if !canEvaluate {
-				continue
-			}
 		}
-		if negated { matches = !matches }
+		if negated {
+			matches = !matches
+		}
 		if matches { return true }
 	}
 	return false
