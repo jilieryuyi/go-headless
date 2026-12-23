@@ -5120,3 +5120,6 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** Passed in the user's subsequent full-suite run: `go test ./... -count=1 -v -timeout 300s`.
 - **CI:** Ignored completely.
 - **Test commit:** `81f2ed56e16aa74abd43c4a9bcce9ca79ab65966`.
+
+
+| BF-059 | `TestNavigateCSSImportMediaUsesViewport` | The test HTTP handler increments a shared request-hit map while CSS imports are fetched concurrently, causing `fatal error: concurrent map writes`. Protect both handler writes and post-navigation reads with one mutex; production resource-loading concurrency remains unchanged. | Test-side synchronization added; focused/full validation pending |
