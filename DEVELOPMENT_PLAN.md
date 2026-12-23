@@ -14938,3 +14938,13 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2173 — Preserve asymmetric border widths at corner joins (2026-12-23)
+
+- [x] Add a display-list regression with independently sized top, right, bottom, and left borders.
+- [x] Verify top/bottom corner ownership and that inset vertical strips meet the padding-box edges without gaps or overlaps.
+- [x] Reuse the existing `display_list_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
