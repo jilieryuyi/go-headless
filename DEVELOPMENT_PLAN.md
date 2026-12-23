@@ -6610,3 +6610,25 @@ go test . -run '^TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCanc
 go test . -run '^(TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation|TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner)$' -count=1 -v -timeout 60s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1673:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1674 — Request cancellation precedence against explicit Close (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1673 full-suite validation | Complete | 100% | User reports the full Go test suite passed. |
+| Audit cancellation precedence for explicit shutdown | Complete | 100% | Stage 1673 covered request cancellation overlapping parent-context cancellation. Explicit `Close()` also closes the independent `stop` signal, so its competing select branch needs direct regression coverage. |
+| Add explicit Close race regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose` to existing `page_test.go`. It holds one callback active, queues another caller, releases request cancellation and explicit Close concurrently, and verifies the queued caller returns `context.Canceled`, its callback is not dispatched, and Close waits for the active callback. |
+| Validate Stage 1674 shutdown precedence | Pending user local run | 0% validation | Repeat the new race regression and run it with the Stage 1673 precedence test, queued cancellation, Close handoff tests, and full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; grouped tests in `page_test.go`; incremental plan tracking; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerQueuedRequestCancellationPrecedesClose|TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation|TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff|TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff)$' -count=1 -v -timeout 60s
+go test ./... -count=1 -v -timeout 300s
+```
