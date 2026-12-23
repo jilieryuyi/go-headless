@@ -4593,44 +4593,46 @@ func TestRasterizeFractionalDashedAndDottedBordersRespectPatternPhase(t *testing
 }
 
 
-func TestRasterizeBottomFractionalDashedAndDottedBordersRespectPatternPhase(t *testing.T) {
-	for _, style := range []string{"dashed", "dotted"} {
-		t.Run(style+"/mark", func(t *testing.T) {
-			img, err := RasterizeDisplayList(&DisplayList{
-				Viewport: Rect{Width: 5, Height: 1},
-				Items: []PaintCommand{{
-					Kind: PaintBorder, Rect: Rect{X: -1, Width: 8, Height: 1},
-					ClipRect: Rect{X: 1.75, Y: 0, Width: 0.25, Height: 1},
-					BorderSide: "bottom", BorderStyle: style, Color: "red",
-				}},
+func TestRasterizeHorizontalFractionalDashedAndDottedBordersRespectPatternPhase(t *testing.T) {
+	for _, side := range []string{"top", "bottom"} {
+		for _, style := range []string{"dashed", "dotted"} {
+			t.Run(side+"/"+style+"/mark", func(t *testing.T) {
+				img, err := RasterizeDisplayList(&DisplayList{
+					Viewport: Rect{Width: 5, Height: 1},
+					Items: []PaintCommand{{
+						Kind: PaintBorder, Rect: Rect{X: -1, Width: 8, Height: 1},
+						ClipRect: Rect{X: 1.75, Y: 0, Width: 0.25, Height: 1},
+						BorderSide: side, BorderStyle: style, Color: "red",
+					}},
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := color.RGBA{R: 64, A: 64}
+				if style == "dotted" {
+					want = color.RGBA{R: 32, A: 32}
+				}
+				if got := img.RGBAAt(1, 0); got != want {
+					t.Fatalf("%s fractional %s mark = %#v, want %#v", side, style, got, want)
+				}
 			})
-			if err != nil {
-				t.Fatal(err)
-			}
-			want := color.RGBA{R: 64, A: 64}
-			if style == "dotted" {
-				want = color.RGBA{R: 32, A: 32}
-			}
-			if got := img.RGBAAt(1, 0); got != want {
-				t.Fatalf("bottom fractional %s mark = %#v, want %#v", style, got, want)
-			}
-		})
-		t.Run(style+"/gap", func(t *testing.T) {
-			img, err := RasterizeDisplayList(&DisplayList{
-				Viewport: Rect{Width: 5, Height: 1},
-				Items: []PaintCommand{{
-					Kind: PaintBorder, Rect: Rect{X: -1, Width: 8, Height: 1},
-					ClipRect: Rect{X: 2.25, Y: 0, Width: 0.25, Height: 1},
-					BorderSide: "bottom", BorderStyle: style, Color: "red",
-				}},
+			t.Run(side+"/"+style+"/gap", func(t *testing.T) {
+				img, err := RasterizeDisplayList(&DisplayList{
+					Viewport: Rect{Width: 5, Height: 1},
+					Items: []PaintCommand{{
+						Kind: PaintBorder, Rect: Rect{X: -1, Width: 8, Height: 1},
+						ClipRect: Rect{X: 2.25, Y: 0, Width: 0.25, Height: 1},
+						BorderSide: side, BorderStyle: style, Color: "red",
+					}},
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := img.RGBAAt(2, 0); got.A != 0 {
+					t.Fatalf("%s fractional %s gap was painted: %#v", side, style, got)
+				}
 			})
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := img.RGBAAt(2, 0); got.A != 0 {
-				t.Fatalf("bottom fractional %s gap was painted: %#v", style, got)
-			}
-		})
+		}
 	}
 }
 
