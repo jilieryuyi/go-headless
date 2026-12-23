@@ -675,6 +675,9 @@ func parseRasterLab(s string) (color.RGBA, error) {
 	}
 	f := strings.Fields(body)
 	if len(f) != 3 { return bad() }
+	// Standalone missing components resolve to zero at rasterization.
+	for i := range f { if f[i] == "none" { f[i] = "0" } }
+	if alpha == "none" { alpha = "0" }
 	number := func(v string, percentScale float64) (float64, bool) {
 		scale := 1.0
 		if strings.HasSuffix(v, "%") {
@@ -744,6 +747,9 @@ func parseRasterOKLab(s string) (color.RGBA, error) {
 	}
 	f := strings.Fields(body)
 	if len(f) != 3 { return bad() }
+	// Standalone missing components resolve to zero at rasterization.
+	for i := range f { if f[i] == "none" { f[i] = "0" } }
+	if alpha == "none" { alpha = "0" }
 	number := func(v string, scale float64) (float64, bool) {
 		if strings.HasSuffix(v, "%") { v = strings.TrimSuffix(v, "%"); scale /= 100 } else { scale = 1 }
 		n, err := strconv.ParseFloat(v, 64)
