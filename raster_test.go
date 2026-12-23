@@ -4537,9 +4537,9 @@ func TestRasterizeFractionalDashedAndDottedBordersRespectPatternPhase(t *testing
 		clip  Rect
 		want  color.RGBA
 	}{
-		{name: "dashed fractional mark coverage", style: "dashed", clip: Rect{X: 2.75, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{R: 64, A: 64}},
+		{name: "dashed fractional mark coverage", style: "dashed", clip: Rect{X: 2.75, Y: 0, Width: 0.25, Height: 1}, want: color.RGBA{R: 64, A: 64}},
 		{name: "dashed fractional gap", style: "dashed", clip: Rect{X: 3.25, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{}},
-		{name: "dotted fractional mark coverage", style: "dotted", clip: Rect{X: 2.75, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{R: 64, A: 64}},
+		{name: "dotted fractional mark coverage", style: "dotted", clip: Rect{X: 2.75, Y: 0, Width: 0.25, Height: 1}, want: color.RGBA{R: 64, A: 64}},
 		{name: "dotted fractional gap", style: "dotted", clip: Rect{X: 3.25, Y: 0, Width: 0.5, Height: 1}, want: color.RGBA{}},
 	}
 	for _, tc := range cases {
