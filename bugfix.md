@@ -5192,5 +5192,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Scope:** Extend CSS escape coverage to deprecated `device-*` viewport aliases normalized to corresponding viewport features.
 - **Coverage added:** Escaped boolean `device-width`, forward `min-device-width` range, ascending chained `device-aspect-ratio` range, and reversed chained aspect-ratio range. Hexadecimal escape terminators are included.
 - **Implementation:** Test-only unless the new cases expose a production parser defect. Keep cases in the existing `TestCSSViewportMediaTypeWithNestedConditions` table.
+- **Validation:** User reported `go test ./... -count=1 -v -timeout 300s` passed after adding the cases. Closed.
+- **CI:** Ignored completely.
+
+
+### BF-198 — Escaped resolution feature and range-unit combinations need regression coverage
+
+- **Scope:** Strengthen CSS Media Queries resolution feature coverage at the identifier and range-token layers.
+- **Coverage added:** Escaped `resolution` in colon syntax, ascending and descending chained ranges, and escaped resolution units in chained range operands.
+- **Implementation:** Test-only unless the new cases expose a parser defect. Reuse `TestCSSViewportResolutionNegativeRange` in `page_pipeline_test.go`.
 - **Validation:** Awaiting user local test result; do not claim a pass.
 - **CI:** Ignored completely.
