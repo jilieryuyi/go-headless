@@ -9182,3 +9182,22 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1819 — Stabilize reversed negative width ranges and Atomics waitAsync race setup (2026-12-23)
+
+- [x] Add an isolated assertion for signed range-length parsing and direct reversed-feature matching, alongside the existing stylesheet viewport table cases.
+- [x] Make the reversed width/height comparison direction explicit at the evaluation site; preserve the source operator and operand order.
+- [x] Remove the 2ms setup timeout from `TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce`; the test must observe the registered waiter before starting the competing notify operation, rather than intermittently losing the waiter to timeout before its first assertion.
+- [x] Keep both regression changes in existing module test files; no new test files.
+- [x] Commit all changes directly to `main`.
+- [ ] Await user-local focused and full-suite verification. If the direct negative-range assertion still fails, trace the parser/evaluator boundary before changing CSS comparison semantics.
+- Ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./js -run '^TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
