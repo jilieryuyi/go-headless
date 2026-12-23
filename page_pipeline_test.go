@@ -1595,9 +1595,9 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 		},
 		{
 			name: "escaped closing parenthesis inside nested group stays escaped",
-			source: "(feature: \\\\)) and print",
+			source: "(feature: \\)) and print",
 			separator: "and",
-			want: []string{"(feature: \\\\))", "print"},
+			want: []string{"(feature: \\))", "print"},
 			valid: true,
 		},
 		{
