@@ -1,3 +1,13 @@
+## Latest continuation — raster test compile repair (2026-12-24)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Make the adjacent-float shared-edge permutation test index explicit | Implemented; validation pending | 100% implementation | Replaced the range tuple binding with an explicit index loop and indexed triangle lookup in the existing `raster_test.go`. This resolves the reported undefined/mismatched triangle-index reference without adding a test file or changing the coverage assertions. Commit: `baac8f0b4f3ec989f4c8f959e00f20208af5cf6a`. Awaiting user-local full-suite confirmation; CI is intentionally ignored. |
+
+**Next action:** run the existing full local test command once to validate this compile repair and the pending Stage 2261 collinear-subdivision regression. If it passes, mark both items validated and continue raster edge/area invariants; if it fails, fix only the reported local failure before advancing.
+
+---
+
 ## Rasterization and clipping — current progress (2026-12-24)
 
 | Item | Status | Progress | Notes |
