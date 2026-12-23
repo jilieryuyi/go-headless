@@ -12318,8 +12318,9 @@ func TestNavigateStopsRecursiveCSSImportCycles(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
+	// The recursive ancestor import is skipped without fetching root.css again.
 	if got := rootHits.Load(); got != 1 {
-		t.Fatalf("root stylesheet fetch count = %d, want 1", got)
+		t.Fatalf("root stylesheet fetch count = %d, want 1 (ordinary cycle must not refetch the root)", got)
 	}
 	if got := nestedHits.Load(); got != 1 {
 		t.Fatalf("nested stylesheet fetch count = %d, want 1", got)
@@ -12373,6 +12374,7 @@ func TestNavigateStopsRedirectedCSSImportCycle(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
+	// Following /alias.css's redirect necessarily requests /root.css a second time.
 	if got := rootHits.Load(); got != 2 {
 		t.Fatalf("root stylesheet fetch count including the redirect target = %d, want 2", got)
 	}
