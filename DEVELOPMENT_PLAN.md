@@ -16956,3 +16956,15 @@ Implementation progress: complements Stage 2331 by making the two orthogonal cli
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the failing assertions compared raw geometric areas against a helper whose contract is normalized coverage capped at 1. The fixtures producing geometric areas greater than one correctly return 1; their test oracles now compare against `min(1, geometricArea)` rather than the uncapped area.
+
+
+## Stage 2334 — Preserve normalized coverage saturation across clipping permutations (2026-12-24)
+
+- [x] Add an oversized polygon whose clipped geometric intersection has area 8 while the helper's normalized result must remain capped at 1.
+- [x] Cover all four cyclic polygon starts and both winding directions.
+- [x] Exercise all 24 clipping-plane permutations for every polygon ordering.
+- [x] Keep regression coverage in the existing `raster_test.go`; no additional test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a direct saturation-contract regression independent of the ULP fixtures. It ensures plane reordering and polygon representation cannot expose an uncapped geometric area when the helper's public result is normalized coverage.
