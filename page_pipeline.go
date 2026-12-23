@@ -707,7 +707,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 	var quote byte
 	for i := 0; i < len(raw); i++ {
 		ch := raw[i]
-		if ch == '\\\\' {
+		if ch == '\\' {
 			next := consumeCSSEscape(raw, i)
 			if next <= i+1 || next > len(raw) {
 				return nil, false
@@ -718,7 +718,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
-			} else if ch == '\\n' || ch == '\\r' || ch == '\\f' {
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				return nil, false
 			}
 			continue
@@ -727,7 +727,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 			i = next - 1
 			continue
 		}
-		if ch == '"' || ch == '\\'' {
+		if ch == '"' || ch == '\'' {
 			quote = ch
 			continue
 		}
