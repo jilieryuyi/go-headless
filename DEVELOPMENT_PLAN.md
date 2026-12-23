@@ -10386,7 +10386,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Reproduce the reported nested conjunction/disjunction failures from Stage 1888.
 - [x] Allow a closing parenthesis to delimit the left side of `and`/`or` after comments are removed.
-- [x] Allow an opening parenthesis to delimit the right side of `and`/`or` without requiring synthetic whitespace.
+- [x] Initially accepted an opening parenthesis as an operator boundary; Stage 1893 subsequently corrected this to require the whitespace mandated by Media Queries Level 4.
 - [x] Keep identifier boundaries strict so merged media-type names such as `screenand` are not split into separate tokens.
 - [x] Add no-comment regression cases for adjacent parenthesis boundaries to the existing nested operator-precedence test.
 - [x] User-reported full local suite passed: `go test ./... -count=1 -v -timeout 300s`.
@@ -10441,7 +10441,7 @@ go test ./... -count=1 -v -timeout 300s
 ### Stage 1893 — Enforce whitespace after media-condition keywords (2026-12-23)
 
 - [x] Compare the media-condition token boundaries against the Media Queries Level 4 grammar and CSS Syntax tokenizer rules.
-- [x] Require actual CSS whitespace after `and`/`or` before a following parenthesis; a comment alone cannot turn `and(` or `or(` into a keyword followed by a parenthesized operand.
+- [x] Require actual CSS whitespace after `and`/`or` before a following parenthesis; a comment alone cannot turn `and(` or `or(` into a keyword followed by a parenthesized operand. The regression set also rejects `not(`.
 - [x] Retain the valid token boundary where a closing parenthesis directly precedes `and`/`or`.
 - [x] Correct nested-condition regression fixtures so comments remain around operators but required whitespace after each keyword is present.
 - [x] Add negative cases for missing whitespace after `and`, `or`, and `not`, including a comment in place of whitespace.
