@@ -1576,15 +1576,6 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		body = strings.ToLower(decoded)
 	}
 	body = cssViewportDecodeFeatureNameAndValue(body)
-	// separators. Decoding a complete range expression would consume the
-	// whitespace terminator of an escaped dimension unit and join the unit
-	// to its following comparison operator before range tokenization.
-	if !strings.ContainsAny(body, " \t\r\n\f<>:=()") {
-		if decoded, ok := decodeCSSIdentifier(body); ok {
-			body = strings.ToLower(decoded)
-		}
-	}
-	body = cssViewportDecodeFeatureNameAndValue(body)
 	body = cssViewportDecodeRangeFeatureIdentifiers(body)
 	body = cssViewportDeviceFeatureAlias(body)
 	// Range-type media features also support boolean context. Their syntax
@@ -1864,15 +1855,6 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if decoded, ok := decodeCSSIdentifier(body); ok &&
 		!strings.ContainsAny(decoded, " \\t\\r\\n\\f<>:=()") {
 		body = strings.ToLower(decoded)
-	}
-	body = cssViewportDecodeFeatureNameAndValue(body)
-	// separators. Decoding a complete range expression would consume the
-	// whitespace terminator of an escaped dimension unit and join the unit
-	// to its following comparison operator before range tokenization.
-	if !strings.ContainsAny(body, " \t\r\n\f<>:=()") {
-		if decoded, ok := decodeCSSIdentifier(body); ok {
-			body = strings.ToLower(decoded)
-		}
 	}
 	body = cssViewportDecodeFeatureNameAndValue(body)
 	body = cssViewportDecodeRangeFeatureIdentifiers(body)
