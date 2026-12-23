@@ -486,11 +486,20 @@ func rasterExactClippedPolygonArea(points []PaintPoint, planes []rasterExactClip
 		return 0
 	}
 	var twiceArea big.Rat
+	// Translate the exact polygon to its first vertex before the shoelace
+	// accumulation. The translation preserves area exactly while avoiding
+	// large common coordinate components in every rational product.
+	origin := polygon[0]
 	for i, point := range polygon {
 		next := polygon[(i+1)%len(polygon)]
+		var px, py, nx, ny big.Rat
+		px.Sub(point.x, origin.x)
+		py.Sub(point.y, origin.y)
+		nx.Sub(next.x, origin.x)
+		ny.Sub(next.y, origin.y)
 		var positive, negative, term big.Rat
-		positive.Mul(point.x, next.y)
-		negative.Mul(next.x, point.y)
+		positive.Mul(&px, &ny)
+		negative.Mul(&nx, &py)
 		term.Sub(&positive, &negative)
 		twiceArea.Add(&twiceArea, &term)
 	}
