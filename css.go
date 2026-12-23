@@ -1202,7 +1202,13 @@ func validCSSBackgroundSize(value string) bool {
 	return true
 }
 
-	if property == "background-position" {\n\t\treturn validCSSBackgroundPosition(value)\n\t}\n\tif property == "background-size" {\n\t\treturn validCSSBackgroundSize(value)\n\t}\n	if property == "background-origin" || property == "background-clip" {
+	if property == "background-position" {
+		return validCSSBackgroundPosition(value)
+	}
+	if property == "background-size" {
+		return validCSSBackgroundSize(value)
+	}
+	if property == "background-origin" || property == "background-clip" {
 		// The renderer currently models the three geometric background boxes.
 		// Keep comma-separated layer lists aligned with the layer model and
 		// reject unsupported keywords rather than silently treating them as padding-box.
