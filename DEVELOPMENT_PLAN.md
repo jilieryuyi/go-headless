@@ -11342,3 +11342,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Validation:** Regression cases committed; local verification pending.
+
+
+### Stage 1950 — Cover signed-zero CSS resolution range operands (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` table with negative-zero and positive-zero resolution bounds.
+- [x] Cover strict and inclusive lower-bound behavior, a strict upper boundary, and equality against the renderer's positive 1dppx resolution.
+- [x] Keep the regression cases grouped in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification; do not claim tests passed before receiving the result.
+- [x] Ignore all CI results completely.
+- Direct `main`; no feature branch.
+
+**Validation:** Pending user-local test feedback.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
