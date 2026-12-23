@@ -646,6 +646,47 @@ func TestParseRasterColorFunctionMissingComponents(t *testing.T) {
 	}
 }
 
+
+// TestParseRasterColorFunctionMissingComponentsAcrossSpaces verifies that
+// CSS none components resolve to zero consistently for every supported
+// color() space, including each channel position and alpha.
+func TestParseRasterColorFunctionMissingComponentsAcrossSpaces(t *testing.T) {
+	spaces := []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
+		"rec2020", "xyz", "xyz-d65", "xyz-d50",
+	}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			for channel := 0; channel < 3; channel++ {
+				fields := []string{"0.2", "0.3", "0.4"}
+				missing := append([]string(nil), fields...)
+				missing[channel] = "none"
+				numeric := "color(" + space + " " + strings.Join(fields, " ") + ")"
+				withNone := "color(" + space + " " + strings.Join(missing, " ") + ")"
+				zero := append([]string(nil), fields...)
+				zero[channel] = "0"
+				withZero := "color(" + space + " " + strings.Join(zero, " ") + ")"
+				gotNone, err := parseRasterColor(withNone)
+				if err != nil { t.Fatalf("parseRasterColor(%q): %v", withNone, err) }
+				gotZero, err := parseRasterColor(withZero)
+				if err != nil { t.Fatalf("parseRasterColor(%q): %v", withZero, err) }
+				if gotNone != gotZero {
+					t.Errorf("missing channel %d: %q = %#v, explicit zero %q = %#v", channel+1, withNone, gotNone, withZero, gotZero)
+				}
+			}
+			missingAlpha := "color(" + space + " 0.2 0.3 0.4 / none)"
+			zeroAlpha := "color(" + space + " 0.2 0.3 0.4 / 0)"
+			gotNone, err := parseRasterColor(missingAlpha)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", missingAlpha, err) }
+			gotZero, err := parseRasterColor(zeroAlpha)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", zeroAlpha, err) }
+			if gotNone != gotZero {
+				t.Errorf("missing alpha %q = %#v, explicit zero %q = %#v", missingAlpha, gotNone, zeroAlpha, gotZero)
+			}
+		})
+	}
+}
+
 func TestParseRasterLabMissingComponents(t *testing.T) {
 	for _, tc := range []struct{ input string; want color.RGBA }{
 		{"lab(none none none)", color.RGBA{A:255}},
