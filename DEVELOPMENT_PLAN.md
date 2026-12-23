@@ -12371,5 +12371,23 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Correct half-turn HWB test expectation: 180 degrees is cyan (RGB 0, 255, 255), not blue; alpha remains 64.
 - [x] Keep implementation unchanged; the reported output matches the expected hue.
-- [ ] Await user-local full-suite verification.
+- [x] User reported the complete local Go test suite passed.
 - [x] Work on main; ignore CI.
+
+### Stage 2011 — Display P3 raster colors (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2010.
+- [x] Accept normalized color(display-p3 r g b / alpha) channels.
+- [x] Decode the shared transfer curve, transform linear Display P3 to linear sRGB, clip to the raster gamut and encode to 8-bit sRGB.
+- [x] Preserve alpha and reject malformed or out-of-range inputs.
+- [x] Add grouped valid and invalid regressions to existing raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Implementation and regression tests committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColor(DisplayP3|RejectsMalformedDisplayP3)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
