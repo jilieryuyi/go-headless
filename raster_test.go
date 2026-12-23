@@ -40,3 +40,36 @@ func TestRasterizeRejectsTextAndInvalidColor(t *testing.T) {
   if err==nil{t.Fatalf("expected error for %+v",c)}
  }
 }
+
+func TestParseRasterColorValidatesFunctionalNotation(t *testing.T) {
+	tests := []struct {
+		name string
+		input string
+		want color.RGBA
+	}{
+		{name:"percentage channels round to nearest byte", input:"rgb(50%, 0%, 100%)", want:color.RGBA{R:128, B:255, A:255}},
+		{name:"rgba percentage alpha", input:"rgba(100%, 0%, 0%, 50%)", want:color.RGBA{R:255, A:128}},
+		{name:"rgba decimal alpha", input:"rgba(0, 0, 255, 0.25)", want:color.RGBA{B:255, A:64}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil { t.Fatal(err) }
+			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+		})
+	}
+}
+
+func TestParseRasterColorRejectsNonFiniteAndMismatchedFunctions(t *testing.T) {
+	for _, input := range []string{
+		"rgb(NaN, 0, 0)", "rgb(+Inf, 0, 0)", "rgba(0, 0, 0, NaN)",
+		"rgba(0, 0, 0, +Inf)", "rgb(0, 0, 0, 1)", "rgba(0, 0, 0)",
+		"rgba(0, 0, 0, 101%)", "rgb(101%, 0%, 0%)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
+		})
+	}
+}
