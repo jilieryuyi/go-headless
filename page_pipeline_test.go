@@ -12463,6 +12463,11 @@ func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 		{name: "unavailable reversed width range is not inverted", query: "(not (1px < width))", width: 0, height: 600, unavailable: true, valid: true, want: false},
 		{name: "unavailable chained width range is not inverted", query: "(not (1px < width < 900px))", width: 0, height: 600, unavailable: true, valid: true, want: false},
 		{name: "unavailable device-width alias range is not inverted", query: "(not (device-width > 1px))", width: 0, height: 600, unavailable: true, valid: true, want: false},
+		{name: "unavailable reversed device-width alias range is not inverted", query: "(not (1px < device-width))", width: 0, height: 600, unavailable: true, valid: true, want: false},
+		{name: "unavailable min-device-width alias range is not inverted", query: "(not (min-device-width > 1px))", width: 0, height: 600, unavailable: true, valid: true, want: false},
+		{name: "unavailable reversed min-device-width alias range is not inverted", query: "(not (1px < min-device-width))", width: 0, height: 600, unavailable: true, valid: true, want: false},
+		{name: "unavailable device-height alias range is not inverted", query: "(not (device-height > 1px))", width: 800, height: 0, unavailable: true, valid: true, want: false},
+		{name: "unavailable device-aspect-ratio alias range is not inverted", query: "(not (device-aspect-ratio > 1/1))", width: 0, height: 600, unavailable: true, valid: true, want: false},
 		{name: "unavailable height range is not inverted", query: "(not (height >= 1px))", width: 800, height: 0, unavailable: true, valid: true, want: false},
 		{name: "unavailable aspect-ratio range is not inverted", query: "(not (aspect-ratio > 1/1))", width: 0, height: 600, unavailable: true, valid: true, want: false},
 	} {
