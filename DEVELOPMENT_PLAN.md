@@ -11202,3 +11202,11 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Replace backslash, CR, and LF rune comparisons in `cssViewportRangeFields` with byte constants (`0x5c`, `0x0d`, `0x0a`) to avoid rune-literal escaping ambiguity.
 - [x] Keep the change localized; no new test files.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+
+
+### Stage 1931 — Reject negative width/height media range bounds (2026-12-23)
+
+- [x] Reject negative RHS length bounds for width/height range expressions, matching the existing negative-bound behavior for ordinary and uppercase feature queries.
+- [x] Correct the escaped negative `rem` unit regression expectation: the token is syntactically evaluable, but a negative width bound does not match.
+- [x] Add no new test files; keep regression coverage in `page_pipeline_test.go`.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
