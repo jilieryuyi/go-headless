@@ -3283,8 +3283,11 @@ func TestDiscoverResourcesForViewport(t *testing.T) {
 // are evaluated against the same viewport as linked stylesheet discovery.
 func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 	hits := make(map[string]int)
+	var hitsMu sync.Mutex
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hitsMu.Lock()
 		hits[r.URL.Path]++
+		hitsMu.Unlock()
 		w.Header().Set("Content-Type", "text/css")
 		switch r.URL.Path {
 		case "/":
@@ -3344,6 +3347,8 @@ func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 			}
 		}
 	}
+	hitsMu.Lock()
+	defer hitsMu.Unlock()
 	for path, want := range map[string]int{
 		"/wide.css": 1,
 		"/nested-motion.css": 1,
