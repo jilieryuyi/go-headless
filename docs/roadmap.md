@@ -16659,3 +16659,18 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Preserve a single HTML width/height attribute when the corresponding decoded intrinsic axis is unavailable.
 - [x] Add coverage in the existing layout test file.
 - [ ] User-local verification pending.
+
+
+### Next increment — Preserve stylesheet provenance through nested @import
+
+**Status: planned; implementation not started.**
+
+- [ ] Carry each imported stylesheet's final response URL alongside its parsed rules, rather than flattening imported rules into the parent stylesheet without origin metadata.
+- [ ] Resolve relative `url()` references in imported rules against the imported stylesheet URL; keep top-level external stylesheet and inline-style URL bases unchanged.
+- [ ] Preserve source order and existing cascade behavior when imported rules are merged.
+- [ ] Add grouped regressions in the existing CSS/page-pipeline test files for nested imports, redirects, relative image URLs, and inline overrides.
+- [ ] Update the implementation note and development-plan status from the user's focused/full test feedback.
+
+**Reason:** The current background-image implementation tracks the final URL of an external stylesheet, but the recorded BF-2081 limitation states that flattened `@import` expansions lose per-import source URL provenance. This is the next bounded correctness increment for CSS background resource loading.
+
+**Validation policy:** Follow the user's local Go test feedback. Ignore all CI results; do not run or use CI as a development gate.
