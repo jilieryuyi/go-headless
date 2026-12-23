@@ -14918,3 +14918,13 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2171 — Derive border thickness from the edge axis (2026-12-23)
+
+- [x] Use the strip height for top/bottom borders and strip width for left/right borders.
+- [x] Avoid shrinking border effects when a visible edge segment is shorter than its perpendicular thickness.
+- [x] Add horizontal and vertical narrow-segment dotted regressions to the existing raster test group.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
