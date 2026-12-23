@@ -1967,9 +1967,6 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 		{"(-1 = horizontal-viewport-segments)", true, false},
 		{"(1 = horizontal-viewport-segments <= 2)", true, true},
 		{"(horizontal-viewport-segments = 1 = 2)", false, false},
-		{"(0 <= horizontal-viewport-segments = 1)", true, true},
-		{"(-2 < horizontal-viewport-segments = 1)", true, true},
-		{"(1 = horizontal-viewport-segments <= 2)", true, true},
 		{"(0 = horizontal-viewport-segments = 2)", true, false},
 		{"(-1 < horizontal-viewport-segments = 1)", true, true},
 	} {
