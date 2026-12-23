@@ -7561,6 +7561,50 @@ func TestRasterTrianglePixelIntersectionAreaPreservesULPScaleCornerSlivers(t *te
 	}
 }
 
+// TestRasterTrianglePixelIntersectionAreaPreservesTranslatedULPSlivers verifies
+// that tiny positive-area clips near the hypotenuse survive at large signed
+// coordinate offsets, where the relevant ULP is larger than at the origin.
+func TestRasterTrianglePixelIntersectionAreaPreservesTranslatedULPSlivers(t *testing.T) {
+	for _, translation := range []struct {
+		name  string
+		delta float64
+	}{
+		{name: "origin", delta: 0},
+		{name: "positive large", delta: float64(1 << 40)},
+		{name: "negative large", delta: -float64(1 << 40)},
+	} {
+		t.Run(translation.name, func(t *testing.T) {
+			offset := translation.delta
+			triangle := [3]PaintPoint{
+				{X: offset, Y: offset},
+				{X: offset + 1, Y: offset},
+				{X: offset, Y: offset + 1},
+			}
+			midX, midY := offset+0.5, offset+0.5
+			ulpX := math.Nextafter(midX, math.Inf(1)) - midX
+			ulpY := math.Nextafter(midY, math.Inf(1)) - midY
+			delta := 8 * math.Max(ulpX, ulpY)
+			clip := Rect{X: midX - delta, Y: midY, Width: 0.5 + delta, Height: 0.5}
+			localWidth := midX - clip.X
+			want := 0.5 * localWidth * localWidth
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				got := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2],
+					int(offset), int(offset), clip, true,
+				)
+				if got <= 0 || math.Abs(got-want) > want*1e-8 {
+					t.Errorf("reverse winding %v: translated ULP sliver area = %.17g, want %.17g (local width %.17g)",
+						reverse, got, want, localWidth)
+				}
+			}
+		})
+	}
+}
+
 func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixelAtLargeOffsets(t *testing.T) {
 	const offset = float64(1 << 40)
 	tests := []struct {
