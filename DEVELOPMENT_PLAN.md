@@ -10362,3 +10362,22 @@ git pull origin main
 go test . -run '^TestCSSViewportNestedMediaConditionOperatorPrecedence$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1889 — Cover CSS comments at media-list boundaries (2026-12-23)
+
+- [x] Add regression cases for commas inside comments adjacent to media-list separators.
+- [x] Verify comments after a real comma preserve the next alternative.
+- [x] Cover comments around `only`/`not` modifiers within comma-separated media items.
+- [x] Verify comment-contained commas inside a media condition do not split the list.
+- [x] Reuse `TestCSSViewportMediaListModifierCombinations` in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Stage 1888 verification remains pending; this stage does not assume its test result.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
