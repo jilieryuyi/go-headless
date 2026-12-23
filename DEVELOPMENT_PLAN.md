@@ -10774,7 +10774,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover escaped resolution identifiers in ascending and descending chained range expressions.
 - [x] Cover escaped `dppx` dimension-unit decoding at both chained-range operands, including a hexadecimal escape whitespace terminator.
 - [x] Keep all cases in `page_pipeline_test.go`; no new test file and no production change unless regressions expose a parser defect.
-- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1912 is verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10782,5 +10782,23 @@ PowerShell verification:
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1913 — Cover escaped integer display-feature names in colon and range syntax (2026-12-23)
+
+- [x] Extend the existing integer display range boundary table with escaped `color`, `monochrome`, and `horizontal-viewport-segments` feature names.
+- [x] Extend the existing integer display colon signed-operand table with escaped feature names, including a `min-*` alias.
+- [x] Preserve positive/negative numeric boundaries and verify syntax validity, feature matching, and stylesheet application through the existing test helpers.
+- [x] Keep all additions in `page_pipeline_test.go`; no new test file and no production change unless a regression is exposed.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run 'TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries|TestCSSViewportIntegerDisplayFeatureColonSignedOperands' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
