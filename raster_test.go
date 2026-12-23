@@ -4236,9 +4236,9 @@ func TestRasterizeBorderCornerClippedCoverageIsInvariantToVertexWinding(t *testi
 func TestRasterizeBorderCornerCoverageIsInvariantToQuarterTurnsAndMirroring(t *testing.T) {
 	const size = 4
 	vertices := [3]PaintPoint{
-		{X: 0.25, Y: 0.5},
-		{X: 3.5, Y: 0.75},
-		{X: 1.0, Y: 3.5},
+		{X: 0.2, Y: 0.3},
+		{X: 3.4, Y: 0.6},
+		{X: 0.9, Y: 3.4},
 	}
 	render := func(points [3]PaintPoint) *image.RGBA {
 		t.Helper()
