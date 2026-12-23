@@ -13848,13 +13848,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover positive and negative X/Y/Z axes plus all-high and all-negative inputs.
 - [x] Assert channel clipping after matrix conversion and distinguish D50 adaptation from D65.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+### Stage 2096 — XYZ reference primaries and neutral conversion (2026-12-23)
+
+- [x] Add standard D65 XYZ reference samples for sRGB red, green, blue, white, and a mid-level neutral.
+- [x] Add standard D50 XYZ reference samples for sRGB red, green, blue, and white.
+- [x] Verify `xyz` and `xyz-d65` aliases agree on D65 reference conversions.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression tests committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** Reference-conversion regression tests committed; awaiting user-local execution. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZColorSpacesExtendedRangeClipping$' -count=1 -v
+go test . -run '^TestParseRasterXYZColorSpacesReferencePrimaries$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
