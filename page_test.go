@@ -13478,3 +13478,70 @@ func TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPath(t *testin
 		t.Fatal("document did not commit after resolving a query-only CSS import")
 	}
 }
+
+// TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases verifies
+// that cycle detection considers both requested and final stylesheet URLs.
+// The last alias redirects back to the first stylesheet's final URL.
+func TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases(t *testing.T) {
+	var aliasAHits, aliasBHits, aliasCycleHits atomic.Int32
+	var canonicalAHits, canonicalBHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/alias-a.css");`))
+		case "/alias-a.css":
+			aliasAHits.Add(1)
+			http.Redirect(w, r, "/canonical-a.css", http.StatusFound)
+		case "/canonical-a.css":
+			canonicalAHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/alias-b.css"); p { color: teal; }`))
+		case "/alias-b.css":
+			aliasBHits.Add(1)
+			http.Redirect(w, r, "/canonical-b.css", http.StatusFound)
+		case "/canonical-b.css":
+			canonicalBHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/alias-a-cycle.css"); h1 { color: navy; }`))
+		case "/alias-a-cycle.css":
+			aliasCycleHits.Add(1)
+			http.Redirect(w, r, "/canonical-a.css", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with indirect redirected CSS import cycle: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"first redirect alias": aliasAHits.Load(),
+		"second redirect alias": aliasBHits.Load(),
+		"cycle redirect alias": aliasCycleHits.Load(),
+		"canonical first stylesheet": canonicalAHits.Load(),
+		"canonical second stylesheet": canonicalBHits.Load(),
+	} {
+		if got != 1 {
+			t.Errorf("%s request count = %d, want 1", name, got)
+		}
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after detecting an indirect redirected CSS import cycle")
+	}
+}
