@@ -8690,7 +8690,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Recognize `picture-in-picture` as a valid discrete `display-mode` value.
 - [x] Keep it non-matching in this renderer, which does not implement a picture-in-picture presentation mode.
 - [x] Add lowercase and case-insensitive validation/matching plus stylesheet integration coverage to the existing display-mode test in `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Specification: Media Queries Level 5 defines `picture-in-picture` as a valid `display-mode` value; valid syntax must remain distinct from whether this user agent currently exposes that presentation mode. <https://www.w3.org/TR/mediaqueries-5/#display-mode>
 - Direct `main`; ignore all CI results.
 
@@ -8698,6 +8698,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportDisplayModeMediaFeature$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1790 — CSS shape media feature (2026-12-23)
+
+- [x] Recognize the discrete `shape` feature and its `rect` / `round` values.
+- [x] Model the current raster viewport as rectangular: `shape: rect` matches and `shape: round` does not.
+- [x] Support boolean-context evaluation and feature-level negation.
+- [x] Add direct validation/matching, case-insensitivity, invalid-value, boolean-context, and stylesheet integration coverage in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Compatibility note: the shape feature comes from the CSS Round Display Module Level 1 editor's draft; this implementation exposes the stable rectangular baseline only and does not emulate round displays or shape-dependent clipping.
+- Specification: <https://drafts.csswg.org/css-round-display/#the-shape-media-feature>
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportShapeMediaFeature$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
