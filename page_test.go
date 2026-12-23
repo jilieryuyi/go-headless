@@ -12464,6 +12464,54 @@ func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
 }
 
 
+func TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting(t *testing.T) {
+	const skippedImports = maxCSSImportCount + 1
+	var importedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+			return
+		}
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		if r.URL.Path == "/root.css" {
+			var source strings.Builder
+			for i := 0; i < skippedImports; i++ {
+				_, _ = fmt.Fprintf(&source, "@import url(/print-only-%d.css) print;", i)
+			}
+			if got := len(parseCSSImportPrelude(source.String())); got != skippedImports {
+				t.Errorf("CSS import parser found %d print imports, want %d", got, skippedImports)
+			}
+			_, _ = w.Write([]byte(source.String()))
+			return
+		}
+		importedHits.Add(1)
+		http.NotFound(w, r)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with %d non-matching print imports: %v", skippedImports, err)
+	}
+	if got := importedHits.Load(); got != 0 {
+		t.Fatalf("non-matching print stylesheet fetch count = %d, want 0", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after skipping non-matching print imports")
+	}
+}
+
 func TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets(t *testing.T) {
 	const directImports = maxCSSImportCount / 2
 	for _, tc := range []struct {
