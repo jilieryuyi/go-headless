@@ -5394,5 +5394,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** Extreme exponent regression coverage initially exercised `dppx` only, leaving the exact rational conversion factors for `dpi`, `dpcm`, and `x` without comparable stress coverage.
 - **Expected behavior:** Unit conversion must preserve exact ordering for very small and very large supported decimal exponents, independent of the resolution unit.
 - **Coverage:** Add cases to `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go` for `dpi`, `dpcm`, and `x`, including direct and chained comparisons. No production change and no new test file.
+- **Validation:** User reports `go test ./... -count=1 -v -timeout 300s` passed. Verified.
+- **CI:** Ignored completely.
+
+### BF-219 — DPCM conversion equality tolerance needs exact edge coverage
+
+- **Gap:** Existing tests covered rounded dpcm values inside the compatibility tolerance and clearly outside it, but not the inclusive tolerance boundary or values immediately outside on both sides.
+- **Expected behavior:** Values whose exact converted difference is at most `1e-10` dppx remain compatible with equality; values just beyond that threshold remain distinct.
+- **Coverage:** Extend `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go` with lower/upper boundary and just-outside decimal cases. No production change and no new test file.
 - **Validation:** Awaiting user-local focused/full Go test output.
 - **CI:** Ignored completely.
