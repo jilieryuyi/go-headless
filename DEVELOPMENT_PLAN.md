@@ -16111,3 +16111,14 @@ Implementation progress: extends the exact-intersection regression from one-ULP 
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the clipping intersection rounding regression to the smallest representable magnitudes, where a premature floating-point interpolation can underflow or choose the wrong adjacent subnormal. The first run exposed an over-broad assertion: clipping a triangle legitimately creates two distinct boundary intersections, but the test compared both against the midpoint expected for only one edge. The assertion now searches for the intended exact midpoint and permits the other valid intersection.
+
+
+## Stage 2271 — Verify clipping intersection invariance under cyclic polygon rotation (2026-12-24)
+
+- [x] Extend exact midpoint intersection cases to every cyclic starting vertex.
+- [x] Cover both polygon windings and all positive, negative, normal, and subnormal midpoint fixtures.
+- [x] Keep the regression in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: protects clipping from dependence on which polygon vertex is first in the input slice, in addition to the existing winding-direction and IEEE-754 rounding coverage.
