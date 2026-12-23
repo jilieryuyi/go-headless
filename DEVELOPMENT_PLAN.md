@@ -6939,3 +6939,23 @@ go test ./... -count=1 -v -timeout 300s
 #### Stage 1689 test-fixture clarification
 
 - The redirect itself necessarily causes the HTTP client to request `/root.css` a second time as the redirect target. The regression therefore expects two root-endpoint hits (the original link request plus the redirect target), one `/alias.css` hit, and successful navigation. The cycle guard is expected to stop parsing/expanding the redirected ancestor response; it cannot eliminate the HTTP request required to follow the redirect.
+### User validation update — 2026-12-23
+
+- **Stage 1689:** The user reports `go test ./... -count=1 -v -timeout 300s` passed. Redirected CSS import cycle handling is treated as validated. No duplicate test execution was performed.
+
+### Stage 1690 — Verify CSS import nesting depth boundary (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit depth accounting | Complete | 100% | The external stylesheet starts import expansion at depth 0; each nested `@import` increments depth, and the guard rejects values greater than `maxCSSImportDepth` (16). |
+| Cover exact depth limit | Complete | 100% implementation | Added a subtest that builds a chain ending exactly at depth 16 and asserts navigation succeeds, all 17 stylesheets are fetched, and the document commits. |
+| Cover one level beyond limit | Complete | 100% implementation | Added a subtest with one additional import and asserts the expected depth-limit error occurs before fetching the stylesheet at depth 17. |
+| Validate boundary behavior | Pending user local run | 0% validation | Run the focused regression repeatedly, then the full local suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; test remains in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateEnforcesCSSImportDepthBoundary$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
