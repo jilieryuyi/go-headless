@@ -10777,6 +10777,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add escaped resolution and unit range-chain cases in the existing test table.
 - [x] Confirm the test fixtures contain one CSS escape introducer; the repeated failure is in production range-feature tokenization, not the Go raw strings.
 - [x] Fix chained-range feature decoding by extracting the identifier between comparison operators before whitespace tokenization, preserving hexadecimal-escape terminator whitespace.
+- [x] Remove duplicate local token-slice declaration and ensure the decoder checks for a single CSS escape introducer.
 - [ ] Focused and full local Go test verification after parser fix — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
 
