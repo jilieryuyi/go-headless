@@ -576,7 +576,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		for i, v := range linearRGB {
 			v = math.Max(0, math.Min(1, v))
 			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
-			rgb[i] = uint8(math.Round(v*255))
+			rgb[i] = rasterColorByte(v)
 		}
 	}
 	if fields[0] == "prophoto-rgb" {
@@ -627,7 +627,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 	if alpha != "" {
 		var err error
 		if alpha == "none" { alpha = "0" }
-		a, err = parseRasterAlpha(alpha)
+		a, err = parseRasterColorFunctionAlpha(alpha)
 		if err != nil {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
 		}
