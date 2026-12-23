@@ -17227,3 +17227,16 @@ Implementation progress: test expectation corrected; validation pending. At thes
 
 Implementation progress: adds 4,428 ownership combinations over 41 exponent scales, three points per shared edge, and all independent vertex orderings. Unlike the square fixtures, the shared edge is sloped, so the regression also exercises the top-left direction predicate for non-horizontal, non-vertical boundaries.
 
+## Stage 2354 — Verify sloped shared-edge ownership at translated ULP scales (2026-12-24)
+
+- [x] Add translated sloped-triangle pairs centered at positive and negative powers of two.
+- [x] Express triangle vertices and strict-interior shared-edge samples as exact local ULP increments.
+- [x] Sweep exponents from -500 through 500 in deterministic steps of 25.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Assert exactly one owner for each of three strict-interior shared-edge samples at every translated scale.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: adds 8,856 ownership combinations across 82 positive/negative translated exponent fixtures. This complements Stage 2353's origin-centered exponent sweep by testing cancellation-sensitive coordinates near large positive and negative offsets, with geometry sized in representable ULP steps. Stage 2353 remains implemented but awaits its own user-local verification.
+
