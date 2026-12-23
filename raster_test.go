@@ -4213,3 +4213,27 @@ func TestRasterizeBorderCornerDegenerateTrianglesPaintNothing(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterizeBorderCornerTransparentColorLeavesExistingPixels(t *testing.T) {
+	for _, clip := range []Rect{{}, {X: 1, Y: 1, Width: 2, Height: 2}} {
+		base := PaintCommand{Kind: PaintBackground, Rect: Rect{Width: 4, Height: 4}, Color: "blue"}
+		list := &DisplayList{Viewport: Rect{Width: 4, Height: 4}, Items: []PaintCommand{base}}
+		want, err := RasterizeDisplayList(list)
+		if err != nil {
+			t.Fatal(err)
+		}
+		list.Items = append(list.Items, PaintCommand{
+			Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
+			ClipRect: clip, Color: "rgba(255, 0, 0, 0)", BorderStyle: "solid",
+			BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
+		})
+		got, err := RasterizeDisplayList(list)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got.Pix, want.Pix) {
+			t.Errorf("transparent corner changed existing pixels with clip %#v", clip)
+		}
+	}
+}
