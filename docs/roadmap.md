@@ -16104,3 +16104,11 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Progress:** Fix committed; local validation pending.
+
+
+# Stage 1940 — Go 1.23-compatible exact resolution exponent parsing (2026-12-23)
+
+- [x] Parse CSS resolution decimal exponents manually into exact rationals rather than relying on toolchain-dependent `big.Rat.SetString` exponent handling.
+- [x] Keep the accepted exponent window [-400, 400].
+- [ ] Await user local test output; no Go tests run remotely.
+- [x] Ignore CI completely.
