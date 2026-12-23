@@ -16536,3 +16536,9 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Validate new regressions locally.
 - [ ] Add quadratic contour and full page screenshot integration coverage.
 - [x] Keep tests in existing font_test.go; work on main, ignore CI.
+
+## Raster build fix
+
+- [x] Fix missing closing parenthesis in font_raster.go bounds construction (line 74).
+- [ ] User-local full-suite validation after fix.
+- [ ] Continue quadratic contour and page screenshot integration coverage after validation.
