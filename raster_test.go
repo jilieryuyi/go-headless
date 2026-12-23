@@ -10545,3 +10545,50 @@ func TestRasterTriangleContainsTopLeftRejectsNonFiniteCoordinates(t *testing.T) 
 		}
 	}
 }
+
+
+// TestRasterTriangleEdgeIsAntisymmetricAcrossExtremeFiniteScales verifies
+// endpoint reversal preserves exact determinant sign even when float64
+// subtraction or multiplication overflows or underflows.
+func TestRasterTriangleEdgeIsAntisymmetricAcrossExtremeFiniteScales(t *testing.T) {
+	minSubnormal := math.SmallestNonzeroFloat64
+	cases := []struct {
+		name string
+		a, b, p PaintPoint
+	}{
+		{
+			name: "opposite-huge-endpoints-overflow-delta",
+			a: PaintPoint{X: -1e308, Y: 0},
+			b: PaintPoint{X: 1e308, Y: 0},
+			p: PaintPoint{X: 0, Y: 1},
+		},
+		{
+			name: "subnormal-products-underflow",
+			a: PaintPoint{X: 0, Y: 0},
+			b: PaintPoint{X: 2 * minSubnormal, Y: 0},
+			p: PaintPoint{X: minSubnormal, Y: minSubnormal},
+		},
+		{
+			name: "large-translated-near-collinear",
+			a: PaintPoint{X: 1e150, Y: 1e150},
+			b: PaintPoint{X: math.Nextafter(1e150, math.Inf(1)), Y: math.Nextafter(1e150, math.Inf(1))},
+			p: PaintPoint{X: 1e150, Y: math.Nextafter(1e150, math.Inf(1))},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			want := rasterTriangleExactEdgeSign(tc.a, tc.b, tc.p.X, tc.p.Y)
+			forward := rasterTriangleEdge(tc.a, tc.b, tc.p.X, tc.p.Y)
+			reverse := rasterTriangleEdge(tc.b, tc.a, tc.p.X, tc.p.Y)
+			if math.IsNaN(forward) || math.IsNaN(reverse) {
+				t.Fatalf("finite inputs produced NaN edge values: forward=%v reverse=%v", forward, reverse)
+			}
+			if math.Signbit(forward) != math.Signbit(want) && forward != 0 {
+				t.Errorf("forward edge sign = %g, exact sign = %g", forward, want)
+			}
+			if reverse != -forward {
+				t.Errorf("reversed edge value = %g, want exact opposite of %g", reverse, forward)
+			}
+		})
+	}
+}
