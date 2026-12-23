@@ -12,11 +12,8 @@ import (
 // geometry to text-only layout boxes. The caller supplies the font/shaping
 // backend; this package never estimates glyph widths.
 //
-// Boxes that contain block children are deliberately left without TextLines:
-// mixed inline/block flow requires line groups interleaved with block-flow
-// placement, which is not yet represented by LayoutBox. Their child boxes are
-// processed independently. A box with no block children may contain nested
-// inline elements and explicit <br> elements.
+// Inline text is grouped around represented block children. Leaf boxes also
+// retain their measured lines through TextLines for backwards compatibility.
 // InlineFlowGroup is a measured run of inline content between block-flow children.
 // Y is absolute in the layout viewport; line fragment X coordinates remain relative
 // to the containing block's content edge.
@@ -77,19 +74,16 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 		}
 	}
 	var pending []TextRun
-	var pendingNodes int
 	var groups []InlineFlowGroup
 	insertedHeight := 0.0
 	var previousBlock *LayoutBox
 	flush := func() error {
 		if len(pending) == 0 {
-			pendingNodes = 0
 			return nil
 		}
 		items := FormatTextRuns(pending)
 		if len(items) == 0 {
 			pending = nil
-			pendingNodes = 0
 			return nil
 		}
 		if box.Content.Width <= 0 {
@@ -108,14 +102,15 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 		if previousBlock != nil {
 			y = previousBlock.Content.Y + previousBlock.Content.Height
 		}
-		y += insertedHeight
+		if previousBlock == nil {
+			y += insertedHeight
+		}
 		for i := range lines {
 			lines[i].Y += y
 		}
 		groups = append(groups, InlineFlowGroup{Y: y, Height: height, Lines: lines})
 		insertedHeight += height
 		pending = nil
-		pendingNodes = 0
 		return nil
 	}
 	for _, child := range children {
@@ -125,7 +120,6 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 				visibility := strings.ToLower(strings.TrimSpace(style["visibility"]))
 				if visibility != "hidden" && visibility != "collapse" {
 					pending = append(pending, TextRun{Text: child.Data, Style: textStyleFromComputed(style)})
-					pendingNodes++
 				}
 			}
 			continue
@@ -162,6 +156,10 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 		return nil
 	}
 	box.InlineGroups = groups
+	if len(box.Children) == 0 && len(groups) == 1 {
+		// Preserve the original leaf-box API while exposing the richer group model.
+		box.TextLines = groups[0].Lines
+	}
 	// Text groups occupy normal-flow height. Add their measured contribution
 	// before the parent's min/max-height constraints have already been applied
 	// by the block layout pass; this post-layout adjustment is intentionally
