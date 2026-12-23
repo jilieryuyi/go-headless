@@ -16794,3 +16794,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Keep the integration regression in `display_list_test.go`.
 - [ ] User-local full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
+
+
+### Stage 2139 — Validate CSS background-attachment value lists
+
+- [x] Accept `scroll`, `fixed`, and `local` as individual attachment values.
+- [x] Validate comma-separated per-layer lists and reject invalid/empty components.
+- [x] Add parser and grammar coverage to the existing CSS test file.
+- [ ] User-local full-suite verification pending.
+- [x] Direct `main`; ignore CI results.
