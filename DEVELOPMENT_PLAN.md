@@ -14444,3 +14444,16 @@ Implementation commit: `1da760f` (test expectation correction). Production round
 - [x] Work directly on `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2137 — CSS background-attachment fixed positioning (2026-12-23)
+
+- [x] Add the CSS initial value `background-attachment: scroll`.
+- [x] Resolve per-layer `background-attachment` values using the same comma-list repetition as other background layer properties.
+- [x] For `fixed`, use the viewport as the image positioning area while preserving the element's `background-clip` as the paint clip.
+- [x] Keep default/explicit `scroll` positioning element-relative; document `local` as a scroll-container follow-up because scroll offsets are not represented yet.
+- [x] Add grouped display-list and raster-pixel regressions to the existing `display_list_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
