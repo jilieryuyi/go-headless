@@ -76,3 +76,16 @@ The redundant duplicate case named `escaped media type helper retains escape ter
 The user reported the full local suite passing after the whitespace-test correction. The next conformance gap is CSS escape handling in discrete media features: the evaluator decoded a feature name but left the value side of `name: value` untouched. This could reject valid escaped spellings such as `(prefers-color-scheme: l\\69 ght)` even though CSS identifiers permit escapes.
 
 Implementation: normalize both the feature name and the keyword value with the existing `decodeCSSIdentifier` helper in both syntax validation and matching. Added grouped regression coverage in the existing `page_pipeline_test.go` for escaped feature names, matching and nonmatching preference values, color-gamut, dynamic-range, and an escaped invalid keyword. The new tests await the user's local full-suite result.
+
+
+## Follow-up — ASCII case normalization after CSS escape decoding
+
+The user's latest full-suite report confirms the discrete-feature escape implementation passes. A source audit found one remaining conformance edge: the helper decoded escaped identifiers after the original source had been lowercased, but did not lowercase the decoded result. CSS media feature names and keyword values are ASCII case-insensitive, so escapes that decode to uppercase ASCII (for example, an escaped uppercase L in Light) must normalize identically to literal uppercase spellings.
+
+- [x] Normalize both decoded feature names and decoded keyword values to lowercase in the shared helper used by syntax validation and matching.
+- [x] Add uppercase-ASCII escape regressions to the existing TestCSSViewportEscapedMediaFeatureIdentifiersAndValues table in page_pipeline_test.go.
+- [ ] Await the user's next local focused/full test result; no Go tests were executed in this editing session.
+- [x] Keep tests grouped in the existing file; no new test file.
+- [x] Work directly on main; ignore CI completely.
+
+**Progress:** implementation 100%; regression coverage 100%; local validation pending.
