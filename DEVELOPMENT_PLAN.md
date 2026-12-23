@@ -8155,9 +8155,32 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ensure unknown features and invalid orientation values do not become matches through negation.
 - [x] Ensure unavailable viewport dimensions remain fail-closed under feature-level negation.
 - [x] Reuse the existing `TestCSSViewportMediaQueryClauseListsAndBooleanComposition` table; no new test file.
-- [ ] Await user-local focused and full-suite verification.
-- Implementation review: current evaluator already contains the standalone feature-negation path; this stage adds targeted regression coverage without changing production behavior.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
+
+### Stage 1767 — CSS media feature negation after comment removal (2026-12-23)
+
+- [x] Reproduce the token-boundary case where a CSS comment appears between feature-level `not` and its parenthesized feature.
+- [x] Recognize `not/**/(...)` after CSS comment removal without requiring a whitespace character that no longer exists.
+- [x] Cover matching and non-matching viewport conditions, invalid feature values, unavailable dimensions, comma-list continuation, and rejection of feature-level negation combined with top-level `and`.
+- [x] Add cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification; no tests were run in this editing session.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+ -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
 
 PowerShell verification:
 
