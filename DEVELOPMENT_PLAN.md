@@ -13082,10 +13082,11 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add valid CSS decimal-number syntax coverage using explicit plus signs, leading-dot decimals, and exponent notation.
 - [x] Verify equivalent normalized percentage values across all nine supported color() spaces, including alpha.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] Fix the user-reported compile error by removing an unused local variable in the preceding Stage 2055 regression test.
 - [ ] Await user-local focused and full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression tests committed; Go tests were not executed remotely. CI intentionally ignored.
+**Validation:** Regression tests committed; the user-reported build error was traced to and fixed in `TestParseRasterColorFunctionMissingComponentsAcrossSpaces`. Go tests were not executed remotely. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
