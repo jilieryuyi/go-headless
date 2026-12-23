@@ -2186,7 +2186,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	// forms still fail closed when their runtime dimension is unavailable.
 	reversedLengthRange := len(rangeFields) == 3 &&
 		cssViewportRangeLengthFeature(rangeFields[2])
-	if !reversedLengthRange && !cssViewportFeatureValueAvailable(raw, width, height) {
+	reversedNegativeLowerBoundChain := len(rangeFields) == 5 &&
+		cssViewportRangeLengthFeature(rangeFields[2]) &&
+		strings.HasPrefix(rangeFields[0], "-")
+	if !reversedLengthRange && !reversedNegativeLowerBoundChain &&
+		!cssViewportFeatureValueAvailable(raw, width, height) {
 		return false
 	}
 	// Keep ordinary whitespace-delimited length comparisons on a direct path.
