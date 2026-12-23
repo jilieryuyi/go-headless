@@ -1494,6 +1494,36 @@ func cssViewportIntegerRangeCanEvaluate(fields []string) bool {
 // position of range expressions. Its tokenizer keeps the optional whitespace
 // terminator of a hexadecimal escape attached to the identifier token.
 func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
+	// In a chained range, the feature identifier is the text between the
+	// two comparison operators. Decode that span before whitespace tokenizing:
+	// the optional whitespace after a hexadecimal escape (for example,
+	// "\\72 esolution") terminates the escape but remains inside the identifier.
+	firstOperator := strings.IndexAny(raw, "<>=")
+	if firstOperator >= 0 {
+		firstOperatorEnd := firstOperator + 1
+		if firstOperatorEnd < len(raw) && raw[firstOperatorEnd] == '=' {
+			firstOperatorEnd++
+		}
+		relativeSecondOperator := strings.IndexAny(raw[firstOperatorEnd:], "<>=")
+		if relativeSecondOperator >= 0 {
+			secondOperator := firstOperatorEnd + relativeSecondOperator
+			featureStart := firstOperatorEnd
+			for featureStart < secondOperator && isCSSMediaWhitespace(raw[featureStart]) {
+				featureStart++
+			}
+			featureEnd := secondOperator
+			for featureEnd > featureStart && isCSSMediaWhitespace(raw[featureEnd-1]) {
+				featureEnd--
+			}
+			feature := raw[featureStart:featureEnd]
+			if strings.Contains(feature, "\\\\") {
+				if decoded, ok := decodeCSSIdentifier(feature); ok {
+					raw = raw[:featureStart] + strings.ToLower(decoded) + raw[featureEnd:]
+				}
+			}
+		}
+	}
+	tokens := make([]string, 0, 5)
 	tokens := make([]string, 0, 5)
 	for i := 0; i < len(raw); {
 		if isCSSMediaWhitespace(raw[i]) {
