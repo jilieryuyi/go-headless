@@ -12778,13 +12778,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add below/at/above threshold samples for the ProPhoto RGB linear/power transfer curve.
 - [x] Verify neutral-channel preservation and monotonic, continuous 8-bit output around both thresholds.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
-- [ ] Await user-local full-suite validation.
+- [x] User reported the complete local Go test suite passed.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression cases committed. No Go tests were executed remotely; user-local focused and full-suite validation pending.
+**Validation:** User-local full-suite validation passed. No remote Go tests executed.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterWideGamutTransferCurveBoundaries$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2039 — Adobe RGB transfer-curve reference regressions (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2038.
+- [x] Add neutral Adobe RGB reference samples at 10%, 25%, 50%, 75%, and 99% encoded channel values.
+- [x] Verify the 563/256 transfer exponent produces the expected encoded sRGB byte values and preserves neutral-channel equality.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed. No Go tests were executed remotely; user-local full-suite validation pending.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterAdobeRGBGammaReferenceSamples$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
