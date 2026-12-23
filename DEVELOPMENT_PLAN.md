@@ -11575,7 +11575,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Ignore all CI results; work directly on `main`.
 
-**Validation:** Regression cases committed; local verification pending.
+**Validation:** Full local test suite passed (user-reported).
 
 ```powershell
 go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
@@ -11587,6 +11587,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add feature-first and value-first comparison pairs for negative zero across strict and inclusive operators.
 - [x] Add feature-first and value-first comparison pairs for a representable negative subnormal bound.
 - [x] Assert both operand orders preserve the same match result through the existing range-comparison table.
+- [x] Reuse `TestCSSViewportRangeComparisonOperandOrder` in `page_pipeline_test.go`; add no test file and make no production changes.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local verification pending.
+
+```powershell
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1965 — Extend signed-zero operand parity to resolution features (2026-12-23)
+
+- [x] Add resolution feature-first and value-first comparison pairs for negative zero.
+- [x] Add equivalent operand-order pairs for representable negative subnormal resolution bounds.
+- [x] Cover strict and inclusive boundary semantics without changing resolution conversion behavior.
 - [x] Reuse `TestCSSViewportRangeComparisonOperandOrder` in `page_pipeline_test.go`; add no test file and make no production changes.
 - [ ] Await user-local focused and full-suite verification for this stage.
 - [x] Ignore all CI results; work directly on `main`.
