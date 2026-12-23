@@ -327,10 +327,16 @@ func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, kee
 	intersection := func(from, to PaintPoint) PaintPoint {
 		fromValue, toValue := coordinate(from), coordinate(to)
 		t := (boundary - fromValue) / (toValue - fromValue)
-		return PaintPoint{
-			X: from.X + (to.X-from.X)*t,
-			Y: from.Y + (to.Y-from.Y)*t,
+		// Interpolate the unconstrained coordinate with convex weights. This
+		// avoids overflowing (to-from) for finite endpoints with large opposite
+		// signs, while assigning the clipped coordinate exactly to its plane.
+		other := func(fromValue, toValue float64) float64 {
+			return fromValue*(1-t) + toValue*t
 		}
+		if axis == 0 {
+			return PaintPoint{X: boundary, Y: other(from.Y, to.Y)}
+		}
+		return PaintPoint{X: other(from.X, to.X), Y: boundary}
 	}
 	result := make([]PaintPoint, 0, len(polygon)+1)
 	previous := polygon[len(polygon)-1]
