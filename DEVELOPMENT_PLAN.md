@@ -6383,3 +6383,21 @@ go test . -run '^TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandl
 go test . -run '^(TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler|TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1663 — Parent cancellation during completion-triggered wake handler (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1662 validation | Complete | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. No repeat run. |
+| Audit completion apply-to-wake transition | Complete | 100% | A successfully applied host completion invokes the wake handler in a distinct branch from an ordinary wake notification. Cancellation while that callback is in flight must still wait for callback return before owner shutdown and cleanup. |
+| Add grouped completion-wake lifecycle regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler` to `page_test.go`. It waits until completion apply has triggered the wake handler, cancels the parent, verifies cleanup/owner completion remain pending, releases the callback, and checks apply/wake/discard/cleanup counts. No production change or new test file. |
+| Validate focused and full suite | Pending user local run | 0% validation | Repeat the new test, run adjacent completion/wake cancellation tests, then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main` changes; grouped tests; no CI inspection. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler$' -count=100 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler|TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions|TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
