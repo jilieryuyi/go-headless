@@ -1934,6 +1934,51 @@ func TestCSSViewportDevicePostureMediaFeature(t *testing.T) {
 	}
 }
 
+func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
+		{"(horizontal-viewport-segments: 1)", true, true},
+		{"(vertical-viewport-segments: 1)", true, true},
+		{"(HORIZONTAL-VIEWPORT-SEGMENTS: 1)", true, true},
+		{"(horizontal-viewport-segments: 2)", true, false},
+		{"(vertical-viewport-segments: 2)", true, false},
+		{"(horizontal-viewport-segments)", true, true},
+		{"(vertical-viewport-segments)", true, true},
+		{"(min-horizontal-viewport-segments: 1)", true, true},
+		{"(max-vertical-viewport-segments: 1)", true, true},
+		{"(horizontal-viewport-segments: 1.5)", false, false},
+		{"(horizontal-viewport-segments: -1)", false, false},
+		{"(horizontal-viewport-segments: invalid)", false, false},
+		{"(min-horizontal-viewport-segments: 1.5)", false, false},
+		{"(horizontal-viewport-segments = 1)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"(horizontal-viewport-segments >= 1)", true},
+		{"(vertical-viewport-segments < 2)", true},
+		{"(horizontal-viewport-segments > 1)", false},
+		{"(vertical-viewport-segments <= 0)", false},
+		{"not (horizontal-viewport-segments: 2)", true},
+		{"not (vertical-viewport-segments: 1)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	for _, tc := range []struct {
 		media string
