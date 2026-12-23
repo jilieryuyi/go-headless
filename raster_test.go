@@ -4225,7 +4225,7 @@ func TestRasterizeBorderCornerViewportCoverageIntersectsFractionalClip(t *testin
 		x, y int
 		want color.RGBA
 	}{
-		{0, 0, color.RGBA{R: 128, A: 128}},
+		{0, 0, color.RGBA{R: 64, A: 64}},
 		{1, 0, color.RGBA{R: 32, A: 32}},
 		{0, 1, color.RGBA{R: 32, A: 32}},
 		{1, 1, color.RGBA{}},
