@@ -733,9 +733,8 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 			mediaType = strings.TrimSpace(parts[0])
 			parts = parts[1:]
 		}
-		// Only the standardized media types are recognized by this bounded
-		// evaluator. An unknown type makes the query invalid; in particular,
-		// a leading "not" must not turn an invalid type into a match.
+		// Accept standardized media types and their deprecated aliases; an unknown
+		// type is invalid and must not become a match through query-level "not".
 		if !isCSSMediaType(mediaType) {
 			continue
 		}
