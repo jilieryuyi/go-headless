@@ -13192,13 +13192,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add paired D65 and Bradford-adapted D50 XYZ values for a green-heavy asymmetric sRGB sample (128, 200, 40).
 - [x] Verify both reference-white representations produce identical opaque sRGB output.
 - [x] Keep regression coverage in the existing raster_test.go and existing XYZ chromatic sample test; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression cases committed. Go tests were not executed remotely. CI intentionally ignored.
+**Validation:** User-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterXYZD50D65EquivalentChromaticSample$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2063 — CSS XYZ D50/D65 percentage chromatic samples and alpha (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2062.
+- [x] Add paired D65 and D50 percentage-channel inputs for the same chromatic XYZ sample.
+- [x] Verify percentage normalization preserves the equivalent sRGB result and percentage alpha rounds to the expected byte value.
+- [x] Keep the regression in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression case committed. Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZD50D65PercentageChromaticSample$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
