@@ -124,3 +124,21 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  if o.Contours[0][1]!=o.Contours[1][0]||o.Contours[1][1]!=(GlyphPoint{50,0,true}){t.Fatalf("points=%+v",o.Contours)}
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted invalid attachment")}
 }
+
+func TestFontLegacyKerning(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],4)
+ kern:=make([]byte,24);binary.BigEndian.PutUint16(kern[2:],1)
+ binary.BigEndian.PutUint16(kern[6:],20);binary.BigEndian.PutUint16(kern[8:],1)
+ binary.BigEndian.PutUint16(kern[10:],1)
+ binary.BigEndian.PutUint16(kern[18:],1);binary.BigEndian.PutUint16(kern[20:],2)
+ binary.BigEndian.PutUint16(kern[22:],uint16(65506))
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"kern",kern}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ for _,tc:=range []struct{l,r uint16;want int}{{1,2,-30},{2,1,0},{0,0,0}} {
+  got,err:=f.Kerning(tc.l,tc.r);if err!=nil||got!=tc.want{t.Fatalf("pair %d,%d: got %d err %v",tc.l,tc.r,got,err)}
+ }
+ if _,err:=f.Kerning(4,0);err==nil{t.Fatal("accepted invalid glyph")}
+}
