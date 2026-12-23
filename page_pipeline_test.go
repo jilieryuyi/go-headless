@@ -3031,6 +3031,10 @@ func TestCSSViewportNegativeLowerBoundRangeChains(t *testing.T) {
 		{"max-height alias outside lower bound", "(700px > max-height > 650px)", 800, 600, true, false},
 		{"zero width inclusive upper boundary", "(-1px < width <= 0px)", 0, 600, true, true},
 		{"zero height inclusive upper boundary", "(-1px < height <= 0px)", 800, 0, true, true},
+		{"zero width descending negative lower bound", "(900px > width > -1px)", 0, 600, true, true},
+		{"zero height descending negative lower bound", "(700px > height > -1px)", 800, 0, true, true},
+		{"zero width descending inclusive negative lower bound", "(900px >= width >= -0px)", 0, 600, true, true},
+		{"zero height descending inclusive negative lower bound", "(700px >= height >= -0px)", 800, 0, true, true},
 		{"width outside upper boundary", "(-1px < width < 700px)", 800, 600, true, false},
 		{"height outside upper boundary", "(-1px < height < 500px)", 800, 600, true, false},
 	} {
