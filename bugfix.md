@@ -6080,3 +6080,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` constructs positive and negative midpoints between adjacent float64 values and checks that conversion chooses the even endpoint. Both polygon traversal directions are covered in the existing `raster_test.go`.
 - **Status:** Regression committed directly to `main`; user confirmed full-suite validation passed.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2121 — Subnormal exact-intersection halfway rounding coverage
+
+- **Gap:** The ties-to-even regression covered normal values near ±1 but did not exercise halfway conversion at the subnormal boundary.
+- **Coverage:** Extended `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` with positive and negative midpoint cases between the first and second subnormal values. Both polygon traversal directions remain covered.
+- **Status:** Test change committed directly to `main`; user-local full-suite validation pending.
+- **CI:** Ignored completely.
