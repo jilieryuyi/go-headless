@@ -1430,18 +1430,17 @@ func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
 		{"print, (unknown-feature: value, screen)", false},
 		{"screen and (min-width: 600px)", false},
 		{"only screen and (min-width: 600px)", false}, {"print", false},
-	} {
-		if got := stylesheetMediaApplies(tc.media); got != tc.want {
-			t.Errorf("stylesheetMediaApplies(%q) = %v, want %v", tc.media, got, tc.want)
-		}
-	} 
 		{"SCREEN", true}, {"ScReEn", true}, {"ALL", true},
 		{"ONLY SCREEN", true}, {"ONLY PRINT", false},
 		{"NOT PRINT", true}, {"NOT SCREEN", false},
 		{"NOT SCREEN AND (MIN-WIDTH: 900PX)", true},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", false},
 		{"PRINT, ONLY SCREEN", true},
-
+	} {
+		if got := stylesheetMediaApplies(tc.media); got != tc.want {
+			t.Errorf("stylesheetMediaApplies(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
 }
 
 
