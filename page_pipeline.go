@@ -804,6 +804,15 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 						end := operatorStart + len(operator)
 						if end <= len(raw) && strings.EqualFold(raw[operatorStart:end], operator) &&
 							(end == len(raw) || !isCSSMediaIdentifierContinuation(raw[end]) && raw[end] != '\\') {
+							// A recognized escaped media type followed directly by
+							// "and(" or "or(" is malformed: comments cannot supply
+							// the whitespace required after a logical operator.
+							if end < len(raw) && raw[end] == '(' {
+								decodedMediaType, validEscape := decodeCSSIdentifier(mediaTypeToken)
+								if validEscape && isCSSMediaType(strings.ToLower(decodedMediaType)) {
+									return false
+								}
+							}
 							joinedEscapedIdentifierOperator = true
 							i = end - 1
 							break
