@@ -251,7 +251,10 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			coverage := 0
-			if viewportClipped {
+			if clipActive || viewportClipped {
+				// Route every clipped pixel through geometric intersection.
+				// The sample-based fast paths can otherwise miss clip bounds
+				// when an integer-aligned triangle and clip appear non-fractional.
 				area := rasterTrianglePixelIntersectionArea(a, b, c, x, y, command.ClipRect, clipActive)
 				coverage = int(math.Round(area * float64(samplesPerAxis*samplesPerAxis)))
 			} else if fractional {
