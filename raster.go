@@ -289,7 +289,11 @@ func parseRasterHSL(s string) (color.RGBA, error) {
 		if len(channels) != expected {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
 		}
-		if isHSLA { alpha = strings.TrimSpace(channels[3]); channels = channels[:3] }
+		if isHSLA {
+			alpha = strings.TrimSpace(channels[3])
+			if alpha == "" { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+			channels = channels[:3]
+		}
 	} else {
 		if slash := strings.IndexByte(body, '/'); slash >= 0 {
 			alpha = strings.TrimSpace(body[slash+1:])
