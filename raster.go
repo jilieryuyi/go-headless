@@ -460,7 +460,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 	}
 	fields := strings.Fields(body)
-	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3" && fields[0] != "a98-rgb" && fields[0] != "prophoto-rgb") {
+	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3" && fields[0] != "a98-rgb" && fields[0] != "prophoto-rgb" && fields[0] != "rec2020") {
 		return color.RGBA{}, fmt.Errorf("unsupported or invalid CSS color %q", s)
 	}
 	linear := fields[0] == "srgb-linear"
@@ -481,6 +481,23 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 		channels[i] = n
 		rgb[i] = uint8(math.Round(n * 255))
+	}
+	if fields[0] == "rec2020" {
+		// BT.2020 uses the inverse camera transfer function and D65 primaries.
+		for i, v := range channels {
+			if v < 0.0812428582986352 { channels[i] = v/4.5 } else { channels[i] = math.Pow((v+0.09929682680944)/1.09929682680944, 1/0.45) }
+		}
+		r, g, b := channels[0], channels[1], channels[2]
+		linearRGB := [3]float64{
+			1.66049100*r-0.58764114*g-0.07284986*b,
+			-0.12455047*r+1.13289990*g-0.00834942*b,
+			-0.01815076*r-0.10057890*g+1.11872966*b,
+		}
+		for i, v := range linearRGB {
+			v = math.Max(0, math.Min(1, v))
+			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
+			rgb[i] = uint8(math.Round(v*255))
+		}
 	}
 	if fields[0] == "prophoto-rgb" {
 		// ProPhoto RGB uses a D50 white point and a 1.8 transfer curve.
