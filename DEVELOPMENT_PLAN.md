@@ -14143,7 +14143,8 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Composite transparent raster pixels over white before encoding because JPEG has no alpha channel.
 - [x] Add grouped tests to the existing raster_test.go for JPEG decoding, output dimensions, quality boundaries, and transparent-pixel flattening.
 - [ ] Await user-local focused and full-suite Go test verification.
-- [ ] Follow up with page-level JPEG screenshot integration and configured output-format dispatch.
+- [x] Add Page.ScreenshotJPEG and Page.ScreenshotJPEGWithText using the page's configured JPEG quality.
+- [ ] Add page-level screenshot integration tests and configured output-format dispatch.
 - [x] Work directly on main; ignore all CI results.
 
 Validation: Implementation and regression tests committed; user-local execution pending. CI intentionally ignored.
