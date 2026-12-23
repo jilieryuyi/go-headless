@@ -9586,3 +9586,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1843 — Verify range comparison operand order across feature families (2026-12-23)
+
+- [x] Cover feature-first and value-first equality for aspect-ratio, resolution, color, and viewport-segment features.
+- [x] Cover reversed comparison direction for greater-than and less-than forms.
+- [x] Cover inclusive comparison boundaries and valid non-matching values.
+- [x] Exercise syntax validation, feature matching, and stylesheet integration.
+- [x] Keep all regression cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
