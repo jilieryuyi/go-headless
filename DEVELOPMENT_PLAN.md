@@ -8104,12 +8104,28 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep `speech` non-matching in this screen-oriented renderer.
 - [x] Ensure `not speech` matches and `only speech` remains non-matching.
 - [x] Add cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; locally verified by user (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1764 — Recognize legacy CSS media type aliases (2026-12-23)
+
+- [x] Recognize the deprecated media types `aural`, `braille`, `embossed`, `handheld`, `projection`, `tty`, and `tv`.
+- [x] Keep legacy media types valid but non-matching for the screen-oriented renderer.
+- [x] Verify query-level negation matches valid legacy types and `only tv` remains non-matching.
+- [x] Add regression cases to the existing clause-list/boolean-composition test in `page_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaQueryClauseListsAndBooleanComposition$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
