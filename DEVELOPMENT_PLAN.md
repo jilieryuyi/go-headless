@@ -14162,7 +14162,7 @@ Commands:
 - [x] Add Page.ScreenshotWithText dispatch with explicit matching TextShaper and TextRasterizer.
 - [x] Return explicit errors for unsupported formats and nil page receivers.
 - [x] Group output-format dispatch and decode tests in existing raster_test.go.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reports full-suite Go test verification passed for the screenshot dispatch increment.
 - [ ] Add navigation-backed screenshot integration coverage and assess output quality/size.
 - [x] Work directly on main; ignore all CI results.
 
