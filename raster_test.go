@@ -8198,7 +8198,7 @@ func TestRasterExactClippedPolygonAreaHandlesExtremeFiniteCoordinates(t *testing
 				{axis: 1, boundary: 0, keepGreater: true},
 				{axis: 1, boundary: 1, keepGreater: false},
 			},
-			want: 0.5,
+			want: 1,
 		},
 		{
 			name: "subnormal triangle area rounds to zero",
