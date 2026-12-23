@@ -237,7 +237,7 @@ This complements Stage 1735's dashed-thickness coverage and the existing single-
 
 ### Stage 1737 — Verify fractional dotted alpha compositing over backgrounds
 
-**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+**Status: VERIFIED BY USER-REPORTED FULL-SUITE PASS.**
 
 - [x] Record the user's full-suite pass for Stage 1736; no rerun is needed.
 - [x] Add a fractional dotted-border fixture with half-alpha red over opaque blue.
@@ -248,6 +248,20 @@ This complements Stage 1735's dashed-thickness coverage and the existing single-
 - [x] Work directly on `main`; ignore CI results completely.
 
 The previous dotted regressions assert coverage on transparent output. This stage checks that fractional sample coverage is also composited correctly over an existing opaque paint layer.
+
+### Stage 1738 — Verify fractional dashed alpha compositing over backgrounds
+
+**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+
+- [x] Record the user's full-suite pass for Stage 1737; no rerun is needed.
+- [x] Add a fractional dashed-border fixture with half-alpha red over opaque blue.
+- [x] Assert exact partially covered pixel output from 4×4 subpixel sampling.
+- [x] Assert an uncovered pixel preserves the original background.
+- [x] Keep the regression in the existing `raster_test.go`; no new test file or production change.
+- [ ] User-local full-suite validation with `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore CI results completely.
+
+This pairs dashed-border compositing coverage with Stage 1737's dotted-border case, ensuring both patterned styles preserve source-over behavior over an existing opaque paint layer.
 
 ## Milestone 5 — JavaScript runtime
 
