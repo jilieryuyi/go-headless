@@ -470,6 +470,8 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 	for i, field := range fields[1:] {
 		// CSS color() permits percentages as well as normalized numbers.
 		number := field
+		// A missing component resolves to zero in a standalone raster color.
+		if number == "none" { number = "0" }
 		percent := strings.HasSuffix(number, "%")
 		if percent { number = strings.TrimSuffix(number, "%") }
 		n, err := strconv.ParseFloat(number, 64)
@@ -571,6 +573,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 	a := uint8(255)
 	if alpha != "" {
 		var err error
+		if alpha == "none" { alpha = "0" }
 		a, err = parseRasterAlpha(alpha)
 		if err != nil {
 			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
