@@ -657,3 +657,21 @@ func TestParseRasterColorNumberSyntax(t *testing.T) {
   t.Run(tc.input,func(t *testing.T){got,err:=parseRasterColor(tc.input);if err!=nil||got!=tc.want{t.Fatalf("got %v, %v; want %v",got,err,tc.want)}})
  }
 }
+
+func TestParseRasterLargeHueUnits(t *testing.T) {
+ for _, input := range []string{
+  "hsl(1e308turn 100% 50%)",
+  "hsl(-1e308turn 100% 50%)",
+  "hwb(1e308turn 0% 0%)",
+  "hsl(1e308rad 100% 50%)",
+  "hsl(1e308grad 100% 50%)",
+ } {
+  t.Run(input, func(t *testing.T) {
+   got, err := parseRasterColor(input)
+   if err != nil || got.A != 255 { t.Fatalf("got %v, %v", got, err) }
+   if input == "hsl(1e308turn 100% 50%)" || input == "hsl(-1e308turn 100% 50%)" || input == "hwb(1e308turn 0% 0%)" {
+    if got != (color.RGBA{R:255,A:255}) { t.Fatalf("got %v; want red",got) }
+   }
+  })
+ }
+}
