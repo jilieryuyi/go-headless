@@ -13539,3 +13539,100 @@ func TestNavigateDecodesAndPaintsLoadedBlockImage(t *testing.T) {
 	if got := color.RGBAModel.Convert(pixels.At(0,0)).(color.RGBA); got.R != 255 || got.G != 0 { t.Fatalf("first image pixel = %#v", got) }
 	if got := color.RGBAModel.Convert(pixels.At(1,0)).(color.RGBA); got.G != 255 || got.R != 0 { t.Fatalf("second image pixel = %#v", got) }
 }
+
+
+// TestNavigationRepresentativePageCorpus exercises a compact set of real
+// navigation fixtures through shared CSS/script/image loading and PNG output.
+// It deliberately keeps the corpus in this existing integration test file.
+func TestNavigationRepresentativePageCorpus(t *testing.T) {
+	var imageData bytes.Buffer
+	imageSource := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	imageSource.Set(0, 0, color.RGBA{R: 255, A: 255})
+	imageSource.Set(1, 0, color.RGBA{B: 255, A: 255})
+	if err := png.Encode(&imageData, imageSource); err != nil {
+		t.Fatal(err)
+	}
+
+	fixtures := []struct {
+		name  string
+		path  string
+		title string
+		body  string
+	}{
+		{name: "article", path: "/article", title: "Article fixture", body: `<main><article id="content"><h1>Article</h1><p>Representative article content.</p></article></main>`},
+		{name: "documentation", path: "/docs", title: "Documentation fixture", body: `<main><nav id="navigation">Contents</nav><section id="content"><h1>Guide</h1><p>Documentation section.</p></section></main>`},
+		{name: "landing page", path: "/landing", title: "Landing fixture", body: `<main><section id="hero"><h1>Welcome</h1><button id="action">Continue</button></section></main>`},
+		{name: "form", path: "/form", title: "Form fixture", body: `<main><form id="contact"><label for="email">Email</label><input id="email" type="email" value="person@example.test"><button id="submit">Send</button></form></main>`},
+		{name: "image-heavy", path: "/images", title: "Image fixture", body: `<main><img id="first" src="/one.png"><img id="second" src="/two.png"></main>`},
+	}
+
+	var stylesheetHits, scriptHits, imageHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/shared.css":
+			stylesheetHits.Add(1)
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, `html,body{margin:0} #panel{display:block;width:4px;height:3px;margin:0;background-color:#ff0000} main{display:block;margin:0}`)
+		case "/boot.js":
+			scriptHits.Add(1)
+			w.Header().Set("Content-Type", "application/javascript")
+			_, _ = io.WriteString(w, `document.documentElement.setAttribute("data-booted","yes")`)
+		case "/one.png", "/two.png":
+			imageHits.Add(1)
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write(imageData.Bytes())
+		default:
+			for _, fixture := range fixtures {
+				if r.URL.Path == fixture.path {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+					_, _ = fmt.Fprintf(w, `<!doctype html><html><head><title>%s</title><link rel="stylesheet" href="/shared.css"><script src="/boot.js"></script></head><body><div id="panel"></div>%s</body></html>`, fixture.title, fixture.body)
+					return
+				}
+			}
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithViewport(16, 12), WithOutputFormat(FormatPNG))
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			if err := page.Navigate(context.Background(), server.URL+fixture.path); err != nil {
+				t.Fatalf("Navigate: %v", err)
+			}
+			if got, err := page.Title(); err != nil || got != fixture.title {
+				t.Fatalf("Title() = %q, err = %v; want %q", got, err, fixture.title)
+			}
+			if got := page.Document().DocumentElement().GetAttributeValue("data-booted"); got != "yes" {
+				t.Fatalf("external script marker = %q, want yes", got)
+			}
+			if page.Document().QuerySelector("#panel") == nil {
+				t.Fatal("shared fixture panel is missing from committed DOM")
+			}
+			shot, err := page.Screenshot()
+			if err != nil { t.Fatalf("Screenshot: %v", err) }
+			decoded, err := png.Decode(bytes.NewReader(shot))
+			if err != nil { t.Fatalf("decode PNG screenshot: %v", err) }
+			if got := decoded.Bounds().Size(); got != image.Pt(16, 12) {
+				t.Fatalf("screenshot dimensions = %v, want 16x12", got)
+			}
+			if got := color.RGBAModel.Convert(decoded.At(0, 0)).(color.RGBA); got.R != 255 || got.G != 0 || got.B != 0 {
+				t.Fatalf("shared CSS panel pixel = %#v, want opaque red", got)
+			}
+		})
+	}
+	if got := stylesheetHits.Load(); got != int32(len(fixtures)) {
+		t.Fatalf("stylesheet requests = %d, want %d", got, len(fixtures))
+	}
+	if got := scriptHits.Load(); got != int32(len(fixtures)) {
+		t.Fatalf("external script requests = %d, want %d", got, len(fixtures))
+	}
+	if got := imageHits.Load(); got != 2 {
+		t.Fatalf("image resource requests = %d, want 2", got)
+	}
+}
