@@ -2341,6 +2341,12 @@ func TestCSSViewportVideoColorGamutMediaFeature(t *testing.T) {
 }
 
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
+	if got, ok := cssViewportRangeLength("-1px"); !ok || got != -1 {
+		t.Fatalf("cssViewportRangeLength(-1px) = %v, %v; want -1, true", got, ok)
+	}
+	if !cssViewportFeatureMatches("(-1px < width)", 800, 600) {
+		t.Fatal("reversed negative width range should match an 800px viewport")
+	}
 	for _, tc := range []struct {
 		media string
 		width, height int
