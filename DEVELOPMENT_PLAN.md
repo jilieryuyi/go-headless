@@ -14957,3 +14957,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2175 — Rasterize diagonal transitions at asymmetric solid border corners (2026-12-23)
+
+- [x] Add triangular paint commands for both adjoining side colors at all four corners.
+- [x] Split straight border strips from corner regions for four-sided solid borders.
+- [x] Rasterize triangle coverage using pixel-center tests and preserve alpha compositing.
+- [x] Add an asymmetric-width, four-color corner raster regression in the existing `display_list_test.go`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Keep non-solid or partially hidden border fallback unchanged.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
