@@ -19140,10 +19140,10 @@ func TestRasterTopLeftPositiveSixtySixThirdsDiagonalSharedEdgeOwnsExactSubnormal
 		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
 	}
 	first := [3]PaintPoint{
-		{X: -3, Y: -66}, {X: 3, Y: 66}, {X: 3, Y: -65},
+		{X: -3, Y: -66}, {X: 3, Y: 66}, {X: 3, Y: -66},
 	}
 	second := [3]PaintPoint{
-		{X: 3, Y: 65}, {X: -3, Y: -65}, {X: -3, Y: 65},
+		{X: 3, Y: 66}, {X: -3, Y: -66}, {X: -3, Y: 66},
 	}
 	tiny := math.SmallestNonzeroFloat64
 	samples := make([]PaintPoint, 0, 10)
