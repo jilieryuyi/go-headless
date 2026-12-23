@@ -7244,7 +7244,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify a second-level `../../tokens.css` import resolves against the nested stylesheet's normalized URL.
 - [x] Assert each redirected, nested, and leaf stylesheet is fetched exactly once and navigation commits.
 - [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; this stage is locally verified.
 - Purpose: protect URL dot-segment normalization at every recursive CSS import level, including when the first stylesheet changes origin through a redirect.
 - Production audit: `expandStylesheetImports` uses `resolveResourceURL` against each response's final URL; this regression locks down parent-directory traversal and embedded `.` segments across recursive imports.
 - Direct `main`; CI ignored.
@@ -7264,7 +7264,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify a nested relative import resolves against the protocol-relative stylesheet's directory and origin.
 - [x] Assert the protocol-relative stylesheet and nested stylesheet are each fetched exactly once and navigation commits.
 - [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; this stage is locally verified.
 - Purpose: protect network-path reference handling in CSS imports and ensure recursive URL bases follow the imported stylesheet's origin.
 - Production audit: `resolveResourceURL` resolves network-path references against the parent URL; `expandStylesheetImports` then uses each loaded stylesheet's final URL for nested imports.
 - Direct `main`; CI ignored.
@@ -7273,4 +7273,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs$' -count=50 -v -timeout 180s
+```
+
+
+### Stage 1706 — Resolve percent-encoded paths in recursive CSS imports (2026-12-23)
+
+- [x] Add a navigation regression importing a stylesheet whose path contains an encoded space (`theme%20dark.css`).
+- [x] Verify the request preserves the escaped path while the server observes the decoded path segment.
+- [x] Verify a nested relative import containing another encoded space (`color%20palette.css`) resolves against the imported stylesheet directory and preserves escaping.
+- [x] Assert both stylesheet requests occur exactly once and navigation commits.
+- [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: protect percent-encoding across URL resolution and recursive CSS import fetches, preventing accidental double-escaping or loss of escaped path data.
+- Production audit: `resolveResourceURL` and the resource loader must preserve URL escaping while deriving nested references from the parent stylesheet URL.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports$' -count=50 -v -timeout 180s
 ```
