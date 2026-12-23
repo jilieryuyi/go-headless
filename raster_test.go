@@ -3191,3 +3191,65 @@ func TestParseRasterPerceptualLightnessMonotonicity(t *testing.T) {
 	}
 }
 
+// TestParseRasterPerceptualChromaMonotonicity checks that increasing chroma
+// at fixed lightness and hue moves the rendered color monotonically farther
+// from its neutral counterpart while samples remain inside the sRGB gamut.
+func TestParseRasterPerceptualChromaMonotonicity(t *testing.T) {
+	toLinear := func(channel uint8) float64 {
+		v := float64(channel) / 255
+		if v <= 0.04045 {
+			return v / 12.92
+		}
+		return math.Pow((v+0.055)/1.055, 2.4)
+	}
+	for _, tc := range []struct {
+		name string
+		format string
+		neutral string
+		chromas []float64
+	}{
+		{
+			name: "LCH",
+			format: "lch(65 %.4f 37deg)",
+			neutral: "lab(65 0 0)",
+			chromas: []float64{0, 2, 4, 6, 8, 10, 12, 14, 16, 18},
+		},
+		{
+			name: "OKLCH",
+			format: "oklch(0.68 %.5f 217deg)",
+			neutral: "oklab(0.68 0 0)",
+			chromas: []float64{0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			neutral, err := parseRasterColor(tc.neutral)
+			if err != nil {
+				t.Fatalf("parse neutral %q: %v", tc.neutral, err)
+			}
+			base := [3]float64{toLinear(neutral.R), toLinear(neutral.G), toLinear(neutral.B)}
+			previous := -1.0
+			for _, chroma := range tc.chromas {
+				input := fmt.Sprintf(tc.format, chroma)
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				channels := [3]float64{toLinear(got.R), toLinear(got.G), toLinear(got.B)}
+				distanceSquared := 0.0
+				for i := range channels {
+					delta := channels[i] - base[i]
+					distanceSquared += delta * delta
+				}
+				if distanceSquared+1e-10 < previous {
+					t.Errorf("linear RGB distance from neutral decreased at %q: %.8f after %.8f (RGB %#v)",
+						input, distanceSquared, previous, got)
+				}
+				if got.A != 255 {
+					t.Errorf("opaque input %q produced alpha %d, want 255", input, got.A)
+				}
+				previous = distanceSquared
+			}
+		})
+	}
+}
+
