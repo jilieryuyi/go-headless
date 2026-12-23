@@ -10443,8 +10443,10 @@ func TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic(t *testing.T) {
 
 func TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion(t *testing.T) {
 	var wakeCalls atomic.Int32
+	wakeObserved := make(chan struct{}, 2)
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 67, nil, func(*headlessjs.Runtime) {
 		wakeCalls.Add(1)
+		wakeObserved <- struct{}{}
 		panic("completion wake sentinel")
 	})
 	if err != nil {
@@ -10508,6 +10510,15 @@ func TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion(t *t
 		case <-signal:
 		case <-time.After(time.Second):
 			t.Fatalf("completion %d was not applied after wake-handler panic", i+1)
+		}
+	}
+	// Completion apply signals before the owner invokes the wake handler.
+	// Synchronize with both callbacks instead of racing the second checkpoint.
+	for i := 0; i < 2; i++ {
+		select {
+		case <-wakeObserved:
+		case <-time.After(time.Second):
+			t.Fatalf("wake-handler call %d did not occur", i+1)
 		}
 	}
 
