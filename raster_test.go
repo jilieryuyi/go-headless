@@ -6255,3 +6255,27 @@ func TestRasterTrianglePixelIntersectionAreaWithClipIsWindingInvariant(t *testin
 		}
 	}
 }
+
+
+// TestRasterTrianglePixelIntersectionAreaIsAdditiveAcrossPixelBoundaries
+// verifies that per-pixel clipped areas conserve the total geometric area.
+func TestRasterTrianglePixelIntersectionAreaIsAdditiveAcrossPixelBoundaries(t *testing.T) {
+	triangle := [3]PaintPoint{
+		{X: -1, Y: -1},
+		{X: 3, Y: -1},
+		{X: -1, Y: 3},
+	}
+	clip := Rect{X: 0.25, Y: 0.25, Width: 1.5, Height: 1.5}
+	total := 0.0
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			total += rasterTrianglePixelIntersectionArea(
+				triangle[0], triangle[1], triangle[2], x, y, clip, true,
+			)
+		}
+	}
+	const want = 1.125
+	if math.Abs(total-want) > 1e-12 {
+		t.Fatalf("sum of per-pixel clipped areas = %.16g, want %.16g", total, want)
+	}
+}
