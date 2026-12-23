@@ -15698,6 +15698,16 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 |---|---|---:|---|
 | Recognize deprecated `speech` media type | Implemented | 100% implementation | Valid type, but does not match the screen renderer. |
 | Preserve `not speech` and `only speech` semantics | Implemented | 100% implementation | Explicit regression cases added. |
-| Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
+| Focused and full local verification | Passed | 100% validation | User reported full suite passed. |
 
 - [Stage 1763 record](development/1763-css-speech-media-type.md)
+
+### Stage 1764 — Legacy CSS media type aliases
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize deprecated media type aliases | Implemented | 100% implementation | Supports aural, braille, embossed, handheld, projection, tty, and tv. |
+| Keep legacy types valid but non-matching for screen output | Implemented | 100% implementation | Negation and `only` behavior covered. |
+| Focused and full local verification | Awaiting user output | 0% validation | CI results ignored. |
+
+- [Stage 1764 record](development/1764-css-legacy-media-type-aliases.md)
