@@ -13122,5 +13122,16 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Add direct length parser cases for zero, finite subnormal/large values, parse underflow/overflow, and unit-conversion overflow.
 - [x] Assert accepted parsed lengths are finite; reject negative and non-numeric special values.
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1948 verified.
+- [x] Ignore CI results completely.
+
+
+### Stage 1949 — CSS viewport range signed-zero and subnormal boundaries
+
+- [x] Record user-reported full-suite success; Stage 1948 verified.
+- [x] Cover negative zero, positive zero, negative subnormal values, underflow, and malformed double signs in range-length parsing.
+- [x] Assert signed-zero preservation.
+- [x] Exercise strict/inclusive viewport range comparisons and stylesheet application.
+- [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
 - [ ] Await user local focused and full-suite validation.
 - [x] Ignore CI results completely.
