@@ -12954,3 +12954,12 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Correct extended-range channel and alpha handling in CSS `color()` | Implemented; validation pending | 100% implementation | User's full-suite feedback exposed rejection of negative and above-one XYZ channels and out-of-range alpha in Stage 2047. `color()` now accepts finite extended-range components, applies signed transfer handling where required, clips converted sRGB output channels, and clamps modern `color()` alpha (including percentages). Legacy RGB alpha parsing remains unchanged. Regression coverage stays grouped in `raster_test.go`; awaiting a fresh user-local full-suite result. |
 | Validate percentage equivalence around transfer-function boundaries | Implemented; validation pending | 100% implementation | Stage 2048 boundary coverage is present in `raster_test.go`. Its focused test has not yet been confirmed by user-local execution. |
+
+
+### CSS color() legacy range assertions reconciliation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reconcile pre-extended-range tests with modern CSS `color()` component and alpha handling | Implemented; validation pending | 100% implementation | Removed obsolete expectations that negative or above-one finite `color()` channels/alpha must fail. Retained malformed syntax, unsupported spaces, NaN/Inf, and incomplete-component rejection. Added focused acceptance coverage across sRGB, Display P3, XYZ-D50, A98 RGB, ProPhoto RGB, and Rec.2020. Changes are grouped in raster_test.go. |
+
+**Validation:** Awaiting user-local focused and full-suite tests; CI is intentionally ignored.
