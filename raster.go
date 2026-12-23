@@ -460,7 +460,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 	}
 	fields := strings.Fields(body)
-	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3") {
+	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3" && fields[0] != "a98-rgb") {
 		return color.RGBA{}, fmt.Errorf("unsupported or invalid CSS color %q", s)
 	}
 	linear := fields[0] == "srgb-linear"
@@ -481,6 +481,18 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 		channels[i] = n
 		rgb[i] = uint8(math.Round(n * 255))
+	}
+	if fields[0] == "a98-rgb" {
+		// Adobe RGB (1998) uses a 563/256 gamma and D65 primaries.
+		r := math.Pow(channels[0], 563.0/256.0)
+		g := math.Pow(channels[1], 563.0/256.0)
+		b := math.Pow(channels[2], 563.0/256.0)
+		linearRGB := [3]float64{1.39835574*r-0.39835574*g, g, -0.04292899*r-0.04292899*g+1.08585798*b}
+		for i, v := range linearRGB {
+			v = math.Max(0, math.Min(1, v))
+			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
+			rgb[i] = uint8(math.Round(v*255))
+		}
 	}
 	if fields[0] == "display-p3" {
 		// Display P3 uses the sRGB transfer function and D65 white point.
