@@ -13932,3 +13932,35 @@ func TestCSSViewportLengthNumberTokenGrammar(t *testing.T) {
 		})
 	}
 }
+
+func TestCSSViewportLengthConversionPrecisionAndOverflow(t *testing.T) {
+	tests := []struct { name, raw string; want float64; valid bool }{
+		{name: "inch fractional conversion", raw: "0.1in", want: 9.6, valid: true},
+		{name: "centimeter fractional conversion", raw: "1.27cm", want: 48, valid: true},
+		{name: "millimeter fractional conversion", raw: "12.7mm", want: 48, valid: true},
+		{name: "quarter millimeter conversion", raw: "50.8q", want: 48, valid: true},
+		{name: "point fractional conversion", raw: "36pt", want: 48, valid: true},
+		{name: "pica fractional conversion", raw: "3pc", want: 48, valid: true},
+		{name: "em conversion", raw: "3em", want: 48, valid: true},
+		{name: "rem conversion", raw: "3rem", want: 48, valid: true},
+		{name: "large finite pixel value", raw: "1e308px", want: 1e308, valid: true},
+		{name: "large finite input overflows inch conversion", raw: "1e308in", valid: false},
+		{name: "large finite input overflows centimeter conversion", raw: "1e308cm", valid: false},
+		{name: "large finite input overflows rem conversion", raw: "1e308rem", valid: false},
+		{name: "small representable pixel value", raw: "1e-300px", want: 1e-300, valid: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, valid := cssViewportLength(tt.raw)
+			if valid != tt.valid {
+				t.Fatalf("cssViewportLength(%q) valid = %t, want %t (value %v)", tt.raw, valid, tt.valid, got)
+			}
+			if valid {
+				tolerance := math.Max(math.Abs(tt.want)*1e-12, 1e-310)
+				if math.Abs(got-tt.want) > tolerance {
+					t.Errorf("cssViewportLength(%q) = %.17g, want %.17g (tolerance %.3g)", tt.raw, got, tt.want, tolerance)
+				}
+			}
+		})
+	}
+}
