@@ -113,7 +113,7 @@ func premultipliedRasterColor(col color.RGBA) color.RGBA {
  }
 }
 
-// rasterBorder paints solid, dashed, or dotted border strips. Dashed segments
+// rasterBorder paints solid, dashed, dotted, or double border strips. Dashed segments
 // use a 3:2 dash-to-gap ratio; dotted segments use width-sized round marks.
 func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
  style:=strings.ToLower(strings.TrimSpace(command.BorderStyle))
