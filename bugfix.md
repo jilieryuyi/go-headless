@@ -5257,3 +5257,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression coverage:** The three reported cases already exist in the grouped `TestCSSViewportMediaCommentsAroundModifiersAndOperators` table in `page_pipeline_test.go`; retained in place, no new test file.
 - **Validation:** Fix committed; local Go tests are pending. Do not mark validated until the focused and full test commands pass.
 - **CI:** Ignored completely.
+
+
+### BF-204 — Escaped media operator adjacency guard remained too narrow
+
+- **Reported failures:** The same three `TestCSSViewportMediaCommentsAroundModifiersAndOperators` cases for escaped media types with space, tab, and CRLF hex-escape terminators still evaluated true after BF-203.
+- **Cause:** BF-203 depended on decoding the escaped prefix as a recognized media type. That recognition path was too narrow for the actual tokenization path and did not reliably reject the joined token before the parenthesis.
+- **Fix:** When a comment follows an escaped identifier and the following `and`/`or` spelling is immediately followed by `(`, reject the query directly. After comment removal, the escaped prefix and operator spelling are one identifier; the parenthesis cannot create a valid logical-operator boundary. This avoids relying on media-type decoding at this lexical-validation stage.
+- **Regression tests:** Retain the three existing failing cases in `TestCSSViewportMediaCommentsAroundModifiersAndOperators`; no new test file.
+- **Validation:** Code committed; focused and full local test results pending.
+- **CI:** Ignored as requested.
