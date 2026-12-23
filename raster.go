@@ -293,10 +293,16 @@ func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect
 	if len(polygon) < 3 {
 		return 0
 	}
+	// Translate vertices to a local origin before applying the shoelace
+	// formula. This avoids catastrophic cancellation when viewport coordinates
+	// are large but the clipped polygon itself is only a few pixels wide.
+	origin := polygon[0]
 	area := 0.0
 	for i, point := range polygon {
 		next := polygon[(i+1)%len(polygon)]
-		area += point.X*next.Y - next.X*point.Y
+		px, py := point.X-origin.X, point.Y-origin.Y
+		nx, ny := next.X-origin.X, next.Y-origin.Y
+		area += px*ny - nx*py
 	}
 	return math.Min(1, math.Abs(area)*0.5)
 }
