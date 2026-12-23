@@ -5276,3 +5276,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Existing `page_pipeline_test.go` only; no new test file and no production parser change unless a regression is exposed.
 - **Validation:** Awaiting user focused/full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-206 — Form Feed terminators in escaped media range operands
+
+- **Coverage:** Stage 1923 adds Form Feed-terminated CSS hexadecimal escapes for range feature identifiers and resolution units.
+- **Expected behavior:** Form Feed is CSS whitespace and terminates a hexadecimal escape without being absorbed into the following token.
+- **Files:** Existing `page_pipeline_test.go`; no new test file.
+- **Validation:** Awaiting user focused/full Go test output.
+- **CI:** Ignored.
