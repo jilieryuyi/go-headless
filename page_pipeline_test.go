@@ -11954,7 +11954,7 @@ func TestCSSViewportTopLevelNotRequiresAvailableNestedValues(t *testing.T) {
 	}{
 		{name: "unavailable nested width", query: "not ((width) and (color: 8))", width: 0, height: 600, want: false},
 		{name: "unavailable nested height", query: "not ((height) or (color: 0))", width: 800, height: 0, want: false},
-		{name: "available nested conjunction false", query: "not ((width) and (color: 0))", width: 800, height: 600, want: false},
+		{name: "available nested conjunction false", query: "not ((width) and (color: 0))", width: 800, height: 600, want: true},
 		{name: "available nested conjunction true", query: "not ((width) and (color: 0))", width: 0, height: 600, want: false},
 		{name: "available nested disjunction false", query: "not ((width) or (color: 0))", width: 800, height: 600, want: false},
 		{name: "available nested disjunction true", query: "not ((width) or (color: 8))", width: 800, height: 600, want: false},
