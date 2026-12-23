@@ -5839,3 +5839,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Scope:** calc() and non-px CSS length units remain unsupported by the renderer and are rejected.
 - **Status:** Parser validation and tests committed to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2095 — Validate background-position layer grammar
+
+- **Problem:** background-position values had no property-specific validation, allowing unsupported units, malformed axis combinations, and invalid comma-separated layers into style data.
+- **Fix:** Validate one/two-value positions and supported three/four-value edge-offset forms. Accept finite px/percentage coordinates, position keywords, and unitless zero only.
+- **Coverage:** Add grouped valid/invalid declaration-parser tests for keywords, percentages, negative offsets, edge offsets, comment normalization, and malformed layer lists in existing css_test.go.
+- **Scope:** The validator follows the currently implemented one- through four-token position subset; calc() and non-px units remain unsupported.
+- **Status:** Parser validation and tests committed to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
