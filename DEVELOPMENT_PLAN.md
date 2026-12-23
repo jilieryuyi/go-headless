@@ -17087,7 +17087,19 @@ Implementation progress: production guard and regression coverage complete; vali
 - [x] Record the reported Stage 2341 regression: a negative-infinity vertex coordinate was incorrectly classified as covered.
 - [x] Replace the compact coordinate loop with explicit per-coordinate NaN, positive-infinity, and negative-infinity checks.
 - [x] Keep the existing grouped regression in `raster_test.go`; do not add another test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: production guard and regression coverage complete; full-suite verification passed.
+
+
+## Stage 2343 — Verify edge-sign antisymmetry at extreme finite scales (2026-12-24)
+
+- [x] Mark Stage 2342 passed from the user's full-suite feedback.
+- [x] Add grouped edge-function cases with overflowing endpoint deltas, underflowing subnormal products, and large translated near-collinear coordinates.
+- [x] Compare forward signs with the exact rational determinant and require reversed endpoints to produce the exact opposite result.
+- [x] Reuse `raster_test.go`; no new test file.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: production guard hardened; validation pending.
+Implementation progress: 100% test implementation; validation pending.
