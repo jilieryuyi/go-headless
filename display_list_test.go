@@ -636,7 +636,7 @@ func TestCSSBackgroundPositionOffsets(t *testing.T) {
   {name:"length", value:"3px -2px", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:-2},
   {name:"single vertical keyword", value:"top", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:0},
  }
- for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { x,y:=cssBackgroundPositionOffset(tc.value,tc.width,tc.height,tc.imageWidth,tc.imageHeight); if x!=tc.wantX || y!=tc.wantY { t.Errorf("offset=(%v,%v), want (%v,%v)",x,y,tc.wantX,tc.wantY) } }) }
+ for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { x,y:=cssBackgroundPositionOffset(tc.value,tc.width,tc.height,float64(tc.imageWidth),float64(tc.imageHeight)); if x!=tc.wantX || y!=tc.wantY { t.Errorf("offset=(%v,%v), want (%v,%v)",x,y,tc.wantX,tc.wantY) } }) }
 }
 
 func TestRasterizeCSSBackgroundPosition(t *testing.T) {
