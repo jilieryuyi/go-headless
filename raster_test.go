@@ -9136,3 +9136,76 @@ func TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections(t *t
 		})
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossCoordinateScales
+// verifies adjacent-float strips at several positive and negative magnitudes on both axes.
+func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossCoordinateScales(t *testing.T) {
+	basePolygon := []PaintPoint{
+		{X: -16, Y: -16},
+		{X: 16, Y: -16},
+		{X: 16, Y: 16},
+		{X: -16, Y: 16},
+	}
+	centers := []struct {
+		name string
+		value float64
+	}{
+		{name: "negative-eight", value: -8},
+		{name: "negative-one", value: -1},
+		{name: "negative-half", value: -0.5},
+		{name: "positive-half", value: 0.5},
+		{name: "positive-one", value: 1},
+		{name: "positive-eight", value: 8},
+	}
+	for _, center := range centers {
+		t.Run(center.name, func(t *testing.T) {
+			lower := center.value
+			upper := math.Nextafter(lower, math.Inf(1))
+			want := upper - lower
+			for axis := 0; axis < 2; axis++ {
+				planesBase := []rasterExactClipPlane{
+					{axis: axis, boundary: lower, keepGreater: true},
+					{axis: axis, boundary: upper, keepGreater: false},
+					{axis: 1-axis, boundary: -0.25, keepGreater: true},
+					{axis: 1-axis, boundary: 0.75, keepGreater: false},
+				}
+				for rotation := range basePolygon {
+					for _, reverse := range []bool{false, true} {
+						points := make([]PaintPoint, len(basePolygon))
+						for i := range points {
+							points[i] = basePolygon[(rotation+i)%len(basePolygon)]
+						}
+						if reverse {
+							for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+								points[left], points[right] = points[right], points[left]
+							}
+						}
+						planes := append([]rasterExactClipPlane(nil), planesBase...)
+						permutations := 0
+						var visit func(int)
+						visit = func(index int) {
+							if index == len(planes) {
+								got := rasterExactClippedPolygonArea(points, planes)
+								if got != want {
+									t.Errorf("axis %d, rotation %d, reverse winding %v, permutation %d: center %.17g area = %.17g, want %.17g; planes = %#v", axis, rotation, reverse, permutations, center.value, got, want, planes)
+								}
+								permutations++
+								return
+							}
+							for i := index; i < len(planes); i++ {
+								planes[index], planes[i] = planes[i], planes[index]
+								visit(index + 1)
+								planes[index], planes[i] = planes[i], planes[index]
+							}
+						}
+						visit(0)
+						if permutations != 24 {
+							t.Errorf("axis %d, rotation %d, reverse winding %v: visited %d plane orders, want 24", axis, rotation, reverse, permutations)
+						}
+					}
+				}
+			}
+		})
+	}
+}
