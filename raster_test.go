@@ -1561,3 +1561,32 @@ func TestParseRasterXYZD50D65PercentageChromaticSample(t *testing.T) {
 	}
 }
 
+// TestParseRasterXYZMissingComponents verifies CSS none components resolve
+// to zero independently in the D65, xyz-alias, and D50 conversion paths.
+func TestParseRasterXYZMissingComponents(t *testing.T) {
+	for _, space := range []string{"xyz-d65", "xyz", "xyz-d50"} {
+		t.Run(space, func(t *testing.T) {
+			for channel := 0; channel < 3; channel++ {
+				fields := []string{"0.2", "0.3", "0.4"}
+				fields[channel] = "none"
+				missing := "color(" + space + " " + strings.Join(fields, " ") + ")"
+				fields[channel] = "0"
+				explicitZero := "color(" + space + " " + strings.Join(fields, " ") + ")"
+				gotMissing, err := parseRasterColor(missing)
+				if err != nil { t.Fatalf("parseRasterColor(%q): %v", missing, err) }
+				gotZero, err := parseRasterColor(explicitZero)
+				if err != nil { t.Fatalf("parseRasterColor(%q): %v", explicitZero, err) }
+				if gotMissing != gotZero { t.Errorf("none channel %q = %#v, explicit zero %q = %#v", missing, gotMissing, explicitZero, gotZero) }
+			}
+		})
+	}
+	for _, space := range []string{"xyz-d65", "xyz", "xyz-d50"} {
+		withNone := "color(" + space + " 0.2 0.3 0.4 / none)"
+		withoutAlpha := "color(" + space + " 0.2 0.3 0.4)"
+		gotNone, err := parseRasterColor(withNone)
+		if err != nil { t.Fatalf("parseRasterColor(%q): %v", withNone, err) }
+		gotDefault, err := parseRasterColor(withoutAlpha)
+		if err != nil { t.Fatalf("parseRasterColor(%q): %v", withoutAlpha, err) }
+		if gotNone != gotDefault { t.Errorf("none alpha %q = %#v, omitted alpha %q = %#v", withNone, gotNone, withoutAlpha, gotDefault) }
+	}
+}
