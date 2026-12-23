@@ -217,4 +217,15 @@ func TestSFNTRasterizer(t *testing.T) {
  mask,err=(SFNTRasterizer{Font:f}).RasterizeText("A",style);if err!=nil||mask==nil{t.Fatalf("ring: %v",err)}
  if mask.AlphaAt(5,-7).A!=0||mask.AlphaAt(0,-7).A==0{t.Fatalf("ring hole or rim incorrect")}
 
+ // An off-curve first point uses the last on-curve point as the start.
+ data[len(data)-len(ring)+16]=0
+ curved,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ curvedMask,err:=(SFNTRasterizer{Font:curved}).RasterizeText("A",style)
+ if err!=nil||curvedMask==nil{t.Fatalf("quadratic contour: %v",err)}
+ if curvedMask.AlphaAt(5,-7).A!=0{t.Fatal("quadratic contour lost inner hole")}
+ if bytes.Equal(mask.Pix,curvedMask.Pix){t.Fatal("off-curve point did not change coverage")}
+ partial:=false
+ for _,a:=range curvedMask.Pix{if a>0&&a<255{partial=true;break}}
+ if !partial{t.Fatal("quadratic edge has no antialiased coverage")}
+
 }
