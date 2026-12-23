@@ -1960,10 +1960,13 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 		{"(horizontal-viewport-segments: -9223372036854775809)", false, false},
 		{"(horizontal-viewport-segments: invalid)", false, false},
 		{"(min-horizontal-viewport-segments: 1.5)", false, false},
-		{"(horizontal-viewport-segments = 1)", false, false},
-		{"(1 = horizontal-viewport-segments)", false, false},
-		{"(1 = horizontal-viewport-segments <= 2)", false, false},
-		{"(horizontal-viewport-segments = 1 = 2)", false, false},
+		{"(horizontal-viewport-segments = 1)", true, true},
+		{"(1 = horizontal-viewport-segments)", true, true},
+		{"(0 <= horizontal-viewport-segments = 1)", true, true},
+		{"(-2 < horizontal-viewport-segments = 1)", true, true},
+		{"(-1 = horizontal-viewport-segments)", true, false},
+		{"(1 = horizontal-viewport-segments <= 2)", true, true},
+		{"(horizontal-viewport-segments = 1 = 2)", true, false},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
 			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
@@ -1985,6 +1988,7 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 		{"(vertical-viewport-segments <= 0)", false},
 		{"not (horizontal-viewport-segments: 2)", true},
 		{"not (horizontal-viewport-segments: -1)", true},
+		{"not (horizontal-viewport-segments = -1)", true},
 		{"not (max-horizontal-viewport-segments: -1)", true},
 		{"not (vertical-viewport-segments: 1)", false},
 	} {
