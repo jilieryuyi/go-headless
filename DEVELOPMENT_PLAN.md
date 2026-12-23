@@ -11146,3 +11146,20 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Fix the space, Tab, and CRLF cases: the terminator is consumed by the hexadecimal escape and must not be followed by an extra literal `x`, which would make the unit `pxx` rather than `px`.
 - [x] Keep the correction in the existing `TestCSSViewportRangeComparisonOperandOrder` table; no production parser change and no new test file.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+
+
+### Stage 1929 — Preserve CSS hexadecimal escape terminators in viewport range tokenization (2026-12-23)
+
+- [x] Replace plain whitespace splitting for viewport range operands with CSS-aware field tokenization.
+- [x] Preserve the whitespace terminator of a hexadecimal escape within the same dimension token, including space, Tab, and CRLF; this allows escaped units such as `p\\78` and `r\\65 m` to decode correctly.
+- [x] Keep the fix in `page_pipeline.go` and reuse the existing `TestCSSViewportRangeComparisonOperandOrder` regression table; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
