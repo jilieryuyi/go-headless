@@ -15620,7 +15620,19 @@ Implementation progress: integer-translation invariance regression added for exa
 - [x] Repeat with two distinct fractional ClipRects that fully contain the viewport.
 - [x] Compare complete RGBA buffers to ensure clipping beyond viewport bounds is geometrically neutral.
 - [x] Reuse raster_test.go; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: added regression proving fractional command clips that contain the viewport do not perturb exact viewport-clipped coverage; local validation pending.
+
+
+## Stage 2231 — Verify degenerate triangles remain empty through exact viewport and clip intersection (2026-12-24)
+
+- [x] Add horizontal and vertical collinear triangles that cross viewport boundaries.
+- [x] Add repeated-vertex and near-zero-area triangles that enter the exact clipped-coverage path.
+- [x] Apply a fractional ClipRect and assert every viewport pixel remains transparent.
+- [x] Reuse raster_test.go; no new test file and no production rasterizer change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: degenerate geometry now has explicit coverage assertions through the viewport/pixel/ClipRect polygon-intersection path; local validation pending.
