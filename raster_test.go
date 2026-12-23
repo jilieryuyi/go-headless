@@ -6674,3 +6674,58 @@ func TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce(t *testing.T) 
 		}
 	}
 }
+
+
+// TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection
+// verifies that the final conversion from an exact rational intersection to
+// float64 follows IEEE-754 round-to-nearest, ties-to-even semantics.
+func TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection(t *testing.T) {
+	cases := []struct {
+		name string
+		lower float64
+		upper float64
+		want float64
+	}{
+		{
+			name: "positive midpoint rounds to even lower",
+			lower: 1,
+			upper: math.Nextafter(1, math.Inf(1)),
+			want: 1,
+		},
+		{
+			name: "negative midpoint rounds to even upper",
+			lower: math.Nextafter(-1, math.Inf(-1)),
+			upper: -1,
+			want: -1,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			polygon := []PaintPoint{
+				{X: -1, Y: tc.upper},
+				{X: 1, Y: tc.lower},
+				{X: -1, Y: 0},
+			}
+			for _, reverse := range []bool{false, true} {
+				input := append([]PaintPoint(nil), polygon...)
+				if reverse {
+					input[1], input[2] = input[2], input[1]
+				}
+				clipped := clipRasterPolygonAxis(input, 0, 0, true)
+				found := false
+				for _, point := range clipped {
+					if point.X == 0 {
+						if point.Y != tc.want {
+							t.Errorf("reverse=%v: midpoint intersection Y = %.17g, want ties-to-even %.17g",
+								reverse, point.Y, tc.want)
+						}
+						found = true
+					}
+				}
+				if !found {
+					t.Errorf("reverse=%v: clipping did not retain the crossing at X=0: %+v", reverse, clipped)
+				}
+			}
+		})
+	}
+}
