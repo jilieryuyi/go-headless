@@ -9034,6 +9034,23 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Audit query-level `not` semantics: negate the complete media-type query, including its `and`-combined feature conditions.
 - [x] Add regressions for `not screen`, `not print`, `not all`, uppercase modifiers, feature conjunctions, and invalid/repeated modifier combinations.
 - [x] Keep the cases grouped in the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1811 — Legacy media-type aliases and query negation (2026-12-23)
+
+- [x] Audit the recognized legacy media-type aliases: they remain valid query syntax but do not match this screen renderer.
+- [x] Add coverage for `speech`, `aural`, `braille`, `embossed`, `handheld`, `projection`, `tty`, and `tv`, including uppercase and query-level `not`.
+- [x] Verify that negating a recognized non-screen media type matches, while negating an unknown media type still fails closed.
+- [x] Keep cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
