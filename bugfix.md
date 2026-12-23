@@ -5743,3 +5743,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Update both existing call sites in `page_pipeline_test.go`; no new test file and no production behavior change.
 - **Status:** Compile fix committed to main; awaiting user-local test feedback.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2086 — Backward-compatible parser checkpoint cache parameter
+
+- **Problem:** The reported local test build still sees two direct `handleParserBlockingCheckpoint` calls using the pre-cache argument count, despite the corresponding main-branch test file having already been updated. This indicates a checkout/version skew between the test file and production signature.
+- **Fix:** Make the final stylesheet-source-segment cache parameter variadic and optional. Navigation callers may continue passing the shared cache; direct callers using the older argument list receive a safe per-call cache initialized by the handler.
+- **Compatibility:** Both old seven-argument and new eight-argument calls compile without changing the navigation pipeline's shared-cache behavior.
+- **Status:** Compatibility fix committed to main; local checkout must pull the latest main before retesting.
+- **CI:** Ignored completely as requested.
