@@ -1028,15 +1028,6 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		_, valid := cssViewportLength(bound)
 		return valid && ((feature == "width" && width > 0) || (feature == "height" && height > 0))
 	}
-	if len(fields) == 5 {
-		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			_, lowerOK := cssViewportInteger(fields[0])
-			_, upperOK := cssViewportInteger(fields[4])
-			return lowerOK && upperOK &&
-				isCSSViewportComparisonOperator(fields[1]) &&
-				isCSSViewportComparisonOperator(fields[3])
-		}
-	}
 	if len(fields) == 5 && fields[2] == "aspect-ratio" {
 		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
 		_, lowerOK := cssViewportRatio(fields[0])
