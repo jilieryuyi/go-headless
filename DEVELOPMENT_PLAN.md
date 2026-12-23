@@ -14468,7 +14468,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Work directly on `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2139 — Validate CSS background-attachment value lists (2026-12-23)
@@ -14477,10 +14477,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Accept ASCII case-insensitive keywords and comments around list separators/components.
 - [x] Reject empty list entries, unknown keywords, whitespace-separated multi-keyword values, and CSS-wide keywords mixed into a list.
 - [x] Add grouped declaration-parser and grammar regressions in the existing `css_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Work directly on `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2140 — Propagate overflow clips through descendant display-list painting (2026-12-23)
