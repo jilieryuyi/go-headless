@@ -402,6 +402,10 @@ func rasterExactClippedPolygonArea(points []PaintPoint, planes []rasterExactClip
 	}
 	polygon := make([]exactPoint, len(points))
 	for i, point := range points {
+		if math.IsNaN(point.X) || math.IsInf(point.X, 0) ||
+			math.IsNaN(point.Y) || math.IsInf(point.Y, 0) {
+			return 0
+		}
 		polygon[i] = exactPoint{x: toRat(point.X), y: toRat(point.Y)}
 	}
 	for _, plane := range planes {
