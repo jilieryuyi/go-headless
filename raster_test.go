@@ -4313,7 +4313,7 @@ func TestRasterizeBorderCornerViewportClippedDegenerateTrianglesPaintNothing(t *
 		{name: "horizontal collinear", triangle: [3]PaintPoint{{-2, 1}, {1, 1}, {4, 1}}},
 		{name: "vertical collinear", triangle: [3]PaintPoint{{1, -2}, {1, 1}, {1, 4}}},
 		{name: "repeated vertex", triangle: [3]PaintPoint{{-2, -2}, {-2, -2}, {4, 4}}},
-		{name: "near zero area", triangle: [3]PaintPoint{{-2, -2}, {4, 4}, {4, 4 + 1e-12}}},
+		{name: "near zero area", triangle: [3]PaintPoint{{-2, -2}, {4, 4}, {4, 4 - 1e-12}}},
 	}
 	for _, tc := range triangles {
 		t.Run(tc.name, func(t *testing.T) {
