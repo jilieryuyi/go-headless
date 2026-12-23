@@ -1442,7 +1442,7 @@ func TestParseRasterColorFunctionRejectsInvalidChannelTokens(t *testing.T) {
 		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
 		"rec2020", "xyz", "xyz-d65", "xyz-d50",
 	}
-	invalid := []string{"", "NaN", "Inf", "-Inf", "1e309", "50%%", "auto", "none%", "1px", "0x1p0", "1_0", "."}
+	invalid := []string{"", "NaN", "Inf", "-Inf", "1e309", "50%%", "auto", "none%", "1px", "0x1p0", "1_0", ".", "+", "-", "1e", "1e+", "1.", "e1", "--1", "1..0"}
 	for _, space := range spaces {
 		t.Run(space, func(t *testing.T) {
 			for channel := 0; channel < 3; channel++ {
