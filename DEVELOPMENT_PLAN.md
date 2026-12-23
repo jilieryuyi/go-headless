@@ -11061,6 +11061,23 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add six-digit hexadecimal escape cases for the `width` feature identifier and `dppx` resolution unit.
 - [x] Add boundary cases proving a seventh hexadecimal digit is not consumed as part of the same escape and does not accidentally resolve to the intended identifier/unit.
 - [x] Keep all cases in the existing `TestCSSViewportRangeComparisonOperandOrder` table in `page_pipeline_test.go`; no new test file or production-code change.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1925 verified. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1926 — Cover invalid Unicode code points in CSS escapes used by media ranges (2026-12-23)
+
+- [x] Add null, surrogate, and above-`U+10FFFF` escape cases in range feature identifiers; these must not be mistaken for supported `width`.
+- [x] Add an above-`U+10FFFF` escape case in a resolution unit; it must not be mistaken for `dppx`.
+- [x] Keep cases in the existing `TestCSSViewportRangeComparisonOperandOrder` table in `page_pipeline_test.go`; no new test file or production-code change.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
 
