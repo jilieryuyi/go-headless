@@ -12518,6 +12518,45 @@ func TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting(t *testing.T) {
 	}
 }
 
+func TestNavigateDeduplicatesCSSImportsSharedAcrossSiblingBranches(t *testing.T) {
+	var sharedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			_, _ = w.Write([]byte(`@import url(/branch-a.css); @import url(/branch-b.css);`))
+		case "/branch-a.css", "/branch-b.css":
+			_, _ = w.Write([]byte(`@import url(/shared.css);`))
+		case "/shared.css":
+			sharedHits.Add(1)
+			_, _ = w.Write([]byte(`p { color: rgb(1, 2, 3); }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with a shared nested import across sibling branches: %v", err)
+	}
+	if got := sharedHits.Load(); got != 1 {
+		t.Fatalf("shared nested stylesheet fetch count = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving a shared nested import")
+	}
+}
+
 func TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets(t *testing.T) {
 	const directImports = maxCSSImportCount / 2
 	for _, tc := range []struct {
