@@ -58,22 +58,82 @@ func rasterRect(r Rect,b image.Rectangle)(image.Rectangle,bool) {
  return image.Rect(int(x0),int(y0),int(x1),int(y1)),true
 }
 
-func parseRasterColor(s string)(color.RGBA,error) {
- s=strings.TrimSpace(strings.ToLower(s))
- names:=map[string]color.RGBA{"black":{A:255},"white":{R:255,G:255,B:255,A:255},"red":{R:255,A:255},"green":{G:128,A:255},"blue":{B:255,A:255},"yellow":{R:255,G:255,A:255},"gray":{R:128,G:128,B:128,A:255},"grey":{R:128,G:128,B:128,A:255},"orange":{R:255,G:165,A:255},"transparent":{}}
- if c,ok:=names[s];ok{return c,nil}
- if strings.HasPrefix(s,"#") {
-  h:=s[1:]
-  if len(h)==3||len(h)==4 { var a [4]uint8; for i,ch:=range h { n,e:=strconv.ParseUint(string(ch),16,8);if e!=nil{return color.RGBA{},fmt.Errorf("invalid CSS color %q",s)};a[i]=uint8(n*17) };if len(h)==3{a[3]=255};return color.RGBA{R:a[0],G:a[1],B:a[2],A:a[3]},nil }
-  if len(h)==6||len(h)==8 { n,e:=strconv.ParseUint(h,16,32);if e!=nil{return color.RGBA{},fmt.Errorf("invalid CSS color %q",s)};if len(h)==6{return color.RGBA{R:uint8(n>>16),G:uint8(n>>8),B:uint8(n),A:255},nil};return color.RGBA{R:uint8(n>>24),G:uint8(n>>16),B:uint8(n>>8),A:uint8(n)},nil }
- }
- if strings.HasPrefix(s,"rgb(")||strings.HasPrefix(s,"rgba(") {
-  i:=strings.IndexByte(s,'(');if !strings.HasSuffix(s,")"){return color.RGBA{},fmt.Errorf("invalid CSS color %q",s)}
-  p:=strings.Split(s[i+1:len(s)-1],",");if len(p)!=3&&len(p)!=4{return color.RGBA{},fmt.Errorf("invalid CSS color %q",s)}
-  var a [4]uint8
-  for j:=0;j<3;j++ {v:=strings.TrimSpace(p[j]);n,e:=strconv.ParseFloat(strings.TrimSuffix(v,"%"),64);if e!=nil{return color.RGBA{},fmt.Errorf("invalid CSS color %q",s)};if strings.HasSuffix(v,"%"){if n<0||n>100{return color.RGBA{},fmt.Errorf("invalid CSS color %q",s)};n=n*2.55}else if n<0||n>255{return color.RGBA{},fmt.Errorf("invalid CSS color %q",s)};a[j]=uint8(math.Round(n))}
-  a[3]=255;if len(p)==4{n,e:=strconv.ParseFloat(strings.TrimSpace(p[3]),64);if e!=nil||n<0||n>1{return color.RGBA{},fmt.Errorf("invalid CSS color %q",s)};a[3]=uint8(math.Round(n*255))}
-  return color.RGBA{R:a[0],G:a[1],B:a[2],A:a[3]},nil
- }
- return color.RGBA{},fmt.Errorf("unsupported CSS color %q",s)
+func parseRasterColor(s string) (color.RGBA, error) {
+	s = strings.TrimSpace(strings.ToLower(s))
+	names := map[string]color.RGBA{
+		"black": {A: 255}, "white": {R: 255, G: 255, B: 255, A: 255},
+		"red": {R: 255, A: 255}, "green": {G: 128, A: 255},
+		"blue": {B: 255, A: 255}, "yellow": {R: 255, G: 255, A: 255},
+		"gray": {R: 128, G: 128, B: 128, A: 255}, "grey": {R: 128, G: 128, B: 128, A: 255},
+		"orange": {R: 255, G: 165, A: 255}, "transparent": {},
+	}
+	if c, ok := names[s]; ok {
+		return c, nil
+	}
+	if strings.HasPrefix(s, "#") {
+		h := s[1:]
+		if len(h) == 3 || len(h) == 4 {
+			var a [4]uint8
+			for i, ch := range h {
+				n, err := strconv.ParseUint(string(ch), 16, 8)
+				if err != nil { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+				a[i] = uint8(n * 17)
+			}
+			if len(h) == 3 { a[3] = 255 }
+			return color.RGBA{R:a[0], G:a[1], B:a[2], A:a[3]}, nil
+		}
+		if len(h) == 6 || len(h) == 8 {
+			n, err := strconv.ParseUint(h, 16, 32)
+			if err != nil { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+			if len(h) == 6 { return color.RGBA{R:uint8(n>>16), G:uint8(n>>8), B:uint8(n), A:255}, nil }
+			return color.RGBA{R:uint8(n>>24), G:uint8(n>>16), B:uint8(n>>8), A:uint8(n)}, nil
+		}
+	}
+	if strings.HasPrefix(s, "rgb(") || strings.HasPrefix(s, "rgba(") {
+		isRGBA := strings.HasPrefix(s, "rgba(")
+		i := strings.IndexByte(s, '(')
+		if !strings.HasSuffix(s, ")") { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+		p := strings.Split(s[i+1:len(s)-1], ",")
+		if (!isRGBA && len(p) != 3) || (isRGBA && len(p) != 4) {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+		var a [4]uint8
+		for j := 0; j < 3; j++ {
+			v := strings.TrimSpace(p[j])
+			isPercent := strings.HasSuffix(v, "%")
+			if isPercent { v = strings.TrimSpace(strings.TrimSuffix(v, "%")) }
+			n, err := strconv.ParseFloat(v, 64)
+			if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+				return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+			}
+			if isPercent {
+				if n < 0 || n > 100 { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+				n = n * 255 / 100
+			} else if n < 0 || n > 255 {
+				return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+			}
+			a[j] = uint8(math.Round(n))
+		}
+		a[3] = 255
+		if isRGBA {
+			v := strings.TrimSpace(p[3])
+			isPercent := strings.HasSuffix(v, "%")
+			if isPercent { v = strings.TrimSpace(strings.TrimSuffix(v, "%")) }
+			n, err := strconv.ParseFloat(v, 64)
+			if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 {
+				return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+			}
+			if isPercent {
+				if n > 100 { return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s) }
+				n = n * 255 / 100
+			} else if n > 1 {
+				return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+			} else {
+				n *= 255
+			}
+			a[3] = uint8(math.Round(n))
+		}
+		return color.RGBA{R:a[0], G:a[1], B:a[2], A:a[3]}, nil
+	}
+	return color.RGBA{}, fmt.Errorf("unsupported CSS color %q", s)
 }
