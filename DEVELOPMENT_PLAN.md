@@ -6790,3 +6790,26 @@ PowerShell verification:
 go test . -run '^TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### User validation update — 2026-12-23
+
+- **Stage 1683:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1684 — Preserve observer visibility when a batched CSS import fails (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit batched import failure behavior | Complete | 100% | A sibling-import batch can finish multiple network requests concurrently, but the prior source-order processing returned immediately on the first failure. Later successful responses were therefore hidden from `OnRequest` observers and omitted from candidate resource retention despite having completed. |
+| Report completed sibling responses before surfacing ordered failures | Complete | 100% implementation | Added a source-order response/observer pass immediately after the batch. Every successful response is retained and reported before ordered parsing surfaces the first applicable import error. Cancellation from an observer still stops processing immediately. |
+| Preserve deterministic error and cascade behavior | Complete | 100% implementation | Import parsing and expansion still follow source order; the first failure in source order remains the navigation error. Only completed network activity visibility changes. |
+| Add failure-path regression | Complete | 100% implementation | Added `TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure` to `page_test.go`. It makes one sibling import return 404 and verifies the other completed request is still reported in source order. |
+| Validate Stage 1684 | Pending user local run | 0% validation | Run the focused regression repeatedly and then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests grouped in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
