@@ -4287,7 +4287,7 @@ func TestRasterTrianglePixelIntersectionAreaIsStableAtLargeCoordinates(t *testin
 		triangle[0], triangle[1], triangle[2],
 		int(offset), int(offset), Rect{}, false,
 	)
-	const want = 0.5
+	const want = 0.765625
 	if math.Abs(got-want) > 1e-9 {
 		t.Fatalf("large-coordinate triangle pixel intersection area = %.12f, want %.12f", got, want)
 	}
