@@ -13693,3 +13693,38 @@ func TestNavigateEvaluatesOnlyAndNotQualifiersForRecursiveCSSImports(t *testing.
 		t.Fatal("document did not commit after evaluating only/not recursive CSS import qualifiers")
 	}
 }
+
+// TestCSSViewportMediaFeatureThresholdBoundaries verifies inclusive and
+// exclusive viewport comparisons at exact CSS pixel thresholds.
+func TestCSSViewportMediaFeatureThresholdBoundaries(t *testing.T) {
+	tests := []struct {
+		name   string
+		query  string
+		width  int
+		height int
+		want   bool
+	}{
+		{name: "min width equals threshold", query: "(min-width: 1280px)", width: 1280, height: 800, want: true},
+		{name: "max width equals threshold", query: "(max-width: 1280px)", width: 1280, height: 800, want: true},
+		{name: "exact width equals threshold", query: "(width: 1280px)", width: 1280, height: 800, want: true},
+		{name: "min width just above threshold", query: "(min-width: 1280.5px)", width: 1280, height: 800, want: false},
+		{name: "max width just below threshold", query: "(max-width: 1279.5px)", width: 1280, height: 800, want: false},
+		{name: "range inclusive lower bound", query: "(width >= 1280px)", width: 1280, height: 800, want: true},
+		{name: "range exclusive lower bound", query: "(1280px < width)", width: 1280, height: 800, want: false},
+		{name: "range between adjacent bounds", query: "(1279px < width < 1281px)", width: 1280, height: 800, want: true},
+		{name: "landscape includes square viewport", query: "(orientation: landscape)", width: 800, height: 800, want: true},
+		{name: "portrait excludes square viewport", query: "(orientation: portrait)", width: 800, height: 800, want: false},
+		{name: "zero viewport fails width feature closed", query: "(min-width: 1px)", width: 0, height: 800, want: false},
+		{name: "negative viewport fails width feature closed", query: "(min-width: 1px)", width: -1, height: 800, want: false},
+		{name: "negative threshold is invalid", query: "(min-width: -1px)", width: 1280, height: 800, want: false},
+		{name: "unknown unit fails closed", query: "(min-width: 1vw)", width: 1280, height: 800, want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tt.query, tt.width, tt.height); got != tt.want {
+				t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %t, want %t",
+					tt.query, tt.width, tt.height, got, tt.want)
+			}
+		})
+	}
+}
