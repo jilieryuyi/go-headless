@@ -684,6 +684,13 @@ func stylesheetMediaApplies(raw string) bool {
 // cssMediaOperatorBoundariesValid checks conjunction/disjunction token
 // boundaries on the original source, before comments are removed. Removing a
 // comment first can join adjacent tokens and hide malformed operator syntax.
+func isCSSMediaIdentifierContinuation(ch byte) bool {
+	return ch == '-' || ch == '_' ||
+		(ch >= 'a' && ch <= 'z') ||
+		(ch >= 'A' && ch <= 'Z') ||
+		(ch >= '0' && ch <= '9') || ch >= 0x80
+}
+
 func cssMediaOperatorBoundariesValid(raw string) bool {
 	var quote byte
 	previousWhitespace := false
@@ -734,7 +741,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			// as "android" and "order" are not media operators.
 			if i+len(operator) < len(raw) {
 				next := raw[i+len(operator)]
-				if isCSSIdentifierContinuation(next) || next == '\\\\' {
+				if isCSSMediaIdentifierContinuation(next) || next == '\\\\' {
 					continue
 				}
 			}
