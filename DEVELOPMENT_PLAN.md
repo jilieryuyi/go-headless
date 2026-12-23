@@ -6473,3 +6473,11 @@ go test . -run '^TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler$' -count=1
 go test . -run '^(TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler|TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler|TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler|TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+#### Stage 1667 build-feedback correction
+
+- User-reported full-suite build failure: `page_test.go:3389:12: undefined: cleanupCalls`.
+- Root cause: the exactly-once cleanup assertion intended for `TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply` had also been inserted into the adjacent panicking-completion test, which has no cleanup counter.
+- Fix: removed only the misplaced assertion from `TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce`; retained the intended cleanup assertion in the in-flight apply test.
+- Commit: `5a25fd38cb5805e9e04e285774d4a71e5c941678`.
+- Validation: compile correction committed; user should rerun the focused Stage 1667 test and full suite. No tests rerun by assistant.
