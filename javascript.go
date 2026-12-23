@@ -2800,6 +2800,17 @@ func (b *jsDOMBridge) elementValue(element *Element) headlessjs.Value {
 	})
 	if err := object.DefineAccessorProperty("className", classNameGetter, classNameSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
 
+	if element.TagName() == "input" || element.TagName() == "textarea" {
+		valueGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
+			return rt.ToValue(element.Value())
+		})
+		valueSetter := rt.ToValue(func(call headlessjs.FunctionCall) headlessjs.Value {
+			if err := element.SetValue(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+			return headlessjs.Undefined()
+		})
+		if err := object.DefineAccessorProperty("value", valueGetter, valueSetter, headlessjs.FLAG_TRUE, headlessjs.FLAG_TRUE); err != nil { panic(err) }
+	}
+
 	textContentGetter := rt.ToValue(func(headlessjs.FunctionCall) headlessjs.Value {
 		return rt.ToValue(element.TextContent())
 	})
