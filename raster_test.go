@@ -9526,3 +9526,57 @@ func TestRasterExactClippedPolygonAreaPreservesValuesAroundNormalizedCap(t *test
 		})
 	}
 }
+
+// TestRasterExactClippedPolygonAreaCapsNonRectangularIntersections verifies
+// normalized saturation for a triangular intersection, not only rectangles.
+func TestRasterExactClippedPolygonAreaCapsNonRectangularIntersections(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: -2, Y: -2},
+		{X: 4, Y: -2},
+		{X: -2, Y: 4},
+	}
+	planesBase := []rasterExactClipPlane{
+		{axis: 0, boundary: -1, keepGreater: true},
+		{axis: 0, boundary: 2, keepGreater: false},
+		{axis: 1, boundary: -1, keepGreater: true},
+		{axis: 1, boundary: 2, keepGreater: false},
+	}
+	// The clipped right triangle has geometric area 4.5; normalized coverage
+	// must remain saturated at one for every equivalent input ordering.
+	const want = 1.0
+	for rotation := range polygon {
+		for _, reverse := range []bool{false, true} {
+			points := make([]PaintPoint, len(polygon))
+			for i := range points {
+				points[i] = polygon[(rotation+i)%len(polygon)]
+			}
+			if reverse {
+				for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+					points[left], points[right] = points[right], points[left]
+				}
+			}
+			planes := append([]rasterExactClipPlane(nil), planesBase...)
+			permutations := 0
+			var visit func(int)
+			visit = func(index int) {
+				if index == len(planes) {
+					got := rasterExactClippedPolygonArea(points, planes)
+					if got != want {
+						t.Errorf("rotation %d, reverse %v, permutation %d: normalized triangular area = %.17g, want %.17g", rotation, reverse, permutations, got, want)
+					}
+					permutations++
+					return
+				}
+				for i := index; i < len(planes); i++ {
+					planes[index], planes[i] = planes[i], planes[index]
+					visit(index + 1)
+					planes[index], planes[i] = planes[i], planes[index]
+				}
+			}
+			visit(0)
+			if permutations != 24 {
+				t.Errorf("rotation %d, reverse %v: visited %d plane orders, want 24", rotation, reverse, permutations)
+			}
+		}
+	}
+}
