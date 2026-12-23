@@ -17,6 +17,7 @@ Strengthen raster regression coverage after fractional antialiasing was added fo
 - [x] Follow-up compile fix reuses the existing `clipActive` variable in the dashed/dotted path; no new state or behavior introduced.
 - [x] No new test file created.
 - [x] Corrected the reported `raster.go:510:13` short-declaration compile error by changing the duplicate `clipActive :=` to `clipActive =`.
+- [x] Correct the two double-border expected RGB values to the base-color premultiplied value (64); the implementation intentionally does not bevel-shade CSS double borders.
 - [ ] User-local full-suite verification pending: `go test ./... -count=1 -v -timeout 300s`.
 
 Implementation progress: 100%; validation: pending.
