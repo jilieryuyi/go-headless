@@ -17326,4 +17326,4 @@ Implementation and validation complete: expands the degenerate-triangle matrix w
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The new grouped regression checks 66 permutation/sample combinations across subnormal, maximum-finite, and large translated ULP geometry. Validation is pending; the user's previous passing run predates this new test.
+Implementation progress: 100% test implementation. The new grouped regression checks 72 permutation/sample combinations across subnormal, maximum-finite, and large translated ULP geometry. Validation is pending; the user's previous passing run predates this new test.
