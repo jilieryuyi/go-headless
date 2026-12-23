@@ -707,10 +707,16 @@ func splitCSSMediaList(raw string) ([]string, bool) {
 // strings, escapes, comments, and nested feature parentheses.
 func splitCSSMediaAnd(raw string) []string {
 	parts, balanced := splitCSSMediaTopLevel(raw, "and")
-	if !balanced {
-		return []string{raw}
+	if balanced {
+		return parts
 	}
-	return parts
+	// Keep separators recognized before an unmatched opening parenthesis.
+	// The malformed trailing feature remains one opaque final part; callers
+	// still reject the query because the scanner reports it as unbalanced.
+	if len(parts) > 1 {
+		return parts
+	}
+	return []string{raw}
 }
 
 // splitCSSMediaTopLevel performs the shared lexical scan used by both media
@@ -771,7 +777,17 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 			i += len(separator) - 1
 		}
 	}
-	if depth != 0 || quote != 0 {
+	if depth != 0 {
+		// Preserve already recognized top-level separators for callers that
+		// need lexical splitting even when the final group is malformed.
+		// The false validity flag ensures evaluators still fail closed.
+		if quote == 0 && start > 0 {
+			parts = append(parts, strings.TrimSpace(raw[start:]))
+			return parts, false
+		}
+		return nil, false
+	}
+	if quote != 0 {
 		return nil, false
 	}
 	parts = append(parts, strings.TrimSpace(raw[start:]))
