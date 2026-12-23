@@ -725,3 +725,20 @@ func TestParseRasterLegacyRGBChannelUnits(t *testing.T) {
   })
  }
 }
+
+func TestParseRasterHexDigits(t *testing.T) {
+ for _, tc := range []struct{ input string; want color.RGBA; valid bool }{
+  {"#abc", color.RGBA{R:170,G:187,B:204,A:255}, true},
+  {"#ABCD", color.RGBA{R:170,G:187,B:204,A:221}, true},
+  {"#12345678", color.RGBA{R:18,G:52,B:86,A:120}, true},
+  {"#+12345", color.RGBA{}, false},
+  {"#1234567g", color.RGBA{}, false},
+  {"#12+456", color.RGBA{}, false},
+  {"#１２３", color.RGBA{}, false},
+ } {
+  t.Run(tc.input,func(t *testing.T){
+   got,err:=parseRasterColor(tc.input)
+   if (err==nil)!=tc.valid || (tc.valid && got!=tc.want) { t.Fatalf("got %v, %v; want %v valid=%v",got,err,tc.want,tc.valid) }
+  })
+ }
+}
