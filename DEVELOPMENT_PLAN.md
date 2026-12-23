@@ -7698,7 +7698,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve commas inside parenthesized media features instead of treating them as alternative queries.
 - [x] Reject media lists with unmatched opening or closing parentheses.
 - [x] Add nested-comma and malformed-parenthesis regression cases to the existing page_pipeline_test.go media-query table; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Purpose: prevent malformed or unsupported feature values containing commas from accidentally creating a matching media-list alternative.
 - Production change: split only when parenthesis depth is zero; unbalanced lists fail closed.
 - Direct main; ignore all CI results.
@@ -8735,5 +8735,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportShapeMediaFeature$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+### Stage 1792 — CSS grid media-feature boolean context (2026-12-23)
+
+- [x] Recognize bare `(grid)` as valid boolean-context syntax.
+- [x] Evaluate bare `(grid)` as false because the renderer is bitmap-based (`grid: 0`).
+- [x] Preserve explicit `(grid: 0)` / `(grid: 1)` behavior and reject values outside the `<mq-boolean>` domain.
+- [x] Reject `min-grid`, `max-grid`, and range-comparison syntax because `grid` is discrete.
+- [x] Add direct validation/matching, stylesheet integration, case-insensitivity, and negation coverage to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: https://www.w3.org/TR/mediaqueries-4/#grid
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportGridMediaFeature$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
