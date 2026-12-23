@@ -15996,7 +15996,19 @@ Implementation progress: shared-diagonal area-conservation regression added for 
 - [x] Compare per-pixel triangle intersection totals with the analytically computed common rectangle area.
 - [x] Apply a duplicate clip and verify that repeated clipping does not change the result.
 - [x] Reuse raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: multi-rectangle order-independence and repeated-clip idempotence regression added; user-confirmed full-suite validation passed.
+
+
+## Stage 2263 — Preserve the area of extremely thin triangles across coordinate scales (2026-12-24)
+
+- [x] Add fractional-height triangle cases from sub-pixel-thin through thin coverage.
+- [x] Verify analytic area at the origin and after translation to large coordinates.
+- [x] Repeat each case with reversed winding and a fractional clip.
+- [x] Reuse raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: multi-rectangle order-independence and repeated-clip idempotence regression added; user-local validation pending.
+Implementation progress: thin-triangle area-preservation regression added for four heights/coordinate scales and both winding directions; user-local validation pending.
