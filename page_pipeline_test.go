@@ -12281,11 +12281,11 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 		{name: "escaped legacy minimum device width range alias", query: "screen and (600px < min-dev\\69 ce-width)", width: 800, height: 600, want: true},
 		{name: "escaped legacy device aspect ratio chained alias", query: "screen and (1/1 < dev\\69 ce-aspect-ratio < 2/1)", width: 800, height: 600, want: true},
 		{name: "escaped reversed legacy device aspect ratio alias", query: "screen and (2/1 > dev\\69 ce-aspect-ratio >= 1/1)", width: 800, height: 600, want: true},
-		{name: "escaped aspect ratio colon feature identifier", query: "screen and (aspect-\72 atio: 4/3)", width: 800, height: 600, want: true},
-		{name: "escaped minimum aspect ratio colon alias", query: "screen and (min-aspect-\72 atio: 4/3)", width: 800, height: 600, want: true},
-		{name: "escaped maximum aspect ratio colon alias", query: "screen and (max-aspect-\72 atio: 2/1)", width: 800, height: 600, want: true},
-		{name: "escaped aspect ratio ascending chained range", query: "screen and (1/1 < aspect-\72 atio < 2/1)", width: 800, height: 600, want: true},
-		{name: "escaped aspect ratio descending chained range", query: "screen and (2/1 > aspect-\72 atio >= 1/1)", width: 800, height: 600, want: true},
+		{name: "escaped aspect ratio colon feature identifier", query: "screen and (aspect-\\72 atio: 4/3)", width: 800, height: 600, want: true},
+		{name: "escaped minimum aspect ratio colon alias", query: "screen and (min-aspect-\\72 atio: 4/3)", width: 800, height: 600, want: true},
+		{name: "escaped maximum aspect ratio colon alias", query: "screen and (max-aspect-\\72 atio: 2/1)", width: 800, height: 600, want: true},
+		{name: "escaped aspect ratio ascending chained range", query: "screen and (1/1 < aspect-\\72 atio < 2/1)", width: 800, height: 600, want: true},
+		{name: "escaped aspect ratio descending chained range", query: "screen and (2/1 > aspect-\\72 atio >= 1/1)", width: 800, height: 600, want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if tc.name == "escaped boolean feature identifier" {
