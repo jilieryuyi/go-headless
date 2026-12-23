@@ -4726,18 +4726,13 @@ func TestRasterizeFractionalDottedBordersRespectFractionalThickness(t *testing.T
 }
 
 func TestRasterizeFractionalDashedAndDottedBordersAreSymmetricAcrossOppositeSides(t *testing.T) {
-	render := func(rect Rect, side, style string) *image.RGBA {
+	render := func(rect, clip Rect, side, style, cssColor string) *image.RGBA {
 		t.Helper()
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 6, Height: 6},
-			Items: []PaintCommand{{
-				Kind: PaintBorder, Rect: rect,
-				BorderSide: side, BorderStyle: style, Color: "red",
-			}},
+			Items: []PaintCommand{{Kind: PaintBorder, Rect: rect, ClipRect: clip, BorderSide: side, BorderStyle: style, Color: cssColor}},
 		})
-		if err != nil {
-			t.Fatal(err)
-		}
+		if err != nil { t.Fatal(err) }
 		return img
 	}
 	assertSame := func(name string, a, b *image.RGBA) {
@@ -4752,14 +4747,20 @@ func TestRasterizeFractionalDashedAndDottedBordersAreSymmetricAcrossOppositeSide
 	}
 
 	for _, style := range []string{"dashed", "dotted"} {
-		t.Run(style+"/horizontal", func(t *testing.T) {
-			rect := Rect{X: 0.25, Y: 0.25, Width: 4, Height: 2}
-			assertSame(style+" horizontal symmetry", render(rect, "top", style), render(rect, "bottom", style))
-		})
-		t.Run(style+"/vertical", func(t *testing.T) {
-			rect := Rect{X: 0.25, Y: 0.25, Width: 2, Height: 4}
-			assertSame(style+" vertical symmetry", render(rect, "left", style), render(rect, "right", style))
-		})
+		for _, fixture := range []struct { name string; clip Rect; color string }{
+			{name: "opaque-unclipped", color: "red"},
+			{name: "translucent-fractional-clip", clip: Rect{X: 0.75, Y: 0.5, Width: 3.25, Height: 1.25}, color: "rgba(255, 0, 0, 0.5)"},
+		} {
+			t.Run(style+"/"+fixture.name+"/horizontal", func(t *testing.T) {
+				rect := Rect{X: 0.25, Y: 0.25, Width: 4, Height: 2}
+				assertSame(style+" horizontal symmetry", render(rect, fixture.clip, "top", style, fixture.color), render(rect, fixture.clip, "bottom", style, fixture.color))
+			})
+			t.Run(style+"/"+fixture.name+"/vertical", func(t *testing.T) {
+				rect := Rect{X: 0.25, Y: 0.25, Width: 2, Height: 4}
+				clip := fixture.clip
+				if fixture.name == "translucent-fractional-clip" { clip = Rect{X: 0.5, Y: 0.75, Width: 1.25, Height: 3.25} }
+				assertSame(style+" vertical symmetry", render(rect, clip, "left", style, fixture.color), render(rect, clip, "right", style, fixture.color))
+			})
+		}
 	}
 }
-
