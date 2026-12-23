@@ -87,14 +87,16 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
    if err:=rasterText(canvas,c,rasterizer); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
    continue
   }
-  if c.Kind!=PaintBackground && c.Kind!=PaintBorder { return nil,fmt.Errorf("goheadless: unsupported paint command %q",c.Kind) }
-  if c.Kind==PaintBorder { if err:=validateRasterBorderStyle(c.BorderStyle); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) } }
+  if c.Kind!=PaintBackground && c.Kind!=PaintBorder && c.Kind!=PaintBorderCorner { return nil,fmt.Errorf("goheadless: unsupported paint command %q",c.Kind) }
+  if c.Kind==PaintBorder || c.Kind==PaintBorderCorner { if err:=validateRasterBorderStyle(c.BorderStyle); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) } }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   paintRect := c.Rect
   if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 { paintRect = c.ClipRect }
   rect,ok:=rasterRect(paintRect,canvas.Bounds())
   if ok && col.A>0 {
-   if c.Kind==PaintBorder {
+   if c.Kind==PaintBorderCorner {
+    if err:=rasterBorderCorner(canvas,c,rect,col); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
+   } else if c.Kind==PaintBorder {
     if err:=rasterBorder(canvas,c,rect,col); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
    } else {
     draw.Draw(canvas,rect,&image.Uniform{C:premultipliedRasterColor(col)},image.Point{},draw.Over)
@@ -104,6 +106,22 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
  return canvas,nil
 }
 
+
+func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rectangle, col color.RGBA) error {
+	if strings.ToLower(strings.TrimSpace(command.BorderStyle)) != "solid" { return errors.New("border corner rasterization currently requires solid style") }
+	a,b,c:=command.BorderTriangle[0],command.BorderTriangle[1],command.BorderTriangle[2]
+	area:=(b.X-a.X)*(c.Y-a.Y)-(b.Y-a.Y)*(c.X-a.X)
+	if math.Abs(area)<1e-9{return nil}
+	source:=&image.Uniform{C:premultipliedRasterColor(col)}
+	for y:=bounds.Min.Y;y<bounds.Max.Y;y++ { for x:=bounds.Min.X;x<bounds.Max.X;x++ {
+		px,py:=float64(x)+0.5,float64(y)+0.5
+		w1:=((b.X-px)*(c.Y-py)-(b.Y-py)*(c.X-px))/area
+		w2:=((c.X-px)*(a.Y-py)-(c.Y-py)*(a.X-px))/area
+		w3:=1-w1-w2
+		if w1>=-1e-9&&w2>=-1e-9&&w3>=-1e-9 { draw.Draw(dst,image.Rect(x,y,x+1,y+1),source,image.Point{},draw.Over) }
+	} }
+	return nil
+}
 
 func premultipliedRasterColor(col color.RGBA) color.RGBA {
  return color.RGBA{
