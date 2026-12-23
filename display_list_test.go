@@ -559,8 +559,10 @@ func TestDocumentDisplayListPaintsCSSBackgroundImageLayers(t *testing.T) {
 	back.Set(0, 0, color.RGBA{B: 255, A: 255})
 	front := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	front.Set(0, 0, color.RGBA{R: 255, A: 255})
-	doc.setBackgroundImageResource(node, back)
+	// Resource association follows CSS discovery order: the first
+	// declared layer is frontmost, followed by subsequent back layers.
 	doc.setBackgroundImageResource(node, front)
+	doc.setBackgroundImageResource(node, back)
 	list, err := doc.DisplayList(2, 1)
 	if err != nil { t.Fatal(err) }
 	var images []PaintCommand
