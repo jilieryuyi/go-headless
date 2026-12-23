@@ -11005,7 +11005,11 @@ func TestRasterTopLeftSharedOwnershipForSlopedEdgesAtTranslatedULPScales(t *test
 				c, d := point(4, 8), point(4, -4)
 				first := [3]PaintPoint{a, b, c}
 				second := [3]PaintPoint{b, a, d}
-				samples := []PaintPoint{point(2, 1), point(4, 2), point(6, 3)}
+				// Check every strict-interior ULP step on the shared edge.
+				samples := []PaintPoint{
+					point(1, 0.5), point(2, 1), point(3, 1.5),
+					point(4, 2), point(5, 2.5), point(6, 3), point(7, 3.5),
+				}
 				for sampleIndex, sample := range samples {
 					for firstPermutation, firstOrder := range permutations {
 						for secondPermutation, secondOrder := range permutations {
