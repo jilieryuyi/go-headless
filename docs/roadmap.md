@@ -16774,3 +16774,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Keep parser and display-list regressions grouped in `display_list_test.go`.
 - [ ] User-local focused and full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
+
+
+### Stage 2137 — CSS background-attachment fixed positioning
+
+- [x] Model `scroll` as the initial attachment value.
+- [x] Add per-layer `fixed` attachment selection.
+- [x] Position fixed background images against the viewport and continue clipping them to the element's background clip.
+- [x] Add grouped integration and pixel regressions in the existing display-list test file.
+- [ ] User-local full-suite verification pending.
+- [ ] Follow-up: implement `local` attachment when scroll-container offsets and overflow clipping are represented.
+- [x] Direct `main`; ignore CI results.
