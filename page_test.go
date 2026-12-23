@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"math"
 	"bytes"
 	"context"
 	"crypto/tls"
