@@ -1644,7 +1644,7 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		{"(700px < width = 900px)", false},
 		{"(700px == width == 900px)", false},
 		{"(700px < width < 900px < 1000px)", false},
-		{"(700px < width)", false},
+		{"(700px <)", false},
 		{"(700px < unknown-feature < 900px)", false},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
