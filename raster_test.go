@@ -711,3 +711,17 @@ func TestParseRasterPercentageUnitAdjacency(t *testing.T) {
   })
  }
 }
+
+func TestParseRasterLegacyRGBChannelUnits(t *testing.T) {
+ for _, input := range []string{"rgb(255, 0%, 0)", "rgba(100%, 0, 0%, 1)", "rgb(0%, 0%, 0)"} {
+  t.Run(input, func(t *testing.T) {
+   if _, err := parseRasterColor(input); err == nil { t.Fatalf("expected error for %q", input) }
+  })
+ }
+ for _, input := range []string{"rgb(255, 0, 0)", "rgba(100%, 0%, 0%, 1)", "rgb(255 0% 0)"} {
+  t.Run(input, func(t *testing.T) {
+   got, err := parseRasterColor(input)
+   if err != nil || got != (color.RGBA{R:255,A:255}) { t.Fatalf("got %v, %v", got, err) }
+  })
+ }
+}
