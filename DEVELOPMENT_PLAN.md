@@ -1,3 +1,19 @@
+## Stage 2386 — Verify subnormal ownership on a negative-eight-thirds-slope shared diagonal (2026-12-24)
+
+- [x] Preserve the existing Stage 2385 (-9/4 slope) plan entry and its validation status.
+- [x] Add an adjacent-triangle shared-edge fixture with exact slope -8/3.
+- [x] Check symmetric nonzero subnormal coordinate pairs using triple X steps and negative octuple Y steps so both coordinates remain exactly representable.
+- [x] Include all four signed-zero X/Y representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every shared-edge sample.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's next local test report.
+
+---
+
 ## Stage 2385 — Verify subnormal ownership on a negative-nine-quarters-slope shared diagonal (2026-12-24)
 
 - [x] Mark Stage 2384 passed from the user's subsequent full-suite feedback; do not rerun the full suite.
