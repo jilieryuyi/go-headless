@@ -3253,3 +3253,54 @@ func TestParseRasterPerceptualChromaMonotonicity(t *testing.T) {
 	}
 }
 
+// TestParseRasterPerceptualAlphaIndependence verifies that alpha parsing for
+// Lab, LCH, OKLab, and OKLCH does not affect the converted color channels.
+func TestParseRasterPerceptualAlphaIndependence(t *testing.T) {
+	inputs := []struct {
+		name string
+		base string
+	}{
+		{name: "Lab", base: "lab(58 24 -18"},
+		{name: "LCH", base: "lch(58 30 323deg"},
+		{name: "OKLab", base: "oklab(0.62 0.08 -0.04"},
+		{name: "OKLCH", base: "oklch(0.62 0.09 333deg"},
+	}
+	alphas := []struct {
+		name string
+		value string
+		want uint8
+	}{
+		{name: "zero", value: "0", want: 0},
+		{name: "fraction", value: "0.125", want: 32},
+		{name: "half-percent", value: "50%", want: 128},
+		{name: "three-quarter", value: "0.75", want: 191},
+		{name: "opaque", value: "1", want: 255},
+		{name: "clamped-low", value: "-0.2", want: 0},
+		{name: "clamped-high", value: "1.2", want: 255},
+	}
+	for _, input := range inputs {
+		t.Run(input.name, func(t *testing.T) {
+			opaqueInput := input.base + ")"
+			opaque, err := parseRasterColor(opaqueInput)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", opaqueInput, err)
+			}
+			for _, alpha := range alphas {
+				t.Run(alpha.name, func(t *testing.T) {
+					value := input.base + " / " + alpha.value + ")"
+					got, err := parseRasterColor(value)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", value, err)
+					}
+					if got.R != opaque.R || got.G != opaque.G || got.B != opaque.B {
+						t.Errorf("alpha changed RGB: got %#v, opaque baseline %#v", got, opaque)
+					}
+					if got.A != alpha.want {
+						t.Errorf("alpha = %d, want %d for %q", got.A, alpha.want, alpha.value)
+					}
+				})
+			}
+		})
+	}
+}
+
