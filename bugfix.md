@@ -6069,6 +6069,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** The exact-rational clipping implementation needed a focused regression proving that it rounds the final unconstrained coordinate only once.
 - **Fixture:** A represented-float64 edge whose rounded crossing parameter plus FMA yields `11885.092942591633`, while the correctly rounded exact rational intersection is `11885.092942591631`.
 - **Coverage:** `TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce` checks the exact expected coordinate for both polygon traversal directions in the existing `raster_test.go`.
-- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
+- **Status:** Regression committed directly to `main`; user confirmed full-suite validation passed.
 - **Previous fix validation:** User confirmed the full suite passed after commit `deeea88`, resolving the large-coordinate near-apex cap and pixel-split failures.
+- **CI:** Ignored completely.
+
+
+## Bugfix 2120 — Exact clipping intersection halfway-rounding coverage
+
+- **Gap:** The exact-rational intersection regression covered a one-ULP discrepancy but did not explicitly lock down exact halfway cases during the final float64 conversion.
+- **Coverage:** `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` constructs positive and negative midpoints between adjacent float64 values and checks that conversion chooses the even endpoint. Both polygon traversal directions are covered in the existing `raster_test.go`.
+- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
 - **CI:** Ignored completely.
