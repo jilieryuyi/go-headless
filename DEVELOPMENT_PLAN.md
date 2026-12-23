@@ -13174,6 +13174,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the existing grouped XYZ D50/D65 chromatic regression with a second asymmetric sRGB sample (51, 153, 230).
 - [x] Verify equivalent D65 and Bradford-adapted D50 tristimulus inputs produce identical encoded sRGB bytes.
 - [x] Keep all cases in the existing raster_test.go; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZD50D65EquivalentChromaticSample$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2062 — CSS XYZ D50/D65 green-heavy chromatic sample (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2061.
+- [x] Add paired D65 and Bradford-adapted D50 XYZ values for a green-heavy asymmetric sRGB sample (128, 200, 40).
+- [x] Verify both reference-white representations produce identical opaque sRGB output.
+- [x] Keep regression coverage in the existing raster_test.go and existing XYZ chromatic sample test; no new test file.
 - [ ] Await user-local focused and full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
