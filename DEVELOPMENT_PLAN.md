@@ -6401,3 +6401,21 @@ go test . -run '^TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHan
 go test . -run '^(TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler|TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions|TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1664 — Parent cancellation during successful in-flight completion apply (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1663 validation | Complete | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. No repeat run. |
+| Audit successful completion cancellation path | Complete | 100% | Existing coverage exercised a panicking in-flight apply and cancellation during the completion-triggered wake callback. The successful apply-return path needs its own assertion: it must finish before shutdown, skip the post-cancellation wake, and must not be mislabeled as discarded after it has already applied. |
+| Add grouped successful-apply lifecycle regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerParentCancellationWaitsForSuccessfulInFlightCompletion` to `page_test.go`. It blocks a successful apply, cancels the parent, verifies cleanup waits, then checks apply exactly once, no wake, no discard, and cleanup exactly once. No production change or new test file. |
+| Validate focused and full suite | Pending user local run | 0% validation | Repeat the new test, run adjacent completion cancellation/wake tests, then the full suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main` changes; grouped tests; no CI inspection. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerParentCancellationWaitsForSuccessfulInFlightCompletion$' -count=100 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationWaitsForSuccessfulInFlightCompletion|TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler|TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions|TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply|TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
