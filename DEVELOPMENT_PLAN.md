@@ -23,7 +23,7 @@ Implementation progress: 100% test implementation. The regression adds 360 owner
 - [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed; do not rerun.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The mirrored regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's local test report.
+Implementation and validation complete: the user's full-suite feedback confirms the test passes.
 
 ---
 
@@ -35,7 +35,7 @@ Implementation progress: 100% test implementation. The mirrored regression cover
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every shared-edge sample.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed; do not rerun.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The mirrored regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's next local test report.
