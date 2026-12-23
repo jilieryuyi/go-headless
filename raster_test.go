@@ -10160,15 +10160,26 @@ func TestRasterExactClippedPolygonAreaConservesPartitionsAcrossBinadeEdges(t *te
 					{X: x0, Y: y2},
 				}
 				wholeWant := 1.0
+				if smallExtent <= 0 || math.IsInf(smallExtent, 0) || math.IsNaN(smallExtent) {
+					t.Fatalf("invalid normalized orthogonal extent %.17g", smallExtent)
+				}
+				largeFractions := [2]float64{step0 / (step0 + step1), step1 / (step0 + step1)}
+				smallFractions := [2]float64{(small1 - small0) / smallExtent, (small2 - small1) / smallExtent}
+				var xFractions, yFractions [2]float64
+				if largeAxis == 0 {
+					xFractions, yFractions = largeFractions, smallFractions
+				} else {
+					xFractions, yFractions = smallFractions, largeFractions
+				}
 				cells := []struct {
 					name string
 					xmin, xmax, ymin, ymax float64
 					want float64
 				}{
-					{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: (x1-x0)*(y1-y0)},
-					{name: "lower-right", xmin: x1, xmax: x2, ymin: y0, ymax: y1, want: (x2-x1)*(y1-y0)},
-					{name: "upper-left", xmin: x0, xmax: x1, ymin: y1, ymax: y2, want: (x1-x0)*(y2-y1)},
-					{name: "upper-right", xmin: x1, xmax: x2, ymin: y1, ymax: y2, want: (x2-x1)*(y2-y1)},
+					{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: xFractions[0] * yFractions[0]},
+					{name: "lower-right", xmin: x1, xmax: x2, ymin: y0, ymax: y1, want: xFractions[1] * yFractions[0]},
+					{name: "upper-left", xmin: x0, xmax: x1, ymin: y1, ymax: y2, want: xFractions[0] * yFractions[1]},
+					{name: "upper-right", xmin: x1, xmax: x2, ymin: y1, ymax: y2, want: xFractions[1] * yFractions[1]},
 				}
 				for _, reverse := range []bool{false, true} {
 					points := append([]PaintPoint(nil), polygon...)
