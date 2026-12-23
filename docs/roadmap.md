@@ -16045,7 +16045,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Remove the redundant floating-point dpcm tolerance shortcut; retain the established dpcm compatibility window using rational arithmetic only.
 - [x] Add underflow/overflow exponent regressions to `TestCSSViewportResolutionNegativeRange` in the existing `page_pipeline_test.go`.
 - [x] Reuse existing test file; no additional test file.
-- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1947 verified.
 - [x] Ignore CI completely.
 
 **Progress:** Implementation and regression coverage committed; local validation pending.
@@ -16244,5 +16244,26 @@ PowerShell verification:
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportLengthDimensionTokenBoundaries$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+# Stage 1948 — CSS viewport length numeric range boundaries (2026-12-23)
+
+- [x] Record the user's successful full-suite result; Stage 1947 verified.
+- [x] Add direct `cssViewportLength` boundary coverage for zero, finite subnormal/large values, parse underflow/overflow, and conversion overflow.
+- [x] Assert accepted values are always finite.
+- [x] Cover invalid negative and non-numeric special-value inputs.
+- [x] Keep tests in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] Work directly on `main`; ignore CI completely.
+
+**Progress:** Numeric-boundary regression coverage committed; local validation pending.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportLengthNumericRangeBoundaries$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
