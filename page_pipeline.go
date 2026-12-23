@@ -695,18 +695,23 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 	var quote byte
 	previousWhitespace := false
 	var previousNonCommentByte byte
+
 	for i := 0; i < len(raw); i++ {
 		ch := raw[i]
+
 		if ch == '\\' {
 			next := consumeCSSEscape(raw, i)
 			if next <= i+1 || next > len(raw) {
 				return false
 			}
 			i = next - 1
+			// A CSS escape (including its optional terminating whitespace)
+			// remains part of the identifier and cannot create a boundary.
 			previousWhitespace = false
 			previousNonCommentByte = '\\'
 			continue
 		}
+
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
@@ -717,15 +722,17 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			previousWhitespace = false
 			continue
 		}
+
 		if next, comment := skipCSSComment(raw, i); comment {
 			if next < 2 || raw[next-2:next] != "*/" {
 				return false
 			}
+			// Comments disappear but do not create whitespace. Preserve the
+			// preceding source token byte across the comment.
 			i = next - 1
-			// Comments disappear but do not create whitespace. Keep the
-			// preceding non-comment byte to detect comments inside identifiers.
 			continue
 		}
+
 		if ch == '"' || ch == 39 {
 			quote = ch
 			previousWhitespace = false
@@ -734,13 +741,15 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 		}
 
 		for _, operator := range []string{"and", "or"} {
-			if i+len(operator) > len(raw) || !strings.EqualFold(raw[i:i+len(operator)], operator) {
+			if i+len(operator) > len(raw) ||
+				!strings.EqualFold(raw[i:i+len(operator)], operator) {
 				continue
 			}
-			// Escapes and comments can occur inside an identifier. Use the
-			// previous non-comment byte, not raw[i-1], to avoid mistaking
-			// comment delimiters or escape terminators for token boundaries.
-			if isCSSMediaIdentifierContinuation(previousNonCommentByte) || previousNonCommentByte == '\\' {
+
+			// Do not recognize a keyword embedded in an identifier, including
+			// identifiers continued through comments or CSS escapes.
+			if isCSSMediaIdentifierContinuation(previousNonCommentByte) ||
+				previousNonCommentByte == '\\' {
 				continue
 			}
 			if i+len(operator) < len(raw) {
@@ -749,10 +758,12 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 					continue
 				}
 			}
+
 			leftBoundary := i == 0 || previousWhitespace || previousNonCommentByte == ')'
 			if !leftBoundary {
 				return false
 			}
+
 			nextIndex := i + len(operator)
 			for nextIndex < len(raw) {
 				next, comment := skipCSSComment(raw, nextIndex)
@@ -764,13 +775,17 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 				}
 				nextIndex = next
 			}
+			// A comment cannot stand in for the required whitespace after
+			// a logical operator.
 			if nextIndex >= len(raw) || !isCSSMediaWhitespace(raw[nextIndex]) {
 				return false
 			}
 		}
+
 		previousWhitespace = isCSSMediaWhitespace(ch)
 		previousNonCommentByte = ch
 	}
+
 	return quote == 0
 }
 
