@@ -7793,7 +7793,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve top-level `and` separators found before an unmatched opening parenthesis.
 - [x] Keep the malformed trailing group intact and preserve the scanner's invalid status so media-query evaluation still fails closed.
 - [x] Reuse the existing `TestSplitCSSMediaAndParenthesisBoundaries` test in `page_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1828 verification accepted.
 - Root cause: the scanner discarded all previously collected segments when the final parenthesis depth was nonzero, and `splitCSSMediaAnd` then returned the entire raw input as one segment.
 - Fix: return the recognized prefix segments plus the opaque malformed tail with `balanced=false`; only the conjunction splitter uses those partial segments. Media-list and evaluator validity checks continue to reject malformed input.
 - Direct `main`; ignore all CI results.
@@ -9357,5 +9357,21 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportMediaFeatureSyntaxIndependentOfViewportValues$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1829 — Negation with syntactically valid features and unavailable viewport values (2026-12-23)
+
+- [x] Cover query-level `not` for boolean, colon-form, reversed, and chained width/height/aspect-ratio features when viewport dimensions are zero.
+- [x] Verify deprecated `device-*` aliases retain the same syntax-validity and negation behavior.
+- [x] Ensure invalid feature names and malformed operands do not become matches through negation.
+- [x] Keep regression cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNotWithUnavailableViewportDimensions$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
