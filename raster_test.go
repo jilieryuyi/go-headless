@@ -167,3 +167,16 @@ func TestRasterizeDisplayListAlphaPremultipliedComposition(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterizeDisplayListAlphaUsesPremultipliedSource(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:1,Height:1},Items:[]PaintCommand{
+		{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"#ff0000"},
+		{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"rgba(0,0,255,0.5)"},
+	}})
+	if err != nil { t.Fatal(err) }
+	got := img.RGBAAt(0,0)
+	if got.R < 120 || got.R > 130 || got.B < 125 || got.B > 130 || got.A != 255 {
+		t.Fatalf("composite = %v, want approximately {127 0 128 255}", got)
+	}
+}
