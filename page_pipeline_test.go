@@ -2045,7 +2045,7 @@ func TestCSSViewportShapeMediaFeature(t *testing.T) {
 		{"(SHAPE: RECT)", true, true},
 		{"(shape: round)", true, false},
 		{"(shape: invalid)", false, false},
-		{"(shape)", true, true},
+		{"(shape)", true, false},
 		{"(not-shape: rect)", false, false},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
@@ -2062,6 +2062,8 @@ func TestCSSViewportShapeMediaFeature(t *testing.T) {
 		media string
 		want  bool
 	}{
+		{"(shape)", false},
+		{"not (shape)", true},
 		{"not (shape: round)", true},
 		{"not (shape: rect)", false},
 		{"screen and (shape: rect)", true},
