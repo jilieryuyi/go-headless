@@ -17,7 +17,7 @@ Reuse an already-expanded canonical stylesheet when a different CSS import URL r
 - [x] Reuse canonical cached expansion after redirect resolution.
 - [x] Preserve redirect alias mapping and ancestor cycle handling.
 - [x] Cover nested import reuse and cascade behavior.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] User reported full-suite verification passed (2026-12-23).
 - [x] CI ignored as requested.
 
 ## Verification
