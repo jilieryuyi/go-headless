@@ -1789,7 +1789,7 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		{`(900px > width > 40p\78)`, true},
 		{`(900p\78 > width > 700p\78)`, true},
 		{`(40p\78	< width < 900px)`, true},
-		{"(900px > width > 40p\\78\r\n)", true},
+		{"(900px > width > 40p" + "\\" + "78\r\n)", true},
 		{"(-1px <= width <= 800px)", true},
 		{"(900px > width > 700px)", true},
 		{"(900px >= width >= 800px)", true},
