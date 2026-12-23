@@ -2724,3 +2724,48 @@ func TestParseRasterXYZColorSpacesPercentChannelsMatchNormalizedValues(t *testin
 		})
 	}
 }
+
+// TestParseRasterXYZColorSpacesNeutralAxisMonotonic verifies that scaled D50
+// and D65 white points remain neutral and monotonic throughout the luminance
+// range after adaptation and XYZ-to-sRGB matrix conversion.
+func TestParseRasterXYZColorSpacesNeutralAxisMonotonic(t *testing.T) {
+	type whitePoint struct {
+		space string
+		x, y, z float64
+	}
+	whitePoints := []whitePoint{
+		{"xyz", 0.95047, 1, 1.08883},
+		{"xyz-d65", 0.95047, 1, 1.08883},
+		{"xyz-d50", 0.96422, 1, 0.82521},
+	}
+	levels := []float64{0, 0.001, 0.01, 0.05, 0.18, 0.25, 0.5, 0.75, 1}
+	for _, wp := range whitePoints {
+		t.Run(wp.space, func(t *testing.T) {
+			var previous uint8
+			for _, level := range levels {
+				input := fmt.Sprintf("color(%s %.8f %.8f %.8f)", wp.space,
+					wp.x*level, wp.y*level, wp.z*level)
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				max, min := got.R, got.R
+				for _, channel := range []uint8{got.G, got.B} {
+					if channel > max { max = channel }
+					if channel < min { min = channel }
+				}
+				if int(max)-int(min) > 1 {
+					t.Errorf("neutral XYZ level %.3f produced chromatic output %#v (spread %d)",
+						level, got, int(max)-int(min))
+				}
+				if got.R < previous {
+					t.Errorf("red output decreased at level %.3f: %d < %d", level, got.R, previous)
+				}
+				if got.A != 255 {
+					t.Errorf("opaque neutral XYZ alpha = %d, want 255", got.A)
+				}
+				previous = got.R
+			}
+		})
+	}
+}
