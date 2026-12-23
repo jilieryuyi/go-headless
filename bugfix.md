@@ -6113,3 +6113,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Extended `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` to transpose the fixtures and exercise both axis values. Both windings and every cyclic starting vertex are checked for normal and subnormal positive/negative midpoint cases.
 - **Status:** Regression committed directly to `main`; user confirmed full-suite validation passed.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2125 — Exact midpoint rounding coverage for both clipping half-planes
+
+- **Gap:** The exact midpoint regression covered only `keepGreater=true`, leaving the opposite half-plane branch untested.
+- **Coverage:** Extended `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` to exercise `keepGreater=true` and `keepGreater=false` for both axes, both windings, all cyclic starts, and positive/negative normal and subnormal halfway cases.
+- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
+- **CI:** Ignored completely.
