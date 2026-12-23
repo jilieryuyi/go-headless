@@ -149,6 +149,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Continue with the next bounded BFC margin interaction; CI status is informational, not a development gate.
 
 
+### Stage 1729 — CSS media type and modifier casing
+
+- [x] Add uppercase and mixed-case media type cases for `screen` and `all`.
+- [x] Cover case-insensitive `only` and `not` modifiers, including full-condition negation.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Keep tests grouped in the existing `page_pipeline_test.go`; no new test file or production change.
+
 ## Development records
 
 
