@@ -16064,3 +16064,11 @@ Implementation progress: added a combined near-apex clipping and pixel-partition
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: changed the unconstrained intersection coordinate interpolation to avoid losing local precision when endpoints have large common offsets. Extreme opposite-sign coordinates retain the overflow-safe convex fallback.
+
+
+## Rasterization — large-coordinate thin-triangle clipping
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve near-apex sliver area when clipping at large absolute coordinates | Implemented; user-local validation pending | 90% | `rasterTrianglePixelIntersectionArea` now translates triangle, pixel, and clip geometry into a local coordinate frame before polygon clipping and area accumulation. This prevents intersection coordinates near 1e9 from being rounded at the much coarser absolute-coordinate ULP before a tiny sliver is measured. The overflow-safe absolute-coordinate fallback remains for geometries that cannot share a finite local frame. Existing grouped regressions `TestRasterThinTriangleNearApexClipPreservesSliverArea` and `TestRasterThinTriangleNearApexPixelSplitConservesSliverArea` in `raster_test.go` cover both clip-cap area and left/right pixel-split conservation, including both windings. Commit: `4b6ad90`. Awaiting user-local focused and full-suite results; CI ignored.
+
