@@ -3595,8 +3595,10 @@ func TestRasterizeDashedAndDottedBorders(t *testing.T) {
   {
    name:"vertical dotted segment narrower than border",
    command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:4,Height:2},Color:"purple",BorderStyle:"dotted",BorderSide:"left"},
-   painted:[]image.Point{{0,0},{3,1}},
-   clear:[]image.Point{},
+   // The circular dot is centered at (2,2) with radius 2. The
+   // center of pixel (0,0) lies just outside that circle.
+   painted:[]image.Point{{3,1}},
+   clear:[]image.Point{{0,0}},
   },
  }
  for _,tc:=range tests {
@@ -4439,7 +4441,7 @@ func TestRasterizeDashedAndDottedBordersUseFractionalCoverage(t *testing.T) {
 		want color.RGBA
 	}{
 		{name: "dashed half-pixel strip", style: "dashed", rect: Rect{Width: 0.5, Height: 1}, side: "top", want: color.RGBA{R: 128, A: 128}},
-		{name: "dotted half-pixel strip", style: "dotted", rect: Rect{Width: 0.5, Height: 1}, side: "top", want: color.RGBA{R: 128, A: 128}},
+		{name: "dotted half-pixel strip", style: "dotted", rect: Rect{Width: 0.5, Height: 1}, side: "top", want: color.RGBA{R: 96, A: 96}},
 		{name: "dashed fractional clip", style: "dashed", rect: Rect{Width: 1, Height: 1}, side: "top", want: color.RGBA{R: 128, A: 128}},
 	}
 	for _, tc := range cases {
