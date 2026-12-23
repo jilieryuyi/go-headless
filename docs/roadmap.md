@@ -15985,7 +15985,7 @@ The current detailed work queue and per-item verification state are maintained i
 - [x] Extend the existing `TestCSSViewportRangeComparisonOperandOrder` table with explicit positive signs, fractional significands, exponent notation, and unitless-zero range operands.
 - [x] Add malformed numeric controls for a missing significand, incomplete exponent, and repeated decimal point.
 - [x] Cover feature-first and value-first operand positions; retain all cases in `page_pipeline_test.go` without adding test files.
-- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1946 verified.
 - [x] Ignore all CI results completely.
 
 **Progress:** regression coverage 100%; implementation unchanged; local validation pending.
@@ -16223,5 +16223,26 @@ PowerShell verification:
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeLengthEquivalentUnitEquality$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+# Stage 1947 — CSS viewport length dimension-token rejection boundaries (2026-12-23)
+
+- [x] Record the user's successful full-suite result; Stages 1945 and 1946 are locally verified.
+- [x] Add a grouped `TestCSSViewportLengthDimensionTokenBoundaries` regression test alongside the existing viewport CSS tests.
+- [x] Cover valid escaped px, malformed suffixes, missing units, incomplete exponents, malformed significands, and escaped identifiers followed by identifier characters.
+- [x] Assert syntax availability, matching, and stylesheet application consistently reject malformed length dimensions.
+- [x] Keep coverage in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] Work directly on `main`; ignore CI completely.
+
+**Progress:** Regression coverage committed; local validation pending.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportLengthDimensionTokenBoundaries$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
