@@ -10084,3 +10084,21 @@ git pull origin main
 go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1873 — Preserve valid reversed negative viewport ranges (2026-12-23)
+
+- [x] Restrict negative-bound rejection to the invalid form where the width/height feature is the left operand and the negative bound is on the right.
+- [x] Restore valid reversed comparisons such as `-1px < width` and `-1px < height`.
+- [x] Keep comparison direction intact and retain rejection of `width >= -1px` / `height >= -1px`.
+- [x] Reuse existing tests in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
