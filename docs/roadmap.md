@@ -15928,7 +15928,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover two distinct redirect aliases sharing one canonical stylesheet and nested import.
 - [x] Assert redirect targets, nested request count, and computed cascade values.
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reported full-suite verification passed (2026-12-23). CI ignored.
 - [Stage 1804 record](development/1804-canonical-css-import-cache-after-redirects.md)
 
 
@@ -15938,5 +15938,15 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert redirect alias and destination request counts, proving cycle detection uses the final URL.
 - [x] Assert the valid root and intermediate stylesheet declarations remain applied.
 - [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [x] User reported full-suite verification passed (2026-12-23). CI ignored.
 - [Stage 1805 record](development/1805-redirect-to-ancestor-css-import-cycle.md)
+
+
+### Stage 1806 — Cached CSS imports still obey nesting limits (2026-12-23)
+
+- [x] Enforce the nesting limit before checking the navigation-scoped expansion cache.
+- [x] Add a regression case where an earlier branch populates a stylesheet cache entry and a deeper branch imports that same URL beyond the allowed depth.
+- [x] Assert the cached stylesheet is fetched only once and the over-depth import still fails navigation.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- [Stage 1806 record](development/1806-cached-css-import-depth-limit.md)
