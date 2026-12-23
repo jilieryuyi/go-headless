@@ -11257,3 +11257,57 @@ func TestRasterTriangleContainsTopLeftRejectsDegenerateTriangles(t *testing.T) {
 	}
 }
 
+
+
+// TestRasterTopLeftRejectsDegenerateTrianglesAcrossExtremeScales verifies
+// that exact collinearity remains zero-area at subnormal, ordinary, and
+// translated ULP scales, even when float64 determinant intermediates underflow.
+func TestRasterTopLeftRejectsDegenerateTrianglesAcrossExtremeScales(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	tiny := math.SmallestNonzeroFloat64
+	fixtures := []struct {
+		name string
+		points [3]PaintPoint
+		samples []PaintPoint
+	}{
+		{
+			name: "subnormal-diagonal",
+			points: [3]PaintPoint{{X: 0, Y: 0}, {X: tiny, Y: tiny}, {X: 2 * tiny, Y: 2 * tiny}},
+			samples: []PaintPoint{{X: 0, Y: 0}, {X: tiny, Y: tiny}, {X: 0, Y: tiny}, {X: tiny, Y: 0}},
+		},
+		{
+			name: "maximum-finite-horizontal",
+			points: [3]PaintPoint{{X: -math.MaxFloat64, Y: 0}, {X: 0, Y: 0}, {X: math.MaxFloat64, Y: 0}},
+			samples: []PaintPoint{{X: -math.MaxFloat64, Y: 0}, {X: 0, Y: 0}, {X: math.MaxFloat64, Y: 0}, {X: 0, Y: 1}, {X: 0, Y: -1}},
+		},
+		{
+			name: "translated-positive-ulp-diagonal",
+			points: [3]PaintPoint{
+				{X: math.Ldexp(1, 500), Y: math.Ldexp(1, 500)},
+				{X: math.Ldexp(1, 500) + 4*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500)), Y: math.Ldexp(1, 500) + 4*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500))},
+				{X: math.Ldexp(1, 500) + 8*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500)), Y: math.Ldexp(1, 500) + 8*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500))},
+			},
+			samples: []PaintPoint{
+				{X: math.Ldexp(1, 500) + 4*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500)), Y: math.Ldexp(1, 500) + 4*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500))},
+				{X: math.Ldexp(1, 500) + 4*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500)), Y: math.Ldexp(1, 500) + 5*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500))},
+				{X: math.Ldexp(1, 500) + 4*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500)), Y: math.Ldexp(1, 500) + 3*(math.Nextafter(math.Ldexp(1, 500), math.Inf(1))-math.Ldexp(1, 500))},
+			},
+		},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			for permutationIndex, order := range permutations {
+				a, b, c := fixture.points[order[0]], fixture.points[order[1]], fixture.points[order[2]]
+				for sampleIndex, sample := range fixture.samples {
+					if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+						t.Errorf("permutation %d sample %d (%g,%g): zero-area triangle claimed coverage; vertices=%+v",
+							permutationIndex, sampleIndex, sample.X, sample.Y, [3]PaintPoint{a, b, c})
+					}
+				}
+			}
+		})
+	}
+}
