@@ -10812,7 +10812,7 @@ func TestRasterTopLeftSharedDiagonalOwnershipAcrossEquivalentTriangleOrderings(t
 		for leftIndex, left := range permutations {
 			for rightIndex, right := range permutations {
 				owned := 0
-				for triangleIndex, triangle := range triangles {
+				for _, triangle := range triangles {
 					order := left
 					if triangleIndex == 1 {
 						order = right
@@ -11484,7 +11484,6 @@ func TestRasterTopLeftSharedVertexOwnershipIsPermutationInvariant(t *testing.T) 
 					if rasterTriangleContainsTopLeft(a, b, c, vertex.X, vertex.Y) {
 						baselineOwners++
 					}
-					_ = triangleIndex
 				}
 				if baselineOwners > 1 {
 					t.Fatalf("vertex %d has %d owners in canonical tessellation", vertexIndex, baselineOwners)
