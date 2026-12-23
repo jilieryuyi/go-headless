@@ -5513,3 +5513,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Related report:** The pre-wrap error message supplied by the user still names the old two-line assertion. Current `main` at `56021b2` expects three lines; sync the local checkout with `git pull --ff-only origin main` before rerunning.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-232 — Pre-line integration fixture omits the final pending-space shaping key
+
+- **Failure:** After BF-231 supplied empty hard-break metrics, `TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren` advanced to `shape inline item 2: missing shaping fixture`.
+- **Cause:** The final pre-line text run ends with collapsible whitespace. The formatter retains that pending trailing space in the shaped inline item, so the requested text is `three `, not `three`. The existing formatter regression also explicitly expects this trailing pending space.
+- **Fix:** Change the integration fixture key to `three ` and supply separate `three` and space clusters (20px + 4px). Keep the DisplayList assertion expecting visible text `three`; line construction handles line-edge whitespace.
+- **Files:** Existing `display_list_test.go`, `DEVELOPMENT_PLAN.md`, and `bugfix.md`.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.
