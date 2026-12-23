@@ -12228,6 +12228,7 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 		{name: "escaped range feature identifier", query: "screen and (min-\\77 idth >= 600px)", width: 800, height: 600, want: true},
 		{name: "escaped reversed range feature identifier", query: "screen and (900px > min-\\77 idth)", width: 800, height: 600, want: true},
 		{name: "escaped chained range feature identifier", query: "screen and (600px < min-\\77 idth < 900px)", width: 800, height: 600, want: true},
+		{name: "escaped range feature and escaped length unit", query: "screen and (min-\\77 idth >= 600p\\78)", width: 800, height: 600, want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
