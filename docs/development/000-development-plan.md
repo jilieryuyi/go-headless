@@ -12960,7 +12960,15 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Audit CSS escape decoding for case normalization after escape expansion.
 - [x] Normalize decoded feature names and keyword values to ASCII lowercase in the shared helper used by validation and matching.
 - [x] Add uppercase decoded-ASCII regressions to the existing `page_pipeline_test.go` table; no new test file.
-- [ ] Await user local test output for Stage 1556; no Go tests were run during remote editing.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1556 verified.
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local test feedback. The preceding stage's test batch is treated as passing based on the user's report.
+
+
+### Stage 1932 — CSS numeric-token forms in viewport media ranges
+
+- [x] Add positive-sign, fractional, exponent, and unitless-zero range operands to the existing `page_pipeline_test.go` table.
+- [x] Add malformed numeric-token controls; no new test file.
+- [ ] Await user local test result.
+- [x] Ignore CI completely.
