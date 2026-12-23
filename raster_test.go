@@ -675,3 +675,21 @@ func TestParseRasterLargeHueUnits(t *testing.T) {
   })
  }
 }
+
+func TestParseRasterHueUnitAdjacency(t *testing.T) {
+ for _, input := range []string{
+  "hsl(120 deg, 100%, 50%)", "hsla(1 turn, 100%, 50%, 1)",
+  "hsl(120 deg 100% 50%)", "hwb(1 turn 0% 0%)",
+  "lch(50 30 1 rad)", "oklch(0.5 0.1 1 grad)",
+ } {
+  t.Run(input, func(t *testing.T) {
+   if _, err := parseRasterColor(input); err == nil { t.Fatalf("expected error for %q", input) }
+  })
+ }
+ for _, input := range []string{"hsl(120deg, 100%, 50%)", "hsl(120deg 100% 50%)"} {
+  t.Run(input, func(t *testing.T) {
+   got, err := parseRasterColor(input)
+   if err != nil || got != (color.RGBA{G:255,A:255}) { t.Fatalf("got %v, %v", got, err) }
+  })
+ }
+}
