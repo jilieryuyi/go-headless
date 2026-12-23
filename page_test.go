@@ -10287,6 +10287,66 @@ func TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests(t *testing.T) {
 // TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler verifies
 // parent cancellation does not run cleanup or close the owner while a host wake
 // callback is still executing, and that cleanup runs after the callback exits.
+func TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler(t *testing.T) {
+	var wakeCalls atomic.Int32
+	var cleanupCalls atomic.Int32
+	wakeStarted := make(chan struct{})
+	releaseWake := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseWake) }) }
+	defer release()
+
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		82,
+		nil,
+		func(*headlessjs.Runtime) {
+			wakeCalls.Add(1)
+			close(wakeStarted)
+			<-releaseWake
+		},
+		func(*headlessjs.Runtime) { cleanupCalls.Add(1) },
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	owner.notify()
+	select {
+	case <-wakeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("ordinary wake handler did not start")
+	}
+
+	closeDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeDone)
+	}()
+	select {
+	case <-closeDone:
+		t.Fatal("Close returned while the ordinary wake handler was still running")
+	case <-time.After(25 * time.Millisecond):
+	}
+	if got := cleanupCalls.Load(); got != 0 {
+		t.Fatalf("cleanup calls before ordinary wake handler returned = %d, want 0", got)
+	}
+
+	release()
+	select {
+	case <-closeDone:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not return after the ordinary wake handler returned")
+	}
+	if got := wakeCalls.Load(); got != 1 {
+		t.Fatalf("ordinary wake handler calls = %d, want exactly once", got)
+	}
+	if got := cleanupCalls.Load(); got != 1 {
+		t.Fatalf("cleanup calls = %d, want exactly once", got)
+	}
+}
+
+
 func TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler(t *testing.T) {
 	ownerCtx, cancelOwner := context.WithCancel(context.Background())
 	var wakeCalls atomic.Int32
