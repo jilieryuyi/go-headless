@@ -780,25 +780,26 @@ func isCSSViewportNumberToken(raw string) bool {
 
 func cssViewportLength(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
-	units := []struct { suffix string; factor float64 }{
-		{"px", 1}, {"rem", 16}, {"em", 16}, {"in", 96},
-		{"cm", 96 / 2.54}, {"mm", 96 / 25.4}, {"q", 96 / 101.6},
-		{"pt", 96.0 / 72.0}, {"pc", 16},
+	// Keep absolute-unit conversions as rational numerator/denominator pairs.
+	// Computing the factor at runtime avoids accidental integer constant
+	// division (for example, 96/72 becoming 1 instead of 4/3).
+	units := []struct { suffix string; numerator, denominator float64 }{
+		{"px", 1, 1}, {"rem", 16, 1}, {"em", 16, 1}, {"in", 96, 1},
+		{"cm", 9600, 254}, {"mm", 960, 254}, {"q", 960, 1016},
+		{"pt", 96, 72}, {"pc", 16, 1},
 	}
 	for _, unit := range units {
 		if strings.HasSuffix(raw, unit.suffix) {
 			number := strings.TrimSuffix(raw, unit.suffix)
 			if !isCSSViewportNumberToken(number) { return 0, false }
 			value, err := strconv.ParseFloat(number, 64)
-			// ParseFloat can round a non-zero decimal token below the smallest
-			// representable float64 all the way down to zero without an error.
-			// Preserve explicit zero (including 0e-999), but reject non-zero
-			// tokens that underflow to zero.
+			// Reject malformed, negative, and non-finite numeric values.
 			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
 			// ParseFloat may return zero for a non-zero decimal significand when
 			// its magnitude is below float64 range. Do not accept that as 0px.
 			if value == 0 && cssViewportNumberTokenHasNonZeroDigit(number) { return 0, false }
-			converted := value * unit.factor
+			factor := unit.numerator / unit.denominator
+			converted := value * factor
 			if math.IsNaN(converted) || math.IsInf(converted, 0) { return 0, false }
 			return converted, true
 		}
