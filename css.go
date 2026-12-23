@@ -68,6 +68,7 @@ var initialCSSValues = map[string]string{
 	"margin-top": "0", "margin-right": "0", "margin-bottom": "0", "margin-left": "0",
 	"padding-top": "0", "padding-right": "0", "padding-bottom": "0", "padding-left": "0",
 	"opacity": "1", "position": "static", "overflow": "visible",
+	"background-origin": "padding-box", "background-clip": "border-box",
 	"overflow-x": "visible", "overflow-y": "visible", "container-type": "normal",
 }
 
