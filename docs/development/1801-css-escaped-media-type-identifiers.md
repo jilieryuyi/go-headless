@@ -16,7 +16,7 @@ Treat a media type as a CSS identifier rather than comparing its raw escaped sou
 - [x] Decode valid CSS escapes in media-type identifiers.
 - [x] Normalize decoded media types before matching.
 - [x] Cover escaped `screen`, `print`, `all`, an escaped unknown type, and a malformed trailing escape.
-- [ ] Focused and full local test verification — pending user run.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after this stage's implementation.
 - [x] Work committed directly to `main`; CI ignored.
 
 ## Verification
@@ -28,4 +28,4 @@ go test . -run '^TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers$' -count=5
 go test ./... -count=1 -v -timeout 300s
 ```
 
-The previously supplied full-suite pass predates this stage and is not treated as validation of these new changes.
+User-reported validation: `go test ./... -count=1 -v -timeout 300s` — all tests passed (2026-12-23).
