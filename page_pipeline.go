@@ -1019,12 +1019,15 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return false
 	}
 	fields := strings.Fields(body)
-	// Reject the unsupported equality token before feature-name fallback or
-	// any special-case evaluator can reinterpret it as a valid range query.
-	if len(fields) == 3 && fields[1] == "=" {
+	// Discrete integer display features (such as viewport segment counts)
+	// use colon equality, not range equality. Width/height and resolution are
+	// range-type features and do support the "=" comparison operator.
+	if len(fields) == 3 && fields[1] == "=" &&
+		(isCSSViewportDisplayFeatureToken(fields[0]) || isCSSViewportDisplayFeatureToken(fields[2])) {
 		return false
 	}
-	if len(fields) == 5 && (fields[1] == "=" || fields[3] == "=") {
+	if len(fields) == 5 && fields[2] != "" &&
+		isCSSViewportDisplayFeatureToken(fields[2]) && (fields[1] == "=" || fields[3] == "=") {
 		return false
 	}
 	if len(fields) == 3 {
@@ -1066,7 +1069,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	}
 	if len(fields) == 5 {
 		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
+			if fields[1] == "=" || fields[3] == "=" ||
+				!isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
 				return false
 			}
 			lower, lowerOK := cssViewportInteger(fields[0])
@@ -1091,11 +1095,18 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	return false
 }
 
+func isCSSViewportDisplayFeatureToken(token string) bool {
+	if _, ok := cssViewportDisplayFeatureValue(token); ok {
+		return true
+	}
+	_, _, ok := cssViewportDisplayFeatureName(token)
+	return ok
+}
+
 func isCSSViewportComparisonOperator(operator string) bool {
-	// Media Queries Level 4 range syntax permits ordering comparisons.
-	// Equality is expressed with the colon form (feature: value), not "=".
+	// Range-type media features support equality as well as ordering.
 	switch operator {
-	case ">", ">=", "<", "<=":
+	case "=", ">", ">=", "<", "<=":
 		return true
 	}
 	return false
@@ -1107,7 +1118,7 @@ func isCSSViewportComparisonOperator(operator string) bool {
 func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 	fields := strings.Fields(body)
 	if len(fields) == 3 {
-		if !isCSSViewportComparisonOperator(fields[1]) {
+		if fields[1] == "=" || !isCSSViewportComparisonOperator(fields[1]) {
 			return false, false
 		}
 		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
@@ -1254,11 +1265,13 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		return false
 	}
-	// Equality in media feature syntax uses a colon, never an "=" range
-	// token. Reject it before generic feature evaluators can consume it.
+	// Discrete integer display features require colon equality. Other
+	// range-type features (width, height, aspect-ratio, resolution) accept "=".
 	fields := strings.Fields(body)
-	if (len(fields) == 3 && fields[1] == "=") ||
-		(len(fields) == 5 && (fields[1] == "=" || fields[3] == "=")) {
+	if (len(fields) == 3 && fields[1] == "=" &&
+		(isCSSViewportDisplayFeatureToken(fields[0]) || isCSSViewportDisplayFeatureToken(fields[2]))) ||
+		(len(fields) == 5 && isCSSViewportDisplayFeatureToken(fields[2]) &&
+			(fields[1] == "=" || fields[3] == "=")) {
 		return false
 	}
 	// Evaluate display-color ranges before the other range feature families.
