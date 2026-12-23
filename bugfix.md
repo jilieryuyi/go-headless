@@ -6035,3 +6035,10 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Compare output with the original background for both absent and active clips.
 - **Status:** Test committed directly to `main`; user-local verification pending. No production changes.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2117 — Near-zero-area fixture outside paint bounds
+
+- **Cause:** The third vertex had Y = 4 + 1e-12, outside the 4×4 rectangle.
+- **Fix:** Use (3, 3 + 1e-12) instead, preserving near-zero area while remaining inside the rectangle.
+- **Status:** Test fixture corrected; user-local full-suite verification pending. Production validation unchanged.
