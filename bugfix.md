@@ -5362,5 +5362,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** Zero-dimension descending alias cases were covered, but the corresponding ascending forms did not yet exercise all four min/max aliases with representable negative subnormal bounds, or strict/inclusive signed-zero boundaries.
 - **Expected behavior:** A representable negative subnormal lower bound compares below zero; negative zero compares equal to positive zero; strict operators exclude equality and inclusive operators include it.
 - **Coverage:** Extend `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go` with ascending alias, subnormal, negative-zero, and zero-upper-bound cases. No production change and no new test file.
+- **Validation:** User reports `go test ./... -count=1 -v -timeout 300s` passed. Verified.
+- **CI:** Ignored completely.
+
+### BF-215 — Signed-zero and subnormal comparisons need operand-order parity checks
+
+- **Gap:** Signed-zero and negative-subnormal bounds were covered in feature-first comparisons, but equivalent value-first forms were not paired for each strict/inclusive direction.
+- **Expected behavior:** Reversing operands and reversing the comparison operator must preserve the result, including when the bound is negative zero or a representable negative subnormal.
+- **Coverage:** Add paired cases to `TestCSSViewportRangeComparisonOperandOrder` in `page_pipeline_test.go`. No production change and no new test file.
 - **Validation:** Awaiting user-local focused/full Go test output.
 - **CI:** Ignored completely.
