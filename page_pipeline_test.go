@@ -12189,8 +12189,8 @@ func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
 		{name: "comment comma inside condition does not split media list", query: "screen /*, print */ and (min-width: 600px)", width: 800, height: 600, want: true},
 		{name: "comment removal does not create media type operator whitespace", query: "screen/*, print */and (min-width: 600px)", width: 800, height: 600, want: false},
 		{name: "comma inside quoted token does not split media list", query: `print, "screen, print"`, width: 800, height: 600, want: false},
-		{name: "escaped comma does not split media list", query: `print, screen\\, screen`, width: 800, height: 600, want: false},
-		{name: "escaped comma cannot expose matching trailing alternative", query: `print, screen\\, screen and (min-width: 600px)`, width: 800, height: 600, want: false},
+		{name: "escaped comma does not split media list", query: `print, screen\, screen`, width: 800, height: 600, want: false},
+		{name: "escaped comma cannot expose matching trailing alternative", query: `print, screen\, screen and (min-width: 600px)`, width: 800, height: 600, want: false},
 		{name: "commented comma and false alternatives remain false", query: "screen and ((min-width: 900px) or (orientation: portrait))/*, screen */, print", width: 800, height: 600, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
