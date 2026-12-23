@@ -4276,6 +4276,35 @@ func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(
 	}
 }
 
+func TestRasterizeBorderCornerViewportClippedCoverageAtPixelAlignedClipBoundary(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{{
+			Kind: PaintBorderCorner,
+			Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+			ClipRect: Rect{X: 1, Y: 0, Width: 1, Height: 2},
+			Color: "red", BorderStyle: "solid",
+			BorderTriangle: [3]PaintPoint{{-2, -2}, {4, -2}, {-2, 4}},
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		x, y int
+		want color.RGBA
+	}{
+		{0, 0, color.RGBA{}},
+		{0, 1, color.RGBA{}},
+		{1, 0, color.RGBA{R: 128, A: 128}},
+		{1, 1, color.RGBA{}},
+	} {
+		if got := img.RGBAAt(tc.x, tc.y); got != tc.want {
+			t.Errorf("pixel (%d,%d) at pixel-aligned clip boundary = %#v, want %#v", tc.x, tc.y, got, tc.want)
+		}
+	}
+}
+
 func TestRasterizeBorderCornerViewportClippedDegenerateTrianglesPaintNothing(t *testing.T) {
 	triangles := []struct {
 		name string
