@@ -1895,18 +1895,64 @@ func cssViewportResolution(raw string) (float64, bool) {
 }
 
 func cssViewportResolutionMatches(raw, feature string) bool {
-	bound, valid := cssViewportResolution(raw)
-	if !valid { return false }
+	// Keep the existing parser's finite-value and unit validation, then compare
+	// the decimal operand and unit conversion as an exact rational against the
+	// renderer's 1dppx output resolution.
+	if _, valid := cssViewportResolution(raw); !valid {
+		return false
+	}
+	comparison, valid := cssViewportResolutionCompareOne(raw)
+	if !valid {
+		return false
+	}
 	switch feature {
 	case "min-resolution":
 		// The actual resolution (1dppx) is greater than every negative bound.
-		return 1 >= bound
+		return comparison <= 0
 	case "max-resolution":
-		return bound > 0 && 1 <= bound
+		return comparison >= 0 && !cssViewportResolutionIsNonPositive(raw)
 	default:
 		// Equality requires a positive resolution value.
-		return bound > 0 && math.Abs(1-bound) <= 1e-10*math.Max(1, math.Abs(bound))
+		return comparison == 0 && !cssViewportResolutionIsNonPositive(raw)
 	}
+}
+
+// cssViewportResolutionCompareOne compares a CSS resolution with 1dppx using
+// exact decimal arithmetic. This avoids treating nearby but distinct decimal
+// values as equal due to a broad floating-point tolerance.
+func cssViewportResolutionCompareOne(raw string) (int, bool) {
+	raw = strings.TrimSpace(strings.ToLower(raw))
+	units := []struct {
+		suffix string
+		numerator, denominator int64
+	}{
+		{"dppx", 1, 1}, {"dpi", 1, 96}, {"dpcm", 127, 4800}, {"x", 1, 1},
+	}
+	for _, unit := range units {
+		if !strings.HasSuffix(raw, unit.suffix) {
+			continue
+		}
+		number := strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix))
+		value, ok := new(big.Rat).SetString(number)
+		if !ok {
+			return 0, false
+		}
+		factor := new(big.Rat).SetFrac(big.NewInt(unit.numerator), big.NewInt(unit.denominator))
+		value.Mul(value, factor)
+		return value.Cmp(big.NewRat(1, 1)), true
+	}
+	return 0, false
+}
+
+func cssViewportResolutionIsNonPositive(raw string) bool {
+	raw = strings.TrimSpace(strings.ToLower(raw))
+	for _, suffix := range []string{"dppx", "dpi", "dpcm", "x"} {
+		if strings.HasSuffix(raw, suffix) {
+			value, ok := new(big.Rat).SetString(strings.TrimSpace(strings.TrimSuffix(raw, suffix)))
+			return !ok || value.Sign() <= 0
+		}
+	}
+	return true
 }
 
 func cssViewportAspectRatio(width, height int) (float64, bool) {
