@@ -14873,3 +14873,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2167 — Bound dotted marks to explicit dash intervals (2026-12-23)
+
+- [x] Replace the unstable circular pixel-square expansion with a bounded width-sized mark interval.
+- [x] Keep one full border-width transparent interval between successive dotted marks.
+- [x] Apply the same longitudinal/cross-axis logic to horizontal and vertical borders.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
