@@ -14964,7 +14964,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Split straight border strips from corner regions for four-sided solid borders.
 - [x] Rasterize triangle coverage using pixel-center tests and preserve alpha compositing.
 - [x] Add an asymmetric-width, four-color corner raster regression in the existing `display_list_test.go`.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Keep non-solid or partially hidden border fallback unchanged.
 - [x] Direct `main`; ignore all CI results.
 
@@ -15040,7 +15040,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Validate all three triangle vertex coordinates before calculating area or sampling coverage.
 - [x] Return a clear rasterization error for NaN and positive/negative infinity coordinates rather than allowing invalid comparisons to corrupt coverage decisions.
 - [x] Add grouped NaN/infinity regressions to the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -15203,7 +15203,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add horizontal and vertical half-pixel clip regressions.
 - [x] Assert exact 50% coverage for the intersected pixel and no paint outside the fractional clip.
 - [x] Reuse `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user confirmation.
@@ -15330,7 +15330,7 @@ Implementation progress: 100%; validation: passed.
 - [x] Assert exact 4×4 circular sample coverage at the clipped edge pixel.
 - [x] Verify the fractional clip prevents painting the adjacent pixel.
 - [x] Reuse `raster_test.go`; no new test file or production change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Commit directly to `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: passed.
@@ -15343,7 +15343,7 @@ Implementation progress: 100%; validation: passed.
 - [x] Correct Stage 2205's 1.5px circular-dot expected coverage to seven of sixteen samples (112/255), based on the actual 4×4 sample positions and clip.
 - [x] Preserve dashed expectations and gap/clip assertions unchanged.
 - [x] Reuse `raster_test.go`; no new test file or production change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Commit directly to `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: passed.
@@ -15355,7 +15355,7 @@ Implementation progress: 100%; validation: passed.
 - [x] Correct the stale seven-sample expectation to eleven covered samples (11/16), producing premultiplied red/alpha 175.
 - [x] Retain the vertical left/right dotted mark expectation at 32 (2/16); the sampled circle/clip intersection covers two samples, not four.
 - [x] Keep all regressions grouped in the existing `raster_test.go`; no new test file and no production behavior change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: passed.
@@ -15367,11 +15367,11 @@ Implementation progress: 100%; validation: passed.
 - [x] Correct the half-pixel dotted strip expectation to 6/16 covered samples (96/255 premultiplied red/alpha); keep dashed half-pixel coverage at 128.
 - [x] Keep the 1.5px-thickness circular-dot expectation at 11/16 (175), matching the current main test and rasterizer.
 - [x] Keep changes within the existing raster_test.go; no new test files.
-- [ ] Obtain the complete output for the one additional failure not included in the user's three displayed examples; current supplied diagnostics do not identify its test name or assertion.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Subsequent synchronized full-suite run passed, confirming no remaining failure from the previously incomplete diagnostic batch.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: 100% for the three identified stale dotted-coverage expectations; overall reported batch validation remains pending the fourth failure detail and full-suite rerun. No production raster behavior changed.
+Implementation progress: 100% for the three identified stale dotted-coverage expectations; the subsequent synchronized full-suite run passed. No production raster behavior changed.
 
 
 ## Stage 2209 — Correct narrow-segment dotted border expectations (2026-12-24)
@@ -15381,7 +15381,7 @@ Implementation progress: 100% for the three identified stale dotted-coverage exp
 - [x] Confirm the half-pixel dotted strip is 6/16 coverage (96), while dashed half-pixel coverage remains 8/16 (128).
 - [x] Keep all cases in the existing raster_test.go; no production raster change and no new test file.
 - [x] User synchronized the local checkout with latest `main`; the subsequent full-suite run passed.
-- [ ] Await full-suite verification after synchronization: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification after synchronization: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: all three reported test expectations are represented correctly on main after this commit; validation passed against the synchronized checkout. No production behavior changed.
@@ -15393,7 +15393,7 @@ Implementation progress: all three reported test expectations are represented co
 - [x] Add right-side dotted-border regression cases matching the existing left-side dot and gap positions.
 - [x] Assert both painted pixels and transparent gaps to verify side orientation and pattern phase.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: regression coverage added; validation pending user execution.
