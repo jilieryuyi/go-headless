@@ -5214,3 +5214,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Implementation:** Test-only, reusing `TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries` and `TestCSSViewportIntegerDisplayFeatureColonSignedOperands` in `page_pipeline_test.go`.
 - **Validation:** Awaiting user local test result; do not claim a pass.
 - **CI:** Ignored completely.
+
+
+### BF-200 — Escaped resolution units split chained-range operands and form-feed fixture used CSS escapes
+
+- **Reported failures:** `TestCSSViewportResolutionNegativeRange` rejected `(0.5dp\\\\70 x < resolution < 2dpp\\\\78)`; `TestCSSViewportMediaCommentsAroundModifiersAndOperators/form_feed_separates_disjunction_tokens` did not match.
+- **Resolution root cause:** Chained-range tokenization could encounter the optional whitespace terminator of a hexadecimal CSS escape inside an outer dimension unit before the unit decoder had normalized it. This split a single range operand.
+- **Resolution fix:** Decode the escaped dimension units on the left and right operands before whitespace tokenization. Preserve the full second operator when locating the right operand, including `<=` and `>=`.
+- **Form-feed fixture root cause:** The Go string encoded CSS escapes `\\\\for\\\\f`, not actual form-feed whitespace. The corrected fixture uses Go's interpreted `\\f` escape around the literal `or` operator, producing U+000C at runtime.
+- **Files:** Production change in `page_pipeline.go`; regression fixture in the existing `page_pipeline_test.go`. No new test file.
+- **Validation:** Awaiting user focused/full Go test results; no pass claimed.
+- **CI:** Ignored completely.
