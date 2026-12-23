@@ -2375,10 +2375,14 @@ func cssViewportNumberTokenHasNonZeroDigit(raw string) bool {
 func cssViewportDecodeDimensionUnit(raw string) string {
 	raw = strings.TrimSpace(strings.ToLower(raw))
 	numberEnd := cssViewportDimensionNumberEnd(raw)
-	if numberEnd <= 0 || numberEnd >= len(raw) {
+	// Accept both a complete dimension token (for example, "40p\\78") and
+	// a standalone unit identifier (for example, "p\\78"). The latter is
+	// useful to callers that validate or normalize a unit independently.
+	unitStart := numberEnd
+	if unitStart >= len(raw) {
 		return raw
 	}
-	unit := raw[numberEnd:]
+	unit := raw[unitStart:]
 	if strings.IndexByte(unit, 92) < 0 {
 		return raw
 	}
@@ -2389,7 +2393,7 @@ func cssViewportDecodeDimensionUnit(raw string) string {
 	if !valid {
 		return raw
 	}
-	return raw[:numberEnd] + strings.TrimSpace(strings.ToLower(decoded))
+	return raw[:unitStart] + strings.TrimSpace(strings.ToLower(decoded))
 }
 
 func cssViewportResolution(raw string) (float64, bool) {
