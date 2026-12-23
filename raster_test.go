@@ -3553,3 +3553,54 @@ func TestRasterizeDisplayListRejectsMissingImage(t *testing.T) {
 	list := &DisplayList{Viewport: Rect{Width: 1, Height: 1}, Items: []PaintCommand{{Kind: PaintImage, Rect: Rect{Width: 1, Height: 1}}}}
 	if _, err := RasterizeDisplayList(list); err == nil { t.Fatal("accepted image paint without decoded image") }
 }
+
+
+func TestRasterizeDashedAndDottedBorders(t *testing.T) {
+ tests:=[]struct{
+  name string
+  command PaintCommand
+  painted []image.Point
+  clear []image.Point
+ }{
+  {
+   name:"horizontal dashed",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:12,Height:2},Color:"red",BorderStyle:"dashed",BorderSide:"top"},
+   painted:[]image.Point{{0,0},{5,1},{10,0},{11,1}},
+   clear:[]image.Point{{6,0},{9,1}},
+  },
+  {
+   name:"vertical dashed",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:2,Height:12},Color:"blue",BorderStyle:"dashed",BorderSide:"left"},
+   painted:[]image.Point{{0,0},{1,5},{0,10}},
+   clear:[]image.Point{{0,6},{1,9}},
+  },
+  {
+   name:"horizontal dotted",
+   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:8,Height:2},Color:"green",BorderStyle:"dotted",BorderSide:"top"},
+   painted:[]image.Point{{0,0},{1,1},{4,0},{5,1}},
+   clear:[]image.Point{{2,0},{3,1},{6,0},{7,1}},
+  },
+ }
+ for _,tc:=range tests {
+  t.Run(tc.name,func(t *testing.T){
+   img,err:=RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:12,Height:12},Items:[]PaintCommand{tc.command}})
+   if err!=nil { t.Fatal(err) }
+   for _,p:=range tc.painted {
+    if got:=img.RGBAAt(p.X,p.Y);got.A==0 { t.Errorf("expected painted pixel %v to be opaque",p) }
+   }
+   for _,p:=range tc.clear {
+    if got:=img.RGBAAt(p.X,p.Y);got.A!=0 { t.Errorf("expected gap pixel %v to remain transparent, got %#v",p,got) }
+   }
+  })
+ }
+}
+
+func TestRasterizeBorderRejectsUnsupportedStyle(t *testing.T) {
+ _,err:=RasterizeDisplayList(&DisplayList{
+  Viewport:Rect{Width:4,Height:2},
+  Items:[]PaintCommand{{Kind:PaintBorder,Rect:Rect{Width:4,Height:2},Color:"red",BorderStyle:"double",BorderSide:"top"}},
+ })
+ if err==nil || !strings.Contains(err.Error(),"unsupported border style") {
+  t.Fatalf("unsupported border style error = %v",err)
+ }
+}
