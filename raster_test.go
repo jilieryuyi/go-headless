@@ -3530,10 +3530,10 @@ func TestDecodeRasterImageSupportedFormats(t *testing.T) {
 }
 
 func TestRasterizeDisplayListImageScalingCroppingAndAlpha(t *testing.T) {
-	source := image.NewRGBA(image.Rect(0, 0, 3, 1))
-	source.Set(0, 0, color.RGBA{R: 255, A: 255})
-	source.Set(1, 0, color.RGBA{G: 255, A: 255})
-	source.Set(2, 0, color.RGBA{B: 255, A: 128})
+	source := image.NewNRGBA(image.Rect(0, 0, 3, 1))
+	source.Set(0, 0, color.NRGBA{R: 255, A: 255})
+	source.Set(1, 0, color.NRGBA{G: 255, A: 255})
+	source.Set(2, 0, color.NRGBA{B: 255, A: 128})
 	list := &DisplayList{Viewport: Rect{Width: 4, Height: 1}, Items: []PaintCommand{
 		{Kind: PaintBackground, Rect: Rect{Width: 4, Height: 1}, Color: "white"},
 		{Kind: PaintImage, Rect: Rect{Width: 4, Height: 1}, Image: source, SourceRect: image.Rect(1, 0, 3, 1)},
