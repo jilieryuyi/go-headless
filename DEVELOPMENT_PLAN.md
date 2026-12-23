@@ -1,3 +1,19 @@
+## Stage 2381 — Verify subnormal ownership on a negative-five-thirds-slope shared diagonal (2026-12-24)
+
+- [x] Mark Stages 2379–2380 passed from the user's full-suite feedback; do not rerun the full suite.
+- [x] Add an adjacent-triangle shared-edge fixture with exact slope -5/3.
+- [x] Check symmetric nonzero subnormal coordinate pairs using triple X steps and negative quintuple Y steps so both coordinates remain exactly representable.
+- [x] Include all four signed-zero X/Y representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every shared-edge sample.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's next local test report.
+
+---
+
 ## Stage 2380 — Verify subnormal ownership on a negative-four-thirds-slope shared diagonal (2026-12-24)
 
 - [x] Add an adjacent-triangle shared-edge fixture with exact slope -4/3.
@@ -6,7 +22,7 @@
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every shared-edge sample.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification for Stages 2379–2380.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.nd full-suite verification for Stages 2379–2380.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Stage 2379 remains implemented but awaits its own user-local verification report; Stage 2380 validation is likewise pending.
@@ -22,7 +38,7 @@ Implementation progress: 100% test implementation. The regression covers 360 own
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every shared-edge sample.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.nd full-suite verification.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's next local test report.
