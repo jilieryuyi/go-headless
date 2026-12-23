@@ -5413,3 +5413,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Extend `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go` with value-first equality, strict, and inclusive comparisons. No new test file and no production changes.
 - **Validation:** Awaiting user-local focused and full Go test output for Stages 1968 and 1970.
 - **CI:** Ignored completely.
+
+### BF-221 — Resolution equality compatibility tolerance must not leak to DPI or DPPX
+
+- **Gap:** The rounded-decimal compatibility tolerance is intentionally applied only to `dpcm` conversions. Existing equality coverage did not pin down that nearby `dpi` and `dppx` values remain distinct at the same converted difference.
+- **Expected behavior:** `dpi` and `dppx` comparisons use exact rational equality; values differing from `1dppx` by `1e-10` remain unequal. The legacy compatibility tolerance remains limited to `dpcm`.
+- **Coverage:** Extend `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go` with positive/negative near-threshold `dpi` and `dppx` values, including reversed operand order. No production changes and no new test file.
+- **Validation:** Awaiting user-local focused and full Go test output for Stages 1968–1971.
+- **CI:** Ignored completely.
