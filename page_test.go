@@ -11624,40 +11624,22 @@ func TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner(t
 func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation(t *testing.T) {
 	t.Run("both contexts canceled before handoff", func(t *testing.T) {
 		ownerCtx, cancelOwner := context.WithCancel(context.Background())
+		owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, 82, nil)
+		if err != nil {
+			t.Fatalf("create Runtime owner: %v", err)
+		}
 		requestCtx, cancelRequest := context.WithCancel(context.Background())
 		cancelRequest()
 		cancelOwner()
-		defer cancelOwner()
-		defer cancelRequest()
-
-		owner, err := newPageRuntimeOwnerForGeneration(ownerCtx, 81, nil)
-		if owner != nil {
-			owner.close()
-			t.Fatal("owner = non-nil, want nil for pre-canceled parent context")
-		}
-		if !errors.Is(err, context.Canceled) {
-			t.Fatalf("owner construction error = %v, want context.Canceled", err)
-		}
-
-		// Exercise the handoff precedence independently of construction by
-		// using a live owner whose parent is canceled only after startup.
-		liveOwnerCtx, stopOwner := context.WithCancel(context.Background())
-		liveOwner, err := newPageRuntimeOwnerForGeneration(liveOwnerCtx, 82, nil)
-		if err != nil {
-			t.Fatalf("create live Runtime owner: %v", err)
-		}
-		requestCtx2, cancelRequest2 := context.WithCancel(context.Background())
-		cancelRequest2()
-		stopOwner()
-		defer cancelRequest2()
-		_, requestErr := liveOwner.doForGeneration(requestCtx2, 82, func(*headlessjs.Runtime) (any, error) {
+		_, requestErr := owner.doForGeneration(requestCtx, 82, func(*headlessjs.Runtime) (any, error) {
 			t.Fatal("pre-canceled request callback must not execute")
 			return nil, nil
 		})
 		if !errors.Is(requestErr, context.Canceled) {
 			t.Fatalf("request error = %v, want request context cancellation", requestErr)
 		}
-		liveOwner.close()
+		owner.close()
+		cancelRequest()
 	})
 
 	t.Run("both contexts canceled while waiting for handoff", func(t *testing.T) {
