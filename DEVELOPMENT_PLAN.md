@@ -41,7 +41,7 @@ Implementation progress: 100% test implementation. The regression covers 360 own
 - [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation is pending the user's next local test report.
+Implementation progress: 100% test implementation. The regression covers 360 ownership decisions (10 subnormal/zero samples × 36 permutation pairs). Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
 ---
 
