@@ -17859,7 +17859,7 @@ func TestRasterTopLeftPositiveFortySixThirdsDiagonalSharedEdgeOwnsExactSubnormal
 }
 
 
-// Stage 2474: cover the positive 47/3 diagonal at exact subnormal coordinates,
+// Stage 2464: cover the positive 47/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFortySevenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -17907,6 +17907,73 @@ func TestRasterTopLeftPositiveFortySevenThirdsDiagonalSharedEdgeOwnsExactSubnorm
 						orientation := rasterTriangleEdge(a, b, c.X, c.Y)
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate positive-forty-seven-thirds fixture: %+v", triangle)
+						}
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
+					}
+					if owners != 1 {
+						t.Errorf("vertex permutations %d/%d, exact shared-edge sample %+v: owners=%d, want exactly one",
+							firstPermutation, secondPermutation, sample, owners)
+					}
+				}
+			}
+		})
+	}
+}
+
+
+// Stage 2465: cover the positive 48/3 diagonal at exact subnormal coordinates,
+// including signed-zero variants and all vertex permutations.
+func TestRasterTopLeftPositiveFortyEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	first := [3]PaintPoint{
+		{X: -3, Y: -48}, {X: 3, Y: 48}, {X: 3, Y: -48},
+	}
+	second := [3]PaintPoint{
+		{X: 3, Y: 48}, {X: -3, Y: -48}, {X: -3, Y: 48},
+	}
+	tiny := math.SmallestNonzeroFloat64
+	samples := make([]PaintPoint, 0, 10)
+	for step := -3; step <= 3; step++ {
+		if step == 0 {
+			for mask := 0; mask < 4; mask++ {
+				x, y := 0.0, 0.0
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
+				samples = append(samples, PaintPoint{X: x, Y: y})
+			}
+			continue
+		}
+		samples = append(samples, PaintPoint{
+			X: float64(3*step) * tiny,
+			Y: float64(48*step) * tiny,
+		})
+	}
+	for sampleIndex, sample := range samples {
+		t.Run(fmt.Sprintf("positive-forty-eight-thirds-exact-subnormal-sample-%02d", sampleIndex), func(t *testing.T) {
+			for firstPermutation, firstOrder := range permutations {
+				for secondPermutation, secondOrder := range permutations {
+					triangles := [2][3]PaintPoint{first, second}
+					orders := [2][3]int{firstOrder, secondOrder}
+					owners := 0
+					for triangleIndex := 0; triangleIndex < len(triangles); triangleIndex++ {
+						triangle := triangles[triangleIndex]
+						order := orders[triangleIndex]
+						a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+						orientation := rasterTriangleEdge(a, b, c.X, c.Y)
+						if orientation == 0 || math.IsNaN(orientation) {
+							t.Fatalf("degenerate positive-forty-eight-thirds fixture: %+v", triangle)
 						}
 						if orientation < 0 {
 							b, c = c, b
