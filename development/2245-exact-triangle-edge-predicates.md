@@ -18,6 +18,6 @@
 - [x] Add focused coverage regressions in raster_test.go.
 - [x] Update DEVELOPMENT_PLAN.md.
 - [x] Commit directly to main.
-- [ ] User-local validation pending: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite validation: go test ./... -count=1 -v -timeout 300s passed.
 
 Implementation progress: 100%; validation pending.
