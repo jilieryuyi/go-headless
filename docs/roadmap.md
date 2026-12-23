@@ -16858,3 +16858,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add grouped invalid and compatibility tests in the existing `raster_test.go`.
 - [ ] User-local full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
+
+
+### Raster border-corner zero-area clip semantics (2026-12-23)
+
+- [x] Keep the all-zero rectangle as the no-clip sentinel.
+- [x] Treat any other supplied corner clip as active, including zero-width and zero-height rectangles; intersection correctly suppresses all paint.
+- [x] Add grouped pixel-level regressions in the existing `raster_test.go`.
+- [ ] User-local full-suite verification pending.
+- [x] Direct `main`; ignore CI results.
