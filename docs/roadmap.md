@@ -167,6 +167,18 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 - [x] User reported full suite passed (2026-12-23).
 - [x] Keep tests grouped in the existing `page_pipeline_test.go`; no new test file or production change.
 
+## Current blocker — BF-196 Windows test-process exit
+
+**Status: diagnosis pending; no production change justified.**
+
+- [x] Record that Windows exit code `4294967295` represents signed `-1`, not the ordinary Go test-failure code.
+- [x] Incorporate the previously observed Windows linker error `There is not enough space on the disk` as a concrete diagnostic lead, without assuming it is the current cause.
+- [x] Prioritize capturing free disk space and Go temporary/cache paths, then serial execution to separate disk/resource failure from package-level concurrency.
+- [ ] Obtain the user's PowerShell output and identify the failing package/process or resource exhaustion.
+- [ ] Apply a cause-specific fix and record the user's full-suite rerun result.
+
+See [BF-196 Windows test-process exit diagnosis](development/196-windows-test-process-exit-code-diagnostic.md).
+
 ## Development records
 
 
