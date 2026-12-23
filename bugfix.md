@@ -5669,7 +5669,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Failure:** `go test ./...` did not compile because `parseCSSImageURLs` passed `value[i]` (byte) to `isCSSNameChar` (rune) at two call sites in `css.go`.
 - **Root cause:** The scanner iterates a string by byte index while the shared CSS name-character helper accepts a rune.
 - **Fix:** Explicitly convert the current byte to `rune` at both name-character checks. CSS function identifiers are ASCII; escape decoding remains handled by the existing scanner.
-- **Verification:** Awaiting user-local full-suite test result.
+- **Verification:** User reports the full suite passed after the byte/rune correction.
 - **CI:** Ignored as requested.
 
 
@@ -5678,5 +5678,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Failure:** `TestDocumentDisplayListPaintsCSSBackgroundImageLayers` observed the blue back layer at the frontmost pixel instead of the red first CSS layer.
 - **Root cause:** The test associated the back layer before the front layer, while production discovery and fetch processing associate resources in CSS declaration order (first/frontmost layer first). The painter's reverse traversal is correct for source-over compositing.
 - **Fix:** Keep append-based resource storage unchanged and update the test fixture to associate the red first CSS layer before the blue subsequent layer, matching production discovery order.
-- **Verification:** Awaiting user-local focused and full-suite tests.
+- **Verification:** User reports `go test ./... -count=1 -v -timeout 300s` passed.
+- **CI:** Ignored as requested.
+
+
+## Bugfix 2081 — External stylesheet-relative CSS background URLs (2026-12-23)
+
+- **Problem:** Background image references in external stylesheets were resolved against the document URL, which is incorrect when the stylesheet is hosted at a different path or origin.
+- **Change:** Track the final URL of each external stylesheet on the Document, carry it onto collected CSS rules, and resolve each element's winning direct `background-image` declaration against its authoring stylesheet. Inline style declarations continue to use the document URL.
+- **Coverage:** Add a focused discovery regression proving external stylesheet-relative resolution and inline-style override behavior in the existing `page_pipeline_test.go`.
+- **Verification:** Awaiting user-local focused and full-suite test results.
+- **Known limitation:** Flattened `@import` expansions still lose per-import source URL provenance and are tracked as follow-up work.
 - **CI:** Ignored as requested.
