@@ -11621,6 +11621,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify strict boundaries exclude values when the actual resolution lies outside the extreme bound.
 - [x] Verify exponents immediately beyond the supported ±400 limit are rejected.
 - [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; add no test file and make no production changes.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Full local test suite passed (user-reported).
+
+```powershell
+go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1967 — Verify exponent extremes across resolution unit conversions (2026-12-23)
+
+- [x] Extend extreme-exponent coverage from `dppx` to `dpi`, `dpcm`, and the `x` alias.
+- [x] Cover tiny and huge converted rational values in ascending, descending, and direct comparisons.
+- [x] Keep all regression cases in `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`.
+- [x] No production changes and no new test file.
 - [ ] Await user-local focused and full-suite verification for this stage.
 - [x] Ignore all CI results; work directly on `main`.
 
