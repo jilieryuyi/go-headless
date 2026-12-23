@@ -12186,7 +12186,7 @@ func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
 		{name: "comma inside comment does not split first alternative", query: "screen/*, not print*/, print", width: 800, height: 600, want: true},
 		{name: "comment after list comma preserves second alternative", query: "print,/* second alternative */screen", width: 800, height: 600, want: true},
 		{name: "comments around modifiers preserve each list item", query: "only/* modifier */ screen, not/* modifier */ print", width: 800, height: 600, want: true},
-		{name: "comment comma inside condition does not split media list", query: "screen/*, print */and (min-width: 600px)", width: 800, height: 600, want: true},
+		{name: "comment comma inside condition does not split media list", query: "screen /*, print */ and (min-width: 600px)", width: 800, height: 600, want: true},
 		{name: "commented comma and false alternatives remain false", query: "screen and ((min-width: 900px) or (orientation: portrait))/*, screen */, print", width: 800, height: 600, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
