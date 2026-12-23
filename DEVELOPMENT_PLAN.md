@@ -8,7 +8,7 @@
 - [ ] Await user-local full-suite verification; no test rerun requested.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user test feedback.
+Implementation progress: 100% test implementation. During build-error triage, corrected the Stage 2483 adjacent-triangle fixtures so every vertex lies on the intended 66/3 shared-edge geometry. Validation is pending user test feedback.
 
 ---
 
