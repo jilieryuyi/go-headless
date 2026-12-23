@@ -10272,6 +10272,61 @@ func TestRasterExactClippedPolygonAreaIsMonotonicAsConstraintsTighten(t *testing
 
 // TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly verifies
 // exact rational areas at the float64 underflow and normal/subnormal boundaries.
+
+
+// TestRasterExactClippedPolygonAreaIgnoresRedundantInputVertices verifies
+// that zero-length boundary edges do not change exact polygon coverage.
+func TestRasterExactClippedPolygonAreaIgnoresRedundantInputVertices(t *testing.T) {
+	base := []PaintPoint{
+		{X: 0.125, Y: 0.25},
+		{X: 0.875, Y: 0.25},
+		{X: 0.75, Y: 0.875},
+		{X: 0.25, Y: 0.75},
+	}
+	want := rasterExactClippedPolygonArea(base, nil)
+	if want <= 0 || want >= 1 {
+		t.Fatalf("fixture area = %.17g, want a value strictly between zero and one", want)
+	}
+	for rotation := range base {
+		for _, reverse := range []bool{false, true} {
+			points := make([]PaintPoint, len(base))
+			for i := range points {
+				points[i] = base[(rotation+i)%len(base)]
+			}
+			if reverse {
+				for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+					points[left], points[right] = points[right], points[left]
+				}
+			}
+			variants := map[string][]PaintPoint{
+				"original": append([]PaintPoint(nil), points...),
+			}
+			duplicated := make([]PaintPoint, 0, len(points)*2)
+			for _, point := range points {
+				duplicated = append(duplicated, point, point)
+			}
+			variants["every-vertex-repeated"] = duplicated
+			closed := append(append([]PaintPoint(nil), points...), points[0])
+			variants["explicit-closing-vertex"] = closed
+			closedAndDuplicated := make([]PaintPoint, 0, len(points)*2+1)
+			for _, point := range points {
+				closedAndDuplicated = append(closedAndDuplicated, point, point)
+			}
+			closedAndDuplicated = append(closedAndDuplicated, points[0])
+			variants["repeated-and-explicitly-closed"] = closedAndDuplicated
+			for name, variant := range variants {
+				t.Run(fmt.Sprintf("rotation-%d/reverse-%v/%s", rotation, reverse, name), func(t *testing.T) {
+					got := rasterExactClippedPolygonArea(variant, nil)
+					if math.Float64bits(got) != math.Float64bits(want) {
+						t.Errorf("area = %.17g (%016x), want %.17g (%016x)",
+							got, math.Float64bits(got), want, math.Float64bits(want))
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly(t *testing.T) {
 	minSubnormal := math.SmallestNonzeroFloat64
 	largestSubnormal := math.Float64frombits((uint64(1) << 52) - 1)
