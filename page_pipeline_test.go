@@ -2317,6 +2317,17 @@ func TestCSSViewportResolutionNegativeRange(t *testing.T) {
 		{"(-1x < resolution)", true, true},
 		{"(min-resolution: 1x)", true, true},
 		{"(max-resolution: 1x)", true, true},
+		{"(resolution: 37.7952755906dpcm)", true, true},
+		{"(resolution: 37.7952756dpcm)", true, false},
+		{"(min-resolution: 37.7952755906dpcm)", true, true},
+		{"(min-resolution: 37.7952756dpcm)", true, false},
+		{"(max-resolution: 37.7952755906dpcm)", true, true},
+		{"(max-resolution: 37.7952756dpcm)", true, false},
+		{"(resolution: 1e0dpi)", true, false},
+		{"(min-resolution: 1e0dppx)", true, true},
+		{"(max-resolution: 1e0dppx)", true, true},
+		{"(resolution: 96DPI)", true, true},
+		{"(resolution: 37.7952755906DPCM)", true, true},
 		{"(resolution: 0x)", false, false},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
