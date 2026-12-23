@@ -1560,8 +1560,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return false
 	}
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
-	if decoded, ok := decodeCSSIdentifier(body); ok {
-		body = strings.ToLower(decoded)
+	// Only decode a body as one identifier when it contains no grammar
+	// separators. Decoding a complete range expression would consume the
+	// whitespace terminator of an escaped dimension unit and join the unit
+	// to its following comparison operator before range tokenization.
+	if !strings.ContainsAny(body, " \\t\\r\\n\\f<>:=()") {
+		if decoded, ok := decodeCSSIdentifier(body); ok {
+			body = strings.ToLower(decoded)
+		}
 	}
 	body = cssViewportDecodeFeatureNameAndValue(body)
 	body = cssViewportDecodeRangeFeatureIdentifiers(body)
@@ -1836,8 +1842,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
 	// Media feature names and keyword values are ASCII case-insensitive.
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
-	if decoded, ok := decodeCSSIdentifier(body); ok {
-		body = strings.ToLower(decoded)
+	// Only decode a body as one identifier when it contains no grammar
+	// separators. Decoding a complete range expression would consume the
+	// whitespace terminator of an escaped dimension unit and join the unit
+	// to its following comparison operator before range tokenization.
+	if !strings.ContainsAny(body, " \\t\\r\\n\\f<>:=()") {
+		if decoded, ok := decodeCSSIdentifier(body); ok {
+			body = strings.ToLower(decoded)
+		}
 	}
 	body = cssViewportDecodeFeatureNameAndValue(body)
 	body = cssViewportDecodeRangeFeatureIdentifiers(body)
