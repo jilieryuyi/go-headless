@@ -10980,3 +10980,10 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Reject escaped known media types followed by commented `and(`/`or(` | Implemented; validation pending | 100% implementation | Tightened `cssMediaOperatorBoundariesValid`: after scanning comments, decode the escaped media-type prefix only for this malformed-boundary check. If it is a known media type and the logical-operator spelling is immediately followed by `(`, reject because comments cannot supply the required whitespace. Existing lexical tests remain grouped in `page_pipeline_test.go`; no new test file. Awaiting local test output; CI ignored. |
+
+
+### Follow-up: escaped identifier/operator token joining before parenthesis (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reject escaped identifier + comment + `and(`/`or(` token joining | Implemented; validation pending | 100% implementation | Removed the overly narrow requirement that the escaped prefix decode to a recognized media type. Once comments are removed, the escaped identifier and operator spelling are one identifier; an immediately following `(` cannot repair the missing operator boundary. Covers space/tab/CRLF escape terminators. Local validation pending; CI ignored. |
