@@ -4195,6 +4195,81 @@ func TestRasterizeBorderCornerCoverageIsInvariantToVertexWinding(t *testing.T) {
 }
 
 
+func TestRasterizeBorderCornerCoverageIsInvariantToQuarterTurnsAndMirroring(t *testing.T) {
+	const size = 4
+	vertices := [3]PaintPoint{
+		{X: 0.25, Y: 0.5},
+		{X: 3.5, Y: 0.75},
+		{X: 1.0, Y: 3.5},
+	}
+	render := func(points [3]PaintPoint) *image.RGBA {
+		t.Helper()
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: size, Height: size},
+			Items: []PaintCommand{{
+				Kind: PaintBorderCorner, Rect: Rect{Width: size, Height: size},
+				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				BorderTriangle: points,
+			}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return img
+	}
+	base := render(vertices)
+	transform := func(point PaintPoint, kind string) PaintPoint {
+		switch kind {
+		case "rotate 90":
+			return PaintPoint{X: size - point.Y, Y: point.X}
+		case "rotate 180":
+			return PaintPoint{X: size - point.X, Y: size - point.Y}
+		case "rotate 270":
+			return PaintPoint{X: point.Y, Y: size - point.X}
+		case "mirror horizontal":
+			return PaintPoint{X: size - point.X, Y: point.Y}
+		case "mirror vertical":
+			return PaintPoint{X: point.X, Y: size - point.Y}
+		default:
+			panic("unknown transform")
+		}
+	}
+	mapPixel := func(x, y int, kind string) (int, int) {
+		switch kind {
+		case "rotate 90":
+			return size - 1 - y, x
+		case "rotate 180":
+			return size - 1 - x, size - 1 - y
+		case "rotate 270":
+			return y, size - 1 - x
+		case "mirror horizontal":
+			return size - 1 - x, y
+		case "mirror vertical":
+			return x, size - 1 - y
+		default:
+			panic("unknown transform")
+		}
+	}
+	for _, kind := range []string{"rotate 90", "rotate 180", "rotate 270", "mirror horizontal", "mirror vertical"} {
+		t.Run(kind, func(t *testing.T) {
+			var transformed [3]PaintPoint
+			for i, point := range vertices {
+				transformed[i] = transform(point, kind)
+			}
+			got := render(transformed)
+			for y := 0; y < size; y++ {
+				for x := 0; x < size; x++ {
+					tx, ty := mapPixel(x, y, kind)
+					if actual, want := got.RGBAAt(tx, ty), base.RGBAAt(x, y); actual != want {
+						t.Errorf("transformed coverage at source (%d,%d) -> (%d,%d) = %#v, want %#v",
+							x, y, tx, ty, actual, want)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestRasterizeBorderCornerDegenerateTrianglesPaintNothing(t *testing.T) {
 	triangles := []struct {
 		name string
