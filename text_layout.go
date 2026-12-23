@@ -43,6 +43,7 @@ type textLineBuilder struct {
 	width float64
 	maxWidth float64
 	y float64
+	endedWithHardBreak bool
 }
 
 func (b *textLineBuilder) append(cluster measuredTextCluster) {
@@ -92,12 +93,14 @@ func (b *textLineBuilder) emit(count int) {
 	}
 	b.lines = append(b.lines, line)
 	b.y += line.Height
+	b.endedWithHardBreak = false
 }
 
 func (b *textLineBuilder) flushHardBreak() {
 	b.emit(len(b.current))
 	b.current = nil
 	b.width = 0
+	b.endedWithHardBreak = true
 }
 
 func (b *textLineBuilder) add(cluster measuredTextCluster, allowWrap bool) {
@@ -163,6 +166,9 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 	}
 	if len(builder.current) > 0 {
 		builder.emit(len(builder.current))
+	} else if builder.endedWithHardBreak {
+		// A terminal hard break starts a final, empty line.
+		builder.emit(0)
 	}
 	return builder.lines, nil
 }
