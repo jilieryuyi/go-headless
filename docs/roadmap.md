@@ -16744,3 +16744,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Keep production raster clipping unchanged; it correctly implements the no-repeat horizontal axis.
 - [ ] Await user-local full-suite verification.
 - [x] CI ignored completely.
+
+
+## Stage 2129 — CSS background-position (2026-12-23)
+
+- [x] Resolve per-layer `background-position` values against the background positioning area and each image's intrinsic dimensions.
+- [x] Support initial/default origin, horizontal and vertical keywords, percentages, and pixel offsets.
+- [x] Apply resolved offsets during tiled raster sampling while preserving independent repeat-axis clipping.
+- [x] Add grouped parser-helper and raster pixel regressions in the existing `display_list_test.go`.
+- [ ] User-local full-suite verification pending; previous repeat-y report still indicates the local checkout may be behind `main`.
+- [x] CI ignored completely.
+
