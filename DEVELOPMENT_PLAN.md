@@ -9501,3 +9501,19 @@ PowerShell verification:
 go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1838 — Correct negated media type regression expectation (2026-12-23)
+
+- [x] Correct the comma-list test: `not print` matches the current `screen` medium, so `not screen, not print` must match.
+- [x] Retain a negative OR-list case using `not screen, not all`, where both alternatives are false.
+- [x] Add a direct regression case asserting `not print` matches the screen medium.
+- [x] Keep the correction in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
