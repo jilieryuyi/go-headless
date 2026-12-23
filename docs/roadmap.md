@@ -15871,3 +15871,13 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1799 — Viewport stylesheet preference filtering (2026-12-23)
+
+- [x] Cover stylesheet resource discovery for `prefers-reduced-data: no-preference` and `prefers-contrast: no-preference`.
+- [x] Verify `prefers-reduced-data: reduce` is excluded under the deterministic no-preference baseline.
+- [x] Verify query-level negation of the valid reduced-data feature and preserve resource order.
+- [x] Keep coverage in the existing `page_pipeline_test.go`; no additional test file.
+- [ ] Focused and full local Go tests — awaiting user output; CI ignored.
+- [Stage 1799 record](development/1799-viewport-stylesheet-preference-filtering.md)
