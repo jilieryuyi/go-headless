@@ -10335,7 +10335,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify comments do not change valid ascending/descending integer range-chain matching.
 - [x] Verify comments cannot make a mixed-direction integer range chain valid.
 - [x] Reuse `TestCSSViewportMediaCommentsAroundModifiersAndOperators` in `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10343,5 +10343,22 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1888 — Cover comments in nested media boolean expressions (2026-12-23)
+
+- [x] Add comment-separated nested conjunction/disjunction cases to the existing operator-precedence matrix.
+- [x] Verify comments preserve matching and non-matching nested branches.
+- [x] Verify comments do not legalize invalid mixed `and`/`or` operators at the same nesting level.
+- [x] Cover comments inside a nested media feature name without adding a new test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportNestedMediaConditionOperatorPrecedence$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
