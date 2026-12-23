@@ -2,7 +2,7 @@
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Fix normalized clipped-polygon area test format vet mismatch | Fixed; awaiting user local validation | 100% code change | Changed the expected value from an explicitly typed integer-like declaration to the floating-point constant `1.0`, matching the `%.17g` diagnostic format without changing the expected numeric value or comparison behavior. Updated `raster_test.go` on `main`; CI is ignored. |
+| Fix normalized clipped-polygon area test format vet mismatch | Passed in user-reported full suite | 100% validation | Changed the expected value from an explicitly typed integer-like declaration to the floating-point constant `1.0`, matching the `%.17g` diagnostic format without changing the expected numeric value or comparison behavior. Updated `raster_test.go` on `main`; CI is ignored. |
 
 # Development Plan
 
@@ -16946,7 +16946,7 @@ Implementation progress: pushes ULP-thin coverage beyond ordinary coordinate mag
 - [x] Exercise all 24 clipping-plane permutations per combination.
 - [x] Assert the exact area of the one-ULP strip multiplied by the two-unit coincident-edge span.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: complements Stage 2331 by making the two orthogonal clipping boundaries coincide exactly with the original polygon's horizontal or vertical edges. This targets inclusive-boundary handling while retaining an adjacent-float-thin positive intersection over extreme coordinate scales.
@@ -16982,7 +16982,19 @@ Implementation progress: adds a direct saturation-contract regression independen
 - [x] Verify below-cap precision is preserved while equal/above-cap results remain exactly 1.
 - [x] Cover all cyclic polygon starts, both winding directions, and all 24 clipping-plane permutations.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: targets the saturation boundary itself, complementing Stage 2334's comfortably oversized intersection. It catches premature clamping, loss of one-ULP-below precision, and order-dependent behavior at the exact cap.
+
+
+## Stage 2336 — Verify normalized saturation for non-rectangular clipped polygons (2026-12-24)
+
+- [x] Add a triangle whose clipped intersection has geometric area 4.5 while normalized coverage must cap at 1.
+- [x] Cover every cyclic triangle start and both winding directions.
+- [x] Exercise all 24 permutations of the four clipping planes for every representation.
+- [x] Keep the regression in the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: broadens the saturation contract beyond axis-aligned rectangles. The triangular intersection has slanted polygon edges and an analytically known area above the unit cap, so every cyclic start, winding, and clipping-plane order must still return exactly 1.
