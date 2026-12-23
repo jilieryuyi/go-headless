@@ -15540,3 +15540,14 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; local validation complete.
 - [x] Stage 1749 local full-suite validation recorded from user feedback.
 - Direct `main`; CI ignored.
+
+
+### Stage 1751 — Empty entries in CSS media query lists
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Prevent empty comma-separated entries from matching as `all` | Implemented; local verification pending | 100% implementation | Empty entries are skipped; a truly empty media attribute keeps its default behavior. |
+| Cover leading, trailing, and repeated commas | Implemented; local verification pending | 100% implementation | Cases added to existing media-only and viewport test tables. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1751 record](development/1751-css-media-empty-list-items.md)
