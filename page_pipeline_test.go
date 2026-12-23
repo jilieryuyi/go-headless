@@ -3578,13 +3578,13 @@ func TestNavigateCSSImportRedirectToAncestorStopsCycle(t *testing.T) {
 			_, _ = w.Write([]byte(`<link rel="stylesheet" href="/root.css"><p class="root nested">x</p>`))
 		case "/root.css":
 			rootHits.Add(1)
-			_, _ = w.Write([]byte(`.root { color: green; } @import "/alias-a.css";`))
+			_, _ = w.Write([]byte(`@import "/alias-a.css"; .root { color: green; }`))
 		case "/alias-a.css":
 			aliasAHits.Add(1)
 			http.Redirect(w, r, "/nested/a.css", http.StatusFound)
 		case "/nested/a.css":
 			nestedHits.Add(1)
-			_, _ = w.Write([]byte(`.nested { font-size: 17px; } @import "/alias-root.css";`))
+			_, _ = w.Write([]byte(`@import "/alias-root.css"; .nested { font-size: 17px; }`))
 		case "/alias-root.css":
 			aliasRootHits.Add(1)
 			http.Redirect(w, r, "/root.css", http.StatusFound)
