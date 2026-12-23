@@ -1087,6 +1087,22 @@ func validCSSPropertyValue(property, value string) bool {
 			return false
 		}
 	}
+	if property == "background-origin" || property == "background-clip" {
+		// The renderer currently models the three geometric background boxes.
+		// Keep comma-separated layer lists aligned with the layer model and
+		// reject unsupported keywords rather than silently treating them as padding-box.
+		value = removeCSSComments(value)
+		layers := splitCSS(value, ',')
+		if len(layers) == 0 { return false }
+		for _, layer := range layers {
+			switch asciiLower(trimCSSWhitespace(layer)) {
+			case "border-box", "padding-box", "content-box":
+			default:
+				return false
+			}
+		}
+		return true
+	}
 	if property == "background-attachment" {
 		// CSS comments are removed before component values are validated.
 		value = removeCSSComments(value)
