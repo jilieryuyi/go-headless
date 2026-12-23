@@ -983,9 +983,11 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "progressive" || value == "interlace"
 		case "grid":
 			return value == "0" || value == "1"
-		case "color", "min-color", "max-color", "monochrome", "min-monochrome", "max-monochrome", "color-index", "min-color-index", "max-color-index":
-			_, valid := cssViewportInteger(value)
-			return valid
+		default:
+			if _, _, isDisplayFeature := cssViewportDisplayFeatureName(name); isDisplayFeature {
+				_, valid := cssViewportInteger(value)
+				return valid
+			}
 		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
 			if width <= 0 || height <= 0 { return false }
 			_, valid := cssViewportRatio(value)
@@ -1158,7 +1160,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		if name == "grid" {
 			return value == "0"
 		}
-		if strings.Contains(name, "color") || strings.Contains(name, "monochrome") {
+		if _, _, isDisplayFeature := cssViewportDisplayFeatureName(name); isDisplayFeature {
 			return cssViewportDisplayFeatureMatches(name, value)
 		}
 		if name == "min-width" || name == "max-width" || name == "width" {
@@ -1274,12 +1276,26 @@ func cssViewportInteger(raw string) (float64, bool) {
 	return float64(value), true
 }
 
+func cssViewportDisplayFeatureName(name string) (base, operator string, ok bool) {
+	base, operator = name, "="
+	if strings.HasPrefix(base, "min-") {
+		base, operator = strings.TrimPrefix(base, "min-"), ">="
+	} else if strings.HasPrefix(base, "max-") {
+		base, operator = strings.TrimPrefix(base, "max-"), "<="
+	}
+	switch base {
+	case "color", "monochrome", "color-index":
+		return base, operator, true
+	default:
+		return "", "", false
+	}
+}
+
 func cssViewportDisplayFeatureValue(name string) (float64, bool) {
-	// min-/max- are range aliases of the underlying integer feature. Resolve
-	// them here as well so colon syntax, boolean validation, and MQ4 ranges
-	// all share one capability lookup.
-	base := strings.TrimPrefix(name, "min-")
-	base = strings.TrimPrefix(base, "max-")
+	base, _, ok := cssViewportDisplayFeatureName(name)
+	if !ok {
+		return 0, false
+	}
 	switch base {
 	case "color":
 		return 8, true // 8 bits per RGB color component in the raster output.
@@ -1299,13 +1315,8 @@ func cssViewportDisplayFeatureMatches(name, raw string) bool {
 	if !ok {
 		return false
 	}
-	if strings.HasPrefix(name, "min-") {
-		return actual >= bound
-	}
-	if strings.HasPrefix(name, "max-") {
-		return actual <= bound
-	}
-	return actual == bound
+	_, operator, ok := cssViewportDisplayFeatureName(name)
+	return ok && cssViewportCompare(actual, operator, bound)
 }
 
 func cssViewportFeatureValue(name string, width, height int) (float64, bool) {
