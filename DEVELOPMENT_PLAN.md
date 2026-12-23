@@ -15884,7 +15884,20 @@ Implementation progress: exact degeneracy preflight and focused scale regression
 - [x] Preserve exact zero-area rejection while accepting finite non-degenerate triangles whose determinant overflows or underflows.
 - [x] Add an end-to-end extreme finite-coordinate rasterization regression.
 - [x] Reuse raster.go and raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: robust winding/degeneracy classification implemented; user-local validation passed.
+
+## Stage 2253 — Validate border-corner rectangle arithmetic before rasterization (2026-12-24)
+
+- [x] Reject non-finite paint rectangle coordinates and dimensions.
+- [x] Reject negative paint and clip dimensions.
+- [x] Reject finite rectangle components whose computed right/bottom edge overflows.
+- [x] Preserve valid zero-area clip behavior (paint nothing).
+- [x] Add focused invalid-rectangle and empty-clip regressions in raster_test.go.
+- [x] Reuse raster.go and raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: robust winding/degeneracy classification implemented; validation pending.
+Implementation progress: border-corner rectangle validation implemented; validation pending.
