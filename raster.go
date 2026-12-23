@@ -575,3 +575,20 @@ func rasterText(dst *image.RGBA, c PaintCommand, rasterizer TextRasterizer) erro
  draw.DrawMask(dst,rect,&image.Uniform{C:premul},image.Point{},mask,rect.Min.Sub(origin),draw.Over)
  return nil
 }
+
+// EncodePNGWithText rasterizes a display list including text with the supplied
+// font backend. The backend must match the shaper used to build the list.
+func EncodePNGWithText(list *DisplayList, rasterizer TextRasterizer) ([]byte,error) {
+ img,err:=RasterizeDisplayListWithText(list,rasterizer); if err!=nil{return nil,err}
+ var b bytes.Buffer
+ if err:=png.Encode(&b,img);err!=nil{return nil,fmt.Errorf("goheadless: encode PNG: %w",err)}
+ return b.Bytes(),nil
+}
+
+// ScreenshotPNGWithText builds a shaped display list and renders it to PNG.
+// The caller supplies matching shaping and rasterization backends.
+func (p *Page) ScreenshotPNGWithText(shaper TextShaper, rasterizer TextRasterizer) ([]byte,error) {
+ if shaper==nil || rasterizer==nil{return nil,errors.New("goheadless: text shaper and rasterizer are required")}
+ list,err:=p.DisplayListWithTextShaper(shaper); if err!=nil{return nil,err}
+ return EncodePNGWithText(list,rasterizer)
+}
