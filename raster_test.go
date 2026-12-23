@@ -4237,3 +4237,25 @@ func TestRasterizeBorderCornerTransparentColorLeavesExistingPixels(t *testing.T)
 		}
 	}
 }
+
+func TestRasterizeBorderCornerCompositesOverBackground(t *testing.T) {
+	list := &DisplayList{
+		Viewport: Rect{Width: 4, Height: 4},
+		Items: []PaintCommand{
+			{Kind: PaintBackground, Rect: Rect{Width: 4, Height: 4}, Color: "blue"},
+			{Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
+				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}}},
+		},
+	}
+	img, err := RasterizeDisplayList(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := img.RGBAAt(0, 0); got != (color.RGBA{R: 128, B: 127, A: 255}) {
+		t.Errorf("covered pixel = %#v", got)
+	}
+	if got := img.RGBAAt(3, 3); got != (color.RGBA{B: 255, A: 255}) {
+		t.Errorf("uncovered pixel = %#v", got)
+	}
+}
