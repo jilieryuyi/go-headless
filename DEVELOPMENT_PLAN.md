@@ -16703,3 +16703,15 @@ Implementation progress: adds targeted degeneracy coverage for exact Sutherlandâ
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a complementary area-conservation invariant for exact clipping. Four adjacent cells tile the input square without gaps or positive-area overlap; their individual coverage and total area must match the exact geometric partition in either winding direction. Stage 2313 is marked verified from the user's successful full-suite result.
+
+
+## Stage 2315 â€” Correct full-polygon coverage expectation in edge-coincidence test (2026-12-24)
+
+- [x] Trace the reported failure to the edge-coincident full-square subtest.
+- [x] Align its expected result with the helper's documented normalized coverage cap of one.
+- [x] Preserve both winding-direction assertions and the existing clipping constraints.
+- [x] Reuse the existing `raster_test.go`; production clipping behavior is unchanged.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Root cause: the failing case clips a 2-by-2 square while retaining the entire polygon. Its geometric area is 4, but `rasterExactClippedPolygonArea` returns normalized coverage capped at 1. The test incorrectly expected raw area 4. The expected value is corrected to 1; no production algorithm change is warranted. Stage 2314 remains pending full-suite confirmation because the reported run failed.
