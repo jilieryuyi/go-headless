@@ -18,9 +18,12 @@ No new test file.
 
 ## Status
 
-Committed directly to `main`; local verification pending. CI ignored.
+Committed directly to `main`; user reported the full local test suite passed. CI ignored.
 
 ## Validation
+
+User-reported result: `go test ./... -count=1 -v -timeout 300s` — all tests passed. No repeat run was performed.
+
 
 ```powershell
 go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=50 -v -timeout 180s
