@@ -3566,6 +3566,46 @@ func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
 	}
 }
 
+func TestDiscoverBackgroundImageResources(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.hero { background-image: url("../images/hero.png"); }
+		.card { background-image: url("../images/hero.png"), url('/shared.png'); }
+		@media print { .print-only { background-image: url('/print.png'); } }
+	</style></head><body>
+		<div class="hero"></div><div class="card"></div>
+		<div class="print-only"></div>
+		<template><div style="background-image:url('/inert.png')"></div></template>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	base, _ := url.Parse("https://example.test/pages/index.html")
+	requests := doc.DiscoverBackgroundImageResources(base)
+	if len(requests) != 2 {
+		t.Fatalf("background requests = %#v, want two deduplicated URLs", requests)
+	}
+	if got, want := requests[0].URL.String(), "https://example.test/images/hero.png"; got != want {
+		t.Errorf("first background URL = %q, want %q", got, want)
+	}
+	if len(requests[0].nodes) != 2 {
+		t.Errorf("shared background consumers = %d, want 2", len(requests[0].nodes))
+	}
+	if got, want := requests[1].URL.String(), "https://example.test/shared.png"; got != want {
+		t.Errorf("second background URL = %q, want %q", got, want)
+	}
+	if requests[0].Initiator != "css-background-image" {
+		t.Errorf("initiator = %q, want css-background-image", requests[0].Initiator)
+	}
+}
+
+func TestDiscoverBackgroundImageResourcesSkipsInvalidAndUnsupportedURLs(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<div style="background-image:linear-gradient(red, blue), url(data:image/png;base64,AAAA), url(javascript:alert(1)), url(https://example.test/a.png)"></div>`))
+	if err != nil { t.Fatal(err) }
+	base, _ := url.Parse("https://example.test/index.html")
+	requests := doc.DiscoverBackgroundImageResources(base)
+	if len(requests) != 1 || requests[0].URL.String() != "https://example.test/a.png" {
+		t.Fatalf("background requests = %#v, want only the HTTP(S) URL", requests)
+	}
+}
+
 // TestDiscoverResourcesForViewport filters stylesheet links with viewport
 // feature queries before any network request is made.
 func TestDiscoverResourcesForViewport(t *testing.T) {
