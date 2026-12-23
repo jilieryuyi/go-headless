@@ -138,3 +138,8 @@ Eval honors the caller context and the same bounded execution duration and sourc
 ## Inline text shaping contract
 
 The current inline text pipeline extracts DOM text and applies a bounded CSS white-space preprocessing pass. The font boundary is defined in `text_metrics.go`: a `TextShaper` implementation returns exact text clusters, measured CSS-pixel advances, legal soft-wrap opportunities, and ascent/descent/line-gap metrics. `ValidateShapedText` checks the backend contract; `ResolveTextLineHeight` resolves the currently supported `normal`, unitless, and px forms. There is not yet a concrete shaper, line builder, glyph rasterizer, or text paint command. The interface deliberately avoids guessed rune widths.
+
+
+## Measured inline line construction
+
+`BuildTextLines(items, maxWidth, shaper)` converts normalized inline items into measured line fragments. The caller supplies a `TextShaper`; the builder validates cluster coverage and metrics, uses measured advances, and wraps only at backend-declared opportunities. It preserves explicit hard breaks (including empty lines) and prevents `nowrap` items from introducing soft breaks while still allowing a prior legal break. Output includes line positions, widths, heights, baselines, and fragment positions. This greedy builder is not yet connected to block layout or display-list text painting, and no concrete font backend is included.
