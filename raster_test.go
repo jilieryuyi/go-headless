@@ -2841,3 +2841,46 @@ func TestParseRasterXYZColorSpacesMatrixGamutClipping(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZD50BradfordAdaptationMatchesD65 verifies that D50 values
+// transformed by the inverse Bradford matrix produce the same raster output
+// as their equivalent D65 XYZ coordinates.
+func TestParseRasterXYZD50BradfordAdaptationMatchesD65(t *testing.T) {
+	inverseBradford := [3][3]float64{
+		{1.04792979, 0.02294687, -0.05019226},
+		{0.02962781, 0.99043442, -0.01707380},
+		{-0.00924304, 0.01505519, 0.75187428},
+	}
+	cases := []struct {
+		name string
+		x, y, z float64
+	}{
+		{"white", 0.95047, 1, 1.08883},
+		{"red-primary", 0.4124564, 0.2126729, 0.0193339},
+		{"green-primary", 0.3575761, 0.7151522, 0.1191920},
+		{"blue-primary", 0.1804375, 0.0721750, 0.9503041},
+		{"mixed-in-gamut", 0.25, 0.35, 0.15},
+		{"extended-range", 1.2, -0.1, 0.8},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			d65 := fmt.Sprintf("color(xyz-d65 %.12f %.12f %.12f)", tc.x, tc.y, tc.z)
+			d50x := inverseBradford[0][0]*tc.x + inverseBradford[0][1]*tc.y + inverseBradford[0][2]*tc.z
+			d50y := inverseBradford[1][0]*tc.x + inverseBradford[1][1]*tc.y + inverseBradford[1][2]*tc.z
+			d50z := inverseBradford[2][0]*tc.x + inverseBradford[2][1]*tc.y + inverseBradford[2][2]*tc.z
+			d50 := fmt.Sprintf("color(xyz-d50 %.12f %.12f %.12f)", d50x, d50y, d50z)
+			gotD65, err := parseRasterColor(d65)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", d65, err)
+			}
+			gotD50, err := parseRasterColor(d50)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", d50, err)
+			}
+			if gotD50 != gotD65 {
+				t.Errorf("D50 adaptation = %#v, D65 equivalent = %#v (D50 input %q)",
+					gotD50, gotD65, d50)
+			}
+		})
+	}
+}
