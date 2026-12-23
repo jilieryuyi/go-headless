@@ -15677,6 +15677,7 @@ Implementation progress: local-origin shoelace accumulation and large-coordinate
 ## Stage 2235 — Pin polygon clipping intersections and avoid delta overflow (2026-12-24)
 
 - [x] Assign each generated intersection's clipped axis coordinate directly to the exact clipping boundary.
+- [x] Scale clipping-axis values before computing the interpolation ratio when direct subtraction would overflow.
 - [x] Interpolate the unconstrained coordinate with convex weights to avoid overflow in endpoint subtraction for large opposite-sign finite coordinates.
 - [x] Add horizontal and vertical boundary-intersection regressions.
 - [x] Add an extreme finite-coordinate regression that verifies clipping does not produce NaN or infinity.
