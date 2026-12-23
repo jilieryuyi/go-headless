@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/png"
 	"image/jpeg"
+	"image/gif"
 	"math"
 	"strings"
 	"testing"
@@ -3505,4 +3506,50 @@ func TestPageScreenshotRejectsUnsupportedFormatAndNilPage(t *testing.T) {
 	var nilPage *Page
 	if _, err := nilPage.Screenshot(); err == nil { t.Fatal("nil page Screenshot succeeded") }
 	if _, err := nilPage.ScreenshotWithText(BitmapFont{}, BitmapFont{}); err == nil { t.Fatal("nil page ScreenshotWithText succeeded") }
+}
+
+func TestDecodeRasterImageSupportedFormats(t *testing.T) {
+	rgba := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	rgba.Set(0, 0, color.RGBA{R: 220, G: 20, B: 30, A: 255})
+	rgba.Set(1, 0, color.RGBA{B: 240, A: 255})
+	var pngData bytes.Buffer
+	if err := png.Encode(&pngData, rgba); err != nil { t.Fatal(err) }
+	var jpegData bytes.Buffer
+	if err := jpeg.Encode(&jpegData, rgba, &jpeg.Options{Quality: 100}); err != nil { t.Fatal(err) }
+	var gifData bytes.Buffer
+	if err := gif.Encode(&gifData, rgba, nil); err != nil { t.Fatal(err) }
+	for _, tc := range []struct{name string; data []byte}{{"PNG", pngData.Bytes()}, {"JPEG", jpegData.Bytes()}, {"GIF", gifData.Bytes()}} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := DecodeRasterImage(tc.data)
+			if err != nil { t.Fatal(err) }
+			if got.Bounds().Dx() != 2 || got.Bounds().Dy() != 1 { t.Fatalf("bounds=%v", got.Bounds()) }
+		})
+	}
+	if _, err := DecodeRasterImage(nil); err == nil { t.Fatal("accepted empty image data") }
+	if _, err := DecodeRasterImage([]byte("not an image")); err == nil { t.Fatal("accepted invalid image data") }
+}
+
+func TestRasterizeDisplayListImageScalingCroppingAndAlpha(t *testing.T) {
+	source := image.NewRGBA(image.Rect(0, 0, 3, 1))
+	source.Set(0, 0, color.RGBA{R: 255, A: 255})
+	source.Set(1, 0, color.RGBA{G: 255, A: 255})
+	source.Set(2, 0, color.RGBA{B: 255, A: 128})
+	list := &DisplayList{Viewport: Rect{Width: 4, Height: 1}, Items: []PaintCommand{
+		{Kind: PaintBackground, Rect: Rect{Width: 4, Height: 1}, Color: "white"},
+		{Kind: PaintImage, Rect: Rect{Width: 4, Height: 1}, Image: source, SourceRect: image.Rect(1, 0, 3, 1)},
+	}}
+	got, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	want := []color.RGBA{
+		{G:255,A:255}, {G:255,A:255}, {R:127,G:127,B:255,A:255}, {R:127,G:127,B:255,A:255},
+	}
+	for x, expected := range want {
+		actual := color.RGBAModel.Convert(got.At(x,0)).(color.RGBA)
+		if actual != expected { t.Fatalf("pixel %d = %#v, want %#v", x, actual, expected) }
+	}
+}
+
+func TestRasterizeDisplayListRejectsMissingImage(t *testing.T) {
+	list := &DisplayList{Viewport: Rect{Width: 1, Height: 1}, Items: []PaintCommand{{Kind: PaintImage, Rect: Rect{Width: 1, Height: 1}}}}
+	if _, err := RasterizeDisplayList(list); err == nil { t.Fatal("accepted image paint without decoded image") }
 }
