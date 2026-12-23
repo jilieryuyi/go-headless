@@ -14928,3 +14928,13 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2172 — Prevent overlapping border corner paint (2026-12-23)
+
+- [x] Assign rectangular corner bands to the top and bottom border commands.
+- [x] Inset left and right border strips to the padding-box vertical span, avoiding overlap with horizontal edges.
+- [x] Add display-list geometry and pairwise overlap regressions to the existing `display_list_test.go`.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
