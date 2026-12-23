@@ -1069,7 +1069,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	}
 	if len(fields) == 5 {
 		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			if fields[1] == "=" || fields[3] == "=" ||
+			if (fields[1] == "=" || fields[3] == "=") &&
+				isCSSViewportSegmentFeatureToken(fields[2]) ||
 				!isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
 				return false
 			}
@@ -1115,7 +1116,9 @@ func isCSSViewportComparisonOperator(operator string) bool {
 func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 	fields := strings.Fields(body)
 	if len(fields) == 3 {
-		if fields[1] == "=" || !isCSSViewportComparisonOperator(fields[1]) {
+		if (fields[1] == "=" &&
+			(isCSSViewportSegmentFeatureToken(fields[0]) || isCSSViewportSegmentFeatureToken(fields[2]))) ||
+			!isCSSViewportComparisonOperator(fields[1]) {
 			return false, false
 		}
 		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
