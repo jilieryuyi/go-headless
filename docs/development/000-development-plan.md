@@ -12980,3 +12980,12 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Add zero-denominator, negative-numerator, and multiple-separator invalid controls.
 - [ ] Await user local test result; no Go tests run remotely.
 - [x] Ignore CI completely.
+
+
+### Stage 1934 — Exact rational comparison for CSS aspect-ratio ranges
+
+- [x] Use exact rational arithmetic for MQ4 range operators, including reversed and chained comparisons.
+- [x] Keep colon-form compatibility unchanged.
+- [x] Add close-decimal/exponent regressions to `page_pipeline_test.go`.
+- [ ] Await user local test result; no Go tests run remotely.
+- [x] Ignore CI completely.
