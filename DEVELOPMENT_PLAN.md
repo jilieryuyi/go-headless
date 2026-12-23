@@ -11078,7 +11078,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add null, surrogate, and above-`U+10FFFF` escape cases in range feature identifiers; these must not be mistaken for supported `width`.
 - [x] Add an above-`U+10FFFF` escape case in a resolution unit; it must not be mistaken for `dppx`.
 - [x] Keep cases in the existing `TestCSSViewportRangeComparisonOperandOrder` table in `page_pipeline_test.go`; no new test file or production-code change.
-- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1926 verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -11094,7 +11094,26 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Correct the two boundary cases: a seventh hexadecimal digit is ordinary identifier content after the six-digit escape, so the resulting identifier/unit is not the supported `width`/`dppx` token and the feature must be syntactically rejected by this evaluator.
 - [x] Keep the correction in the existing `TestCSSViewportRangeComparisonOperandOrder` table; no production-code change and no new test file.
-- [ ] Re-run focused and full local Go tests — awaiting user output. CI ignored.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`; the corrected expectations are verified. CI ignored.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1927 — Cover escaped CSS length units in viewport range operands (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportRangeComparisonOperandOrder` table with six-digit hexadecimal escapes for the `px` length unit.
+- [x] Cover both feature-first and value-first range comparisons so unit decoding is independent of operand order.
+- [x] Cover space, Tab, and CRLF hexadecimal-escape terminators in width range operands.
+- [x] Add a seventh-hexadecimal-digit boundary case proving the resulting unit is not accepted as `px`.
+- [x] Keep all regression cases in `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+- Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
