@@ -142,7 +142,7 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 ### Stage 1730 — Bottom fractional dashed/dotted border phase fixture correction
 
-**Status: FIXTURE CORRECTED; LOCAL TEST VALIDATION PENDING.**
+**Status: FIXTURE CORRECTED; FOLLOW-UP PRODUCTION FIX VERIFIED IN STAGE 1731.**
 
 - [x] Trace both failures to the shared bottom-border mark fixture in `raster_test.go`.
 - [x] Preserve the production clipping and pattern-phase rules: the asserted destination is pixel x=1, so the fractional clip must overlap that pixel.
@@ -155,17 +155,30 @@ The original fixture clipped [0.75, 1.0) but asserted pixel x=1, whose sample po
 
 ### Stage 1731 — Preserve dashed/dotted subpixel sampling bounds under clips
 
-**Status: IMPLEMENTATION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTATION VERIFIED BY USER-REPORTED FULL-SUITE PASS.**
 
 - [x] Revisit Stage 1730 after the user reported the same two bottom-edge failures.
 - [x] Keep the full original border-strip bounds for dashed/dotted commands when a clip is present; the rasterizer already evaluates the clip at each subpixel sample.
 - [x] Avoid pre-intersecting the dashed/dotted pattern domain with a narrow fractional clip before rasterization. This preserves the original pattern origin and lets the sample loop determine exact visible coverage.
 - [x] Retain dispatcher-level clipping for solid, double, bevel, and other border styles whose raster paths rely on clipped integer bounds.
 - [x] Reuse the existing dashed/dotted regression cases in `raster_test.go`; no new test file.
-- [ ] User-local full-suite verification with `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reported the full suite passing after the follow-up production fix in Stage 1731.
 - [x] Work directly on `main`; ignore CI results completely.
 
 The previous fixture correction made the clip overlap the asserted pixel, but the repeated report means the narrow-clip path still needs a production-side safeguard. Dashed/dotted rasterization computes phase from the original border rectangle and applies clipping per sample; its integer iteration bounds should therefore come from the original strip, not from a pre-intersected clip rectangle. The change is limited to those two styles.
+
+### Stage 1732 — Complete horizontal fractional dash/dot phase coverage
+
+**Status: REGRESSION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+
+- [x] Record the user's full-suite pass for Stage 1731; no local rerun is needed.
+- [x] Expand the horizontal fractional dashed/dotted phase regression to cover both top and bottom border sides.
+- [x] Verify both mark and gap clips for dashed and dotted styles, retaining the existing expected coverage values.
+- [x] Keep the cases grouped in `raster_test.go`; no new test file or production change.
+- [ ] User-local full-suite validation with `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore CI results completely.
+
+This closes the missing top-side counterpart in the horizontal fractional phase matrix. The existing vertical regression already covers left and right sides.
 
 ## Milestone 5 — JavaScript runtime
 
