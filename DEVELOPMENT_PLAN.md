@@ -16075,3 +16075,15 @@ Implementation progress: changed the unconstrained intersection coordinate inter
 
 
 | Preserve large-coordinate near-apex sliver area through repeated clipping | Implemented; user-local validation pending | 95% | Follow-up to the local-coordinate change: the remaining discrepancy showed that a rounded crossing parameter followed by FMA could still lose low bits when constructing a tiny cap or clipping an already-clipped edge. `clipRasterPolygonAxis` now computes the crossing parameter and unconstrained intersection coordinate using exact rational arithmetic over the represented float64 inputs, rounding only the final coordinate back to float64. This is limited to actual clipping intersections; no new test file was added. Existing near-apex cap and pixel-split regressions remain the acceptance tests. Commit: `deeea88`. User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed. CI ignored.
+
+
+## Stage 2268 — Lock down correctly rounded clipping intersections (2026-12-24)
+
+- [x] Add a regression with represented float64 endpoints where rounded-parameter interpolation differs by one ULP from the exact rational intersection.
+- [x] Verify the correctly rounded unconstrained coordinate survives polygon clipping.
+- [x] Repeat with reversed polygon order to ensure edge traversal direction does not change the intersection.
+- [x] Reuse raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: the previous exact-rational intersection change is now protected by a focused one-ULP regression in both edge directions. The preceding large-coordinate near-apex and pixel-split failures were confirmed fixed by the user's passing full-suite result.
