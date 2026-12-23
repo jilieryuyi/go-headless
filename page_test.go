@@ -13770,6 +13770,11 @@ func TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries(t *testing.T) 
 		{name: "negative numerator", query: "(aspect-ratio: -16/9)", width: 1600, height: 900, want: false},
 		{name: "missing denominator", query: "(aspect-ratio: 16)", width: 1600, height: 900, want: false},
 		{name: "invalid numeric component", query: "(aspect-ratio: wide/9)", width: 1600, height: 900, want: false},
+		{name: "hexadecimal numerator rejected", query: "(aspect-ratio: 0x1p4/9)", width: 1600, height: 900, want: false},
+		{name: "hexadecimal denominator rejected", query: "(aspect-ratio: 16/0x1p3)", width: 1600, height: 900, want: false},
+		{name: "malformed exponent rejected", query: "(aspect-ratio: 1e+/9)", width: 1600, height: 900, want: false},
+		{name: "underflowing numerator rejected", query: "(aspect-ratio: 1e-999/9)", width: 1600, height: 900, want: false},
+		{name: "overflowing denominator rejected", query: "(aspect-ratio: 16/1e999)", width: 1600, height: 900, want: false},
 		{name: "zero viewport width", query: "(min-aspect-ratio: 16/9)", width: 0, height: 900, want: false},
 		{name: "zero viewport height", query: "(min-aspect-ratio: 16/9)", width: 1600, height: 0, want: false},
 	}
