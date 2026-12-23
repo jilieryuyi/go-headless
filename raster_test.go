@@ -3859,3 +3859,37 @@ func TestRasterizeClipRectCannotExpandPaintGeometry(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterizeFractionalSolidBorderCornerSharedDiagonalCompositesOnce(t *testing.T) {
+	list := &DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{
+			{
+				Kind: PaintBorderCorner,
+				Rect: Rect{X: 0.5, Y: 0.5, Width: 1.5, Height: 1.5},
+				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				BorderTriangle: [3]PaintPoint{{0.5, 0.5}, {2, 0.5}, {2, 2}},
+			},
+			{
+				Kind: PaintBorderCorner,
+				Rect: Rect{X: 0.5, Y: 0.5, Width: 1.5, Height: 1.5},
+				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				BorderTriangle: [3]PaintPoint{{0.5, 0.5}, {2, 2}, {0.5, 2}},
+			},
+		},
+	}
+	img, err := RasterizeDisplayList(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The two fractional triangles tile the same square. Subpixel samples
+	// exactly on their shared diagonal must be assigned to one triangle only.
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got, want := img.RGBAAt(x, y), (color.RGBA{R: 128, A: 128}); got != want {
+				t.Errorf("fractional shared-edge pixel (%d,%d) = %#v, want %#v; shared samples must not be composited twice", x, y, got, want)
+			}
+		}
+	}
+}
