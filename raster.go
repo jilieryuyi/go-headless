@@ -118,7 +118,18 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 			return errors.New("border corner triangle contains a non-finite coordinate")
 		}
 	}
+	paintRight := command.Rect.X + command.Rect.Width
+	paintBottom := command.Rect.Y + command.Rect.Height
+	for _, point := range [3]PaintPoint{a, b, c} {
+		if point.X < command.Rect.X || point.X > paintRight ||
+			point.Y < command.Rect.Y || point.Y > paintBottom {
+			return errors.New("border corner triangle vertex lies outside its paint rectangle")
+		}
+	}
 	area := rasterTriangleEdge(a, b, c.X, c.Y)
+	if math.IsNaN(area) || math.IsInf(area, 0) {
+		return errors.New("border corner triangle area is non-finite")
+	}
 	if math.Abs(area) < 1e-9 {
 		return nil
 	}
