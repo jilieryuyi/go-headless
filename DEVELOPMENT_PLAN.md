@@ -13323,3 +13323,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Work directly on main; ignore all CI results.
 
 **Validation:** Static inspection confirms exactly one declaration remains. Awaiting user-local `go test ./... -count=1 -v -timeout 300s`; CI intentionally ignored.
+
+
+### Bugfix 2072 — Restore missing newline between raster test functions (2026-12-23)
+
+- [x] Fix the malformed closing-brace/function boundary at `raster_test.go:711`.
+- [x] Restore blank-line separation before `TestParseRasterLabMissingComponents`.
+- [x] Preserve both adjacent test bodies and keep tests grouped in `raster_test.go`.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Inspected the reported source boundary and corrected the missing newline. Awaiting user-local `go test ./... -count=1 -v -timeout 300s`; CI intentionally ignored.
