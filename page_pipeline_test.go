@@ -13036,6 +13036,36 @@ func TestCSSViewportLengthDimensionTokenBoundaries(t *testing.T) {
 	}
 }
 
+func TestCSSViewportLengthNumericRangeBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		raw  string
+		want bool
+	}{
+		{"0", true},
+		{"0px", true},
+		{"0e+100px", true},
+		{"1e-320px", true},
+		{"1e308px", true},
+		{"1e308q", true},
+		{"1e308in", false}, // finite input overflows during px conversion.
+		{"1e309px", false}, // numeric token overflows float64.
+		{"1e-400px", false}, // non-zero input underflows during parsing.
+		{"-1px", false},
+		{"NaNpx", false},
+		{"Infpx", false},
+	} {
+		t.Run(tc.raw, func(t *testing.T) {
+			got, ok := cssViewportLength(tc.raw)
+			if ok != tc.want {
+				t.Fatalf("cssViewportLength(%q) = (%v, %v), want valid=%v", tc.raw, got, ok, tc.want)
+			}
+			if ok && (math.IsNaN(got) || math.IsInf(got, 0)) {
+				t.Fatalf("cssViewportLength(%q) returned non-finite value %v", tc.raw, got)
+			}
+		})
+	}
+}
+
 func TestCSSViewportRangeEqualityToleranceAtLargeRatios(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
