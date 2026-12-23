@@ -142,7 +142,7 @@ Exit gate:
 
 ### P4 — Minimum automation surface
 
-**Status: in progress (first increment implemented; local validation pending).** Existing `Document.QuerySelector` / `QuerySelectorAll` and `Element.Matches` / `Closest` remain the locator baseline. `Page.WaitForSelector(ctx, selector)` now polls the active document with context cancellation and returns the matching element. `Page.Click(ctx, selector)` dispatches a bubbling, cancelable synthetic `click` event through the existing JavaScript EventTarget bridge. This is intentionally not native pointer input and does not perform browser default actions (navigation/form submission). Tests were added to `page_test.go`; they have not been run in this increment. Typed input/value support remains the next P4 task.
+**Status: in progress (selector wait, synthetic click, and bounded text filling implemented; local validation pending).** Existing `Document.QuerySelector` / `QuerySelectorAll` and `Element.Matches` / `Closest` remain the locator baseline. `Page.WaitForSelector(ctx, selector)` polls with context cancellation. `Page.Click(ctx, selector)` dispatches a bubbling, cancelable synthetic `click` event; it does not synthesize pointer input or perform default navigation/form actions. `Page.Fill(ctx, selector, value)` supports text/search/email/url/tel/password inputs and `textarea`, updates the exposed `value` property, then dispatches bubbling synthetic `input` and `change` events. Keyboard sequences, selection/caret, validation/sanitization, checkbox/radio/file/select controls, and native form submission are not emulated. Related tests are grouped in `document_test.go` and `page_test.go`; the new tests have not been run in this increment.
 
 **Outcome:** callers can perform basic deterministic interactions, not just inspect a static document.
 
@@ -150,7 +150,9 @@ Work:
 - Reuse the existing selector APIs as locators; add only ergonomic wrappers if an acceptance test demonstrates a real need.
 - [x] Add `Page.WaitForSelector(ctx, selector)` with immediate lookup, bounded polling, and context cancellation.
 - [x] Add `Page.Click(ctx, selector)` using the existing synthetic DOM event dispatcher; document that native pointer input/default actions are not simulated.
-- [ ] Add text-input/value operations for supported form controls, with explicit supported-control and event semantics.
+- [x] Add `Element.Value()` / `SetValue()` and `Page.Fill(ctx, selector, value)` for text/search/email/url/tel/password inputs and `textarea`.
+- [x] Dispatch bubbling synthetic `input` then `change` events after filling.
+- [ ] Extend supported controls only when explicit behavior and regression coverage are defined.
 - Add basic scrolling/viewport capture behavior if required by the screenshot contract.
 - Keep event dispatch and DOM mutation semantics explicit; do not imply full browser event compatibility.
 - Add action diagnostics and deterministic tests.
