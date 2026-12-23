@@ -13780,3 +13780,33 @@ func TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries(t *testing.T) 
 		})
 	}
 }
+
+// TestCSSViewportMediaQueryClauseListsAndBooleanComposition verifies OR,
+// clause-local negation, media types, and top-level AND parsing.
+func TestCSSViewportMediaQueryClauseListsAndBooleanComposition(t *testing.T) {
+	tests := []struct { name, query string; width, height int; want bool }{
+		{name: "first comma alternative matches", query: "screen, print", width: 1280, height: 800, want: true},
+		{name: "second comma alternative matches", query: "print, screen", width: 1280, height: 800, want: true},
+		{name: "no comma alternative matches", query: "print, speech", width: 1280, height: 800, want: false},
+		{name: "not applies to complete first clause", query: "not print and (min-width: 1200px), print", width: 1280, height: 800, want: true},
+		{name: "negated matching clause does not leak", query: "not screen, print", width: 1280, height: 800, want: false},
+		{name: "negated nonmatching clause matches", query: "not print, speech", width: 1280, height: 800, want: true},
+		{name: "all media type", query: "all and (min-width: 1200px)", width: 1280, height: 800, want: true},
+		{name: "unknown media type fails closed", query: "speech and (min-width: 1px)", width: 1280, height: 800, want: false},
+		{name: "not unknown media type matches", query: "not speech", width: 1280, height: 800, want: true},
+		{name: "and feature conjunction", query: "screen and (min-width: 1200px) and (max-height: 900px)", width: 1280, height: 800, want: true},
+		{name: "and feature conjunction fails", query: "screen and (min-width: 1200px) and (max-height: 700px)", width: 1280, height: 800, want: false},
+		{name: "tab separated and", query: "screen\tand\t(min-width: 1200px)", width: 1280, height: 800, want: true},
+		{name: "case insensitive media query", query: "SCREEN AND (MIN-WIDTH: 1200PX)", width: 1280, height: 800, want: true},
+		{name: "only modifier with conjunction", query: "only screen and (min-width: 1200px)", width: 1280, height: 800, want: true},
+		{name: "empty alternative ignored", query: ", print, screen,", width: 1280, height: 800, want: true},
+		{name: "dangling and feature fails closed", query: "screen and", width: 1280, height: 800, want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tt.query, tt.width, tt.height); got != tt.want {
+				t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %t, want %t", tt.query, tt.width, tt.height, got, tt.want)
+			}
+		})
+	}
+}
