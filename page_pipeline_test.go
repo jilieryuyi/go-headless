@@ -1789,7 +1789,7 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		{`(900px > width > 40p\78)`, true},
 		{`(900p\78 > width > 700p\78)`, true},
 		{`(40p\78	< width < 900px)`, true},
-		{"(900px > width > 40p\\78\r\n)", true},
+		{"(900px > width > 40p\78\r\n)", true},
 		{"(-1px <= width <= 800px)", true},
 		{"(900px > width > 700px)", true},
 		{"(900px >= width >= 800px)", true},
@@ -1811,12 +1811,12 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		{"(700px <)", false},
 		{"(700px < unknown-feature < 900px)", false},
 	} {
-		if strings.Contains(tc.feature, "40p\\78") && strings.Contains(tc.feature, " width ") && (strings.Contains(tc.feature, " < ") || strings.Contains(tc.feature, " > ")) {
-			if got := cssViewportDecodeDimensionUnit("p\\78"); got != "px" {
-				t.Fatalf("cssViewportDecodeDimensionUnit(%q) = %q, want px", "p\\78", got)
+		if strings.Contains(tc.feature, "40p\78") && strings.Contains(tc.feature, " width ") && (strings.Contains(tc.feature, " < ") || strings.Contains(tc.feature, " > ")) {
+			if got := cssViewportDecodeDimensionUnit("p\78"); got != "px" {
+				t.Fatalf("cssViewportDecodeDimensionUnit(%q) = %q, want px", "p\78", got)
 			}
-			if got, ok := cssViewportRangeLength("40p\\78"); !ok || got != 40 {
-				t.Fatalf("cssViewportRangeLength(%q) = %v, %v, want 40, true", "40p\\78", got, ok)
+			if got, ok := cssViewportRangeLength("40p\78"); !ok || got != 40 {
+				t.Fatalf("cssViewportRangeLength(%q) = %v, %v, want 40, true", "40p\78", got, ok)
 			}
 			body := strings.TrimSpace(tc.feature[1:len(tc.feature)-1])
 			fields := strings.Fields(cssViewportDecodeRangeFeatureIdentifiers(body))
@@ -2403,10 +2403,10 @@ func TestCSSViewportResolutionNegativeRange(t *testing.T) {
 		match bool
 	}{
 		{"(resolution > -1dppx)", true, true},
-		{`(\\72 esolution: 1dppx)`, true, true},
-		{`(0.5dppx < \\72 esolution < 2dppx)`, true, true},
-		{`(2dppx > \\72 esolution >= 0.5dppx)`, true, true},
-		{`(0.5dp\\70 x < resolution < 2dpp\\78)`, true, true},
+		{`(\72 esolution: 1dppx)`, true, true},
+		{`(0.5dppx < \72 esolution < 2dppx)`, true, true},
+		{`(2dppx > \72 esolution >= 0.5dppx)`, true, true},
+		{`(0.5dp\70 x < resolution < 2dpp\78)`, true, true},
 		{"(resolution >= -1dppx)", true, true},
 		{"(resolution = -1dppx)", true, false},
 		{"(resolution < -1dppx)", true, false},
@@ -2463,13 +2463,13 @@ func TestCSSViewportResolutionNegativeRange(t *testing.T) {
 		{"(max-resolution: 1e0dppx)", true, true},
 		{"(resolution: 96DPI)", true, true},
 		{"(resolution: 37.7952755906DPCM)", true, true},
-		{"(resolution: 1dp\\70 x)", true, true},
+		{"(resolution: 1dp\70 x)", true, true},
 		{"(resolution: 96d\\70 i)", true, true},
 		{"(resolution: 37.7952755906d\\70 cm)", true, true},
-		{"(resolution: 1\\78)", true, true},
-		{"(resolution = 1dp\\70 x)", true, true},
-		{"(resolution > -1dpp\\78)", true, true},
-		{"(min-resolution: 1dp\\70 x)", true, true},
+		{"(resolution: 1\78)", true, true},
+		{"(resolution = 1dp\70 x)", true, true},
+		{"(resolution > -1dpp\78)", true, true},
+		{"(min-resolution: 1dp\70 x)", true, true},
 		{"(max-resolution: 96d\\70 i)", true, true},
 		{"(resolution: 0x)", false, false},
 	} {
@@ -12275,7 +12275,7 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 		{name: "escaped range feature identifier", query: "screen and (min-\\77 idth >= 600px)", width: 800, height: 600, want: true},
 		{name: "escaped reversed range feature identifier", query: "screen and (900px > min-\\77 idth)", width: 800, height: 600, want: true},
 		{name: "escaped chained range feature identifier", query: "screen and (600px < min-\\77 idth < 900px)", width: 800, height: 600, want: true},
-		{name: "escaped range feature and escaped length unit", query: "screen and (min-\\77 idth >= 600p\\78)", width: 800, height: 600, want: true},
+		{name: "escaped range feature and escaped length unit", query: "screen and (min-\\77 idth >= 600p\78)", width: 800, height: 600, want: true},
 		{name: "escaped legacy device width boolean alias", query: "screen and (dev\\69 ce-width)", width: 800, height: 600, want: true},
 		{name: "escaped legacy minimum device width range alias", query: "screen and (600px < min-dev\\69 ce-width)", width: 800, height: 600, want: true},
 		{name: "escaped legacy device aspect ratio chained alias", query: "screen and (1/1 < dev\\69 ce-aspect-ratio < 2/1)", width: 800, height: 600, want: true},
