@@ -623,3 +623,24 @@ func TestCSSBackgroundRepeatLayerSelection(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSBackgroundPositionOffsets(t *testing.T) {
+ cases := []struct { name, value string; width, height float64; imageWidth, imageHeight int; wantX, wantY float64 }{
+  {name:"default", value:"", width:10, height:8, imageWidth:4, imageHeight:2, wantX:0, wantY:0},
+  {name:"center", value:"center", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:3},
+  {name:"right bottom", value:"right bottom", width:10, height:8, imageWidth:4, imageHeight:2, wantX:6, wantY:6},
+  {name:"percentage", value:"25% 75%", width:10, height:8, imageWidth:4, imageHeight:2, wantX:1.5, wantY:4.5},
+  {name:"length", value:"3px -2px", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:-2},
+  {name:"single vertical keyword", value:"top", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:0},
+ }
+ for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { x,y:=cssBackgroundPositionOffset(tc.value,tc.width,tc.height,tc.imageWidth,tc.imageHeight); if x!=tc.wantX || y!=tc.wantY { t.Errorf("offset=(%v,%v), want (%v,%v)",x,y,tc.wantX,tc.wantY) } }) }
+}
+
+func TestRasterizeCSSBackgroundPosition(t *testing.T) {
+ tile:=image.NewRGBA(image.Rect(0,0,1,1)); tile.Set(0,0,color.RGBA{R:255,A:255})
+ x,y:=cssBackgroundPositionOffset("right bottom",3,2,1,1)
+ list:=&DisplayList{Viewport:Rect{Width:3,Height:2},Items:[]PaintCommand{{Kind:PaintImage,Rect:Rect{Width:3,Height:2},Image:tile,SourceRect:tile.Bounds(),TileImage:true,RepeatX:false,RepeatY:false,TileOffsetX:x,TileOffsetY:y}}}
+ pixels,err:=RasterizeDisplayList(list); if err!=nil {t.Fatal(err)}
+ for py:=0;py<2;py++ { for px:=0;px<3;px++ { got:=color.RGBAModel.Convert(pixels.At(px,py)).(color.RGBA).A>0; want:=px==2&&py==1; if got!=want {t.Errorf("pixel (%d,%d) painted=%v, want %v",px,py,got,want)} } }
+}
