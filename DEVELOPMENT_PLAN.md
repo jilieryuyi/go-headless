@@ -8450,7 +8450,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report `browser`: this headless renderer models ordinary browser presentation, not installed-app or fullscreen display modes.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive matching, direct evaluation, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: there are no installed-app, fullscreen, minimal-UI, or window-controls-overlay presentation modes exposed by the renderer.
 - Direct `main`; ignore all CI results.
 
@@ -8458,5 +8458,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportDisplayModeMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1781 — CSS environment-blending media feature (2026-12-23)
+
+- [x] Recognize `environment-blending` values `opaque`, `additive`, and `subtractive`.
+- [x] Report `opaque`: the renderer composites to an ordinary opaque raster surface.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive matching, direct evaluation, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: additive and subtractive environment blending are not implemented by the raster output pipeline.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportEnvironmentBlendingMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
