@@ -15872,7 +15872,19 @@ Implementation progress: compensated clipped-area accumulation and extreme-scale
 - [x] Return zero pixel intersection area for exactly collinear triangles before polygon clipping.
 - [x] Add ordinary, extreme-magnitude, and subnormal collinear regressions.
 - [x] Reuse raster.go and raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: exact degeneracy preflight and focused scale regressions implemented; user-local validation passed.
+
+## Stage 2252 — Resolve border-corner winding at extreme coordinate scales (2026-12-24)
+
+- [x] Remove the absolute 1e-9 area cutoff from border-corner degeneracy classification.
+- [x] Use the fast determinant for ordinary geometry and the exact float64 predicate when the determinant is zero or non-finite.
+- [x] Preserve exact zero-area rejection while accepting finite non-degenerate triangles whose determinant overflows or underflows.
+- [x] Add an end-to-end extreme finite-coordinate rasterization regression.
+- [x] Reuse raster.go and raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: exact degeneracy preflight and focused scale regressions implemented; validation pending.
+Implementation progress: robust winding/degeneracy classification implemented; validation pending.
