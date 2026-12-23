@@ -11914,10 +11914,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep inline shaping scoped to the block child's own layout box; do not depend on the child box being present in the parent's box map to identify the formatting boundary.
 - [x] Match the parsed `body` element name case-insensitively when removing parser-inserted body-edge segment breaks.
 - [x] Reuse the existing `layout_text_test.go` and `text_runs_test.go` regression coverage.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete Go test suite passed.
 - [x] Work directly on `main`; ignore all CI.
 
-**Validation:** Changes committed; no tests run locally.
+**Validation:** User-local full-suite validation passed.
 
 
 ### Stage 1984 — Restore segmented inline text around block children for display-list paint order (2026-12-23)
@@ -11926,10 +11926,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Flush inline runs before each block child and resume a new group after it, preserving DOM paint order.
 - [x] Keep mixed-content parent text in `InlineGroups` rather than flattening it into the parent's legacy `TextLines`.
 - [x] Extend the existing mixed-content layout fixture with shaping results for its actual before/inside/after text.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete Go test suite passed.
 - [x] Work directly on `main`; ignore all CI.
 
-**Validation:** Changes committed; no tests run locally.
+**Validation:** User-local full-suite validation passed.
 
 
 ### Stage 1985 — Verify text and paint ordering across multiple block children (2026-12-23)
@@ -11939,10 +11939,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify the three inline groups retain DOM boundaries around two block children and that DisplayList emits text/background commands in the expected order.
 - [x] Verify measured group and block geometry does not overlap as inline height is inserted into normal flow.
 - [x] Reuse `display_list_test.go`; do not create a new test file.
-- [ ] Await user-local focused and full-suite verification for this new regression.
+- [x] User reported the complete Go test suite passed, including this regression.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+**Validation:** User-local full-suite validation passed.
 
 ```powershell
 go test . -run '^TestDisplayListWithTextShaperInterleavesMultipleBlockChildren$' -count=1 -v
@@ -11957,10 +11957,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert computed color, font weight, and font style survive shaping and become PaintText metadata.
 - [x] Assert the trailing inline group's baseline follows the intervening block content.
 - [x] Reuse `display_list_test.go`; no additional test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete Go test suite passed, including this regression.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+**Validation:** User-local full-suite validation passed.
 
 ```powershell
 go test . -run '^TestDisplayListWithTextShaperPreservesInlineStylesAcrossBlockBoundaries$' -count=1 -v
@@ -11975,10 +11975,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify each hard break creates a new measured line and contributes to inline-group height.
 - [x] Verify the trailing group's baselines follow the block subtree and line progression is preserved.
 - [x] Reuse `display_list_test.go`; no additional test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete Go test suite passed, including this regression.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+**Validation:** User-local full-suite validation passed.
 
 ```powershell
 go test . -run '^TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries$' -count=1 -v
@@ -11993,10 +11993,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify each group's measured line count, line progression, and total height.
 - [x] Verify the block child and trailing group do not overlap their preceding flow content.
 - [x] Reuse `display_list_test.go`; no additional test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete Go test suite passed, including this regression.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+**Validation:** User-local full-suite validation passed.
 
 ```powershell
 go test . -run '^TestDisplayListWithTextShaperWrapsInlineGroupsAroundBlockChildren$' -count=1 -v

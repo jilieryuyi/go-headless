@@ -5445,7 +5445,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** Existing mixed-flow display-list regressions checked text order and block boundaries but did not verify that nested inline computed styles survive shaping across parent inline groups.
 - **Expected behavior:** Inline descendants retain their computed color, font weight, and font style in emitted PaintText commands, and text remains ordered before/after intervening block content.
 - **Coverage:** Added `TestDisplayListWithTextShaperPreservesInlineStylesAcrossBlockBoundaries` to existing `display_list_test.go`.
-- **Validation:** Awaiting user-local focused and full Go test output.
+- **Validation:** User reported the full Go test suite passed.
 - **CI:** Ignored completely.
 
 
@@ -5454,7 +5454,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** Hard-break line construction was covered independently, but display-list integration did not verify `<br>` line breaks in inline groups on both sides of a block child.
 - **Expected behavior:** Each hard break creates the expected line-height contribution, text commands preserve DOM order, and the trailing group starts after the intervening block subtree.
 - **Coverage:** Added `TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries` to existing `display_list_test.go`.
-- **Validation:** Awaiting user-local focused and full Go test output.
+- **Validation:** User reported the full Go test suite passed.
 - **CI:** Ignored completely.
 
 
