@@ -5534,3 +5534,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** Existing `inline_text.go`, `inline_text_test.go`, and `display_list_test.go`.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-234 — Mixed-flow DisplayList fixtures omit trailing inline-boundary space
+
+- **Failures:** Both `TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren` and `TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren` report `shape inline item 2: missing shaping fixture`.
+- **Cause:** The text-shaping stage receives the raw trailing inline item `three ` before line construction applies line-edge whitespace handling. The final paint/fragment output is still expected to be `three`; raw shaping input and visible output are not identical at this stage.
+- **Fix:** Add a `three ` fixture to both mixed-flow tests, with a `three` cluster (20px) and a space cluster (4px). Keep existing visible output assertions unchanged.
+- **Files:** Existing `display_list_test.go`, plus this record and Stage 1996 in `DEVELOPMENT_PLAN.md`.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.
