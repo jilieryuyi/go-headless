@@ -223,13 +223,15 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 	// pixel-center sampling alone can classify a pixel center on the diagonal
 	// as outside and discard the pixel's otherwise covered area.
 	viewport := dst.Bounds()
+	viewportClipped := false
 	for _, point := range [3]PaintPoint{a, b, c} {
 		if point.X < float64(viewport.Min.X) || point.X > float64(viewport.Max.X) ||
 			point.Y < float64(viewport.Min.Y) || point.Y > float64(viewport.Max.Y) {
-			fractional = true
+			viewportClipped = true
 			break
 		}
 	}
+	fractional = fractional || viewportClipped
 	if clipActive {
 		clip := command.ClipRect
 		fractional = fractional || clip.X != math.Trunc(clip.X) ||
@@ -241,7 +243,10 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			coverage := 0
-			if fractional {
+			if viewportClipped {
+				area := rasterTrianglePixelIntersectionArea(a, b, c, x, y, command.ClipRect, clipActive)
+				coverage = int(math.Round(area * float64(samplesPerAxis*samplesPerAxis)))
+			} else if fractional {
 				for sy := 0; sy < samplesPerAxis; sy++ {
 					for sx := 0; sx < samplesPerAxis; sx++ {
 						px := float64(x) + (float64(sx)+0.5)/samplesPerAxis
@@ -265,6 +270,78 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 		}
 	}
 	return nil
+}
+
+
+ // rasterTrianglePixelIntersectionArea computes exact geometric coverage for
+ // viewport-clipped triangles. Supersample centers can all land on a diagonal
+ // (for example y=x), incorrectly assigning an entire pixel to one side.
+func rasterTrianglePixelIntersectionArea(a, b, c PaintPoint, x, y int, clip Rect, clipActive bool) float64 {
+	polygon := []PaintPoint{a, b, c}
+	left, top := float64(x), float64(y)
+	right, bottom := left+1, top+1
+	polygon = clipRasterPolygonAxis(polygon, 0, left, true)
+	polygon = clipRasterPolygonAxis(polygon, 0, right, false)
+	polygon = clipRasterPolygonAxis(polygon, 1, top, true)
+	polygon = clipRasterPolygonAxis(polygon, 1, bottom, false)
+	if clipActive {
+		polygon = clipRasterPolygonAxis(polygon, 0, clip.X, true)
+		polygon = clipRasterPolygonAxis(polygon, 0, clip.X+clip.Width, false)
+		polygon = clipRasterPolygonAxis(polygon, 1, clip.Y, true)
+		polygon = clipRasterPolygonAxis(polygon, 1, clip.Y+clip.Height, false)
+	}
+	if len(polygon) < 3 {
+		return 0
+	}
+	area := 0.0
+	for i, point := range polygon {
+		next := polygon[(i+1)%len(polygon)]
+		area += point.X*next.Y - next.X*point.Y
+	}
+	return math.Min(1, math.Abs(area)*0.5)
+}
+
+func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, keepGreater bool) []PaintPoint {
+	if len(polygon) == 0 {
+		return nil
+	}
+	coordinate := func(point PaintPoint) float64 {
+		if axis == 0 {
+			return point.X
+		}
+		return point.Y
+	}
+	inside := func(point PaintPoint) bool {
+		value := coordinate(point)
+		if keepGreater {
+			return value >= boundary
+		}
+		return value <= boundary
+	}
+	intersection := func(from, to PaintPoint) PaintPoint {
+		fromValue, toValue := coordinate(from), coordinate(to)
+		t := (boundary - fromValue) / (toValue - fromValue)
+		return PaintPoint{
+			X: from.X + (to.X-from.X)*t,
+			Y: from.Y + (to.Y-from.Y)*t,
+		}
+	}
+	result := make([]PaintPoint, 0, len(polygon)+1)
+	previous := polygon[len(polygon)-1]
+	previousInside := inside(previous)
+	for _, current := range polygon {
+		currentInside := inside(current)
+		if currentInside {
+			if !previousInside {
+				result = append(result, intersection(previous, current))
+			}
+			result = append(result, current)
+		} else if previousInside {
+			result = append(result, intersection(previous, current))
+		}
+		previous, previousInside = current, currentInside
+	}
+	return result
 }
 
 // scalePremultipliedRasterColor applies geometric coverage to an already
