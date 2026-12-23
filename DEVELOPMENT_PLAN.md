@@ -9899,3 +9899,21 @@ go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=50 -v -timeout 
 go test ./... -count=1 -v -timeout 300s
 ```
 
+
+### Stage 1862 — Case-insensitive unary `not` in nested media conditions (2026-12-23)
+
+- [x] Audit nested Media Queries Level 4 condition parsing and identify case-sensitive checks that contradicted CSS keyword case-insensitivity.
+- [x] Apply ASCII case-insensitive matching consistently in media-query modifier recognition, nested-condition syntax validation, value-availability validation, and evaluation.
+- [x] Add uppercase and mixed-case nested `not` regressions, including an unknown-feature operand that must continue to fail closed.
+- [x] Keep all regressions in the existing `page_pipeline_test.go`; no new test file.
+- [x] Commit directly to `main`.
+- [ ] Await user-local focused and full-suite verification.
+- Ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
