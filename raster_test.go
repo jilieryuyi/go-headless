@@ -1132,3 +1132,46 @@ func TestParseRasterColorFunctionPercentEquivalent(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterColorFunctionPercentExtendedRangeEquivalent verifies that
+// percentage channels preserve the same extended-range values as normalized
+// numeric channels before the final sRGB gamut clipping step. Alpha is checked
+// below zero and above one as well, where both syntaxes must clamp identically.
+func TestParseRasterColorFunctionPercentExtendedRangeEquivalent(t *testing.T) {
+	for _, space := range []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb",
+		"prophoto-rgb", "rec2020", "xyz", "xyz-d65", "xyz-d50",
+	} {
+		t.Run(space, func(t *testing.T) {
+			for _, tc := range []struct {
+				name, numeric, percent string
+			}{
+				{
+					name: "negative and above-one channels",
+					numeric: "color(" + space + " -0.1 0.5 1.2 / 1.2)",
+					percent: "color(" + space + " -10% 50% 120% / 120%)",
+				},
+				{
+					name: "negative alpha",
+					numeric: "color(" + space + " 0.2 0.4 0.6 / -0.25)",
+					percent: "color(" + space + " 20% 40% 60% / -25%)",
+				},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					gotNumeric, err := parseRasterColor(tc.numeric)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", tc.numeric, err)
+					}
+					gotPercent, err := parseRasterColor(tc.percent)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", tc.percent, err)
+					}
+					if gotPercent != gotNumeric {
+						t.Fatalf("percentage form %q = %#v, numeric form %q = %#v",
+							tc.percent, gotPercent, tc.numeric, gotNumeric)
+					}
+				})
+			}
+		})
+	}
+}
