@@ -13435,6 +13435,67 @@ func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 	}
 }
 
+func TestNavigateFetchesDecodesAndPaintsCSSBackgroundImage(t *testing.T) {
+	var imageData bytes.Buffer
+	source := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	source.Set(0, 0, color.RGBA{R: 255, A: 255})
+	source.Set(1, 0, color.RGBA{B: 255, A: 255})
+	if err := png.Encode(&imageData, source); err != nil { t.Fatal(err) }
+
+	var imageHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = io.WriteString(w, `<html><head><style>
+				html,body{margin:0}
+				.tile{display:block;width:2px;height:1px;background-image:url('/background.png')}
+			</style></head><body><div class="tile" id="tile"></div></body></html>`)
+		case "/background.png":
+			imageHits.Add(1)
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write(imageData.Bytes())
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithViewport(4, 2))
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil { t.Fatalf("Navigate: %v", err) }
+	if got := imageHits.Load(); got != 1 { t.Fatalf("background image requests = %d, want 1", got) }
+
+	var retained bool
+	for _, resource := range page.resources {
+		if resource.Request.Kind == ResourceKindImage && resource.Request.Initiator == "css-background-image" &&
+			resource.FinalURL != nil && resource.FinalURL.Path == "/background.png" {
+			retained = true
+			if len(resource.Body) == 0 { t.Error("retained CSS background resource has an empty body") }
+		}
+	}
+	if !retained { t.Fatal("CSS background image response was not retained on the committed page") }
+
+	list, err := page.DisplayList()
+	if err != nil { t.Fatalf("DisplayList: %v", err) }
+	var found bool
+	for _, command := range list.Items {
+		if command.Kind == PaintImage { found = true; break }
+	}
+	if !found { t.Fatalf("display list has no CSS background image paint command: %#v", list.Items) }
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatalf("RasterizeDisplayList: %v", err) }
+	if got := color.RGBAModel.Convert(pixels.At(0, 0)).(color.RGBA); got.R != 255 || got.B != 0 {
+		t.Fatalf("first CSS background pixel = %#v, want red", got)
+	}
+	if got := color.RGBAModel.Convert(pixels.At(1, 0)).(color.RGBA); got.B != 255 || got.R != 0 {
+		t.Fatalf("second CSS background pixel = %#v, want blue", got)
+	}
+}
+
 func TestNavigateDecodesAndPaintsLoadedBlockImage(t *testing.T) {
 	var imageData bytes.Buffer
 	source := image.NewRGBA(image.Rect(0,0,2,1))
