@@ -14908,3 +14908,13 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2170 — Validate border styles before raster clipping (2026-12-23)
+
+- [x] Validate every border command's style before color transparency and clipping can bypass rasterization.
+- [x] Centralize supported-style validation and reuse it inside the border rasterizer.
+- [x] Preserve the existing grouped regression in `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
