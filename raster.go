@@ -207,9 +207,17 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 		b, c = c, b
 	}
 	sourceColor := premultipliedRasterColor(col)
+	clipActive := command.ClipRect != (Rect{})
 	fractional := a.X != math.Trunc(a.X) || a.Y != math.Trunc(a.Y) ||
 		b.X != math.Trunc(b.X) || b.Y != math.Trunc(b.Y) ||
 		c.X != math.Trunc(c.X) || c.Y != math.Trunc(c.Y)
+	if clipActive {
+		clip := command.ClipRect
+		fractional = fractional || clip.X != math.Trunc(clip.X) ||
+			clip.Y != math.Trunc(clip.Y) ||
+			clip.Width != math.Trunc(clip.Width) ||
+			clip.Height != math.Trunc(clip.Height)
+	}
 	const samplesPerAxis = 4
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
@@ -219,7 +227,10 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 					for sx := 0; sx < samplesPerAxis; sx++ {
 						px := float64(x) + (float64(sx)+0.5)/samplesPerAxis
 						py := float64(y) + (float64(sy)+0.5)/samplesPerAxis
-						if rasterTriangleContainsTopLeft(a, b, c, px, py) {
+						insideClip := !clipActive ||
+							(px >= command.ClipRect.X && px < command.ClipRect.X+command.ClipRect.Width &&
+								py >= command.ClipRect.Y && py < command.ClipRect.Y+command.ClipRect.Height)
+						if insideClip && rasterTriangleContainsTopLeft(a, b, c, px, py) {
 							coverage++
 						}
 					}
