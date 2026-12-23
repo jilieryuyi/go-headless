@@ -16366,3 +16366,17 @@ PowerShell verification:
 
     go test . -run '^TestBuildTextLines' -count=1 -v -timeout 180s
     go test ./... -count=1 -v -timeout 300s
+
+
+## Milestone 2 increment — measured text geometry in block layout
+
+**Status: implemented, local validation pending**
+
+- [x] Add `LayoutWithTextShaper` entry points for Document and Page.
+- [x] Attach measured line fragments to eligible `LayoutBox.TextLines` using actual content width.
+- [x] Preserve nested inline styles and hard breaks.
+- [x] Avoid flattening text across block descendants; mixed inline/block flow remains explicitly unsupported.
+- [ ] Interleave inline-flow groups with block children and include line heights in block-flow sizing.
+- [ ] Emit text paint commands and rasterize glyphs.
+
+See [the implementation record](../development/p1-text-lines-attached-to-block-layout.md).

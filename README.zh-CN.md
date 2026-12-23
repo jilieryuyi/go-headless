@@ -171,3 +171,8 @@ CGO_ENABLED=0 go vet ./...
 
 
 初步行内行构建接口为 `BuildTextLines(items, maxWidth, shaper)`。它使用字体后端提供的塑形簇和实际 advance，只在后端声明的断行点换行，处理显式换行与 nowrap，并返回带位置和行度量的文本片段。目前尚未集成具体字体后端，也未接入块级布局或显示列表绘制。
+
+
+### 测量型文本行几何
+
+`Document.LayoutWithTextShaper` 和 `Page.LayoutWithTextShaper` 可使用调用方提供的 `TextShaper`，将测量后的文本行附加到符合条件的纯文本块级布局盒。当前不会把混合行内/块级内容错误地扁平化；文字像素绘制和截图仍待实现。详见[实现记录](development/p1-text-lines-attached-to-block-layout.md)。

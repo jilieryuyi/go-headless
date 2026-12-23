@@ -172,3 +172,8 @@ The text shaping boundary is defined by `TextShaper` and `ShapedText` in `text_m
 
 
 Measured inline line construction is available through `BuildTextLines(items, maxWidth, shaper)`. It uses provider-supplied shaped clusters and advances, wraps only at declared opportunities, honors hard breaks and nowrap segments, and returns positioned line fragments with line metrics. A concrete font backend and integration into block layout/display-list painting are still pending.
+
+
+### Measured text-line geometry
+
+`Document.LayoutWithTextShaper` and `Page.LayoutWithTextShaper` attach measured text lines to eligible text-only block layout boxes using a caller-provided `TextShaper`. Mixed inline/block flow is deliberately not flattened; pixel text painting and screenshots remain future work. See [the implementation note](development/p1-text-lines-attached-to-block-layout.md).

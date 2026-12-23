@@ -38,6 +38,9 @@ type LayoutBox struct {
 	PaddingTop, PaddingRight, PaddingBottom, PaddingLeft float64
 	BorderTop, BorderRight, BorderBottom, BorderLeft float64
 	Children []*LayoutBox
+	// TextLines contains measured inline text geometry when LayoutWithTextShaper is used.
+	// It remains empty for boxes with block children until mixed inline/block flow is modeled.
+	TextLines []TextLine
 
 	// Preserve the positive and negative extrema of margins that collapse
 	// through this box's first/last in-flow descendants. A single summed

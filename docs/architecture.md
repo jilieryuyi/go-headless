@@ -143,3 +143,8 @@ The current inline text pipeline extracts DOM text and applies a bounded CSS whi
 ## Measured inline line construction
 
 `BuildTextLines(items, maxWidth, shaper)` converts normalized inline items into measured line fragments. The caller supplies a `TextShaper`; the builder validates cluster coverage and metrics, uses measured advances, and wraps only at backend-declared opportunities. It preserves explicit hard breaks (including empty lines) and prevents `nowrap` items from introducing soft breaks while still allowing a prior legal break. Output includes line positions, widths, heights, baselines, and fragment positions. This greedy builder is not yet connected to block layout or display-list text painting, and no concrete font backend is included.
+
+
+## Measured inline text geometry
+
+The optional `LayoutWithTextShaper` path attaches measured `TextLine` geometry to text-only `LayoutBox` nodes using the box content width and a caller-supplied `TextShaper`. It preserves nested inline styles and hard breaks. Boxes with block children are intentionally excluded until inline-flow groups can be interleaved with block placement. Text lines are geometry only: the display list and raster backend do not paint them yet.
