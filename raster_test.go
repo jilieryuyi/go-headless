@@ -9712,3 +9712,43 @@ func TestRasterExactClippedPolygonAreaRejectsInvalidPlanesInEveryOrder(t *testin
 		})
 	}
 }
+
+// TestRasterPolygonAxisClippingIsIdempotent verifies that applying an already
+// satisfied axis-aligned half-plane does not add vertices or perturb crossings.
+func TestRasterPolygonAxisClippingIsIdempotent(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: -0.75, Y: 0.25},
+		{X: 1.5, Y: -0.5},
+		{X: 2.25, Y: 1.75},
+		{X: -0.25, Y: 2.5},
+	}
+	for _, tc := range []struct {
+		name        string
+		axis        int
+		boundary    float64
+		keepGreater bool
+	}{
+		{name: "left half-plane", axis: 0, boundary: 0.25, keepGreater: true},
+		{name: "right half-plane", axis: 0, boundary: 1.25, keepGreater: false},
+		{name: "top half-plane", axis: 1, boundary: 0.5, keepGreater: true},
+		{name: "bottom half-plane", axis: 1, boundary: 1.5, keepGreater: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			once := clipRasterPolygonAxis(polygon, tc.axis, tc.boundary, tc.keepGreater)
+			if len(once) < 3 {
+				t.Fatalf("first clipping produced %d vertices, want a polygon: %v", len(once), once)
+			}
+			twice := clipRasterPolygonAxis(once, tc.axis, tc.boundary, tc.keepGreater)
+			if len(twice) != len(once) {
+				t.Fatalf("repeated clipping produced %d vertices, want %d: once=%v twice=%v",
+					len(twice), len(once), once, twice)
+			}
+			for i := range once {
+				if twice[i] != once[i] {
+					t.Errorf("vertex %d changed after repeated clipping: once=%+v twice=%+v",
+						i, once[i], twice[i])
+				}
+			}
+		})
+	}
+}
