@@ -16994,7 +16994,21 @@ Implementation progress: targets the saturation boundary itself, complementing S
 - [x] Cover every cyclic triangle start and both winding directions.
 - [x] Exercise all 24 permutations of the four clipping planes for every representation.
 - [x] Keep the regression in the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: broadens the saturation contract beyond axis-aligned rectangles. The triangular intersection has slanted polygon edges and an analytically known area above the unit cap, so every cyclic start, winding, and clipping-plane order must still return exactly 1.
+
+
+## Stage 2337 — Verify degenerate non-rectangular intersections (2026-12-24)
+
+- [x] Add a triangular clipping case that collapses to a line segment.
+- [x] Add a triangular clipping case that collapses to a single point.
+- [x] Add a triangular clipping case with an empty intersection.
+- [x] Exercise all 24 clipping-plane permutations for every case.
+- [x] Cover all cyclic triangle starts and both winding directions.
+- [x] Reuse the existing `raster_test.go`; no production-code change or new test file.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: complements the existing rectangular line/point tests with non-rectangular source geometry. A right triangle is clipped to a vertical segment, a single vertex, or no intersection. Every plane ordering and equivalent polygon representation must report exactly zero area.
