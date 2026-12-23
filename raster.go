@@ -40,12 +40,9 @@ func DecodeRasterImage(data []byte) (image.Image, error) {
 	case "jpeg":
 		decoded, err = jpeg.Decode(bytes.NewReader(data))
 	case "gif":
-		var animation *gif.GIF
-		animation, err = gif.DecodeAll(bytes.NewReader(data))
-		if err == nil {
-			if len(animation.Image) == 0 { return nil, errors.New("goheadless: GIF contains no frames") }
-			decoded = animation.Image[0]
-		}
+		// Decode only the first frame instead of materializing every animation
+		// frame; animated playback will have its own bounded frame scheduler.
+		decoded, err = gif.Decode(bytes.NewReader(data))
 	}
 	if err != nil { return nil, fmt.Errorf("goheadless: decode %s image: %w", format, err) }
 	if decoded == nil { return nil, errors.New("goheadless: image decoder returned no pixels") }
