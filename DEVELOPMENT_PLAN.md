@@ -5172,15 +5172,26 @@ go test ./... -count=1 -v -timeout 300s
 | Validate expanded focused regression | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after the Stage 1701 expansion. The expanded 16-case matrix is validated; do not rerun. |
 | Preserve production behavior and test organization | Complete | 100% | Test-only expansion in existing `layout_test.go`; no production layout changes, no new test files, direct commit on `main`. |
 
-### Stage 1702 — Verify modern atomic inline margin boundaries with padding and borders (2026-12-23)
+### Stage 1702 — Reuse multi-hop redirected CSS by final URL across recursive branches (2026-12-23)
 
-| Item | Status | Progress | Notes |
-|---|---|---:|---|
-| Validate Stage 1701 permutation and promotion matrix | Passed (user-reported) | 100% | User reports the complete local suite passed after Stage 1701. Do not rerun the already-passed suite. |
-| Cover padding and border contributions at atomic boundaries | Implemented; validation pending | 100% implementation | Added `TestLayoutAdjacentModernInlineFlowRootsKeepMarginsWithPaddingAndBorders` to the existing `layout_test.go`. Covers both modern keyword orders, direct and nested-`display:contents` promotion, and two adjacent atomic boxes with 3px padding and 2px borders. |
-| Verify content-edge geometry and separate margins | Implemented; validation pending | 100% implementation | Asserts content dimensions, vertical padding/borders, and expected content-edge gaps of +9px, +1px, and -8px. The 5px padding-plus-border contribution is distinguished from the independent adjoining margins. |
-| Validate focused regression | Passed (user-reported) | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed after Stage 1702. Do not rerun the already-passed suite. |
-| Preserve scope and test organization | Complete | 100% | Test-only addition in existing `layout_test.go`; no production changes, no new test file, direct commits to `main`. CI ignored. |
+- [x] Add a regression with two top-level CSS branches that are fetched as siblings but expand their nested imports in source order.
+- [x] In the first branch, import a stylesheet that redirects across an intermediate origin to a final stylesheet URL.
+- [x] In the later branch, import that final URL directly and assert it is served from the cache without a second final-endpoint request.
+- [x] Assert both branches, the redirect alias, and the intermediate endpoint are each requested once; assert the shared final stylesheet is fetched once.
+- [x] Assert navigation commits after the later recursive branch reuses the final-URL cache entry.
+- [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: verify final-URL cache reuse across sequential recursive branches. Sibling imports at the same expansion level are deliberately not expected to deduplicate after redirects, because the implementation fetches that level as a batch before final response URLs are known.
+- Production audit: `expandStylesheetImports` stores the expanded result under both the requested import key and `stylesheetURLKey(loaded.FinalURL)`; the later branch must consult that entry before fetching the direct final URL.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
 
 ### Stage 1703 — Verify modern atomic inline margins across box-sizing modes (2026-12-23)
 
