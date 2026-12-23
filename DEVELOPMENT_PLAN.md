@@ -8597,3 +8597,17 @@ PowerShell verification:
 go test ./... -count=1 -v -timeout 300s
 ```
 
+### Bugfix 1783-E — Disambiguate media range token variable (2026-12-23)
+
+- [x] Rename the local parsed token slice in `cssViewportFeatureMatches` from the generic `fields` identifier to `rangeFields` throughout the function.
+- [x] Keep all media-feature parsing branches and comparison semantics unchanged.
+- [ ] Await user-local full-suite verification.
+- Diagnostic note: the reported compiler location continued to identify a short declaration in the range matcher after the previous cleanup. Using a distinct, explicit identifier throughout this function removes ambiguity and prevents accidental redeclaration while keeping the parsed token slice shared by the segment guard and range evaluators.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test ./... -count=1 -v -timeout 300s
+```
+
