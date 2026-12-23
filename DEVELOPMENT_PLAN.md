@@ -8964,10 +8964,10 @@ go test ./... -count=1 -v -timeout 300s
 
 ### Stage 1806 — Nested parenthesized media conditions in feature disjunctions (2026-12-23)
 
-- [ ] Extend feature-only `or` evaluation to accept nested parenthesized media conditions such as `((min-width: 700px) and (max-width: 900px)) or (orientation: landscape)`.
-- [ ] Parse nested `and`/`or` recursively only at grammar-valid parenthesis boundaries; reject unparenthesized mixed operators at the same level.
-- [ ] Validate every branch before evaluating truth, so an invalid branch cannot be hidden by a matching sibling.
-- [ ] Add focused regression cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
+- [x] Extend feature-only `or` evaluation to accept nested parenthesized media conditions, including nested conjunctions and disjunctions.
+- [x] Parse nested `and`/`or` recursively only at grammar-valid parenthesis boundaries; reject unparenthesized mixed operators at the same level.
+- [x] Validate every branch before evaluating truth, so an invalid branch cannot be hidden by a matching sibling.
+- [x] Add focused regression cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
