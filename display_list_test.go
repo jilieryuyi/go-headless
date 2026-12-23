@@ -1056,7 +1056,9 @@ background-attachment:fixed,scroll;background-repeat:no-repeat;background-size:2
 	if err != nil { t.Fatal(err) }
 	node := doc.QuerySelector("#tile").node
 	fixed := image.NewRGBA(image.Rect(0, 0, 2, 1))
-	fixed.Set(0, 0, color.RGBA{R: 255, A: 255})
+	// The element begins at viewport x=1, so a viewport-anchored image
+	// must sample its second source pixel at the clipped left edge.
+	fixed.Set(1, 0, color.RGBA{R: 255, A: 255})
 	scroll := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	scroll.Set(0, 0, color.RGBA{B: 255, A: 255})
 	// Resources are associated in CSS declaration order (front to back).
