@@ -10434,3 +10434,61 @@ func TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly(t *testin
 }
 
 
+
+
+// TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraints verifies
+// that applying the same axis-aligned clipping constraint more than once
+// cannot change normalized polygon coverage.
+func TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraints(t *testing.T) {
+	base := []PaintPoint{
+		{X: -0.25, Y: -0.125},
+		{X: 1.25, Y: 0.25},
+		{X: 0.25, Y: 1.25},
+	}
+	planes := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.125, keepGreater: true},
+		{axis: 0, boundary: 0.875, keepGreater: false},
+		{axis: 1, boundary: 0.125, keepGreater: true},
+		{axis: 1, boundary: 0.875, keepGreater: false},
+	}
+	permutationCount := 0
+	var visit func(int)
+	visit = func(index int) {
+		if index == len(planes) {
+			permutationCount++
+			for rotation := range base {
+				for _, reverse := range []bool{false, true} {
+					points := make([]PaintPoint, len(base))
+					for i := range points {
+						points[i] = base[(rotation+i)%len(base)]
+					}
+					if reverse {
+						for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+							points[left], points[right] = points[right], points[left]
+						}
+					}
+					repeated := make([]rasterExactClipPlane, 0, len(planes)*2)
+					for _, plane := range planes {
+						repeated = append(repeated, plane, plane)
+					}
+					want := rasterExactClippedPolygonArea(points, planes)
+					got := rasterExactClippedPolygonArea(points, repeated)
+					if math.Float64bits(got) != math.Float64bits(want) {
+						t.Errorf("plane order %d, rotation %d, reverse %v: repeated constraints coverage %.17g (%016x), want %.17g (%016x)",
+							permutationCount, rotation, reverse, got, math.Float64bits(got), want, math.Float64bits(want))
+					}
+				}
+			}
+			return
+		}
+		for i := index; i < len(planes); i++ {
+			planes[index], planes[i] = planes[i], planes[index]
+			visit(index + 1)
+			planes[index], planes[i] = planes[i], planes[index]
+		}
+	}
+	visit(0)
+	if permutationCount != 24 {
+		t.Fatalf("checked %d clipping-plane orders, want 24", permutationCount)
+	}
+}
