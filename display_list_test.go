@@ -769,11 +769,19 @@ html,body{margin:0}
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(100, 80)
 	if err != nil { t.Fatal(err) }
-	if len(boxes) != 1 { t.Fatalf("layout boxes = %d, want 1", len(boxes)) }
+	var target *LayoutBox
+	var findBox func(*LayoutBox)
+	findBox = func(current *LayoutBox) {
+		if current == nil || target != nil { return }
+		if current.TagName == "div" { target = current; return }
+		for _, child := range current.Children { findBox(child) }
+	}
+	for _, root := range boxes { findBox(root) }
+	if target == nil { t.Fatalf("styled div layout box not found in %d root boxes", len(boxes)) }
 	tile := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
 	list := &DisplayList{Viewport: Rect{Width: 100, Height: 80}}
-	appendLayoutPaintCommands(list, boxes[0], collectCSSRules(doc), nil, map[*xhtml.Node][]image.Image{boxes[0].sourceNode: {tile}})
+	appendLayoutPaintCommands(list, target, collectCSSRules(doc), nil, map[*xhtml.Node][]image.Image{target.sourceNode: {tile}})
 	var background, imageCommand *PaintCommand
 	for i := range list.Items {
 		switch list.Items[i].Kind {
