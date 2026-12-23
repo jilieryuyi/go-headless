@@ -4276,6 +4276,38 @@ func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(
 	}
 }
 
+func TestRasterTriangleTopLeftRuleAssignsSharedEdgesExactlyOnce(t *testing.T) {
+	edges := []struct {
+		name string
+		a, b PaintPoint
+	}{
+		{name: "horizontal", a: PaintPoint{X: 0, Y: 1}, b: PaintPoint{X: 4, Y: 1}},
+		{name: "vertical", a: PaintPoint{X: 2, Y: 0}, b: PaintPoint{X: 2, Y: 4}},
+		{name: "diagonal", a: PaintPoint{X: 0, Y: 0}, b: PaintPoint{X: 4, Y: 4}},
+		{name: "shallow-positive", a: PaintPoint{X: 0, Y: 1}, b: PaintPoint{X: 4, Y: 1 + 1e-10}},
+		{name: "shallow-negative", a: PaintPoint{X: 0, Y: 1}, b: PaintPoint{X: 4, Y: 1 - 1e-10}},
+	}
+	for _, edge := range edges {
+		t.Run(edge.name, func(t *testing.T) {
+			mid := PaintPoint{
+				X: (edge.a.X + edge.b.X) * 0.5,
+				Y: (edge.a.Y + edge.b.Y) * 0.5,
+			}
+			dx, dy := edge.b.X-edge.a.X, edge.b.Y-edge.a.Y
+			// Positive and negative perpendicular offsets form two
+			// counter-clockwise triangles that share the directed edge in
+			// opposite directions.
+			left := PaintPoint{X: mid.X - dy, Y: mid.Y + dx}
+			right := PaintPoint{X: mid.X + dy, Y: mid.Y - dx}
+			first := rasterTriangleContainsTopLeft(edge.a, edge.b, left, mid.X, mid.Y)
+			second := rasterTriangleContainsTopLeft(edge.b, edge.a, right, mid.X, mid.Y)
+			if first == second {
+				t.Fatalf("shared edge ownership = (%v, %v), want exactly one triangle to own midpoint %v", first, second, mid)
+			}
+		})
+	}
+}
+
 func TestRasterizeBorderCornerTriangleIsInvariantToVertexOrder(t *testing.T) {
 	triangle := [3]PaintPoint{
 		{X: 0.25, Y: 0.5},
