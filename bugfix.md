@@ -5601,3 +5601,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Cause:** Two adjacent top-level test declarations were concatenated as `}unc` without a line break.
 - **Fix:** Restored a blank line between the closing brace of `TestParseRasterColorFunctionMissingComponentsAcrossSpaces` and the declaration of `TestParseRasterLabMissingComponents`.
 - **Status:** Committed to `main`; user reported the full suite passed (2026-12-23).
+
+
+## Bugfix 2073 — Perceptual color alpha values were rejected instead of clamped (2026-12-23)
+
+- **Symptom:** The full Go test suite failed in `TestParseRasterPerceptualAlphaIndependence` for OKLab and OKLCH alpha values below zero or above one.
+- **Cause:** `parseRasterAlpha` rejected finite out-of-range numeric and percentage alpha values, while CSS color alpha is clamped to its valid interval before conversion.
+- **Fix:** Keep malformed, NaN, and infinite alpha values invalid; clamp finite numeric alpha to `[0, 1]` and percentage alpha to `[0, 100]` before rounding to 8-bit alpha.
+- **Regression coverage:** Existing perceptual alpha independence cases exercise low/high clamping across Lab, LCH, OKLab, and OKLCH; existing `color()` alpha coverage checks high clamping.
+- **Status:** Fix committed to `main`; awaiting user-local focused and full-suite verification.
