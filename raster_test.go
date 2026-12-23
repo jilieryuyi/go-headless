@@ -8705,3 +8705,60 @@ func TestRasterExactClippedPolygonAreaConservesAsymmetricGridPartitions(t *testi
 		})
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaConservesVertexAndEdgeAlignedTrianglePartitions verifies that clipping planes
+// coincident with triangle edges and passing through existing vertices do not lose or duplicate area.
+func TestRasterExactClippedPolygonAreaConservesVertexAndEdgeAlignedTrianglePartitions(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 1, Y: 0},
+		{X: 0, Y: 1},
+	}
+	cells := []struct {
+		name string
+		xmin, xmax, ymin, ymax float64
+		want float64
+	}{
+		{name: "lower-left", xmin: 0, xmax: 0.25, ymin: 0, ymax: 0.25, want: 1.0 / 16},
+		{name: "lower-right", xmin: 0.25, xmax: 1, ymin: 0, ymax: 0.25, want: 5.0 / 32},
+		{name: "upper-left", xmin: 0, xmax: 0.25, ymin: 0.25, ymax: 1, want: 5.0 / 32},
+		{name: "upper-right", xmin: 0.25, xmax: 1, ymin: 0.25, ymax: 1, want: 1.0 / 8},
+	}
+	for _, reverse := range []bool{false, true} {
+		points := append([]PaintPoint(nil), polygon...)
+		if reverse {
+			for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+				points[left], points[right] = points[right], points[left]
+			}
+		}
+		whole := rasterExactClippedPolygonArea(points, nil)
+		if whole != 0.5 {
+			t.Errorf("reverse winding %v: whole triangle area = %.17g, want 0.5", reverse, whole)
+		}
+		total := 0.0
+		for _, cell := range cells {
+			planes := []rasterExactClipPlane{
+				{axis: 0, boundary: cell.xmin, keepGreater: true},
+				{axis: 0, boundary: cell.xmax, keepGreater: false},
+				{axis: 1, boundary: cell.ymin, keepGreater: true},
+				{axis: 1, boundary: cell.ymax, keepGreater: false},
+			}
+			// Repeat the outer-edge constraints to exercise inclusive classification of coincident edges and vertices.
+			if cell.xmin == 0 {
+				planes = append(planes, rasterExactClipPlane{axis: 0, boundary: 0, keepGreater: true})
+			}
+			if cell.ymin == 0 {
+				planes = append(planes, rasterExactClipPlane{axis: 1, boundary: 0, keepGreater: true})
+			}
+			got := rasterExactClippedPolygonArea(points, planes)
+			if got != cell.want {
+				t.Errorf("reverse winding %v, %s: area = %.17g, want %.17g", reverse, cell.name, got, cell.want)
+			}
+			total += got
+		}
+		if total != whole {
+			t.Errorf("reverse winding %v: vertex/edge-aligned partition sum = %.17g, whole area = %.17g", reverse, total, whole)
+		}
+	}
+}
