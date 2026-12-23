@@ -6088,3 +6088,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Extended `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` with positive and negative midpoint cases between the first and second subnormal values. Both polygon traversal directions remain covered.
 - **Status:** Test change committed directly to `main`; user-local full-suite validation pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2122 — Midpoint regression incorrectly compared distinct polygon crossings
+
+- **Symptom:** The positive and negative normal-value midpoint subtests failed because the test reported a second boundary intersection (from the triangle's other crossing edge) as if it were the midpoint under test.
+- **Root cause:** A clipped triangle can correctly produce two different intersections on the same clipping plane. The regression asserted that every point with `X == 0` had the expected `Y`, although only one edge was constructed to produce that midpoint.
+- **Fix:** Changed the assertion to require that the expected `(0, wantY)` intersection exists, without rejecting the other valid boundary intersection. The exact midpoint is still checked for both polygon traversal directions and all normal/subnormal cases.
+- **Status:** Corrected test committed directly to `main`; awaiting user-local full-suite validation.
+- **CI:** Ignored completely.
