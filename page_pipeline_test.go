@@ -13662,7 +13662,7 @@ func TestNavigateStylesheetFailurePreservesCommittedDocument(t *testing.T) {
 			_, _ = io.WriteString(w, "<html><body><p id='committed'>stable page</p></body></html>")
 		case "/candidate":
 			w.WriteHeader(http.StatusOK)
-			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/missing.css'></head><body>candidate page</body></html>")
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/missing.css'></head><body><p id='candidate'>candidate page</p></body></html>")
 		case "/missing.css":
 			http.Error(w, "stylesheet unavailable", http.StatusServiceUnavailable)
 		default:
