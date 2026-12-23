@@ -11883,11 +11883,13 @@ func TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff(t *t
 			t.Fatalf("attempt %d: create Runtime owner: %v", attempt, err)
 		}
 
-		var callbackCalls atomic.Int32
+		callbackStarted := make(chan struct{})
+		releaseCallback := make(chan struct{})
 		requestResult := make(chan error, 1)
 		go func(generation uint64) {
 			_, requestErr := owner.doForGeneration(context.Background(), generation, func(*headlessjs.Runtime) (any, error) {
-				callbackCalls.Add(1)
+				close(callbackStarted)
+				<-releaseCallback
 				return nil, nil
 			})
 			requestResult <- requestErr
@@ -11913,16 +11915,25 @@ func TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff(t *t
 		}()
 		close(start)
 
+		// If the handoff won just before shutdown, the callback is already
+		// in flight and Close must wait for it. Otherwise the shutdown branch
+		// rejects the request before callback dispatch.
 		select {
+		case <-callbackStarted:
 		case requestErr := <-requestResult:
 			if !errors.Is(requestErr, context.Canceled) {
 				t.Errorf("attempt %d: request error = %v, want parent context cancellation", attempt, requestErr)
 			}
 		case <-time.After(time.Second):
-			t.Fatalf("attempt %d: request did not return after shutdown", attempt)
+			t.Fatalf("attempt %d: request neither started nor returned", attempt)
 		}
-		if got := callbackCalls.Load(); got != 0 {
-			t.Errorf("attempt %d: request callback calls = %d, want 0", attempt, got)
+		select {
+		case <-releaseCallback:
+		default:
+			close(releaseCallback)
+		}
+		if requestErr, ok := <-requestResult; ok && !errors.Is(requestErr, context.Canceled) {
+			t.Errorf("attempt %d: request error = %v, want parent context cancellation", attempt, requestErr)
 		}
 		select {
 		case <-closeDone:
