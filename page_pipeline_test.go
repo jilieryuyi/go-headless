@@ -1822,6 +1822,45 @@ func TestCSSViewportOverflowMediaFeatures(t *testing.T) {
 	}
 }
 
+func TestCSSViewportDisplayModeMediaFeature(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
+		{"(display-mode: browser)", true, true},
+		{"(DISPLAY-MODE: BROWSER)", true, true},
+		{"(display-mode: minimal-ui)", true, false},
+		{"(display-mode: standalone)", true, false},
+		{"(display-mode: fullscreen)", true, false},
+		{"(display-mode: window-controls-overlay)", true, false},
+		{"(display-mode: invalid)", false, false},
+		{"(display-mode)", false, false},
+		{"(min-display-mode: browser)", false, false},
+		{"(display-mode = browser)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"not (display-mode: minimal-ui)", true},
+		{"not (display-mode: browser)", false},
+		{"screen and (display-mode: browser)", true},
+		{"screen and (display-mode: standalone)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	for _, tc := range []struct {
 		media string
