@@ -165,7 +165,7 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		repeatX, repeatY := cssBackgroundRepeatAxes("repeat")
 		if len(repeatLayers) > 0 {
 			layer := i
-			if layer >= len(repeatLayers) { layer = len(repeatLayers)-1 }
+			layer = layer % len(repeatLayers)
 			repeatX, repeatY = cssBackgroundRepeatAxes(repeatLayers[layer])
 		}
 		list.Items = append(list.Items, PaintCommand{
@@ -269,13 +269,18 @@ func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group Inl
 func cssBackgroundRepeatAxes(value string) (bool, bool) {
 	parts := strings.Fields(strings.ToLower(trimCSSWhitespace(value)))
 	if len(parts) == 0 { return true, true }
+	if len(parts) >= 2 {
+		if (parts[0] == "repeat" || parts[0] == "no-repeat") &&
+			(parts[1] == "repeat" || parts[1] == "no-repeat") {
+			return parts[0] == "repeat", parts[1] == "repeat"
+		}
+		return true, true
+	}
 	switch parts[0] {
 	case "repeat":
-		if len(parts) == 1 { return true, true }
-		return parts[1] == "repeat", parts[1] == "repeat"
+		return true, true
 	case "no-repeat":
-		if len(parts) == 1 { return false, false }
-		return parts[1] == "repeat", false
+		return false, false
 	case "repeat-x":
 		return true, false
 	case "repeat-y":
