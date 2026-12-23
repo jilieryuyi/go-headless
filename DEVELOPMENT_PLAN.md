@@ -14751,7 +14751,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Verify the border remains painted, the padding region receives no clipped background, and the image appears inside the content box.
 - [x] Align the border pixel expectation with the current display-list contract: solid border commands rasterize as opaque black; this regression checks visibility and clipping, not CSS border-color support.
 - [x] Keep the regression in existing `display_list_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -14763,7 +14763,19 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Preserve unknown or duplicate shorthand tokens as the original declaration instead of partially applying them.
 - [x] Add grouped CSS parser tests for all-edge and single-side shorthand expansion in existing `css_test.go`.
 - [x] Update the background-clip/border raster integration to verify the declared red border color is actually painted.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2158 — Rasterize dashed and dotted CSS borders (2026-12-23)
+
+- [x] Add deterministic dashed border painting with a 3:2 dash-to-gap ratio.
+- [x] Add dotted border painting with width-sized round marks.
+- [x] Preserve border-side orientation, paint clipping, and alpha compositing.
+- [x] Keep grouped horizontal/vertical raster regressions and unsupported-style coverage in existing `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: implementation and regression coverage added; validation pending user execution.
+Implementation progress: 100%; validation: pending user execution.
