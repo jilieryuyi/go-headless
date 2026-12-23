@@ -1506,8 +1506,22 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 		t.Fatalf("Navigate: %v", err)
 	}
 	if got := imageHits.Load(); got != 2 { t.Fatalf("image requests = %d, want 2", got) }
-	if len(page.ResourceErrors()) != 1 {
-		t.Fatalf("resource errors = %v, want one non-fatal missing-image error", page.ResourceErrors())
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 2 {
+		t.Fatalf("resource errors = %v, want one HTTP failure and one malformed-image decode error", resourceErrors)
+	}
+	var sawHTTPFailure, sawDecodeFailure bool
+	for _, resourceErr := range resourceErrors {
+		message := resourceErr.Error()
+		if strings.Contains(message, "/missing.png") && strings.Contains(message, "404") {
+			sawHTTPFailure = true
+		}
+		if strings.Contains(message, "/ok.png") && strings.Contains(message, "decode image") {
+			sawDecodeFailure = true
+		}
+	}
+	if !sawHTTPFailure || !sawDecodeFailure {
+		t.Fatalf("resource errors did not preserve both HTTP and image decode diagnostics: %v", resourceErrors)
 	}
 	found := false
 	for _, resource := range page.resources {
