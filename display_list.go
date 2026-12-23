@@ -298,7 +298,6 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	borderRight := box.Content.X + box.Content.Width + box.PaddingRight
 	borderBottom := box.Content.Y + box.Content.Height + box.PaddingBottom
 	outerWidth := box.BorderLeft + paddingBox.Width + box.BorderRight
-	outerHeight := box.BorderTop + paddingBox.Height + box.BorderBottom
 	// Horizontal edges own the four corner regions. Keep vertical edges
 	// inside the top/bottom border bands so adjacent side commands never
 	// overwrite one another at rectangular corners.
