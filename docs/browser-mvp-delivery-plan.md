@@ -250,9 +250,11 @@ A gate is complete only when its acceptance test exists and passes on the exact 
 
 ## 8. Immediate next work
 
-The next implementation task should be **P0: define the display-list model and connect it to the current layout output**, with a small fixture that captures paint order for nested block boxes. Avoid adding more isolated CSS selector/parser cases unless a known MVP fixture is blocked by them.
+**P0's first vertical slice is now implemented:** the engine exposes an ordered display-list model, connects it to the current block layout, and emits parent-before-descendant background and border commands. Structural fixtures cover paint order, basic geometry, hidden-subtree exclusion, and viewport handling. This is not yet a pixel renderer; text and image commands, rasterization, encoders, and screenshots remain open.
 
-After P0, proceed directly to the minimum inline text layout needed for readable screenshots. Keep each increment narrow, commit it independently, and record local validation as pending when it has not been run.
+The next implementation task is **P1: introduce text runs and a bounded inline formatting/measurement pipeline**. First inspect the existing DOM text and computed-style APIs, then define line-box and glyph-position contracts before selecting the pure-Go font measurement/raster strategy. Avoid adding more isolated CSS selector/parser cases unless a known MVP fixture is blocked by them.
+
+Keep each increment narrow, commit it independently, and record local validation as pending when it has not been run.
 
 ## 9. Source documents
 
