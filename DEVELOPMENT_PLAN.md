@@ -10445,7 +10445,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Retain the valid token boundary where a closing parenthesis directly precedes `and`/`or`.
 - [x] Correct nested-condition regression fixtures so comments remain around operators but required whitespace after each keyword is present.
 - [x] Add negative cases for missing whitespace after `and`, `or`, and `not`, including a comment in place of whitespace.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] User-reported full local suite passed: `go test ./... -count=1 -v -timeout 300s`.
 - This tightens an over-permissive edge introduced by the earlier adjacent-parenthesis handling; no unrelated parser behavior is intended to change.
 - Direct `main`; ignore all CI results.
 
@@ -10454,5 +10454,24 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^(TestCSSViewportNestedMediaConditionOperatorPrecedence|TestCSSViewportMediaListModifierCombinations)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1894 — Protect media-list splitting from quoted and escaped commas (2026-12-23)
+
+- [x] Audit the top-level media-list scanner's existing quote and CSS escape handling.
+- [x] Add a quoted-comma regression where an incorrectly split trailing alternative could become a false match.
+- [x] Add escaped-comma regressions, including a case where splitting the escaped comma would expose a matching trailing `screen` alternative.
+- [x] Keep all cases in the existing `TestCSSViewportMediaListModifierCombinations` module test; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- No production change made: this stage locks down the existing scanner behavior with targeted regressions.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
