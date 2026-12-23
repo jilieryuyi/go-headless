@@ -1066,6 +1066,39 @@ func isCSSViewportComparisonOperator(operator string) bool {
 	return false
 }
 
+// cssViewportDisplayFeatureRangeMatches evaluates MQ4 comparison syntax
+// for color-depth integer features. The bool reports whether this expression
+// names a display-color feature, independently of whether it matches.
+func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
+	fields := strings.Fields(body)
+	if len(fields) == 3 {
+		if !isCSSViewportComparisonOperator(fields[1]) {
+			return false, false
+		}
+		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
+			bound, valid := cssViewportInteger(fields[2])
+			return valid && cssViewportCompare(actual, fields[1], bound), true
+		}
+		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			bound, valid := cssViewportInteger(fields[0])
+			return valid && cssViewportCompare(bound, fields[1], actual), true
+		}
+	}
+	if len(fields) == 5 {
+		if actual, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
+				return false, true
+			}
+			lower, lowerOK := cssViewportInteger(fields[0])
+			upper, upperOK := cssViewportInteger(fields[4])
+			return lowerOK && upperOK &&
+				cssViewportCompare(lower, fields[1], actual) &&
+				cssViewportCompare(actual, fields[3], upper), true
+		}
+	}
+	return false, false
+}
+
 func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
 	// Media feature names and keyword values are ASCII case-insensitive.
@@ -1141,6 +1174,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			return cssViewportResolutionMatches(value, name)
 		}
 		return false
+	}
+	// Evaluate display-color ranges before the other range feature families.
+	// This keeps integer feature aliases and comparison forms on one code path.
+	if matched, handled := cssViewportDisplayFeatureRangeMatches(body); handled {
+		return matched
 	}
 	// Media Queries Level 4 range syntax: width/height lengths and
 	// aspect-ratio values, including reversed and chained comparisons.
@@ -1237,7 +1275,12 @@ func cssViewportInteger(raw string) (float64, bool) {
 }
 
 func cssViewportDisplayFeatureValue(name string) (float64, bool) {
-	switch name {
+	// min-/max- are range aliases of the underlying integer feature. Resolve
+	// them here as well so colon syntax, boolean validation, and MQ4 ranges
+	// all share one capability lookup.
+	base := strings.TrimPrefix(name, "min-")
+	base = strings.TrimPrefix(base, "max-")
+	switch base {
 	case "color":
 		return 8, true // 8 bits per RGB color component in the raster output.
 	case "monochrome", "color-index":
@@ -1256,14 +1299,13 @@ func cssViewportDisplayFeatureMatches(name, raw string) bool {
 	if !ok {
 		return false
 	}
-	switch name {
-	case "min-color", "min-monochrome", "min-color-index":
+	if strings.HasPrefix(name, "min-") {
 		return actual >= bound
-	case "max-color", "max-monochrome", "max-color-index":
-		return actual <= bound
-	default:
-		return actual == bound
 	}
+	if strings.HasPrefix(name, "max-") {
+		return actual <= bound
+	}
+	return actual == bound
 }
 
 func cssViewportFeatureValue(name string, width, height int) (float64, bool) {
