@@ -1213,7 +1213,11 @@ func validCSSBackgroundPositionLayer(value string) bool {
 		axes := map[string]bool{}
 		for i, part := range parts {
 			axis := cssBackgroundPositionKeywordAxis(part)
-			if axis == "either" { axis = "" }
+			if axis == "either" {
+				// In the two-value syntax, center occupies the axis implied
+				// by its position: horizontal first, vertical second.
+				if i == 0 { axis = "x" } else { axis = "y" }
+			}
 			if axis == "" {
 				if !validCSSBackgroundPositionCoordinate(part) { return false }
 				if i == 0 { axis = "x" } else { axis = "y" }
