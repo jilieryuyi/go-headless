@@ -16146,3 +16146,9 @@ Implementation progress: extends the exact rational intersection rounding regres
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: completes the paired half-plane coverage for the exact rational intersection conversion, ensuring the less-than/equal branch is tested alongside the already-covered greater-than/equal branch.
+
+### Clipping-plane vertices and degenerate polygon follow-up
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover vertices and edges already on an axis-clipping plane | Regression tests added; validation pending | 100% test implementation | Added a grouped regression to the existing `raster_test.go` covering boundary vertices shared by inside/outside edges, boundary-only edges, all-on-plane polygons, repeated consecutive/closing vertices, and one-/two-point degenerate polygons. Each case also checks reversed winding, exact vertex ordering, kept-half-plane membership, and absence of adjacent/closing duplicates. No new test file and no production change. Awaiting the user's next local `go test ./... -count=1 -v -timeout 300s` result; CI is ignored. |
