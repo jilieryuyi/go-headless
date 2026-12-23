@@ -16,3 +16,9 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeLengthEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+## Follow-up correction
+
+- [x] Correct the escaped `em` equality fixture from `800em` to `50em` for an 800px viewport. The implementation correctly converts `1em` to `16px`; `800em` is therefore 12,800px and must not match an 800px viewport.
+- [x] Keep this as a test-fixture correction; no production-code change is warranted.
