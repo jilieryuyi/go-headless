@@ -8264,8 +8264,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support equality, reversed comparisons, and chained Media Queries Level 4 ranges for these integer features.
 - [x] Reject negative, fractional, malformed, and overflowing integer values; cover feature-level negation.
 - [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: color capability values describe the renderer's 8-bit-per-channel true-color raster surface; configurable display depth is not implemented.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1773 — Accessibility and display preference media features (2026-12-23)
+
+- [x] Record Stage 1772 complete after the user's full-suite pass report.
+- [x] Support `prefers-contrast` values `no-preference`, `more`, `less`, and `custom`; deterministic default is `no-preference`.
+- [x] Support `prefers-reduced-transparency` values `reduce` and `no-preference`; deterministic default is `no-preference`.
+- [x] Support `forced-colors` values `none` and `active`; deterministic default is `none`.
+- [x] Support `inverted-colors` values `none` and `inverted`; deterministic default is `none`.
+- [x] Validate unsupported keywords and cover case-insensitive matching plus feature-level `not`.
+- [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- Limitation: no host-OS accessibility/display preference bridge or per-page preference configuration is implemented; values are deterministic defaults, not detected user settings.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
