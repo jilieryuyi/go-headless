@@ -1539,6 +1539,9 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 			raw = raw[:leftStart] + left + raw[leftEnd:rightStart] + right + raw[rightEnd:]
 		}
 	}
+	// Decoding the left dimension may change its byte length. Recompute
+	// operator positions before extracting the middle feature identifier.
+	firstOperator = strings.IndexAny(raw, "<>=")
 	if firstOperator >= 0 {
 		firstOperatorEnd := firstOperator + 1
 		if firstOperatorEnd < len(raw) && raw[firstOperatorEnd] == '=' {
