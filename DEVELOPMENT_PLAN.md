@@ -11380,3 +11380,22 @@ PowerShell verification:
 go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1952 — Harden CSS range length repeated-sign rejection (2026-12-23)
+
+- [x] Add an explicit raw-token guard for the malformed prefixes `--` and `-+` before any sign normalization.
+- [x] Retain the Stage 1951 single-sign validation and signed-zero semantics for valid `-0px` operands.
+- [x] Reuse the existing `TestCSSViewportRangeLengthSignedZeroAndSubnormal` table; no additional test file.
+- [ ] Await user-local retest against the latest `main` commit; verify the production fix is present in the local checkout.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Explicit guard committed. User reported the previous attempt still failed; local source revision needs confirmation with this commit included.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
