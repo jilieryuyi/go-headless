@@ -6895,3 +6895,23 @@ PowerShell verification:
 go test . -run '^TestNavigateDeduplicatesRepeatedSiblingCSSImports$' -count=100 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1687:** The user reports `go test ./... -count=1 -v -timeout 300s` passed. The duplicate-sibling-import regression is therefore marked validated. No duplicate test execution was performed.
+
+### Stage 1688 — Stop recursive CSS import cycles (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit recursive import cycle boundary | Complete | 100% | The importer tracks both requested and redirected final stylesheet URL keys in the ancestor set. A stylesheet importing an ancestor must be skipped without issuing another request or recursing indefinitely. |
+| Add direct recursive-cycle regression | Complete | 100% implementation | Added `TestNavigateStopsRecursiveCSSImportCycles` to the existing `page_test.go`. The root stylesheet imports a nested stylesheet which imports the root again; the test asserts each stylesheet is fetched once, observer notifications remain in source order, and navigation commits successfully. |
+| Validate cycle termination and observer order | Pending user local run | 0% validation | Run the focused regression repeatedly, then the full local suite. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; tests remain grouped in `page_test.go`; no new test file; CI ignored completely. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateStopsRecursiveCSSImportCycles$' -count=100 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
