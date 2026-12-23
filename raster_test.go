@@ -1267,6 +1267,38 @@ func TestParseRasterXYZD50D65EquivalentChromaticSample(t *testing.T) {
 
 // TestParseRasterWideGamutNeutralRamps verifies neutral-channel preservation
 // and monotonic output across the supported wide-gamut RGB transfer pipelines.
+// TestParseRasterSRGBLinearNeutralRampMatchesEncodedSRGB verifies that
+// linear-light sRGB channels pass through the sRGB transfer curve and match
+// equivalent encoded sRGB neutral samples at dark, midtone, and bright levels.
+func TestParseRasterSRGBLinearNeutralRampMatchesEncodedSRGB(t *testing.T) {
+	for _, tc := range []struct {
+		name, linear, encoded string
+		want uint8
+	}{
+		{"dark-32", "0.014443843596092545", "0.12549019607843137", 32},
+		{"shadow-64", "0.05126945837404324", "0.25098039215686274", 64},
+		{"midtone-128", "0.21586050011389926", "0.5019607843137255", 128},
+		{"light-188", "0.5028864580325687", "0.7372549019607844", 188},
+		{"bright-225", "0.7529422167760779", "0.8823529411764706", 225},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			linearInput := "color(srgb-linear " + tc.linear + " " + tc.linear + " " + tc.linear + ")"
+			encodedInput := "color(srgb " + tc.encoded + " " + tc.encoded + " " + tc.encoded + ")"
+			gotLinear, err := parseRasterColor(linearInput)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", linearInput, err) }
+			gotEncoded, err := parseRasterColor(encodedInput)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", encodedInput, err) }
+			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
+			if gotLinear != want {
+				t.Errorf("linear sample %q = %#v, want %#v", linearInput, gotLinear, want)
+			}
+			if gotEncoded != want {
+				t.Errorf("encoded sample %q = %#v, want %#v", encodedInput, gotEncoded, want)
+			}
+		})
+	}
+}
+
 func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
 	spaces := []string{"display-p3", "a98-rgb", "prophoto-rgb", "rec2020"}
 	values := []string{"0.05", "0.1", "0.25", "0.5", "0.75", "0.95"}
