@@ -5673,10 +5673,10 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **CI:** Ignored as requested.
 
 
-## Bugfix 2080 — CSS background layers composited in the wrong order (2026-12-23)
+## Bugfix 2080 — CSS background layer order regression fixture (2026-12-23)
 
 - **Failure:** `TestDocumentDisplayListPaintsCSSBackgroundImageLayers` observed the blue back layer at the frontmost pixel instead of the red first CSS layer.
-- **Root cause:** `setBackgroundImageResource` appended each decoded resource. The display-list painter correctly emits stored layers in reverse for source-over compositing, but the test and fetch pipeline deliver successive resources in discovery order where later calls represent subsequent CSS layers. Appending made the last CSS layer appear first in the painter's reverse traversal.
-- **Fix:** Prepend each newly associated decoded layer so the stored slice remains CSS front-to-back; existing reverse paint traversal then emits back-to-front.
+- **Root cause:** The test associated the back layer before the front layer, while production discovery and fetch processing associate resources in CSS declaration order (first/frontmost layer first). The painter's reverse traversal is correct for source-over compositing.
+- **Fix:** Keep append-based resource storage unchanged and update the test fixture to associate the red first CSS layer before the blue subsequent layer, matching production discovery order.
 - **Verification:** Awaiting user-local focused and full-suite tests.
 - **CI:** Ignored as requested.
