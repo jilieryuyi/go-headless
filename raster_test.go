@@ -434,3 +434,17 @@ func TestRasterizeDisplayListWithTextCoverage(t *testing.T) {
  if _,err:=RasterizeDisplayList(l);err==nil{t.Fatal("expected missing rasterizer error")}
  if _,err:=RasterizeDisplayListWithText(l,testCoverageRasterizer{fail:true});err==nil{t.Fatal("expected rasterizer error")}
 }
+
+func TestEncodePNGWithText(t *testing.T) {
+ l:=&DisplayList{Viewport:Rect{Width:3,Height:2},Items:[]PaintCommand{
+  {Kind:PaintBackground,Rect:Rect{Width:3,Height:2},Color:"white"},
+  {Kind:PaintText,Rect:Rect{X:0},Baseline:1,Text:"x",Color:"red"},
+ }}
+ data,err:=EncodePNGWithText(l,testCoverageRasterizer{}); if err!=nil{t.Fatal(err)}
+ img,err:=png.Decode(bytes.NewReader(data)); if err!=nil{t.Fatal(err)}
+ if img.Bounds().Dx()!=3 || img.Bounds().Dy()!=2{t.Fatal("unexpected PNG dimensions")}
+ r,g,b,a:=img.At(0,0).RGBA()
+ if r!=65535 || g!=32639 || b!=32639 || a!=65535{t.Fatalf("unexpected text pixel: %d %d %d %d",r,g,b,a)}
+ if _,err:=EncodePNGWithText(l,nil);err==nil{t.Fatal("expected missing rasterizer error")}
+ if _,err:=EncodePNGWithText(l,testCoverageRasterizer{fail:true});err==nil{t.Fatal("expected backend error")}
+}
