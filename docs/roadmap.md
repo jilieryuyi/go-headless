@@ -15487,3 +15487,14 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
 
 - [Stage 1745 record](development/1745-media-conjunction-split-malformed-tail.md)
+
+
+### Stage 1746 — Tolerant splitting for malformed final media feature
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Split earlier top-level conjunctions independently of final parenthesis balance | Implemented; local verification pending | 100% implementation | Dedicated lexical pass retains a malformed trailing segment. |
+| Keep invalid quotes, escapes, and unmatched closing parentheses fail-closed | Implemented; local verification pending | 100% implementation | Does not change the strict shared scanner or media-query evaluator validation. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1746 record](development/1746-tolerant-media-conjunction-splitting.md)
