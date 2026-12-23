@@ -8312,3 +8312,20 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportDisplayFeatureMatchers|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Bugfix 1773-B — Unify display feature alias parsing (2026-12-23)
+
+- [x] Add one canonical parser for base color-depth feature names and their `min-`/`max-` range aliases.
+- [x] Use the canonical parser in capability lookup, colon-form matching, and syntactic validation rather than substring checks and duplicated name lists.
+- [x] Add validator assertions and explicit `screen and (...)` regression cases for each failing alias.
+- [ ] Await user-local focused and full-suite verification.
+- This follow-up removes the inconsistent feature-name recognition paths left by Bugfix 1773-A.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportDisplayFeatureMatchers|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
