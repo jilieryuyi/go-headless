@@ -7532,7 +7532,7 @@ func TestRasterTrianglePixelIntersectionAreaPreservesULPScaleCornerSlivers(t *te
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			delta := tc.steps * ulp
-			want := 0.5 * delta * delta
+			want := 0.5 * width * width
 			clips := []struct {
 				name string
 				clip Rect
@@ -7733,9 +7733,12 @@ func TestRasterExactClippedPolygonAreaConservesULPSliverPartitions(t *testing.T)
 		t.Run(tc.name, func(t *testing.T) {
 			delta := tc.steps * ulp
 			triangle := []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
-			split := 0.5 - delta/2
+			// Use a two-delta-wide cap so the midpoint is itself a
+			// representable float64 even in the one-ULP case.
+			width := 2 * delta
+			split := 0.5 - delta
 			base := []rasterExactClipPlane{
-				{axis: 0, boundary: 0.5 - delta, keepGreater: true},
+				{axis: 0, boundary: 0.5 - width, keepGreater: true},
 				{axis: 1, boundary: 0.5, keepGreater: true},
 			}
 			wholePlanes := append([]rasterExactClipPlane(nil), base...)
