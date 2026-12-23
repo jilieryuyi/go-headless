@@ -1020,8 +1020,11 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if body == "shape" {
 		return true
 	}
-	if actual, ok := cssViewportDisplayFeatureValue(body); ok {
-		return actual > 0
+	if _, ok := cssViewportDisplayFeatureValue(body); ok {
+		// Syntax validity is independent of the current value. In particular,
+		// zero-valued monochrome/color-index features remain valid in boolean
+		// context so query-level `not` can invert their false match.
+		return true
 	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
