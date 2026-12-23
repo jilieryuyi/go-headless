@@ -14392,7 +14392,7 @@ Implementation commits: `e3f2fae` (repeat modes and display-list metadata), `2fe
 - [ ] Await user-run focused and full-suite verification; do not rerun tests unless requested.
 - [x] Work directly on `main`; ignore all CI results.
 
-Implementation commits: `b38e2bf` (edge-offset parsing), `92d8b43` (percentage edge-offset reference box), `fe576c8` and `66dac58` (unit regressions), `1d14ca7` (raster regression). Implementation progress: 100%; validation: pending user execution.
+Implementation commits: `b38e2bf` (edge-offset parsing), `92d8b43` (percentage edge-offset reference box), `fe576c8` and `66dac58` (unit regressions), `1d14ca7` (raster regression). Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2133 — CSS background-origin and background-clip (2026-12-23)
 - [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
@@ -14405,7 +14405,7 @@ Implementation commits: `b38e2bf` (edge-offset parsing), `92d8b43` (percentage e
 - [ ] Await user-run full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Work directly on `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2135 — Correct background clip initial value and geometry regression (2026-12-23)
 - [x] Add CSS initial values: `background-clip: border-box` and `background-origin: padding-box`.
@@ -14414,7 +14414,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-run full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Work directly on `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2134 — Multi-layer background clip list matching (2026-12-23)
 - [x] Resolve background-color clipping from the final background image layer's repeated background-clip list entry.
@@ -14423,7 +14423,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-run full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Work directly on `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2132 — Correct CSS round tile-size regression expectation (2026-12-23)
 - [x] Verify the implementation uses the CSS round-mode rule: choose the nearest integer repetition count, then divide the positioning-area size by that count.
@@ -14443,7 +14443,7 @@ Implementation commit: `1da760f` (test expectation correction). Production round
 - [ ] Await user-run focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Work directly on `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2137 — CSS background-attachment fixed positioning (2026-12-23)
@@ -14489,20 +14489,20 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Intersect nested ancestor clips with each descendant paint command's own clip without changing its positioning rectangle.
 - [x] Remove paint commands whose visible intersection is empty.
 - [x] Cover overflow:hidden padding-box clipping, raster pixels beyond the clip edge, and nested overflow:clip intersections in existing `display_list_test.go`.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Work directly on `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2140 follow-up — Align attachment comment test with CSS declaration normalization (2026-12-23)
 
 - [x] Correct the regression assertion to expect CSS comments to be removed during declaration parsing.
 - [x] Keep validation coverage for comments within comma-separated `background-attachment` values.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] No production parser behavior changed; direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2140 follow-up — Use supported background-color declarations in overflow fixtures (2026-12-23)
@@ -14510,10 +14510,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Replace `background` shorthand in overflow clipping fixtures with the already-modeled `background-color` longhand.
 - [x] Keep the tests focused on inherited clipping and raster visibility rather than unsupported shorthand expansion.
 - [x] Confirm the attachment comment test now asserts the comment-stripped normalized declaration value in current `main`.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] No production rendering behavior changed; direct `main`; ignore CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2140 follow-up — Make overflow clipping fixtures independent of stylesheet selector matching (2026-12-23)
@@ -14521,10 +14521,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Express overflow containers and painted descendants with inline declarations in the focused integration fixtures.
 - [x] Preserve the same 20×20 content areas, 5px padding, 30×30 scrollport clip, and nested 50×50/20×20 clip geometry.
 - [x] Keep raster-pixel assertions for the outer clipping edge.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Test-only change; direct `main`; ignore CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2140 follow-up — Assert effective descendant/ancestor clip intersection (2026-12-23)
@@ -14532,10 +14532,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Correct the single-level overflow assertion: the ancestor padding-box clip is 0,0–30,30, while the descendant background box begins at 5,5.
 - [x] Expect the effective command clip intersection `{X:5,Y:5,Width:25,Height:25}`.
 - [x] Retain raster assertions for visible pixels inside the clip and parent pixels outside it.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Test-only correction; no production paint clipping behavior changed.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2140 follow-up — Sample parent paint outside the padding-box clip (2026-12-23)
@@ -14543,10 +14543,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Correct the raster fixture so the parent has a visible 5px right border beyond its padding-box overflow clip.
 - [x] Sample a pixel inside that border, outside the descendant clip, instead of sampling the transparent pixel immediately beyond the parent's border box.
 - [x] Preserve the descendant clip geometry assertion and the blue-inside/red-outside raster checks.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Keep the regression in existing `display_list_test.go`; direct `main`; ignore CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2141 — Preserve axis-specific overflow clipping in display-list painting (2026-12-23)
@@ -14580,10 +14580,10 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Correct the vertical-only test's expected clip from 80×20 to 40×20 for the corresponding child paint bounds.
 - [x] Preserve raster checks below and right of the parent's clipping edge to prove the visible axis remains paintable.
 - [x] Keep changes in existing `display_list_test.go`; no production code changed.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2143 — Validate background-origin and background-clip layer values (2026-12-23)
@@ -14617,10 +14617,10 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Reject duplicate axis edges, malformed edge-offset combinations, unsupported units, excessive components, and empty layers.
 - [x] Strip CSS comments and add grouped declaration-parser coverage in existing css_test.go; no new test file.
 - [x] Fix compile failure: restore validCSSPropertyValue closing boundary and move background-position/size helpers to file scope.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2146 — Accept centered two-value background positions (2026-12-23)
@@ -14628,10 +14628,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Fix two-value axis assignment so `center center` maps to horizontal and vertical center instead of being treated as an unassigned axis.
 - [x] Preserve the positional axis rules for `center 10px` and `10px center`.
 - [x] Add all three centered combinations to the existing `TestCSSBackgroundPositionValueValidation` cases in `css_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2147 — Resolve reversed two-keyword background positions (2026-12-23)
@@ -14639,10 +14639,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Correct two-value background-position resolution when CSS places the vertical keyword before the horizontal keyword.
 - [x] Keep ambiguous `center` attached to the axis implied by its paired keyword (for example, `center left` and `bottom center`).
 - [x] Add grouped offset regressions for `center left`, `center right`, `bottom center`, and `top center` in existing `display_list_test.go`.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2148 — Verify cover/contain sizing through display-list integration (2026-12-23)
@@ -14651,6 +14651,18 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Assert computed tile dimensions and centered crop/letterbox offsets (`cover`: 160×80 at -30,0; `contain`: 100×50 at 0,15).
 - [x] Assert `background-repeat: no-repeat` remains reflected in the generated paint command.
 - [x] Keep coverage grouped in existing `display_list_test.go`; no new test file.
+- [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+
+## Stage 2149 — Verify per-layer background image property resolution (2026-12-23)
+
+- [x] Add a two-image integration case with independent `background-repeat`, `background-position`, and `background-size` values for each layer.
+- [x] Assert CSS front-to-back resource association is preserved while paint commands are emitted back-to-front.
+- [x] Assert each layer receives its own size, position offset, and repeat-axis metadata.
+- [x] Keep regression coverage in existing `display_list_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
