@@ -26,3 +26,16 @@ Direct `main`; CI results ignored.
 
 - https://www.w3.org/TR/mediaqueries-4/#mq-range-context
 - https://www.w3.org/TR/mediaqueries-5/#horizontal-viewport-segments
+
+
+## Follow-up: correcting test expectations from the latest full-suite report
+
+The report exposed incorrect expectations in the regression tests rather than a new runtime defect:
+
+- `(horizontal-viewport-segments = 1 = 2)` places the feature at the start of a five-token expression. Media Queries Level 4 range grammar requires the feature to be the middle operand for a chained comparison, so this is invalid and does not match.
+- `(0 = horizontal-viewport-segments = 2)` is valid syntax, but both equality comparisons are false for the renderer's actual value of 1; its match expectation is false.
+- `(color > -1)` is true. The spec explicitly says negative bounds are valid; comparisons using greater-than against a negative bound evaluate according to the numeric relationship. This case must not be expected false.
+
+The tests were corrected in the existing `page_pipeline_test.go`. No runtime code change was needed for these three expectations. Stage remains pending user-local verification.
+
+Reference: https://www.w3.org/TR/mediaqueries-4/#mq-range-context
