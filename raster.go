@@ -336,6 +336,14 @@ func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, kee
 			denominator = toValue/scale - fromValue/scale
 		}
 		t := numerator / denominator
+		// A crossing parameter is mathematically within [0,1]. Roundoff in
+		// the scaled fallback can put it a fraction outside that interval;
+		// clamp it so interpolation never extrapolates beyond finite endpoints.
+		if t < 0 {
+			t = 0
+		} else if t > 1 {
+			t = 1
+		}
 		// Interpolate the unconstrained coordinate with convex weights. This
 		// avoids overflowing (to-from) for finite endpoints with large opposite
 		// signs, while assigning the clipped coordinate exactly to its plane.
