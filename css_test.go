@@ -50,7 +50,7 @@ func TestComputedStyleMissingSelector(t *testing.T) {
 
 
 func TestParseCSSImageURLs(t *testing.T) {
-	got := parseCSSImageURLs(`url("images/a.png"), linear-gradient(red, blue), url(../b\\20 c.png), image-set(url('c.png') 1x), "url(not-an-image.png)" /* url(hidden.png) */`)
+	got := parseCSSImageURLs(`url("images/a.png"), linear-gradient(red, blue), url(../b\20 c.png), image-set(url('c.png') 1x), "url(not-an-image.png)" /* url(hidden.png) */`)
 	want := []string{"images/a.png", "../b c.png", "c.png"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("parseCSSImageURLs() = %#v, want %#v", got, want)
@@ -60,7 +60,7 @@ func TestParseCSSImageURLs(t *testing.T) {
 func TestParseCSSImageURLsRejectsMalformedURLTokens(t *testing.T) {
 	for _, value := range []string{
 		`url("unterminated)`,
-		`url(bad\\`,
+		`url(bad\`,
 		`url("a.png" extra)`,
 	} {
 		if got := parseCSSImageURLs(value); len(got) != 0 {
