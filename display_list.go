@@ -3,6 +3,7 @@ package goheadless
 import (
 	"errors"
 	"image"
+	"math"
 	"strings"
 	"strconv"
 
