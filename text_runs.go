@@ -96,6 +96,12 @@ func (d *Document) TextRuns() []TextRun {
 			visit(child, hidden)
 		}
 	}
-	visit(d.root, false)
+	body := findFirst(d.root, func(node *xhtml.Node) bool {
+		return node.Type == xhtml.ElementNode && strings.EqualFold(node.Data, "body")
+	})
+	if body == nil {
+		return nil
+	}
+	visit(body, false)
 	return runs
 }
