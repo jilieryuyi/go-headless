@@ -7265,6 +7265,43 @@ func TestRasterTrianglePixelIntersectionAreaConservesTranslatedQuadrants(t *test
 	}
 }
 
+// TestRasterTrianglePixelIntersectionAreaConservesUnevenVerticalStrips verifies
+// area additivity for a non-midpoint partition of the unit pixel.
+func TestRasterTrianglePixelIntersectionAreaConservesUnevenVerticalStrips(t *testing.T) {
+	triangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+	strips := []struct {
+		name string
+		clip Rect
+		want float64
+	}{
+		{name: "left quarter", clip: Rect{X: 0, Y: 0, Width: 0.25, Height: 1}, want: 7.0 / 32.0},
+		{name: "middle half", clip: Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1}, want: 0.25},
+		{name: "right quarter", clip: Rect{X: 0.75, Y: 0, Width: 0.25, Height: 1}, want: 1.0 / 32.0},
+	}
+	const tolerance = 1e-12
+	for _, reverse := range []bool{false, true} {
+		points := triangle
+		if reverse {
+			points[1], points[2] = points[2], points[1]
+		}
+		total := 0.0
+		for _, strip := range strips {
+			got := rasterTrianglePixelIntersectionArea(
+				points[0], points[1], points[2], 0, 0, strip.clip, true,
+			)
+			if math.Abs(got-strip.want) > tolerance {
+				t.Errorf("reverse winding %v, %s: area = %.16g, want %.16g",
+					reverse, strip.name, got, strip.want)
+			}
+			total += got
+		}
+		if math.Abs(total-0.5) > 4*tolerance {
+			t.Errorf("reverse winding %v: uneven-strip area = %.16g, want 0.5",
+				reverse, total)
+		}
+	}
+}
+
 // TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect checks
 // that translating the triangle, pixel, and external clip rectangle together
 // preserves the exact clipped area at large positive and negative coordinates.
