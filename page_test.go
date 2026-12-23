@@ -11631,12 +11631,16 @@ func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation(t *
 		requestCtx, cancelRequest := context.WithCancel(context.Background())
 		cancelRequest()
 		cancelOwner()
+		var callbackCalls atomic.Int32
 		_, requestErr := owner.doForGeneration(requestCtx, 82, func(*headlessjs.Runtime) (any, error) {
-			t.Fatal("pre-canceled request callback must not execute")
+			callbackCalls.Add(1)
 			return nil, nil
 		})
 		if !errors.Is(requestErr, context.Canceled) {
 			t.Fatalf("request error = %v, want request context cancellation", requestErr)
+		}
+		if got := callbackCalls.Load(); got != 0 {
+			t.Fatalf("pre-canceled callback calls = %d, want 0", got)
 		}
 		owner.close()
 		cancelRequest()
@@ -11672,9 +11676,10 @@ func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation(t *
 		requestCtx, cancelRequest := context.WithCancel(context.Background())
 		defer cancelRequest()
 		requestResult := make(chan error, 1)
+		var queuedCallbackCalls atomic.Int32
 		go func() {
 			_, requestErr := owner.doForGeneration(requestCtx, 83, func(*headlessjs.Runtime) (any, error) {
-				t.Fatal("canceled queued callback must not execute")
+				queuedCallbackCalls.Add(1)
 				return nil, nil
 			})
 			requestResult <- requestErr
@@ -11692,6 +11697,10 @@ func TestPageRuntimeOwnerQueuedRequestCancellationPrecedesParentCancellation(t *
 		case <-time.After(time.Second):
 			close(releaseActive)
 			t.Fatal("queued request did not return after both contexts were canceled")
+		}
+		if got := queuedCallbackCalls.Load(); got != 0 {
+			close(releaseActive)
+			t.Fatalf("queued callback calls = %d, want 0", got)
 		}
 		close(releaseActive)
 		select {
