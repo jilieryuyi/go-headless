@@ -15471,7 +15471,7 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Prevent negation from matching unevaluable feature clauses | Implemented; local verification pending | 100% implementation | The media-only wrapper has no viewport dimensions; a feature query must not become a match solely because `not` inverted its unavailable result. |
+| Prevent negation from matching unevaluable feature clauses | Implemented; local verification pending | 100% implementation | The media-only wrapper has no viewport dimensions; a feature query must not become a match solely because `not` inverted an unsupported, malformed, or dimension-unavailable result. |
 | Add regressions for media-only and zero-sized viewport calls | Implemented; local verification pending | 100% implementation | Added to existing tables in `page_pipeline_test.go`; no new test file. |
 | Verify focused tests and full suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`. CI ignored. |
 
