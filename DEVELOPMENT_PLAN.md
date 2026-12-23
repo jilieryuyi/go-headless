@@ -7572,3 +7572,23 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportLengthNumberTokenGrammar|TestCSSViewportLengthConversionPrecisionAndOverflow)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1721 — Make CSS viewport unit conversion factors explicit rational values (2026-12-23)
+
+- [x] Replace precomputed unit factors with explicit numerator/denominator pairs and calculate each factor using floating-point division at runtime.
+- [x] Encode `pt` as 96/72 so 36pt converts to 48 CSS pixels; avoid integer constant division.
+- [x] Preserve exact CSS absolute-unit ratios for `in`, `cm`, `mm`, `q`, `pt`, and `pc`, plus existing `px`, `em`, and `rem` factors.
+- [x] Preserve numeric-token validation, underflow rejection, and post-conversion finite-value checks.
+- [x] Reuse existing `page_test.go` conversion and token-grammar tests; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: make unit conversion auditable and eliminate integer-division truncation as a class of regression rather than patching only the `pt` constant.
+- Production change: represent each unit with floating-point numerator and denominator, then divide at runtime before applying the input value.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportLengthNumberTokenGrammar|TestCSSViewportLengthConversionPrecisionAndOverflow)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
