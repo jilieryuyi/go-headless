@@ -2610,6 +2610,53 @@ func cssViewportResolutionExponentWithinLimit(number string) bool {
 	return err == nil && value >= -400 && value <= 400
 }
 
+// cssViewportDecimalRational parses a CSS decimal number into an exact
+// rational without relying on big.Rat.SetString's exponent support, which
+// differs across the minimum supported Go toolchains.
+func cssViewportDecimalRational(number string) (*big.Rat, bool) {
+	number = strings.TrimSpace(number)
+	mantissa, exponentText, hasExponent := strings.Cut(strings.ToLower(number), "e")
+	exponent := 0
+	if hasExponent {
+		parsed, err := strconv.Atoi(exponentText)
+		if err != nil || parsed < -400 || parsed > 400 {
+			return nil, false
+		}
+		exponent = parsed
+	}
+	sign := 1
+	if strings.HasPrefix(mantissa, "+") || strings.HasPrefix(mantissa, "-") {
+		if mantissa[0] == '-' {
+			sign = -1
+		}
+		mantissa = mantissa[1:]
+	}
+	whole, fraction, hasDecimal := strings.Cut(mantissa, ".")
+	if !hasDecimal {
+		fraction = ""
+	}
+	digits := whole + fraction
+	if digits == "" {
+		return nil, false
+	}
+	numerator, ok := new(big.Int).SetString(digits, 10)
+	if !ok {
+		return nil, false
+	}
+	if sign < 0 {
+		numerator.Neg(numerator)
+	}
+	scale := len(fraction) - exponent
+	denominator := big.NewInt(1)
+	if scale > 0 {
+		denominator.Exp(big.NewInt(10), big.NewInt(int64(scale)), nil)
+	} else if scale < 0 {
+		factor := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(-scale)), nil)
+		numerator.Mul(numerator, factor)
+	}
+	return new(big.Rat).SetFrac(numerator, denominator), true
+}
+
 // cssViewportResolutionRational parses a resolution dimension and converts it
 // to dppx without passing through float64. This preserves valid decimal
 // exponents that underflow to zero or overflow to infinity as float64.
@@ -2629,7 +2676,7 @@ func cssViewportResolutionRational(raw string) (*big.Rat, bool) {
 		if !isCSSViewportNumberToken(number) || !cssViewportResolutionExponentWithinLimit(number) {
 			return nil, false
 		}
-		value, ok := new(big.Rat).SetString(number)
+		value, ok := cssViewportDecimalRational(number)
 		if !ok {
 			return nil, false
 		}
