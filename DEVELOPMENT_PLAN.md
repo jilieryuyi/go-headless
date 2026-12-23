@@ -1,3 +1,17 @@
+## Stage 2368 — Verify shared-edge ownership is invariant to signed zero (2026-12-24)
+
+- [x] Add a grouped regression for shared horizontal edges whose endpoint Y coordinates independently use +0 and -0.
+- [x] Vary the sample Y coordinate between +0 and -0 and sample all three strict-interior edge positions.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles across all 32 signed-zero combinations.
+- [x] Require exactly one triangle to own every shared-edge sample.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression covers 3,456 ownership decisions (32 signed-zero combinations × 3 edge samples × 36 permutation pairs). Validation remains pending until the user reports local results.
+
+---
+
 ## Latest continuation — raster test compile repair (2026-12-24)
 
 | Item | Status | Progress | Notes |

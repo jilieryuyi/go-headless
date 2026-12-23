@@ -11605,3 +11605,58 @@ func TestRasterTopLeftSharedEdgeInteriorHasExactlyOneOwnerAcrossItsLength(t *tes
 		})
 	}
 }
+
+
+// TestRasterTopLeftSharedOwnershipIsInvariantToSignedZero verifies that the sign bit of zero coordinates cannot change
+// ownership of a shared horizontal edge. IEEE-754 +0 and -0 denote the same
+// geometric location, so all endpoint/sample sign combinations and vertex
+// permutations must retain exactly-one-triangle ownership.
+func TestRasterTopLeftSharedOwnershipIsInvariantToSignedZero(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	zero := func(negative bool) float64 {
+		if negative {
+			return math.Copysign(0, -1)
+		}
+		return 0
+	}
+	for mask := 0; mask < 32; mask++ {
+		aFirst := PaintPoint{X: 0, Y: zero(mask&1 != 0)}
+		bFirst := PaintPoint{X: 4, Y: zero(mask&2 != 0)}
+		bSecond := PaintPoint{X: 4, Y: zero(mask&4 != 0)}
+		aSecond := PaintPoint{X: 0, Y: zero(mask&8 != 0)}
+		first := [3]PaintPoint{aFirst, bFirst, {X: 2, Y: 2}}
+		second := [3]PaintPoint{bSecond, aSecond, {X: 2, Y: -2}}
+		sample := PaintPoint{X: 1 + float64(mask%3), Y: zero(mask&16 != 0)}
+		t.Run(fmt.Sprintf("zero-sign-mask-%02d", mask), func(t *testing.T) {
+			for firstPermutation, firstOrder := range permutations {
+				for secondPermutation, secondOrder := range permutations {
+					triangles := [2][3]PaintPoint{first, second}
+					orders := [2][3]int{firstOrder, secondOrder}
+					owners := 0
+					for triangleIndex := 0; triangleIndex < len(triangles); triangleIndex++ {
+						triangle := triangles[triangleIndex]
+						order := orders[triangleIndex]
+						a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+						orientation := rasterTriangleEdge(a, b, c.X, c.Y)
+						if orientation == 0 || math.IsNaN(orientation) {
+							t.Fatalf("degenerate signed-zero fixture: %+v", triangle)
+						}
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
+					}
+					if owners != 1 {
+						t.Errorf("vertex permutations %d/%d, sample %+v: owners=%d, want exactly one",
+							firstPermutation, secondPermutation, sample, owners)
+					}
+				}
+			}
+		})
+	}
+}
