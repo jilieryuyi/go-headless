@@ -153,6 +153,20 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 The original fixture clipped [0.75, 1.0) but asserted pixel x=1, whose sample positions are outside that clip. The zero pixel was therefore consistent with the clipping contract; changing production rasterization to paint outside the clip would be incorrect. The corrected [1.75, 2.0) clip intersects pixel x=1 and exercises the intended bottom-edge phase calculation.
 
+### Stage 1731 — Preserve dashed/dotted subpixel sampling bounds under clips
+
+**Status: IMPLEMENTATION COMMITTED; USER-LOCAL VALIDATION PENDING.**
+
+- [x] Revisit Stage 1730 after the user reported the same two bottom-edge failures.
+- [x] Keep the full original border-strip bounds for dashed/dotted commands when a clip is present; the rasterizer already evaluates the clip at each subpixel sample.
+- [x] Avoid pre-intersecting the dashed/dotted pattern domain with a narrow fractional clip before rasterization. This preserves the original pattern origin and lets the sample loop determine exact visible coverage.
+- [x] Retain dispatcher-level clipping for solid, double, bevel, and other border styles whose raster paths rely on clipped integer bounds.
+- [x] Reuse the existing dashed/dotted regression cases in `raster_test.go`; no new test file.
+- [ ] User-local full-suite verification with `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore CI results completely.
+
+The previous fixture correction made the clip overlap the asserted pixel, but the repeated report means the narrow-clip path still needs a production-side safeguard. Dashed/dotted rasterization computes phase from the original border rectangle and applies clipping per sample; its integer iteration bounds should therefore come from the original strip, not from a pre-intersected clip rectangle. The change is limited to those two styles.
+
 ## Milestone 5 — JavaScript runtime
 
 - [ ] Pure-Go JS runtime behind an engine interface.
