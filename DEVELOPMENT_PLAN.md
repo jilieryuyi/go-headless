@@ -9311,3 +9311,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportIntegerDisplayFeatureColonSignedOperands$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1826 — Negation semantics for signed integer display-feature operands (2026-12-23)
+
+- [x] Extend the existing colon-form integer display-feature regression with query-level `not` cases for negative and signed-zero operands.
+- [x] Cover color, monochrome, min-/max-prefixed features, and horizontal/vertical viewport-segment counts.
+- [x] Verify the stylesheet-level result so valid false matches are negated while syntax-invalid features remain invalid.
+- [x] Keep all cases in the existing `TestCSSViewportIntegerDisplayFeatureColonSignedOperands` test in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportIntegerDisplayFeatureColonSignedOperands$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
