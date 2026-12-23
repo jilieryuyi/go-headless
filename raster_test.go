@@ -5837,3 +5837,22 @@ func TestRasterTriangleClippedPolygonTranslationPreservesLocalIntersections(t *t
 	}
 }
 
+func TestRasterTriangleEdgePreservesExactCollinearZeroAtOrdinaryScale(t *testing.T) {
+	// This point lies exactly on the diagonal. A zero determinant is a
+	// meaningful top-left tie, not evidence of numeric underflow.
+	a := PaintPoint{X: 0.25, Y: 1}
+	b := PaintPoint{X: 1.25, Y: 0}
+	p := PaintPoint{X: 0.375, Y: 0.875}
+	if got := rasterTriangleEdge(a, b, p.X, p.Y); got != 0 {
+		t.Fatalf("collinear edge value = %g, want exact zero", got)
+	}
+	if rasterTriangleContainsTopLeft(
+		PaintPoint{X: 0.25, Y: 0},
+		PaintPoint{X: 1.25, Y: 0},
+		PaintPoint{X: 0.25, Y: 1},
+		p.X, p.Y,
+	) {
+		t.Fatal("point on the non-top-left diagonal was included")
+	}
+}
+
