@@ -460,7 +460,7 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 	}
 	fields := strings.Fields(body)
-	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3" && fields[0] != "a98-rgb") {
+	if len(fields) != 4 || (fields[0] != "srgb" && fields[0] != "srgb-linear" && fields[0] != "display-p3" && fields[0] != "a98-rgb" && fields[0] != "prophoto-rgb") {
 		return color.RGBA{}, fmt.Errorf("unsupported or invalid CSS color %q", s)
 	}
 	linear := fields[0] == "srgb-linear"
@@ -481,6 +481,24 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 		}
 		channels[i] = n
 		rgb[i] = uint8(math.Round(n * 255))
+	}
+	if fields[0] == "prophoto-rgb" {
+		// ProPhoto RGB uses a D50 white point and a 1.8 transfer curve.
+		for i, v := range channels {
+			if v <= 16.0/512.0 { channels[i] = v/16 } else { channels[i] = math.Pow(v, 1.8) }
+		}
+		r, g, b := channels[0], channels[1], channels[2]
+		// Combined ProPhoto RGB D50 -> XYZ D50 -> sRGB D65 matrix.
+		linearRGB := [3]float64{
+			2.03436754*r-0.72763447*g-0.30673307*b,
+			-0.22882680*r+1.23175340*g-0.00292660*b,
+			-0.00855842*r-0.15326819*g+1.16182661*b,
+		}
+		for i, v := range linearRGB {
+			v = math.Max(0, math.Min(1, v))
+			if v <= 0.0031308 { v *= 12.92 } else { v = 1.055*math.Pow(v, 1.0/2.4)-0.055 }
+			rgb[i] = uint8(math.Round(v*255))
+		}
 	}
 	if fields[0] == "a98-rgb" {
 		// Adobe RGB (1998) uses a 563/256 gamma and D65 primaries.
