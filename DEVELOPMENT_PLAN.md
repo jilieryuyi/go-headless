@@ -11766,7 +11766,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Enforce the legacy functional arity: `rgb()` accepts exactly three channels and `rgba()` exactly four.
 - [x] Support percentage alpha in `rgba()` and calculate percentage channels using exact 255/100 scaling before rounding.
 - [x] Add grouped parser regressions in the existing `raster_test.go`; do not create another test file.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported subsequent full-suite runs passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Implementation and regression cases committed. GitHub operations cannot run local Go tests; user-local validation remains pending.
@@ -13954,5 +13954,23 @@ go test ./... -count=1 -v -timeout 300s
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterXYZD50SecondaryPrimariesScaled$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2105 — Perceptual neutral-gray quantization across the full 8-bit range (2026-12-23)
+
+- [x] Add a grouped 0–255 neutral-gray round-trip regression for Lab, LCH, OKLab, and OKLCH.
+- [x] Derive Lab L* and OKLab L from the sRGB transfer curve so each test input represents the same encoded gray value.
+- [x] Require each output channel to remain within one 8-bit code value and preserve opaque alpha.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression test committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterPerceptualNeutralGrayQuantization$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
