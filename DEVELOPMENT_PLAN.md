@@ -1,6 +1,6 @@
-## Stage 2465 — Verify exact subnormal samples on the positive-forty-eight-thirds shared edge (2026-12-24)
+## Stage 2466 — Verify exact subnormal samples on the positive-forty-nine-thirds shared edge (2026-12-24)
 
-- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=48x/3.
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=49x/3.
 - [x] Retain all four signed-zero representations at the origin.
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every exact shared-edge sample.
@@ -9,6 +9,20 @@
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user-local test feedback.
+
+---
+
+## Stage 2465 — Verify exact subnormal samples on the positive-forty-eight-thirds shared edge (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=48x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation passed: the user confirmed the complete Go test suite passed.
 
 ---
 
