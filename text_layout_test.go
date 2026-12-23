@@ -1,0 +1,118 @@
+package goheadless
+
+import (
+	"errors"
+	"reflect"
+	"testing"
+)
+
+type fixtureTextShaper struct {
+	results map[string]ShapedText
+	err error
+}
+
+func (s fixtureTextShaper) ShapeText(text string, style TextStyle) (ShapedText, error) {
+	if s.err != nil { return ShapedText{}, s.err }
+	result, ok := s.results[text]
+	if !ok { return ShapedText{}, errors.New("missing shaping fixture") }
+	return result, nil
+}
+
+func TestBuildTextLinesWrapsAtProviderBreakOpportunity(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"one two": {
+			Clusters: []ShapedCluster{
+				{Text: "one", Advance: 18, BreakAfter: false},
+				{Text: " ", Advance: 4, BreakAfter: true},
+				{Text: "two", Advance: 18, BreakAfter: false},
+			},
+			Ascent: 8, Descent: 2,
+		},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "one two", Style: style, AllowSoftWrap: true,
+	}}, 22, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 2 { t.Fatalf("got %d lines, want 2: %#v", len(lines), lines) }
+	if lines[0].Width != 22 || lines[0].Height != 12 || lines[0].Fragments[0].Text != "one " {
+		t.Fatalf("first line = %#v", lines[0])
+	}
+	if lines[1].Y != 12 || lines[1].Fragments[0].Text != "two" {
+		t.Fatalf("second line = %#v", lines[1])
+	}
+}
+
+func TestBuildTextLinesNoWrapAllowsOverflow(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b": {Clusters: []ShapedCluster{
+			{Text: "a", Advance: 8, BreakAfter: false},
+			{Text: " ", Advance: 4, BreakAfter: true},
+			{Text: "b", Advance: 8},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "a b", Style: style, AllowSoftWrap: false,
+	}}, 10, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 1 || lines[0].Width != 20 {
+		t.Fatalf("nowrap lines = %#v, want one 20px line", lines)
+	}
+}
+
+func TestBuildTextLinesHardBreakProducesEmptyAndTrailingLines(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	items := []InlineTextItem{
+		{Kind: InlineTextHardBreak, Style: style},
+		{Kind: InlineTextContent, Text: "x", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style},
+		{Kind: InlineTextHardBreak, Style: style},
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"x": {Clusters: []ShapedCluster{{Text: "x", Advance: 5}}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines(items, 100, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 3 || len(lines[0].Fragments) != 0 || lines[1].Fragments[0].Text != "x" || len(lines[2].Fragments) != 0 {
+		t.Fatalf("hard-break lines = %#v", lines)
+	}
+}
+
+func TestBuildTextLinesMergesAdjacentSameStyleFragments(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a": {Clusters: []ShapedCluster{{Text: "a", Advance: 3}}, Ascent: 8, Descent: 2},
+		"b": {Clusters: []ShapedCluster{{Text: "b", Advance: 4}}, Ascent: 8, Descent: 2},
+	}}
+	items := []InlineTextItem{
+		{Kind: InlineTextContent, Text: "a", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "b", Style: style, AllowSoftWrap: true},
+	}
+	lines, err := BuildTextLines(items, 100, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 1 || !reflect.DeepEqual(lines[0].Fragments, []TextFragment{{
+		Text: "ab", Style: style, X: 0, Width: 7, Ascent: 8, Descent: 2,
+	}}) {
+		t.Fatalf("merged lines = %#v", lines)
+	}
+}
+
+func TestBuildTextLinesRejectsBadWidthAndShaper(t *testing.T) {
+	if _, err := BuildTextLines(nil, 0, fixtureTextShaper{}); err == nil {
+		t.Fatal("zero width should fail")
+	}
+	if _, err := BuildTextLines(nil, 10, nil); err == nil {
+		t.Fatal("nil shaper should fail")
+	}
+}
+
+func TestBuildTextLinesPropagatesShaperErrors(t *testing.T) {
+	wantErr := errors.New("font unavailable")
+	_, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "x", AllowSoftWrap: true,
+	}}, 10, fixtureTextShaper{err: wantErr})
+	if !errors.Is(err, wantErr) {
+		t.Fatalf("error = %v, want wrapped %v", err, wantErr)
+	}
+}
