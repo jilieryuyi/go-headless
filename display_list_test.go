@@ -1338,6 +1338,82 @@ background-size:1px 1px,2px 1px}
 }
 
 
+// Each image layer must apply its own background-clip during final raster
+// compositing: the back layer reaches the padding box, while the front layer
+// is restricted to the content box.
+func TestDocumentDisplayListRasterizesPerLayerBackgroundClips(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0}
+#tile{width:4px;height:2px;padding:2px;border:1px solid black;
+background-color:#00ff00;
+background-image:url('/front.png'),url('/back.png');
+background-repeat:repeat;background-size:1px 1px;
+background-origin:padding-box;
+background-clip:content-box,padding-box}
+</style></head><body><div id="tile"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node := doc.QuerySelector("#tile").node
+	front := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	front.SetRGBA(0, 0, color.RGBA{R: 255, A: 128})
+	back := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	back.SetRGBA(0, 0, color.RGBA{B: 255, A: 128})
+	doc.setBackgroundImageResource(node, front)
+	doc.setBackgroundImageResource(node, back)
+
+	list, err := doc.DisplayList(12, 10)
+	if err != nil { t.Fatal(err) }
+	var layers []PaintCommand
+	for _, command := range list.Items {
+		if command.Kind == PaintImage && command.TagName == "div" { layers = append(layers, command) }
+	}
+	if len(layers) != 2 { t.Fatalf("background image commands = %d, want 2", len(layers)) }
+	backLayer, frontLayer := layers[0], layers[1]
+	if backLayer.Image != back || frontLayer.Image != front {
+		t.Fatal("background image commands are not emitted back-to-front")
+	}
+	if backLayer.ClipRect == frontLayer.ClipRect {
+		t.Fatalf("per-layer clip rectangles are identical: back=%+v front=%+v", backLayer.ClipRect, frontLayer.ClipRect)
+	}
+	if frontLayer.ClipRect.Width >= backLayer.ClipRect.Width || frontLayer.ClipRect.Height >= backLayer.ClipRect.Height {
+		t.Fatalf("content-box clip %+v should be strictly inside padding-box clip %+v", frontLayer.ClipRect, backLayer.ClipRect)
+	}
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+
+	insideX := int(math.Floor(frontLayer.ClipRect.X + frontLayer.ClipRect.Width/2))
+	insideY := int(math.Floor(frontLayer.ClipRect.Y + frontLayer.ClipRect.Height/2))
+	paddingX, paddingY := -1, -1
+	for y := int(math.Floor(backLayer.ClipRect.Y)); y < int(math.Ceil(backLayer.ClipRect.Y+backLayer.ClipRect.Height)); y++ {
+		for x := int(math.Floor(backLayer.ClipRect.X)); x < int(math.Ceil(backLayer.ClipRect.X+backLayer.ClipRect.Width)); x++ {
+			if float64(x)+0.5 < frontLayer.ClipRect.X || float64(x)+0.5 >= frontLayer.ClipRect.X+frontLayer.ClipRect.Width ||
+				float64(y)+0.5 < frontLayer.ClipRect.Y || float64(y)+0.5 >= frontLayer.ClipRect.Y+frontLayer.ClipRect.Height {
+				paddingX, paddingY = x, y
+				break
+			}
+		}
+		if paddingX >= 0 { break }
+	}
+	if paddingX < 0 { t.Fatalf("fixture has no padding-box-only pixel: back=%+v front=%+v", backLayer.ClipRect, frontLayer.ClipRect) }
+
+	wantInside := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	wantInside.SetRGBA(0, 0, color.RGBA{G: 255, A: 255})
+	draw.Draw(wantInside, wantInside.Bounds(), back, image.Point{}, draw.Over)
+	draw.Draw(wantInside, wantInside.Bounds(), front, image.Point{}, draw.Over)
+	gotInside := color.RGBAModel.Convert(pixels.At(insideX, insideY)).(color.RGBA)
+	if want := wantInside.RGBAAt(0, 0); gotInside != want {
+		t.Errorf("content-box pixel = %#v, want back+front layers over background %#v", gotInside, want)
+	}
+
+	wantPadding := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	wantPadding.SetRGBA(0, 0, color.RGBA{G: 255, A: 255})
+	draw.Draw(wantPadding, wantPadding.Bounds(), back, image.Point{}, draw.Over)
+	gotPadding := color.RGBAModel.Convert(pixels.At(paddingX, paddingY)).(color.RGBA)
+	if want := wantPadding.RGBAAt(0, 0); gotPadding != want {
+		t.Errorf("padding-only pixel (%d,%d) = %#v, want back layer over background %#v", paddingX, paddingY, gotPadding, want)
+	}
+}
+
+
 func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><body style="margin: 0">
