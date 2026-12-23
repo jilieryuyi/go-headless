@@ -12265,3 +12265,58 @@ func TestNavigateDeduplicatesRepeatedSiblingCSSImports(t *testing.T) {
 		t.Fatal("document did not commit after duplicate CSS import reuse")
 	}
 }
+
+
+func TestNavigateStopsRecursiveCSSImportCycles(t *testing.T) {
+	var rootHits, nestedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			rootHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("/nested.css"); body { color: black; }`))
+		case "/nested.css":
+			nestedHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("/root.css"); p { color: red; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
+
+	var observed []string
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request != nil && request.URL != nil && strings.HasSuffix(request.URL.Path, ".css") {
+			observed = append(observed, request.URL.Path)
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := rootHits.Load(); got != 1 {
+		t.Fatalf("root stylesheet fetch count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Fatalf("nested stylesheet fetch count = %d, want 1", got)
+	}
+	if got, want := strings.Join(observed, ","), "/root.css,/nested.css"; got != want {
+		t.Fatalf("CSS OnRequest order = %q, want %q", got, want)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after cyclic CSS import was skipped")
+	}
+}
