@@ -1316,7 +1316,10 @@ func overflowEstablishesBFC(value string) bool {
 }
 
 func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule, hasDefiniteHeight bool, availableHeight float64) bool {
-	if node == nil || box == nil || box.PaddingTop != 0 || box.PaddingBottom != 0 ||
+	// Replaced elements have intrinsic content even when they have no DOM
+	// children. Do not let empty-block cleanup erase an image's used height.
+	if node == nil || box == nil || isReplacedImageElement(node) ||
+		box.PaddingTop != 0 || box.PaddingBottom != 0 ||
 		box.BorderTop != 0 || box.BorderBottom != 0 {
 		return false
 	}
