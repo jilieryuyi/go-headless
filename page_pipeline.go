@@ -1147,13 +1147,13 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		}
 	}
 	if len(fields) == 5 && fields[2] == "resolution" {
-		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
 		_, lowerOK := cssViewportResolution(fields[0])
 		_, upperOK := cssViewportResolution(fields[4])
 		return lowerOK && upperOK
 	}
 	if len(fields) == 5 && (fields[2] == "width" || fields[2] == "height") {
-		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
 		_, lowerOK := cssViewportLength(fields[0])
 		_, upperOK := cssViewportLength(fields[4])
 		return lowerOK && upperOK && ((fields[2] == "width" && width > 0) || (fields[2] == "height" && height > 0))
