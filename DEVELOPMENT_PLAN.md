@@ -8857,7 +8857,7 @@ go test ./... -count=1 -v -timeout 300s
 ### Stage 1799 — Correct negative-range semantics for CSS resolution comparisons (2026-12-23)
 
 - [x] Keep negative `<resolution>` bounds syntactically valid in range-comparison forms, but make the media feature evaluate false when a comparison enters the negative range.
-- [x] Apply the same rule to reversed comparisons and chained comparisons; reject a chain if either resolution bound is negative.
+- [x] Initial implementation rejected all negative comparison bounds; this was later corrected by Stage 1803 to preserve directional MQ4 semantics.
 - [x] Preserve zero as a valid comparison boundary (`resolution > 0dppx`, `resolution >= 0dpi`, and `0dpcm < resolution` match the renderer's 1dppx baseline); continue rejecting zero in colon equality and `min-` / `max-` positive-value forms.
 - [x] Cover dppx, dpi, dpcm, and x negative-bound behavior, plus zero-bound comparisons, in the existing `page_pipeline_test.go`; no new test file.
 - [x] Correct the earlier Stage 1797 expectation that treated negative comparison bounds as ordinary mathematical values. Stage 1799 supersedes those matching expectations while retaining syntax validation for negative range bounds.
@@ -8901,12 +8901,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Treat bare range-type integer display features as syntactically evaluable independently of their current numeric value.
 - [x] Preserve false matching for zero-valued `monochrome` and `color-index` while allowing `not (monochrome)` and `not (color-index)` to match.
 - [x] Add direct boolean-context and stylesheet-negation regressions to the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportDisplayFeatureRangeNegation$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1803 — Correct directional negative-range semantics for CSS resolution (2026-12-23)
+
+- [x] Align resolution range comparisons with CSS Media Queries Level 4: negative bounds are valid; `=`, `<`, and `<=` comparisons against a negative bound evaluate false, while `>` and `>=` retain the ordinary mathematical result.
+- [x] Apply the same directional behavior to reversed comparisons and chained comparisons; do not reject a chain merely because one bound is negative.
+- [x] Preserve colon equality and `max-resolution` behavior for negative values; preserve `min-resolution` matching against the positive 1dppx renderer baseline.
+- [x] Update existing `TestCSSViewportResolutionNegativeRange` expectations for dppx, dpi, dpcm, x, reversed comparisons, chained ranges, and `not` behavior; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: CSS Media Queries Level 4 §2.4.3 and §4.1: https://www.w3.org/TR/mediaqueries-4/#mq-range-context
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
