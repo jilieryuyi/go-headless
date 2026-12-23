@@ -5646,3 +5646,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add parser boundary cases in the existing `layout_test.go`; keep image sizing regressions grouped in that file.
 - **Status:** Committed to `main`; user-local verification pending.
 - **CI:** Ignored as requested.
+
+
+## Bugfix 2078 — Single-axis HTML image dimensions still not reaching layout (2026-12-23)
+
+- **Remaining failures:** `width="48"` still lays out as 320x0; `height="24"` still lays out as 320x0.
+- **Investigation:** The generic dimension parser itself accepts unitless non-negative integers. The next diagnostic boundary is whether the parsed image node retains those attributes and whether layout reads the values from that exact node.
+- **Change:** Add an explicit image-node attribute scanner for HTML presentational dimensions and strengthen the existing regression to assert the parser-to-layout input before checking geometry.
+- **Verification:** Pending user-local test run. The new assertions will distinguish attribute retention from later layout sizing.
+- **CI:** Ignored as requested.
