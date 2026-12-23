@@ -97,8 +97,8 @@ func (d *Document) TextRuns() []TextRun {
 					// around the body into its leading/trailing text nodes. Under
 					// collapsing white-space modes these edge segment breaks do
 					// not contribute rendered text.
-					text = strings.TrimLeft(text, "\\r\\n\\f")
-					text = strings.TrimRight(text, "\\r\\n\\f")
+					text = strings.TrimLeft(text, "\r\n\f")
+					text = strings.TrimRight(text, "\r\n\f")
 				}
 			}
 			if text != "" {
