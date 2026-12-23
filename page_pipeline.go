@@ -2199,14 +2199,19 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 				actual = float64(height)
 			}
 			value, valid := cssViewportRangeLength(bound)
-			if !valid { return false }
-			// Feature-first width/height comparisons retain the established
-			// non-negative length-bound rule. Preserve the signed-zero and
-			// subnormal edge cases covered by the range parser tests, but do
-				// not let ordinary negative lengths such as -1px/-1rem match.
-			if !reversed && value < 0 &&
-				math.Abs(value) >= math.Float64frombits(0x0010000000000000) {
+			if !valid || actual <= 0 {
 				return false
+			}
+			// Feature-first width/height comparisons keep ordinary negative
+			// lengths invalid. Inspect the original signed token and parse its
+			// positive magnitude independently so escaped units (for example
+			// -1r\\65 m) follow the same rule. Negative zero and representable
+			// subnormal magnitudes remain accepted by the range grammar.
+			if !reversed && strings.HasPrefix(strings.TrimSpace(bound), "-") {
+				magnitude, magnitudeOK := cssViewportLength(strings.TrimPrefix(strings.TrimSpace(bound), "-"))
+				if !magnitudeOK || magnitude >= math.Float64frombits(0x0010000000000000) {
+					return false
+				}
 			}
 			if reversed { return cssViewportCompare(value, fields[1], actual) }
 			return cssViewportCompare(actual, fields[1], value)
