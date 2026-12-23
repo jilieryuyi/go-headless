@@ -126,6 +126,76 @@ html, body { margin: 0; }
 	}
 }
 
+
+func TestDocumentDisplayListKeepsAsymmetricBorderWidthsAtCorners(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+<html><head><style>
+html, body { margin: 0; }
+.box {
+	width: 20px;
+	height: 10px;
+	padding: 0;
+	border-width: 4px 3px 2px 6px;
+	border-style: solid;
+	border-top-color: red;
+	border-right-color: green;
+	border-bottom-color: blue;
+	border-left-color: purple;
+}
+</style></head><body><div class="box"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := doc.DisplayList(100, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var borders []PaintCommand
+	for _, item := range list.Items {
+		if item.Kind == PaintBorder {
+			borders = append(borders, item)
+		}
+	}
+	if len(borders) != 4 {
+		t.Fatalf("border commands = %d, want 4: %+v", len(borders), borders)
+	}
+	want := []struct {
+		side string
+		width, height float64
+	}{
+		{"top", 29, 4},
+		{"right", 3, 10},
+		{"bottom", 29, 2},
+		{"left", 6, 10},
+	}
+	for i, expected := range want {
+		got := borders[i]
+		if got.BorderSide != expected.side || got.Rect.Width != expected.width || got.Rect.Height != expected.height {
+			t.Errorf("%s border geometry = %+v, want width=%v height=%v",
+				expected.side, got, expected.width, expected.height)
+		}
+	}
+	// The side strips start and end exactly at the padding-box edges;
+	// unequal horizontal widths therefore leave no corner gaps or overlaps.
+	top, right, bottom, left := borders[0].Rect, borders[1].Rect, borders[2].Rect, borders[3].Rect
+	if right.Y != top.Y+top.Height || left.Y != top.Y+top.Height {
+		t.Errorf("vertical edges do not start below top corner band: right=%+v left=%+v top=%+v", right, left, top)
+	}
+	if right.Y+right.Height != bottom.Y || left.Y+left.Height != bottom.Y {
+		t.Errorf("vertical edges do not end above bottom corner band: right=%+v left=%+v bottom=%+v", right, left, bottom)
+	}
+	for i := range borders {
+		for j := i + 1; j < len(borders); j++ {
+			a, b := borders[i].Rect, borders[j].Rect
+			if a.X < b.X+b.Width && b.X < a.X+a.Width &&
+				a.Y < b.Y+b.Height && b.Y < a.Y+a.Height {
+				t.Errorf("%s and %s border strips overlap: %+v / %+v",
+					borders[i].BorderSide, borders[j].BorderSide, a, b)
+			}
+		}
+	}
+}
+
 func TestDocumentDisplayListRejectsInvalidViewport(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
 	if err != nil { t.Fatal(err) }
