@@ -402,43 +402,28 @@ func clipRasterPolygonAxis(polygon []PaintPoint, axis int, boundary float64, kee
 	}
 	intersection := func(from, to PaintPoint) PaintPoint {
 		fromValue, toValue := coordinate(from), coordinate(to)
-		numerator, denominator := boundary-fromValue, toValue-fromValue
-		if math.IsInf(numerator, 0) || math.IsInf(denominator, 0) {
-			// Scale before subtracting when opposite-sign finite coordinates
-			// would overflow their direct difference.
-			scale := math.Max(math.Abs(boundary), math.Max(math.Abs(fromValue), math.Abs(toValue)))
-			numerator = boundary/scale - fromValue/scale
-			denominator = toValue/scale - fromValue/scale
-		}
-		t := numerator / denominator
-		// A crossing parameter is mathematically within [0,1]. Roundoff in
-		// the scaled fallback can put it a fraction outside that interval;
-		// clamp it so interpolation never extrapolates beyond finite endpoints.
-		if t < 0 {
-			t = 0
-		} else if t > 1 {
-			t = 1
-		}
-		// Interpolate the unconstrained coordinate with convex weights. This
-		// avoids overflowing (to-from) for finite endpoints with large opposite
-		// signs, while assigning the clipped coordinate exactly to its plane.
+		// Compute the crossing and the unconstrained coordinate from the
+		// exact rational values represented by the input float64s. A rounded
+		// parameter followed by FMA can still lose several low bits when a
+		// very small cap is formed by subtracting nearby large-coordinate
+		// inputs (or by clipping an already-clipped edge).
+		var f, t, plane big.Rat
+		f.SetFloat64(fromValue)
+		t.SetFloat64(toValue)
+		plane.SetFloat64(boundary)
+		var numerator, denominator, parameter big.Rat
+		numerator.Sub(&plane, &f)
+		denominator.Sub(&t, &f)
+		parameter.Quo(&numerator, &denominator)
 		other := func(fromValue, toValue float64) float64 {
-			// Prefer difference-based interpolation when the delta is finite.
-			// FMA avoids rounding the product and addition separately, and
-			// avoids combining large absolute coordinates whose weighted sum
-			// can discard the small local displacement.
-			delta := toValue - fromValue
-			value := 0.0
-			if !math.IsInf(delta, 0) {
-				value = math.FMA(delta, t, fromValue)
-			} else {
-				// Opposite-sign finite endpoints can have an overflowing delta.
-				// A convex combination remains bounded in that case.
-				value = fromValue*(1-t) + toValue*t
-			}
+			var a, b, delta, interpolated big.Rat
+			a.SetFloat64(fromValue)
+			b.SetFloat64(toValue)
+			delta.Sub(&b, &a)
+			interpolated.Mul(&delta, &parameter)
+			interpolated.Add(&interpolated, &a)
+			value, _ := interpolated.Float64()
 			// A convex interpolation must remain within its endpoint interval.
-			// Clamp a possible one-ULP excursion so later clipping passes do
-			// not move an existing vertex outside an earlier clipping plane.
 			minimum, maximum := math.Min(fromValue, toValue), math.Max(fromValue, toValue)
 			if value < minimum {
 				return minimum
