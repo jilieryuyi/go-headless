@@ -12195,3 +12195,50 @@ func TestCSSViewportRangeChainDirectionAcrossFeatureFamilies(t *testing.T) {
 		})
 	}
 }
+
+// TestCSSViewportRangeComparisonOperandOrder checks that the feature-first
+// and value-first forms preserve comparison direction for every range family.
+func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		feature string
+		valid   bool
+		want    bool
+	}{
+		{name: "aspect ratio equality feature first", feature: "(aspect-ratio = 4/3)", valid: true, want: true},
+		{name: "aspect ratio equality value first", feature: "(4/3 = aspect-ratio)", valid: true, want: true},
+		{name: "aspect ratio greater feature first", feature: "(aspect-ratio > 1/1)", valid: true, want: true},
+		{name: "aspect ratio less value first", feature: "(1/1 < aspect-ratio)", valid: true, want: true},
+		{name: "aspect ratio inclusive boundary", feature: "(4/3 >= aspect-ratio)", valid: true, want: true},
+		{name: "aspect ratio unequal", feature: "(aspect-ratio = 16/9)", valid: true, want: false},
+		{name: "resolution equality feature first", feature: "(resolution = 1dppx)", valid: true, want: true},
+		{name: "resolution equality value first", feature: "(1dppx = resolution)", valid: true, want: true},
+		{name: "resolution greater feature first", feature: "(resolution > 0.5dppx)", valid: true, want: true},
+		{name: "resolution less value first", feature: "(0.5dppx < resolution)", valid: true, want: true},
+		{name: "resolution unequal", feature: "(resolution = 2dppx)", valid: true, want: false},
+		{name: "color equality feature first", feature: "(color = 8)", valid: true, want: true},
+		{name: "color equality value first", feature: "(8 = color)", valid: true, want: true},
+		{name: "color greater feature first", feature: "(color > 7)", valid: true, want: true},
+		{name: "color less value first", feature: "(7 < color)", valid: true, want: true},
+		{name: "color inclusive boundary", feature: "(8 >= color)", valid: true, want: true},
+		{name: "color unequal", feature: "(color = 9)", valid: true, want: false},
+		{name: "segment equality feature first", feature: "(horizontal-viewport-segments = 1)", valid: true, want: true},
+		{name: "segment equality value first", feature: "(1 = horizontal-viewport-segments)", valid: true, want: true},
+		{name: "segment greater feature first", feature: "(horizontal-viewport-segments > 0)", valid: true, want: true},
+		{name: "segment less value first", feature: "(0 < horizontal-viewport-segments)", valid: true, want: true},
+		{name: "segment unequal", feature: "(horizontal-viewport-segments = 2)", valid: true, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
+			}
+			if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q, 800, 600) = %v, want %v", tc.feature, got, tc.want)
+			}
+			query := "screen and " + tc.feature
+			if got := stylesheetMediaAppliesForViewport(query, 800, 600); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", query, got, tc.want)
+			}
+		})
+	}
+}
