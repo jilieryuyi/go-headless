@@ -3,6 +3,7 @@ package goheadless
 import (
 	"bytes"
 	"errors"
+	"image"
 	"strings"
 	"unicode"
 
@@ -16,6 +17,7 @@ type Document struct {
 	onChange func()
 	externalStyleSheets map[*xhtml.Node]string
 	parsedStyleSheets map[*xhtml.Node][]cssRule
+	imageResources map[*xhtml.Node]image.Image
 }
 
 func newDocument() *Document {
