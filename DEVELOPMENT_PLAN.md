@@ -7756,7 +7756,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore delimiters and parentheses inside CSS comments.
 - [x] Reject unmatched parentheses, unterminated strings, and invalid trailing escapes.
 - [x] Add direct scanner assertions in `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` and integration cases in the existing media-query table in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1826 verification accepted.
 - Purpose: prevent text such as `)`, `,`, or `and` inside CSS strings/comments from prematurely ending a media feature or creating a false matching alternative.
 - Production change: replace separate parenthesis-only scans with `splitCSSMediaTopLevel`, which tracks quote state, CSS escapes, comments, and feature-parenthesis depth.
 - Direct `main`; ignore all CI results.
@@ -9328,3 +9328,18 @@ go test . -run '^TestCSSViewportIntegerDisplayFeatureColonSignedOperands$' -coun
 go test ./... -count=1 -v -timeout 300s
 ```
 
+### Stage 1827 — Complete negation matrix for integer display media features (2026-12-23)
+
+- [x] Extend the existing signed-operand negation regression to cover `color-index` equality and its `min-`/`max-` forms.
+- [x] Cover `min-`/`max-` comparisons for horizontal and vertical viewport-segment counts under query-level `not`.
+- [x] Assert both true and false outcomes for valid feature expressions, including signed zero.
+- [x] Keep coverage in the existing `TestCSSViewportIntegerDisplayFeatureColonSignedOperands` test in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportIntegerDisplayFeatureColonSignedOperands$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
