@@ -11088,3 +11088,18 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1925 follow-up — Correct seventh-hex-digit escape expectations (2026-12-23)
+
+- [x] Correct the two boundary cases: a seventh hexadecimal digit is ordinary identifier content after the six-digit escape, so the resulting identifier/unit is not the supported `width`/`dppx` token and the feature must be syntactically rejected by this evaluator.
+- [x] Keep the correction in the existing `TestCSSViewportRangeComparisonOperandOrder` table; no production-code change and no new test file.
+- [ ] Re-run focused and full local Go tests — awaiting user output. CI ignored.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
