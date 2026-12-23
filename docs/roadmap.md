@@ -15668,3 +15668,15 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 
 - Production evaluator unchanged: current shared range handling already supports `height`; this stage adds missing regression coverage.
 - [Stage 1760 record](development/1760-css-viewport-height-range-media-features.md)
+
+### Stage 1761 — CSS orientation keyword validation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover case-insensitive orientation feature and keyword values | Implemented | 100% implementation | Added uppercase and mixed-case cases to the existing viewport media test. |
+| Reject unsupported orientation values | Implemented | 100% implementation | Invalid values remain non-matching. |
+| Keep invalid/unavailable orientation false under negation | Implemented | 100% implementation | Covers feature-level `not` and missing viewport dimensions. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | User previously reported Stage 1760 full suite passed; this stage is new. |
+
+- Production implementation unchanged; this is a focused regression-coverage addition.
+- [Stage 1761 record](development/1761-css-orientation-keyword-validation.md)
