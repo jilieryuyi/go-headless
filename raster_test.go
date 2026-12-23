@@ -4276,6 +4276,47 @@ func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(
 	}
 }
 
+func TestRasterizeBorderCornerTriangleIsInvariantToVertexOrder(t *testing.T) {
+	triangle := [3]PaintPoint{
+		{X: 0.25, Y: 0.5},
+		{X: 4.75, Y: 0.75},
+		{X: 1.25, Y: 4.5},
+	}
+	permutations := [][3]int{
+		{0, 1, 2},
+		{0, 2, 1},
+		{1, 0, 2},
+		{1, 2, 0},
+		{2, 0, 1},
+		{2, 1, 0},
+	}
+	var reference *image.RGBA
+	for _, order := range permutations {
+		ordered := [3]PaintPoint{
+			triangle[order[0]], triangle[order[1]], triangle[order[2]],
+		}
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: 6, Height: 6},
+			Items: []PaintCommand{{
+				Kind: PaintBorder,
+				Rect: Rect{Width: 5, Height: 5},
+				BorderTriangle: ordered,
+				Color: "rgba(220, 40, 80, 0.6)",
+			}},
+		})
+		if err != nil {
+			t.Fatalf("vertex order %v: %v", order, err)
+		}
+		if reference == nil {
+			reference = img
+			continue
+		}
+		if !bytes.Equal(reference.Pix, img.Pix) {
+			t.Errorf("vertex order %v changed rasterized triangle coverage", order)
+		}
+	}
+}
+
 func TestRasterTrianglePixelIntersectionAreaIsStableAtLargeCoordinates(t *testing.T) {
 	const offset = float64(1 << 40)
 	triangle := [3]PaintPoint{
