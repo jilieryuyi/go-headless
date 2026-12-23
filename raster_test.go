@@ -8439,3 +8439,63 @@ func TestRasterExactClippedPolygonAreaConservesVertexAlignedGridPartitions(t *te
 	}
 }
 
+
+
+// TestRasterExactClippedPolygonAreaConservesBinadeBoundaryPartitions verifies that adjacent clips conserve area on both sides
+// of the 0.5 floating-point binade boundary, where the representable spacing changes.
+func TestRasterExactClippedPolygonAreaConservesBinadeBoundaryPartitions(t *testing.T) {
+	upper1 := math.Nextafter(0.5, math.Inf(1))
+	upper2 := math.Nextafter(upper1, math.Inf(1))
+	lower1 := math.Nextafter(0.5, math.Inf(-1))
+	lower2 := math.Nextafter(lower1, math.Inf(-1))
+	cases := []struct {
+		name       string
+		min, split float64
+		max        float64
+	}{
+		{name: "above binade boundary", min: 0.5, split: upper1, max: upper2},
+		{name: "below binade boundary", min: lower2, split: lower1, max: 0.5},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			polygon := []PaintPoint{
+				{X: tc.min, Y: tc.min},
+				{X: tc.max, Y: tc.min},
+				{X: tc.max, Y: tc.max},
+				{X: tc.min, Y: tc.max},
+			}
+			side := tc.max - tc.min
+			wantWhole := side * side
+			wantHalf := wantWhole / 2
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), polygon...)
+				if reverse {
+					for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+						points[left], points[right] = points[right], points[left]
+					}
+				}
+				whole := rasterExactClippedPolygonArea(points, nil)
+				if whole != wantWhole {
+					t.Errorf("reverse winding %v: whole area = %.17g, want %.17g", reverse, whole, wantWhole)
+				}
+				left := rasterExactClippedPolygonArea(points, []rasterExactClipPlane{
+					{axis: 0, boundary: tc.min, keepGreater: true},
+					{axis: 0, boundary: tc.split, keepGreater: false},
+				})
+				right := rasterExactClippedPolygonArea(points, []rasterExactClipPlane{
+					{axis: 0, boundary: tc.split, keepGreater: true},
+					{axis: 0, boundary: tc.max, keepGreater: false},
+				})
+				if left != wantHalf {
+					t.Errorf("reverse winding %v: left area = %.17g, want %.17g", reverse, left, wantHalf)
+				}
+				if right != wantHalf {
+					t.Errorf("reverse winding %v: right area = %.17g, want %.17g", reverse, right, wantHalf)
+				}
+				if left+right != whole {
+					t.Errorf("reverse winding %v: partition sum = %.17g, whole area = %.17g", reverse, left+right, whole)
+				}
+			}
+		})
+	}
+}
