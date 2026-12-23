@@ -11296,3 +11296,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Validation:** Pending user local full-suite retest.
+
+
+### Stage 1938 — CSS range equality rounding and finite resolution validation
+
+- [x] Replace symmetric aspect-ratio tolerance with compatibility equality based on established float64 rounding; adjacent decimal 1.3333333333333334 remains unequal to 4:3.
+- [x] Keep all aspect-ratio ordering operators on exact rational comparison.
+- [x] Explicitly reject exponent-overflow resolution operands in syntax validation while retaining underflowing finite non-zero values.
+- [ ] Await user local focused/full test result.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local retest; no Go tests run remotely.
