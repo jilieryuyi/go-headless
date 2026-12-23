@@ -926,6 +926,16 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			cache[plan.key] = ""
 			continue
 		}
+		// Different request URLs may redirect to the same canonical stylesheet.
+		// Reuse the canonical expansion rather than parsing it and traversing its
+		// nested imports again; the alias itself still had to be fetched to learn
+		// its redirect target.
+		if cached, ok := cache[finalKey]; ok {
+			cache[plan.key] = cached
+			expanded.WriteString(cached)
+			expanded.WriteString("\n")
+			continue
+		}
 		model, parseErr := processor.ParseStylesheet(ctx, string(loaded.Body), finalURL)
 		if parseErr != nil {
 			return "", fmt.Errorf("goheadless: parse CSS import %s: %w", finalURL.Redacted(), parseErr)
