@@ -582,8 +582,17 @@ func (p *Page) handleParserBlockingCheckpoint(
 	navigationSeq uint64,
 	processor StylesheetProcessor,
 	cssImportCache map[string]string,
-	cssImportSegmentsCache map[string][]cssStylesheetSource,
+	cssImportSegmentsCaches ...map[string][]cssStylesheetSource,
 ) error {
+	// Keep the source-segment cache optional for direct callers and older
+	// internal tests; navigation paths pass the shared cache explicitly.
+	var cssImportSegmentsCache map[string][]cssStylesheetSource
+	if len(cssImportSegmentsCaches) > 0 {
+		cssImportSegmentsCache = cssImportSegmentsCaches[0]
+	}
+	if cssImportSegmentsCache == nil {
+		cssImportSegmentsCache = make(map[string][]cssStylesheetSource)
+	}
 	if p == nil || candidate == nil || session == nil || session.document == nil {
 		return errors.New("goheadless: parser checkpoint handler is not initialized")
 	}
@@ -596,7 +605,6 @@ func (p *Page) handleParserBlockingCheckpoint(
 	if doc.parsedStyleSheets == nil { doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
 	if doc.externalStyleSheets == nil { doc.externalStyleSheets = make(map[*xhtml.Node]string) }
 	if cssImportCache == nil { cssImportCache = make(map[string]string) }
-	if cssImportSegmentsCache == nil { cssImportSegmentsCache = make(map[string][]cssStylesheetSource) }
 
 	// Inline style elements encountered before this parser pause participate in
 	// the cascade even though the parser has not built the remainder of the DOM.
