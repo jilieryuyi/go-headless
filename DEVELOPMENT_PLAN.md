@@ -16142,7 +16142,7 @@ Implementation progress: extends the exact rational intersection rounding regres
 - [x] Exercise both X and Y axes with positive, negative, and subnormal halfway intersections.
 - [x] Preserve both polygon windings and every cyclic starting vertex.
 - [x] Reuse the existing regression in raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: completes the paired half-plane coverage for the exact rational intersection conversion, ensuring the less-than/equal branch is tested alongside the already-covered greater-than/equal branch.
@@ -16173,7 +16173,7 @@ Implementation progress: generalizes boundary-degeneracy coverage from a single 
 - [x] Assert every resulting vertex remains inside the unit viewport.
 - [x] Reapply the full set of clipping planes and verify area remains unchanged.
 - [x] Keep the regression grouped in raster_test.go; no new test file or production change.
-- [ ] Await user-local verification against the corrected main revision: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification after synchronizing with origin/main: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds a composition-level invariant beyond single-plane correctness. The regression checks that left/right/top/bottom clipping order does not change the analytically expected area (0.875), and that a second full clipping pass is idempotent within a tight floating-point tolerance.
@@ -16183,7 +16183,7 @@ Implementation progress: adds a composition-level invariant beyond single-plane 
 - [x] Trace the reported Y-axis/keep-less failures to the regression fixture transform helper.
 - [x] Normalize the selected axis into X, then negate X for keep-less.
 - [x] Preserve the existing all-axis/all-half-plane cases in raster_test.go.
-- [ ] Await user-local verification against the corrected main revision: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification after synchronizing with origin/main: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: corrected the fixture transform after the first attempted fix introduced a second mistake. The helper swaps X/Y for axis 1 before applying the negative-side reflection, so the selected clipping coordinate is X after that swap for both axes. The prior change negated Y in the already-swapped representation and reproduced the reported failures; this correction restores the consistent transformed-coordinate rule. No production clipping code changed.
@@ -16193,7 +16193,7 @@ Implementation progress: corrected the fixture transform after the first attempt
 - [x] Re-evaluate the failing Y-axis/keep-less fixture against the axis-swap transform.
 - [x] Reflect the selected clipping coordinate after optional X/Y swapping: X for axis 0 and Y for axis 1.
 - [x] Keep all clipping directions and existing boundary/degenerate fixtures intact.
-- [ ] Await user-local verification against the corrected main revision: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification after synchronizing with origin/main: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the reported repeated failure was caused by the previous fix reflecting Y after the fixture had already swapped axes. The helper swaps coordinates only to map the canonical fixture onto the selected axis. After that swap, the selected clipping coordinate is Y for axis 1, so keep-less must reflect Y; axis 0 reflects X. This is a test-fixture correction only.
@@ -16205,7 +16205,7 @@ Implementation progress: the reported repeated failure was caused by the previou
 - [x] Exercise all 24 clipping-plane permutations at both the origin and the translated coordinate range.
 - [x] Compare normalized translated vertices exactly against origin results and calculate area relative to the translation origin to avoid catastrophic cancellation in the test oracle.
 - [x] Keep the regression grouped in raster_test.go; no new test file or production change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends clipping-order and area invariance coverage from unit-scale coordinates to a large translated coordinate frame. The local-origin area calculation deliberately avoids subtracting large nearly equal shoelace products, so the test measures clipping accuracy rather than instability in its own oracle.
@@ -16215,7 +16215,7 @@ Implementation progress: extends clipping-order and area invariance coverage fro
 - [x] Re-trace the reported axis-1/keep-less failures from the actual fixture coordinate mapping.
 - [x] Reflect X for axis 0 and Y for axis 1 after the optional coordinate swap.
 - [x] Preserve all boundary, winding, and degenerate polygon assertions in raster_test.go.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the prior transform incorrectly reflected X unconditionally. For axis 1, the optional swap maps the canonical fixture's X clipping coordinate onto Y; the keep-less fixture must therefore reflect Y, not X. The production clipping algorithm is unchanged. The new large-translation/order regression from Stage 2278 remains awaiting verification as part of the full suite.
@@ -16225,7 +16225,20 @@ Implementation progress: the prior transform incorrectly reflected X uncondition
 - [x] Inspect the current main-branch fixture transform and the reported failing output.
 - [x] Confirm the current main implementation swaps X/Y, then reflects Y for axis 1; the reported negative-X vertices correspond to the earlier unconditional-X reflection instead.
 - [x] Preserve the corrected fixture implementation from commit b7037d984f7a2a8b1025ca1fe5b89bac13b9497f; no further code change is justified by output that does not match that revision.
-- [ ] User to synchronize local checkout with origin/main and rerun the full suite.
+- [x] User synchronized local checkout with origin/main and confirmed the full suite passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: the latest report's output for axis-1/keep-less is mathematically the result of reflecting X after the axis swap, while the current main fixture reflects Y and should produce the corresponding positive-X / non-positive-Y polygon. This indicates the test was executed against a checkout older than the latest fixture correction. Avoided another speculative transform edit; awaiting confirmation from the synchronized revision.
+
+
+## Stage 2281 — Preserve near-apex triangle sliver area at signed large coordinates (2026-12-24)
+
+- [x] Extend the existing near-apex sliver regression with a positive translation at 2^40.
+- [x] Add the mirrored negative translation at -2^40.
+- [x] Choose a represented triangle height of 0.015625 (64 ULPs at this magnitude) and retain the top one-eighth cap area oracle.
+- [x] Check both windings and ensure a clip immediately above the apex retains zero area.
+- [x] Keep all cases grouped in raster_test.go; no new test file or production change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: broadens near-apex stability coverage from 1e9 coordinates to signed 2^40 translations. The test derives its expected area from the actually represented vertex coordinates, so it checks preservation of a valid sliver rather than assuming the requested decimal height survived floating-point representation.
