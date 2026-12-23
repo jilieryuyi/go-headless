@@ -8654,7 +8654,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Make chained integer display-feature range validation check only supported operators and valid integer bounds.
 - [x] Keep actual comparison evaluation in `cssViewportFeatureMatches`, so a valid non-matching condition remains eligible for feature-level or query-level negation.
 - [x] Add regression coverage for color depth, monochrome, forward/reversed/chained ranges, invalid bounds, and `not (...)` behavior in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Root cause: `cssViewportFeatureCanEvaluate` compared actual display values while checking syntax. Negation uses this function to distinguish invalid syntax from valid false conditions; combining the two incorrectly suppressed valid negated queries.
 - Direct `main`; ignore all CI results.
 
@@ -8662,6 +8662,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportDisplayFeatureRangeNegation$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1788 — CSS nav-controls media feature (2026-12-23)
+
+- [x] Recognize the discrete `nav-controls` media feature and its `none` / `back` values.
+- [x] Support its specified boolean-context syntax and feature-level negation.
+- [x] Model the headless renderer as `nav-controls: none`: it exposes no visible browser chrome or discoverable browser back button.
+- [x] Add direct validation/matching, case-insensitivity, invalid-value, stylesheet integration, and `not` regression coverage in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Compatibility note: this is a deterministic user-agent UI capability, not the page's navigation history API; the renderer does not model visible browser navigation controls.
+- Specification: Media Queries Level 5, §7.4 defines `nav-controls` values `none` and `back`, including boolean-context use.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNavControlsMediaFeature$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
