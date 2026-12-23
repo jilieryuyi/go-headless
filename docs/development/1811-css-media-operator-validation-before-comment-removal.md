@@ -23,6 +23,7 @@ Removing comments first erased the lexical evidence needed to reject the malform
 - [x] Trace the comment-removal-before-validation regression.
 - [x] Add original-source operator-boundary validation, including nested groups.
 - [x] Replace the ineffective splitter-based guard with a dedicated lexical boundary pass after the failure reproduced.
+- [x] Apply the lexical boundary pass at the shared splitter boundary, including nested operator cases.
 - [x] Add regression coverage for a comment adjacent to nested `or`.
 - [ ] Verify focused and full local tests after the fix.
 - [x] Commit directly to `main`; CI ignored.
