@@ -7825,3 +7825,61 @@ func TestRasterExactClippedPolygonAreaConservesTwoAxisGridPartitions(t *testing.
 		})
 	}
 }
+
+// TestRasterExactClippedPolygonAreaIgnoresRedundantClipPlanes verifies
+// duplicate and nonrestrictive half-planes do not change an exact ULP-scale
+// clipped area, regardless of their placement in the clipping sequence.
+func TestRasterExactClippedPolygonAreaIgnoresRedundantClipPlanes(t *testing.T) {
+	ulp := 0.5 - math.Nextafter(0.5, 0)
+	for _, tc := range []struct {
+		name  string
+		steps float64
+	}{
+		{name: "one ulp", steps: 1},
+		{name: "eight ulps", steps: 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			delta := tc.steps * ulp
+			triangle := []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
+			xmin, xmax, ymin := 0.5-2*delta, 0.5, 0.5
+			base := []rasterExactClipPlane{
+				{axis: 0, boundary: xmin, keepGreater: true},
+				{axis: 1, boundary: ymin, keepGreater: true},
+				{axis: 0, boundary: xmax, keepGreater: false},
+			}
+			withRedundant := append([]rasterExactClipPlane(nil), base...)
+			withRedundant = append(withRedundant,
+				base[0], // duplicate lower X boundary
+				rasterExactClipPlane{axis: 0, boundary: xmin - 2*delta, keepGreater: true},
+				rasterExactClipPlane{axis: 1, boundary: ymin - 2*delta, keepGreater: true},
+				rasterExactClipPlane{axis: 0, boundary: xmax + 2*delta, keepGreater: false},
+				rasterExactClipPlane{axis: 1, boundary: ymin + 2*delta, keepGreater: false},
+			)
+			want := 2 * delta * delta
+			for _, reverse := range []bool{false, true} {
+				points := append([]PaintPoint(nil), triangle...)
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				baseline := rasterExactClippedPolygonArea(points, base)
+				got := rasterExactClippedPolygonArea(points, withRedundant)
+				if math.Abs(baseline-want) > want*1e-8 {
+					t.Errorf("reverse winding %v: baseline area = %.17g, want %.17g", reverse, baseline, want)
+				}
+				if math.Abs(got-baseline) > want*1e-8 {
+					t.Errorf("reverse winding %v: redundant-plane area = %.17g, baseline = %.17g", reverse, got, baseline)
+				}
+				// Reversing the complete sequence also checks that repeated
+				// and loose constraints remain harmless after later cuts.
+				reversedPlanes := append([]rasterExactClipPlane(nil), withRedundant...)
+				for left, right := 0, len(reversedPlanes)-1; left < right; left, right = left+1, right-1 {
+					reversedPlanes[left], reversedPlanes[right] = reversedPlanes[right], reversedPlanes[left]
+				}
+				reversedArea := rasterExactClippedPolygonArea(points, reversedPlanes)
+				if math.Abs(reversedArea-baseline) > want*1e-8 {
+					t.Errorf("reverse winding %v: reversed redundant-plane area = %.17g, baseline = %.17g", reverse, reversedArea, baseline)
+				}
+			}
+		})
+	}
+}
