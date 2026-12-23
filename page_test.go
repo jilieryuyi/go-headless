@@ -13031,7 +13031,7 @@ func TestNavigateResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects
 }
 
 func TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL(t *testing.T) {
-	var firstAliasHits, secondAliasHits, intermediateHits, finalHits atomic.Int32
+	var branchAHits, branchBHits, firstAliasHits, intermediateHits, finalHits atomic.Int32
 	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/assets/css/shared.css" {
 			http.NotFound(w, r)
@@ -13060,13 +13060,18 @@ func TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL(t *testing.T)
 			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
 		case "/root.css":
 			w.Header().Set("Content-Type", "text/css; charset=utf-8")
-			_, _ = w.Write([]byte(`@import url("/first.css"); @import url("/second.css");`))
+			_, _ = w.Write([]byte(`@import url("/branch-a.css"); @import url("/branch-b.css");`))
+		case "/branch-a.css":
+			branchAHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/first.css");`))
+		case "/branch-b.css":
+			branchBHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = fmt.Fprintf(w, `@import url("%s/assets/css/shared.css");`, finalServer.URL)
 		case "/first.css":
 			firstAliasHits.Add(1)
 			http.Redirect(w, r, intermediateServer.URL+"/hop.css", http.StatusFound)
-		case "/second.css":
-			secondAliasHits.Add(1)
-			http.Redirect(w, r, finalServer.URL+"/assets/css/shared.css", http.StatusFound)
 		default:
 			http.NotFound(w, r)
 		}
@@ -13085,22 +13090,25 @@ func TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL(t *testing.T)
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
 
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
-		t.Fatalf("Navigate with two aliases resolving to the same final CSS URL: %v", err)
+		t.Fatalf("Navigate with a multi-hop redirected import followed by a direct final-URL import in another branch: %v", err)
+	}
+	if got := branchAHits.Load(); got != 1 {
+		t.Fatalf("first branch stylesheet request count = %d, want 1", got)
+	}
+	if got := branchBHits.Load(); got != 1 {
+		t.Fatalf("second branch stylesheet request count = %d, want 1", got)
 	}
 	if got := firstAliasHits.Load(); got != 1 {
 		t.Fatalf("first redirect alias request count = %d, want 1", got)
-	}
-	if got := secondAliasHits.Load(); got != 1 {
-		t.Fatalf("second redirect alias request count = %d, want 1", got)
 	}
 	if got := intermediateHits.Load(); got != 1 {
 		t.Fatalf("intermediate redirect request count = %d, want 1", got)
 	}
 	if got := finalHits.Load(); got != 1 {
-		t.Fatalf("shared final stylesheet request count = %d, want 1 across both redirect chains", got)
+		t.Fatalf("shared final stylesheet request count = %d, want 1 after later branch reuses the final-URL cache entry", got)
 	}
 	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
-		t.Fatal("document did not commit after reusing the final stylesheet cache entry")
+		t.Fatal("document did not commit after reusing the final stylesheet cache entry across recursive branches")
 	}
 }
 
