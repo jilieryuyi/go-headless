@@ -132,7 +132,9 @@ func collectCSSRules(document *Document) []cssRule {
 			if parsed, ok := document.parsedStyleSheets[node]; ok {
 				for _, rule := range parsed {
 					rule.order += len(rules)
-					rule.sourceURL = cloneURL(baseURL)
+					if rule.sourceURL == nil {
+						rule.sourceURL = cloneURL(baseURL)
+					}
 					rules = append(rules, rule)
 				}
 			} else if source, ok := document.externalStyleSheets[node]; ok {
