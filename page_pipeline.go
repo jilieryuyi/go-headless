@@ -2290,8 +2290,11 @@ func cssViewportLength(raw string) (float64, bool) {
 	if numberEnd := cssViewportDimensionNumberEnd(raw); numberEnd > 0 && numberEnd < len(raw) {
 		unit := raw[numberEnd:]
 		if strings.IndexByte(unit, 92) >= 0 {
-			if decoded, valid := decodeCSSIdentifier(unit); valid {
-				raw = raw[:numberEnd] + strings.ToLower(decoded)
+			// The shared identifier decoder expects a delimiter after a terminal
+			// hexadecimal escape. Supply CSS whitespace explicitly, then discard
+			// the decoded delimiter so end-of-token escapes remain valid.
+			if decoded, valid := decodeCSSIdentifier(unit + " "); valid {
+				raw = raw[:numberEnd] + strings.ToLower(strings.TrimSpace(decoded))
 			}
 		}
 	}
