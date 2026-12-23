@@ -8917,7 +8917,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Apply the same directional behavior to reversed comparisons and chained comparisons; do not reject a chain merely because one bound is negative.
 - [x] Preserve colon equality and `max-resolution` behavior for negative values; preserve `min-resolution` matching against the positive 1dppx renderer baseline.
 - [x] Update existing `TestCSSViewportResolutionNegativeRange` expectations for dppx, dpi, dpcm, x, reversed comparisons, chained ranges, and `not` behavior; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Specification: CSS Media Queries Level 4 §2.4.3 and §4.1: https://www.w3.org/TR/mediaqueries-4/#mq-range-context
 - Direct `main`; ignore all CI results.
 
@@ -8925,5 +8925,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1804 — Feature-only `or` disjunctions in CSS media queries (2026-12-23)
+
+- [x] Recognize top-level `or` separators using the existing CSS-aware scanner, respecting parentheses, strings, escapes, and comments.
+- [x] Evaluate disjunctions of parenthesized media features as a logical OR; validate every operand before accepting a matching disjunct.
+- [x] Keep this implementation scoped to feature-only disjunctions; reject media-type mixtures and unparenthesized mixed `and`/`or` expressions rather than mis-evaluating them.
+- [x] Add regression cases for matching/non-matching disjunctions, comma-list composition, invalid feature operands, mixed operators, and media-type mixing to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: Media Queries Level 4 logical operators: https://www.w3.org/TR/mediaqueries-4/#mq-boolean-context
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
