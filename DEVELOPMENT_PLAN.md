@@ -16382,7 +16382,20 @@ Implementation progress: combines the uneven partition invariants from Stages 22
 - [x] Check exact intersection areas (1/4, 1/8, and 1/2) and an empty intersection.
 - [x] Exercise both triangle windings.
 - [x] Keep the regression grouped in raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends Stage 2284's pixel/clip composition tests beyond clips contained inside the pixel. The cases force the external rectangle to cross the pixel boundary on multiple sides, verifying that the effective intersection is bounded by both the pixel square and the clip rectangle before triangle area is measured. Regression-only change; production behavior is unchanged.
+
+
+## Stage 2293 — Verify clipped area at multi-edge pixel intersections (2026-12-24)
+
+- [x] Add external clip rectangles crossing two pixel edges at once.
+- [x] Cover a clip crossing the left and bottom edges while retaining a triangular portion.
+- [x] Check exact areas for corner intersections and a clip containing the entire pixel.
+- [x] Exercise both triangle windings.
+- [x] Keep the regression grouped in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: follows Stage 2292 by checking nontrivial clip/pixel intersections where the clip extends outside two pixel edges and the surviving portion is not simply the full overlap rectangle. The left/bottom case retains a right-triangle region of area 1/8; the other cases cover a 1/4 corner square, a 1/8 opposite corner triangle, and the complete pixel area. Both vertex windings are checked. Regression-only change; production behavior is unchanged.
