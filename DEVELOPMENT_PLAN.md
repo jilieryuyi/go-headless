@@ -12366,3 +12366,10 @@ git pull origin main
 go test . -run '^(TestParseRasterColorOKLabOKLCH|TestParseRasterColorRejectsMalformedOKLabOKLCH)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2010 — HWB regression expectation correction
+
+- [x] Correct half-turn HWB test expectation: 180 degrees is cyan (RGB 0, 255, 255), not blue; alpha remains 64.
+- [x] Keep implementation unchanged; the reported output matches the expected hue.
+- [ ] Await user-local full-suite verification.
+- [x] Work on main; ignore CI.
