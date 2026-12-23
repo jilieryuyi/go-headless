@@ -14985,10 +14985,10 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Correct the left-corner pixel assertion to compare against opaque CSS purple `#800080` rather than requiring red to exceed blue.
 - [x] Preserve the top-owned red-corner assertion and all four asymmetric border widths/colors.
 - [x] Reuse the existing `display_list_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 ## Stage 2178 — Prevent translucent overdraw on solid border corner diagonals (2026-12-23)
 
@@ -15007,6 +15007,17 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Preserve the existing pixel-center path for integer-aligned triangles to avoid changing established pixel-exact output.
 - [x] Scale premultiplied source channels and alpha by geometric coverage before source-over compositing.
 - [x] Add a fractional-edge alpha regression to the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2180 — Keep raster clip rectangles from expanding paint geometry (2026-12-23)
+
+- [x] Intersect a command's original paint rectangle with its optional clip rectangle before converting to pixel bounds.
+- [x] Preserve the clip as a narrowing constraint for both background and border commands, including caller-constructed display lists.
+- [x] Add grouped raster regressions verifying oversized clip rectangles cannot paint outside the original geometry.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
