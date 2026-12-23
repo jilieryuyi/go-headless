@@ -692,6 +692,29 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 	if !balanced { return false }
 		for _, clause := range clauses {
 			clause = strings.TrimSpace(clause)
+			// Media Queries Level 4 permits "or" between parenthesized
+			// media conditions. Keep this first implementation deliberately
+			// scoped to feature-only disjunctions; media-type queries and
+			// mixed unparenthesized and/or expressions remain invalid here.
+			orParts := splitCSSMediaOr(clause)
+			if len(orParts) > 1 {
+				valid, matches := true, false
+				for _, part := range orParts {
+					part = strings.TrimSpace(part)
+					if len(part) < 3 || part[0] != '(' || part[len(part)-1] != ')' ||
+						!cssViewportFeatureCanEvaluate(part, width, height) {
+						valid = false
+						break
+					}
+					if cssViewportFeatureMatches(part, width, height) {
+						matches = true
+					}
+				}
+				if valid && matches {
+					return true
+				}
+				continue
+			}
 			// Empty entries in a comma-separated media list are invalid
 			// queries, not the equivalent of an omitted media condition.
 			if clause == "" {
@@ -800,6 +823,13 @@ func splitCSSMediaList(raw string) ([]string, bool) {
 
 // splitCSSMediaAnd splits top-level "and" operators while ignoring CSS
 // strings, escapes, comments, and nested feature parentheses.
+
+// splitCSSMediaOr splits a feature-only disjunction at the top level.
+func splitCSSMediaOr(raw string) []string {
+	parts, _ := splitCSSMediaTopLevel(raw, "or")
+	return parts
+}
+
 func splitCSSMediaAnd(raw string) []string {
 	// Reuse the shared CSS-aware scanner. It preserves separators found before
 	// a malformed trailing group while reporting invalidity to strict callers.
@@ -867,8 +897,8 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 		matched := false
 		if separator == "," {
 			matched = ch == ','
-		} else if separator == "and" && i+3 <= len(raw) && raw[i:i+3] == "and" {
-			rightBoundary, validBoundary := cssMediaWhitespaceBoundaryAfter(raw, i+3)
+		} else if (separator == "and" || separator == "or") && i+len(separator) <= len(raw) && raw[i:i+len(separator)] == separator {
+			rightBoundary, validBoundary := cssMediaWhitespaceBoundaryAfter(raw, i+len(separator))
 			if !validBoundary {
 				return nil, false
 			}
