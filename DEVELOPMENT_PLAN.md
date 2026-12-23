@@ -15071,6 +15071,16 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Preserve the all-zero `ClipRect` as the existing no-clip sentinel.
 - [x] Reject non-finite clip coordinates/dimensions, negative dimensions, and right/bottom edge overflow before clip intersection can silently ignore malformed values.
 - [x] Add grouped invalid clip cases and an empty-clip compatibility regression to the existing `raster_test.go`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+## Stage 2186 — Honor zero-area solid border-corner clip rectangles (2026-12-23)
+
+- [x] Distinguish the all-zero no-clip sentinel from explicitly supplied zero-width or zero-height clips.
+- [x] Intersect every non-sentinel corner clip with the original paint rectangle, allowing zero-area clips to suppress all painting.
+- [x] Add grouped zero-width/zero-height pixel regressions to the existing `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
