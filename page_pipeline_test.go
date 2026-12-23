@@ -1861,6 +1861,43 @@ func TestCSSViewportDisplayModeMediaFeature(t *testing.T) {
 	}
 }
 
+func TestCSSViewportEnvironmentBlendingMediaFeature(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
+		{"(environment-blending: opaque)", true, true},
+		{"(ENVIRONMENT-BLENDING: OPAQUE)", true, true},
+		{"(environment-blending: additive)", true, false},
+		{"(environment-blending: subtractive)", true, false},
+		{"(environment-blending: invalid)", false, false},
+		{"(environment-blending)", false, false},
+		{"(min-environment-blending: opaque)", false, false},
+		{"(environment-blending = opaque)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.media, 800, 600); got != tc.match {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.match {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
+		}
+	}
+	for _, tc := range []struct { media string; want bool }{
+		{"not (environment-blending: additive)", true},
+		{"not (environment-blending: opaque)", false},
+		{"screen and (environment-blending: opaque)", true},
+		{"screen and (environment-blending: subtractive)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	for _, tc := range []struct {
 		media string
