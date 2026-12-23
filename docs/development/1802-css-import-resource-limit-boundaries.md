@@ -9,7 +9,7 @@ Verify that CSS import depth and count limits reject values beyond the configure
 - Extended the existing `TestNavigateCSSImportFailuresAndLimits` in `page_pipeline_test.go`.
 - Added a successful chain containing exactly `maxCSSImportDepth` imported stylesheets.
 - Added a successful stylesheet containing exactly `maxCSSImportCount` distinct imports.
-- Asserted the exact number of HTTP stylesheet requests for both boundary cases.
+- Asserted the exact number of HTTP stylesheet requests for both boundary cases. The maximum-depth case expects `maxCSSImportDepth + 1` total requests because its counter includes the initial top-level stylesheet plus the permitted nested imports.
 - Retained the existing over-limit failure cases; no new test file.
 
 ## Progress
