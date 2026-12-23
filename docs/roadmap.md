@@ -15655,3 +15655,16 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
 
 - [Stage 1759 record](development/1759-fix-aspect-ratio-range-test-expectation.md)
+
+
+### Stage 1760 — CSS viewport height range media features
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Cover direct and reversed `height` range comparisons | Implemented | 100% implementation | Added to the existing viewport range test table. |
+| Cover chained ranges in both operand orders | Implemented | 100% implementation | Exercises the shared range evaluator symmetrically with width. |
+| Cover units, invalid values, and missing height | Implemented | 100% implementation | Includes fail-closed behavior for unavailable dimensions. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- Production evaluator unchanged: current shared range handling already supports `height`; this stage adds missing regression coverage.
+- [Stage 1760 record](development/1760-css-viewport-height-range-media-features.md)
