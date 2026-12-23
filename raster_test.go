@@ -4870,3 +4870,26 @@ func TestRasterizeFractionalDashedBorderCompositesCoverageOverBackground(t *test
 		t.Fatalf("uncovered background pixel = %#v, want %#v", got, want)
 	}
 }
+
+func TestRasterizeFractionalClippedDashedBorderCompositesCoverageOverBackground(t *testing.T) {
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 4, Height: 3},
+		Items: []PaintCommand{
+			{Kind: PaintBackground, Rect: Rect{Width: 4, Height: 3}, Color: "blue"},
+			{Kind: PaintBorder, Rect: Rect{Y: 0.25, Width: 4, Height: 2},
+				ClipRect: Rect{X: 0.25, Y: 0.25, Width: 0.5, Height: 0.5},
+				BorderSide: "top", BorderStyle: "dashed", Color: "rgba(255, 0, 0, 0.5)"},
+		},
+	})
+	if err != nil { t.Fatal(err) }
+	// The fractional clip admits four of sixteen samples in pixel (0,0).
+	// Half-alpha red therefore contributes 32 premultiplied red units.
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 32, B: 223, A: 255}); got != want {
+		t.Fatalf("fractional clipped dashed composite = %#v, want %#v", got, want)
+	}
+	for _, point := range []image.Point{{X: 1, Y: 0}, {X: 0, Y: 1}, {X: 3, Y: 2}} {
+		if got, want := img.RGBAAt(point.X, point.Y), (color.RGBA{B: 255, A: 255}); got != want {
+			t.Errorf("pixel %v outside fractional clip = %#v, want untouched background %#v", point, got, want)
+		}
+	}
+}
