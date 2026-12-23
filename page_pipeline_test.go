@@ -12309,6 +12309,7 @@ func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 		{name: "conjunction requires whitespace before opening parenthesis", query: "screen and(min-width: 600px)", want: false},
 		{name: "comment does not replace whitespace after conjunction", query: "screen and/* comment */(min-width: 600px)", want: false},
 		{name: "disjunction requires whitespace before opening parenthesis", query: "((min-width: 600px) or(orientation: landscape))", want: false},
+		{name: "comment cannot replace disjunction whitespace", query: "((min-width: 600px) or/* comment */(orientation: landscape))", want: false},
 		{name: "negation requires whitespace before opening parenthesis", query: "not(screen and (min-width: 600px))", want: false},
 		{name: "unterminated comment rejects complete query", query: "screen, only/**/ print/*", want: false},
 		{name: "comment inside negative integer lower bound", query: "screen and (-1/* lower bound */ < color <= 8)", want: true},
