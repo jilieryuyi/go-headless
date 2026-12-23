@@ -14536,3 +14536,14 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Test-only correction; no production paint clipping behavior changed.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2140 follow-up — Sample parent paint outside the padding-box clip (2026-12-23)
+
+- [x] Correct the raster fixture so the parent has a visible 5px right border beyond its padding-box overflow clip.
+- [x] Sample a pixel inside that border, outside the descendant clip, instead of sampling the transparent pixel immediately beyond the parent's border box.
+- [x] Preserve the descendant clip geometry assertion and the blue-inside/red-outside raster checks.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Keep the regression in existing `display_list_test.go`; direct `main`; ignore CI results.
+
+Implementation progress: 100%; validation: pending user execution.
