@@ -13021,7 +13021,7 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 
 ### Stage 1938 — CSS range equality rounding and finite resolution validation
 
-- [x] Restore float64-rounded equality compatibility for aspect-ratio equality only; retain exact rational ordering.
+- [x] Use a narrowly bounded rational equality window for repeating aspect-ratio decimals; retain exact rational ordering and reject adjacent decimals.
 - [x] Reject resolution exponent overflow during syntax validation, including chained range operands; preserve tiny non-zero underflow cases.
 - [ ] Await user local test result.
 - [x] Ignore CI completely.
