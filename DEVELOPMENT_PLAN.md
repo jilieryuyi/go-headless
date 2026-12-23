@@ -13982,6 +13982,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Compare equivalent Cartesian and polar coordinates in all RGB output channels.
 - [x] Include quadrant transitions and hue wrap coverage through the complete rotation.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported full-suite Go test passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterPerceptualPolarCartesianHueEquivalence$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2107 — Perceptual hue unit and wrap equivalence (2026-12-23)
+
+- [x] Compare equivalent LCH and OKLCH hues expressed in degrees, gradians, radians, and turns.
+- [x] Cover positive hue wrapping beyond one revolution and equivalent negative angles.
+- [x] Verify output RGB channels remain within one 8-bit code value across equivalent representations.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
@@ -13989,6 +14007,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterPerceptualPolarCartesianHueEquivalence$' -count=1 -v
+go test . -run '^TestParseRasterPerceptualHueUnitEquivalence$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
