@@ -876,3 +876,31 @@ func TestParseRasterWideGamutTransferCurveBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterAdobeRGBGammaReferenceSamples checks the Adobe RGB (1998)
+// 563/256 decoding exponent against neutral reference samples. Neutral values
+// also exercise the conversion matrix without introducing gamut clipping.
+func TestParseRasterAdobeRGBGammaReferenceSamples(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  uint8
+	}{
+		{"10 percent", "color(a98-rgb 0.1 0.1 0.1)", 19},
+		{"25 percent", "color(a98-rgb 0.25 0.25 0.25)", 62},
+		{"50 percent", "color(a98-rgb 0.5 0.5 0.5)", 129},
+		{"75 percent", "color(a98-rgb 0.75 0.75 0.75)", 193},
+		{"99 percent", "color(a98-rgb 0.99 0.99 0.99)", 253},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got.R != tc.want || got.G != tc.want || got.B != tc.want || got.A != 255 {
+				t.Fatalf("parseRasterColor(%q) = %#v, want neutral {%d %d %d 255}", tc.input, got, tc.want, tc.want, tc.want)
+			}
+		})
+	}
+}
