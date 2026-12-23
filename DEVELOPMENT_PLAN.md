@@ -17323,7 +17323,21 @@ Implementation and validation complete: expands the degenerate-triangle matrix w
 - [x] Add a positive 2^500 translated diagonal expressed in local ULP increments, with on-line and adjacent-ULP off-line samples.
 - [x] Exercise all six vertex permutations and require every zero-area fixture to reject coverage.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation and validation complete: the grouped regression checks 72 permutation/sample combinations across subnormal, maximum-finite, and large translated ULP geometry. The user's subsequent full-suite feedback confirms it passes.
+
+
+## Stage 2362 — Verify top-left boundary ownership at extreme scales (2026-12-24)
+
+- [x] Mark Stage 2361 passed from the user's full-suite feedback.
+- [x] Add a triangle fixture using minimum-subnormal coordinate increments.
+- [x] Add a large translated triangle whose edges are expressed in local ULP increments near 2^500.
+- [x] Check the midpoint of each of the three edges and require inclusion exactly when that directed edge satisfies the top-left rule.
+- [x] Exercise all six vertex permutations, normalizing winding before checking ownership.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The new grouped regression checks 72 permutation/sample combinations across subnormal, maximum-finite, and large translated ULP geometry. Validation is pending; the user's previous passing run predates this new test.
+Implementation progress: 100% test implementation. The new regression covers 36 edge-midpoint decisions (two coordinate scales × six permutations × three edges), checking both included and excluded boundaries after winding normalization. Validation is pending.
