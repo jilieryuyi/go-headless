@@ -5887,3 +5887,79 @@ func TestRasterTriangleEdgeExactSignAtExtremeScale(t *testing.T) {
 	}
 }
 
+func TestClipRasterPolygonAxisKeepsRepeatedExtremeClipsFinite(t *testing.T) {
+	const extent = 1e308
+	const boundary = 1e307
+	polygon := []PaintPoint{
+		{X: -extent, Y: -extent},
+		{X: extent, Y: -extent},
+		{X: extent, Y: extent},
+		{X: -extent, Y: extent},
+	}
+	clips := []struct {
+		axis        int
+		boundary    float64
+		keepGreater bool
+	}{
+		{axis: 0, boundary: -boundary, keepGreater: true},
+		{axis: 0, boundary: boundary, keepGreater: false},
+		{axis: 1, boundary: -boundary, keepGreater: true},
+		{axis: 1, boundary: boundary, keepGreater: false},
+	}
+	for _, clip := range clips {
+		polygon = clipRasterPolygonAxis(polygon, clip.axis, clip.boundary, clip.keepGreater)
+	}
+	if len(polygon) != 4 {
+		t.Fatalf("four-plane clipping produced %d vertices, want 4: %+v", len(polygon), polygon)
+	}
+	for i, point := range polygon {
+		if math.IsNaN(point.X) || math.IsInf(point.X, 0) ||
+			math.IsNaN(point.Y) || math.IsInf(point.Y, 0) {
+			t.Fatalf("clipping produced non-finite vertex %d: %+v", i, point)
+		}
+		if point.X < -boundary || point.X > boundary ||
+			point.Y < -boundary || point.Y > boundary {
+			t.Fatalf("vertex %d escaped clipping rectangle: %+v", i, point)
+		}
+		if point == polygon[(i+1)%len(polygon)] {
+			t.Fatalf("clipping produced adjacent duplicate vertices: %+v", polygon)
+		}
+	}
+	// Reapplying every plane must not move or duplicate an already clipped
+	// vertex, even when the original polygon crossed the planes at huge scales.
+	once := append([]PaintPoint(nil), polygon...)
+	for _, clip := range clips {
+		polygon = clipRasterPolygonAxis(polygon, clip.axis, clip.boundary, clip.keepGreater)
+	}
+	if len(polygon) != len(once) {
+		t.Fatalf("repeated clipping changed vertex count: once=%+v repeated=%+v", once, polygon)
+	}
+	for i := range once {
+		if polygon[i] != once[i] {
+			t.Fatalf("repeated clipping moved vertex %d: once=%+v repeated=%+v", i, once[i], polygon[i])
+		}
+	}
+}
+
+func TestClipRasterPolygonAxisPreservesSubnormalCrossing(t *testing.T) {
+	unit := math.SmallestNonzeroFloat64
+	polygon := []PaintPoint{
+		{X: -4 * unit, Y: -2 * unit},
+		{X: 4 * unit, Y: -2 * unit},
+		{X: 4 * unit, Y: 2 * unit},
+		{X: -4 * unit, Y: 2 * unit},
+	}
+	got := clipRasterPolygonAxis(polygon, 0, 0, true)
+	if len(got) != 4 {
+		t.Fatalf("subnormal clipping produced %d vertices, want 4: %+v", len(got), got)
+	}
+	for i, point := range got {
+		if point.X < 0 || math.IsNaN(point.Y) || math.IsInf(point.Y, 0) {
+			t.Fatalf("invalid subnormal clipped vertex %d: %+v", i, point)
+		}
+		if point == got[(i+1)%len(got)] {
+			t.Fatalf("subnormal clipping produced duplicate adjacent vertices: %+v", got)
+		}
+	}
+}
+
