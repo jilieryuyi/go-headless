@@ -16368,7 +16368,21 @@ Implementation progress: complements Stage 2289's uneven vertical partition with
 - [x] Cover origin and signed +2^40 / -2^40 translations.
 - [x] Exercise both triangle windings.
 - [x] Keep the regression grouped in raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: combines the uneven partition invariants from Stages 2289–2290 with the large-coordinate stability checks from Stage 2288. Each strip is translated together with the triangle and integer pixel origin, preserving the exact expected areas while checking both clipping axes and both windings.
+
+
+## Stage 2292 — Clip external rectangles that extend beyond pixel boundaries (2026-12-24)
+
+- [x] Cover an external clip extending beyond the pixel's left and top edges.
+- [x] Cover an external clip extending beyond the right and bottom edges.
+- [x] Cover a clip rectangle larger than the complete pixel.
+- [x] Check exact intersection areas (1/4, 1/8, and 1/2) and an empty intersection.
+- [x] Exercise both triangle windings.
+- [x] Keep the regression grouped in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends Stage 2284's pixel/clip composition tests beyond clips contained inside the pixel. The cases force the external rectangle to cross the pixel boundary on multiple sides, verifying that the effective intersection is bounded by both the pixel square and the clip rectangle before triangle area is measured. Regression-only change; production behavior is unchanged.
