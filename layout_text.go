@@ -9,7 +9,7 @@ import (
 )
 
 // LayoutWithTextShaper performs block layout and attaches measured text-line
-// geometry to text-only layout boxes. The caller supplies the font/shaping
+// geometry to eligible layout boxes. The caller supplies the font/shaping
 // backend; this package never estimates glyph widths.
 //
 // Inline text is grouped around represented block children. Leaf boxes also
@@ -180,9 +180,20 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 			continue
 		}
 		if isInlineLevelDisplay(display) {
-			// Atomic inline boxes are not yet placed into line geometry. Their
-			// textual descendants can still contribute text; replaced content
-			// itself remains unpainted.
+			if childBox := boxByNode[child]; childBox != nil {
+				// Atomic inline boxes have independent layout geometry. They are
+				// kept as a separate flow boundary until inline atomic placement
+				// is implemented; never duplicate their descendants as text here.
+				if err := flush(); err != nil {
+					return err
+				}
+				if insertedHeight != 0 {
+					shiftLayoutBoxY(childBox, insertedHeight)
+				}
+				previousBlock = childBox
+				blockChildIndex++
+				continue
+			}
 			pending = append(pending, collectLayoutBoxTextRuns(child, rules, cache)...)
 			continue
 		}
