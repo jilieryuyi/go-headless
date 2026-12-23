@@ -7133,7 +7133,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert the alias and redirect target are each requested exactly once; the recursive alias must be skipped before another request.
 - [x] Assert navigation commits successfully after cycle suppression.
 - [x] Keep the test in the existing `page_test.go`; no new test file.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1699 is locally verified.
 - Purpose: ensure recursive ancestor tracking includes both the originally requested import URL and the response's final URL after redirects.
 - Production audit: `expandStylesheetImports` adds both `plan.key` and `finalKey` to `nextAncestors`; the regression specifically exercises the requested-alias side of that pair.
 - Direct `main`; CI ignored.
@@ -7142,5 +7142,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateStopsCycleThroughRedirectedCSSImportAlias$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1700 — Resolve relative CSS imports against cross-origin redirect URLs (2026-12-23)
+
+- [x] Add a regression where an origin stylesheet imports a URL that redirects to a stylesheet hosted on a second origin.
+- [x] The redirected stylesheet imports `nested.css` relatively; assert it is fetched from the redirected stylesheet's directory and origin.
+- [x] Assert the original origin does not receive the relative nested request.
+- [x] Assert navigation commits after resolving the cross-origin nested stylesheet.
+- [x] Keep the test in the existing `page_test.go`; no new test file.
+- [ ] Await user local test verification.
+- Purpose: lock down the CSS URL base rule: relative imports in a redirected stylesheet resolve against the response's final URL, including a change of origin.
+- Production audit: `expandStylesheetImports` passes `finalURL` to `ParseStylesheet` and uses it as the recursive base URL.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
