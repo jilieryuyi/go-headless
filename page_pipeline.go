@@ -989,6 +989,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "browser" || value == "minimal-ui" || value == "standalone" || value == "fullscreen" || value == "window-controls-overlay"
 		case "environment-blending":
 			return value == "opaque" || value == "additive" || value == "subtractive"
+		case "device-posture":
+			return value == "continuous" || value == "folded"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1197,6 +1199,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// additive and subtractive environment blending are not available.
 		if name == "environment-blending" {
 			return value == "opaque"
+		}
+		// No foldable display or posture sensor is modeled. The default
+		// continuous posture is used for this conventional viewport.
+		if name == "device-posture" {
+			return value == "continuous"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
 			return value == "none"
