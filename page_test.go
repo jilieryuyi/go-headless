@@ -13103,3 +13103,67 @@ func TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL(t *testing.T)
 		t.Fatal("document did not commit after reusing the final stylesheet cache entry")
 	}
 }
+
+func TestNavigateResolvesNestedCSSImportsFromRedirectedQueryURL(t *testing.T) {
+	var redirectedHits, nestedHits, leafHits atomic.Int32
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch {
+		case r.URL.Path == "/assets/css/main.css" && r.URL.Query().Get("version") == "42":
+			redirectedHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("nested.css?theme=dark");`))
+		case r.URL.Path == "/assets/css/nested.css" && r.URL.Query().Get("theme") == "dark":
+			nestedHits.Add(1)
+			_, _ = w.Write([]byte(`@import url("leaf.css");`))
+		case r.URL.Path == "/assets/css/leaf.css" && r.URL.RawQuery == "":
+			leafHits.Add(1)
+			_, _ = w.Write([]byte("p { color: green; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer finalServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = w.Write([]byte(`@import url("/redirect.css");`))
+		case "/redirect.css":
+			http.Redirect(w, r, finalServer.URL+"/assets/css/main.css?version=42", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+
+	if err := page.Navigate(context.Background(), originServer.URL+"/"); err != nil {
+		t.Fatalf("Navigate with a redirected stylesheet URL containing a query: %v", err)
+	}
+	if got := redirectedHits.Load(); got != 1 {
+		t.Fatalf("redirected stylesheet request count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Fatalf("relative nested stylesheet request count = %d, want 1", got)
+	}
+	if got := leafHits.Load(); got != 1 {
+		t.Fatalf("relative leaf stylesheet request count = %d, want 1", got)
+	}
+	if got := page.Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("document did not commit after resolving relative imports from a query-bearing redirect URL")
+	}
+}
