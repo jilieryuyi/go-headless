@@ -841,7 +841,6 @@ func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
 		return false
 	}
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
-	body = cssViewportDeviceFeatureAlias(body)
 	feature := ""
 	if name, _, ok := strings.Cut(body, ":"); ok {
 		feature = strings.TrimSpace(name)
@@ -852,10 +851,15 @@ func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
 			feature = fields[0]
 		case 3:
 			if isCSSViewportComparisonOperator(fields[1]) {
-				if fields[0] == "width" || fields[0] == "height" || fields[0] == "aspect-ratio" {
-					feature = fields[0]
-				} else {
-					feature = fields[2]
+				// Range expressions may put the feature on either side of
+				// the comparison operator. Normalize legacy aliases before
+				// deciding which operand names the feature.
+				left := cssViewportDeviceFeatureAlias(fields[0])
+				right := cssViewportDeviceFeatureAlias(fields[2])
+				if cssViewportRangeFeatureName(left) {
+					feature = left
+				} else if cssViewportRangeFeatureName(right) {
+					feature = right
 				}
 			}
 		case 5:
@@ -877,9 +881,21 @@ func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
 	}
 }
 
-// isCSSMediaType reports whether a media type is standardized or retained as
-// a legacy alias. Legacy types are valid query syntax even when this renderer
-// does not target their output medium.
+// cssViewportRangeFeatureName identifies range features independently from
+// their operand values so reversed comparisons resolve the feature correctly.
+func cssViewportRangeFeatureName(name string) bool {
+	switch cssViewportDeviceFeatureAlias(name) {
+	case "width", "min-width", "max-width",
+		"height", "min-height", "max-height",
+		"aspect-ratio", "min-aspect-ratio", "max-aspect-ratio",
+		"resolution", "min-resolution", "max-resolution":
+		return true
+	default:
+		_, _, ok := cssViewportDisplayFeatureName(name)
+		return ok
+	}
+}
+
 func isCSSMediaType(mediaType string) bool {
 	switch mediaType {
 	case "all", "screen", "print", "speech",
