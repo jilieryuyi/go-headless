@@ -2688,3 +2688,39 @@ func TestParseRasterXYZColorSpacesReferencePrimaries(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZColorSpacesPercentChannelsMatchNormalizedValues verifies
+// that CSS percentages in XYZ channels are normalized to the same 0..1 scale
+// as numeric components, including extended-range and D50 white-point values.
+func TestParseRasterXYZColorSpacesPercentChannelsMatchNormalizedValues(t *testing.T) {
+	cases := []struct {
+		name       string
+		space      string
+		numeric    string
+		percentage string
+	}{
+		{"d65-mixed", "xyz", "0.4124564 0.2126729 0.0193339", "41.24564% 21.26729% 1.93339%"},
+		{"d65-white", "xyz-d65", "0.95047 1 1.08883", "95.047% 100% 108.883%"},
+		{"d50-mixed", "xyz-d50", "0.4360747 0.2225045 0.0139322", "43.60747% 22.25045% 1.39322%"},
+		{"d50-white", "xyz-d50", "0.96422 1 0.82521", "96.422% 100% 82.521%"},
+		{"negative-extended", "xyz-d65", "-0.1 0.25 -0.5", "-10% 25% -50%"},
+		{"positive-extended", "xyz-d50", "1.5 0.25 2", "150% 25% 200%"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			numericInput := "color(" + tc.space + " " + tc.numeric + ")"
+			percentageInput := "color(" + tc.space + " " + tc.percentage + ")"
+			numeric, err := parseRasterColor(numericInput)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", numericInput, err)
+			}
+			percentage, err := parseRasterColor(percentageInput)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", percentageInput, err)
+			}
+			if percentage != numeric {
+				t.Errorf("percentage conversion = %#v, want numeric equivalent %#v", percentage, numeric)
+			}
+		})
+	}
+}
