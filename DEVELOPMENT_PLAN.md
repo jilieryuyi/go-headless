@@ -9164,3 +9164,21 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1818 — Negative length operands in reversed CSS viewport ranges (2026-12-23)
+
+- [x] Add a dedicated signed-length parser for Media Queries Level 4 range operands; keep ordinary colon-form and feature-first length validation unchanged.
+- [x] Accept negative left-hand bounds in reversed width/height comparisons such as `(-1px < width)`.
+- [x] Apply the same range-bound parsing to chained width/height comparisons while preserving operator direction and viewport-dimension checks.
+- [x] Add direct regression coverage for reversed width/height comparisons and matching/non-matching chained ranges in the existing `page_pipeline_test.go`; no new test file.
+- [x] Commit implementation and regression tests directly to `main`.
+- [ ] Await user-local focused and full-suite verification; do not infer test success from the code changes.
+- Ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
