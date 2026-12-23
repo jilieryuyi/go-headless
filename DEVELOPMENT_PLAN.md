@@ -12852,6 +12852,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add Adobe RGB and ProPhoto RGB samples producing above-one linear sRGB components.
 - [x] Assert exact clipped output channels and alpha preservation.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-local full-suite validation passed. No Go tests were executed remotely.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterAdobeProPhotoGamutClipping$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2043 — XYZ D50/D65 gamut-clipping regressions (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2042.
+- [x] Add XYZ D65 samples producing negative and above-one linear sRGB components.
+- [x] Add XYZ D50 samples that exercise Bradford chromatic adaptation before gamut clipping.
+- [x] Assert exact clipped output channels and alpha preservation for both white-point paths.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -12859,6 +12878,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterAdobeProPhotoGamutClipping$' -count=1 -v
+go test . -run '^TestParseRasterXYZD50D65GamutClipping$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
