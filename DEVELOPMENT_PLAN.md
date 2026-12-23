@@ -14803,3 +14803,15 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2161 — Keep valid border widths when non-width shorthand tokens repeat (2026-12-23)
+
+- [x] Continue classifying each border shorthand component by its own grammar; repeated style/color tokens do not become width candidates.
+- [x] Preserve a unique valid width when style or color components repeat.
+- [x] Continue rejecting ambiguous shorthands containing multiple width candidates.
+- [x] Clarify the parent paint-order regression expectation for its explicitly declared blue border.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
