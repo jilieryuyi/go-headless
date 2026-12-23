@@ -13411,10 +13411,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add exact-output neutral samples immediately below, at, and above the linear-to-encoded sRGB breakpoint.
 - [x] Include a sample sufficiently above the breakpoint to verify the upper transfer segment advances the expected output byte.
 - [x] Keep tests grouped in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** Regression cases committed; user-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
