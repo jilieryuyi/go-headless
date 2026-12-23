@@ -5346,5 +5346,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Expected behavior:** At a zero-width or zero-height viewport, the descending comparison remains a numeric range comparison and evaluates true when zero lies strictly above the negative lower bound. Inclusive negative-zero boundaries must also preserve ordinary comparison semantics.
 - **Fix:** Add a narrow exemption for descending width/height chains whose two operators point downward and whose final length operand is negative. Reuse the existing generic chain evaluator.
 - **Regression coverage:** Extend `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go` with zero-width/zero-height strict and inclusive descending cases. No new test file.
+- **Validation:** User reports the full suite `go test ./... -count=1 -v -timeout 300s` passed. Verified.
+- **CI:** Ignored completely.
+
+### BF-213 — Zero-dimension descending viewport chains need alias and signed-zero regression coverage
+
+- **Gap:** The descending negative-lower-bound fix had direct width/height cases, but did not yet exercise all four min/max width/height aliases, escaped length units, or strict comparison against negative zero.
+- **Expected behavior:** Alias features resolve to their corresponding viewport dimension; escaped `rem` is decoded as a valid length unit; strict comparison excludes equality at negative zero while inclusive comparison includes it.
+- **Coverage:** Extend `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go` with zero-dimension alias cases, strict negative-zero cases, exponent-form zero, and an escaped `rem` bound. No production change or new test file.
 - **Validation:** Awaiting user-local focused/full Go test output.
 - **CI:** Ignored completely.
