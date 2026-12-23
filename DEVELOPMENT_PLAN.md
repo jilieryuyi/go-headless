@@ -6445,7 +6445,7 @@ go test ./... -count=1 -v -timeout 300s
 | Record Stage 1665 validation | Complete | 100% | User reports `go test ./... -count=1 -v -timeout 300s` passed. No repeat run. |
 | Audit concurrent Close on in-flight apply | Complete | 100% | Existing coverage checked one Close caller waiting for a completion apply, and separately checked concurrent Close callers waiting for cleanup. Combine these lifecycle conditions in the same regression to verify all Close callers observe the same completed shutdown boundary. |
 | Strengthen grouped in-flight apply regression | Implemented; validation pending | 100% implementation | Extended existing `TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply` in `page_test.go`: two concurrent Close callers now wait for the blocked apply; cleanup is asserted not to run early and to run exactly once before both Close calls return. No new test file or production change. |
-| Validate focused and full suite | Pending user local run | 0% validation | Repeat the strengthened test, run adjacent concurrent-close/completion-wake tests, then the full suite. |
+| Validate focused and full suite | Complete | 100% validation | User reports the full `go test ./... -count=1 -v -timeout 300s` suite passed after Stage 1666. No repeat run. |
 | Preserve repository workflow | Complete | 100% | Direct `main` changes; existing grouped test file; no CI inspection. |
 
 PowerShell verification:
