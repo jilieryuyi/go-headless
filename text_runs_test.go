@@ -53,10 +53,11 @@ func TestDocumentTextRunsIncludesVisibleBRAsHardBreak(t *testing.T) {
 		t.Fatal(err)
 	}
 	runs := doc.TextRuns()
-	if len(runs) != 3 {
-		t.Fatalf("text runs = %#v, want text, br, text", runs)
+	if len(runs) != 4 {
+		t.Fatalf("text runs = %#v, want text, br, text, text", runs)
 	}
-	if runs[0].Text != "before" || !runs[1].HardBreak || runs[1].Text != "" || runs[2].Text != "middleafter" {
+	if runs[0].Text != "before" || !runs[1].HardBreak || runs[1].Text != "" ||
+		runs[2].Text != "middle" || runs[3].Text != "after" {
 		t.Fatalf("unexpected text/break sequence: %#v", runs)
 	}
 }
