@@ -5237,3 +5237,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Files:** `page_pipeline.go`, existing `page_pipeline_test.go`; no new test file.
 - **Validation:** Awaiting user focused/full Go test output; no pass claimed.
 - **CI:** Ignored completely.
+
+
+### BF-202 — Escaped media type gained a false operator boundary through a comment
+
+- **Reported failure:** `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries/escaped_media_type_cannot_gain_operator_boundary_through_comment` failed at `page_pipeline_test.go:1782`: `splitCSSMediaTopLevel` returned `valid=false` instead of `true`.
+- **Input:** `s\\63 reen/**/and (min-width: 1px)`. The CSS hexadecimal escape's terminating whitespace belongs to the escaped identifier; removing the comment joins the following `and` spelling to that identifier, so it is not a logical operator.
+- **Fix:** In `cssMediaOperatorBoundariesValid`, explicitly consume an `and`/`or` spelling after one or more comments when the preceding unseparated identifier contains a CSS escape. This prevents the spelling from being reconsidered as a fresh operator token. Literal media-type checks and real whitespace boundaries remain separate.
+- **Regression coverage:** Extended the existing lexical-boundary table in `page_pipeline_test.go` with adjacent comments and a positive control containing real whitespace before the comment. No new test file.
+- **Validation:** Implementation and regression cases committed; local Go test execution is pending. Do not treat the fix as validated until `go test ./... -count=1 -v -timeout 300s` passes.
+- **CI:** Ignored completely.
