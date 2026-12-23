@@ -987,6 +987,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "none" || value == "scroll"
 		case "display-mode":
 			return value == "browser" || value == "minimal-ui" || value == "standalone" || value == "fullscreen" || value == "window-controls-overlay"
+		case "environment-blending":
+			return value == "opaque" || value == "additive" || value == "subtractive"
 		case "forced-colors":
 			return value == "none" || value == "active"
 		case "inverted-colors":
@@ -1190,6 +1192,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		// emulate installed-app, fullscreen, or browser-chrome display modes.
 		if name == "display-mode" {
 			return value == "browser"
+		}
+		// The renderer composites onto an ordinary opaque raster surface;
+		// additive and subtractive environment blending are not available.
+		if name == "environment-blending" {
+			return value == "opaque"
 		}
 		if name == "forced-colors" || name == "inverted-colors" {
 			return value == "none"
