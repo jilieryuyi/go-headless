@@ -58,3 +58,16 @@ func TestFontCmap4(t *testing.T) {
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
  for _,tc:=range []struct{r rune;want uint16}{{'A',9},{'B',0},{0xffff,0}}{got,err:=f.GlyphIndex(tc.r);if err!=nil||got!=tc.want{t.Fatalf("glyph %U=%d err=%v",tc.r,got,err)}}
 }
+
+func TestFontHorizontalMetrics(t *testing.T) {
+ head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[34:],2)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],3)
+ hmtx:=make([]byte,10);binary.BigEndian.PutUint16(hmtx,500);binary.BigEndian.PutUint16(hmtx[2:],10);binary.BigEndian.PutUint16(hmtx[4:],600);binary.BigEndian.PutUint16(hmtx[6:],20);binary.BigEndian.PutUint16(hmtx[8:],0xfffb)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ for _,tc:=range []struct{g uint16;a uint16;b int16}{{0,500,10},{1,600,20},{2,600,-5}}{a,b,err:=f.GlyphHorizontalMetrics(tc.g);if err!=nil||a!=tc.a||b!=tc.b{t.Fatalf("glyph %d: %d %d %v",tc.g,a,b,err)}}
+ if _,_,err:=f.GlyphHorizontalMetrics(3);err==nil{t.Fatal("accepted invalid glyph")}
+}
