@@ -11629,34 +11629,36 @@ func TestRasterTopLeftSharedOwnershipIsInvariantToSignedZero(t *testing.T) {
 		aSecond := PaintPoint{X: 0, Y: zero(mask&8 != 0)}
 		first := [3]PaintPoint{aFirst, bFirst, {X: 2, Y: 2}}
 		second := [3]PaintPoint{bSecond, aSecond, {X: 2, Y: -2}}
-		sample := PaintPoint{X: 1 + float64(mask%3), Y: zero(mask&16 != 0)}
-		t.Run(fmt.Sprintf("zero-sign-mask-%02d", mask), func(t *testing.T) {
-			for firstPermutation, firstOrder := range permutations {
-				for secondPermutation, secondOrder := range permutations {
-					triangles := [2][3]PaintPoint{first, second}
-					orders := [2][3]int{firstOrder, secondOrder}
-					owners := 0
-					for triangleIndex := 0; triangleIndex < len(triangles); triangleIndex++ {
-						triangle := triangles[triangleIndex]
-						order := orders[triangleIndex]
-						a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
-						orientation := rasterTriangleEdge(a, b, c.X, c.Y)
-						if orientation == 0 || math.IsNaN(orientation) {
-							t.Fatalf("degenerate signed-zero fixture: %+v", triangle)
+		for sampleIndex := 0; sampleIndex < 3; sampleIndex++ {
+			sample := PaintPoint{X: 1 + float64(sampleIndex), Y: zero(mask&16 != 0)}
+			t.Run(fmt.Sprintf("zero-sign-mask-%02d/sample-%d", mask, sampleIndex), func(t *testing.T) {
+				for firstPermutation, firstOrder := range permutations {
+					for secondPermutation, secondOrder := range permutations {
+						triangles := [2][3]PaintPoint{first, second}
+						orders := [2][3]int{firstOrder, secondOrder}
+						owners := 0
+						for triangleIndex := 0; triangleIndex < len(triangles); triangleIndex++ {
+							triangle := triangles[triangleIndex]
+							order := orders[triangleIndex]
+							a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+							orientation := rasterTriangleEdge(a, b, c.X, c.Y)
+							if orientation == 0 || math.IsNaN(orientation) {
+								t.Fatalf("degenerate signed-zero fixture: %+v", triangle)
+							}
+							if orientation < 0 {
+								b, c = c, b
+							}
+							if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+								owners++
+							}
 						}
-						if orientation < 0 {
-							b, c = c, b
+						if owners != 1 {
+							t.Errorf("vertex permutations %d/%d, sample %+v: owners=%d, want exactly one",
+								firstPermutation, secondPermutation, sample, owners)
 						}
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
-							owners++
-						}
-					}
-					if owners != 1 {
-						t.Errorf("vertex permutations %d/%d, sample %+v: owners=%d, want exactly one",
-							firstPermutation, secondPermutation, sample, owners)
 					}
 				}
-			}
-		})
+			})
+		}
 	}
 }
