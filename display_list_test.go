@@ -782,13 +782,13 @@ html,body{margin:0}
 		}
 	}
 	if background == nil || imageCommand == nil { t.Fatalf("background commands missing: %+v", list.Items) }
-	if got, want := background.ClipRect, (Rect{X: 0, Y: 0, Width: 28, Height: 18}); got != want {
+	if got, want := background.ClipRect, (Rect{X: 2, Y: 2, Width: 28, Height: 18}); got != want {
 		t.Fatalf("background color clip = %+v, want padding box %+v", got, want)
 	}
 	if got, want := imageCommand.Rect, (Rect{X: 6, Y: 6, Width: 20, Height: 10}); got != want {
 		t.Fatalf("background image positioning area = %+v, want content box %+v", got, want)
 	}
-	if got, want := imageCommand.ClipRect, (Rect{X: 0, Y: 0, Width: 28, Height: 18}); got != want {
+	if got, want := imageCommand.ClipRect, (Rect{X: 2, Y: 2, Width: 28, Height: 18}); got != want {
 		t.Fatalf("background image clip = %+v, want padding box %+v", got, want)
 	}
 }
