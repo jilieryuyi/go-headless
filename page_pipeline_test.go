@@ -5,6 +5,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"io"
 	"math"
 	"mime/multipart"
@@ -13366,4 +13369,40 @@ func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestNavigateDecodesAndPaintsLoadedBlockImage(t *testing.T) {
+	var imageData bytes.Buffer
+	source := image.NewRGBA(image.Rect(0,0,2,1))
+	source.Set(0,0,color.RGBA{R:255,A:255})
+	source.Set(1,0,color.RGBA{G:255,A:255})
+	if err := png.Encode(&imageData, source); err != nil { t.Fatal(err) }
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type","text/html")
+			_, _ = w.Write([]byte("<html><head><style>html,body{margin:0} img{display:block;width:2px;height:1px;margin:0}</style></head><body><img id='photo' src='/photo.png'></body></html>"))
+		case "/photo.png":
+			w.Header().Set("Content-Type","image/png")
+			_, _ = w.Write(imageData.Bytes())
+		default:
+			http.NotFound(w,r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New(WithViewport(4,2))
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil { t.Fatal(err) }
+	list, err := page.DisplayList()
+	if err != nil { t.Fatal(err) }
+	var found bool
+	for _, command := range list.Items { if command.Kind == PaintImage { found = true } }
+	if !found { t.Fatalf("navigation display list has no image paint command: %#v", list.Items) }
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+	if got := color.RGBAModel.Convert(pixels.At(0,0)).(color.RGBA); got.R != 255 || got.G != 0 { t.Fatalf("first image pixel = %#v", got) }
+	if got := color.RGBAModel.Convert(pixels.At(1,0)).(color.RGBA); got.G != 255 || got.R != 0 { t.Fatalf("second image pixel = %#v", got) }
 }
