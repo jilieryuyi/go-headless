@@ -17337,7 +17337,20 @@ Implementation and validation complete: the grouped regression checks 72 permuta
 - [x] Check the midpoint of each of the three edges and require inclusion exactly when that directed edge satisfies the top-left rule.
 - [x] Exercise all six vertex permutations, normalizing winding before checking ownership.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation and validation complete: the regression covers 36 edge-midpoint decisions (two coordinate scales × six permutations × three edges), checking both included and excluded boundaries after winding normalization. The user's subsequent full-suite feedback confirms it passes.
+
+
+## Stage 2363 — Enforce exactly-one ownership of shared edges at extreme scales (2026-12-24)
+
+- [x] Mark Stage 2362 passed from the user's full-suite feedback.
+- [x] Add adjacent-triangle square tessellations at minimum-subnormal and large translated ULP scales.
+- [x] Sample the midpoint of the shared diagonal and require exactly one triangle to own it.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles (36 permutation pairs per scale).
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The new regression covers 36 edge-midpoint decisions (two coordinate scales × six permutations × three edges), checking both included and excluded boundaries after winding normalization. Validation is pending.
+Implementation progress: 100% test implementation. The new regression checks 72 independent permutation pairs across two extreme coordinate scales, catching both cracks (zero owners) and double coverage (two owners) on the shared edge. Validation is pending.
