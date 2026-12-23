@@ -7114,7 +7114,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert the redirect alias and branch are each requested once, and the final stylesheet endpoint is hit only once (as the redirect target).
 - [x] Assert navigation commits after the final-URL cache entry is reused.
 - [x] Keep the regression in the existing `page_test.go`; no new test file.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1698 is locally verified.
 - Purpose: verify that successful redirect resolution populates the stylesheet cache under both the requested URL and final response URL, allowing later imports of the final URL to reuse the already-expanded source.
 - Production audit: `expandStylesheetImports` records the expanded source under `plan.key` and `finalKey`; this test covers reuse across a later recursive sibling branch.
 - Direct `main`; CI ignored.
@@ -7123,5 +7123,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateDeduplicatesRedirectedCSSImportByFinalURL$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1699 — Stop CSS cycles through redirected import aliases (2026-12-23)
+
+- [x] Add a regression where `/alias.css` redirects to `/nested.css`, and the redirected stylesheet imports `/alias.css` again.
+- [x] Assert the alias and redirect target are each requested exactly once; the recursive alias must be skipped before another request.
+- [x] Assert navigation commits successfully after cycle suppression.
+- [x] Keep the test in the existing `page_test.go`; no new test file.
+- [ ] Await user local test verification.
+- Purpose: ensure recursive ancestor tracking includes both the originally requested import URL and the response's final URL after redirects.
+- Production audit: `expandStylesheetImports` adds both `plan.key` and `finalKey` to `nextAncestors`; the regression specifically exercises the requested-alias side of that pair.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateStopsCycleThroughRedirectedCSSImportAlias$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
