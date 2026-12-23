@@ -13027,13 +13027,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reject empty, malformed, non-finite, and overflowing alpha tokens across all nine supported color spaces.
 - [x] Reject repeated slash separators and trailing alpha tokens.
 - [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression tests committed; user-local validation pending. CI intentionally ignored.
+**Validation:** Regression tests committed; user-local full-suite validation passed. CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionRejectsInvalidAlphaTokens$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2054 — CSS color() channel token validation (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2053.
+- [x] Add malformed channel-token rejection coverage for all three components in all nine supported color spaces.
+- [x] Cover non-finite and overflowing numbers, malformed percentages, unknown identifiers, unit-bearing tokens, hexadecimal floats, and underscore separators.
+- [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression tests committed; local Go tests were not run remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionRejectsInvalidChannelTokens$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
