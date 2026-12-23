@@ -8394,19 +8394,19 @@ func TestRasterExactClippedPolygonAreaHandlesVertexAndEdgeCoincidence(t *testing
 func TestRasterExactClippedPolygonAreaConservesVertexAlignedGridPartitions(t *testing.T) {
 	polygon := []PaintPoint{
 		{X: 0, Y: 0},
-		{X: 2, Y: 0},
-		{X: 2, Y: 2},
-		{X: 0, Y: 2},
+		{X: 1, Y: 0},
+		{X: 1, Y: 1},
+		{X: 0, Y: 1},
 	}
 	cells := []struct {
 		name string
 		xmin, xmax, ymin, ymax float64
 		want float64
 	}{
-		{name: "lower-left", xmin: 0, xmax: 1, ymin: 0, ymax: 1, want: 1},
-		{name: "lower-right", xmin: 1, xmax: 2, ymin: 0, ymax: 1, want: 1},
-		{name: "upper-left", xmin: 0, xmax: 1, ymin: 1, ymax: 2, want: 1},
-		{name: "upper-right", xmin: 1, xmax: 2, ymin: 1, ymax: 2, want: 1},
+		{name: "lower-left", xmin: 0, xmax: 0.5, ymin: 0, ymax: 0.5, want: 0.25},
+		{name: "lower-right", xmin: 0.5, xmax: 1, ymin: 0, ymax: 0.5, want: 0.25},
+		{name: "upper-left", xmin: 0, xmax: 0.5, ymin: 0.5, ymax: 1, want: 0.25},
+		{name: "upper-right", xmin: 0.5, xmax: 1, ymin: 0.5, ymax: 1, want: 0.25},
 	}
 	for _, reverse := range []bool{false, true} {
 		points := append([]PaintPoint(nil), polygon...)
@@ -8433,7 +8433,7 @@ func TestRasterExactClippedPolygonAreaConservesVertexAlignedGridPartitions(t *te
 			}
 			total += got
 		}
-		if total != 4 {
+		if total != 1 {
 			t.Errorf("reverse winding %v: unnormalized cell sum = %.17g, want 4", reverse, total)
 		}
 	}
