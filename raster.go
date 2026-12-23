@@ -95,7 +95,16 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
   }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   paintRect := c.Rect
-  if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 { paintRect = intersectPaintClip(paintRect, c.ClipRect) }
+  if c.Kind == PaintBorderCorner {
+   // An all-zero rectangle is the no-clip sentinel. Any other supplied
+   // rectangle is an active clip, including zero-area clips (which paint
+   // nothing after intersection).
+   if c.ClipRect != (Rect{}) {
+    paintRect = intersectPaintClip(paintRect, c.ClipRect)
+   }
+  } else if c.ClipRect.Width > 0 && c.ClipRect.Height > 0 {
+   paintRect = intersectPaintClip(paintRect, c.ClipRect)
+  }
   rect,ok:=rasterRect(paintRect,canvas.Bounds())
   if ok && col.A>0 {
    if c.Kind==PaintBorderCorner {
