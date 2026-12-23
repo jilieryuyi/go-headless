@@ -3825,3 +3825,37 @@ func TestRasterizeFractionalSolidBorderCornerUsesSubpixelCoverage(t *testing.T) 
 		t.Fatalf("fractional corner lower pixel = %#v, want %#v", got, want)
 	}
 }
+
+
+func TestRasterizeClipRectCannotExpandPaintGeometry(t *testing.T) {
+	for _, kind := range []PaintCommandKind{PaintBackground, PaintBorder} {
+		t.Run(string(kind), func(t *testing.T) {
+			command := PaintCommand{
+				Kind: kind,
+				Rect: Rect{X: 2, Y: 2, Width: 2, Height: 2},
+				ClipRect: Rect{X: 0, Y: 0, Width: 6, Height: 6},
+				Color: "red",
+				BorderStyle: "solid",
+			}
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 6, Height: 6},
+				Items: []PaintCommand{command},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for y := 0; y < 6; y++ {
+				for x := 0; x < 6; x++ {
+					inside := x >= 2 && x < 4 && y >= 2 && y < 4
+					got := img.RGBAAt(x, y)
+					if inside && got.A == 0 {
+						t.Errorf("paint geometry pixel (%d,%d) was clipped: %#v", x, y, got)
+					}
+					if !inside && got.A != 0 {
+						t.Errorf("clip expanded paint outside original rect at (%d,%d): %#v", x, y, got)
+					}
+				}
+			}
+		})
+	}
+}
