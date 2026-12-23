@@ -12309,6 +12309,21 @@ func TestCSSViewportRangeChainDirectionAcrossFeatureFamilies(t *testing.T) {
 		{name: "viewport segments ascending", feature: "(0 < horizontal-viewport-segments <= 2)", valid: true, want: true},
 		{name: "viewport segments descending", feature: "(2 >= horizontal-viewport-segments > 0)", valid: true, want: true},
 		{name: "viewport segments mixed direction", feature: "(2 > horizontal-viewport-segments < 0)", valid: false, want: false},
+		{name: "color depth inclusive exact value", feature: "(8 <= color <= 8)", valid: true, want: true},
+		{name: "color depth strict exact lower boundary", feature: "(8 < color < 9)", valid: true, want: false},
+		{name: "color depth strict exact upper boundary", feature: "(7 < color < 8)", valid: true, want: false},
+		{name: "color depth outside upper bound", feature: "(7 < color < 8)", valid: true, want: false},
+		{name: "color depth negative lower bound", feature: "(-1 < color <= 8)", valid: true, want: true},
+		{name: "monochrome zero inclusive chain", feature: "(-1 < monochrome <= 0)", valid: true, want: true},
+		{name: "monochrome zero strict chain", feature: "(-1 < monochrome < 0)", valid: true, want: false},
+		{name: "color index zero inclusive chain", feature: "(-1 <= color-index <= 0)", valid: true, want: true},
+		{name: "color index negative upper bound", feature: "(-2 < color-index < -1)", valid: true, want: false},
+		{name: "horizontal segments exact inclusive", feature: "(1 <= horizontal-viewport-segments <= 1)", valid: true, want: true},
+		{name: "horizontal segments strict exact", feature: "(1 < horizontal-viewport-segments < 2)", valid: true, want: false},
+		{name: "vertical segments descending inclusive", feature: "(2 >= vertical-viewport-segments >= 1)", valid: true, want: true},
+		{name: "vertical segments outside lower bound", feature: "(2 > vertical-viewport-segments > 1)", valid: true, want: false},
+		{name: "integer range fractional bound rejected", feature: "(0.5 < color < 9)", valid: false, want: false},
+		{name: "integer range exponent bound rejected", feature: "(1e2 < color < 200)", valid: false, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
