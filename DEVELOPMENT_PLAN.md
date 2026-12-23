@@ -10888,7 +10888,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover false, matching, and invalid disjunction items alongside later/earlier media types and independent disjunction list items.
 - [x] Assert that an invalid disjunction cannot leak a match and cannot suppress a separate valid list item.
 - [x] Keep all cases in `page_pipeline_test.go`; no new test file and no production code change.
-- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23; Stage 1918 is verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10896,5 +10896,22 @@ PowerShell verification:
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1919 — Expand CSS media-query lexical boundary regression coverage (2026-12-23)
+
+- [x] Extend the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table.
+- [x] Cover deeply nested strings, operators inside nested groups, comments adjacent to separators, escaped delimiters, comment-contained parentheses, unterminated comments, and escaped operator spellings.
+- [x] Keep tests grouped in `page_pipeline_test.go`; no new test file and no production change unless a case exposes a defect.
+- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
