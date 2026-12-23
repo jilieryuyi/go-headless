@@ -15548,7 +15548,7 @@ Implementation progress: viewport-edge clipping now has explicit triangle covera
 - [x] Add a triangle extending beyond the viewport's right and bottom edges.
 - [x] Assert an interior fully covered pixel, a partially covered edge pixel, and an outside-triangle pixel.
 - [x] Reuse `raster_test.go`; no new test file and no production code change.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: right/bottom viewport-edge clipping now has a dedicated coverage regression complementing Stage 2223; validation pending.
@@ -15560,7 +15560,7 @@ Implementation progress: right/bottom viewport-edge clipping now has a dedicated
 - [x] Enable the existing 4×4 subpixel coverage path when any triangle vertex lies outside the destination viewport, even if all triangle and clip coordinates are integers.
 - [x] Preserve the ordinary pixel-center path for integer-aligned triangles fully contained by the viewport.
 - [x] Keep the regression in the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: viewport-truncated integer triangles now use subpixel area coverage; implementation 100%, local validation pending.
@@ -15572,7 +15572,19 @@ Implementation progress: viewport-truncated integer triangles now use subpixel a
 - [x] Intersect the triangle with both the destination pixel and any active command clip before computing its area.
 - [x] Strengthen right/bottom and top/left viewport regressions to require exact half-pixel coverage (`RGBA{R:128, A:128}`), not merely nonzero alpha.
 - [x] Reuse existing `raster.go` and `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: exact geometric coverage implementation and regression expectations complete; local validation pending.
+
+
+## Stage 2227 — Combine viewport-truncated triangle coverage with fractional clipping (2026-12-24)
+
+- [x] Add a viewport-truncated integer triangle with a fractional ClipRect.
+- [x] Assert exact polygon-intersection coverage for a half-covered pixel, two eighth-covered pixels, and an excluded pixel.
+- [x] Exercise the combined pixel-rectangle and clip-rectangle intersection path introduced in Stage 2226.
+- [x] Reuse raster_test.go; no new test file and no production rasterizer change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: viewport and fractional clip intersection have a focused exact-coverage regression; local validation pending.
