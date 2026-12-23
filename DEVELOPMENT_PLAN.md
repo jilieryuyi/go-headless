@@ -10489,5 +10489,5 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Reject malformed `and` / `or` boundaries using the original query, including nested groups | Reworked; awaiting user test result (shared splitter now validates nested operators) | 95% | Added `cssMediaOperatorBoundariesValid` before comment stripping and extended the existing `page_pipeline_test.go` regression table. No new test file. See `docs/development/1811-css-media-operator-validation-before-comment-removal.md`. |
+| Reject malformed `and` / `or` boundaries using the original query, including nested groups and escaped/comment-separated identifiers | Reworked; awaiting user test result | 98% | Scanner now tracks previous non-comment bytes so escape terminators and comments inside identifiers do not create false operator boundaries; quote-state validation corrected. Regression coverage remains grouped in `page_pipeline_test.go`. No new test file. See `docs/development/1811-css-media-operator-validation-before-comment-removal.md`. |
 
