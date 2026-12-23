@@ -11502,3 +11502,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportRangeComparisonOperatorBoundaries)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1959 — Preserve negative lower-bound chains at zero dimensions (2026-12-23)
+
+- [x] Extend the zero-dimension availability-guard exemption to chained ranges whose middle operand is a viewport length feature and whose lower bound is negative.
+- [x] Preserve reversed comparisons such as `(-1px < height)` and chained comparisons such as `(-1px < width <= 0px)` at zero dimensions.
+- [x] Keep feature-first comparisons and unrelated feature forms behind the shared availability check.
+- [x] Reuse the existing reversed-negative-range and negative-lower-bound-chain tests; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Production fix committed; local verification pending.
+
+```powershell
+go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportRangeComparisonOperatorBoundaries)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
