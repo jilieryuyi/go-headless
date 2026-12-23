@@ -15140,3 +15140,11 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user confirmation.
+
+
+## Bugfix 2117 — Keep near-zero-area test geometry inside paint bounds
+
+- [x] Fix Stage 2190 test fixture: the third vertex exceeded the 4×4 paint rectangle, so validation rejected it before the area check.
+- [x] Use an interior near-collinear triangle with area below the rasterizer threshold.
+- [x] Preserve production bounds validation; no production code changes.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
