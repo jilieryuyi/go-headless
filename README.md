@@ -154,7 +154,7 @@ CGO_ENABLED=0 go test ./...
 CGO_ENABLED=0 go vet ./...
 ```
 
-See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/roadmap.md) for the architecture and staged plan.
+See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/roadmap.md) for the architecture and staged plan. For the product target, delivery sequence, MVP acceptance gates, and immediate priorities, see the [Browser MVP Delivery Plan](docs/browser-mvp-delivery-plan.md).
 
 ## Current layout subset
 
