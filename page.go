@@ -128,6 +128,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		cancelNavigation()
 		return errors.New("goheadless: page is closed")
 	}
+	// Recheck at the navigation-intent linearization point. The context may
+	// have been canceled after the preflight check but before acquiring navMu.
+	if err := ctx.Err(); err != nil {
+		p.navMu.Unlock()
+		cancelNavigation()
+		return fmt.Errorf("goheadless: navigation context canceled: %w", err)
+	}
 	previousCancel := p.navCancel
 	p.navSeq++
 	navigationSeq := p.navSeq
