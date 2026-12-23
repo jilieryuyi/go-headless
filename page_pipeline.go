@@ -726,7 +726,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			// whitespace that was already present before the comment.
 			continue
 		}
-		if ch == '"' || ch == '\\'' {
+		if ch == '"' || ch == '\'' {
 			quote = ch
 			previousWhitespace = false
 			previousNonCommentByte = ch
