@@ -10389,7 +10389,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Allow an opening parenthesis to delimit the right side of `and`/`or` without requiring synthetic whitespace.
 - [x] Keep identifier boundaries strict so merged media-type names such as `screenand` are not split into separate tokens.
 - [x] Add no-comment regression cases for adjacent parenthesis boundaries to the existing nested operator-precedence test.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] User-reported full local suite passed: `go test ./... -count=1 -v -timeout 300s`.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10406,8 +10406,8 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Track the previous significant non-comment byte in the media-query scanner, so a comment between `)` and `and`/`or` does not erase the left token boundary.
 - [x] Preserve strict identifier separation; comments are removed without synthesizing whitespace.
 - [x] Correct the media-list comma regression fixture to retain actual whitespace around the comment. The original `screen/*...*/and` input tokenizes as `screenand` and is correctly invalid.
-- [ ] Focused and full local Go test verification — awaiting user output.
-- Stage 1888/1889 parser validation remains pending until the full suite is rerun.
+- [x] User-reported full local suite passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Stage 1888/1889 parser validation confirmed by the user's full-suite pass.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10424,8 +10424,8 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a negative regression case for `screen/*, print */and ...`; removing the comment leaves `screenand`, not a separated media type and operator.
 - [x] Keep the positive comma-in-comment case to verify that the comma remains inside the comment and does not split the media list.
 - [x] No production change required: the scanner correctly requires token separation for a media type followed by `and`.
-- [ ] Focused and full local Go test verification — awaiting user output.
-- Important: the reported failing input differs from the corrected positive test currently committed on `main`; pull the latest commit before rerunning.
+- [x] User-reported full local suite passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-reported full local suite passed after syncing the corrected test fixture.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10434,5 +10434,25 @@ PowerShell verification:
 git pull origin main
 git log -1 --oneline
 go test . -run '^TestCSSViewportMediaListModifierCombinations$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1893 — Enforce whitespace after media-condition keywords (2026-12-23)
+
+- [x] Compare the media-condition token boundaries against the Media Queries Level 4 grammar and CSS Syntax tokenizer rules.
+- [x] Require actual CSS whitespace after `and`/`or` before a following parenthesis; a comment alone cannot turn `and(` or `or(` into a keyword followed by a parenthesized operand.
+- [x] Retain the valid token boundary where a closing parenthesis directly precedes `and`/`or`.
+- [x] Correct nested-condition regression fixtures so comments remain around operators but required whitespace after each keyword is present.
+- [x] Add negative cases for missing whitespace after `and`, `or`, and `not`, including a comment in place of whitespace.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- This tightens an over-permissive edge introduced by the earlier adjacent-parenthesis handling; no unrelated parser behavior is intended to change.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^(TestCSSViewportNestedMediaConditionOperatorPrecedence|TestCSSViewportMediaListModifierCombinations)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
