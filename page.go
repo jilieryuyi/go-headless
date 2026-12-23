@@ -422,6 +422,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		model.Order = styleOrder
 		model.Source = expandedSource
 		model.Inline = true
+		model.rules = cssRulesFromStylesheetSources(cssImportSegmentsCache[rootKey])
 		styleOrder++
 		candidate.stylesheets = append(candidate.stylesheets, model)
 		doc.parsedStyleSheets[node] = model.rules
