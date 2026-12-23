@@ -1657,9 +1657,19 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	// as a signed length instead of being mistaken for an invalid feature.
 	if len(rangeFields) == 3 && isCSSViewportComparisonOperator(rangeFields[1]) &&
 		cssViewportRangeLengthFeature(rangeFields[2]) && strings.HasPrefix(rangeFields[0], "-") {
-		actual, available := cssViewportRangeLengthFeatureValue(rangeFields[2], width, height)
+		// A zero-sized viewport is still a valid numeric width/height value
+		// for a range comparison. The general feature-value helper rejects
+		// zero for boolean/min/max feature handling, so read the dimension
+		// directly in this signed lower-bound path.
+		var actual float64
+		switch rangeFields[2] {
+		case "width", "min-width", "max-width":
+			actual = float64(width)
+		case "height", "min-height", "max-height":
+			actual = float64(height)
+		}
 		bound, valid := cssViewportRangeLength(rangeFields[0])
-		return available && valid && cssViewportCompare(bound, rangeFields[1], actual)
+		return valid && cssViewportCompare(bound, rangeFields[1], actual)
 	}
 	// A width/height media feature cannot be matched against a negative
 	// length bound. Reject the token before numeric conversion so sign
