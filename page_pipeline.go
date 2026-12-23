@@ -912,6 +912,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return false
 	}
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	// Range-type media features also support boolean context: a bare width
+	// or height feature is true when its computed viewport value is non-zero.
+	if body == "width" {
+		return width > 0
+	}
+	if body == "height" {
+		return height > 0
+	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		switch name {
@@ -970,6 +978,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
 	// Media feature names and keyword values are ASCII case-insensitive.
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	// Boolean context for range-type media features tests whether the
+	// corresponding viewport dimension is non-zero.
+	if body == "width" {
+		return width > 0
+	}
+	if body == "height" {
+		return height > 0
+	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		if name == "orientation" {
