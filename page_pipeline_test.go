@@ -12108,6 +12108,9 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 		{name: "escaped nested not rejects matching feature", query: "screen and (n\\6ft (min-width: 600px))", width: 800, height: 600, want: false},
 		{name: "escaped nested not accepts non-matching feature", query: "screen and (n\\6ft (min-width: 900px))", width: 800, height: 600, want: true},
 		{name: "escaped nested not rejects unavailable value", query: "screen and (n\\6ft (min-width: 600px))", width: 0, height: 600, want: false},
+		{name: "escaped boolean feature identifier", query: "screen and (\\77 idth)", width: 800, height: 600, want: true},
+		{name: "escaped colon feature identifier", query: "screen and (min-\\77 idth: 600px)", width: 800, height: 600, want: true},
+		{name: "escaped feature identifier preserves comparison", query: "screen and (min-\\77 idth: 900px)", width: 800, height: 600, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
