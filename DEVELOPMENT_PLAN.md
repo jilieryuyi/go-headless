@@ -11784,7 +11784,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support hue values in degrees, grads, radians, and turns, including negative and wrapped angles.
 - [x] Validate percentage saturation/lightness, finite hue values, and alpha ranges.
 - [x] Add grouped conversion and invalid-input regressions to existing `raster_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported subsequent full-suite run passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** HSL parser and grouped regression cases committed; local Go test execution remains pending.
@@ -11801,7 +11801,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Adjust the exact-rational compatibility threshold by a narrowly bounded guard so the reported decimal spelling is equal to 1dppx.
 - [x] Preserve rejection of the immediately farther lower value and the upper-side tolerance boundary.
 - [x] Add both reported value-first cases to the existing `TestCSSViewportRangeResolutionEquivalentUnitEquality` table in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported subsequent full-suite run passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Fix and regression cases committed. User-reported full-suite run exposed the regression; local execution is pending after this correction.
@@ -11816,7 +11816,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Correct the dpcm escaped-unit test fixture to encode the CSS escape as a Go string literal (`\\70`).
 - [x] Keep the regression in the existing `page_pipeline_test.go`; no additional test file.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported subsequent full-suite run passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Corrected the compile-blocking Go string escape. Local Go tests remain pending.
@@ -11834,7 +11834,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Treat modern `rgba()` as an alias accepting the same modern syntax, including omitted alpha.
 - [x] Preserve strict legacy comma-separated `rgb()`/ `rgba()` arity and reject mixed or malformed separators.
 - [x] Add valid and invalid syntax regressions to existing `raster_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported subsequent full-suite run passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Parser and grouped regressions committed. Local Go test execution remains pending.
@@ -13946,10 +13946,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Scale each sample across five linear-light intensity levels.
 - [x] Verify exact 8-bit active-channel values and zero inactive channels after D50-to-D65 conversion.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported subsequent full-suite run passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Scaled D50 XYZ secondary-primary regression coverage committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
@@ -13964,6 +13964,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Derive Lab L* and OKLab L from the sRGB transfer curve so each test input represents the same encoded gray value.
 - [x] Require each output channel to remain within one 8-bit code value and preserve opaque alpha.
 - [x] Reuse `raster_test.go`; no new test file and no production-code change.
+- [x] User reported subsequent full-suite run passed; mark local validation complete.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterPerceptualNeutralGrayQuantization$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2106 — Perceptual polar/cartesian hue equivalence (2026-12-23)
+
+- [x] Add a full 360-degree hue sweep at 15-degree intervals for LCH/Lab and OKLCH/OKLab.
+- [x] Compare equivalent Cartesian and polar coordinates in all RGB output channels.
+- [x] Include quadrant transitions and hue wrap coverage through the complete rotation.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change.
 - [ ] Await user-local focused and full-suite Go test verification.
 - [x] Work directly on `main`; ignore all CI results.
 
@@ -13971,6 +13989,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterPerceptualNeutralGrayQuantization$' -count=1 -v
+go test . -run '^TestParseRasterPerceptualPolarCartesianHueEquivalence$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
