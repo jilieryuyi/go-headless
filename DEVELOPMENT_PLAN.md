@@ -16805,7 +16805,7 @@ Implementation progress: adds a permutation-invariance regression for sequential
 - [x] Verify the exact rectangular intersection area for every order.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Fix duplicate test declaration found during user-local compilation: retain the pre-existing ULP-scale permutation test and remove the accidentally duplicated fixed-coordinate declaration.
 - [x] Direct main; ignore all CI results.
 
@@ -16824,3 +16824,16 @@ Implementation progress: complements the duplicate-constraint permutation case w
 
 Implementation progress: adds a focused idempotence regression ensuring that repeating an inclusive half-plane constraint cannot change the resulting clipped area. The test varies duplicate multiplicity and sequence placement while comparing every result with the exact rectangle intersection area.
 
+
+
+## Stage 2324 — Verify plane-order invariance for line-only intersections (2026-12-24)
+
+- [x] Add a rectangle whose opposing inclusive X constraints collapse the intersection to a vertical line segment.
+- [x] Exercise all 24 permutations of the four clipping planes.
+- [x] Assert the exact clipped area remains zero for every ordering.
+- [x] Check both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a degenerate-intersection counterpart to the positive-area permutation tests. The opposing X half-planes coincide at x=0.5, leaving only a vertical segment within the Y interval. All 4! plane orders must consistently produce zero area regardless of winding direction.
