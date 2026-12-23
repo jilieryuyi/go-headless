@@ -4619,9 +4619,9 @@ func TestRasterizeFractionalDottedBordersUseCircularDotCoverage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// With a 2px border, the dot radius is 1px. Of the 16 samples
-	// in pixel (0,0), 13 fall inside the circle centered at (1,1.25).
-	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 207, A: 207}); got != want {
+	// With a 2px border, the dot radius is 1px. Nine of the 16
+	// samples in pixel (0,0) fall inside the circle and border strip.
+	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 143, A: 143}); got != want {
 		t.Fatalf("fractional dotted circular coverage = %#v, want %#v", got, want)
 	}
 }
