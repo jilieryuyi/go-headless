@@ -7302,7 +7302,7 @@ go test . -run '^TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports$' 
 - [x] Add a nested relative import containing an encoded semicolon (%3B) and verify its escaped path is preserved.
 - [x] Assert both stylesheet requests occur exactly once and navigation commits.
 - [x] Keep the regression in the existing page_test.go; no new test file and no production change.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1707 is locally verified.
 - Purpose: extend percent-encoding coverage beyond spaces to reserved URL characters whose decoded forms have URL syntax meaning.
 - Production audit: URL reference resolution and resource fetching must retain the distinction between escaped path data and structural URL delimiters.
 - Direct main; CI ignored.
@@ -7311,4 +7311,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImportPaths$' -count=50 -v -timeout 180s
+```
+
+
+### Stage 1708 — Resolve query-only recursive CSS import references (2026-12-23)
+
+- [x] Add a navigation regression where a nested stylesheet imports a query-only reference (`?palette=warm`).
+- [x] Verify the query-only reference retains the current stylesheet path while replacing its previous query string.
+- [x] Verify the earlier relative import's query does not leak into the query-only child URL.
+- [x] Assert the main, nested, and query-only stylesheet resources are each fetched exactly once and navigation commits.
+- [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: protect RFC-style query-only reference resolution during recursive CSS import expansion.
+- Production audit: nested import resolution must retain the base path while replacing the base query with the reference query.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPath$' -count=50 -v -timeout 180s
 ```
