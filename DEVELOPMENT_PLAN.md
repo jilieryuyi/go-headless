@@ -9819,3 +9819,19 @@ go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=50 -v -timeout 
 go test ./... -count=1 -v -timeout 300s
 ```
 
+### Stage 1857 — Preserve rounded dpcm resolution equivalence (2026-12-23)
+
+- [x] Trace the reported regression to exact rational conversion rejecting a commonly rounded decimal representation of 1dppx: `37.7952755906dpcm`.
+- [x] Preserve a narrowly scoped conversion-equivalence tolerance for `dpcm`, while retaining exact decimal boundaries for `dppx`, `dpi`, and `x`.
+- [x] Apply the compatibility rule consistently to colon-form and MQ4 range comparisons through the shared exact comparator.
+- [x] Add positive and negative regression cases around the dpcm tolerance in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesViewportRangesAndUnits|TestCSSViewportResolutionNegativeRange)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
