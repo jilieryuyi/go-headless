@@ -10773,7 +10773,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the existing `TestCSSViewportResolutionNegativeRange` table with an escaped colon-form resolution feature name.
 - [x] Cover escaped resolution identifiers in ascending and descending chained range expressions.
 - [x] Cover escaped `dppx` dimension-unit decoding at both chained-range operands, including a hexadecimal escape whitespace terminator.
-- [x] Keep all cases in `page_pipeline_test.go`; no new test file and no production change unless regressions expose a parser defect.
+- [x] Keep all cases in `page_pipeline_test.go`; no new test file. The repeated failure exposed a production range-feature tokenization defect, so the parser was corrected in `page_pipeline.go`.
 - [x] Add escaped resolution and unit range-chain cases in the existing test table.
 - [x] Confirm the test fixtures contain one CSS escape introducer; the repeated failure is in production range-feature tokenization, not the Go raw strings.
 - [x] Fix chained-range feature decoding by extracting the identifier between comparison operators before whitespace tokenization, preserving hexadecimal-escape terminator whitespace.
