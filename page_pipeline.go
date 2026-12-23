@@ -840,6 +840,16 @@ func cssViewportMediaConditionCanEvaluate(raw string, width, height int) bool {
 		return false
 	}
 	inner := strings.TrimSpace(raw[1 : len(raw)-1])
+	// In MQ4 a nested media-condition may begin with one unary "not".
+	// It negates exactly one media-in-parens operand, not an arbitrary
+	// unparenthesized sequence.
+	fields := strings.Fields(inner)
+	if len(fields) > 0 && fields[0] == "not" {
+		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
+		return len(fields) >= 2 && len(operand) >= 3 &&
+			operand[0] == '(' && operand[len(operand)-1] == ')' &&
+			cssViewportMediaConditionCanEvaluate(operand, width, height)
+	}
 	orParts, orBalanced := splitCSSMediaTopLevel(inner, "or")
 	andParts, andBalanced := splitCSSMediaTopLevel(inner, "and")
 	if !orBalanced || !andBalanced || (len(orParts) > 1 && len(andParts) > 1) {
@@ -875,6 +885,11 @@ func cssViewportMediaConditionMatches(raw string, width, height int) bool {
 		return false
 	}
 	inner := strings.TrimSpace(raw[1 : len(raw)-1])
+	fields := strings.Fields(inner)
+	if len(fields) > 0 && fields[0] == "not" {
+		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
+		return !cssViewportMediaConditionMatches(operand, width, height)
+	}
 	orParts, _ := splitCSSMediaTopLevel(inner, "or")
 	if len(orParts) > 1 {
 		for _, part := range orParts {
