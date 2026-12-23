@@ -6199,3 +6199,26 @@ func TestRasterBorderCornerClipUsesHalfOpenVerticalPixelBounds(t *testing.T) {
 		}
 	}
 }
+
+
+// TestRasterTrianglePixelIntersectionAreaHonorsFractionalClipGeometry verifies
+// that geometric clipping preserves fractional area and rejects edge-only contact.
+func TestRasterTrianglePixelIntersectionAreaHonorsFractionalClipGeometry(t *testing.T) {
+	triangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 0, Y: 2}}
+
+	got := rasterTrianglePixelIntersectionArea(
+		triangle[0], triangle[1], triangle[2], 0, 0,
+		Rect{X: 0.25, Y: 0.25, Width: 0.5, Height: 0.5}, true,
+	)
+	if math.Abs(got-0.25) > 1e-12 {
+		t.Fatalf("fractional clip intersection area = %.16g, want 0.25", got)
+	}
+
+	got = rasterTrianglePixelIntersectionArea(
+		triangle[0], triangle[1], triangle[2], 0, 0,
+		Rect{X: 1, Y: 0, Width: 0.5, Height: 1}, true,
+	)
+	if got != 0 {
+		t.Fatalf("edge-only clip contact produced area %.16g, want 0", got)
+	}
+}
