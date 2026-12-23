@@ -11202,3 +11202,58 @@ func TestRasterTriangleEdgeExactSignAtOverflowAndSubnormalScales(t *testing.T) {
 	}
 }
 
+// TestRasterTriangleContainsTopLeftRejectsDegenerateTriangles verifies that
+// zero-area triangles never claim coverage, regardless of vertex ordering.
+func TestRasterTriangleContainsTopLeftRejectsDegenerateTriangles(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	fixtures := []struct {
+		name string
+		points [3]PaintPoint
+		samples []PaintPoint
+	}{
+		{
+			name: "horizontal-collinear",
+			points: [3]PaintPoint{{X: 0, Y: 2}, {X: 4, Y: 2}, {X: 8, Y: 2}},
+			samples: []PaintPoint{{X: 2, Y: 2}, {X: 4, Y: 2}, {X: 6, Y: 2}},
+		},
+		{
+			name: "vertical-collinear",
+			points: [3]PaintPoint{{X: 3, Y: 0}, {X: 3, Y: 4}, {X: 3, Y: 8}},
+			samples: []PaintPoint{{X: 3, Y: 2}, {X: 3, Y: 4}, {X: 3, Y: 6}},
+		},
+		{
+			name: "diagonal-collinear",
+			points: [3]PaintPoint{{X: -4, Y: -2}, {X: 0, Y: 0}, {X: 4, Y: 2}},
+			samples: []PaintPoint{{X: -2, Y: -1}, {X: 0, Y: 0}, {X: 2, Y: 1}},
+		},
+		{
+			name: "repeated-first-vertex",
+			points: [3]PaintPoint{{X: 1, Y: 1}, {X: 5, Y: 1}, {X: 1, Y: 1}},
+			samples: []PaintPoint{{X: 1, Y: 1}, {X: 3, Y: 1}},
+		},
+		{
+			name: "repeated-last-vertices",
+			points: [3]PaintPoint{{X: 1, Y: 1}, {X: 5, Y: 1}, {X: 5, Y: 1}},
+			samples: []PaintPoint{{X: 5, Y: 1}, {X: 3, Y: 1}},
+		},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			for permutationIndex, order := range permutations {
+				a := fixture.points[order[0]]
+				b := fixture.points[order[1]]
+				c := fixture.points[order[2]]
+				for sampleIndex, sample := range fixture.samples {
+					if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+						t.Errorf("permutation %d sample %d (%g,%g): degenerate triangle claimed coverage; vertices=%+v",
+							permutationIndex, sampleIndex, sample.X, sample.Y, [3]PaintPoint{a, b, c})
+					}
+				}
+			}
+		})
+	}
+}
+
