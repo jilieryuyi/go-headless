@@ -5354,5 +5354,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** The descending negative-lower-bound fix had direct width/height cases, but did not yet exercise all four min/max width/height aliases, escaped length units, or strict comparison against negative zero.
 - **Expected behavior:** Alias features resolve to their corresponding viewport dimension; escaped `rem` is decoded as a valid length unit; strict comparison excludes equality at negative zero while inclusive comparison includes it.
 - **Coverage:** Extend `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go` with zero-dimension alias cases, strict negative-zero cases, exponent-form zero, and an escaped `rem` bound. No production change or new test file.
+- **Validation:** User reports the full suite `go test ./... -count=1 -v -timeout 300s` passed. Verified.
+- **CI:** Ignored completely.
+
+### BF-214 — Ascending zero-dimension ranges need signed-zero and subnormal alias coverage
+
+- **Gap:** Zero-dimension descending alias cases were covered, but the corresponding ascending forms did not yet exercise all four min/max aliases with representable negative subnormal bounds, or strict/inclusive signed-zero boundaries.
+- **Expected behavior:** A representable negative subnormal lower bound compares below zero; negative zero compares equal to positive zero; strict operators exclude equality and inclusive operators include it.
+- **Coverage:** Extend `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go` with ascending alias, subnormal, negative-zero, and zero-upper-bound cases. No production change and no new test file.
 - **Validation:** Awaiting user-local focused/full Go test output.
 - **CI:** Ignored completely.
