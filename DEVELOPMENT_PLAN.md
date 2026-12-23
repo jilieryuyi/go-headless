@@ -12796,6 +12796,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add neutral Adobe RGB reference samples at 10%, 25%, 50%, 75%, and 99% encoded channel values.
 - [x] Verify the 563/256 transfer exponent produces the expected encoded sRGB byte values and preserves neutral-channel equality.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-local full-suite validation passed. No Go tests were executed remotely.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterAdobeRGBGammaReferenceSamples$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2040 — Display P3 transfer-curve and matrix reference regressions (2026-12-23)
+
+- [x] Record user-local full-suite pass for Stage 2039.
+- [x] Add non-neutral Display P3 red, green, blue, and mixed-channel reference samples at representative encoded levels.
+- [x] Verify the sRGB transfer-curve breakpoint around 0.04045 remains monotonic and continuous at 8-bit raster output.
+- [x] Verify alpha conversion on a mixed-channel Display P3 sample.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -12803,6 +12822,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterAdobeRGBGammaReferenceSamples$' -count=1 -v
+go test . -run '^TestParseRasterDisplayP3(ReferenceSamples|TransferCurveBoundary)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
