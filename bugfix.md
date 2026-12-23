@@ -5247,3 +5247,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression coverage:** Extended the existing lexical-boundary table in `page_pipeline_test.go` with adjacent comments and a positive control containing real whitespace before the comment. No new test file.
 - **Validation:** Implementation and regression cases committed; local Go test execution is pending. Do not treat the fix as validated until `go test ./... -count=1 -v -timeout 300s` passes.
 - **CI:** Ignored completely.
+
+
+### BF-203 — Escaped media types bypassed missing operator whitespace after comments
+
+- **Reported failures:** `TestCSSViewportMediaCommentsAroundModifiersAndOperators` cases `escaped_media_type_does_not_create_a_logical_operator_boundary`, `escaped_media_type_tab_terminator_does_not_create_operator_boundary`, and `escaped_media_type_CRLF_terminator_does_not_create_operator_boundary`. Each incorrectly returned true for a query shaped like `scr\\65 en/**/and(min-width: 600px)`.
+- **Cause:** The prior fix correctly prevented a comment from exposing `and` as a new token after an escaped identifier, but it did not separately reject the malformed operator spelling immediately followed by `(`. This allowed a known escaped media-type prefix to bypass the required whitespace after `and`.
+- **Fix:** In `cssMediaOperatorBoundariesValid`, when the escaped identifier prefix decodes to a known media type and a comment-adjacent `and`/`or` spelling is immediately followed by `(`, return invalid. The check uses `decodeCSSIdentifier`, so space, tab, and CRLF hexadecimal-escape terminators share the same behavior.
+- **Regression coverage:** The three reported cases already exist in the grouped `TestCSSViewportMediaCommentsAroundModifiersAndOperators` table in `page_pipeline_test.go`; retained in place, no new test file.
+- **Validation:** Fix committed; local Go tests are pending. Do not mark validated until the focused and full test commands pass.
+- **CI:** Ignored completely.
