@@ -8618,7 +8618,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report normal as a deterministic baseline because the headless renderer has no ambient-light sensor or host-environment bridge.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive matching, direct feature validation/matching, stylesheet integration, and feature-level not in the existing page_pipeline_test.go; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: the value is a fixed fallback, not a measurement of physical ambient illumination; there is no configurable light-level option or sensor integration.
 - Direct main; ignore all CI results.
 
@@ -8626,6 +8626,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportLightLevelMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1786 — Deprecated CSS device dimension media features (2026-12-23)
+
+- [x] Support legacy `device-width`, `device-height`, and `device-aspect-ratio` features, including their `min-` and `max-` aliases.
+- [x] Support boolean, colon, and Media Queries Level 4 range comparison forms, including reversed and chained comparisons.
+- [x] Map legacy device dimensions to the configured CSS viewport because the renderer has no independent physical-device metrics.
+- [x] Add validation, matching, stylesheet integration, invalid-feature, case-insensitivity, and negation coverage to the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Compatibility note: these device-* features are deprecated CSS syntax; support is retained for legacy stylesheets. The values reflect viewport dimensions, not physical screen dimensions.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportLegacyDeviceDimensionMediaFeatures|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
