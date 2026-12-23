@@ -737,8 +737,12 @@ func splitCSSMediaAnd(raw string) []string {
 			continue
 		}
 		if next, comment := skipCSSComment(raw, i); comment {
+			if next < 2 || raw[next-2:next] != "*/" {
+				return nil, false
+			}
+			// CSS comments are removed before tokenization. Preserve any
+			// real whitespace immediately before the comment.
 			i = next - 1
-			previousWhitespace = false
 			continue
 		}
 		if ch == '"' || ch == '\'' {
@@ -830,8 +834,11 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 		if separator == "," {
 			matched = ch == ','
 		} else if separator == "and" && i+3 <= len(raw) && raw[i:i+3] == "and" {
-			matched = (i == 0 || previousWhitespace) &&
-				(i+3 == len(raw) || isCSSMediaWhitespace(raw[i+3]))
+			rightBoundary, validBoundary := cssMediaWhitespaceBoundaryAfter(raw, i+3)
+			if !validBoundary {
+				return nil, false
+			}
+			matched = (i == 0 || previousWhitespace) && rightBoundary
 		}
 		if matched {
 			parts = append(parts, strings.TrimSpace(raw[start:i]))
@@ -865,6 +872,23 @@ func isCSSMediaWhitespace(ch byte) bool {
 		return true
 	}
 	return false
+}
+
+ // cssMediaWhitespaceBoundaryAfter checks the logical character following a
+ // conjunction, ignoring comments because CSS removes them before tokenization.
+ // It also reports unterminated comments as invalid input.
+func cssMediaWhitespaceBoundaryAfter(raw string, index int) (bool, bool) {
+	for index < len(raw) {
+		next, comment := skipCSSComment(raw, index)
+		if !comment {
+			return isCSSMediaWhitespace(raw[index]), true
+		}
+		if next < 2 || raw[next-2:next] != "*/" {
+			return false, false
+		}
+		index = next
+	}
+	return true, true
 }
 
 // cssViewportFeatureCanEvaluate reports whether a feature is recognized,
