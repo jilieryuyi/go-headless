@@ -13659,3 +13659,31 @@ git pull --ff-only origin main
 go test . -run '^(TestParseRasterLabOKLabGamutClipping|TestParseRasterLabOKLCHNegativeChromaAndLightnessClamping)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2084 validation update — Lab/LCH and OKLab/OKLCH gamut clipping boundaries (2026-12-23)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Mark the gamut clipping and lightness/chroma boundary regression tests complete.
+- [x] Continue without repeating the already-passed full suite.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+
+### Stage 2085 — Perceptual gamut-boundary continuity and hue-wrap stability (2026-12-23)
+
+- [x] Add continuity tests to the existing `raster_test.go`; do not create another test file.
+- [x] Probe tiny Lab and OKLab Cartesian component changes around out-of-gamut samples.
+- [x] Probe LCH and OKLCH hue wraparound immediately below and above 0 degrees.
+- [x] Assert adjacent encoded sRGB channels do not jump by more than one byte.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Continuity regression test committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterPerceptualGamutBoundaryContinuity$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
