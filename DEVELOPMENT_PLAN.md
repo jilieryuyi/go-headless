@@ -14257,3 +14257,22 @@ Commands:
 - [x] Honor a lone HTML `height` attribute when decoded intrinsic width is unavailable.
 - [x] Add grouped regressions to the existing `layout_test.go`.
 - [ ] User-local focused and full-suite verification.
+
+
+## Stage 2120 — Preserve intrinsic height for inline replaced images (2026-12-23)
+
+- [x] Reproduce the inline image regressions: decoded intrinsic dimensions yielded 80x0 instead of 80x40, and CSS width scaling yielded 40x0 instead of 40x20.
+- [x] Trace the zero-height overwrite to emptyBlockSubtree: it treated childless replaced elements as empty blocks after intrinsic sizing had correctly computed their height.
+- [x] Exclude replaced image elements from empty-block margin-collapse classification; keep their intrinsic content height intact.
+- [x] Reuse the two existing inline-image regressions in layout_test.go; no new test file or duplicate test cases.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [ ] Continue with remaining inline replaced-element sizing cases and true inline line-box placement.
+- [x] Work directly on main; ignore all CI results.
+
+Validation: Fix committed; user-local test execution pending. CI intentionally ignored.
+
+Commands:
+
+    git pull --ff-only origin main
+    go test . -run '^(TestLayoutInlineImageUsesIntrinsicDimensions|TestLayoutInlineImagePreservesAspectRatioForCSSWidth|TestLayoutInlineImagePreservesAspectRatioForCSSHeight)$' -count=1 -v
+    go test ./... -count=1 -v -timeout 300s
