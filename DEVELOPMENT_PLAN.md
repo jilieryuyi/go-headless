@@ -8053,7 +8053,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add chained range cases in both operand orders.
 - [x] Cover absolute/relative units, invalid values, and unavailable viewport height.
 - [x] Reuse `TestStylesheetMediaAppliesViewportRangesAndUnits` in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported the complete Go test suite passed after the subsequent fixture correction.
 - Implementation review: the shared range evaluator already handles `height`; this stage closes the test-coverage gap without changing production logic.
 - Direct `main`; ignore all CI results.
 
@@ -12147,5 +12147,23 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1997 — Verify pre-line CRLF and consecutive preserved segment breaks (2026-12-23)
+
+- [x] User confirmed the full Go test suite passes after Stage 1996.
+- [x] Add formatter regression coverage that CRLF is treated as one preserved segment break.
+- [x] Verify consecutive LF and form-feed segment breaks remain separate hard breaks, preserving blank lines.
+- [x] Verify collapsible whitespace before and after each preserved break is discarded, including terminal whitespace.
+- [x] Reuse `inline_text_test.go`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification for this new regression.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** The pre-existing full suite was reported passing by the user. Stage 1997 adds a new focused regression; it has not been run remotely.
+
+```powershell
+go test . -run '^TestFormatTextRunsPreLinePreservesConsecutiveSegmentBreaks$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
