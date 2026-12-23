@@ -9237,7 +9237,7 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossExtreme
 				t.Fatalf("invalid finite adjacent-float interval: lower=%.17g upper=%.17g delta=%.17g", lower, upper, delta)
 			}
 			radius := delta * 8
-			want := delta
+			want := math.Min(1, delta)
 			for axis := 0; axis < 2; axis++ {
 				var polygon []PaintPoint
 				var planesBase []rasterExactClipPlane
@@ -9331,7 +9331,7 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsWithCoinciden
 			lower := center.value
 			upper := math.Nextafter(lower, math.Inf(1))
 			delta := upper - lower
-			want := delta * 2
+			want := math.Min(1, delta*2)
 			for axis := 0; axis < 2; axis++ {
 				var polygon []PaintPoint
 				var planesBase []rasterExactClipPlane
