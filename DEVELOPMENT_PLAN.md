@@ -7698,7 +7698,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve commas inside parenthesized media features instead of treating them as alternative queries.
 - [x] Reject media lists with unmatched opening or closing parentheses.
 - [x] Add nested-comma and malformed-parenthesis regression cases to the existing page_pipeline_test.go media-query table; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Purpose: prevent malformed or unsupported feature values containing commas from accidentally creating a matching media-list alternative.
 - Production change: split only when parenthesis depth is zero; unbalanced lists fail closed.
 - Direct main; ignore all CI results.
@@ -8752,5 +8752,21 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportGridMediaFeature$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+### Stage 1793 — Signed integer bounds for viewport-segment media features (2026-12-23)
+
+- [x] Parse signed CSS integer bounds for `horizontal-viewport-segments` and `vertical-viewport-segments` without changing nonnegative parsing for color-depth features.
+- [x] Keep negative equality bounds syntactically valid but non-matching against the renderer's one-segment baseline.
+- [x] Apply signed integer parsing consistently to `min-` / `max-` forms, simple range comparisons, and chained range comparisons.
+- [x] Cover positive signs, negative values, integer overflow, matching, and negation in the existing `TestCSSViewportSegmentCountMediaFeatures` test; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: Media Queries Level 5 defines both viewport-segment features as `<integer>` range features and states that the feature is false in the negative range: https://www.w3.org/TR/mediaqueries-5/#horizontal-viewport-segments
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportSegmentCountMediaFeatures$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
