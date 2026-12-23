@@ -1763,6 +1763,20 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			want: []string{`s\63 reen/**/and (min-width: 1px)`},
 		},
 		{
+			name: "escaped media type cannot gain disjunction boundary through adjacent comments",
+			source: `s\63 reen/**//**/or (min-width: 1px)`,
+			separator: "or",
+			valid: true,
+			want: []string{`s\63 reen/**//**/or (min-width: 1px)`},
+		},
+		{
+			name: "real whitespace before comment preserves escaped media type operator boundary",
+			source: `s\63 reen /**/and (min-width: 1px)`,
+			separator: "and",
+			valid: true,
+			want: []string{`s\63 reen /**/`, "(min-width: 1px)"},
+		},
+		{
 			name: "comment separated escaped identifier fragment is not operator",
 			source: `col\6f /**/or (min-width: 1px)`,
 			separator: "or",
