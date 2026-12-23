@@ -418,6 +418,18 @@ func shiftLayoutBoxY(box *LayoutBox, delta float64) {
 		return
 	}
 	box.Content.Y += delta
+	if len(box.InlineGroups) > 0 {
+		for i := range box.InlineGroups {
+			box.InlineGroups[i].Y += delta
+			for j := range box.InlineGroups[i].Lines {
+				box.InlineGroups[i].Lines[j].Y += delta
+			}
+		}
+	} else {
+		for i := range box.TextLines {
+			box.TextLines[i].Y += delta
+		}
+	}
 	for _, child := range box.Children {
 		shiftLayoutBoxY(child, delta)
 	}

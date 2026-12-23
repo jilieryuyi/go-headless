@@ -41,19 +41,56 @@ func (d *Document) LayoutWithTextShaper(viewportWidth, viewportHeight int, shape
 		if box == nil || box.sourceNode == nil {
 			return nil
 		}
-		for _, child := range box.Children {
+		for i, child := range box.Children {
+			oldHeight := child.Content.Height
 			if err := layoutText(child); err != nil {
 				return err
+			}
+			delta := child.Content.Height - oldHeight
+			if delta > 0 {
+				for _, later := range box.Children[i+1:] {
+					shiftLayoutBoxY(later, delta)
+				}
+				addAutoFlowHeight(box, delta, rules, cache)
 			}
 		}
 		return layoutInlineFlowGroups(box, rules, cache, shaper)
 	}
-	for _, box := range boxes {
+	for i, box := range boxes {
+		oldHeight := box.Content.Height
 		if err := layoutText(box); err != nil {
 			return nil, err
 		}
+		delta := box.Content.Height - oldHeight
+		if delta > 0 {
+			for _, later := range boxes[i+1:] {
+				shiftLayoutBoxY(later, delta)
+			}
+		}
 	}
 	return boxes, nil
+}
+
+// addAutoFlowHeight propagates a descendant's normal-flow contribution only
+// when the containing box has auto height. Fixed-height boxes keep their used
+// height and allow overflowing descendants, matching the supported CSS subset.
+func addAutoFlowHeight(box *LayoutBox, delta float64, rules []cssRule, cache map[*xhtml.Node]map[string]string) {
+	if box == nil || delta <= 0 {
+		return
+	}
+	style := computeNodeStyleCached(box.sourceNode, rules, cache)
+	height := strings.ToLower(strings.TrimSpace(style["height"]))
+	if height != "" && height != "auto" {
+		return
+	}
+	next := box.Content.Height + delta
+	if minHeight, ok := layoutLengthValue(style["min-height"]); ok && next < minHeight {
+		next = minHeight
+	}
+	if maxHeight, ok := layoutLengthValue(style["max-height"]); ok && next > maxHeight {
+		next = maxHeight
+	}
+	box.Content.Height = next
 }
 
 // layoutInlineFlowGroups shapes inline runs in DOM order, splitting them at
@@ -171,7 +208,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 	// before the parent's min/max-height constraints have already been applied
 	// by the block layout pass; this post-layout adjustment is intentionally
 	// bounded and does not claim full CSS height constraint recomputation.
-	box.Content.Height += insertedHeight
+	addAutoFlowHeight(box, insertedHeight, rules, cache)
 	return nil
 }
 
