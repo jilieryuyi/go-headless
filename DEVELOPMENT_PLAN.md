@@ -12555,3 +12555,12 @@ go test ./... -count=1 -v -timeout 300s
 git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2022 — Missing Lab and OKLab components
+
+- [x] Resolve none components and alpha to zero for standalone lab(), lch(), oklab() and oklch() raster colors.
+- [x] Add grouped valid and malformed regressions to raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and tests committed; no remote Go tests executed.
