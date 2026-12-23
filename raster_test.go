@@ -6279,3 +6279,31 @@ func TestRasterTrianglePixelIntersectionAreaIsAdditiveAcrossPixelBoundaries(t *t
 		t.Fatalf("sum of per-pixel clipped areas = %.16g, want %.16g", total, want)
 	}
 }
+
+
+// TestRasterTrianglePixelIntersectionAreaConservesMultiRowClipArea verifies
+// that pixel partitioning preserves the area of a fractional clip fully
+// contained by a triangle, including when the triangle winding is reversed.
+func TestRasterTrianglePixelIntersectionAreaConservesMultiRowClipArea(t *testing.T) {
+	triangle := [3]PaintPoint{
+		{X: -10, Y: -10},
+		{X: 10, Y: -10},
+		{X: 0, Y: 10},
+	}
+	clip := Rect{X: 0.25, Y: 0.5, Width: 2.5, Height: 1.5}
+	const want = 3.75 // clip width × height; the triangle contains the clip.
+	for _, order := range [][3]int{{0, 1, 2}, {2, 1, 0}} {
+		total := 0.0
+		for y := 0; y < 2; y++ {
+			for x := 0; x < 3; x++ {
+				total += rasterTrianglePixelIntersectionArea(
+					triangle[order[0]], triangle[order[1]], triangle[order[2]],
+					x, y, clip, true,
+				)
+			}
+		}
+		if math.Abs(total-want) > 1e-12 {
+			t.Fatalf("winding %v: sum of six pixel areas = %.16g, want clip area %.16g", order, total, want)
+		}
+	}
+}
