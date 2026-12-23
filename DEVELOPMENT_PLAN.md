@@ -7283,7 +7283,7 @@ go test . -run '^TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs$' -
 - [x] Verify a nested relative import containing another encoded space (`color%20palette.css`) resolves against the imported stylesheet directory and preserves escaping.
 - [x] Assert both stylesheet requests occur exactly once and navigation commits.
 - [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1706 is locally verified.
 - Purpose: protect percent-encoding across URL resolution and recursive CSS import fetches, preventing accidental double-escaping or loss of escaped path data.
 - Production audit: `resolveResourceURL` and the resource loader must preserve URL escaping while deriving nested references from the parent stylesheet URL.
 - Direct `main`; CI ignored.
@@ -7292,4 +7292,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports$' -count=50 -v -timeout 180s
+```
+
+
+### Stage 1707 — Preserve escaped reserved characters in recursive CSS import paths (2026-12-23)
+
+- [x] Add a navigation regression for an imported stylesheet path containing encoded # and ? characters (%23 and %3F).
+- [x] Verify these characters remain path data rather than becoming a URL fragment or query delimiter.
+- [x] Add a nested relative import containing an encoded semicolon (%3B) and verify its escaped path is preserved.
+- [x] Assert both stylesheet requests occur exactly once and navigation commits.
+- [x] Keep the regression in the existing page_test.go; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: extend percent-encoding coverage beyond spaces to reserved URL characters whose decoded forms have URL syntax meaning.
+- Production audit: URL reference resolution and resource fetching must retain the distinction between escaped path data and structural URL delimiters.
+- Direct main; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImportPaths$' -count=50 -v -timeout 180s
 ```
