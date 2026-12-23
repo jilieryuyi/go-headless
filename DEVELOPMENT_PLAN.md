@@ -14231,3 +14231,15 @@ Commands:
 - [x] Remove the test's direct `xhtml` package dependency by using the Document setter after obtaining the queried node.
 - [ ] User-local focused and full-suite verification.
 
+
+
+## Stage 2119 — inline replaced-image intrinsic sizing (2026-12-23)
+
+- [x] Treat HTML `img` elements as atomic replaced boxes in the existing layout tree, including ordinary inline display.
+- [x] Use decoded image dimensions as intrinsic width and height; fall back to valid HTML width/height attributes when no decoded image is available.
+- [x] Preserve the intrinsic aspect ratio when CSS supplies only width or only height.
+- [x] Add grouped layout regressions to the existing layout_test.go; no new test file.
+- [ ] User-local focused and full-suite verification.
+- [ ] Complete true inline line-box placement and mixed text/image horizontal flow; this increment exposes image geometry but does not claim full inline formatting.
+- [ ] Continue with CSS background-image URL discovery, bounded loading, and paint commands.
+- [x] Work directly on main; ignore CI.
