@@ -25,3 +25,20 @@ func TestFontContainer(t *testing.T) {
  binary.BigEndian.PutUint32(data[20:24],31)
  if _,err:=ParseFontContainer(data);err==nil{t.Fatal("accepted out-of-bounds table")}
 }
+
+func TestFontMetricsAndCmap(t *testing.T) {
+ head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,10);binary.BigEndian.PutUint16(hhea[4:],800);binary.BigEndian.PutUint16(hhea[6:],0xff38)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],100)
+ cmap:=make([]byte,40)
+ binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],10);binary.BigEndian.PutUint32(cmap[8:],12)
+ s:=cmap[12:];binary.BigEndian.PutUint16(s,12);binary.BigEndian.PutUint32(s[4:],28);binary.BigEndian.PutUint32(s[12:],1)
+ binary.BigEndian.PutUint32(s[16:],0x1f600);binary.BigEndian.PutUint32(s[20:],0x1f601);binary.BigEndian.PutUint32(s[24:],7)
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"cmap",cmap}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ m,err:=f.Metrics();if err!=nil||m.UnitsPerEm!=1000||m.Ascent!=800||m.Descent!=-200||m.GlyphCount!=100{t.Fatalf("metrics=%+v err=%v",m,err)}
+ for _,tc:=range []struct{r rune;want uint16}{{0x1f600,7},{0x1f601,8},{'A',0}}{got,err:=f.GlyphIndex(tc.r);if err!=nil||got!=tc.want{t.Fatalf("glyph %U=%d err=%v",tc.r,got,err)}}
+ if _,err:=f.GlyphIndex(0xd800);err==nil{t.Fatal("accepted surrogate")}
+}
