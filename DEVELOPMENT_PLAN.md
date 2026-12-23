@@ -16275,7 +16275,20 @@ Implementation progress: adds a two-dimensional area-additivity invariant after 
 - [x] Check analytically known left-half and top-half intersection areas.
 - [x] Cover disjoint, edge-tangent, and zero-width clip rectangles.
 - [x] Exercise both triangle windings in the grouped raster_test.go suite.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds direct coverage of the composition between the raster pixel square and the optional command clip rectangle. The fixtures use a right triangle with simple exact areas (1/2 for the full pixel and 3/8 for either half), plus zero-area disjoint/tangent cases. No new test file or production change.
+
+
+## Stage 2285 — Preserve clipped pixel area under signed large translations (2026-12-24)
+
+- [x] Use a triangle and clip rectangle with an analytically exact intersection area.
+- [x] Translate triangle, integer pixel origin, and external clip rectangle together.
+- [x] Compare origin coverage with +2^40 and -2^40 translated coverage.
+- [x] Exercise both triangle windings.
+- [x] Keep the regression in raster_test.go; no new test file or production change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends Stage 2284's pixel/clip composition checks into translated coordinate frames. The 0.5-by-0.5 clip lies wholly inside the right-triangle region and pixel, giving an exact area of 0.25 at the origin and both signed 2^40 offsets. This specifically checks that the pixel origin and clip planes remain aligned after localization.
