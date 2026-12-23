@@ -15515,6 +15515,17 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 |---|---|---:|---|
 | Prevent escaped newline and hex-escape terminator whitespace from creating false `and` boundaries | Implemented; local verification pending | 100% implementation | Scanner now tracks logical whitespace instead of the preceding raw byte. |
 | Add regression cases to the existing CSS media scanner test table | Implemented; local verification pending | 100% implementation | No new test file. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
 
 - [Stage 1748 record](development/1748-logical-css-media-whitespace.md)
+
+### Stage 1749 — CSS comments at media conjunction boundaries
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Preserve logical whitespace across removed comments | Implemented; local verification pending | 100% implementation | Comments no longer erase a preceding real whitespace boundary. |
+| Check the right side of `and` after comments and reject unterminated comments | Implemented; local verification pending | 100% implementation | The scanner checks the next logical character and requires a closed comment. |
+| Add comment-boundary regression cases to the existing scanner test | Implemented; local verification pending | 100% implementation | No new test file. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1749 record](development/1749-css-comments-media-conjunction-boundaries.md)
