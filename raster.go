@@ -95,6 +95,9 @@ func parseRasterColor(s string) (color.RGBA, error) {
 	if strings.HasPrefix(s, "hsl(") || strings.HasPrefix(s, "hsla(") {
 		return parseRasterHSL(s)
 	}
+	if strings.HasPrefix(s, "hwb(") {
+		return parseRasterHWB(s)
+	}
 	if strings.HasPrefix(s, "color(") {
 		return parseRasterColorFunction(s)
 	}
@@ -320,3 +323,82 @@ func parseRasterColorFunction(s string) (color.RGBA, error) {
 	}
 	return color.RGBA{R: rgb[0], G: rgb[1], B: rgb[2], A: a}, nil
 }
+
+// parseRasterHWB parses the CSS Color 4 HWB color function.
+func parseRasterHWB(s string) (color.RGBA, error) {
+	if !strings.HasSuffix(s, ")") {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	body := strings.TrimSpace(s[strings.IndexByte(s, '(')+1:len(s)-1])
+	alpha := ""
+	if slash := strings.IndexByte(body, '/'); slash >= 0 {
+		if strings.IndexByte(body[slash+1:], '/') >= 0 {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+		alpha = strings.TrimSpace(body[slash+1:])
+		body = strings.TrimSpace(body[:slash])
+		if alpha == "" {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+	}
+	fields := strings.Fields(body)
+	if len(fields) != 3 {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	hue, err := parseRasterHue(fields[0])
+	if err != nil {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	whiteness, err := parseRasterPercentage(fields[1])
+	if err != nil {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	blackness, err := parseRasterPercentage(fields[2])
+	if err != nil {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	if whiteness < 0 || whiteness > 1 || blackness < 0 || blackness > 1 {
+		return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+	}
+	var r, g, b float64
+	if whiteness+blackness >= 1 {
+		gray := whiteness / (whiteness + blackness)
+		r, g, b = gray, gray, gray
+	} else {
+		// Start with the fully saturated hue, then scale its chroma and add white.
+		h := hue / 60
+		chroma := 1 - whiteness - blackness
+		x := chroma * (1 - math.Abs(math.Mod(h, 2)-1))
+		switch sector := int(math.Floor(h)) % 6 {
+		case 0:
+			r, g, b = chroma, x, 0
+		case 1:
+			r, g, b = x, chroma, 0
+		case 2:
+			r, g, b = 0, chroma, x
+		case 3:
+			r, g, b = 0, x, chroma
+		case 4:
+			r, g, b = x, 0, chroma
+		case 5:
+			r, g, b = chroma, 0, x
+		}
+		r += whiteness
+		g += whiteness
+		b += whiteness
+	}
+	a := uint8(255)
+	if alpha != "" {
+		a, err = parseRasterAlpha(alpha)
+		if err != nil {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
+	}
+	return color.RGBA{
+		R: uint8(math.Round(r * 255)),
+		G: uint8(math.Round(g * 255)),
+		B: uint8(math.Round(b * 255)),
+		A: a,
+	}, nil
+}
+
