@@ -11435,3 +11435,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1955 — Preserve nonnegative feature-first viewport length bounds (2026-12-23)
+
+- [x] Restore rejection of ordinary negative RHS bounds for feature-first `width`/`height` range comparisons.
+- [x] Preserve the established signed-zero and negative-subnormal comparison cases.
+- [x] Keep reversed value-first comparisons on their existing signed-bound path.
+- [x] Reuse existing regressions for `-1px`, escaped `-1rem`, and signed subnormal values in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Production fix committed; local verification pending.
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits|TestCSSViewportRangeComparisonOperandOrder|TestCSSViewportRangeLengthSignedZeroAndSubnormal)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
