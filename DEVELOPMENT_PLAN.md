@@ -13439,3 +13439,32 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterSRGBLinearByteRoundingBoundaries$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+
+### Stage 2078 validation update — Linear sRGB 8-bit rounding boundaries (2026-12-23)
+
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after Stage 2078.
+- [x] Mark focused regression and full-suite validation complete based on the user's report.
+- [x] Continue without repeating the already-passed full suite.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported full-suite pass (2026-12-23). CI intentionally ignored.
+
+
+### Stage 2079 — CSS color() alpha byte-rounding boundaries (2026-12-23)
+
+- [x] Reuse the existing `TestParseRasterColorFunctionAlphaRoundingAndClamping` table in `raster_test.go`.
+- [x] Add numeric and percentage alpha values immediately below and above the 8-bit half-byte thresholds for output bytes 64, 128, and 192.
+- [x] Retain the exact half-step case at 0.5 and existing clamping/default-alpha coverage.
+- [x] Avoid new test files and production changes.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression table committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionAlphaRoundingAndClamping$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
