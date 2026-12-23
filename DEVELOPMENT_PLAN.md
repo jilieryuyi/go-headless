@@ -8045,3 +8045,21 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesViewportRangesAndUnits$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1760 — Cover CSS viewport height range media features (2026-12-23)
+
+- [x] Add direct and reversed comparison cases for the `height` media feature.
+- [x] Add chained range cases in both operand orders.
+- [x] Cover absolute/relative units, invalid values, and unavailable viewport height.
+- [x] Reuse `TestStylesheetMediaAppliesViewportRangesAndUnits` in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Implementation review: the shared range evaluator already handles `height`; this stage closes the test-coverage gap without changing production logic.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesViewportRangesAndUnits$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
