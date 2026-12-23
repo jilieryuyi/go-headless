@@ -15196,3 +15196,14 @@ Implementation progress: 100%; validation: pending user confirmation.
 - [x] Expand the test paint rectangle and triangle together so the complete fractional clip is covered by the source triangle.
 - [x] Keep the regression focused on clip-edge subpixel coverage rather than accidental triangle-edge clipping.
 - [x] Preserve production rasterization behavior.
+
+
+## Stage 2196 — Verify half-open fractional border-corner clip edges (2026-12-24)
+
+- [x] Add horizontal and vertical half-pixel clip regressions.
+- [x] Assert exact 50% coverage for the intersected pixel and no paint outside the fractional clip.
+- [x] Reuse `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user confirmation.
