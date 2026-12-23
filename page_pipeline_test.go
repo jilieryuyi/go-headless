@@ -1952,7 +1952,12 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 		{"(min-horizontal-viewport-segments: 1)", true, true},
 		{"(max-vertical-viewport-segments: 1)", true, true},
 		{"(horizontal-viewport-segments: 1.5)", false, false},
-		{"(horizontal-viewport-segments: -1)", false, false},
+		{"(horizontal-viewport-segments: -1)", true, false},
+		{"(vertical-viewport-segments: -1)", true, false},
+		{"(horizontal-viewport-segments: +1)", true, true},
+		{"(min-horizontal-viewport-segments: -1)", true, true},
+		{"(max-vertical-viewport-segments: -1)", true, false},
+		{"(horizontal-viewport-segments: -9223372036854775809)", false, false},
 		{"(horizontal-viewport-segments: invalid)", false, false},
 		{"(min-horizontal-viewport-segments: 1.5)", false, false},
 		{"(horizontal-viewport-segments = 1)", false, false},
@@ -1972,10 +1977,15 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 	}
 	for _, tc := range []struct { media string; want bool }{
 		{"(horizontal-viewport-segments >= 1)", true},
+		{"(horizontal-viewport-segments > -1)", true},
+		{"(-1 < horizontal-viewport-segments)", true},
+		{"(-2 < horizontal-viewport-segments < 2)", true},
 		{"(vertical-viewport-segments < 2)", true},
 		{"(horizontal-viewport-segments > 1)", false},
 		{"(vertical-viewport-segments <= 0)", false},
 		{"not (horizontal-viewport-segments: 2)", true},
+		{"not (horizontal-viewport-segments: -1)", true},
+		{"not (max-horizontal-viewport-segments: -1)", true},
 		{"not (vertical-viewport-segments: 1)", false},
 	} {
 		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
