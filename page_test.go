@@ -11918,21 +11918,24 @@ func TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff(t *t
 		// If the handoff won just before shutdown, the callback is already
 		// in flight and Close must wait for it. Otherwise the shutdown branch
 		// rejects the request before callback dispatch.
+		var requestErr error
+		resultReceived := false
 		select {
 		case <-callbackStarted:
-		case requestErr := <-requestResult:
-			if !errors.Is(requestErr, context.Canceled) {
-				t.Errorf("attempt %d: request error = %v, want parent context cancellation", attempt, requestErr)
-			}
+		case requestErr = <-requestResult:
+			resultReceived = true
 		case <-time.After(time.Second):
 			t.Fatalf("attempt %d: request neither started nor returned", attempt)
 		}
-		select {
-		case <-releaseCallback:
-		default:
-			close(releaseCallback)
+		close(releaseCallback)
+		if !resultReceived {
+			select {
+			case requestErr = <-requestResult:
+			case <-time.After(time.Second):
+				t.Fatalf("attempt %d: request did not return after callback release", attempt)
+			}
 		}
-		if requestErr, ok := <-requestResult; ok && !errors.Is(requestErr, context.Canceled) {
+		if !errors.Is(requestErr, context.Canceled) {
 			t.Errorf("attempt %d: request error = %v, want parent context cancellation", attempt, requestErr)
 		}
 		select {
