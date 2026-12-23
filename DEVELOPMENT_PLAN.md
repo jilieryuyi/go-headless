@@ -11240,3 +11240,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore all CI results completely.
 
 **Validation:** Pending user local test feedback.
+
+
+### Stage 1933 — CSS aspect-ratio numeric grammar in media ranges
+
+- [x] Add single-number ratio and exponent-notation coverage.
+- [x] Cover explicit positive signs and zero/negative/malformed ratio operands.
+- [x] Reuse existing grouped tests; no new test file.
+- [ ] Await user local test result.
+- [x] Ignore CI completely.
+
+**Validation:** Pending user local test feedback.
