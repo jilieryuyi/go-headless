@@ -10812,7 +10812,7 @@ func TestRasterTopLeftSharedDiagonalOwnershipAcrossEquivalentTriangleOrderings(t
 		for leftIndex, left := range permutations {
 			for rightIndex, right := range permutations {
 				owned := 0
-				for _, triangle := range triangles {
+				for triangleIndex, triangle := range triangles {
 					order := left
 					if triangleIndex == 1 {
 						order = right
@@ -11476,7 +11476,7 @@ func TestRasterTopLeftSharedVertexOwnershipIsPermutationInvariant(t *testing.T) 
 			}
 			for vertexIndex, vertex := range fixture.square {
 				baselineOwners := 0
-				for triangleIndex, triangle := range triangles {
+				for _, triangle := range triangles {
 					a, b, c := triangle[0], triangle[1], triangle[2]
 					if rasterTriangleEdge(a, b, c.X, c.Y) < 0 {
 						b, c = c, b
