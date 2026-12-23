@@ -12048,3 +12048,29 @@ func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		query string
+		want  bool
+	}{
+		{name: "comment between only and media type", query: "only/**/ screen", want: true},
+		{name: "comment between not and media type", query: "not/**/ print", want: true},
+		{name: "comment between media type and and", query: "screen/**/ and (min-width: 600px)", want: true},
+		{name: "comment between whitespace and and", query: "screen /**/and (min-width: 600px)", want: true},
+		{name: "comment after and", query: "screen and/**/ (min-width: 600px)", want: true},
+		{name: "comma inside comment does not create list item", query: "print/*, screen, all*/, print", want: false},
+		{name: "comment containing unmatched delimiters is ignored", query: "print/* ) , and ( */ , only screen", want: true},
+		{name: "comment inside feature value is removed", query: "screen and (min-width: 6/* value */00px)", want: true},
+		{name: "comment cannot repair missing conjunction whitespace", query: "screen/**/and(min-width: 600px)", want: false},
+		{name: "unterminated comment rejects complete query", query: "screen, only/**/ print/*", want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tc.query, 800, 600); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", tc.query, got, tc.want)
+			}
+		})
+	}
+}
