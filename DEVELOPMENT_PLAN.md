@@ -15596,7 +15596,19 @@ Implementation progress: viewport and fractional clip intersection have a focuse
 - [x] Render all six vertex permutations through the exact polygon-intersection path.
 - [x] Compare the complete RGBA pixel buffer to ensure winding and starting-vertex order do not alter coverage or compositing.
 - [x] Reuse raster_test.go; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: exact viewport-clipped winding-invariance regression added; local validation pending.
+
+
+## Stage 2229 — Verify exact viewport-clipped coverage is invariant to integer translation (2026-12-24)
+
+- [x] Render the same fractional-clipped triangle at its original position and translated by one whole pixel.
+- [x] Compare corresponding pixels across differently sized viewports to verify geometric coverage and compositing remain unchanged.
+- [x] Exercise the exact viewport/pixel/ClipRect polygon intersection path with non-integer triangle coordinates.
+- [x] Reuse raster_test.go; no new test file and no production rasterizer change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: integer-translation invariance regression added for exact clipped triangle coverage; local validation pending.
