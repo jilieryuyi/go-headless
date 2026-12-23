@@ -2259,14 +2259,12 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			return false
 		}
 		if rangeFields[0] == "aspect-ratio" {
-			actual, ok := cssViewportAspectRatio(width, height)
-			bound, valid := cssViewportRatio(rangeFields[2])
-			return ok && valid && cssViewportCompare(actual, rangeFields[1], bound)
+			comparison, valid := cssViewportRangeRatioCompare(rangeFields[2], width, height)
+			return valid && cssViewportCompareOrdering(comparison, rangeFields[1])
 		}
 		if rangeFields[2] == "aspect-ratio" {
-			actual, ok := cssViewportAspectRatio(width, height)
-			bound, valid := cssViewportRatio(rangeFields[0])
-			return ok && valid && cssViewportCompare(bound, rangeFields[1], actual)
+			comparison, valid := cssViewportRangeRatioCompare(rangeFields[0], width, height)
+			return valid && cssViewportCompareOrdering(-comparison, rangeFields[1])
 		}
 		if rangeFields[0] == "resolution" {
 			if _, valid := cssViewportResolution(rangeFields[2]); !valid {
@@ -2308,12 +2306,11 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	if len(rangeFields) == 5 && rangeFields[2] == "aspect-ratio" {
 		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
-		actual, ok := cssViewportAspectRatio(width, height)
-		lower, lowerOK := cssViewportRatio(rangeFields[0])
-		upper, upperOK := cssViewportRatio(rangeFields[4])
-		return ok && lowerOK && upperOK &&
-			cssViewportCompare(lower, rangeFields[1], actual) &&
-			cssViewportCompare(actual, rangeFields[3], upper)
+		lowerComparison, lowerOK := cssViewportRangeRatioCompare(rangeFields[0], width, height)
+		upperComparison, upperOK := cssViewportRangeRatioCompare(rangeFields[4], width, height)
+		return lowerOK && upperOK &&
+			cssViewportCompareOrdering(-lowerComparison, rangeFields[1]) &&
+			cssViewportCompareOrdering(upperComparison, rangeFields[3])
 	}
 	if len(rangeFields) == 5 && rangeFields[2] == "resolution" {
 		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
@@ -2767,6 +2764,33 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 // overflow. The result compares viewport width/height with numerator/
 // denominator. handled is false for decimal/exponent operands, which retain
 // the existing floating-point compatibility path.
+// cssViewportRangeRatioCompare compares a CSS <ratio> bound to the
+// viewport's width/height using exact rational arithmetic. Unlike the legacy
+// colon-form compatibility matcher, MQ4 range operators must not blur nearby
+// decimal values into equality through a floating-point tolerance.
+func cssViewportRangeRatioCompare(raw string, width, height int) (int, bool) {
+	if width <= 0 || height <= 0 {
+		return 0, false
+	}
+	numerator, denominator, hasDenominator := strings.Cut(strings.TrimSpace(raw), "/")
+	if !hasDenominator {
+		denominator = "1"
+	}
+	numerator = strings.TrimSpace(numerator)
+	denominator = strings.TrimSpace(denominator)
+	if !isCSSViewportNumberToken(numerator) || !isCSSViewportNumberToken(denominator) {
+		return 0, false
+	}
+	n, okN := new(big.Rat).SetString(numerator)
+	d, okD := new(big.Rat).SetString(denominator)
+	if !okN || !okD || n.Sign() < 0 || d.Sign() <= 0 {
+		return 0, false
+	}
+	ratio := new(big.Rat).Quo(n, d)
+	actual := new(big.Rat).SetFrac(big.NewInt(int64(width)), big.NewInt(int64(height)))
+	return actual.Cmp(ratio), true
+}
+
 func cssViewportIntegerRatioCompare(raw string, width, height int) (comparison int, handled bool) {
 	numerator, denominator, hasDenominator := strings.Cut(strings.TrimSpace(raw), "/")
 	if !hasDenominator {
