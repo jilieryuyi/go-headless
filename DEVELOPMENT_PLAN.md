@@ -16872,7 +16872,19 @@ Implementation progress: adds a near-degenerate but strictly positive intersecti
 - [x] Exercise all 24 clipping-plane orders for each axis.
 - [x] Check both polygon winding directions and the analytic area.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
-- [ ] Await user-local verification of this stage: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: the Stage 2326 regression covered a thin X interval only. This symmetric follow-up transposes the thin dimension to Y while retaining the same 0.5-high orthogonal interval. It verifies that exact clipping is axis-symmetric under all plane orders and both windings. The user's latest full-suite pass validates Stage 2326; Stage 2327 itself is newly added and awaits local verification.
+Implementation progress: the Stage 2326 regression covered a thin X interval only. This symmetric follow-up transposes the thin dimension to Y while retaining the same 0.5-high orthogonal interval. It verifies that exact clipping is axis-symmetric under all plane orders and both windings. Verified by the user's subsequent successful full-suite run.
+
+## Stage 2328 — Verify ULP-thin clipping invariance to cyclic polygon start vertices (2026-12-24)
+
+- [x] Extend the existing X/Y ULP-thin intersection test to all four cyclic starting vertices.
+- [x] Retain both polygon winding directions.
+- [x] Exercise all 24 clipping-plane orders for every axis/start/winding combination.
+- [x] Assert the exact analytic positive area in every case.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends the axis-symmetry regression so the same square is supplied from every cyclic start vertex. This isolates any accidental dependency on the polygon's first vertex while preserving the one-ULP strip, both windings, and all clipping-plane permutations. The user's latest successful full-suite report validates Stage 2327; Stage 2328 is awaiting its own verification.
