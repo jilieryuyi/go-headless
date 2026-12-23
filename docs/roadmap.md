@@ -16696,3 +16696,26 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] Next: preserve per-import stylesheet URL provenance through recursive `@import` expansion so relative `url()` values resolve against the stylesheet that authored each rule.
 - [ ] Keep regressions grouped in existing CSS/page-pipeline test files.
 - [x] CI ignored completely per user instruction.
+
+
+### Verification update — nested CSS @import stylesheet provenance (2026-12-23)
+
+**Status: verified by user.**
+
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed after BF-2083 implementation.
+- [x] Per-import final URL provenance, nested redirects, relative image URL resolution, and cascade ordering are considered verified.
+- [x] No repeat test run requested.
+- [x] CI ignored completely.
+
+
+### Stage 2128 — CSS background repeat modes
+
+**Status: implementation committed; awaiting user-local verification.**
+
+- [x] Add explicit background-image paint metadata for intrinsic-size tiling and independent horizontal/vertical repeat axes.
+- [x] Support the initial repeat subset: `repeat`, `no-repeat`, `repeat-x`, and `repeat-y`; default to repeat on both axes.
+- [x] Select repeat values by CSS background layer, retaining source-layer order and existing compositing behavior.
+- [x] Rasterize repeated tiles at intrinsic image dimensions; keep regular HTML `img` scaling unchanged.
+- [x] Add grouped raster regressions for repeat modes and multi-layer selection in existing `display_list_test.go`.
+- [ ] User-local full-suite verification.
+- [x] CI ignored completely.
