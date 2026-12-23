@@ -15163,6 +15163,16 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add a fractional triangle regression checking subpixel coverage combined with translucent source-over compositing.
 - [x] Check an untouched background pixel as well.
 - [x] Reuse `raster_test.go`; no production changes.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
+
+## Stage 2194 — Verify shared fractional corner edges (2026-12-24)
+
+- [x] Add adjacent fractional triangle regression with translucent color.
+- [x] Check command-order invariance and ensure no pixel exceeds source alpha.
+- [x] Reuse `raster_test.go`; no production changes.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
