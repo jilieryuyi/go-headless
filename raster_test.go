@@ -11311,3 +11311,61 @@ func TestRasterTopLeftRejectsDegenerateTrianglesAcrossExtremeScales(t *testing.T
 		})
 	}
 }
+
+
+// TestRasterTopLeftBoundaryOwnershipAtExtremeScales verifies that each
+// triangle edge's midpoint is included exactly when that directed edge is
+// top-left, including subnormal and translated-ULP coordinate fixtures.
+func TestRasterTopLeftBoundaryOwnershipAtExtremeScales(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	tiny := math.SmallestNonzeroFloat64
+	step := math.Nextafter(math.Ldexp(1, 500), math.Inf(1)) - math.Ldexp(1, 500)
+	fixtures := []struct {
+		name string
+		points [3]PaintPoint
+	}{
+		{
+			name: "subnormal",
+			points: [3]PaintPoint{{X: 0, Y: 0}, {X: 8 * tiny, Y: 0}, {X: 0, Y: 8 * tiny}},
+		},
+		{
+			name: "large-translated-ulp",
+			points: [3]PaintPoint{
+				{X: math.Ldexp(1, 500), Y: math.Ldexp(1, 500)},
+				{X: math.Ldexp(1, 500) + 8*step, Y: math.Ldexp(1, 500)},
+				{X: math.Ldexp(1, 500), Y: math.Ldexp(1, 500) + 8*step},
+			},
+		},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			for permutationIndex, order := range permutations {
+				vertices := [3]PaintPoint{
+					fixture.points[order[0]], fixture.points[order[1]], fixture.points[order[2]],
+				}
+				a, b, c := vertices[0], vertices[1], vertices[2]
+				orientation := rasterTriangleEdge(a, b, c.X, c.Y)
+				if orientation == 0 || math.IsNaN(orientation) {
+					t.Fatalf("fixture unexpectedly degenerate for permutation %d: %+v", permutationIndex, vertices)
+				}
+				if orientation < 0 {
+					b, c = c, b
+				}
+				ccw := [3]PaintPoint{a, b, c}
+				for edgeIndex := 0; edgeIndex < 3; edgeIndex++ {
+					start, end := ccw[edgeIndex], ccw[(edgeIndex+1)%3]
+					sample := PaintPoint{X: start.X + (end.X-start.X)/2, Y: start.Y + (end.Y-start.Y)/2}
+					want := end.Y-start.Y < 0 || (end.Y == start.Y && end.X-start.X > 0)
+					got := rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y)
+					if got != want {
+						t.Errorf("permutation %d edge %d midpoint (%g,%g): covered=%v, want %v; edge=%+v -> %+v",
+							permutationIndex, edgeIndex, sample.X, sample.Y, got, want, start, end)
+					}
+				}
+			}
+		})
+	}
+}
