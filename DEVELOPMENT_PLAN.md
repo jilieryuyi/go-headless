@@ -15081,8 +15081,8 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Distinguish the all-zero no-clip sentinel from explicitly supplied zero-width or zero-height clips.
 - [x] Intersect every non-sentinel corner clip with the original paint rectangle, allowing zero-area clips to suppress all painting.
 - [x] Add grouped zero-width/zero-height pixel regressions to the existing `raster_test.go`; no new test file.
-- [ ] Regression failure reported by user; direct zero-area early-skip fix applied in follow-up.
-- [ ] Await user-local full-suite verification after regression fix: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Follow-up zero-area early-skip fix was validated by the user's full-suite pass.
+- [x] User confirmed full-suite verification passed after the follow-up fix: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: regression fix pending user verification.
@@ -15092,7 +15092,7 @@ Implementation progress: 100%; validation: regression fix pending user verificat
 - [x] Add a pixel regression proving a partially clipped corner retains its original triangle geometry while painting only inside the clip.
 - [x] Cover disjoint clips on all four sides and assert they produce no pixels.
 - [x] Reuse the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -15102,7 +15102,19 @@ Implementation progress: 100%; validation: pending user execution.
 
 - [x] Retain the display-list dispatcher early-skip for non-sentinel zero-width/zero-height clips.
 - [x] Add a second defensive guard inside `rasterBorderCorner`, so zero-area clips cannot reach triangle coverage even if the rasterizer is called independently.
-- [ ] User-local verification pending: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user confirmation.
+
+
+## Stage 2189 — Make solid border-corner coverage invariant to vertex winding (2026-12-24)
+
+- [x] Exercise all six permutations of one fractional triangle's vertices.
+- [x] Use translucent color so the regression detects both coverage changes and accidental duplicate compositing.
+- [x] Compare complete raster pixel buffers against the reference ordering.
+- [x] Reuse the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user confirmation.
