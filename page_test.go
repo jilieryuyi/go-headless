@@ -4624,6 +4624,9 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 	if err := page.Navigate(context.Background(), "http://[::1"); err == nil {
 		t.Fatal("malformed URL Navigate succeeded, want validation error")
 	}
+	if err := page.Navigate(nil, server.URL+"/invalid-context"); err == nil || !strings.Contains(err.Error(), "context must not be nil") {
+		t.Fatalf("nil-context Navigate error = %v, want context validation error", err)
+	}
 
 	releaseValidResponse()
 	select {
