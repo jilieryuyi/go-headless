@@ -13138,6 +13138,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add paired D65 and D50 XYZ values representing the same neutral linear-light midpoint.
 - [x] Verify both whitepoint representations convert to the same sRGB byte triplet (188, 188, 188).
 - [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed (2026-12-23).
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23). CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZD50D65EquivalentNeutralMidpoint$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2060 — CSS XYZ D50/D65 equivalent chromatic sample (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2059.
+- [x] Add paired D65 and D50 XYZ tristimulus values for a non-neutral sRGB color.
+- [x] Verify both reference-white representations convert to the same asymmetric sRGB result (204, 51, 102).
+- [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
 - [ ] Await user-local focused and full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -13145,6 +13163,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZD50D65EquivalentNeutralMidpoint$' -count=1 -v
+go test . -run '^TestParseRasterXYZD50D65EquivalentChromaticSample$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
