@@ -17096,3 +17096,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Confirm the import and both `time` references are present on `main`.
 - [ ] Await a fresh local `go test ./... -count=1 -v -timeout 300s` result for the current revision; no test command was run during this correction.
 - [x] Direct `main`; CI results ignored.
+
+
+### Build feedback correction — time import and JS test package alias (2026-12-24)
+
+- [x] Confirm `page.go` on `main` imports the standard-library `time` package used by `Page.WaitForSelector`; retain this import in the current source.
+- [x] Fix `document_test.go` to import the JS runtime as `js`, matching its package declaration (`package headlessjs`) and existing test usage.
+- [x] Verify both import declarations and references in the latest `main` source.
+- [ ] Await a fresh local full-suite result after syncing the latest `main`; no tests were executed during this correction.
+- [x] Direct `main`; CI results ignored.
