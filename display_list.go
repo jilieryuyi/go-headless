@@ -218,6 +218,12 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		if repeatModeY == "round" {
 			tileHeight = cssBackgroundRoundTileSize(positioningArea.Height, tileHeight)
 		}
+		// CSS permits zero-sized background images (for example,
+		// background-size: 0px 10px). They paint no pixels and must not be
+		// replaced with the decoded image's intrinsic dimensions by rasterize.
+		if tileWidth <= 0 || tileHeight <= 0 {
+			continue
+		}
 		position := "0% 0%"
 		if len(positionLayers) > 0 { position = positionLayers[i%len(positionLayers)] }
 		offsetX, offsetY := cssBackgroundPositionOffset(position, positioningArea.Width, positioningArea.Height, tileWidth, tileHeight)
@@ -488,7 +494,9 @@ func cssBackgroundSize(value string, areaWidth, areaHeight, imageWidth, imageHei
  if widthAuto && heightAuto { return imageWidth,imageHeight }
  if widthAuto { width = height*imageWidth/imageHeight }
  if heightAuto { height = width*imageHeight/imageWidth }
- if width <= 0 || height <= 0 || math.IsNaN(width) || math.IsNaN(height) || math.IsInf(width,0) || math.IsInf(height,0) { return imageWidth,imageHeight }
+ if width < 0 || height < 0 || math.IsNaN(width) || math.IsNaN(height) || math.IsInf(width,0) || math.IsInf(height,0) { return imageWidth,imageHeight }
+ // Zero is a valid CSS background-size. Keep it distinct from invalid
+ // negative dimensions; the display-list builder omits zero-area images.
  return width,height
 }
 
