@@ -7056,3 +7056,66 @@ func TestClipRasterPolygonAxisPreservesAreaAcrossBoundaryOrderings(t *testing.T)
 		t.Fatalf("checked %d clipping orders, want 24", checked)
 	}
 }
+
+
+// TestRasterThinTriangleNearApexTwoDimensionalSplitConservesSliverArea checks
+// that independently clipping a near-apex sliver into four quadrants conserves
+// its area at large positive and negative coordinate offsets.
+func TestRasterThinTriangleNearApexTwoDimensionalSplitConservesSliverArea(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		offset float64
+	}{
+		{name: "large-positive-coordinate", offset: float64(1 << 40)},
+		{name: "large-negative-coordinate", offset: -float64(1 << 40)},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			offset := tt.offset
+			triangle := [3]PaintPoint{
+				{X: offset + 0.125, Y: offset + 0.25},
+				{X: offset + 0.875, Y: offset + 0.25},
+				{X: offset + 0.5, Y: offset + 0.265625},
+			}
+			baseY, apexY := triangle[0].Y, triangle[2].Y
+			height := apexY - baseY
+			cutY := apexY - height/8
+			midY := cutY + (apexY-cutY)/2
+			midX := offset + 0.5
+			ratio := (apexY - cutY) / height
+			fullArea := 0.5 * (triangle[1].X-triangle[0].X) * height
+			want := fullArea * ratio * ratio
+			tolerance := math.Max(1e-24, want*1e-8)
+			quadrants := []struct {
+				name string
+				clip Rect
+				want float64
+			}{
+				{name: "left-lower", clip: Rect{X: offset, Y: cutY, Width: 0.5, Height: midY - cutY}, want: want * 3 / 8},
+				{name: "right-lower", clip: Rect{X: midX, Y: cutY, Width: 0.5, Height: midY - cutY}, want: want * 3 / 8},
+				{name: "left-upper", clip: Rect{X: offset, Y: midY, Width: 0.5, Height: apexY - midY}, want: want / 8},
+				{name: "right-upper", clip: Rect{X: midX, Y: midY, Width: 0.5, Height: apexY - midY}, want: want / 8},
+			}
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				total := 0.0
+				for _, quadrant := range quadrants {
+					got := rasterTrianglePixelIntersectionArea(
+						points[0], points[1], points[2], int(offset), int(offset), quadrant.clip, true,
+					)
+					if math.Abs(got-quadrant.want) > tolerance {
+						t.Errorf("reverse winding %v, %s: area = %.16g, want %.16g (tolerance %.3g)",
+							reverse, quadrant.name, got, quadrant.want, tolerance)
+					}
+					total += got
+				}
+				if math.Abs(total-want) > 4*tolerance {
+					t.Errorf("reverse winding %v: four-quadrant area = %.16g, want %.16g (tolerance %.3g)",
+						reverse, total, want, 4*tolerance)
+				}
+			}
+		})
+	}
+}
