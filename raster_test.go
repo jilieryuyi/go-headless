@@ -5751,3 +5751,30 @@ func TestRasterizeFractionalClippedDashedBorderCompositesCoverageOverBackground(
 		}
 	}
 }
+
+func TestRasterTriangleTopLeftCoverageSurvivesExtremeCoordinateScales(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		scale float64
+	}{
+		{name: "very large", scale: 1e160},
+		{name: "very small", scale: 1e-200},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := tc.scale
+			a := PaintPoint{X: 0, Y: 0}
+			b := PaintPoint{X: 4 * s, Y: 0}
+			c := PaintPoint{X: 0, Y: 4 * s}
+			p := PaintPoint{X: s, Y: s}
+			if edge := rasterTriangleEdge(a, b, p.X, p.Y); !(edge > 0) {
+				t.Fatalf("interior edge value = %g, want positive at scale %g", edge, s)
+			}
+			if !rasterTriangleContainsTopLeft(a, b, c, p.X, p.Y) {
+				t.Fatalf("interior point %v was excluded at scale %g", p, s)
+			}
+			if reverse := rasterTriangleEdge(b, a, p.X, p.Y); reverse != -rasterTriangleEdge(a, b, p.X, p.Y) {
+				t.Fatalf("reversed edge value = %g, want exact opposite", reverse)
+			}
+		})
+	}
+}
