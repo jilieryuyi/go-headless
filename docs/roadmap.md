@@ -16205,3 +16205,23 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeLengthEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+# Stage 1946 — CSS physical-length range comparison boundaries (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportRangeLengthEquivalentUnitEquality` table with strict and inclusive comparisons at exact physical-unit equality boundaries.
+- [x] Cover feature-first and value-first operand order for equivalent mm/pt lengths.
+- [x] Cover negative physical-length range bounds on both comparison directions.
+- [x] Keep all regressions in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] Work directly on `main`; ignore CI completely.
+
+**Progress:** Regression coverage committed; local validation pending.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeLengthEquivalentUnitEquality$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
