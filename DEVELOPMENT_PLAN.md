@@ -14790,3 +14790,16 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2160 — Preserve escaped border shorthand components during var() substitution (2026-12-23)
+
+- [x] Decode CSS identifier escapes before classifying border-style and named border-color shorthand components.
+- [x] Preserve escaped style/color tokens in width-style-color permutations and custom-property fallback values.
+- [x] When a var()-backed border shorthand becomes invalid at computed-value time, invalidate all width, style, and color longhands together.
+- [x] Ensure display-list border colors use the initial black currentColor when no explicit element color is present.
+- [x] Update paint-order regression to expect the explicitly declared blue parent border instead of an obsolete black fallback.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
