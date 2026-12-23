@@ -964,6 +964,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return value == "light" || value == "dark"
 		case "prefers-reduced-motion":
 			return value == "reduce" || value == "no-preference"
+		case "hover", "any-hover":
+			return value == "none" || value == "hover"
+		case "pointer", "any-pointer":
+			return value == "none" || value == "coarse" || value == "fine"
 		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
 			if width <= 0 || height <= 0 { return false }
 			_, valid := cssViewportRatio(value)
@@ -1058,6 +1062,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		if name == "prefers-reduced-motion" {
 			return value == "no-preference"
+		}
+		// The headless renderer exposes no physical pointing or hover device.
+		// Keep the primary and any-device capabilities consistently absent.
+		if name == "hover" || name == "any-hover" {
+			return value == "none"
+		}
+		if name == "pointer" || name == "any-pointer" {
+			return value == "none"
 		}
 		if name == "min-width" || name == "max-width" || name == "width" {
 			return cssViewportLengthMatches(value, width, name)
