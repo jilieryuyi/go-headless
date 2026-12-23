@@ -252,7 +252,7 @@ A gate is complete only when its acceptance test exists and passes on the exact 
 
 **P0's first vertical slice is now implemented:** the engine exposes an ordered display-list model, connects it to the current block layout, and emits parent-before-descendant background and border commands. Structural fixtures cover paint order, basic geometry, hidden-subtree exclusion, and viewport handling. This is not yet a pixel renderer; text and image commands, rasterization, encoders, and screenshots remain open.
 
-**P1 has started:** `Document.TextRuns()` now extracts visible DOM text nodes in tree order and attaches the modeled computed text-style subset. It preserves source whitespace and deliberately does not invent glyph widths or claim line layout. The next implementation task is a bounded inline formatting context: whitespace collapsing, explicit line-break handling, line-height resolution, and a real font-metrics interface. Font discovery, shaping, glyph rasterization, and stable line boxes remain incomplete.
+**P1 has two implemented foundations:** `Document.TextRuns()` extracts visible DOM text nodes with computed text styles, and `FormatTextRuns()` applies bounded `white-space` preprocessing across run boundaries, including preserved segment breaks. These APIs do not measure glyphs or construct lines. Next, define the font shaping/metrics contract and line-box model, then implement line-height resolution and measurable advances. Font discovery, shaping, glyph rasterization, and stable line boxes remain incomplete.
 
 Keep each increment narrow, commit it independently, and record local validation as pending when it has not been run.
 
