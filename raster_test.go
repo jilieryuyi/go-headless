@@ -778,3 +778,30 @@ func TestParseRasterColorWideGamutNeutralMidtones(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseRasterColorFunctionPercentComponents(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"srgb", "color(srgb 50% 50% 50% / 50%)", color.RGBA{R: 128, G: 128, B: 128, A: 128}},
+		{"srgb-linear", "color(srgb-linear 50% 50% 50% / 50%)", color.RGBA{R: 188, G: 188, B: 188, A: 128}},
+		{"display-p3", "color(display-p3 50% 50% 50% / 50%)", color.RGBA{R: 128, G: 128, B: 128, A: 128}},
+		{"a98-rgb", "color(a98-rgb 50% 50% 50% / 50%)", color.RGBA{R: 129, G: 129, B: 129, A: 128}},
+		{"prophoto-rgb", "color(prophoto-rgb 50% 50% 50% / 50%)", color.RGBA{R: 146, G: 146, B: 146, A: 128}},
+		{"rec2020", "color(rec2020 50% 50% 50% / 50%)", color.RGBA{R: 139, G: 139, B: 139, A: 128}},
+		{"xyz-d65", "color(xyz-d65 47.5227965% 50% 54.4528875% / 50%)", color.RGBA{R: 188, G: 188, B: 188, A: 128}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
