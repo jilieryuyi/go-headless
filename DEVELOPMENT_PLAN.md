@@ -7804,3 +7804,21 @@ PowerShell verification:
 go test . -run '^TestSplitCSSMediaAndParenthesisBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1746 — Make conjunction splitting tolerant of an unclosed final feature (2026-12-23)
+
+- [x] Reproduce the persistent `unclosed_parenthesis_shields_following_and` regression.
+- [x] Replace the conjunction splitter's dependency on the shared all-or-nothing scanner with a dedicated lexical pass.
+- [x] Preserve earlier top-level `and` separators while keeping the unmatched-parenthesis tail intact.
+- [x] Preserve fail-closed behavior for unmatched closing parentheses, unterminated strings, and invalid CSS escapes.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause: the shared scanner's all-or-nothing validity result continued to discard the desired prefix in the reported malformed-tail case. A dedicated conjunction pass makes the tolerant splitting contract explicit without weakening media-query validation.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestSplitCSSMediaAndParenthesisBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
