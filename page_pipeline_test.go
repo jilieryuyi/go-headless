@@ -12358,3 +12358,24 @@ func TestCSSViewportRangeEqualityRejectsNearDistinctRatios(t *testing.T) {
 		})
 	}
 }
+
+func TestCSSViewportColonRatioDecimalApproximationCompatibility(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		width   int
+		height  int
+		want    bool
+	}{
+		{feature: "(aspect-ratio: 1.3333333333/1)", width: 800, height: 600, want: true},
+		{feature: "(aspect-ratio: 1.3333333333)", width: 800, height: 600, want: true},
+		{feature: "(aspect-ratio: 1.3333333333/1)", width: 1600, height: 1200, want: true},
+		{feature: "(aspect-ratio: 1.333333/1)", width: 800, height: 600, want: false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, tc.width, tc.height); !got {
+			t.Fatalf("cssViewportFeatureCanEvaluate(%q) = false, want true", tc.feature)
+		}
+		if got := stylesheetMediaAppliesForViewport("screen and "+tc.feature, tc.width, tc.height); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", tc.feature, tc.width, tc.height, got, tc.want)
+		}
+	}
+}
