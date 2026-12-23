@@ -12610,3 +12610,17 @@ go test ./... -count=1 -v -timeout 300s
 git pull --ff-only origin main
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 2026 — Legacy HSLA empty alpha fix
+
+- [x] Fix the two reported failures: reject empty alpha in comma-separated hsla().
+- [x] Retain existing regression cases in raster_test.go.
+- [ ] Await user-local full-suite validation.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Fix committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
