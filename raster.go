@@ -345,7 +345,7 @@ func parseRasterHSL(s string) (color.RGBA, error) {
 func parseRasterHue(s string) (float64, error) {
 	unit := ""
 	for _, suffix := range []string{"deg", "grad", "rad", "turn"} {
-		if strings.HasSuffix(s, suffix) { unit = suffix; s = strings.TrimSpace(strings.TrimSuffix(s, suffix)); break }
+		if strings.HasSuffix(s, suffix) { unit = suffix; s = strings.TrimSuffix(s, suffix); break }
 	}
 	n, err := parseRasterNumber(s, 64)
 	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid hue") }
