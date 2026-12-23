@@ -10853,7 +10853,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover escaped feature identifiers in ascending and descending Media Queries Level 4 chained ranges.
 - [x] Assert range-identifier decoding independently from feature matching, reusing the existing `TestCSSViewportMediaTypeWithNestedConditions` test group.
 - [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; do not claim pass until reported. CI ignored.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23; Stage 1916 is verified. CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10861,5 +10861,22 @@ PowerShell verification:
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportMediaTypeWithNestedConditions$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1917 — Expand escaped identifiers across range comparison forms (2026-12-23)
+
+- [x] Extend the existing `TestCSSViewportRangeComparisonOperandOrder` table with escaped aspect-ratio, resolution, width, and color feature identifiers.
+- [x] Cover feature-first and value-first comparisons, inclusive operators, and ascending/descending chained ranges.
+- [x] Keep regression coverage in `page_pipeline_test.go`; no new test file and no production change unless the new cases expose a parser defect.
+- [ ] Focused and full local Go test verification — awaiting user output; no pass claimed. CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
