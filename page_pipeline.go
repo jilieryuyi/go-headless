@@ -713,6 +713,7 @@ func splitCSSMediaAnd(raw string) []string {
 	parts := make([]string, 0, 2)
 	start, depth := 0, 0
 	var quote byte
+	previousWhitespace := false
 	for i := 0; i < len(raw); i++ {
 		ch := raw[i]
 		if ch == '\\' {
@@ -721,6 +722,10 @@ func splitCSSMediaAnd(raw string) []string {
 				return []string{raw}
 			}
 			i = next - 1
+			// Escaped newlines and the optional whitespace terminating a
+			// hexadecimal escape are consumed by the escape, not token
+			// separators for a following media-type conjunction.
+			previousWhitespace = false
 			continue
 		}
 		if quote != 0 {
@@ -733,10 +738,12 @@ func splitCSSMediaAnd(raw string) []string {
 		}
 		if next, comment := skipCSSComment(raw, i); comment {
 			i = next - 1
+			previousWhitespace = false
 			continue
 		}
 		if ch == '"' || ch == '\'' {
 			quote = ch
+			previousWhitespace = false
 			continue
 		}
 		switch ch {
@@ -786,6 +793,7 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
+				previousWhitespace = false
 			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				return nil, false
 			}
@@ -815,14 +823,17 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 		if separator == "," {
 			matched = ch == ','
 		} else if separator == "and" && i+3 <= len(raw) && raw[i:i+3] == "and" {
-			matched = (i == 0 || isCSSMediaWhitespace(raw[i-1])) &&
+			matched = (i == 0 || previousWhitespace) &&
 				(i+3 == len(raw) || isCSSMediaWhitespace(raw[i+3]))
 		}
 		if matched {
 			parts = append(parts, strings.TrimSpace(raw[start:i]))
 			start = i + len(separator)
 			i += len(separator) - 1
+			previousWhitespace = false
+			continue
 		}
+		previousWhitespace = isCSSMediaWhitespace(ch)
 	}
 	if depth != 0 {
 		// Preserve already recognized top-level separators for callers that
