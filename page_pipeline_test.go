@@ -1956,6 +1956,7 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 		{"(horizontal-viewport-segments = 1)", false, false},
 		{"(1 = horizontal-viewport-segments)", false, false},
 		{"(1 = horizontal-viewport-segments <= 2)", false, false},
+		{"(horizontal-viewport-segments = 1 = 2)", false, false},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
 			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
