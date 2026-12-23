@@ -9560,7 +9560,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Reject mixed-direction chains and equality operators in chained range syntax.
 - [x] Exercise feature validation, feature matching, and stylesheet media-query integration.
 - [x] Keep all cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9577,7 +9577,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover integer display features, including color depth and viewport-segment counts.
 - [x] Reject mixed-direction chains consistently across every covered feature family.
 - [x] Verify syntax validation, matching, and stylesheet integration in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9594,7 +9594,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover inclusive comparison boundaries and valid non-matching values.
 - [x] Exercise syntax validation, feature matching, and stylesheet integration.
 - [x] Keep all regression cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9610,7 +9610,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve false results for genuinely different and negative resolution values.
 - [x] Use a scale-relative floating-point tolerance for normalized range equality, avoiding a fixed epsilon for small values.
 - [x] Verify feature syntax, matching, and stylesheet integration in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9627,12 +9627,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ensure near-but-distinct and clearly different lengths remain unequal.
 - [x] Exercise syntax validation, feature matching, and stylesheet integration.
 - [x] Keep regression cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportRangeLengthEquivalentUnitEquality$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1846 — Tighten relative equality tolerance for large viewport ratios (2026-12-23)
+
+- [x] Replace the overly broad relative tolerance with a tighter shared threshold for normalized equality.
+- [x] Keep equivalent-unit equality stable for resolution and absolute lengths.
+- [x] Add large-ratio regression cases that distinguish exact equality from materially different values.
+- [x] Preserve strict and inclusive inequality semantics.
+- [x] Verify syntax validation, matching, and stylesheet integration in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeEqualityToleranceAtLargeRatios$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
