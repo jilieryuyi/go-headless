@@ -392,30 +392,31 @@ type rasterExactClipPlane struct {
 // but retains rational intersection coordinates through the shoelace sum.
 func rasterExactClippedPolygonArea(points []PaintPoint, planes []rasterExactClipPlane) float64 {
 	type exactPoint struct {
-		x, y big.Rat
+		x, y *big.Rat
 	}
-	toRat := func(value float64) big.Rat {
-		var result big.Rat
-		result.SetFloat64(value)
-		return result
+	newPoint := func(x, y *big.Rat) exactPoint {
+		return exactPoint{x: new(big.Rat).Set(x), y: new(big.Rat).Set(y)}
+	}
+	toRat := func(value float64) *big.Rat {
+		return new(big.Rat).SetFloat64(value)
 	}
 	polygon := make([]exactPoint, len(points))
 	for i, point := range points {
 		polygon[i] = exactPoint{x: toRat(point.X), y: toRat(point.Y)}
 	}
 	for _, plane := range planes {
-		if plane.axis != 0 && plane.axis != 1 || math.IsNaN(plane.boundary) || math.IsInf(plane.boundary, 0) {
+		if (plane.axis != 0 && plane.axis != 1) || math.IsNaN(plane.boundary) || math.IsInf(plane.boundary, 0) {
 			return 0
 		}
 		boundary := toRat(plane.boundary)
 		coordinate := func(point exactPoint) *big.Rat {
 			if plane.axis == 0 {
-				return &point.x
+				return point.x
 			}
-			return &point.y
+			return point.y
 		}
 		inside := func(point exactPoint) bool {
-			cmp := coordinate(point).Cmp(&boundary)
+			cmp := coordinate(point).Cmp(boundary)
 			if plane.keepGreater {
 				return cmp >= 0
 			}
@@ -423,33 +424,36 @@ func rasterExactClippedPolygonArea(points []PaintPoint, planes []rasterExactClip
 		}
 		intersection := func(from, to exactPoint) exactPoint {
 			var numerator, denominator, parameter big.Rat
-			numerator.Sub(&boundary, coordinate(from))
+			numerator.Sub(boundary, coordinate(from))
 			denominator.Sub(coordinate(to), coordinate(from))
+			if denominator.Sign() == 0 {
+				return newPoint(from.x, from.y)
+			}
 			parameter.Quo(&numerator, &denominator)
-			var result exactPoint
+			result := exactPoint{x: new(big.Rat), y: new(big.Rat)}
 			if plane.axis == 0 {
-				result.x.Set(&boundary)
+				result.x.Set(boundary)
 				var delta big.Rat
-				delta.Sub(&to.y, &from.y)
+				delta.Sub(to.y, from.y)
 				result.y.Mul(&delta, &parameter)
-				result.y.Add(&result.y, &from.y)
+				result.y.Add(result.y, from.y)
 			} else {
-				result.y.Set(&boundary)
+				result.y.Set(boundary)
 				var delta big.Rat
-				delta.Sub(&to.x, &from.x)
+				delta.Sub(to.x, from.x)
 				result.x.Mul(&delta, &parameter)
-				result.x.Add(&result.x, &from.x)
+				result.x.Add(result.x, from.x)
 			}
 			return result
 		}
 		equal := func(a, b exactPoint) bool {
-			return a.x.Cmp(&b.x) == 0 && a.y.Cmp(&b.y) == 0
+			return a.x.Cmp(b.x) == 0 && a.y.Cmp(b.y) == 0
 		}
 		appendUnique := func(result []exactPoint, point exactPoint) []exactPoint {
 			if len(result) > 0 && equal(result[len(result)-1], point) {
 				return result
 			}
-			return append(result, point)
+			return append(result, newPoint(point.x, point.y))
 		}
 		if len(polygon) == 0 {
 			return 0
@@ -481,8 +485,8 @@ func rasterExactClippedPolygonArea(points []PaintPoint, planes []rasterExactClip
 	for i, point := range polygon {
 		next := polygon[(i+1)%len(polygon)]
 		var positive, negative, term big.Rat
-		positive.Mul(&point.x, &next.y)
-		negative.Mul(&next.x, &point.y)
+		positive.Mul(point.x, next.y)
+		negative.Mul(next.x, point.y)
 		term.Sub(&positive, &negative)
 		twiceArea.Add(&twiceArea, &term)
 	}
