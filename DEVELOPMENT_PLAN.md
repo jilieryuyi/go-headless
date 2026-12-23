@@ -9644,12 +9644,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add large-ratio regression cases that distinguish exact equality from materially different values.
 - [x] Preserve strict and inclusive inequality semantics.
 - [x] Verify syntax validation, matching, and stylesheet integration in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportRangeEqualityToleranceAtLargeRatios$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1847 — Reject near-distinct ratios without weakening range ordering (2026-12-23)
+
+- [x] Tighten normalized floating-point equality tolerance to reduce false-positive equality at ordinary and large scales.
+- [x] Retain exact repeating-ratio equality and equivalent-unit behavior from prior stages.
+- [x] Add feature-first and value-first near-distinct ratio equality regressions.
+- [x] Verify strict and inclusive comparison ordering around the near-distinct boundary.
+- [x] Exercise syntax validation, matching, and stylesheet integration in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeEqualityRejectsNearDistinctRatios$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
