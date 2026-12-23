@@ -1589,6 +1589,11 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		want bool
 	}{
 		{"screen and (min-width: 600px)", 800, 600, true},
+		{"not (min-width: 900px)", 800, 600, true},
+		{"not (min-width: 600px)", 800, 600, false},
+		{"not (min-width: 600px) and (max-width: 900px)", 800, 600, false},
+		{"not (min-width: 900px) and (max-width: 900px)", 800, 600, true},
+		{"not (min-width: 900px) and (max-width: 700px)", 800, 600, false},
 		{"print,,screen and (min-width: 600px)", 800, 600, true},
 		{",print", 800, 600, false},
 		{"print,", 800, 600, false},
@@ -1618,6 +1623,7 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		{"screen/**/and (min-width: 600px)", 800, 600, false},
 		{"screen and (prefers-color-scheme: dark)", 800, 600, false},
 		{"screen and (min-width: 700px)", 0, 0, false},
+		{"not (min-width: 700px)", 0, 0, false},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", 0, 0, false},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", 0, 600, false},
 		{"NOT SCREEN AND (MIN-HEIGHT: 700PX)", 800, 0, false},
