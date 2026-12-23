@@ -11452,3 +11452,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestStylesheetMediaAppliesForViewport|TestStylesheetMediaAppliesViewportRangesAndUnits|TestCSSViewportRangeComparisonOperandOrder|TestCSSViewportRangeLengthSignedZeroAndSubnormal)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1956 — Fail closed for unavailable viewport dimensions and ordinary negative bounds (2026-12-23)
+
+- [x] Reject feature-first width/height range comparisons when the corresponding viewport dimension is zero or unavailable.
+- [x] Validate the original negative RHS token by parsing its positive magnitude, so escaped units such as `-1r\\65 m` cannot bypass the ordinary-negative-bound rule.
+- [x] Preserve negative zero and representable negative subnormal range operands.
+- [x] Reuse the existing viewport range and operator-boundary tests; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Production fix committed; local verification pending.
+
+```powershell
+go test . -run '^(TestStylesheetMediaAppliesViewportRangesAndUnits|TestCSSViewportRangeComparisonOperandOrder|TestCSSViewportRangeComparisonOperatorBoundaries|TestCSSViewportRangeLengthSignedZeroAndSubnormal)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
