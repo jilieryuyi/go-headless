@@ -17047,3 +17047,14 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - Reuse `raster_test.go`; user-local full-suite verification pending.
 
 - Bugfix 2117: corrected the Stage 2190 near-zero-area fixture to remain inside the paint rectangle; local verification pending.
+
+
+### P4 — First automation API increment (2026-12-24)
+
+- [x] Add `Page.WaitForSelector(ctx, selector)` with immediate lookup, 10ms bounded polling, context cancellation, and empty-selector validation.
+- [x] Add `Page.Click(ctx, selector)` through the existing JavaScript DOM EventTarget bridge.
+- [x] Specify synthetic event semantics: bubbling and cancelable; no native pointer sequence or default navigation/form submission.
+- [x] Add grouped tests in the existing `page_test.go` for existing/missing selectors, context cancellation, bubbling click listeners, and invalid arguments.
+- [ ] Local focused/full test verification pending for this increment. The preceding user-reported full-suite pass applies to the previous revision and is not treated as verification of these new changes.
+- [ ] Next: add supported text input/value semantics and input/change event coverage.
+- [x] Direct `main`; CI results ignored.
