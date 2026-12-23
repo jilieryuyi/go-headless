@@ -4796,3 +4796,37 @@ func TestRasterizeFractionalDashedBordersRespectFractionalThickness(t *testing.T
 		})
 	}
 }
+
+func TestRasterizeFractionalDottedThicknessIsSymmetricAcrossOppositeSides(t *testing.T) {
+	render := func(rect, clip Rect, side string) *image.RGBA {
+		t.Helper()
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: 6, Height: 6},
+			Items: []PaintCommand{{Kind: PaintBorder, Rect: rect, ClipRect: clip, BorderSide: side, BorderStyle: "dotted", Color: "red"}},
+		})
+		if err != nil { t.Fatal(err) }
+		return img
+	}
+	assertSame := func(name string, a, b *image.RGBA) {
+		t.Helper()
+		for y := 0; y < 6; y++ {
+			for x := 0; x < 6; x++ {
+				if got, want := a.RGBAAt(x, y), b.RGBAAt(x, y); got != want {
+					t.Errorf("%s pixel (%d,%d) = %#v, opposite side = %#v", name, x, y, got, want)
+				}
+			}
+		}
+	}
+	for _, thickness := range []float64{0.5, 1.5} {
+		t.Run(fmt.Sprintf("thickness-%g/horizontal", thickness), func(t *testing.T) {
+			rect := Rect{X: 0.25, Y: 0.25, Width: 4, Height: thickness}
+			clip := Rect{X: 0.5, Y: 0.25, Width: 3.5, Height: thickness}
+			assertSame("dotted horizontal symmetry", render(rect, clip, "top"), render(rect, clip, "bottom"))
+		})
+		t.Run(fmt.Sprintf("thickness-%g/vertical", thickness), func(t *testing.T) {
+			rect := Rect{X: 0.25, Y: 0.25, Width: thickness, Height: 4}
+			clip := Rect{X: 0.25, Y: 0.5, Width: thickness, Height: 3.5}
+			assertSame("dotted vertical symmetry", render(rect, clip, "left"), render(rect, clip, "right"))
+		})
+	}
+}
