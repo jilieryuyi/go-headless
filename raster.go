@@ -349,12 +349,14 @@ func parseRasterHue(s string) (float64, error) {
 	}
 	n, err := parseRasterNumber(s, 64)
 	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return 0, errors.New("invalid hue") }
+	// Reduce in the original unit before conversion to avoid overflow for
+	// large but finite CSS numbers (for example 1e308turn).
 	switch unit {
-	case "grad": n *= 0.9
-	case "rad": n *= 180 / math.Pi
-	case "turn": n *= 360
+	case "grad": n = math.Mod(n, 400) * 0.9
+	case "rad": n = math.Mod(n, 2*math.Pi) * (180 / math.Pi)
+	case "turn": n = math.Mod(n, 1) * 360
+	default: n = math.Mod(n, 360)
 	}
-	n = math.Mod(n, 360)
 	if n < 0 { n += 360 }
 	return n, nil
 }
