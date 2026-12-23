@@ -3568,6 +3568,58 @@ func TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects(t *testing.T) {
 	}
 }
 
+// TestNavigateCSSImportRedirectToAncestorStopsCycle verifies that a redirect
+// whose final URL is already in the active import ancestry is treated as a cycle.
+func TestNavigateCSSImportRedirectToAncestorStopsCycle(t *testing.T) {
+	var rootHits, aliasAHits, nestedHits, aliasRootHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<link rel="stylesheet" href="/root.css"><p class="root nested">x</p>`))
+		case "/root.css":
+			rootHits.Add(1)
+			_, _ = w.Write([]byte(`.root { color: green; } @import "/alias-a.css";`))
+		case "/alias-a.css":
+			aliasAHits.Add(1)
+			http.Redirect(w, r, "/nested/a.css", http.StatusFound)
+		case "/nested/a.css":
+			nestedHits.Add(1)
+			_, _ = w.Write([]byte(`.nested { font-size: 17px; } @import "/alias-root.css";`))
+		case "/alias-root.css":
+			aliasRootHits.Add(1)
+			http.Redirect(w, r, "/root.css", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-redirect-ancestor-cycle-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: redirect back to an ancestor should be skipped, got %v", err)
+	}
+	for name, check := range map[string]struct{ got, want int32 }{
+		"root stylesheet (initial plus redirect target)": {rootHits.Load(), 2},
+		"first redirect alias": {aliasAHits.Load(), 1},
+		"nested stylesheet": {nestedHits.Load(), 1},
+		"ancestor redirect alias": {aliasRootHits.Load(), 1},
+	} {
+		if check.got != check.want {
+			t.Errorf("%s requests = %d, want %d", name, check.got, check.want)
+		}
+	}
+	style, err := page.Document().ComputedStyle(".root")
+	if err != nil { t.Fatalf("ComputedStyle(.root): %v", err) }
+	if got, ok := style.Get("color"); !ok || got != "green" {
+		t.Errorf("root color = %q (present %v), want green", got, ok)
+	}
+	style, err = page.Document().ComputedStyle(".nested")
+	if err != nil { t.Fatalf("ComputedStyle(.nested): %v", err) }
+	if got, ok := style.Get("font-size"); !ok || got != "17px" {
+		t.Errorf("nested font-size = %q (present %v), want 17px", got, ok)
+	}
+}
+
 // TestNavigateKeepsActiveDocumentWhenNextStylesheetFails verifies a failed
 // candidate navigation does not replace the previously committed document.
 func TestNavigateKeepsActiveDocumentWhenNextStylesheetFails(t *testing.T) {
