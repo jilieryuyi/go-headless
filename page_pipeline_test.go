@@ -12963,7 +12963,7 @@ func TestCSSViewportRangeLengthEquivalentUnitEquality(t *testing.T) {
 		{name: "uppercase physical unit equals viewport width", feature: "(width = 8.333333333333334IN)", width: 800, height: 600, want: true},
 		{name: "escaped PX unit equals viewport width", feature: `(width = 800p\78)`, width: 800, height: 600, want: true},
 		{name: "escaped REM unit equals viewport width value first", feature: `(50r\65 m = width)`, width: 800, height: 600, want: true},
-		{name: "escaped EM unit equals viewport width", feature: `(width = 800e\6d)`, width: 800, height: 600, want: true},
+		{name: "escaped EM unit equals viewport width", feature: `(width = 50e\6d)`, width: 800, height: 600, want: true},
 		{name: "escaped unit strict comparison preserves equality", feature: `(width > 800p\78)`, width: 800, height: 600, want: false},
 		{name: "escaped unit inclusive comparison preserves equality", feature: `(800p\78 <= width)`, width: 800, height: 600, want: true},
 		{name: "near but distinct uppercase PX remains unequal", feature: "(width = 800.0000002PX)", width: 800, height: 600, want: false},
