@@ -6504,3 +6504,20 @@ go test . -run '^TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic$' -cou
 go test . -run '^(TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock|TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1669 — Concurrent Close callers wait for pending discard callbacks (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Audit Close completion boundary | Complete | 100% | `close()` callers all wait on the shared `done` channel, which is closed only after cleanup and pending completion draining. Add a regression that holds a shutdown discard callback open and proves no Close caller can return early. |
+| Add grouped concurrent-close drain regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerConcurrentCloseWaitsForPendingDiscardDrain` to existing `page_test.go`. It holds an active request, queues a completion with a blocking discard callback, starts two Close callers, releases the request, and verifies both callers remain blocked until the discard callback is released. It also checks cleanup runs exactly once and before drain completion. No production change or new test file. |
+| Validate Stage 1668 and Stage 1669 lifecycle coverage | Pending user local run | 0% validation | Run both discard-panic regressions repeatedly, then the focused concurrent-close/drain group and full suite. Do not infer local test success from the GitHub write. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; grouped tests in `page_test.go`; incremental plan tracking; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerConcurrentCloseWaitsForPendingDiscardDrain)$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerCloseDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerConcurrentCloseWaitsForPendingDiscardDrain|TestPageRuntimeOwnerParentCancellationDrainContinuesAfterDiscardPanic|TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions|TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletion|TestPageRuntimeOwnerDiscardsCompletionsOutsideLock|TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner)$' -count=1 -v -timeout 60s
+go test ./... -count=1 -v -timeout 300s
+```
