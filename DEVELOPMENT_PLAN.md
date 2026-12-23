@@ -17153,7 +17153,7 @@ Implementation progress: test and documentation complete; full-suite verificatio
 Implementation progress: 100% test implementation; validation pending.
 
 
-## Stage 2347 — Preserve shared-edge ownership across equivalent triangle orderings (2026-12-24)
+## Stage 2348 — Preserve shared-edge ownership across equivalent triangle orderings (2026-12-24)
 
 - [x] Mark Stage 2346 verified from the user's subsequent full-suite feedback.
 - [x] Add a grouped shared-diagonal regression for two adjacent triangles forming a square.
