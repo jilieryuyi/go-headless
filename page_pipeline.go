@@ -2590,8 +2590,12 @@ func cssViewportResolution(raw string) (float64, bool) {
 		return 0, false
 	}
 	converted, _ := value.Float64()
-	// Keep the float return for existing callers that only need syntax
-	// validation. Range ordering and zero checks use the exact rational value.
+	// Preserve exact parsing for tiny non-zero values, even when float64
+	// underflows to zero, but reject values that overflow to infinity. The
+	// existing CSS resolution grammar requires a finite numeric dimension.
+	if math.IsInf(converted, 0) || math.IsNaN(converted) {
+		return 0, false
+	}
 	return converted, true
 }
 
@@ -2794,7 +2798,11 @@ func cssViewportRangeRatioEqual(raw string, width, height int) bool {
 	if scale.Sign() == 0 {
 		return false
 	}
-	tolerance := new(big.Rat).Mul(scale, big.NewRat(5, 100000000000000000))
+	// CSS decimal tokens are commonly authored as the shortest decimal
+	// approximation of a repeating viewport ratio (for example 4/3).
+	// Keep this compatibility window narrower than the adjacent decimal
+	// values covered by regression tests.
+	tolerance := new(big.Rat).Quo(scale, big.NewRat(20000000000000000, 1))
 	return difference.Cmp(tolerance) <= 0
 }
 
