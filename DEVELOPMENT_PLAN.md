@@ -8338,7 +8338,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Use deterministic `no-preference` in the absence of a host data-saver preference bridge.
 - [x] Reject unsupported values and cover case-insensitive matching plus feature-level `not`.
 - [x] Add regression cases to the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: the renderer does not inspect OS/network data-saver settings and does not expose a per-page reduced-data override; the default is deterministic.
 - Direct `main`; ignore all CI results.
 
