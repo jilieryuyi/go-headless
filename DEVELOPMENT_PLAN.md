@@ -10577,3 +10577,18 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1900 — Unify terminal CSS escape decoding for viewport length operands (2026-12-23)
+
+- [x] Re-examine the repeated range-chain failure against the current `main` source; the previous change had left length parsing on a separate decoding path while the shared dimension-unit helper still decoded terminal hex escapes without a terminator.
+- [x] Route `cssViewportLength` through `cssViewportDecodeDimensionUnit` and make that helper supply a temporary CSS whitespace terminator before decoding the unit identifier.
+- [x] Keep the existing range-chain regression cases in `page_pipeline_test.go`; no additional test file.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
