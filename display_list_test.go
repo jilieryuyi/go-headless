@@ -461,3 +461,57 @@ func TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren(
 		t.Fatalf("trailing text should follow the block child on one line: %#v, p=%+v", trailing, p)
 	}
 }
+
+
+func TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{width:100px;white-space:pre-line} p{height:10px;background-color:red}</style></head><body><div>  one  <span> \ttwo  \n  three  </span><p>middle</p>tail</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"one two": {Clusters: []ShapedCluster{
+			{Text: "one", Advance: 15},
+			{Text: " ", Advance: 4},
+			{Text: "two", Advance: 15},
+		}, Ascent: 8, Descent: 2},
+		"three": {Clusters: []ShapedCluster{{Text: "three", Advance: 20}}, Ascent: 8, Descent: 2},
+		"middle": {Clusters: []ShapedCluster{{Text: "middle", Advance: 24}}, Ascent: 8, Descent: 2},
+		"tail": {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
+	}}
+	list, err := doc.DisplayListWithTextShaper(120, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var painted []string
+	for _, item := range list.Items {
+		if item.Kind == PaintText {
+			painted = append(painted, item.Text)
+		}
+	}
+	if got, want := strings.Join(painted, "|"), "one two|three|middle|tail"; got != want {
+		t.Fatalf("pre-line mixed-flow paint order/text = %q, want %q", got, want)
+	}
+	boxes, err := doc.LayoutWithTextShaper(120, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	div := boxes[0].Children[0].Children[0]
+	if len(div.InlineGroups) != 2 {
+		t.Fatalf("inline groups = %d, want 2: %#v", len(div.InlineGroups), div.InlineGroups)
+	}
+	leading := div.InlineGroups[0]
+	if len(leading.Lines) != 2 || leading.Height != 20 {
+		t.Fatalf("pre-line group should preserve one segment break and trim line-edge spaces: %#v", leading)
+	}
+	if leading.Lines[0].Width != 34 || len(leading.Lines[0].Fragments) != 1 || leading.Lines[0].Fragments[0].Text != "one two" {
+		t.Fatalf("pre-line spaces should collapse to one interior space: %#v", leading.Lines[0])
+	}
+	p := div.Children[0]
+	if p.Content.Y < leading.Y+leading.Height {
+		t.Fatalf("block child overlaps pre-line group: p=%+v group=%+v", p, leading)
+	}
+	trailing := div.InlineGroups[1]
+	if len(trailing.Lines) != 1 || trailing.Y < p.Content.Y+p.Content.Height {
+		t.Fatalf("trailing text should follow block child: %#v, p=%+v", trailing, p)
+	}
+}

@@ -31,6 +31,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 	var pendingSpace bool
 	var pendingStyle TextStyle
 	var pendingWrap bool
+	atLineStart := true
 
 	appendContent := func(text string, style TextStyle, allowWrap bool) {
 		if text == "" {
@@ -49,6 +50,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		if pendingSpace {
 			appendContent(" ", pendingStyle, pendingWrap)
 			pendingSpace = false
+			atLineStart = false
 		}
 	}
 
@@ -66,6 +68,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		allowWrap := mode != "nowrap" && mode != "pre"
 		if run.HardBreak {
 			pendingSpace = false
+			atLineStart = true
 			items = append(items, InlineTextItem{
 				Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
 			})
@@ -87,12 +90,16 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				// CSS pre-line discards collapsible spaces immediately before
 				// a segment break; the line formatter handles line-edge trimming.
 				pendingSpace = false
+				atLineStart = true
 				items = append(items, InlineTextItem{
 					Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
 				})
 				continue
 			}
 			if (collapseAll && isCSSInlineWhitespace(r)) || (collapseSpaces && (r == ' ' || r == '\t')) {
+				if mode == "pre-line" && atLineStart {
+					continue
+				}
 				if !pendingSpace {
 					pendingSpace = true
 					pendingStyle = run.Style
@@ -110,6 +117,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 			}
 			flushSpace()
 			appendContent(string(r), run.Style, allowWrap)
+			atLineStart = false
 		}
 	}
 	flushSpace()

@@ -100,3 +100,21 @@ func TestFormatTextRunsEmptyInput(t *testing.T) {
 		t.Fatalf("empty input = %#v, want nil", got)
 	}
 }
+
+
+func TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries(t *testing.T) {
+	style := textStyle("pre-line", "black")
+	got := FormatTextRuns([]TextRun{
+		{Text: "  alpha  ", Style: style},
+		{Text: " \tbeta  \n  ", Style: style},
+		{Text: " \tgamma  ", Style: style},
+	})
+	want := []InlineTextItem{
+		{Kind: InlineTextContent, Text: "alpha beta", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "gamma ", Style: style, AllowSoftWrap: true},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("pre-line edge whitespace across DOM boundaries = %#v, want %#v", got, want)
+	}
+}
