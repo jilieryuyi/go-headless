@@ -10489,5 +10489,5 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Reject malformed `and` / `or` boundaries using the original query, including nested groups and escaped/comment-separated identifiers | Structural repair committed; awaiting user test result | 99% | Replaced the malformed scanner function wholesale with balanced quote/escape/comment/operator handling after Go reported cascading top-level declaration syntax errors. Regression coverage remains grouped in `page_pipeline_test.go`; no new test file. See `docs/development/1811-css-media-operator-validation-before-comment-removal.md`. |
+| Reject malformed `and` / `or` boundaries using the original query, including nested groups and escaped/comment-separated identifiers | Targeted fix committed; awaiting user test result | 99% | Added a narrow original-source check so comments cannot join a recognized media type to `and` / `or`, while comments inside ordinary feature identifiers still join normally. Regression coverage remains grouped in `page_pipeline_test.go`; no new test file. See `docs/development/1811-css-media-operator-validation-before-comment-removal.md`. |
 
