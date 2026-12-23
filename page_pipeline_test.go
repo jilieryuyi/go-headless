@@ -12160,9 +12160,10 @@ func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 func TestCSSViewportRangeChainOperatorDirection(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
-		query string
-		valid bool
-		want  bool
+		query     string
+		condition string
+		valid     bool
+		want      bool
 	}{
 		{name: "ascending inclusive upper bound", query: "(400px < width <= 900px)", valid: true, want: true},
 		{name: "ascending inclusive lower bound", query: "(400px <= width < 900px)", valid: true, want: true},
@@ -12447,14 +12448,18 @@ func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 		{name: "double negation of true feature", query: "(not (not (min-width: 600px)))", valid: true, want: true},
 		{name: "nested negation inside conjunction", query: "((not (not (min-width: 600px))) and (max-width: 900px))", valid: true, want: true},
 		{name: "negation of nested disjunction", query: "(not ((min-width: 900px) or (orientation: portrait)))", valid: true, want: true},
-		{name: "query modifier negates nested unary condition", query: "not (not (min-width: 900px))", valid: true, want: false},
+		{name: "query modifier negates nested unary condition", query: "not (not (min-width: 900px))", condition: "(not (min-width: 900px))", valid: true, want: false},
 		{name: "mixed-case nested unary operators", query: "(NoT (nOt (MIN-WIDTH: 600PX)))", valid: true, want: true},
 		{name: "unknown feature remains invalid under double negation", query: "(not (not (unknown-feature: value)))", valid: false, want: false},
 		{name: "unknown feature cannot be hidden in a conjunction", query: "((not (unknown-feature: value)) and (min-width: 700px))", valid: false, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := cssViewportMediaConditionCanEvaluate(tc.query, 800, 600); got != tc.valid {
-				t.Fatalf("cssViewportMediaConditionCanEvaluate(%q) = %v, want %v", tc.query, got, tc.valid)
+			condition := tc.condition
+			if condition == "" {
+				condition = tc.query
+			}
+			if got := cssViewportMediaConditionCanEvaluate(condition, 800, 600); got != tc.valid {
+				t.Fatalf("cssViewportMediaConditionCanEvaluate(%q) = %v, want %v", condition, got, tc.valid)
 			}
 			if got := stylesheetMediaAppliesForViewport(tc.query, 800, 600); got != tc.want {
 				t.Fatalf("stylesheetMediaAppliesForViewport(%q, 800, 600) = %v, want %v", tc.query, got, tc.want)
