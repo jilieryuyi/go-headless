@@ -16751,8 +16751,22 @@ Implementation progress: adds a translation-invariance regression for exact poly
 - [x] Verify each cell's analytic area and the sum against the whole rectangle.
 - [x] Check both polygon winding directions.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends translation-invariance coverage beyond uniform squares. The rectangle has two ULPs of extent on each axis, but the absolute ULP sizes differ substantially between X and Y. Four adjacent clipping cells retain their analytically expected areas, and their sum equals the unclipped rectangle area for both winding directions. Verified by the user's subsequent successful full-suite run.
+
+
+## Stage 2319 — Verify asymmetric mixed-scale clipping partitions (2026-12-24)
+
+- [x] Add rectangles spanning three representable ULP steps per axis.
+- [x] Split X and Y at deliberately unequal interior boundaries.
+- [x] Cover unit, large, and mixed positive/negative coordinate offsets.
+- [x] Verify each of the four unequal-area cells against analytic expectations.
+- [x] Verify partition-sum conservation and both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: extends translation-invariance coverage beyond uniform squares. The rectangle has two ULPs of extent on each axis, but the absolute ULP sizes differ substantially between X and Y. Four adjacent clipping cells must each retain the analytically expected area, and their sum must equal the unclipped rectangle area for both winding directions.
+Implementation progress: adds asymmetric partitions instead of equal quadrants. The clipping grid uses a one-ULP-wide interval on one side and a two-ULP-wide interval on the other, with a different split ratio on Y. This makes the four expected cell areas unequal and exercises area conservation under mixed coordinate scales and winding directions.
 
