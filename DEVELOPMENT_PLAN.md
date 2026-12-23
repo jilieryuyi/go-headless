@@ -9656,6 +9656,7 @@ go test ./... -count=1 -v -timeout 300s
 
 ### Stage 1847 — Reject near-distinct ratios without weakening range ordering (2026-12-23)
 
+- [x] Initial user-local full-suite run exposed a regression in legacy colon-form decimal ratio matching; corrected in Stage 1848.
 - [x] Tighten normalized floating-point equality tolerance to reduce false-positive equality at ordinary and large scales.
 - [x] Retain exact repeating-ratio equality and equivalent-unit behavior from prior stages.
 - [x] Add feature-first and value-first near-distinct ratio equality regressions.
@@ -9668,5 +9669,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportRangeEqualityRejectsNearDistinctRatios$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1848 — Preserve colon-form decimal aspect-ratio compatibility (2026-12-23)
+
+- [x] Separate the legacy colon-form aspect-ratio decimal compatibility tolerance from the tighter Media Queries Level 4 range equality tolerance.
+- [x] Restore support for finite decimal approximations such as `1.3333333333` representing a repeating ratio.
+- [x] Add focused regressions for fractional and scaled viewports, plus a less-precise non-matching value.
+- [x] Keep strict range equality tolerance unchanged so near-distinct MQ4 range operands remain distinguishable.
+- [x] Keep regression tests in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportColonRatioDecimalApproximationCompatibility|TestCSSViewportRangeEqualityRejectsNearDistinctRatios)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
