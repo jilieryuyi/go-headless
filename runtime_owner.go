@@ -290,6 +290,12 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			// ready together. Recheck the owner context after receiving so a
 			// select that chooses the request cannot start work on a canceled
 			// Runtime.
+			// Request cancellation has precedence over owner cancellation
+			// when both become observable at the handoff boundary.
+			if err := request.ctx.Err(); err != nil {
+				request.result <- pageRuntimeOwnerResult{err: err}
+				return
+			}
 			if err := ctx.Err(); err != nil {
 				request.result <- pageRuntimeOwnerResult{err: err}
 				return
