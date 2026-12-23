@@ -4305,6 +4305,73 @@ func TestRasterizeBorderCornerViewportClippedCoverageAtPixelAlignedClipBoundary(
 	}
 }
 
+func TestRasterizeBorderCornerPixelAlignedClipBoundaryIsSymmetricOnAllSides(t *testing.T) {
+	baseTriangle := [3]PaintPoint{{X: -2, Y: -2}, {X: 4, Y: -2}, {X: -2, Y: 4}}
+	baseClip := Rect{X: 1, Y: 0, Width: 1, Height: 2}
+	render := func(flipX, flipY bool) *image.RGBA {
+		t.Helper()
+		triangle := baseTriangle
+		for i, point := range triangle {
+			if flipX {
+				point.X = 2 - point.X
+			}
+			if flipY {
+				point.Y = 2 - point.Y
+			}
+			triangle[i] = point
+		}
+		clip := baseClip
+		if flipX {
+			clip.X = 2 - (baseClip.X + baseClip.Width)
+		}
+		if flipY {
+			clip.Y = 2 - (baseClip.Y + baseClip.Height)
+		}
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: 2, Height: 2},
+			Items: []PaintCommand{{
+				Kind: PaintBorderCorner,
+				Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+				ClipRect: clip,
+				Color: "red", BorderStyle: "solid",
+				BorderTriangle: triangle,
+			}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return img
+	}
+
+	base := render(false, false)
+	for _, tc := range []struct {
+		name string
+		flipX, flipY bool
+	}{
+		{name: "left", flipX: true},
+		{name: "bottom", flipY: true},
+		{name: "top", flipX: true, flipY: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := render(tc.flipX, tc.flipY)
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					baseX, baseY := x, y
+					if tc.flipX {
+						baseX = 1 - x
+					}
+					if tc.flipY {
+						baseY = 1 - y
+					}
+					if pixel, want := got.RGBAAt(x, y), base.RGBAAt(baseX, baseY); pixel != want {
+						t.Errorf("pixel (%d,%d) after %s clip-boundary reflection = %#v, want reflected reference %#v", x, y, tc.name, pixel, want)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestRasterizeBorderCornerViewportClippedDegenerateTrianglesPaintNothing(t *testing.T) {
 	triangles := []struct {
 		name string
