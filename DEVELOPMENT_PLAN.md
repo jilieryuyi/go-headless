@@ -10172,3 +10172,20 @@ git pull origin main
 go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportRangeChainOperatorValidation)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1878 — Preserve zero dimensions in chained viewport range evaluation (2026-12-23)
+
+- [x] Fix the five-token width/height range-chain path to compare the actual numeric viewport dimension when it is zero.
+- [x] Keep zero-dimension handling specific to range-type width/height features; leave boolean and min/max evaluation semantics unchanged.
+- [x] Reuse the existing zero-width/zero-height chain regression cases in `page_pipeline_test.go`.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^(TestCSSViewportReversedNegativeRangeComparisons|TestCSSViewportNegativeLowerBoundRangeChains|TestCSSViewportRangeChainOperatorValidation)$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
