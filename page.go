@@ -700,6 +700,8 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 	cssImportSegmentsCache map[string][]cssStylesheetSource,
 ) error {
 	if stop == nil || doc == nil { return nil }
+	if cssImportCache == nil { cssImportCache = make(map[string]string) }
+	if cssImportSegmentsCache == nil { cssImportSegmentsCache = make(map[string][]cssStylesheetSource) }
 	var walkUntil func(*xhtml.Node) (bool, error)
 	walkUntil = func(node *xhtml.Node) (bool, error) {
 		if err := ctx.Err(); err != nil { return false, err }
