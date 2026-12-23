@@ -787,40 +787,103 @@ func (p *Page) notifyLoadedResource(loaded *ResourceResponse, requestURL *url.UR
 // expandStylesheetImports resolves and fetches applicable @imports before the
 // containing stylesheet, preserving CSS source order and sharing navigation limits.
 func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, candidate *navigationCandidate, ancestors map[string]struct{}, cache map[string]string, depth int, count *int) (string, error) {
-	if err := ctx.Err(); err != nil { return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err) }
-	if depth > maxCSSImportDepth { return "", fmt.Errorf("goheadless: CSS @import nesting exceeds limit %d", maxCSSImportDepth) }
+	if err := ctx.Err(); err != nil {
+		return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+	}
+	if depth > maxCSSImportDepth {
+		return "", fmt.Errorf("goheadless: CSS @import nesting exceeds limit %d", maxCSSImportDepth)
+	}
+
 	imports := parseCSSImportPrelude(source)
-	var expanded strings.Builder
-	for _, imported := range imports {
-		if !stylesheetMediaAppliesForViewport(imported.Media, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) { continue }
+	type importPlan struct {
+		resolved *url.URL
+		key string
+		requestIndex int
+		skip bool
+	}
+	plans := make([]importPlan, len(imports))
+	requests := make([]ResourceRequest, 0, len(imports))
+	pendingByKey := make(map[string]int, len(imports))
+	headers := make(http.Header)
+	headers.Set("Accept", "text/css,*/*;q=0.1")
+	limit := p.pipeline.maxResourceBytes
+	if limit <= 0 {
+		limit = defaultMaxResourceBytes
+	}
+
+	// Discover all independent imports at this level before fetching. Nested
+	// imports are discovered only after their parent stylesheet is parsed.
+	for i, imported := range imports {
+		if !stylesheetMediaAppliesForViewport(imported.Media, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
+			plans[i].skip = true
+			continue
+		}
 		resolved := resolveResourceURL(baseURL, imported.URL)
-		if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") { continue }
+		if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") {
+			plans[i].skip = true
+			continue
+		}
 		key := stylesheetURLKey(resolved)
-		if _, cyclic := ancestors[key]; cyclic { continue }
-		if cached, ok := cache[key]; ok {
-			// Reuse fetched/expanded bytes but insert the rules at every @import
-			// occurrence; duplicate imports are distinct cascade positions.
+		if _, cyclic := ancestors[key]; cyclic {
+			plans[i].skip = true
+			continue
+		}
+		plans[i].resolved = resolved
+		plans[i].key = key
+		plans[i].requestIndex = -1
+		if _, ok := cache[key]; ok {
+			continue
+		}
+		if index, ok := pendingByKey[key]; ok {
+			plans[i].requestIndex = index
+			continue
+		}
+		(*count)++
+		if *count > maxCSSImportCount {
+			return "", fmt.Errorf("goheadless: CSS @import count exceeds limit %d", maxCSSImportCount)
+		}
+		requestIndex := len(requests)
+		pendingByKey[key] = requestIndex
+		plans[i].requestIndex = requestIndex
+		requests = append(requests, ResourceRequest{
+			URL: cloneURL(resolved), Kind: ResourceKindStylesheet, Initiator: "css-import",
+			Method: http.MethodGet, Header: headers.Clone(),
+		})
+	}
+
+	results := fetchResourceBatch(ctx, p.pipeline.fetcher, requests, limit, budget)
+	var expanded strings.Builder
+	for _, plan := range plans {
+		if plan.skip {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
+		}
+		// A preceding duplicate import may already have populated the cache.
+		if cached, ok := cache[plan.key]; ok {
 			expanded.WriteString(cached)
 			expanded.WriteString("\n")
 			continue
 		}
-		(*count)++
-		if *count > maxCSSImportCount { return "", fmt.Errorf("goheadless: CSS @import count exceeds limit %d", maxCSSImportCount) }
-		headers := make(http.Header)
-		headers.Set("Accept", "text/css,*/*;q=0.1")
-		limit := p.pipeline.maxResourceBytes
-		if limit <= 0 { limit = defaultMaxResourceBytes }
-		loaded, err := p.pipeline.fetcher.Fetch(ctx, ResourceRequest{
-			URL: cloneURL(resolved), Kind: ResourceKindStylesheet, Initiator: "css-import",
-			Method: http.MethodGet, Header: headers,
-		}, limit, budget)
-		if err != nil {
-			if ctx.Err() != nil { return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), ctx.Err()) }
-			return "", fmt.Errorf("goheadless: load CSS import %s: %w", resolved.Redacted(), err)
+		if plan.requestIndex < 0 || plan.requestIndex >= len(results) {
+			return "", fmt.Errorf("goheadless: CSS import %s has no fetched result", plan.resolved.Redacted())
 		}
-		if loaded == nil { return "", fmt.Errorf("goheadless: load CSS import %s: resource loader returned an empty response", resolved.Redacted()) }
-		if candidate != nil { candidate.loadedResources = append(candidate.loadedResources, loaded) }
-		request := &http.Request{Method: http.MethodGet, URL: cloneURL(resolved), Header: headers.Clone()}
+		result := results[plan.requestIndex]
+		if result.err != nil {
+			if ctx.Err() != nil {
+				return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), ctx.Err())
+			}
+			return "", fmt.Errorf("goheadless: load CSS import %s: %w", plan.resolved.Redacted(), result.err)
+		}
+		loaded := result.response
+		if loaded == nil {
+			return "", fmt.Errorf("goheadless: load CSS import %s: resource loader returned an empty response", plan.resolved.Redacted())
+		}
+		if candidate != nil {
+			candidate.loadedResources = append(candidate.loadedResources, loaded)
+		}
+		request := &http.Request{Method: http.MethodGet, URL: cloneURL(plan.resolved), Header: headers.Clone()}
 		response := resourceHTTPResponseSnapshot(loaded)
 		request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 		response.Request = request
@@ -831,25 +894,35 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			return "", p.navigationCancellationError(navigationSeq, baseURL.Redacted(), err)
 		}
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
-			return "", fmt.Errorf("goheadless: load CSS import %s: unexpected HTTP status %d", resolved.Redacted(), loaded.StatusCode)
+			return "", fmt.Errorf("goheadless: load CSS import %s: unexpected HTTP status %d", plan.resolved.Redacted(), loaded.StatusCode)
 		}
 		finalURL := loaded.FinalURL
-		if finalURL == nil { finalURL = resolved }
+		if finalURL == nil {
+			finalURL = plan.resolved
+		}
 		finalKey := stylesheetURLKey(finalURL)
 		if _, cyclic := ancestors[finalKey]; cyclic {
-			cache[key] = ""
+			cache[plan.key] = ""
 			continue
 		}
 		model, parseErr := processor.ParseStylesheet(ctx, string(loaded.Body), finalURL)
-		if parseErr != nil { return "", fmt.Errorf("goheadless: parse CSS import %s: %w", finalURL.Redacted(), parseErr) }
-		if model == nil { return "", fmt.Errorf("goheadless: parse CSS import %s: processor returned an empty model", finalURL.Redacted()) }
+		if parseErr != nil {
+			return "", fmt.Errorf("goheadless: parse CSS import %s: %w", finalURL.Redacted(), parseErr)
+		}
+		if model == nil {
+			return "", fmt.Errorf("goheadless: parse CSS import %s: processor returned an empty model", finalURL.Redacted())
+		}
 		nextAncestors := make(map[string]struct{}, len(ancestors)+2)
-		for ancestor := range ancestors { nextAncestors[ancestor] = struct{}{} }
-		nextAncestors[key] = struct{}{}
+		for ancestor := range ancestors {
+			nextAncestors[ancestor] = struct{}{}
+		}
+		nextAncestors[plan.key] = struct{}{}
 		nextAncestors[finalKey] = struct{}{}
 		nested, nestedErr := p.expandStylesheetImports(ctx, model.Source, finalURL, navigationSeq, budget, processor, candidate, nextAncestors, cache, depth+1, count)
-		if nestedErr != nil { return "", nestedErr }
-		cache[key] = nested
+		if nestedErr != nil {
+			return "", nestedErr
+		}
+		cache[plan.key] = nested
 		cache[finalKey] = nested
 		expanded.WriteString(nested)
 		expanded.WriteString("\n")
