@@ -15798,7 +15798,7 @@ Implementation progress: both reported raster regressions addressed in the edge 
 - [x] Preserve exact collinear zero so non-top-left boundary samples are excluded from fractional coverage.
 - [x] Add regressions for all three diagonal 4x4 sample positions and for all three edges at scale 1e160.
 - [x] Reuse the existing raster.go and raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification after synchronizing the corrected area oracle: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: exact predicate fallback and focused regressions implemented; validation pending.
@@ -16009,10 +16009,10 @@ Implementation progress: multi-rectangle order-independence and repeated-clip id
 - [x] Repeat each case with reversed winding and a fractional clip.
 - [x] Derive expected area from the represented float64 vertex coordinates, not the nominal pre-rounding height.
 - [x] Reuse raster_test.go; no new test file.
-- [ ] Await user-local full-suite verification after correcting the floating-point area oracle.
+- [x] User confirmed full-suite verification after correcting the floating-point area oracle: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: the reported discrepancies were reproduced exactly by the area computed from the stored float64 vertices; the prior oracle incorrectly used the nominal height before coordinate addition rounded it. The test now measures the represented triangle.
+Implementation progress: the reported discrepancies were caused by a nominal-height oracle that ignored float64 coordinate rounding. The oracle now measures the represented triangle; user-confirmed full-suite verification passed.
 
 
 ## Stage 2264 — Verify thin-triangle coverage at pixel and clip boundaries (2026-12-24)
@@ -16025,6 +16025,17 @@ Implementation progress: the reported discrepancies were reproduced exactly by t
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: pixel-partition and clip-boundary stability regression added for three thinness/coordinate cases and both winding directions; user-local validation pending.
+Implementation progress: pixel-partition and clip-boundary stability regression added for three thinness/coordinate cases and both winding directions; user-confirmed full-suite verification passed. The earlier stale-oracle mismatch was resolved by synchronizing the local checkout.
 
-Validation note (2026-12-24): the latest reported failure output still prints the pre-correction nominal-area expectations (3.75e-10 and 3.750000000000001e-06). The current main version of raster_test.go computes both expected values from the stored float64 vertex deltas. Re-run after synchronizing the local checkout to the latest main commit; do not loosen the area tolerances to mask this stale-oracle output.
+
+## Stage 2265 — Preserve thin-triangle slivers near the apex clipping boundary (2026-12-24)
+
+- [x] Clip near the apex to retain a small triangular cap and compare against its similarity-derived analytic area.
+- [x] Move the clip boundary one representable float above the apex and verify zero retained area.
+- [x] Cover sub-pixel-thin, thin, and large-coordinate cases in both winding directions.
+- [x] Derive expected values from represented float64 coordinates.
+- [x] Reuse raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: near-apex sliver-area and just-above-apex empty-intersection regressions added; user-local validation pending.
