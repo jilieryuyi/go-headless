@@ -3511,6 +3511,59 @@ func TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets(t *testing.T) {
 	}
 }
 
+// TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects verifies
+// distinct import aliases that redirect to one canonical stylesheet reuse its
+// already-expanded nested imports and preserve each parent's cascade.
+func TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects(t *testing.T) {
+	var aliasA, aliasB, canonical, nested atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<link rel="stylesheet" href="/first.css"><link rel="stylesheet" href="/second.css"><p class="target">x</p>`))
+		case "/first.css":
+			_, _ = w.Write([]byte(`@import "/alias-a.css"; .target { color: red; }`))
+		case "/second.css":
+			_, _ = w.Write([]byte(`@import "/alias-b.css"; .target { background-color: blue; }`))
+		case "/alias-a.css":
+			aliasA.Add(1)
+			http.Redirect(w, r, "/canonical/shared.css", http.StatusFound)
+		case "/alias-b.css":
+			aliasB.Add(1)
+			http.Redirect(w, r, "/canonical/shared.css", http.StatusFound)
+		case "/canonical/shared.css":
+			canonical.Add(1)
+			_, _ = w.Write([]byte(`@import "/nested.css"; .target { font-size: 18px; }`))
+		case "/nested.css":
+			nested.Add(1)
+			_, _ = w.Write([]byte(`.target { line-height: 1.5; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-redirect-alias-cache-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"alias A": aliasA.Load(), "alias B": aliasB.Load(),
+		"canonical stylesheet": canonical.Load(), "nested stylesheet": nested.Load(),
+	} {
+		want := int32(1)
+		if got != want { t.Errorf("%s requests = %d, want %d", name, got, want) }
+	}
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	for property, want := range map[string]string{
+		"color": "red", "background-color": "blue", "font-size": "18px", "line-height": "1.5",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("computed %s = %q (present %v), want %q", property, got, ok, want)
+		}
+	}
+}
+
 // TestNavigateKeepsActiveDocumentWhenNextStylesheetFails verifies a failed
 // candidate navigation does not replace the previously committed document.
 func TestNavigateKeepsActiveDocumentWhenNextStylesheetFails(t *testing.T) {
