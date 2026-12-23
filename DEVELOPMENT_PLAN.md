@@ -17165,3 +17165,15 @@ Implementation progress: 100% test implementation; validation pending.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: adds 108 ordering/sample combinations to protect the half-open top-left rule against equivalent vertex reorderings on both sides of a shared diagonal. The test stays with the existing raster module tests.
+
+
+## Stage 2349 — Verify shared-edge ownership at adjacent-float boundaries (2026-12-24)
+
+- [x] Add ULP-spaced square fixtures at zero/subnormal, the smallest normal, and positive/negative powers of two.
+- [x] Cover both square diagonal tessellations and each shared-edge endpoint plus the representable midpoint.
+- [x] Check all six vertex permutations independently for both adjacent triangles, normalizing each triangle to counter-clockwise orientation before applying the top-left rule.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: 100% test implementation; validation pending. This stage extends ordinary small/large scale coverage with adjacent representable coordinates, where edge products may underflow and coordinate spacing changes at binade boundaries. It checks that the shared edge still has exactly one owner for both diagonal orientations, including the shared endpoints and midpoint, regardless of either triangle's vertex ordering.
