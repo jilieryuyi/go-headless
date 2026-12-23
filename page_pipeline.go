@@ -1023,11 +1023,11 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	// use colon equality, not range equality. Width/height and resolution are
 	// range-type features and do support the "=" comparison operator.
 	if len(fields) == 3 && fields[1] == "=" &&
-		(isCSSViewportDisplayFeatureToken(fields[0]) || isCSSViewportDisplayFeatureToken(fields[2])) {
+		(isCSSViewportSegmentFeatureToken(fields[0]) || isCSSViewportSegmentFeatureToken(fields[2])) {
 		return false
 	}
 	if len(fields) == 5 && fields[2] != "" &&
-		isCSSViewportDisplayFeatureToken(fields[2]) && (fields[1] == "=" || fields[3] == "=") {
+		isCSSViewportSegmentFeatureToken(fields[2]) && (fields[1] == "=" || fields[3] == "=") {
 		return false
 	}
 	if len(fields) == 3 {
@@ -1095,12 +1095,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	return false
 }
 
-func isCSSViewportDisplayFeatureToken(token string) bool {
-	if _, ok := cssViewportDisplayFeatureValue(token); ok {
-		return true
-	}
-	_, _, ok := cssViewportDisplayFeatureName(token)
-	return ok
+func isCSSViewportSegmentFeatureToken(token string) bool {
+	base, _, ok := cssViewportDisplayFeatureName(token)
+	return ok && (base == "horizontal-viewport-segments" || base == "vertical-viewport-segments")
 }
 
 func isCSSViewportComparisonOperator(operator string) bool {
@@ -1269,8 +1266,8 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	// range-type features (width, height, aspect-ratio, resolution) accept "=".
 	fields := strings.Fields(body)
 	if (len(fields) == 3 && fields[1] == "=" &&
-		(isCSSViewportDisplayFeatureToken(fields[0]) || isCSSViewportDisplayFeatureToken(fields[2]))) ||
-		(len(fields) == 5 && isCSSViewportDisplayFeatureToken(fields[2]) &&
+		(isCSSViewportSegmentFeatureToken(fields[0]) || isCSSViewportSegmentFeatureToken(fields[2]))) ||
+		(len(fields) == 5 && isCSSViewportSegmentFeatureToken(fields[2]) &&
 			(fields[1] == "=" || fields[3] == "=")) {
 		return false
 	}
