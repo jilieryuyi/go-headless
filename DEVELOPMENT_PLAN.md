@@ -7829,9 +7829,26 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add direct scanner coverage proving an escaped opening parenthesis does not change nesting depth.
 - [x] Add direct scanner coverage for a hexadecimal CSS escape followed by optional whitespace before an actual `and` conjunction.
 - [x] Extend the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table in `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1747 is locally verified (2026-12-23).
 - Purpose: verify CSS escape consumption occurs before media delimiter and parenthesis recognition, including the optional whitespace terminating a hexadecimal escape.
 - Production code is unchanged; this stage expands lexical regression coverage around the existing `consumeCSSEscape` integration.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1748 — Track logical whitespace across CSS escapes in media conjunctions (2026-12-23)
+
+- [x] Reproduce the lexical edge case where an escaped newline or hexadecimal-escape terminator is incorrectly treated as whitespace before `and`.
+- [x] Track logical preceding whitespace in `splitCSSMediaTopLevel` instead of inspecting the preceding raw byte.
+- [x] Add escaped-newline and hexadecimal-escape-terminator regression cases to the existing `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` table in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Root cause: the scanner skipped CSS escape sequences but later checked `raw[i-1]`; this raw-byte check could mistake whitespace consumed by an escape for a real token boundary.
+- Fix: maintain a logical `previousWhitespace` state, clearing it after escapes, comments, and quoted-string boundaries, and updating it only for unescaped CSS whitespace.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
