@@ -12413,7 +12413,7 @@ func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
 				if r.URL.Path == "/root.css" {
 					var source strings.Builder
 					for i := 0; i < tc.imports; i++ {
-						_, _ = fmt.Fprintf(&source, `@import url("/i%d.css");\n`, i)
+						_, _ = fmt.Fprintf(&source, "@import url(\"/i%d.css\");\n", i)
 					}
 					_, _ = w.Write([]byte(source.String()))
 					return
