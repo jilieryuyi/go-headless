@@ -5662,3 +5662,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - User reports `go test ./... -count=1 -v -timeout 300s` passed after the single-axis HTML image dimension follow-up.
 - This verifies the inline image intrinsic-size, CSS aspect-ratio, HTML single-axis dimension, and parsed-attribute regression coverage in the current `main` state.
 - Bugfixes 2076, 2077, and 2078 are considered verified by the user-reported full-suite run.
+
+
+## Bugfix 2079 — CSS background URL scanner byte/rune compile failure (2026-12-23)
+
+- **Failure:** `go test ./...` did not compile because `parseCSSImageURLs` passed `value[i]` (byte) to `isCSSNameChar` (rune) at two call sites in `css.go`.
+- **Root cause:** The scanner iterates a string by byte index while the shared CSS name-character helper accepts a rune.
+- **Fix:** Explicitly convert the current byte to `rune` at both name-character checks. CSS function identifiers are ASCII; escape decoding remains handled by the existing scanner.
+- **Verification:** Awaiting user-local full-suite test result.
+- **CI:** Ignored as requested.
