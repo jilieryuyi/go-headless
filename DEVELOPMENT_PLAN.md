@@ -11696,3 +11696,18 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1971 — Keep resolution equality tolerance specific to rounded dpcm values (2026-12-23)
+
+- [x] Add near-threshold `dpi` equality cases on both sides; exact rational conversion must keep them distinct.
+- [x] Add near-threshold `dppx` equality cases on both sides to ensure the dpcm compatibility tolerance does not leak to exact units.
+- [x] Reuse `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification for Stages 1968–1971.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local verification pending. No production changes.
+
+```powershell
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
