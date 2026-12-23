@@ -15771,7 +15771,7 @@ go test . -run '^TestCSSViewportGridMediaFeature$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
-### Stage 1793 — Signed integer bounds for viewport-segment media features (2026-12-23)
+### Stage 1793 — Signed integers and equality ranges for viewport-segment media features (2026-12-23)
 
 - [x] Parse signed CSS integer bounds for `horizontal-viewport-segments` and `vertical-viewport-segments` without changing nonnegative parsing for color-depth features.
 - [x] Keep negative equality bounds syntactically valid but non-matching against the renderer's one-segment baseline.
