@@ -1,3 +1,18 @@
+## Stage 2373 — Verify subnormal ownership on a slope-one-half shared diagonal (2026-12-24)
+
+- [x] Add a diagonal shared-edge fixture with exact slope 1/2.
+- [x] Check symmetric nonzero subnormal coordinate pairs using double X steps and single Y steps so both coordinates remain exactly representable.
+- [x] Include all four signed-zero X/Y representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every shared-edge sample.
+- [x] Reuse the existing \`raster_test.go\`; no new test file and no production-code change.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Direct \`main\`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression covers 396 ownership decisions (11 subnormal/zero samples × 36 permutation pairs). Validation remains pending until the user reports local test results.
+
+---
+
 ## Stage 2372 — Verify subnormal ownership on a slope-three-halves shared diagonal (2026-12-24)
 
 - [x] Add a diagonal shared-edge fixture with exact slope 3/2.
@@ -6,10 +21,10 @@
 - [x] Exercise all six vertex permutations independently for both adjacent triangles.
 - [x] Require exactly one triangle to own every shared-edge sample.
 - [x] Reuse the existing `raster_test.go`; no new test file and no production-code change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-reported full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100% test implementation. The regression covers 396 ownership decisions (11 subnormal/zero samples × 36 permutation pairs). Validation remains pending until the user reports local test results.
+Implementation progress: 100% test implementation. The regression covers 396 ownership decisions (11 subnormal/zero samples × 36 permutation pairs). Validation passed: the user reported the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
 
 ---
 
