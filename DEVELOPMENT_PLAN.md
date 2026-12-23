@@ -13083,10 +13083,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify equivalent normalized percentage values across all nine supported color() spaces, including alpha.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [x] Fix the user-reported compile error by removing an unused local variable in the preceding Stage 2055 regression test.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User-reported full-suite validation passed after subsequent Stage 2057 regression work.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression tests committed; the user-reported build error was traced to and fixed in `TestParseRasterColorFunctionMissingComponentsAcrossSpaces`. Go tests were not executed remotely. CI intentionally ignored.
+**Validation:** Regression tests committed; the user-reported build error was traced to and fixed in `TestParseRasterColorFunctionMissingComponentsAcrossSpaces`. User-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
@@ -13120,13 +13120,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a D50 reference-white check to exercise Bradford adaptation into D65 before sRGB conversion.
 - [x] Assert all three reference whites produce opaque neutral sRGB white.
 - [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported the complete local Go test suite passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression tests committed. Go tests were not executed remotely. CI intentionally ignored.
+**Validation:** User-reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterXYZReferenceWhitepoints$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2059 — CSS XYZ D50/D65 equivalent neutral midpoint (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2058.
+- [x] Add paired D65 and D50 XYZ values representing the same neutral linear-light midpoint.
+- [x] Verify both whitepoint representations convert to the same sRGB byte triplet (188, 188, 188).
+- [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression test committed. Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZD50D65EquivalentNeutralMidpoint$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
