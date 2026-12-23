@@ -1715,6 +1715,39 @@ func TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries(t *testing.T) {
 	}
 }
 
+
+func TestCSSViewportIntegerDisplayFeatureColonSignedOperands(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		valid   bool
+		want    bool
+	}{
+		{"(color: +8)", true, true},
+		{"(color: -1)", true, false},
+		{"(min-color: +8)", true, true},
+		{"(max-color: +8)", true, true},
+		{"(min-color: -1)", true, true},
+		{"(max-color: -1)", true, false},
+		{"(monochrome: +0)", true, true},
+		{"(color-index: -0)", true, true},
+		{"(horizontal-viewport-segments: +1)", true, true},
+		{"(vertical-viewport-segments: +2)", true, false},
+		{"(color: 9223372036854775808)", false, false},
+		{"(min-color: -9223372036854775809)", false, false},
+		{"(color: 8.0)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
+		}
+		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.want {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.want)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != (tc.valid && tc.want) {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.valid && tc.want)
+		}
+	}
+}
+
 func TestCSSViewportColorGamutMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
 		feature string
