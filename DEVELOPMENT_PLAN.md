@@ -8672,7 +8672,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Support its specified boolean-context syntax and feature-level negation.
 - [x] Model the headless renderer as `nav-controls: none`: it exposes no visible browser chrome or discoverable browser back button.
 - [x] Add direct validation/matching, case-insensitivity, invalid-value, stylesheet integration, and `not` regression coverage in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Compatibility note: this is a deterministic user-agent UI capability, not the page's navigation history API; the renderer does not model visible browser navigation controls.
 - Specification: Media Queries Level 5, §7.4 defines `nav-controls` values `none` and `back`, including boolean-context use.
 - Direct `main`; ignore all CI results.
@@ -8681,6 +8681,23 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportNavControlsMediaFeature$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1789 — CSS display-mode picture-in-picture value (2026-12-23)
+
+- [x] Recognize `picture-in-picture` as a valid discrete `display-mode` value.
+- [x] Keep it non-matching in this renderer, which does not implement a picture-in-picture presentation mode.
+- [x] Add lowercase and case-insensitive validation/matching plus stylesheet integration coverage to the existing display-mode test in `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: Media Queries Level 5 defines `picture-in-picture` as a valid `display-mode` value; valid syntax must remain distinct from whether this user agent currently exposes that presentation mode. <https://www.w3.org/TR/mediaqueries-5/#display-mode>
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportDisplayModeMediaFeature$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
