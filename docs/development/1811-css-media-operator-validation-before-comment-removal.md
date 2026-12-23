@@ -57,3 +57,13 @@ The scanner now tracks the previous **non-comment** source byte and treats an es
 - [x] Fix comments embedded within feature identifiers.
 - [x] Restore correct quoted-string newline validation.
 - [ ] Re-run focused lexical regressions and the full suite; awaiting user verification.
+
+
+## Follow-up structural repair
+
+A subsequent user test run reported parser errors at every function declaration following the lexical scanner. Inspection found that the scanner's quote-state branch had become structurally malformed (a missing closing brace and a stray conditional), so the compiler interpreted subsequent top-level functions as nested declarations.
+
+- [x] Replaced the entire `cssMediaOperatorBoundariesValid` function with a clean, balanced implementation.
+- [x] Restored quoted-string handling, CSS escape consumption, comment skipping, and logical-operator boundary checks in one coherent scan loop.
+- [x] Re-fetched `main` and verified the function closes before `stylesheetMediaAppliesForViewport`.
+- [ ] Await focused and full local test results; source inspection is not a substitute for compilation.
