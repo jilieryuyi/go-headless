@@ -11139,3 +11139,10 @@ git pull --ff-only origin main
 go test . -run '^TestCSSViewportRangeComparisonOperandOrder$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1927 follow-up — Correct CSS escape terminator fixtures (2026-12-23)
+
+- [x] Fix the space, Tab, and CRLF cases: the terminator is consumed by the hexadecimal escape and must not be followed by an extra literal `x`, which would make the unit `pxx` rather than `px`.
+- [x] Keep the correction in the existing `TestCSSViewportRangeComparisonOperandOrder` table; no production parser change and no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
