@@ -15397,3 +15397,15 @@ Implementation progress: all three reported test expectations are represented co
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: regression coverage added; validation pending user execution.
+
+
+## Stage 2211 — Verify dashed-border symmetry on bottom and right sides (2026-12-24)
+
+- [x] Add bottom-side dashed-border regression cases matching the existing top-side dash and gap positions.
+- [x] Add right-side dashed-border regression cases matching the existing left-side dash and gap positions.
+- [x] Assert painted pixels and transparent gaps to verify side orientation and phase anchoring.
+- [x] Reuse the existing `raster_test.go`; no new test file and no production change.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: regression coverage added; validation pending user execution.
