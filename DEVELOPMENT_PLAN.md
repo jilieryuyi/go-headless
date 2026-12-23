@@ -9873,13 +9873,29 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover strict versus inclusive operators independently at both ends of each chain direction.
 - [x] Confirm equivalent rounded dpcm bounds compare equal in ascending and descending chains.
 - [x] Keep regression cases in the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportRangeChainDirectionAcrossFeatureFamilies|TestCSSViewportRangeResolutionEquivalentUnitEquality)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1861 — Cover legacy resolution unit boundaries (2026-12-23)
+
+- [x] Extend the existing colon-form resolution regression table with rounded and materially distinct `dpcm` values.
+- [x] Verify `min-resolution` and `max-resolution` preserve the same narrow dpcm conversion-equivalence behavior.
+- [x] Cover exponent notation and case-insensitive resolution unit suffixes across legacy feature forms.
+- [x] Keep cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
