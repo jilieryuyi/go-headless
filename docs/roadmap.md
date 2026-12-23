@@ -16071,3 +16071,14 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Ignore CI completely.
 
 **Progress:** Fix committed; local validation pending.
+
+
+# Stage 1937 — CSS resolution finite-bound and ratio equality regressions (2026-12-23)
+
+- [x] Reject overflowing resolution bounds such as `1e999dppx` during feature syntax validation; continue accepting finite exact values that underflow float64.
+- [x] Retain a narrow relative rational equality window for repeating aspect-ratio decimals and cover reversed single-number equality.
+- [x] Reuse `page_pipeline_test.go`; no new test file.
+- [ ] Await user local focused/full test output; no Go tests run remotely.
+- [x] Ignore CI completely.
+
+**Progress:** Fix committed; local validation pending.
