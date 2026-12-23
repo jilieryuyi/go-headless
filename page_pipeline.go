@@ -1560,6 +1560,14 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
 	// Media feature names and keyword values are ASCII case-insensitive.
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	if decoded, ok := decodeCSSIdentifier(body); ok {
+		body = strings.ToLower(decoded)
+	}
+	if name, value, ok := strings.Cut(body, ":"); ok {
+		if decoded, valid := decodeCSSIdentifier(strings.TrimSpace(name)); valid {
+			body = strings.TrimSpace(decoded) + ":" + value
+		}
+	}
 	body = cssViewportDeviceFeatureAlias(body)
 	// Boolean context for range-type media features tests whether the
 	// corresponding viewport dimension is non-zero.
@@ -1589,6 +1597,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+		if decoded, valid := decodeCSSIdentifier(name); valid {
+			name = strings.ToLower(decoded)
+		}
 		name = cssViewportDeviceFeatureAlias(name)
 		if name == "orientation" {
 			if width <= 0 || height <= 0 { return false }
