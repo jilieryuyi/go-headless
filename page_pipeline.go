@@ -938,15 +938,8 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			return width > 0 && height > 0 && (value == "landscape" || value == "portrait")
 		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
 			if width <= 0 || height <= 0 { return false }
-			numerator, denominator, ok := strings.Cut(value, "/")
-			if !ok { return false }
-			numerator, denominator = strings.TrimSpace(numerator), strings.TrimSpace(denominator)
-			if !isCSSViewportNumberToken(numerator) || !isCSSViewportNumberToken(denominator) { return false }
-			n, errN := strconv.ParseFloat(numerator, 64)
-			d, errD := strconv.ParseFloat(denominator, 64)
-			return errN == nil && errD == nil && n > 0 && d > 0 &&
-				!math.IsNaN(n) && !math.IsNaN(d) && !math.IsInf(n, 0) && !math.IsInf(d, 0) &&
-				n/d > 0 && !math.IsInf(n/d, 0)
+			_, valid := cssViewportRatio(value)
+			return valid
 		}
 		return false
 	}
