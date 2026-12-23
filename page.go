@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"image"
 	"mime/multipart"
 	"math/big"
 	"net/http"
