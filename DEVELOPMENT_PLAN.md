@@ -15417,6 +15417,18 @@ Implementation progress: regression coverage added; validation pending user exec
 - [x] Add bottom-side fractional dotted mark and gap assertions, preserving circular-dot coverage expectations.
 - [x] Use a negative horizontal axis origin to verify modulo phase anchoring after clipping.
 - [x] Keep the regression in the existing `raster_test.go`; no new test file and no production change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: regression coverage added and full-suite validation passed.
+
+
+## Stage 2213 — Verify fractional dotted-border symmetry (2026-12-24)
+
+- [x] Compare fractional dotted output for top and bottom sides using identical horizontal geometry.
+- [x] Compare fractional dotted output for left and right sides using identical vertical geometry.
+- [x] Compare every pixel, ensuring circular-dot coverage is invariant under opposite-side selection.
+- [x] Keep tests in the existing `raster_test.go`; no new test file and no production change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
