@@ -690,9 +690,14 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 	if raw == "" { return true }
 	clauses, balanced := splitCSSMediaList(raw)
 	if !balanced { return false }
-	for _, clause := range clauses {
-		clause = strings.TrimSpace(clause)
-		negated := false
+		for _, clause := range clauses {
+			clause = strings.TrimSpace(clause)
+			// Empty entries in a comma-separated media list are invalid
+			// queries, not the equivalent of an omitted media condition.
+			if clause == "" {
+				continue
+			}
+			negated := false
 		fields := strings.Fields(clause)
 		if len(fields) > 0 && fields[0] == "not" {
 			negated = true
