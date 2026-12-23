@@ -1205,3 +1205,35 @@ func TestJavaScriptDOMBridgeCreatesAndRemovesElements(t *testing.T) {
 	if doc.GetElementByID("created") != nil { t.Fatal("removed element is still in the document") }
 	if changes != 2 { t.Fatalf("DOM tree bridge notifications = %d, want 2 connected-tree mutations", changes) }
 }
+
+
+func TestElementValueSupportsTextControlsOnly(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><input id="text" value="old"><input id="check" type="checkbox"><textarea id="area">before</textarea></body></html>`))
+	if err != nil { t.Fatal(err) }
+	textInput := doc.GetElementByID("text")
+	if got := textInput.Value(); got != "old" { t.Fatalf("input Value() = %q, want old", got) }
+	if err := textInput.SetValue("new & safe"); err != nil { t.Fatal(err) }
+	if got := textInput.Value(); got != "new & safe" { t.Fatalf("input Value() after SetValue = %q", got) }
+	textarea := doc.GetElementByID("area")
+	if got := textarea.Value(); got != "before" { t.Fatalf("textarea Value() = %q, want before", got) }
+	if err := textarea.SetValue("updated text"); err != nil { t.Fatal(err) }
+	if got := textarea.Value(); got != "updated text" { t.Fatalf("textarea Value() after SetValue = %q", got) }
+	if err := doc.GetElementByID("check").SetValue("on"); err == nil {
+		t.Fatal("SetValue accepted checkbox input")
+	}
+	if err := doc.GetElementByID("text").SetValue("bad"); err != nil { t.Fatalf("text input SetValue: %v", err) }
+}
+
+func TestJavaScriptDOMBridgeTextControlValueProperty(t *testing.T) {
+	document, err := parseDocument(strings.NewReader(`<html><body><input id="field" value="initial"><textarea id="memo">start</textarea></body></html>`))
+	if err != nil { t.Fatal(err) }
+	runtime := js.New()
+	bridge := newJSDOMBridge(runtime, document)
+	if err := bridge.install(); err != nil { t.Fatal(err) }
+	value, err := runtime.RunString(`document.querySelector("#field").value = "changed"; document.querySelector("#field").value`)
+	if err != nil { t.Fatal(err) }
+	if got := value.String(); got != "changed" { t.Fatalf("input value property = %q, want changed", got) }
+	value, err = runtime.RunString(`document.querySelector("#memo").value = "edited"; document.querySelector("#memo").value`)
+	if err != nil { t.Fatal(err) }
+	if got := value.String(); got != "edited" { t.Fatalf("textarea value property = %q, want edited", got) }
+}
