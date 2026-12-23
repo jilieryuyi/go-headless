@@ -44,3 +44,19 @@ func TestDocumentTextRunsEmptyForInvalidDocument(t *testing.T) {
 		t.Fatalf("TextRuns on nil document = %#v, want nil", got)
 	}
 }
+
+func TestDocumentTextRunsIncludesVisibleBRAsHardBreak(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+<html><head><style>.hidden { display: none; }</style></head>
+<body>before<br>middle<br class="hidden">after</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := doc.TextRuns()
+	if len(runs) != 3 {
+		t.Fatalf("text runs = %#v, want text, br, text", runs)
+	}
+	if runs[0].Text != "before" || !runs[1].HardBreak || runs[1].Text != "" || runs[2].Text != "middleafter" {
+		t.Fatalf("unexpected text/break sequence: %#v", runs)
+	}
+}
