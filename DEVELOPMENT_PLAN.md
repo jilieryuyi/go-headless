@@ -11525,10 +11525,25 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Parse the complete signed lower operand with `cssViewportRangeLength` instead of stripping its sign and reparsing a positive magnitude.
 - [x] Compare the signed lower bound, viewport dimension, and upper bound in source order, preserving inclusive `<= 0px` boundaries for zero-width and zero-height viewports.
 - [x] Reuse the existing `TestCSSViewportNegativeLowerBoundRangeChains` cases; keep all coverage in `page_pipeline_test.go` and add no test file.
-- [ ] Await user-local focused and full-suite verification; no local Go execution is available through the repository editing connection.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed after this fix.
 - [x] Ignore all CI results; work directly on `main`.
 
-**Validation:** Production change committed; user-local validation pending.
+**Validation:** Full local test suite passed (user-reported).
+
+```powershell
+go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1961 — Preserve descending negative-lower-bound chains at zero dimensions (2026-12-23)
+
+- [x] Recognize descending width/height chains whose final operand is a negative length as valid zero-dimension numeric comparisons.
+- [x] Reuse the generic chained-range evaluator after narrowly exempting these forms from the unavailable-dimension guard; do not duplicate comparison logic.
+- [x] Extend the existing `TestCSSViewportNegativeLowerBoundRangeChains` table with zero-width/zero-height strict and inclusive descending boundaries.
+- [ ] Await user-local focused and full-suite verification for this stage.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Production and regression changes committed; local verification pending.
 
 ```powershell
 go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
