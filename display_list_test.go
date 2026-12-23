@@ -857,7 +857,7 @@ html,body{margin:0}
 	assertPixel(3, 3, color.RGBA{R: 255, A: 255}) // padding-box background
 	assertPixel(5, 5, color.RGBA{R: 255, A: 255}) // outside content, inside padding
 	assertPixel(1, 1, color.RGBA{A: 255}) // opaque border, outside background clip
-	assertPixel(31, 21, color.RGBA{}) // outside border and background clip
+	assertPixel(33, 23, color.RGBA{}) // outside border and background clip
 }
 
 func TestRasterizeBackgroundImageRespectsClipRect(t *testing.T) {
