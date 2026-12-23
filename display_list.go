@@ -367,12 +367,12 @@ func cssBackgroundPositionOffset(value string, areaWidth, areaHeight float64, im
 		case "left", "right":
 			offset := "0"
 			if i+1 < len(parts) && cssBackgroundPositionIsOffset(parts[i+1]) { i++; offset = parts[i] }
-			x = cssBackgroundPositionEdgeOffset(part, offset, freeX)
+			x = cssBackgroundPositionEdgeOffset(part, offset, areaWidth, freeX)
 			xSet = true
 		case "top", "bottom":
 			offset := "0"
 			if i+1 < len(parts) && cssBackgroundPositionIsOffset(parts[i+1]) { i++; offset = parts[i] }
-			y = cssBackgroundPositionEdgeOffset(part, offset, freeY)
+			y = cssBackgroundPositionEdgeOffset(part, offset, areaHeight, freeY)
 			ySet = true
 		case "center":
 			if !xSet { x = freeX/2; xSet = true } else if !ySet { y = freeY/2; ySet = true }
@@ -393,8 +393,13 @@ func cssBackgroundPositionIsOffset(value string) bool {
 	return err == nil
 }
 
-func cssBackgroundPositionEdgeOffset(edge, offset string, freeSpace float64) float64 {
+func cssBackgroundPositionEdgeOffset(edge, offset string, areaSize, freeSpace float64) float64 {
 	value := cssBackgroundPositionAxisOffset(offset, freeSpace)
+	if strings.HasSuffix(offset, "%") {
+		if n, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(offset, "%")), 64); err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) {
+			value = areaSize * n / 100
+		}
+	}
 	if edge == "right" || edge == "bottom" { return freeSpace-value }
 	return value
 }
