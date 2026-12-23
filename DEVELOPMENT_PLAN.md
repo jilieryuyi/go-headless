@@ -17284,7 +17284,7 @@ Implementation progress: adds nine exact-sign fixtures across overflow, subnorma
 - [x] Preserve coverage of NaN, positive infinity, and negative infinity independently in all six vertex coordinates and both sample coordinates.
 - [x] Keep all 24 malformed-coordinate rejection cases in the existing raster test.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: strengthens the existing 24-case non-finite input matrix with a valid finite interior point, ensuring the guard rejects malformed inputs without making the containment predicate trivially reject valid geometry.
@@ -17296,8 +17296,20 @@ Implementation progress: strengthens the existing 24-case non-finite input matri
 - [x] Exercise all six vertex permutations for every degenerate fixture.
 - [x] Check multiple samples on each degenerate support line, including vertices and interior line points.
 - [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User-local full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: adds 78 rejection assertions across five zero-area triangle shapes. This checks that half-open edge inclusion cannot accidentally turn a collinear or repeated-vertex triangle into covered raster area, independent of winding and vertex ordering.
+
+## Stage 2360 — Check degenerate triangles away from their support lines (2026-12-24)
+
+- [x] Mark Stages 2358 and 2359 verified from the user's full-suite feedback.
+- [x] Extend all five degenerate fixtures with samples on both sides of their collinear support line.
+- [x] Retain the existing on-line, endpoint, and repeated-vertex sample checks.
+- [x] Exercise all six vertex permutations for every on-line and off-line sample.
+- [x] Reuse the existing `raster_test.go` test; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: expands the degenerate-triangle matrix with ten off-line samples (five fixtures, two sides each), adding 60 permutation/sample rejection assertions. This ensures zero-area geometry rejects nearby points on either side, not merely points lying on its collapsed support line.
 
