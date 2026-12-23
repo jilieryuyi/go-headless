@@ -783,7 +783,7 @@ func cssViewportLength(raw string) (float64, bool) {
 	units := []struct { suffix string; factor float64 }{
 		{"px", 1}, {"rem", 16}, {"em", 16}, {"in", 96},
 		{"cm", 96 / 2.54}, {"mm", 96 / 25.4}, {"q", 96 / 101.6},
-		{"pt", 96 / 72}, {"pc", 16},
+		{"pt", 96.0 / 72.0}, {"pc", 16},
 	}
 	for _, unit := range units {
 		if strings.HasSuffix(raw, unit.suffix) {
@@ -794,7 +794,10 @@ func cssViewportLength(raw string) (float64, bool) {
 			// representable float64 all the way down to zero without an error.
 			// Preserve explicit zero (including 0e-999), but reject non-zero
 			// tokens that underflow to zero.
-			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) || (value == 0 && cssViewportNumberTokenHasNonZeroDigit(number)) { return 0, false }
+			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
+			// ParseFloat may return zero for a non-zero decimal significand when
+			// its magnitude is below float64 range. Do not accept that as 0px.
+			if value == 0 && cssViewportNumberTokenHasNonZeroDigit(number) { return 0, false }
 			converted := value * unit.factor
 			if math.IsNaN(converted) || math.IsInf(converted, 0) { return 0, false }
 			return converted, true
