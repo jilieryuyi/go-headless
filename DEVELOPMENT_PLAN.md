@@ -6348,3 +6348,20 @@ go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|Te
 go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult|TestPageRuntimeOwnerParentCancellationTakesPrecedenceOverRequestError|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1661 — Remove unnecessary cancellation-signal wait from blocked-request tests (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reassess repeated parent-cancellation regression | Complete | 100% | The tests only need cancellation to be requested before the blocked callback is released. `context.CancelFunc` makes `ownerCtx.Err()` observable synchronously; waiting for a separate owner signal adds no correctness guarantee and can make the test depend on the wrong lifecycle event. |
+| Simplify both parent-cancellation tests | Implemented; validation pending | 100% implementation | Removed the intermediate wait/select from both tests. Each now calls `cancelOwner()` and immediately releases the callback; the owner checks the canceled parent context after the callback returns. |
+| Verify both regressions and full suite | Pending user local run | 0% validation | Repeat the focused pair, run adjacent cancellation/error/panic cases, then run the full suite. |
+| Keep changes scoped | Complete | 100% | Only existing `page_test.go` and this plan changed; no production change, no new test file, direct `main`; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult)$' -count=100 -v -timeout 90s
+go test . -run '^(TestPageRuntimeOwnerParentCancellationOverridesRequestError|TestPageRuntimeOwnerParentCancellationDiscardsSuccessfulRequestResult|TestPageRuntimeOwnerParentCancellationTakesPrecedenceOverRequestError|TestPageRuntimeOwnerRequestCancellationTakesPrecedenceOverParent|TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation|TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce)$' -count=1 -v -timeout 30s
+go test ./... -count=1 -v -timeout 300s
+```
