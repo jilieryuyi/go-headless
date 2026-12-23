@@ -5175,3 +5175,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Implementation:** No production change; tests exercise the existing scanner behavior.
 - **Validation:** Awaiting user focused/full Go test results; no pass claimed for Stage 1894.
 - **CI:** Ignored completely.
+
+
+### BF-196 — Escaped range-tokenization assertion accidentally covers colon-form features
+
+- **Reported failure:** `TestCSSViewportRangeChainOperatorValidation` failed at `page_pipeline_test.go:1824` with tokens `[]string{"min-width:", "40p\\78"}`, although the assertion expected five tokens with `width` in the feature position.
+- **Root cause:** The assertion must be scoped to a chained comparison whose middle operand is `width`; a colon-form `min-width: value` is a valid two-token feature/value form and is not a range chain. The current guard only excluded colon syntax generally; replace it with an explicit width-middle/range-operator predicate to make the intended scope unambiguous.
+- **Fix:** Tighten the existing test guard to require the escaped dimension operand, the spaced middle feature `width`, and a comparison operator. No production behavior change.
+- **Files:** Existing `page_pipeline_test.go`, `DEVELOPMENT_PLAN.md`, and this tracker. No new test file.
+- **Validation:** Focused and full local Go test results are pending user execution; do not claim a pass.
+- **CI:** Ignored completely.
