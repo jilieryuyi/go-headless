@@ -473,8 +473,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			if loaded.StatusCode >= http.StatusOK && loaded.StatusCode < http.StatusMultipleChoices {
 				if imageRequestNode := imageRequests[i].node; imageRequestNode != nil {
 					if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
-						if doc.imageResources == nil { doc.imageResources = make(map[*xhtml.Node]image.Image) }
-						doc.imageResources[imageRequestNode] = decoded
+						doc.setImageResource(imageRequestNode, decoded)
 					}
 				}
 			}
