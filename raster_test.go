@@ -337,3 +337,37 @@ func TestParseRasterColorRejectsMalformedHWBFunction(t *testing.T) {
 		})
 	}
 }
+
+func TestParseRasterColorLabLCH(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		want color.RGBA
+	}{
+		{"lab(0 0 0)", color.RGBA{A: 255}},
+		{"lab(100% 0 0)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"lch(100 0 0)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"lab(50% 0 0 / 50%)", color.RGBA{R: 119, G: 119, B: 119, A: 128}},
+		{"lch(50 0 0deg / 0.25)", color.RGBA{R: 119, G: 119, B: 119, A: 64}},
+		{"lab(54.29 80.81 69.89)", color.RGBA{R: 255, G: 0, B: 0, A: 255}},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil { t.Fatal(err) }
+			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+		})
+	}
+}
+
+func TestParseRasterColorRejectsMalformedLabLCH(t *testing.T) {
+	for _, input := range []string{
+		"lab(50 0)", "lab(50 0 0 0)", "lab(NaN 0 0)",
+		"lab(50 0 0 /)", "lab(50 0 0 / 2)", "lab(50 0 0 / 0.5 / 0.2)",
+		"lch(50 20 invalid)", "lch(50 20 NaN)", "lch(50, 20, 30)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
+		})
+	}
+}
