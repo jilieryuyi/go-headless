@@ -1991,7 +1991,7 @@ func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
 		{"three-quarter", "oklab(75% 0 0)", "oklch(75% 0 319deg)", 174},
 		{"bright", "oklab(90% 0 0)", "oklch(90% 0 0.75turn)", 222},
 		{"white", "oklab(100% 0 0)", "oklch(100% 0 0.5turn)", 255},
-	}
+	} {
 	var previous uint8
 	for i, tc := range tc {
 		t.Run(tc.name, func(t *testing.T) {
