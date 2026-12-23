@@ -16661,7 +16661,19 @@ Implementation progress: the exact shoelace sum is finite as a rational even whe
 - [x] Enumerate all 24 permutations of the four clipping planes.
 - [x] Verify both winding directions produce the same exact area for every permutation.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production change.
-- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends the existing plane-order permutation coverage with a distinct extreme-scale case. The input polygon spans from negative to positive `MaxFloat64`, while the surviving intersection is only one ULP wide in each dimension. The exact rational clipping result must remain invariant across all 24 plane orders and both windings. Stage 2310 is marked verified from the user's full-suite pass.
+
+
+## Stage 2312 — Verify exact clipping idempotence for repeated planes (2026-12-24)
+
+- [x] Add one-ULP square intersection from a larger enclosing polygon.
+- [x] Compare a single clipping pass with every plane repeated, the full sequence repeated three times, and interleaved duplicates.
+- [x] Verify exact coverage remains unchanged for both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds an idempotence invariant for the exact Sutherland–Hodgman clipping helper. Reapplying an already-satisfied half-plane must not introduce new vertices, lose a boundary sliver, or alter the final normalized area. Stage 2311 is marked verified based on the user's successful full-suite result.
