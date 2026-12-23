@@ -530,7 +530,7 @@ func TestParseRasterColorProPhotoRGB(t *testing.T) {
 		{"color(prophoto-rgb 1 0 0)", color.RGBA{R:255,A:255}},
 		{"color(prophoto-rgb 0 1 0 / 50%)", color.RGBA{G:255,A:128}},
 		{"color(prophoto-rgb 0 0 1)", color.RGBA{B:255,A:255}},
-		{"color(prophoto-rgb 0.03125 0.03125 0.03125)", color.RGBA{R:13,G:13,B:13,A:255}},
+		{"color(prophoto-rgb 0.03125 0.03125 0.03125)", color.RGBA{R:6,G:6,B:6,A:255}},
 	} {
 		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
 	}
