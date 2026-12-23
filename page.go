@@ -424,6 +424,12 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	})
 	if embeddedStyleErr != nil { return embeddedStyleErr }
 
+	// Discover CSS background images only after external, imported, and embedded
+	// stylesheets have been prepared, so computed styles reflect the final cascade.
+	for _, request := range doc.DiscoverBackgroundImageResources(finalURL) {
+		candidate.resources.Resources = append(candidate.resources.Resources, request)
+	}
+
 	// Image bodies are independent host resources. Fetch them with bounded
 	// parallelism when the loader explicitly supports concurrent requests, then
 	// consume results in discovery order for stable page resource/callback ordering.
@@ -434,7 +440,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		imageURLs = append(imageURLs, cloneURL(imageRequest.URL))
 		imageRequests = append(imageRequests, ResourceRequest{
 			URL: cloneURL(imageRequest.URL), Kind: ResourceKindImage,
-			Initiator: imageRequest.Initiator, Order: imageRequest.Order, node: imageRequest.node,
+			Initiator: imageRequest.Initiator, Order: imageRequest.Order, node: imageRequest.node, nodes: append([]*xhtml.Node(nil), imageRequest.nodes...),
 			Method: http.MethodGet,
 			Header: http.Header{"Accept": []string{"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"}},
 		})
@@ -470,9 +476,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
 			}
 			if loaded.StatusCode >= http.StatusOK && loaded.StatusCode < http.StatusMultipleChoices {
-				if imageRequestNode := imageRequests[i].node; imageRequestNode != nil {
-					if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
-						doc.setImageResource(imageRequestNode, decoded)
+				if decoded, decodeErr := DecodeRasterImage(loaded.Body); decodeErr == nil {
+					nodes := imageRequests[i].nodes
+					if len(nodes) == 0 && imageRequests[i].node != nil {
+						nodes = []*xhtml.Node{imageRequests[i].node}
+					}
+					for _, imageNode := range nodes {
+						doc.setImageResource(imageNode, decoded)
 					}
 				}
 			}
