@@ -10318,7 +10318,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend exponent-form integer rejection coverage across all integer display-feature families.
 - [x] Add mixed-direction chain rejection for monochrome, color-index, and both viewport segment features.
 - [x] Reuse `TestCSSViewportRangeChainDirectionAcrossFeatureFamilies` in `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10326,5 +10326,22 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1887 — Cover comments within integer media range-chain expressions (2026-12-23)
+
+- [x] Add CSS comment-removal cases inside signed integer bounds, integer feature names, and around range operators.
+- [x] Verify comments do not change valid ascending/descending integer range-chain matching.
+- [x] Verify comments cannot make a mixed-direction integer range chain valid.
+- [x] Reuse `TestCSSViewportMediaCommentsAroundModifiersAndOperators` in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestCSSViewportMediaCommentsAroundModifiersAndOperators$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
