@@ -1552,6 +1552,8 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		{"screen and (prefers-color-scheme: dark)", 800, 600, false},
 		{"screen and (min-width: 700px)", 0, 0, false},
 		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", 0, 0, false},
+		{"NOT SCREEN AND (MIN-WIDTH: 700PX)", 0, 600, false},
+		{"NOT SCREEN AND (MIN-HEIGHT: 700PX)", 800, 0, false},
 	} {
 		if got := stylesheetMediaAppliesForViewport(tc.media, tc.width, tc.height); got != tc.want {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", tc.media, tc.width, tc.height, got, tc.want)
