@@ -16399,3 +16399,16 @@ Implementation progress: extends Stage 2284's pixel/clip composition tests beyon
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: follows Stage 2292 by checking nontrivial clip/pixel intersections where the clip extends outside two pixel edges and the surviving portion is not simply the full overlap rectangle. The left/bottom case retains a right-triangle region of area 1/8; the other cases cover a 1/4 corner square, a 1/8 opposite corner triangle, and the complete pixel area. Both vertex windings are checked. Regression-only change; production behavior is unchanged.
+
+ 
+## Stage 2294 — Preserve multi-edge clip intersections at signed large offsets (2026-12-24)
+
+- [x] Translate triangle vertices, integer pixel origin, and external clip rectangles together.
+- [x] Cover positive and negative 2^40 offsets in addition to the origin.
+- [x] Recheck corner-crossing, whole-pixel, and partial-triangle intersections.
+- [x] Verify exact clipped areas and both triangle windings.
+- [x] Keep the regression grouped in raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: extends Stage 2293's multi-edge pixel/clip cases into signed large coordinate frames. The complete geometry is translated together, while the expected local intersection areas remain 1/4, 1/8, 1/2, and 1/8. Both winding orders are checked at the origin and at ±2^40. Also removed a duplicate declaration of the Stage 2293 regression test found during the current main-branch review; Stage 2293 remains awaiting explicit user test confirmation.
