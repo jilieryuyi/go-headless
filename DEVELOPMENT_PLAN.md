@@ -8413,7 +8413,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report `fast` because the renderer supports prompt event-driven visual updates; it does not emulate slow-refresh or non-updating devices.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive matching, direct evaluation, stylesheet media integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Limitation: the feature describes the renderer's event-driven update capability, not a physical display refresh-rate measurement.
 - Direct `main`; ignore all CI results.
 
@@ -8522,7 +8522,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Report `srgb`, matching the renderer's supported raster/video color pipeline; wider P3 and Rec. 2020 output are not advertised.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive matching, direct evaluation, stylesheet integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Limitation: video color conversion/output is currently limited to sRGB; this feature does not add video decoding or HDR support.
 - Direct `main`; ignore all CI results.
 
@@ -8539,7 +8539,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Validate comparison operators consistently in the generic three-token matcher and the chained integer display-feature matcher.
 - [x] Preserve supported ordering operators (`<`, `<=`, `>`, `>=`) and the existing colon-form equality behavior.
 - [x] Reuse the existing `TestCSSViewportSegmentCountMediaFeatures` table in `page_pipeline_test.go`; no additional test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Root cause: the range-operator validator incorrectly accepted `=`, and the generic feature matcher did not consistently reject invalid operators before evaluating a comparison. This allowed the invalid expression to pass feature validation, direct matching, and stylesheet media evaluation.
 - Direct `main`; ignore all CI results.
 
@@ -8572,7 +8572,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep equality rejected for the discrete `horizontal-viewport-segments` and `vertical-viewport-segments` features (including `min-`/`max-` aliases), where the supported equality form is colon syntax.
 - [x] Preserve equality comparisons for integer color media features; do not apply the segment-count restriction to all display features.
 - [x] Extend the existing segment-count test table with reversed and chained equality forms; retain the existing width equality boundary tests in `page_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Root cause: Bugfix 1783-A/B incorrectly treated `=` as invalid for every range feature. CSS range-type features such as width explicitly support equality comparisons; the invalid syntax restriction belongs only to the discrete viewport-segment feature family.
 - Direct `main`; ignore all CI results.
 
@@ -8587,7 +8587,7 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Remove the second short-variable declaration of `fields` inside `cssViewportFeatureMatches`; reuse the token slice created for the viewport-segment syntax guard.
 - [x] Keep the segment-specific equality guard and subsequent range evaluators unchanged.
-- [ ] Await user-local full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Root cause: the equality-scope correction introduced a token slice near the start of the range-expression section but left the previous declaration in place, causing Go compile error `no new variables on left side of :=`.
 - Direct `main`; ignore all CI results.
 
@@ -8601,13 +8601,31 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Rename the local parsed token slice in `cssViewportFeatureMatches` from the generic `fields` identifier to `rangeFields` throughout the function.
 - [x] Keep all media-feature parsing branches and comparison semantics unchanged.
-- [ ] Await user-local full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Diagnostic note: the reported compiler location continued to identify a short declaration in the range matcher after the previous cleanup. Using a distinct, explicit identifier throughout this function removes ambiguity and prevents accidental redeclaration while keeping the parsed token slice shared by the segment guard and range evaluators.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1785 — CSS light-level media feature (2026-12-23)
+
+- [x] Recognize the light-level media feature and its dim, normal, and washed values.
+- [x] Report normal as a deterministic baseline because the headless renderer has no ambient-light sensor or host-environment bridge.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive matching, direct feature validation/matching, stylesheet integration, and feature-level not in the existing page_pipeline_test.go; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: the value is a fixed fallback, not a measurement of physical ambient illumination; there is no configurable light-level option or sensor integration.
+- Direct main; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportLightLevelMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
 
