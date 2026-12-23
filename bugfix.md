@@ -5791,3 +5791,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Retain the exact descendant clip intersection assertion and verify blue inside the clip and red parent paint outside it. Keep the test in `display_list_test.go`.
 - **Status:** Test fixture/assertion correction committed to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2090 — Avoid clipping the visible axis for overflow-x and overflow-y
+
+- **Problem:** Display-list overflow propagation used the complete padding box whenever either overflow axis clipped. This incorrectly clipped descendants on the other axis when its computed overflow remained `visible`.
+- **Fix:** Build an axis-specific clip: use the container padding-box bounds for each clipping axis and the viewport bounds for each visible axis, then intersect it with inherited ancestor clips.
+- **Coverage:** Add horizontal-only and vertical-only overflow regressions with raster pixel assertions in the existing `display_list_test.go`.
+- **Status:** Production and grouped test changes committed to main; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
