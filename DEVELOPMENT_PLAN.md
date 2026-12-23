@@ -10483,3 +10483,11 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Validate escaped delimiters, escaped quotes, required operator whitespace, and malformed `and`/`or` boundaries | Passed in user-reported full suite | 100% | Retained grouped scanner regressions in `page_pipeline_test.go`. The user reported `go test ./... -count=1 -v -timeout 300s` passed on 2026-12-23. Stages 1807–1810 are recorded in `docs/development/`; no new test files were added. CI ignored. |
 
+
+
+### Stage 1811 — CSS media operator validation before comment removal
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reject malformed `and` / `or` boundaries using the original query, including nested groups | Implemented; awaiting user test result | 90% | Added `cssMediaOperatorBoundariesValid` before comment stripping and extended the existing `page_pipeline_test.go` regression table. No new test file. See `docs/development/1811-css-media-operator-validation-before-comment-removal.md`. |
+
