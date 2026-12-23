@@ -117,6 +117,38 @@ func (p *Page) ScreenshotJPEGWithText(shaper TextShaper, rasterizer TextRasteriz
 	return EncodeJPEGWithTextAndQuality(list, rasterizer, quality)
 }
 
+// Screenshot encodes the current page using its configured output format.
+// PNG is lossless; JPEG uses the configured quality and composites transparency
+// over white. Text commands require ScreenshotWithText and matching font backends.
+func (p *Page) Screenshot() ([]byte, error) {
+	if p == nil { return nil, errors.New("goheadless: page is not initialized") }
+	switch p.renderConfig.OutputFormat {
+	case FormatPNG:
+		return p.ScreenshotPNG()
+	case FormatJPEG, "":
+		return p.ScreenshotJPEG()
+	default:
+		return nil, fmt.Errorf("goheadless: unsupported screenshot output format %q", p.renderConfig.OutputFormat)
+	}
+}
+
+// ScreenshotWithText encodes the current page using its configured output
+// format and matching caller-supplied shaping and glyph rasterization backends.
+func (p *Page) ScreenshotWithText(shaper TextShaper, rasterizer TextRasterizer) ([]byte, error) {
+	if p == nil { return nil, errors.New("goheadless: page is not initialized") }
+	if shaper == nil || rasterizer == nil {
+		return nil, errors.New("goheadless: text shaper and rasterizer are required")
+	}
+	switch p.renderConfig.OutputFormat {
+	case FormatPNG:
+		return p.ScreenshotPNGWithText(shaper, rasterizer)
+	case FormatJPEG, "":
+		return p.ScreenshotJPEGWithText(shaper, rasterizer)
+	default:
+		return nil, fmt.Errorf("goheadless: unsupported screenshot output format %q", p.renderConfig.OutputFormat)
+	}
+}
+
 // EncodePNG rasterizes a display list and encodes its pixels as PNG.
 func EncodePNG(list *DisplayList) ([]byte,error) {
  img,err:=RasterizeDisplayList(list); if err!=nil{return nil,err}
