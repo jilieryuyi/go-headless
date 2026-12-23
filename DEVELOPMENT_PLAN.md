@@ -11843,3 +11843,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestParseRasterColorModernRGBSyntax|TestParseRasterColorRejectsMalformedModernRGB|TestParseRasterColorValidatesFunctionalNotation|TestParseRasterColorRejectsNonFiniteAndMismatchedFunctions)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1980 — Fix raster alpha compositing, HSL turn regression, and non-rendered HTML whitespace (2026-12-23)
+
+- [x] Composite parsed CSS colors as non-premultiplied RGBA input so Go's draw package applies source alpha exactly once.
+- [x] Correct the HSL turn test expectation: 1.3333333333333333turn normalizes to 120 degrees (green).
+- [x] Exclude whitespace-only text nodes directly under the `html` element, which are outside the rendered body flow.
+- [x] Add grouped raster compositing and TextRuns regressions in existing `raster_test.go` and `text_runs_test.go`; no new test files.
+- [ ] Await user-local focused and full-suite Go test verification, including the two additional failures omitted from the report excerpt.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Fixes and regression coverage committed. Local Go test execution remains pending.
+
+```powershell
+go test . -run '^(TestRasterizeDisplayListAlpha|TestRasterizeDisplayListAlphaPremultipliedComposition|TestParseRasterColorHSLFormsAndHueUnits)$' -count=1 -v
+go test . -run '^TestDocumentTextRuns' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
