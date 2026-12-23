@@ -975,7 +975,10 @@ func TestDocumentDisplayListResolvesBackgroundPropertiesPerLayer(t *testing.T) {
 		background-image:url('/front.png'),url('/back.png');
 		background-repeat:no-repeat,repeat-x;
 		background-position:left top,right bottom;
-		background-size:4px 2px,6px 3px}
+		background-size:4px 2px,6px 3px;
+		padding:2px;border:1px solid black;
+		background-origin:content-box,padding-box;
+		background-clip:content-box,padding-box}
 	</style></head><body><div id="tile"></div></body></html>`))
 	if err != nil { t.Fatal(err) }
 	node := doc.QuerySelector("#tile").node
@@ -998,11 +1001,23 @@ func TestDocumentDisplayListResolvesBackgroundPropertiesPerLayer(t *testing.T) {
 	if backLayer.TileWidth != 6 || backLayer.TileHeight != 3 || backLayer.TileOffsetX != 4 || backLayer.TileOffsetY != 5 {
 		t.Errorf("back layer size/offset = (%v,%v)/(%v,%v), want (6,3)/(4,5)", backLayer.TileWidth, backLayer.TileHeight, backLayer.TileOffsetX, backLayer.TileOffsetY)
 	}
+	if got, want := backLayer.Rect, (Rect{X: 1, Y: 1, Width: 14, Height: 12}); got != want {
+		t.Errorf("back layer positioning area = %+v, want padding box %+v", got, want)
+	}
+	if got, want := backLayer.ClipRect, (Rect{X: 1, Y: 1, Width: 14, Height: 12}); got != want {
+		t.Errorf("back layer clip = %+v, want padding box %+v", got, want)
+	}
 	if !backLayer.RepeatX || backLayer.RepeatY {
 		t.Errorf("back layer repeat = (%v,%v), want (true,false)", backLayer.RepeatX, backLayer.RepeatY)
 	}
 	if frontLayer.TileWidth != 4 || frontLayer.TileHeight != 2 || frontLayer.TileOffsetX != 0 || frontLayer.TileOffsetY != 0 {
 		t.Errorf("front layer size/offset = (%v,%v)/(%v,%v), want (4,2)/(0,0)", frontLayer.TileWidth, frontLayer.TileHeight, frontLayer.TileOffsetX, frontLayer.TileOffsetY)
+	}
+	if got, want := frontLayer.Rect, (Rect{X: 3, Y: 3, Width: 10, Height: 8}); got != want {
+		t.Errorf("front layer positioning area = %+v, want content box %+v", got, want)
+	}
+	if got, want := frontLayer.ClipRect, (Rect{X: 3, Y: 3, Width: 10, Height: 8}); got != want {
+		t.Errorf("front layer clip = %+v, want content box %+v", got, want)
 	}
 	if frontLayer.RepeatX || frontLayer.RepeatY {
 		t.Errorf("front layer repeat = (%v,%v), want (false,false)", frontLayer.RepeatX, frontLayer.RepeatY)
