@@ -12439,13 +12439,14 @@ func TestCSSViewportColonRatioDecimalApproximationCompatibility(t *testing.T) {
 // unary-not conditions, including boolean groups and fail-closed unknown features.
 func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 	for _, tc := range []struct {
-		name      string
-		query     string
-		condition string
-		width     int
-		height    int
-		valid     bool
-		want      bool
+		name        string
+		query       string
+		condition   string
+		width       int
+		height      int
+		unavailable bool
+		valid       bool
+		want        bool
 	}{
 		{name: "double negation of false feature", query: "(not (not (min-width: 900px)))", valid: true, want: false},
 		{name: "double negation of true feature", query: "(not (not (min-width: 600px)))", valid: true, want: true},
@@ -12458,6 +12459,12 @@ func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 		{name: "unavailable width is not inverted by nested double negation", query: "(not (not (min-width: 1px)))", width: 0, height: 600, valid: true, want: false},
 		{name: "unavailable orientation is not inverted by nested negation", query: "(not (orientation: portrait))", width: 800, height: 0, valid: true, want: false},
 		{name: "unavailable disjunct prevents outer negation", query: "(not ((min-width: 1px) or (orientation: portrait)))", width: 0, height: 600, valid: true, want: false},
+		{name: "unavailable width range is not inverted", query: "(not (width > 1px))", width: 0, height: 600, unavailable: true, valid: true, want: false},
+		{name: "unavailable reversed width range is not inverted", query: "(not (1px < width))", width: 0, height: 600, unavailable: true, valid: true, want: false},
+		{name: "unavailable chained width range is not inverted", query: "(not (1px < width < 900px))", width: 0, height: 600, unavailable: true, valid: true, want: false},
+		{name: "unavailable device-width alias range is not inverted", query: "(not (device-width > 1px))", width: 0, height: 600, unavailable: true, valid: true, want: false},
+		{name: "unavailable height range is not inverted", query: "(not (height >= 1px))", width: 800, height: 0, unavailable: true, valid: true, want: false},
+		{name: "unavailable aspect-ratio range is not inverted", query: "(not (aspect-ratio > 1/1))", width: 0, height: 600, unavailable: true, valid: true, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			condition := tc.condition
@@ -12470,6 +12477,11 @@ func TestCSSViewportNestedUnaryNotComposition(t *testing.T) {
 			}
 			if got := cssViewportMediaConditionCanEvaluate(condition, width, height); got != tc.valid {
 				t.Fatalf("cssViewportMediaConditionCanEvaluate(%q) = %v, want %v", condition, got, tc.valid)
+			}
+			if tc.valid {
+				if got := cssViewportMediaConditionValuesAvailable(condition, width, height); got == tc.unavailable {
+					t.Fatalf("cssViewportMediaConditionValuesAvailable(%q) = %v, want %v", condition, got, !tc.unavailable)
+				}
 			}
 			if got := stylesheetMediaAppliesForViewport(tc.query, width, height); got != tc.want {
 				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", tc.query, width, height, got, tc.want)
