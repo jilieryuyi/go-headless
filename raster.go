@@ -92,6 +92,12 @@ func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) 
   if c.Kind==PaintBorderCorner {
    if err:=validateRasterBorderCornerRect(c.Rect); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
    if err:=validateRasterBorderCornerClipRect(c.ClipRect); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
+   // The all-zero rectangle is the no-clip sentinel. A non-sentinel
+   // zero-area clip must suppress the command instead of relying on the
+   // generic rectangle intersection helper, which may preserve its input.
+   if c.ClipRect != (Rect{}) && (c.ClipRect.Width == 0 || c.ClipRect.Height == 0) {
+    continue
+   }
   }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
   paintRect := c.Rect
