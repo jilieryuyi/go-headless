@@ -6157,3 +6157,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; regression coverage only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2130 — ULP-thin clipping coverage was concentrated at one coordinate scale
+
+- **Gap:** Positive and negative one-ULP strip tests covered coordinates near magnitude 0.5 only, leaving magnitude-dependent representable spacing insufficiently exercised.
+- **Coverage:** Added `TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossCoordinateScales` for centers -8, -1, -0.5, 0.5, 1, and 8, both axes, both windings, all cyclic starts, and all 24 plane orders.
+- **Production behavior:** No change; regression coverage only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
