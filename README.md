@@ -192,3 +192,8 @@ The optional shaping-backed layout path now exposes measured inline groups betwe
 ### First raster and PNG output
 
 `RasterizeDisplayList` paints backgrounds and solid borders; `EncodePNG` encodes the result, and `Page.ScreenshotPNG` exposes the first screenshot API. Text paint commands still require a glyph rasterizer. See [the implementation note](development/p2-first-raster-backend.md).
+
+
+### Screenshot output
+
+Use `Page.Screenshot()` to encode the current page using `RenderConfig.OutputFormat` (`FormatJPEG` by default, or `FormatPNG`). Use `Page.ScreenshotWithText(shaper, rasterizer)` when the display list includes text; pass matching shaping and glyph rasterization backends. JPEG quality is controlled by `WithJPEGQuality` and transparent pixels are flattened over white.
