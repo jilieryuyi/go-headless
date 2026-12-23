@@ -5421,3 +5421,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Extended `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go` with positive/negative near-threshold `dpi` and `dppx` values, including reversed-operand strict and inclusive ordering comparisons. No production changes and no new test file (Stage 1971).
 - **Validation:** Awaiting user-local focused and full Go test output for Stages 1968–1971.
 - **CI:** Ignored completely.
+
+### BF-222 — Resolution equality tolerance must not leak to the `x` alias
+
+- **Gap:** Exact near-threshold equality coverage exists for `dpi` and `dppx`, but the equivalent `x` resolution alias also needs an explicit guard against the rounded-`dpcm` compatibility window.
+- **Expected behavior:** The `x` alias is an exact 1:1 dppx unit. Values just above or below 1dppx remain distinct; only rounded `dpcm` spellings receive the compatibility equality window.
+- **Coverage:** Extend `TestCSSViewportRangeResolutionEquivalentUnitEquality` with positive/negative near-threshold `x` values in both operand orders. No production change and no new test file.
+- **Validation:** Awaiting user-local focused and full-suite Go test output for Stage 1973.
+- **CI:** Ignored completely.
