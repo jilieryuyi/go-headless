@@ -17189,3 +17189,15 @@ Implementation progress: 100% test implementation; validation pending. This stag
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: test expectation corrected; validation pending. The reported false/false result at (0,4) and (4,0) is the expected treatment of outer-boundary vertices, not a crack along the strict interior of the shared diagonal.
+
+
+## Stage 2351 — Apply half-open endpoint semantics across scale fixtures (2026-12-24)
+
+- [x] Trace the 11 reported failures to steps 0 and 16, which are outer square corners rather than strict interior samples of the shared diagonal.
+- [x] Restrict the exactly-one-owner assertion in the cross-scale diagonal test to steps 1 through 15.
+- [x] Clarify the test comment and failure message so future regressions distinguish shared-edge interior coverage from outer-corner inclusion.
+- [x] Reuse the existing `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: test expectation corrected for both diagonal orientations and every existing scale/translation fixture; validation pending. Outer endpoints remain covered by dedicated boundary-focused tests and are no longer incorrectly treated as interior shared-edge samples.
