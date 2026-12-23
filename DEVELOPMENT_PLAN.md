@@ -15984,7 +15984,19 @@ Implementation progress: multi-row/multi-column area-conservation regression add
 - [x] Sum both triangles' per-pixel intersection areas over the 2×2 pixel region and compare with the analytic clip area.
 - [x] Repeat with reversed winding for both triangles to detect shared-edge gaps or double-counting.
 - [x] Reuse raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: shared-diagonal area-conservation regression added for both winding directions; user-confirmed full-suite validation passed.
+
+
+## Stage 2262 — Verify multi-rectangle clipping is order-independent and idempotent (2026-12-24)
+
+- [x] Add a regression that intersects three fractional clip rectangles in all six orders.
+- [x] Compare per-pixel triangle intersection totals with the analytically computed common rectangle area.
+- [x] Apply a duplicate clip and verify that repeated clipping does not change the result.
+- [x] Reuse raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: shared-diagonal area-conservation regression added for both winding directions; user-local validation pending.
+Implementation progress: multi-rectangle order-independence and repeated-clip idempotence regression added; user-local validation pending.
