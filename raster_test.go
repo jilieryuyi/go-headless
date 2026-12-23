@@ -8764,8 +8764,6 @@ func TestRasterExactClippedPolygonAreaConservesVertexAndEdgeAlignedTriangleParti
 }
 
 
-// TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder verifies that equivalent clipping constraints
-// produce the same exact area regardless of processing order, including repeated inclusive planes.
 // TestRasterExactClippedPolygonAreaIsInvariantToAllFourPlaneOrders verifies the area result for every
 // ordering of four distinct axis-aligned clipping planes on a rectangle.
 func TestRasterExactClippedPolygonAreaIsInvariantToAllFourPlaneOrders(t *testing.T) {
@@ -8809,6 +8807,59 @@ func TestRasterExactClippedPolygonAreaIsInvariantToAllFourPlaneOrders(t *testing
 		visit(0)
 		if permutations != 24 {
 			t.Errorf("reverse winding %v: visited %d plane orders, want 24", reverse, permutations)
+		}
+	}
+}
+
+
+// TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraintMultiplicity verifies that repeating
+// an already-applied clipping plane any number of times does not change the clipped polygon area.
+func TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraintMultiplicity(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 1, Y: 0},
+		{X: 1, Y: 1},
+		{X: 0, Y: 1},
+	}
+	base := []rasterExactClipPlane{
+		{axis: 0, boundary: 0.25, keepGreater: true},
+		{axis: 0, boundary: 0.75, keepGreater: false},
+		{axis: 1, boundary: 0.125, keepGreater: true},
+		{axis: 1, boundary: 0.625, keepGreater: false},
+	}
+	const want = 0.25
+	sequences := []struct {
+		name   string
+		planes []rasterExactClipPlane
+	}{
+		{name: "single application", planes: append([]rasterExactClipPlane(nil), base...)},
+		{name: "each plane repeated twice", planes: []rasterExactClipPlane{
+			base[0], base[0], base[1], base[1], base[2], base[2], base[3], base[3],
+		}},
+		{name: "repetitions interleaved", planes: []rasterExactClipPlane{
+			base[2], base[0], base[3], base[1], base[2], base[0], base[3], base[1],
+		}},
+		{name: "high multiplicity", planes: []rasterExactClipPlane{
+			base[3], base[1], base[0], base[2],
+			base[0], base[1], base[2], base[3],
+			base[2], base[3], base[1], base[0],
+			base[1], base[0], base[3], base[2],
+		}},
+	}
+	for _, reverse := range []bool{false, true} {
+		points := append([]PaintPoint(nil), polygon...)
+		if reverse {
+			for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+				points[left], points[right] = points[right], points[left]
+			}
+		}
+		for _, sequence := range sequences {
+			t.Run(sequence.name+"/reverse="+strconv.FormatBool(reverse), func(t *testing.T) {
+				got := rasterExactClippedPolygonArea(points, sequence.planes)
+				if got != want {
+					t.Errorf("area = %.17g, want %.17g; constraints = %#v", got, want, sequence.planes)
+				}
+			})
 		}
 	}
 }
