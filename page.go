@@ -482,7 +482,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 						nodes = []*xhtml.Node{imageRequests[i].node}
 					}
 					for _, imageNode := range nodes {
-						doc.setImageResource(imageNode, decoded)
+						if imageRequests[i].Initiator == "css-background-image" {
+							doc.setBackgroundImageResource(imageNode, decoded)
+						} else {
+							doc.setImageResource(imageNode, decoded)
+						}
 					}
 				}
 			}
