@@ -8348,3 +8348,21 @@ PowerShell verification:
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1775 — CSS color-gamut media feature (2026-12-23)
+
+- [x] Record Stage 1774 as complete after the user's reported full-suite pass; do not rerun that result.
+- [x] Recognize the discrete `color-gamut` values `srgb`, `p3`, and `rec2020`.
+- [x] Model the current raster output as sRGB-only: `srgb` matches; wider `p3` and `rec2020` capabilities do not.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive values, direct matching, media-query integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: no wide-gamut rendering or configurable output color profile is implemented; this feature reports only the renderer's current sRGB output capability.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportColorGamutMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
