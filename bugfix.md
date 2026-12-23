@@ -6121,3 +6121,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Extended `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` to exercise `keepGreater=true` and `keepGreater=false` for both axes, both windings, all cyclic starts, and positive/negative normal and subnormal halfway cases.
 - **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2126 — Exact clipped-area coverage for cyclic polygon rotations
+
+- **Gap:** Exact clipping area was tested for both winding directions and every clipping-plane permutation, but the polygon's cyclic starting vertex was fixed. A clipping implementation that accidentally depends on the first vertex could therefore escape the regression.
+- **Coverage:** Extend the existing plane-order invariance test in `raster_test.go` to cover all three cyclic starts, both windings, and all 24 clipping-plane orders for each ULP-scale fixture.
+- **Production behavior:** No change; this is additional regression coverage for the exact clipping invariant.
+- **Status:** Test committed directly to `main` in `8c9eaffbd4e67d7b47ca82c6a2a9ebb30727057c`; focused and full local validation pending.
+- **CI:** Ignored completely as requested.
