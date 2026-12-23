@@ -15173,10 +15173,10 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Add adjacent fractional triangle regression with translucent color.
 - [x] Check command-order invariance and ensure no pixel exceeds source alpha.
 - [x] Reuse `raster_test.go`; no production changes.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user confirmation.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2195 — Apply fractional clip geometry during border-corner sampling (2026-12-24)
@@ -15189,3 +15189,10 @@ Implementation progress: 100%; validation: pending user confirmation.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user confirmation.
+
+
+## Bugfix 2118 — Ensure fractional clip coverage fixture lies fully inside the source triangle
+
+- [x] Expand the test paint rectangle and triangle together so the complete fractional clip is covered by the source triangle.
+- [x] Keep the regression focused on clip-edge subpixel coverage rather than accidental triangle-edge clipping.
+- [x] Preserve production rasterization behavior.
