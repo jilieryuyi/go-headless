@@ -84,7 +84,7 @@ func TestParseRasterColorHSLFormsAndHueUnits(t *testing.T) {
 		{name:"legacy hsl red", input:"hsl(0, 100%, 50%)", want:color.RGBA{R:255, A:255}},
 		{name:"legacy hsla green", input:"hsla(120, 100%, 50%, 0.5)", want:color.RGBA{G:255, A:128}},
 		{name:"modern space slash blue", input:"hsl(240 100% 50% / 25%)", want:color.RGBA{B:255, A:64}},
-		{name:"turn hue wraps", input:"hsl(1.3333333333333333turn 100% 50%)", want:color.RGBA{B:255, A:255}},
+		{name:"turn hue wraps to 120 degrees", input:"hsl(1.3333333333333333turn 100% 50%)", want:color.RGBA{G:255, A:255}},
 		{name:"negative radian hue wraps", input:"hsl(2.0943951023931953rad 100% 50%)", want:color.RGBA{G:255, A:255}},
 	}
 	for _, tc := range tests {
@@ -143,6 +143,27 @@ func TestParseRasterColorRejectsMalformedModernRGB(t *testing.T) {
 			if _, err := parseRasterColor(input); err == nil {
 				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
 			}
+		})
+	}
+}
+
+
+func TestRasterizeDisplayListAlphaPremultipliedComposition(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		color string
+		want color.RGBA
+	}{
+		{name:"half blue over opaque red", color:"rgba(0,0,255,0.5)", want:color.RGBA{R:127, B:128, A:255}},
+		{name:"quarter green over opaque red", color:"rgb(0 255 0 / 25%)", want:color.RGBA{R:191, G:64, A:255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:1,Height:1},Items:[]PaintCommand{
+				{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"#ff0000"},
+				{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:tc.color},
+			}})
+			if err != nil { t.Fatal(err) }
+			if got := img.RGBAAt(0,0); got != tc.want { t.Fatalf("composite = %#v, want %#v", got, tc.want) }
 		})
 	}
 }
