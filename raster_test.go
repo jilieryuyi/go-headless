@@ -4165,3 +4165,51 @@ func TestRasterizeBorderCornerCoverageIsInvariantToVertexWinding(t *testing.T) {
 		}
 	}
 }
+
+
+func TestRasterizeBorderCornerDegenerateTrianglesPaintNothing(t *testing.T) {
+	triangles := []struct {
+		name string
+		triangle [3]PaintPoint
+	}{
+		{
+			name: "horizontal collinear",
+			triangle: [3]PaintPoint{{0, 1}, {2, 1}, {4, 1}},
+		},
+		{
+			name: "vertical collinear",
+			triangle: [3]PaintPoint{{2, 0}, {2, 2}, {2, 4}},
+		},
+		{
+			name: "repeated vertices",
+			triangle: [3]PaintPoint{{1, 1}, {1, 1}, {3, 3}},
+		},
+		{
+			name: "near zero area",
+			triangle: [3]PaintPoint{{0, 0}, {4, 4}, {4, 4 + 1e-12}},
+		},
+	}
+	for _, tc := range triangles {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 4, Height: 4},
+				Items: []PaintCommand{{
+					Kind: PaintBorderCorner,
+					Rect: Rect{Width: 4, Height: 4},
+					Color: "rgba(0, 0, 255, 0.5)", BorderStyle: "solid",
+					BorderTriangle: tc.triangle,
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					if got := img.RGBAAt(x, y); got.A != 0 {
+						t.Errorf("degenerate triangle painted pixel (%d,%d): %#v", x, y, got)
+					}
+				}
+			}
+		})
+	}
+}
