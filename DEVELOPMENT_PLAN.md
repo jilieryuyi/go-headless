@@ -16944,3 +16944,15 @@ Implementation progress: pushes ULP-thin coverage beyond ordinary coordinate mag
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: complements Stage 2331 by making the two orthogonal clipping boundaries coincide exactly with the original polygon's horizontal or vertical edges. This targets inclusive-boundary handling while retaining an adjacent-float-thin positive intersection over extreme coordinate scales.
+
+
+## Stage 2333 — Correct extreme-scale clipping test oracles to normalized coverage (2026-12-24)
+
+- [x] Correct Stage 2331 expected values to apply the documented unit-coverage cap.
+- [x] Correct Stage 2332 expected values to apply the same cap to the two-unit edge-coincident span.
+- [x] Preserve all extreme-coordinate, axis, winding, cyclic-start, and plane-permutation cases.
+- [x] Keep the change in the existing `raster_test.go`; no production-code change or new test file.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: the failing assertions compared raw geometric areas against a helper whose contract is normalized coverage capped at 1. The fixtures producing geometric areas greater than one correctly return 1; their test oracles now compare against `min(1, geometricArea)` rather than the uncapped area.
