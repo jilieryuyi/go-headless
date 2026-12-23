@@ -6175,3 +6175,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; regression coverage only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2132 — ULP-thin clipping with coincident polygon edges lacked extreme-scale coverage
+
+- **Gap:** Extreme-scale one-ULP strips were tested with orthogonal clip bounds strictly inside the polygon, but not with those bounds exactly coincident with polygon edges.
+- **Coverage:** Added `TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsWithCoincidentEdges`, covering subnormal through near-maximum finite coordinates, both signs, both axes, both windings, all cyclic starts, all 24 plane orders, and exact area.
+- **Production behavior:** No change; regression coverage only.
+- **Status:** Committed directly to `main`; user-local full-suite verification pending.
+- **CI:** Ignored completely.
