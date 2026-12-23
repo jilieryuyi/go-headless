@@ -9068,6 +9068,23 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add regressions for unknown media types, invalid modifiers, negated unknown types, and valid queries in either list position.
 - [x] Cover optional whitespace around top-level commas.
 - [x] Keep all cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1813 — Case-insensitive media types and modifiers (2026-12-23)
+
+- [x] Audit case normalization for media types, query modifiers, and viewport feature names.
+- [x] Extend uppercase regression coverage across every recognized legacy media-type alias.
+- [x] Cover uppercase `NOT` and `ONLY` with legacy media types and feature conjunctions.
+- [x] Keep cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
