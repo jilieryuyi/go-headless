@@ -116,22 +116,6 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 	var groups []InlineFlowGroup
 	insertedHeight := 0.0
 	var previousBlock *LayoutBox
-	// Decide whether this parent has mixed inline/block content before
-	// collecting any runs. A block child may be represented in the flattened
-	// DOM list even when no corresponding LayoutBox was emitted; its text
-	// must still not be shaped as part of the parent's inline formatting.
-	suppressInlineAroundContentBlock := false
-	for _, child := range children {
-		if child.Type != xhtml.ElementNode {
-			continue
-		}
-		style := computeNodeStyleCached(child, rules, cache)
-		display := strings.ToLower(strings.TrimSpace(style["display"]))
-		if display != "none" && !isInlineLevelDisplay(display) && layoutSubtreeHasVisibleText(child, rules, cache) {
-			suppressInlineAroundContentBlock = true
-			break
-		}
-	}
 	blockChildIndex := 0
 	flush := func() error {
 		if len(pending) == 0 {
@@ -180,7 +164,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 			if child.Parent != nil && child.Parent.Type == xhtml.ElementNode {
 				style := computeNodeStyleCached(child.Parent, rules, cache)
 				visibility := strings.ToLower(strings.TrimSpace(style["visibility"]))
-				if !suppressInlineAroundContentBlock && visibility != "hidden" && visibility != "collapse" {
+				if visibility != "hidden" && visibility != "collapse" {
 					pending = append(pending, TextRun{Text: child.Data, Style: textStyleFromComputed(style)})
 				}
 			}
@@ -212,9 +196,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 			pending = append(pending, collectLayoutBoxTextRuns(child, rules, cache)...)
 			continue
 		}
-		if suppressInlineAroundContentBlock {
-			pending = nil
-		} else if err := flush(); err != nil {
+		if err := flush(); err != nil {
 			return err
 		}
 		if childBox := boxByNode[child]; childBox != nil {
