@@ -1660,6 +1660,50 @@ func TestCSSViewportColorGamutMediaFeature(t *testing.T) {
 	}
 }
 
+func TestCSSViewportDynamicRangeMediaFeatures(t *testing.T) {
+	for _, tc := range []struct {
+		feature string
+		wantValid bool
+		wantMatch bool
+	}{
+		{"(dynamic-range: standard)", true, true},
+		{"(DYNAMIC-RANGE: STANDARD)", true, true},
+		{"(dynamic-range: high)", true, false},
+		{"(dynamic-range: invalid)", false, false},
+		{"(dynamic-range)", false, false},
+		{"(video-dynamic-range: standard)", true, true},
+		{"(VIDEO-DYNAMIC-RANGE: STANDARD)", true, true},
+		{"(video-dynamic-range: high)", true, false},
+		{"(video-dynamic-range: invalid)", false, false},
+		{"(video-dynamic-range)", false, false},
+		{"(min-dynamic-range: high)", false, false},
+		{"(dynamic-range > high)", false, false},
+	} {
+		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.wantValid {
+			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.wantValid)
+		}
+		if got := cssViewportFeatureMatches(tc.feature, 800, 600); got != tc.wantMatch {
+			t.Errorf("cssViewportFeatureMatches(%q) = %v, want %v", tc.feature, got, tc.wantMatch)
+		}
+		if got := stylesheetMediaAppliesForViewport(tc.feature, 800, 600); got != tc.wantMatch {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.wantMatch)
+		}
+	}
+	for _, tc := range []struct {
+		media string
+		want bool
+	}{
+		{"not (dynamic-range: high)", true},
+		{"not (dynamic-range: invalid)", false},
+		{"screen and (video-dynamic-range: standard)", true},
+		{"screen and (video-dynamic-range: high)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
+		}
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	for _, tc := range []struct {
 		media string
