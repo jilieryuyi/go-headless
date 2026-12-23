@@ -10732,3 +10732,20 @@ go test ./... -count=1 -v -timeout 300s
 - [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
 
 Details: [Stage 1909 record](docs/development/1909-range-tokenization-assertion-scope.md).
+
+
+### Stage 1910 — Restrict escaped range-tokenization assertion to width range chains (2026-12-23)
+
+- [x] Reproduce the reported assertion scope: colon-form `(min-width: 40p\\78)` has two feature/value tokens and must not enter the five-token chained-range assertion.
+- [x] Make the test guard identify an escaped dimension operand in a width-centered comparison expression, requiring the middle `width` feature and an actual range operator. This is more explicit than a generic colon exclusion and cannot select `min-width:` colon syntax.
+- [x] Keep all coverage in the existing `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeChainOperatorValidation$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
