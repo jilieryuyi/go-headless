@@ -18,6 +18,6 @@ Keep triangle inclusion and shared-edge classification stable when finite coordi
 - [x] Added interior coverage regressions at large and small coordinate scales.
 - [x] Added reversed-edge antisymmetry assertion.
 - [x] Changes committed directly to `main`.
-- [ ] User-local validation pending: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite validation: `go test ./... -count=1 -v -timeout 300s` passed.
 
 Implementation progress: 100%; validation: pending.
