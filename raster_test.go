@@ -4195,6 +4195,44 @@ func TestRasterizeBorderCornerCoverageIsInvariantToVertexWinding(t *testing.T) {
 }
 
 
+func TestRasterizeBorderCornerClippedCoverageIsInvariantToVertexWinding(t *testing.T) {
+	vertices := [3]PaintPoint{
+		{X: 0.25, Y: 0.375},
+		{X: 3.625, Y: 0.75},
+		{X: 0.875, Y: 3.625},
+	}
+	clip := Rect{X: 0.375, Y: 0.25, Width: 2.75, Height: 3.125}
+	permutations := [][3]int{
+		{0, 1, 2}, {0, 2, 1},
+		{1, 0, 2}, {1, 2, 0},
+		{2, 0, 1}, {2, 1, 0},
+	}
+	var reference []byte
+	for i, order := range permutations {
+		triangle := [3]PaintPoint{
+			vertices[order[0]], vertices[order[1]], vertices[order[2]],
+		}
+		img, err := RasterizeDisplayList(&DisplayList{
+			Viewport: Rect{Width: 4, Height: 4},
+			Items: []PaintCommand{{
+				Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
+				ClipRect: clip, Color: "rgba(255, 0, 0, 0.5)",
+				BorderStyle: "solid", BorderTriangle: triangle,
+			}},
+		})
+		if err != nil {
+			t.Fatalf("permutation %v: %v", order, err)
+		}
+		if i == 0 {
+			reference = append([]byte(nil), img.Pix...)
+			continue
+		}
+		if !bytes.Equal(img.Pix, reference) {
+			t.Errorf("vertex permutation %v changed clipped triangle coverage or compositing", order)
+		}
+	}
+}
+
 func TestRasterizeBorderCornerCoverageIsInvariantToQuarterTurnsAndMirroring(t *testing.T) {
 	const size = 4
 	vertices := [3]PaintPoint{
