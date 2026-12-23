@@ -710,7 +710,7 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
-		if ch == '"' || ch == 39 {
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				return false
 			}
 			previousNonCommentByte = ch
@@ -722,8 +722,8 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 				return false
 			}
 			i = next - 1
-			// Comments disappear, but do not create whitespace. Preserve
-			// whitespace that was already present before the comment.
+			// Comments disappear but do not create whitespace. Keep the
+			// preceding non-comment byte to detect comments inside identifiers.
 			continue
 		}
 		if ch == '"' || ch == 39 {
@@ -737,14 +737,12 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			if i+len(operator) > len(raw) || !strings.EqualFold(raw[i:i+len(operator)], operator) {
 				continue
 			}
-			// A keyword embedded in an ordinary identifier is not an operator.
-			// A preceding comment is deliberately not treated as an identifier
-			// byte: comments disappear but cannot manufacture required space.
-			if i > 0 && isCSSMediaIdentifierContinuation(raw[i-1]) {
+			// Escapes and comments can occur inside an identifier. Use the
+			// previous non-comment byte, not raw[i-1], to avoid mistaking
+			// comment delimiters or escape terminators for token boundaries.
+			if isCSSMediaIdentifierContinuation(previousNonCommentByte) || previousNonCommentByte == '\\' {
 				continue
 			}
-			// Only inspect complete identifier tokens. Longer identifiers such
-			// as "android" and "order" are not media operators.
 			if i+len(operator) < len(raw) {
 				next := raw[i+len(operator)]
 				if isCSSMediaIdentifierContinuation(next) || next == '\\' {
