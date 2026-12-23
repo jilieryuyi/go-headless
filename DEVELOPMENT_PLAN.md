@@ -8021,6 +8021,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Match `portrait` when viewport height is greater than or equal to width.
 - [x] Match `landscape` only when viewport width is greater than height.
 - [x] Add square, portrait, and landscape viewport regression cases to the existing media-query test table; no new test file.
+- [x] Fixed the incorrect expected value for `(aspect-ratio >= 1)` at 800×600; the correct result is true.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
@@ -8028,5 +8029,19 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1759 — Correct single-number aspect-ratio range expectation (2026-12-23)
+
+- [x] Correct the regression table expectation for `(aspect-ratio >= 1)` at 800×600 from false to true.
+- [x] Confirm 800/600 is greater than 1; implementation unchanged.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesViewportRangesAndUnits$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
