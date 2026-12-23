@@ -700,6 +700,10 @@ func TestCSSBackgroundSize(t *testing.T) {
   {name:"percentage",value:"50% 25%",areaW:100,areaH:80,imageW:40,imageH:20,wantW:50,wantH:20},
   {name:"cover",value:"cover",areaW:100,areaH:80,imageW:40,imageH:20,wantW:160,wantH:80},
   {name:"contain",value:"contain",areaW:100,areaH:80,imageW:40,imageH:20,wantW:100,wantH:50},
+  {name:"zero width",value:"0px 10px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:0,wantH:10},
+  {name:"zero height",value:"10px 0px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:10,wantH:0},
+  {name:"zero width with automatic height",value:"0px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:0,wantH:0},
+  {name:"negative width is invalid",value:"-1px 10px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:40,wantH:20},
  }
  for _,tc:=range cases { t.Run(tc.name,func(t *testing.T){w,h:=cssBackgroundSize(tc.value,tc.areaW,tc.areaH,tc.imageW,tc.imageH); if w!=tc.wantW||h!=tc.wantH {t.Errorf("size=(%v,%v), want (%v,%v)",w,h,tc.wantW,tc.wantH)} }) }
 }
@@ -953,6 +957,31 @@ func TestDocumentDisplayListAppliesCSSBackgroundRepeatModes(t *testing.T) {
 			if math.Abs(command.TileGapX-tc.wantGap) > 1e-9 { t.Errorf("TileGapX=%v, want %v", command.TileGapX, tc.wantGap) }
 			if math.Abs(command.TileWidth-tc.wantTileWidth) > 1e-9 { t.Errorf("TileWidth=%v, want %v", command.TileWidth, tc.wantTileWidth) }
 			if command.RepeatY || command.SpaceY { t.Errorf("vertical repeat metadata = repeat:%v space:%v, want no-repeat", command.RepeatY, command.SpaceY) }
+		})
+	}
+}
+
+
+// Zero-sized CSS background images are valid but have no painted area. They
+// must not fall back to the decoded image's intrinsic dimensions.
+func TestDocumentDisplayListSkipsZeroSizedCSSBackgroundImages(t *testing.T) {
+	for _, size := range []string{"0px 10px", "10px 0px", "0px"} {
+		t.Run(size, func(t *testing.T) {
+			doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0} #tile{width:4px;height:4px;background-image:url('/tile.png');background-size:`+size+`;}
+</style></head><body><div id="tile"></div></body></html>`))
+			if err != nil { t.Fatal(err) }
+			node := doc.QuerySelector("#tile").node
+			tile := image.NewRGBA(image.Rect(0, 0, 2, 1))
+			tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+			doc.setBackgroundImageResource(node, tile)
+			list, err := doc.DisplayList(4, 4)
+			if err != nil { t.Fatal(err) }
+			for _, command := range list.Items {
+				if command.Kind == PaintImage && command.TagName == "div" {
+					t.Fatalf("zero-sized background-size %q emitted image command: %+v", size, command)
+				}
+			}
 		})
 	}
 }
