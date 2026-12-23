@@ -15458,3 +15458,13 @@ Implementation progress: regression expectation corrected based on geometric pha
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: the incorrect edge-pixel expectation has been corrected; validation pending user execution.
+
+## Stage 2216 — Diagnose repeated stale fractional dashed-border test report (2026-12-24)
+
+- [x] Re-fetch `raster_test.go` from remote `main` and verify the failing test now expects the 4/16 edge composite `{R: 32, B: 223, A: 255}`.
+- [x] Confirm the reported local failure still names the obsolete assertion text `uncovered background pixel` and expects pure blue, which is absent from the current remote test block.
+- [x] Confirm remote `main` already contains Stage 2215's correction; do not make a duplicate production or test-code change.
+- [ ] Await local checkout synchronization and rerun the full test suite.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: remote fix verified; this report is diagnosed as execution against stale local source or a different checkout. No new code change required.
