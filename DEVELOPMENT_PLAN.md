@@ -13393,10 +13393,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add exact-output cases for negative and above-one linear sRGB channels, including all-negative and all-above-one colors.
 - [x] Verify percentage channel syntax follows the same transfer and clipping path and preserves independent alpha conversion.
 - [x] Keep tests grouped in the existing raster_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+**Validation:** Regression cases committed; user-reported full-suite validation passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
