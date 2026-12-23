@@ -12560,7 +12560,23 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Resolve none components and alpha to zero for standalone lab(), lch(), oklab() and oklch() raster colors.
 - [x] Add grouped valid and malformed regressions to raster_test.go.
+- [x] User-local full-suite validation passed.
+- [x] Work directly on main; ignore CI.
+
+**Validation:** Source and tests committed; no remote Go tests executed.
+
+### Stage 2023 — Missing modern RGB, HSL and HWB components
+
+- [x] Record user-local full-suite pass for Stage 2022.
+- [x] Resolve none channels and alpha to zero in modern rgb(), rgba(), hsl(), hsla() and hwb() syntax.
+- [x] Preserve rejection of missing keywords in legacy comma syntax and malformed values.
+- [x] Add grouped regression cases to raster_test.go.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore CI.
 
 **Validation:** Source and tests committed; no remote Go tests executed.
+
+```powershell
+git pull --ff-only origin main
+go test ./... -count=1 -v -timeout 300s
+```
