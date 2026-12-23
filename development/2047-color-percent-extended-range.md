@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-23  
 **Branch:** `main`  
-**Status:** Implemented; awaiting user-local validation.
+**Status:** Passed in user-reported full-suite validation.
 
 ## Scope
 
@@ -18,10 +18,4 @@ Extend percentage-versus-number equivalence coverage beyond the nominal 0–1 ch
 
 ## Validation
 
-The user reported the full suite passed before this stage. The new focused regression has not yet been run locally. Please run:
-
-```powershell
-go test . -run '^TestParseRasterColorFunctionPercentExtendedRangeEquivalent$' -count=1 -v
-```
-
-After focused validation, the already-passed full-suite result may be retained as the baseline; do not rerun it unless a regression requires it. CI results are intentionally ignored.
+The user reported that `go test ./... -count=1 -v -timeout 300s` passed after this stage. No redundant test execution was performed. CI results are intentionally ignored.
