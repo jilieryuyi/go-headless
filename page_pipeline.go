@@ -1937,6 +1937,8 @@ func cssViewportRatio(raw string) (float64, bool) {
 	return ratio, ratio >= 0 && !math.IsNaN(ratio) && !math.IsInf(ratio, 0)
 }
 
+const cssViewportEqualityRelativeTolerance = 1e-14
+
 func cssViewportRatioMatches(raw string, width, height int, feature string) bool {
 	if width <= 0 || height <= 0 { return false }
 	expected, valid := cssViewportRatio(raw)
@@ -1950,7 +1952,7 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	default:
 		// Equality needs a relative tolerance: an absolute epsilon can make
 		// distinct small ratios compare equal merely because their scale is small.
-		return math.Abs(actual-expected) <= 1e-10*math.Max(math.Abs(actual), math.Abs(expected))
+		return math.Abs(actual-expected) <= cssViewportEqualityRelativeTolerance*math.Max(math.Abs(actual), math.Abs(expected))
 	}
 }
 
@@ -1965,7 +1967,7 @@ func cssViewportCompare(left float64, operator string, right float64) bool {
 		// Equivalent units (for example, dpcm and dppx) can differ by a few
 		// representational bits after conversion, so use a scale-relative
 		// tolerance for equality without making small values use a fixed epsilon.
-		return math.Abs(left-right) <= 1e-10*math.Max(math.Abs(left), math.Abs(right))
+		return math.Abs(left-right) <= cssViewportEqualityRelativeTolerance*math.Max(math.Abs(left), math.Abs(right))
 	}
 	return false
 }
