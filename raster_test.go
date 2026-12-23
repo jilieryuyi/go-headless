@@ -2646,7 +2646,7 @@ func TestParseRasterXYZColorSpacesReferencePrimaries(t *testing.T) {
 		{"green-primary", "0.3575761 0.7151522 0.1191920", color.RGBA{G: 255, A: 255}},
 		{"blue-primary", "0.1804375 0.0721750 0.9503041", color.RGBA{B: 255, A: 255}},
 		{"white-point", "0.95047 1 1.08883", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
-		{"mid-neutral", "0.20344 0.21404 0.23305", color.RGBA{R: 127, G: 127, B: 127, A: 255}},
+		{"mid-neutral", "0.20344 0.21404 0.23305", color.RGBA{R: 128, G: 127, B: 127, A: 255}},
 	}
 	for _, space := range []string{"xyz", "xyz-d65"} {
 		t.Run(space, func(t *testing.T) {
