@@ -9793,6 +9793,22 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve existing syntax, finite-value, unit, and negative-range validation before exact comparison.
 - [x] Add regressions for values just above and below 1dppx, including min/max directionality and exponent notation.
 - [x] Keep tests in the existing `page_pipeline_test.go`.
+- [x] User-local full-suite verification passed (reported 2026-12-23).
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1856 — Apply exact resolution comparisons to MQ4 ranges (2026-12-23)
+
+- [x] Replace tolerance-based floating-point comparisons for three-operand resolution ranges with exact decimal-rational ordering.
+- [x] Apply the same exact ordering to chained resolution ranges while preserving valid ascending/descending operator-pair checks.
+- [x] Add near-1dppx regressions for feature-first, feature-last, and chained range syntax.
+- [x] Keep tests grouped in the existing `page_pipeline_test.go`.
 - [ ] Await user-local focused and full-suite verification.
 - Direct `main`; ignore all CI results.
 
