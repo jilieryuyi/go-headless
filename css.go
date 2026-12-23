@@ -1087,7 +1087,47 @@ func validCSSPropertyValue(property, value string) bool {
 			return false
 		}
 	}
-	if property == "background-origin" || property == "background-clip" {
+func validCSSBackgroundSizeComponent(value string) bool {
+	value = strings.ToLower(trimCSSWhitespace(value))
+	if value == "auto" { return true }
+	unit := ""
+	number := value
+	if strings.HasSuffix(number, "px") {
+		unit = "px"
+		number = strings.TrimSpace(strings.TrimSuffix(number, "px"))
+	} else if strings.HasSuffix(number, "%") {
+		unit = "%"
+		number = strings.TrimSpace(strings.TrimSuffix(number, "%"))
+	}
+	n, err := strconv.ParseFloat(number, 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 {
+		return false
+	}
+	// CSS permits a unitless zero, but non-zero lengths need a unit.
+	return unit != "" || n == 0
+}
+
+func validCSSBackgroundSize(value string) bool {
+	value = removeCSSComments(value)
+	layers := splitCSS(value, ',')
+	if len(layers) == 0 { return false }
+	for _, layer := range layers {
+		parts := splitCSSWhitespace(trimCSSWhitespace(layer))
+		if len(parts) == 0 || len(parts) > 2 { return false }
+		if len(parts) == 1 {
+			switch asciiLower(parts[0]) {
+			case "cover", "contain":
+				continue
+			}
+		}
+		for _, part := range parts {
+			if !validCSSBackgroundSizeComponent(part) { return false }
+		}
+	}
+	return true
+}
+
+	if property == "background-size" {\n\t\treturn validCSSBackgroundSize(value)\n\t}\n	if property == "background-origin" || property == "background-clip" {
 		// The renderer currently models the three geometric background boxes.
 		// Keep comma-separated layer lists aligned with the layer model and
 		// reject unsupported keywords rather than silently treating them as padding-box.
