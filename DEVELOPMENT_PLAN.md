@@ -11469,3 +11469,19 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestStylesheetMediaAppliesViewportRangesAndUnits|TestCSSViewportRangeComparisonOperandOrder|TestCSSViewportRangeComparisonOperatorBoundaries|TestCSSViewportRangeLengthSignedZeroAndSubnormal)$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1957 — Enforce viewport-value availability before range evaluation (2026-12-23)
+
+- [x] Gate every viewport feature comparison through the shared runtime-value availability check before entering fast paths.
+- [x] Ensure zero-width/zero-height viewports fail closed consistently for feature-first, reversed, and chained comparisons.
+- [x] Reuse `cssViewportFeatureValueAvailable` rather than duplicating dimension checks across comparison branches.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Production fix committed; local verification pending.
+
+```powershell
+go test . -run '^TestCSSViewportRangeComparisonOperatorBoundaries$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
