@@ -10015,3 +10015,20 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportResolutionNegativeRange|TestCSSViewportNestedUnaryNotComposition)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1869 — Accept legacy min-/max- viewport aliases in MQ4 range parsing (2026-12-23)
+
+- [x] Extend three-token viewport length range syntax recognition to `min-width`, `max-width`, `min-height`, and `max-height`, including deprecated device aliases after normalization.
+- [x] Evaluate the aliases against the corresponding viewport dimension while preserving operand direction for reversed comparisons.
+- [x] Keep unavailable zero dimensions fail-closed before unary negation.
+- [x] Retain regression cases in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Focused and full local Go test verification — awaiting user output; do not claim tests passed.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNestedUnaryNotComposition$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
