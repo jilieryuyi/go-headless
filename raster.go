@@ -372,7 +372,7 @@ func parseRasterHWB(s string) (color.RGBA, error) {
 		h := hue / 60
 		chroma := 1 - whiteness - blackness
 		x := chroma * (1 - math.Abs(math.Mod(h, 2)-1))
-		switch sector := int(math.Floor(h)) % 6 {
+		switch int(math.Floor(h)) % 6 {
 		case 0:
 			r, g, b = chroma, x, 0
 		case 1:
