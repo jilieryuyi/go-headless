@@ -1166,11 +1166,9 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 			if !validBoundary {
 				return nil, false
 			}
-			// Parentheses are token boundaries in CSS syntax. Once comments
-			// have been removed, a closing parenthesis may directly precede
-			// "and"/"or", and the opening parenthesis of the next operand may
-			// directly follow it. Identifiers still require real whitespace,
-			// so e.g. "screenand(...)" cannot be split as a media modifier.
+			// A closing parenthesis may directly precede "and"/"or".
+			// The operator's right side is stricter: the grammar requires
+			// actual whitespace after the keyword, checked above.
 			leftBoundary := i == 0 || previousWhitespace || previousNonCommentByte == ')'
 			matched = leftBoundary && rightBoundary
 		}
