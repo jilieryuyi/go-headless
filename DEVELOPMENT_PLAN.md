@@ -10535,7 +10535,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a shared dimension-unit normalization helper and apply it consistently to resolution parsing, exact comparison, and non-positive checks.
 - [x] Add regressions for escaped `dppx`, `dpi`, `dpcm`, and `x` suffixes, including range comparisons.
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output; initial build exposed an invalid rune literal in the length-unit escape check; corrected in commit `42ef363`; CI ignored.
+- [ ] Focused and full local Go test verification — awaiting user output; initial build exposed an invalid rune literal in the length-unit escape check; corrected again in commit `e8ac959` using a byte-value check; CI ignored.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10549,7 +10549,7 @@ go test ./... -count=1 -v -timeout 300s
 ### Stage 1898 — Fix escaped-unit detector build failure (2026-12-23)
 
 - [x] Trace the reported Go build error at `page_pipeline.go:2292` to an over-escaped rune literal in the length-unit escape detector.
-- [x] Replace the invalid rune literal with a string containment check for the CSS backslash.
+- [x] Replace the escape check with `strings.IndexByte(unit, 92) >= 0`, avoiding backslash/rune literal escaping entirely.
 - [x] Commit the correction directly to `main`.
 - [ ] Focused and full local Go test verification — awaiting user output; CI ignored.
 
@@ -10560,3 +10560,5 @@ git pull origin main
 go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+- Follow-up: the previous string-based correction did not clear the user's repeated local compiler diagnostic. The detector now uses `strings.IndexByte(unit, 92)`; the exact `main` source line was fetched and verified after commit `e8ac959`.
