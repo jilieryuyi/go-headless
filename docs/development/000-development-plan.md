@@ -13057,3 +13057,12 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
 - [ ] Await user local focused/full-suite validation.
 - [x] Ignore CI completely.
+
+
+### Stage 1943 — CSS resolution equivalent-unit normalization
+
+- [x] Extend the existing equivalent-resolution-unit regression group with uppercase unit spellings.
+- [x] Cover escaped dppx/dpi/dpcm units, operand direction, and strict/inclusive comparison boundaries.
+- [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
+- [ ] Await user local focused/full-suite validation.
+- [x] Ignore CI completely.
