@@ -371,3 +371,35 @@ func TestParseRasterColorRejectsMalformedLabLCH(t *testing.T) {
 		})
 	}
 }
+
+func TestParseRasterColorOKLabOKLCH(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		want color.RGBA
+	}{
+		{"oklab(0 0 0)", color.RGBA{A: 255}},
+		{"oklab(100% 0 0)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"oklch(100% 0 0deg)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"oklab(50% 0 0 / 50%)", color.RGBA{R: 99, G: 99, B: 99, A: 128}},
+		{"oklab(0.62795536 0.22486306 0.1258463)", color.RGBA{R: 255, A: 255}},
+		{"oklch(0.5 0 0 / 0.25)", color.RGBA{R: 99, G: 99, B: 99, A: 64}},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil { t.Fatal(err) }
+			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+		})
+	}
+}
+
+func TestParseRasterColorRejectsMalformedOKLabOKLCH(t *testing.T) {
+	for _, input := range []string{
+		"oklab(0.5 0)", "oklab(0.5 0 0 0)", "oklab(NaN 0 0)",
+		"oklab(0.5 0 0 /)", "oklab(0.5 0 0 / 2)", "oklab(0.5 0 0 / 0.5 / 0.2)",
+		"oklch(0.5 0 invalid)", "oklch(0.5 0 NaN)", "oklch(0.5, 0, 0)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil { t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input) }
+		})
+	}
+}
