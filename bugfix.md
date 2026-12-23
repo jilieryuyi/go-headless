@@ -5901,3 +5901,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add a raster regression with two half-alpha triangles sharing a diagonal; assert the diagonal pixel receives one source only and neighboring face pixels remain covered. Reuse `raster_test.go`; no new test file.
 - **Status:** Rasterizer and regression committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2102 — Fractional solid border corners lacked subpixel coverage
+
+- **Problem:** Solid border-corner triangles with fractional CSS-pixel coordinates were rasterized using a single pixel-center sample, producing hard, uneven edges instead of partial pixel coverage.
+- **Fix:** Use a 4×4 subpixel coverage grid for triangles with fractional vertices; retain the existing pixel-center path for integer-aligned triangles. Apply coverage to premultiplied source channels and alpha before source-over compositing.
+- **Coverage:** Add a fractional-coordinate, half-alpha regression to the existing `raster_test.go`; no new test file.
+- **Status:** Implementation and regression committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
