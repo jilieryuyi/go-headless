@@ -7378,7 +7378,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add a nested `not screen` import and assert it is skipped without a network request.
 - [x] Assert all applicable stylesheet resources are fetched exactly once and navigation commits.
 - [x] Reuse the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; Stage 1711 is locally verified (2026-12-23).
 - Purpose: protect media-type qualifier semantics and negation at every recursive CSS import depth.
 - Production audit: `stylesheetMediaAppliesForViewport` strips the optional `only` modifier and negates each `not` clause before OR-ing comma-separated alternatives; preserve clause-local negation.
 - Direct `main`; ignore all CI results.
@@ -7387,5 +7387,26 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateEvaluatesOnlyAndNotQualifiersForRecursiveCSSImports$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1712 — Cover CSS viewport media threshold boundaries (2026-12-23)
+
+- [x] Add table-driven coverage for exact `min-width`, `max-width`, and `width` threshold equality.
+- [x] Verify fractional values immediately above and below the viewport threshold.
+- [x] Cover inclusive and exclusive Media Queries Level 4 range comparisons, including a chained range.
+- [x] Cover square-viewport orientation behavior and non-positive viewport dimensions.
+- [x] Verify negative CSS lengths and unsupported units fail closed.
+- [x] Reuse the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite verification.
+- Purpose: lock down comparison boundaries and fail-closed behavior in the bounded viewport media-query evaluator.
+- Production audit: preserve inclusive `min-/max-` comparisons, strict range operators, and rejection of invalid lengths or unavailable viewport dimensions.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportMediaFeatureThresholdBoundaries$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
