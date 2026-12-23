@@ -701,12 +701,11 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 				valid, matches := true, false
 				for _, part := range orParts {
 					part = strings.TrimSpace(part)
-					if len(part) < 3 || part[0] != '(' || part[len(part)-1] != ')' ||
-						!cssViewportFeatureCanEvaluate(part, width, height) {
+					if !cssViewportMediaConditionCanEvaluate(part, width, height) {
 						valid = false
 						break
 					}
-					if cssViewportFeatureMatches(part, width, height) {
+					if cssViewportMediaConditionMatches(part, width, height) {
 						matches = true
 					}
 				}
@@ -828,6 +827,70 @@ func splitCSSMediaList(raw string) ([]string, bool) {
 func splitCSSMediaOr(raw string) []string {
 	parts, _ := splitCSSMediaTopLevel(raw, "or")
 	return parts
+}
+
+ // cssViewportMediaConditionCanEvaluate validates a parenthesized media
+ // condition recursively. At each grammar level, and/or cannot be mixed.
+func cssViewportMediaConditionCanEvaluate(raw string, width, height int) bool {
+	raw = strings.TrimSpace(raw)
+	if cssViewportFeatureCanEvaluate(raw, width, height) {
+		return true
+	}
+	if len(raw) < 4 || raw[0] != '(' || raw[len(raw)-1] != ')' {
+		return false
+	}
+	inner := strings.TrimSpace(raw[1 : len(raw)-1])
+	orParts, orBalanced := splitCSSMediaTopLevel(inner, "or")
+	andParts, andBalanced := splitCSSMediaTopLevel(inner, "and")
+	if !orBalanced || !andBalanced || (len(orParts) > 1 && len(andParts) > 1) {
+		return false
+	}
+	parts := orParts
+	if len(parts) == 1 {
+		parts = andParts
+	}
+	if len(parts) <= 1 {
+		return false
+	}
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if len(part) < 3 || part[0] != '(' || part[len(part)-1] != ')' ||
+			!cssViewportMediaConditionCanEvaluate(part, width, height) {
+			return false
+		}
+	}
+	return true
+}
+
+// cssViewportMediaConditionMatches evaluates a previously validated nested
+// condition. Validation is deliberately separate so an invalid disjunct
+// cannot be hidden by a sibling that happens to match.
+func cssViewportMediaConditionMatches(raw string, width, height int) bool {
+	raw = strings.TrimSpace(raw)
+	if cssViewportFeatureCanEvaluate(raw, width, height) {
+		return cssViewportFeatureMatches(raw, width, height)
+	}
+	if !cssViewportMediaConditionCanEvaluate(raw, width, height) ||
+		len(raw) < 4 || raw[0] != '(' || raw[len(raw)-1] != ')' {
+		return false
+	}
+	inner := strings.TrimSpace(raw[1 : len(raw)-1])
+	orParts, _ := splitCSSMediaTopLevel(inner, "or")
+	if len(orParts) > 1 {
+		for _, part := range orParts {
+			if cssViewportMediaConditionMatches(part, width, height) {
+				return true
+			}
+		}
+		return false
+	}
+	andParts, _ := splitCSSMediaTopLevel(inner, "and")
+	for _, part := range andParts {
+		if !cssViewportMediaConditionMatches(part, width, height) {
+			return false
+		}
+	}
+	return len(andParts) > 1
 }
 
 func splitCSSMediaAnd(raw string) []string {
