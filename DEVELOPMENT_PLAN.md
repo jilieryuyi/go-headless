@@ -14134,3 +14134,22 @@ git pull --ff-only origin main
 go test . -run '^(TestParseRasterColorRejectsInvalidHSL|TestParseRasterColorRejectsMalformedLabLCH|TestParseRasterColorRejectsMalformedOKLabOKLCH|TestParseRasterAlphaClampsAcrossColorFunctions)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2115 — Add bounded JPEG encoding to the raster backend (2026-12-23)
+
+- [x] Add EncodeJPEG using the project's default quality (90).
+- [x] Add EncodeJPEGWithQuality and reject values outside 1–100.
+- [x] Composite transparent raster pixels over white before encoding because JPEG has no alpha channel.
+- [x] Add grouped tests to the existing raster_test.go for JPEG decoding, output dimensions, quality boundaries, and transparent-pixel flattening.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [ ] Follow up with page-level JPEG screenshot integration and configured output-format dispatch.
+- [x] Work directly on main; ignore all CI results.
+
+Validation: Implementation and regression tests committed; user-local execution pending. CI intentionally ignored.
+
+Commands:
+
+    git pull --ff-only origin main
+    go test . -run '^(TestEncodeJPEGAndQualityValidation|TestEncodeJPEGCompositesTransparencyOverWhite)$' -count=1 -v
+    go test ./... -count=1 -v -timeout 300s
