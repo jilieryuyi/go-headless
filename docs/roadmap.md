@@ -16303,7 +16303,7 @@ go test ./... -count=1 -v -timeout 300s
 **Implementation:** `2c1c2066f306f08df41079007bce671d3c3fad88`.
 
 
-# Stage 1973 — Keep the exact dppx equality boundary for the x resolution alias (2026-12-23)
+# Stage 1974 — Keep the exact dppx equality boundary for the x resolution alias (2026-12-23)
 
 - [x] Add near-threshold values above and below 1dppx using the x alias; both remain unequal.
 - [x] Cover feature-first and value-first equality operands so alias normalization cannot activate the rounded-dpcm compatibility window.
