@@ -11210,3 +11210,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Correct the escaped negative `rem` unit regression expectation: the token is syntactically evaluable, but a negative width bound does not match.
 - [x] Add no new test files; keep regression coverage in `page_pipeline_test.go`.
 - [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
+
+
+### Stage 1931 follow-up 2 — Enforce nonnegative width/height bounds at feature entry (2026-12-23)
+
+- [x] Add a common early guard in `cssViewportFeatureMatches` for negative right-hand length operands on width/height features, before specialized and generic range evaluation.
+- [x] Preserve negative-bound parsing for other feature families and for width/height value-first comparisons; only feature-first negative bounds are rejected.
+- [ ] Focused and full local Go test verification — awaiting user output. CI ignored.
