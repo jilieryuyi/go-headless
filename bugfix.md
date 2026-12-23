@@ -6105,3 +6105,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** The existing `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` now tests all three cyclic starting vertices for both windings and all normal/subnormal midpoint fixtures.
 - **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2124 — Exact midpoint rounding coverage for both clipping axes
+
+- **Gap:** Exact midpoint clipping coverage exercised only the X-axis branch, leaving the symmetric Y-axis intersection path without the same focused ties-to-even assertions.
+- **Coverage:** Extended `TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection` to transpose the fixtures and exercise both axis values. Both windings and every cyclic starting vertex are checked for normal and subnormal positive/negative midpoint cases.
+- **Status:** Regression committed directly to `main`; user-local full-suite validation pending.
+- **CI:** Ignored completely.
