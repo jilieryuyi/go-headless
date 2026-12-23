@@ -12766,6 +12766,18 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add reference XYZ D50 red, green, and blue primary samples derived from the sRGB/D50 conversion matrix.
 - [x] Verify Bradford adaptation and subsequent sRGB conversion reproduce the expected primary channels without cross-channel contamination.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-local full-suite validation passed. No remote Go tests executed.
+
+### Stage 2038 — Wide-gamut transfer-curve boundary regressions
+
+- [x] Record user-local full-suite pass for Stage 2037.
+- [x] Add below/at/above threshold samples for the Rec.2020 inverse transfer curve.
+- [x] Add below/at/above threshold samples for the ProPhoto RGB linear/power transfer curve.
+- [x] Verify neutral-channel preservation and monotonic, continuous 8-bit output around both thresholds.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -12773,6 +12785,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterXYZD50SRGBPrimaries$' -count=1 -v
+go test . -run '^TestParseRasterWideGamutTransferCurveBoundaries$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
