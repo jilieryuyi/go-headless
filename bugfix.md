@@ -5715,3 +5715,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The navigation-level CSS background image fetch, retained resource data, display-list paint, and raster-pixel integration regression is considered verified.
 - No repeat test run was performed, as requested.
 - CI ignored completely.
+
+
+## Bugfix 2083 — Preserve per-import stylesheet URL provenance (2026-12-23)
+
+- **Root cause:** Recursive `@import` loading flattened all imported CSS into the parent stylesheet text. The final parsed rules then inherited the top-level stylesheet URL, losing the authoring URL for imported declarations.
+- **Fix:** Retain ordered CSS source segments with their own final response URLs alongside the existing expanded-source cache. Parse each segment independently, attach its URL to each resulting CSS rule, and preserve import-before-parent order. Cached and redirected imports carry cloned provenance metadata.
+- **Coverage:** Extend the existing redirected nested-import integration test so the deepest imported stylesheet references a relative background image; assert that the image request resolves beneath that stylesheet's redirected final directory. No new test file.
+- **Status:** Implementation committed to main; awaiting user-local focused and full-suite verification.
+- **CI:** Ignored completely as requested.
