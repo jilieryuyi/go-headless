@@ -2689,6 +2689,32 @@ func TestCSSViewportVideoColorGamutMediaFeature(t *testing.T) {
 	}
 }
 
+func TestCSSViewportReversedNegativeRangeComparisons(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		media string
+		width, height int
+		want bool
+	}{
+		{"width less-than negative lower bound", "(-1px < width)", 800, 600, true},
+		{"width less-than-or-equal negative lower bound", "(-1px <= width)", 800, 600, true},
+		{"width greater-than negative lower bound", "(-1px > width)", 800, 600, false},
+		{"width greater-than-or-equal negative lower bound", "(-1px >= width)", 800, 600, false},
+		{"height less-than negative lower bound", "(-1px < height)", 800, 600, true},
+		{"height less-than-or-equal negative lower bound", "(-1px <= height)", 800, 600, true},
+		{"height greater-than negative lower bound", "(-1px > height)", 800, 600, false},
+		{"height greater-than-or-equal negative lower bound", "(-1px >= height)", 800, 600, false},
+		{"zero width against negative bound", "(-1px < width)", 0, 600, true},
+		{"zero height against negative bound", "(-1px < height)", 800, 0, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureMatches(tc.media, tc.width, tc.height); got != tc.want {
+				t.Errorf("cssViewportFeatureMatches(%q, %d, %d) = %v, want %v", tc.media, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	if got, ok := cssViewportRangeLength("-1px"); !ok || got != -1 {
 		t.Fatalf("cssViewportRangeLength(-1px) = %v, %v; want -1, true", got, ok)
