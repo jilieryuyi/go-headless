@@ -13728,3 +13728,55 @@ func TestCSSViewportMediaFeatureThresholdBoundaries(t *testing.T) {
 		})
 	}
 }
+
+// TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries locks down
+// absolute CSS length conversion and aspect-ratio comparison boundaries.
+func TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries(t *testing.T) {
+	lengths := []struct { name, value string }{
+		{name: "pixels", value: "96px"},
+		{name: "root em", value: "6rem"},
+		{name: "em", value: "6em"},
+		{name: "inches", value: "1in"},
+		{name: "centimeters", value: "2.54cm"},
+		{name: "millimeters", value: "25.4mm"},
+		{name: "quarter millimeters", value: "101.6q"},
+		{name: "points", value: "72pt"},
+		{name: "picas", value: "6pc"},
+	}
+	for _, tt := range lengths {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport("(min-width: "+tt.value+")", 96, 40); !got {
+				t.Errorf("equivalent length %q should match 96 CSS px", tt.value)
+			}
+		})
+	}
+
+	ratioTests := []struct {
+		name, query string
+		width, height int
+		want bool
+	}{
+		{name: "exact aspect ratio", query: "(aspect-ratio: 16/9)", width: 1600, height: 900, want: true},
+		{name: "minimum ratio equality", query: "(min-aspect-ratio: 16/9)", width: 1600, height: 900, want: true},
+		{name: "maximum ratio equality", query: "(max-aspect-ratio: 16/9)", width: 1600, height: 900, want: true},
+		{name: "above minimum ratio", query: "(min-aspect-ratio: 16/9)", width: 1600, height: 899, want: true},
+		{name: "above maximum ratio", query: "(max-aspect-ratio: 16/9)", width: 1600, height: 899, want: false},
+		{name: "below minimum ratio", query: "(min-aspect-ratio: 16/9)", width: 1599, height: 900, want: false},
+		{name: "below maximum ratio", query: "(max-aspect-ratio: 16/9)", width: 1599, height: 900, want: true},
+		{name: "ratio whitespace", query: "(aspect-ratio:  16 / 9 )", width: 1600, height: 900, want: true},
+		{name: "zero numerator", query: "(aspect-ratio: 0/9)", width: 1600, height: 900, want: false},
+		{name: "zero denominator", query: "(aspect-ratio: 16/0)", width: 1600, height: 900, want: false},
+		{name: "negative numerator", query: "(aspect-ratio: -16/9)", width: 1600, height: 900, want: false},
+		{name: "missing denominator", query: "(aspect-ratio: 16)", width: 1600, height: 900, want: false},
+		{name: "invalid numeric component", query: "(aspect-ratio: wide/9)", width: 1600, height: 900, want: false},
+		{name: "zero viewport width", query: "(min-aspect-ratio: 16/9)", width: 0, height: 900, want: false},
+		{name: "zero viewport height", query: "(min-aspect-ratio: 16/9)", width: 1600, height: 0, want: false},
+	}
+	for _, tt := range ratioTests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := stylesheetMediaAppliesForViewport(tt.query, tt.width, tt.height); got != tt.want {
+				t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %t, want %t", tt.query, tt.width, tt.height, got, tt.want)
+			}
+		})
+	}
+}
