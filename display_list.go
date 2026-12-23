@@ -96,10 +96,6 @@ func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRul
 		})
 	}
 
-	borderColor := strings.TrimSpace(style["border-top-color"])
-	if borderColor == "" || strings.EqualFold(borderColor, "currentcolor") {
-		borderColor = strings.TrimSpace(style["color"])
-	}
 	appendBorder := func(side string, rect Rect, width float64) {
 		if width <= 0 || rect.Width <= 0 || rect.Height <= 0 {
 			return
@@ -116,7 +112,7 @@ func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRul
 		}
 		color := strings.TrimSpace(style["border-"+side+"-color"])
 		if color == "" || strings.EqualFold(color, "currentcolor") {
-			color = borderColor
+			color = strings.TrimSpace(style["color"])
 		}
 		list.Items = append(list.Items, PaintCommand{
 			Kind: PaintBorder,
