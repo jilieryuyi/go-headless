@@ -7193,7 +7193,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert each alias and intermediate redirect endpoint is requested once, while the shared final stylesheet is fetched only once.
 - [x] Assert navigation commits after the shared final-URL cache entry is reused.
 - [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
-- [ ] Await user local test verification.
+- [x] User reported the full local suite passed: `go test ./... -count=1 -v -timeout 300s`; Stage 1702 is locally verified.
 - Purpose: extend Stage 1698's final-URL cache guarantee to multiple redirect hops and distinct redirect chains converging on one canonical stylesheet URL.
 - Production audit: `expandStylesheetImports` stores the expanded result under both the requested import key and `stylesheetURLKey(loaded.FinalURL)`; the test protects cross-chain reuse of that final key.
 - Direct `main`; CI ignored.
@@ -7202,5 +7202,25 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1703 — Resolve nested CSS imports from query-bearing redirect URLs (2026-12-23)
+
+- [x] Add a regression where an imported stylesheet redirects to a final URL containing a query string.
+- [x] Verify its relative import resolves against the final URL's directory while replacing the parent's query with the child import's query.
+- [x] Verify a second-level relative import resolves against the nested stylesheet URL and does not inherit its query string.
+- [x] Assert each stylesheet is fetched exactly once and navigation commits.
+- [x] Keep the regression in the existing `page_test.go`; no new test file and no production change.
+- [ ] Await user local test verification.
+- Purpose: protect standard URL-reference resolution when a redirected CSS resource's final URL contains query parameters, including recursive relative imports.
+- Production audit: `expandStylesheetImports` parses each stylesheet using its final response URL as the base; this regression checks both query replacement and subsequent query removal for relative references.
+- Direct `main`; CI ignored.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestNavigateResolvesNestedCSSImportsFromRedirectedQueryURL$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
