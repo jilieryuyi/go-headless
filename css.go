@@ -4912,8 +4912,18 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			invalidLonghands := expandCSSDeclaration(property, "unset")
 			if property == "border" {
 				invalidLonghands = map[string]string{
-					"border-top-width": "unset", "border-right-width": "unset",
-					"border-bottom-width": "unset", "border-left-width": "unset",
+					"border-top-width": "unset",
+					"border-top-style": "unset",
+					"border-top-color": "unset",
+					"border-right-width": "unset",
+					"border-right-style": "unset",
+					"border-right-color": "unset",
+					"border-bottom-width": "unset",
+					"border-bottom-style": "unset",
+					"border-bottom-color": "unset",
+					"border-left-width": "unset",
+					"border-left-style": "unset",
+					"border-left-color": "unset",
 				}
 			}
 			for expanded, expandedValue := range invalidLonghands {
