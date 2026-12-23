@@ -10779,6 +10779,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Fix chained-range feature decoding by extracting the identifier between comparison operators before whitespace tokenization, preserving hexadecimal-escape terminator whitespace.
 - [x] Remove duplicate local token-slice declaration and ensure the decoder checks for a single CSS escape introducer.
 - [x] Correct invalid Go interpreted-string literals in the existing viewport range regression table by escaping CSS backslashes for Go.
+- [x] Make the reported line 1792 robust against stale/incorrect escape spellings by constructing the CSS `\\78` sequence from separate Go string fragments.
 - [ ] Focused and full local Go test verification after parser fix and Go literal cleanup — awaiting user output. CI ignored.
 - Direct `main`; ignore all CI results.
 
