@@ -988,3 +988,30 @@ func TestParseRasterWideGamutGamutClipping(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterAdobeProPhotoGamutClipping verifies that Adobe RGB and
+// ProPhoto RGB conversions clip negative and above-one linear sRGB components
+// only after their respective transfer curves and conversion matrices.
+func TestParseRasterAdobeProPhotoGamutClipping(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"adobe rgb negative red", "color(a98-rgb 0.1 0.9 0.8 / 75%)", color.RGBA{G: 230, B: 208, A: 191}},
+		{"adobe rgb upper red and blue", "color(a98-rgb 0.99 0.05 0.99)", color.RGBA{R: 255, G: 5, B: 255, A: 255}},
+		{"prophoto negative red", "color(prophoto-rgb 0.1 0.9 0.8 / 25%)", color.RGBA{G: 255, B: 211, A: 64}},
+		{"prophoto upper red and blue", "color(prophoto-rgb 0.99 0.05 0.99)", color.RGBA{R: 255, B: 0, A: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
