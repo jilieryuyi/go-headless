@@ -15632,7 +15632,19 @@ Implementation progress: added regression proving fractional command clips that 
 - [x] Add repeated-vertex and near-zero-area triangles that enter the exact clipped-coverage path.
 - [x] Apply a fractional ClipRect and assert every viewport pixel remains transparent.
 - [x] Reuse raster_test.go; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: degenerate geometry now has explicit coverage assertions through the viewport/pixel/ClipRect polygon-intersection path; local validation pending.
+
+
+## Stage 2232 — Verify exact clipped triangle coverage at pixel-aligned clip boundaries (2026-12-24)
+
+- [x] Add a viewport-truncated triangle clipped by a rectangle whose left edge aligns exactly with a pixel boundary.
+- [x] Assert pixels touching the clip only along its boundary receive zero coverage.
+- [x] Assert the neighboring pixel receives the exact triangular intersection coverage and all other pixels remain empty.
+- [x] Reuse raster_test.go; no new test file and no production rasterizer change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: exact polygon intersection now has a focused regression for zero-area contact and partial coverage at pixel-aligned ClipRect edges; local validation pending.
