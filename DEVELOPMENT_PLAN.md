@@ -16052,3 +16052,15 @@ Implementation progress: near-apex sliver-area and just-above-apex empty-interse
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: added a combined near-apex clipping and pixel-partition regression to detect sliver loss or double counting at the shared boundary.
+
+
+## Stage 2267 — Improve clipping intersection precision at large coordinates (2026-12-24)
+
+- [x] Trace the near-apex large-coordinate area discrepancy to absolute-coordinate weighted interpolation.
+- [x] Use FMA-based difference interpolation when the endpoint delta is finite.
+- [x] Preserve the convex-combination fallback for endpoint deltas that overflow.
+- [x] Retain endpoint-interval clamping to protect previously applied clipping planes.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: changed the unconstrained intersection coordinate interpolation to avoid losing local precision when endpoints have large common offsets. Extreme opposite-sign coordinates retain the overflow-safe convex fallback.
