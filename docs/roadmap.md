@@ -15498,3 +15498,13 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
 
 - [Stage 1746 record](development/1746-tolerant-media-conjunction-splitting.md)
+
+### Stage 1747 — Escaped delimiters in CSS media scanning
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Verify escaped commas and parentheses are consumed before delimiter handling | Implemented; local verification pending | 100% implementation | Direct cases added to the existing lexical-boundary test table. |
+| Verify hexadecimal escapes and their optional whitespace do not fabricate an `and` token | Implemented; local verification pending | 100% implementation | Confirms only the later real top-level conjunction is split. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1747 record](development/1747-css-media-escaped-delimiters.md)
