@@ -16737,8 +16737,22 @@ Implementation progress: adds a precision-focused area-conservation regression a
 - [x] Verify whole, left-half, and right-half exact areas against representable analytic expectations.
 - [x] Check both polygon winding directions and partition-sum conservation.
 - [x] Reuse the existing `raster_test.go`; no additional test file or production change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a translation-invariance regression for exact polygon clipping. Identical two-ULP partition geometry is placed at positive and negative offsets, at both unit and larger coordinate scales. The helper preserves the analytic area of the whole square and each half regardless of translation or winding direction. Verified by the user's subsequent successful full-suite run.
+
+
+## Stage 2318 — Verify mixed-axis-scale clipping grid conservation (2026-12-24)
+
+- [x] Add rectangles whose X and Y coordinates use different floating-point scales.
+- [x] Cover both axis scale orderings and mixed positive/negative offsets.
+- [x] Split each rectangle into four cells at representable interior boundaries.
+- [x] Verify each cell's analytic area and the sum against the whole rectangle.
+- [x] Check both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no additional test file or production-code change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: adds a translation-invariance regression for exact polygon clipping. Identical two-ULP partition geometry is placed at positive and negative offsets, at both unit and larger coordinate scales. The helper must preserve the analytic area of the whole square and each half regardless of translation or winding direction.
+Implementation progress: extends translation-invariance coverage beyond uniform squares. The rectangle has two ULPs of extent on each axis, but the absolute ULP sizes differ substantially between X and Y. Four adjacent clipping cells must each retain the analytically expected area, and their sum must equal the unclipped rectangle area for both winding directions.
 
