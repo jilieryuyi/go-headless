@@ -1367,6 +1367,18 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 
 	for index, script := range plan.deferScripts {
 		if err := drainReadyAsyncResults(); err != nil { return nil, err }
+		// Async script execution can enqueue Runtime Promise jobs independently
+		// of the navigation goroutine. Establish a final owner-thread checkpoint
+		// after applying ready async completions and before beginning defer work,
+		// so defer execution never overtakes their microtasks.
+		if _, err := parserSession.owner.doForGeneration(execCtx, ownerGeneration, func(runtime *headlessjs.Runtime) (any, error) {
+			if err := eventLoop.performMicrotaskCheckpoint(execCtx); err != nil {
+				return nil, fmt.Errorf("goheadless: checkpoint before deferred script: %w", err)
+			}
+			return nil, nil
+		}); err != nil {
+			return nil, err
+		}
 		source, sourceURL := script.code, ""
 		var resolved *url.URL
 		scriptReady := true
