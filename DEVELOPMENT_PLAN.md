@@ -8870,3 +8870,19 @@ PowerShell verification:
 go test . -run '^(TestCSSViewportResolutionNegativeRange|TestStylesheetMediaAppliesViewportRangesAndUnits)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### Stage 1800 — Separate resolution syntax validity from feature matching (2026-12-23)
+
+- [x] Accept finite negative resolution operands during colon-form syntax validation while continuing to reject zero and malformed/non-finite values.
+- [x] Evaluate `min-resolution` against the actual 1dppx baseline so a negative bound matches; keep `max-resolution` false for negative bounds.
+- [x] Keep `resolution: <negative>` as a valid but non-matching feature, allowing `not (...)` to invert the result correctly.
+- [x] Retain the existing regression cases in `page_pipeline_test.go`; no additional test file required.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportResolutionNegativeRange$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
