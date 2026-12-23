@@ -15608,7 +15608,19 @@ Implementation progress: exact viewport-clipped winding-invariance regression ad
 - [x] Compare corresponding pixels across differently sized viewports to verify geometric coverage and compositing remain unchanged.
 - [x] Exercise the exact viewport/pixel/ClipRect polygon intersection path with non-integer triangle coordinates.
 - [x] Reuse raster_test.go; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: integer-translation invariance regression added for exact clipped triangle coverage; local validation pending.
+
+
+## Stage 2230 — Verify viewport-external fractional clips do not affect triangle coverage (2026-12-24)
+
+- [x] Render a viewport-truncated fractional triangle without a command clip as the reference.
+- [x] Repeat with two distinct fractional ClipRects that fully contain the viewport.
+- [x] Compare complete RGBA buffers to ensure clipping beyond viewport bounds is geometrically neutral.
+- [x] Reuse raster_test.go; no new test file and no production rasterizer change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: added regression proving fractional command clips that contain the viewport do not perturb exact viewport-clipped coverage; local validation pending.
