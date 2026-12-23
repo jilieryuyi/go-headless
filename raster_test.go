@@ -2814,3 +2814,30 @@ func TestParseRasterXYZColorSpacesNeutralGrayQuantization(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZColorSpacesMatrixGamutClipping verifies that XYZ-to-sRGB
+// matrix conversion clips each out-of-gamut channel independently at the
+// raster output boundary while preserving the remaining channel values.
+func TestParseRasterXYZColorSpacesMatrixGamutClipping(t *testing.T) {
+	cases := []struct {
+		name  string
+		input string
+		want  color.RGBA
+	}{
+		{"x-primary", "color(xyz-d65 1 0 0)", color.RGBA{R: 255, G: 0, B: 66, A: 255}},
+		{"y-primary", "color(xyz-d65 0 1 0)", color.RGBA{R: 0, G: 255, B: 0, A: 255}},
+		{"z-primary", "color(xyz-d65 0 0 1)", color.RGBA{R: 0, G: 57, B: 255, A: 255}},
+		{"d65-alias-x", "color(xyz 1 0 0)", color.RGBA{R: 255, G: 0, B: 66, A: 255}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", tc.input, err)
+			}
+			if got != tc.want {
+				t.Errorf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
+		})
+	}
+}
