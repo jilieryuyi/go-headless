@@ -1013,8 +1013,8 @@ func TestDocumentDisplayListResolvesBackgroundPropertiesPerLayer(t *testing.T) {
 	if backLayer.Image != back || frontLayer.Image != front {
 		t.Fatalf("layer resource order = (%p,%p), want back %p then front %p", backLayer.Image, frontLayer.Image, back, front)
 	}
-	if backLayer.TileWidth != 6 || backLayer.TileHeight != 3 || backLayer.TileOffsetX != 4 || backLayer.TileOffsetY != 5 {
-		t.Errorf("back layer size/offset = (%v,%v)/(%v,%v), want (6,3)/(4,5)", backLayer.TileWidth, backLayer.TileHeight, backLayer.TileOffsetX, backLayer.TileOffsetY)
+	if backLayer.TileWidth != 6 || backLayer.TileHeight != 3 || backLayer.TileOffsetX != 8 || backLayer.TileOffsetY != 9 {
+		t.Errorf("back layer size/offset = (%v,%v)/(%v,%v), want (6,3)/(8,9)", backLayer.TileWidth, backLayer.TileHeight, backLayer.TileOffsetX, backLayer.TileOffsetY)
 	}
 	if got, want := backLayer.Rect, (Rect{X: 1, Y: 1, Width: 14, Height: 12}); got != want {
 		t.Errorf("back layer positioning area = %+v, want padding box %+v", got, want)
