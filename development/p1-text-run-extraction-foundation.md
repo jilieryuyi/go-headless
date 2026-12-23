@@ -12,8 +12,9 @@ layer and the future inline formatter:
 - Text is preserved verbatim, including whitespace. The inline formatter remains
   responsible for CSS whitespace collapsing, text transformation, shaping,
   line construction, wrapping, and glyph positions.
-- Subtrees with `display:none` and metadata/script elements that do not paint
-  their text are omitted.
+- Subtrees with `display:none`, text hidden by computed `visibility`, and
+  metadata/script elements that do not paint their text are omitted. A descendant
+  that explicitly restores `visibility:visible` remains eligible for a text run.
 
 ## Deliberate limitations
 
@@ -26,7 +27,8 @@ inline element boundaries may change style and shaping context.
 ## Validation
 
 Regression tests are committed for DOM order, exact whitespace preservation,
-inherited text style, local strong styling, and hidden/script/style omission.
+inherited text style, local strong styling, display/visibility filtering, and
+script/style omission.
 Tests have not been executed in this GitHub editing session; local validation
 remains pending:
 
