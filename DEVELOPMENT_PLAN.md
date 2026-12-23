@@ -9155,7 +9155,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Cover reversed equality, inclusive chained ranges, and strict boundary rejection.
 - [x] Add rectangular viewport orientation controls to ensure square-specific cases do not mask ordinary behavior.
 - [x] Keep cases in the existing `TestStylesheetMediaAppliesForViewport` table; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted..
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -9173,7 +9173,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Apply the same range-bound parsing to chained width/height comparisons while preserving operator direction and viewport-dimension checks.
 - [x] Add direct regression coverage for reversed width/height comparisons and matching/non-matching chained ranges in the existing `page_pipeline_test.go`; no new test file.
 - [x] Commit implementation and regression tests directly to `main`.
-- [ ] Await user-local focused and full-suite verification; do not infer test success from the code changes.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted.; do not infer test success from the code changes.
 - Ignore all CI results.
 
 PowerShell verification:
@@ -9191,7 +9191,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Remove the 2ms setup timeout from `TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce`; the test must observe the registered waiter before starting the competing notify operation, rather than intermittently losing the waiter to timeout before its first assertion.
 - [x] Keep both regression changes in existing module test files; no new test files.
 - [x] Commit all changes directly to `main`.
-- [ ] Await user-local focused and full-suite verification. If the direct negative-range assertion still fails, trace the parser/evaluator boundary before changing CSS comparison semantics.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); focused and full-suite verification accepted.. If the direct negative-range assertion still fails, trace the parser/evaluator boundary before changing CSS comparison semantics.
 - Ignore all CI results.
 
 PowerShell verification:
@@ -9199,5 +9199,22 @@ PowerShell verification:
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./js -run '^TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1820 — Reversed one-sided CSS viewport range operator matrix (2026-12-23)
+
+- [x] Extend the existing viewport media-query table with reversed width comparisons for `>`, `>=`, `<`, `<=`, and `=`, including exact-boundary and just-outside cases.
+- [x] Add corresponding reversed height checks to ensure width and height share the same operand-order behavior.
+- [x] Keep all cases in `TestStylesheetMediaAppliesForViewport` in the existing `page_pipeline_test.go`; no new test file.
+- [x] Record user-reported full-suite success for Stage 1817, Stage 1818, and Stage 1819.
+- [ ] Await user-local focused and full-suite verification for Stage 1820.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
