@@ -6565,3 +6565,25 @@ go test . -run '^TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHan
 go test . -run '^(TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff|TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerRejectsRequestsDuringClose|TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce)$' -count=1 -v -timeout 60s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+### User validation update — 2026-12-23
+
+- **Stage 1671:** Marked fully validated by the user's report that `go test ./... -count=1 -v -timeout 300s` passed. No duplicate test execution was performed.
+
+### Stage 1672 — Concurrent cancellation of queued request callers (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Record Stage 1671 full-suite validation | Complete | 100% | User reports the full Go test suite passed. |
+| Extend queued cancellation coverage to concurrent callers | Complete | 100% | Existing coverage verifies one queued caller can cancel without poisoning the owner. Exercise cancellation fan-out while multiple callers are blocked behind one active Runtime callback. |
+| Add grouped concurrent cancellation regression | Implemented; validation pending | 100% implementation | Added `TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner` to existing `page_test.go`. Sixteen queued callers cancel while the owner is busy; each must receive `context.Canceled`, no queued callback may execute, and a subsequent valid request must succeed. No production change or new test file. |
+| Validate Stage 1672 concurrent cancellation coverage | Pending user local run | 0% validation | Repeat the new regression and run it with the existing single-caller queued cancellation, concurrent-close handoff, and full-suite tests. |
+| Preserve repository workflow | Complete | 100% | Direct `main`; grouped tests in `page_test.go`; incremental plan tracking; CI ignored. |
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner$' -count=100 -v -timeout 120s
+go test . -run '^(TestPageRuntimeOwnerConcurrentQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner|TestPageRuntimeOwnerCloseRejectsConcurrentRequestsWaitingForHandoff|TestPageRuntimeOwnerCloseRejectsRequestWaitingForHandoff)$' -count=1 -v -timeout 60s
+go test ./... -count=1 -v -timeout 300s
+```
