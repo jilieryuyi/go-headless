@@ -1668,3 +1668,19 @@ func TestDocumentDisplayListNestedOverflowClipsIntersect(t *testing.T) {
 	}
 	t.Fatal("missing nested descendant background command")
 }
+
+
+func TestDocumentDisplayListRasterizesAsymmetricSolidBorderCornerTransitions(t *testing.T) {
+	doc,err:=parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+html,body{margin:0}.box{width:20px;height:10px;padding:0;border-width:4px 3px 2px 6px;border-style:solid;border-top-color:red;border-right-color:green;border-bottom-color:blue;border-left-color:purple}
+</style></head><body><div class="box"></div></body></html>`))
+	if err!=nil{t.Fatal(err)}
+	list,err:=doc.DisplayList(80,60);if err!=nil{t.Fatal(err)}
+	corners:=0;for _,item:=range list.Items{if item.Kind==PaintBorderCorner{corners++}}
+	if corners!=8{t.Fatalf("solid border corner triangles=%d,want 8",corners)}
+	img,err:=RasterizeDisplayList(list);if err!=nil{t.Fatal(err)}
+	red:=color.RGBAModel.Convert(img.At(4,1)).(color.RGBA)
+	purple:=color.RGBAModel.Convert(img.At(1,4)).(color.RGBA)
+	if red.R<=red.B||red.R<=red.G{t.Fatalf("top-owned corner pixel=%#v,want red",red)}
+	if purple.R<=purple.G||purple.R<=purple.B{t.Fatalf("left-owned corner pixel=%#v,want purple",purple)}
+}
