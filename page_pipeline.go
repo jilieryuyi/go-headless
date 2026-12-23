@@ -969,11 +969,10 @@ func cssViewportMediaConditionCanEvaluate(raw string, width, height int) bool {
 	// In MQ4 a nested media-condition may begin with one unary "not".
 	// It negates exactly one media-in-parens operand, not an arbitrary
 	// unparenthesized sequence.
-	fields := strings.Fields(inner)
-	if len(fields) > 0 && strings.EqualFold(fields[0], "not") {
-		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
-		return len(fields) >= 2 && len(operand) >= 3 &&
-			operand[0] == '(' && operand[len(operand)-1] == ')' &&
+	modifier, operand, hasModifier := cssMediaLeadingIdentifier(inner)
+	if hasModifier && modifier == "not" {
+		return len(operand) >= 3 && operand[0] == '(' &&
+			operand[len(operand)-1] == ')' &&
 			cssViewportMediaConditionCanEvaluate(operand, width, height)
 	}
 	orParts, orBalanced := splitCSSMediaTopLevel(inner, "or")
@@ -1013,9 +1012,8 @@ func cssViewportMediaConditionValuesAvailable(raw string, width, height int) boo
 		return false
 	}
 	inner := strings.TrimSpace(raw[1 : len(raw)-1])
-	fields := strings.Fields(inner)
-	if len(fields) > 0 && strings.EqualFold(fields[0], "not") {
-		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
+	modifier, operand, hasModifier := cssMediaLeadingIdentifier(inner)
+	if hasModifier && modifier == "not" {
 		return cssViewportMediaConditionValuesAvailable(operand, width, height)
 	}
 	orParts, orBalanced := splitCSSMediaTopLevel(inner, "or")
@@ -1048,9 +1046,8 @@ func cssViewportMediaConditionMatches(raw string, width, height int) bool {
 		return false
 	}
 	inner := strings.TrimSpace(raw[1 : len(raw)-1])
-	fields := strings.Fields(inner)
-	if len(fields) > 0 && strings.EqualFold(fields[0], "not") {
-		operand := strings.TrimSpace(strings.TrimPrefix(inner, fields[0]))
+	modifier, operand, hasModifier := cssMediaLeadingIdentifier(inner)
+	if hasModifier && modifier == "not" {
 		// A syntactically valid condition with an unavailable viewport value
 		// must not become a match merely because it is negated.
 		if !cssViewportMediaConditionValuesAvailable(operand, width, height) {
