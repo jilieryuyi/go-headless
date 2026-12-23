@@ -7019,4 +7019,4 @@ go test ./... -count=1 -v -timeout 300s
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Correct the CSS @import count boundary regression fixture | Implemented; local test confirmation pending | 90% | The generated stylesheet used a raw Go string containing escaped quotes and a literal \\n sequence, so the parser did not receive 128 distinct valid @import statements. Replaced it with a normal Go string that emits valid quoted URLs separated by actual newlines. The production limit remains 128 unique, applicable imports; the 129th is rejected during discovery before the batch fetch. |
+| Correct the CSS @import count boundary regression fixture and isolate parser vs fetch behavior | Implemented; local test confirmation pending | 90% | The first fixture correction did not resolve the reported runtime result. The fixture now builds one unambiguous CSS prelude using adjacent unquoted `url()` imports and asserts `parseCSSImportPrelude` discovers exactly the requested 128/129 entries before navigation. This distinguishes parser discovery from downstream batch fetching; production limit logic remains unchanged pending local confirmation. |
