@@ -16,8 +16,7 @@ func TestFormatTextRunsCollapsesWhitespaceAcrossDOMBoundaries(t *testing.T) {
 	}
 	got := FormatTextRuns(runs)
 	want := []InlineTextItem{
-		{Kind: InlineTextContent, Text: "alpha", Style: textStyle("normal", "red"), AllowSoftWrap: true},
-		{Kind: InlineTextContent, Text: " ", Style: textStyle("normal", "red"), AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "alpha ", Style: textStyle("normal", "red"), AllowSoftWrap: true},
 		{Kind: InlineTextContent, Text: "beta", Style: textStyle("normal", "blue"), AllowSoftWrap: true},
 	}
 	if !reflect.DeepEqual(got, want) {
@@ -42,12 +41,9 @@ func TestFormatTextRunsPreservesPreWhitespaceAndBreaks(t *testing.T) {
 func TestFormatTextRunsPreLineKeepsBreaksButCollapsesSpaces(t *testing.T) {
 	got := FormatTextRuns([]TextRun{{Text: "a \t b  \n c", Style: textStyle("pre-line", "black")}})
 	want := []InlineTextItem{
-		{Kind: InlineTextContent, Text: "a", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
-		{Kind: InlineTextContent, Text: " ", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
-		{Kind: InlineTextContent, Text: "b", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "a b", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
 		{Kind: InlineTextHardBreak, Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
-		{Kind: InlineTextContent, Text: " ", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
-		{Kind: InlineTextContent, Text: "c", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: " c", Style: textStyle("pre-line", "black"), AllowSoftWrap: true},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("FormatTextRuns() = %#v, want %#v", got, want)
@@ -56,14 +52,8 @@ func TestFormatTextRunsPreLineKeepsBreaksButCollapsesSpaces(t *testing.T) {
 
 func TestFormatTextRunsNoWrapDisablesSoftWrap(t *testing.T) {
 	got := FormatTextRuns([]TextRun{{Text: "one two", Style: textStyle("nowrap", "black")}})
-	if len(got) != 3 {
-		t.Fatalf("items = %#v, want three content chunks", got)
-	}
-	for _, item := range got {
-		if !item.AllowSoftWrap {
-			continue
-		}
-		t.Fatalf("nowrap item allows soft wrapping: %#v", item)
+	if len(got) != 1 || got[0].Text != "one two" || got[0].AllowSoftWrap {
+		t.Fatalf("nowrap items = %#v, want one unwrappable content item", got)
 	}
 }
 
