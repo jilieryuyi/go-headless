@@ -13135,3 +13135,14 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
 - [ ] Await user local focused and full-suite validation.
 - [x] Ignore CI results completely.
+
+
+## Incremental development plan — Stage 1971
+
+- [x] Audit the resolution comparison path and confirm the compatibility tolerance is limited to `dpcm`.
+- [x] Add 12 grouped near-threshold `dpi`/`dppx` strict/inclusive comparison cases, including reversed operand direction, to `page_pipeline_test.go`.
+- [x] No production change and no new test file.
+- [ ] Await user-local focused and full Go test results.
+- [x] Ignore CI results completely.
+
+**Commit:** `2c1c2066f306f08df41079007bce671d3c3fad88`.
