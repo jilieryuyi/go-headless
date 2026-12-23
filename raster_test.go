@@ -4034,3 +4034,37 @@ func TestRasterizeBorderCornerAcceptsEmptyClipRect(t *testing.T) {
   t.Fatalf("empty clip rectangle should mean no clip: %v", err)
  }
 }
+
+
+func TestRasterizeBorderCornerZeroAreaClipPaintsNothing(t *testing.T) {
+ clips := []struct {
+  name string
+  clip Rect
+ }{
+  {name: "zero width", clip: Rect{X: 1, Y: 0, Width: 0, Height: 2}},
+  {name: "zero height", clip: Rect{X: 0, Y: 1, Width: 2, Height: 0}},
+  {name: "zero width at origin with nonzero height", clip: Rect{X: 0, Y: 0, Width: 0, Height: 2}},
+ }
+ for _, tc := range clips {
+  t.Run(tc.name, func(t *testing.T) {
+   img, err := RasterizeDisplayList(&DisplayList{
+    Viewport: Rect{Width: 2, Height: 2},
+    Items: []PaintCommand{{
+     Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+     ClipRect: tc.clip, Color: "red", BorderStyle: "solid",
+     BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
+    }},
+   })
+   if err != nil {
+    t.Fatal(err)
+   }
+   for y := 0; y < 2; y++ {
+    for x := 0; x < 2; x++ {
+     if got := img.RGBAAt(x, y); got.A != 0 {
+      t.Errorf("zero-area clip painted pixel (%d,%d): %#v", x, y, got)
+     }
+    }
+   }
+  })
+ }
+}
