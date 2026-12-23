@@ -11898,22 +11898,14 @@ func TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff(t *t
 		// Give the caller time to reach the unbuffered handoff, then publish
 		// parent cancellation and explicit shutdown from the same barrier.
 		time.Sleep(time.Millisecond)
-		start := make(chan struct{})
-		var shutdown sync.WaitGroup
-		shutdown.Add(2)
-		go func() {
-			defer shutdown.Done()
-			<-start
-			cancelOwner()
-		}()
+		// Publish parent cancellation synchronously before explicit Close,
+		// so the shutdown result has an unambiguous expected precedence.
+		cancelOwner()
 		closeDone := make(chan struct{})
 		go func() {
-			defer shutdown.Done()
-			<-start
 			owner.close()
 			close(closeDone)
 		}()
-		close(start)
 
 		// If the handoff won just before shutdown, the callback is already
 		// in flight and Close must wait for it. Otherwise the shutdown branch
@@ -11943,7 +11935,6 @@ func TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff(t *t
 		case <-time.After(time.Second):
 			t.Fatalf("attempt %d: Close did not finish", attempt)
 		}
-		shutdown.Wait()
 		cancelOwner()
 	}
 }
