@@ -12093,3 +12093,21 @@ git pull --ff-only origin main
 go test . -run '^(TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren|TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1994 — Match pre-line trailing-space shaping fixture (2026-12-23)
+
+- [x] Trace the new missing-fixture error at inline item 2 after adding the empty hard-break metrics in Stage 1993.
+- [x] Confirm the formatter retains a pending trailing collapsible space at the end of the final pre-line run, consistent with the existing formatter regression's expected output.
+- [x] Change the integration fixture key from `three` to `three ` and provide separate word/space clusters with matching advances.
+- [x] Keep the regression's painted-text expectation unchanged; line construction remains responsible for trimming line-edge whitespace from visible paint output.
+- [x] Reuse `display_list_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Fixture updated based on the formatter's existing output contract. Go tests were not run remotely.
+
+```powershell
+go test . -run '^TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
