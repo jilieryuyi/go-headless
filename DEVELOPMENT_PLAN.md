@@ -11898,3 +11898,11 @@ go test . -run '^(TestLayoutWithTextShaperAttachesMeasuredLinesToTextOnlyBlocks|
 go test . -run '^TestDocumentTextRuns' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1982 follow-up — Strip parser-inserted body-edge segment breaks in collapsing modes
+
+- [x] In normal/nowrap white-space modes, omit leading/trailing CR, LF, and FF characters from direct body text nodes when the HTML5 parser has moved document-formatting whitespace into the body.
+- [x] Preserve ordinary spaces and all text under pre/pre-wrap/pre-line/break-spaces modes.
+- [x] Keep the behavior covered by the existing body whitespace test.
+- [ ] Await user-local verification.
