@@ -5892,3 +5892,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Reuse the existing `display_list_test.go`; no new test file.
 - **Status:** Test and plan updates committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2101 — Avoid double alpha compositing on shared border-corner edges
+
+- **Problem:** Both solid corner triangles used inclusive barycentric edge tests. A pixel center exactly on their shared diagonal could be painted by both triangles, causing translucent border colors to be composited twice.
+- **Fix:** Normalize triangle winding and apply a consistent top-left edge ownership rule. A shared edge is included by only one of its two oppositely directed triangle edges.
+- **Coverage:** Add a raster regression with two half-alpha triangles sharing a diagonal; assert the diagonal pixel receives one source only and neighboring face pixels remain covered. Reuse `raster_test.go`; no new test file.
+- **Status:** Rasterizer and regression committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
