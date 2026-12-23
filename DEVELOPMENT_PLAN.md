@@ -14690,3 +14690,10 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+### Stage 2151 follow-up — Correct expected padding-box offset (2026-12-23)
+
+- [x] Correct the back-layer `right bottom` expected tile offset from `(4,5)` to `(8,9)`. The active padding-box positioning area is 14×12 and the tile is 6×3, so right/bottom alignment yields offsets of 8 and 9.
+- [x] Keep the change limited to the existing regression test; production layout/raster behavior is unchanged.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
