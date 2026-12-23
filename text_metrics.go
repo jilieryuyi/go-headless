@@ -68,6 +68,9 @@ func ValidateShapedText(input string, shaped ShapedText) error {
 // multiplied by the computed font size; a px length is used directly.
 // Unsupported units are rejected rather than guessed.
 func ResolveTextLineHeight(style TextStyle, shaped ShapedText) (float64, error) {
+	if err := ValidateShapedText("", shaped); err != nil {
+		return 0, err
+	}
 	lineHeight := strings.ToLower(trimCSSWhitespace(style.LineHeight))
 	if lineHeight == "" || lineHeight == "normal" {
 		height := shaped.Ascent + shaped.Descent + shaped.LineGap
