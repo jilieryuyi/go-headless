@@ -11880,3 +11880,21 @@ go test . -run '^(TestRasterizeDisplayListAlpha|TestRasterizeDisplayListAlphaUse
 go test . -run '^TestDocumentTextRuns' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1982 — Correct inline line positions, mixed block text boundaries, and body-edge parser whitespace (2026-12-23)
+
+- [x] Keep the Y coordinates produced by `BuildTextLines`; sum line heights separately instead of adding cumulative offsets a second time.
+- [x] Avoid flattening text around a block child that owns visible text; keep shaping scoped to that child subtree.
+- [x] Correct the TextRuns whitespace regression fixture to use actual HTML line breaks rather than literal backslash-n characters.
+- [x] Keep all regression tests in existing `layout_text_test.go` and `text_runs_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Changes committed; no tests run locally.
+
+```powershell
+go test . -run '^(TestLayoutWithTextShaperAttachesMeasuredLinesToTextOnlyBlocks|TestLayoutWithTextShaperDoesNotFlattenMixedBlockContent|TestLayoutWithTextShaperInterleavesInlineGroupsAndBlockChildren)$' -count=1 -v
+go test . -run '^TestDocumentTextRuns' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
