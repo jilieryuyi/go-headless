@@ -6450,3 +6450,61 @@ func TestRasterTrianglePixelIntersectionAreaPreservesThinTriangleArea(t *testing
 		})
 	}
 }
+
+
+// TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries verifies
+// that a thin triangle split by a pixel edge conserves its area, and that a
+// clip boundary through its symmetry axis selects exactly half the area.
+func TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries(t *testing.T) {
+	tests := []struct {
+		name   string
+		offset float64
+		height float64
+	}{
+		{name: "sub-pixel-thin", height: 1e-9},
+		{name: "thin", height: 1e-6},
+		{name: "large-coordinate", offset: 1e9, height: 1e-5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			offset := tt.offset
+			triangle := [3]PaintPoint{
+				{X: offset + 0.625, Y: offset + 0.25},
+				{X: offset + 1.375, Y: offset + 0.25},
+				{X: offset + 1, Y: offset + 0.25 + tt.height},
+			}
+			fullClip := Rect{
+				X: offset + 0.5, Y: offset + 0.2,
+				Width: 1, Height: 0.8,
+			}
+			halfClip := Rect{
+				X: offset + 1, Y: offset + 0.2,
+				Width: 0.5, Height: 0.8,
+			}
+			fullWant := 0.5 * 0.75 * tt.height
+			halfWant := fullWant / 2
+			tolerance := math.Max(1e-23, fullWant*1e-8)
+			for _, reverse := range []bool{false, true} {
+				points := triangle
+				if reverse {
+					points[1], points[2] = points[2], points[1]
+				}
+				left := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], int(offset), int(offset), fullClip, true,
+				)
+				right := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], int(offset)+1, int(offset), fullClip, true,
+				)
+				if math.Abs(left+right-fullWant) > tolerance {
+					t.Errorf("reverse winding %v: pixel partition sum = %.16g, want %.16g", reverse, left+right, fullWant)
+				}
+				half := rasterTrianglePixelIntersectionArea(
+					points[0], points[1], points[2], int(offset)+1, int(offset), halfClip, true,
+				)
+				if math.Abs(half-halfWant) > tolerance {
+					t.Errorf("reverse winding %v: clip-boundary area = %.16g, want half area %.16g", reverse, half, halfWant)
+				}
+			}
+		})
+	}
+}
