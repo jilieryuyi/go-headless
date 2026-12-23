@@ -1003,7 +1003,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		if name == "orientation" {
 			if width <= 0 || height <= 0 { return false }
-			return (value == "landscape" && width >= height) || (value == "portrait" && height > width)
+			return (value == "landscape" && width > height) || (value == "portrait" && height >= width)
 		}
 		if name == "min-width" || name == "max-width" || name == "width" {
 			return cssViewportLengthMatches(value, width, name)
