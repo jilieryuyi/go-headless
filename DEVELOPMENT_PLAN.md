@@ -15584,7 +15584,19 @@ Implementation progress: exact geometric coverage implementation and regression 
 - [x] Assert exact polygon-intersection coverage for a quarter-covered pixel, two eighth-covered pixels, and an excluded pixel.
 - [x] Exercise the combined pixel-rectangle and clip-rectangle intersection path introduced in Stage 2226.
 - [x] Reuse raster_test.go; no new test file and no production rasterizer change.
-- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: viewport and fractional clip intersection have a focused exact-coverage regression; local validation pending.
+
+
+## Stage 2228 — Verify exact viewport-clipped coverage is invariant to vertex winding (2026-12-24)
+
+- [x] Add a triangle with vertices extending beyond multiple viewport edges and a fractional command clip.
+- [x] Render all six vertex permutations through the exact polygon-intersection path.
+- [x] Compare the complete RGBA pixel buffer to ensure winding and starting-vertex order do not alter coverage or compositing.
+- [x] Reuse raster_test.go; no new test file and no production rasterizer change.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: exact viewport-clipped winding-invariance regression added; local validation pending.
