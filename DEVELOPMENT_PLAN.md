@@ -13403,3 +13403,21 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterSRGBLinearExtendedRangeClipping$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2077 — Linear sRGB transfer breakpoint (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2076.
+- [x] Add exact-output neutral samples immediately below, at, and above the linear-to-encoded sRGB breakpoint.
+- [x] Include a sample sufficiently above the breakpoint to verify the upper transfer segment advances the expected output byte.
+- [x] Keep tests grouped in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterSRGBLinearTransferCurveBoundary$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
