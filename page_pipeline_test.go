@@ -12206,6 +12206,30 @@ func TestCSSViewportTopLevelNotRequiresAvailableNestedValues(t *testing.T) {
 
 
 func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
+	// Keep the lexical, syntax-validation, and runtime-matching stages
+	// observable independently when an escaped range identifier regresses.
+	for _, tc := range []struct {
+		name string
+		body string
+		decoded string
+	}{
+		{name: "forward", body: `min-\77 idth >= 600px`, decoded: "min-width >= 600px"},
+		{name: "reversed", body: `900px > min-\77 idth`, decoded: "900px > min-width"},
+		{name: "chained", body: `600px < min-\77 idth < 900px`, decoded: "600px < min-width < 900px"},
+	} {
+		t.Run("escaped_range_identifier_stages/"+tc.name, func(t *testing.T) {
+			if got := cssViewportDecodeRangeFeatureIdentifiers(tc.body); got != tc.decoded {
+				t.Fatalf("cssViewportDecodeRangeFeatureIdentifiers(%q) = %q, want %q", tc.body, got, tc.decoded)
+			}
+			feature := "(" + tc.body + ")"
+			if !cssViewportFeatureCanEvaluate(feature, 800, 600) {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = false, want true", feature)
+			}
+			if !cssViewportFeatureMatches(feature, 800, 600) {
+				t.Fatalf("cssViewportFeatureMatches(%q) = false, want true", feature)
+			}
+		})
+	}
 	for _, tc := range []struct {
 		name   string
 		query  string
