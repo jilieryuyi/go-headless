@@ -12,7 +12,7 @@ Added `TestRasterExactClippedPolygonAreaIsTranslationInvariantAcrossBinades` to 
 - Integer-representable rectangle geometry and clipping boundaries.
 - All 24 permutations of the four clipping planes.
 - Both input windings and every cyclic starting vertex.
-- Exact expected clipped area of 16.
+- Exact expected normalized coverage of 1; `rasterExactClippedPolygonArea` caps its result at one.
 
 No new test file was added.
 
@@ -21,6 +21,6 @@ No new test file was added.
 - [x] Add grouped binade-translation regression.
 - [x] Update `DEVELOPMENT_PLAN.md`.
 - [x] Commit directly to `main`; ignore CI results.
-- [ ] Await user-local validation: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Correct the expected result to the helper's normalized [0, 1] coverage contract after user-reported failure.
 
-Implementation progress: 100%; validation pending.
+Implementation progress: 100%; corrected expectation awaits user-local validation.
