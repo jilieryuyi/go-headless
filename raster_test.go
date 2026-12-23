@@ -1078,3 +1078,30 @@ func TestParseRasterXYZExtendedRangeAndOverflow(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseRasterWideGamutNeutralRamps verifies neutral-channel preservation
+// and monotonic output across the supported wide-gamut RGB transfer pipelines.
+func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
+	spaces := []string{"display-p3", "a98-rgb", "prophoto-rgb", "rec2020"}
+	values := []string{"0.05", "0.1", "0.25", "0.5", "0.75", "0.95"}
+	for _, space := range spaces {
+		t.Run(space, func(t *testing.T) {
+			var previous uint8
+			for i, value := range values {
+				input := "color(" + space + " " + value + " " + value + " " + value + ")"
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				if got.R != got.G || got.G != got.B || got.A != 255 {
+					t.Fatalf("neutral input %q produced non-neutral output %#v", input, got)
+				}
+				if i > 0 && got.R <= previous {
+					t.Fatalf("neutral ramp is not strictly increasing for %s: previous=%d current=%d at %s", space, previous, got.R, value)
+				}
+				previous = got.R
+			}
+		})
+	}
+}
