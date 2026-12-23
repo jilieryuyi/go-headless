@@ -12002,3 +12002,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestDisplayListWithTextShaperWrapsInlineGroupsAroundBlockChildren$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1989 — Respect nowrap boundaries in mixed block-flow inline groups (2026-12-23)
+
+- [x] Add an end-to-end regression for a `white-space: nowrap` inline span before a block child.
+- [x] Verify shaping-provider break opportunities are suppressed inside the nowrap span, even when the unbreakable run exceeds the available width.
+- [x] Verify a normal white-space trailing group still soft-wraps after the block child.
+- [x] Verify the intervening block and trailing group remain in normal-flow order without overlap.
+- [x] Reuse `display_list_test.go`; no additional test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+
+```powershell
+go test . -run '^TestDisplayListWithTextShaperRespectsNoWrapInlineGroupAroundBlockChildren$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```

@@ -5463,5 +5463,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Gap:** Soft wrapping was covered in the line builder, but not end-to-end when inline groups occur before and after a block child.
 - **Expected behavior:** Provider-declared break opportunities produce multiple measured lines; their heights shift the intervening block and trailing inline group without overlap, while DisplayList preserves DOM paint order.
 - **Coverage:** Added `TestDisplayListWithTextShaperWrapsInlineGroupsAroundBlockChildren` to existing `display_list_test.go`.
+- **Validation:** User reported the full Go test suite passed.
+- **CI:** Ignored completely.
+
+
+### BF-227 — nowrap must suppress provider soft-break opportunities in mixed flow
+
+- **Gap:** The line builder disables provider break opportunities for nowrap items, but mixed block-flow integration lacked coverage proving the behavior survives extraction, formatting, shaping, and display-list emission.
+- **Expected behavior:** A nowrap inline run remains one unbroken line even if it overflows its containing width; adjacent normal text retains normal soft wrapping; block-flow boundaries and paint order remain intact.
+- **Coverage:** Added `TestDisplayListWithTextShaperRespectsNoWrapInlineGroupAroundBlockChildren` to existing `display_list_test.go`.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
