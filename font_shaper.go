@@ -37,3 +37,21 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  if err:=ValidateShapedText(text,out);err!=nil{return ShapedText{},err}
  return out,nil
 }
+
+// SelectSFNTFont selects the first font covering every scalar in text.
+// A zero glyph index is treated as missing. This is whole-run selection,
+// not per-character fallback; malformed fonts return an error.
+func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer,error) {
+ if !utf8.ValidString(text){return nil,errors.New("goheadless: invalid UTF-8 text")}
+ for _,font:=range fonts {
+  if font==nil{return nil,errors.New("goheadless: nil font candidate")}
+  if _,err:=font.Metrics();err!=nil{return nil,err}
+  covered:=true
+  for _,r:=range text {
+   glyph,err:=font.GlyphIndex(r);if err!=nil{return nil,err}
+   if glyph==0{covered=false;break}
+  }
+  if covered{return font,nil}
+ }
+ return nil,errors.New("goheadless: no font covers text")
+}
