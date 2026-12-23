@@ -8854,7 +8854,7 @@ func TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraintMultiplicit
 			}
 		}
 		for _, sequence := range sequences {
-			t.Run(sequence.name+"/reverse="+strconv.FormatBool(reverse), func(t *testing.T) {
+			t.Run(fmt.Sprintf("%s/reverse=%v", sequence.name, reverse), func(t *testing.T) {
 				got := rasterExactClippedPolygonArea(points, sequence.planes)
 				if got != want {
 					t.Errorf("area = %.17g, want %.17g; constraints = %#v", got, want, sequence.planes)
