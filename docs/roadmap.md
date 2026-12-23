@@ -140,6 +140,19 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 **Acceptance:** representative static pages render stable images in CGO-disabled builds. The current display list is an inspectable intermediate representation only; it does not produce pixels or screenshots.
 
+### Stage 1730 — Bottom fractional dashed/dotted border phase fixture correction
+
+**Status: FIXTURE CORRECTED; LOCAL TEST VALIDATION PENDING.**
+
+- [x] Trace both failures to the shared bottom-border mark fixture in `raster_test.go`.
+- [x] Preserve the production clipping and pattern-phase rules: the asserted destination is pixel x=1, so the fractional clip must overlap that pixel.
+- [x] Correct the mark clip origin from x=0.75 to x=1.75 (same 0.25px width). This makes the clip overlap pixel x=1 while retaining the intended dashed/dotted pattern phase from the border origin at x=-1.
+- [x] Keep dashed and dotted cases grouped in the existing `raster_test.go`; no new test file.
+- [ ] User/local execution of `go test ./... -count=1 -v -timeout 300s` to confirm both cases and the full suite.
+- [ ] Continue raster border coverage after validation; CI results are intentionally ignored per project instruction.
+
+The original fixture clipped [0.75, 1.0) but asserted pixel x=1, whose sample positions are outside that clip. The zero pixel was therefore consistent with the clipping contract; changing production rasterization to paint outside the clip would be incorrect. The corrected [1.75, 2.0) clip intersects pixel x=1 and exercises the intended bottom-edge phase calculation.
+
 ## Milestone 5 — JavaScript runtime
 
 - [ ] Pure-Go JS runtime behind an engine interface.
