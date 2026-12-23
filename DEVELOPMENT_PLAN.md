@@ -13101,13 +13101,32 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend malformed channel-token regressions for sign-only tokens, incomplete exponents, trailing decimal points, repeated decimal points, and malformed signs across all nine supported color spaces.
 - [x] Keep the expanded cases in the existing raster_test.go; no new test file.
 - [x] Correct the parseRasterColorFunction documentation to describe the supported RGB/XYZ conversion pipeline rather than the obsolete sRGB-only behavior.
-- [ ] Await user-local focused and full-suite validation.
+- [x] User reported the complete local Go test suite passed (2026-12-23).
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Test and documentation changes committed. Go tests were not executed remotely. CI intentionally ignored.
+**Validation:** User-reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23). CI intentionally ignored.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterColorFunctionRejectsInvalidChannelTokens$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2058 — CSS XYZ reference-white and chromatic-adaptation regression (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2057.
+- [x] Add D65 reference-white checks for both `xyz-d65` and the `xyz` alias.
+- [x] Add a D50 reference-white check to exercise Bradford adaptation into D65 before sRGB conversion.
+- [x] Assert all three reference whites produce opaque neutral sRGB white.
+- [x] Keep regression coverage grouped in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression tests committed. Go tests were not executed remotely. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZReferenceWhitepoints$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
