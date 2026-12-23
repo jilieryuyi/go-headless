@@ -1950,9 +1950,12 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	case "min-aspect-ratio": return actual >= expected
 	case "max-aspect-ratio": return actual <= expected
 	default:
-		// Equality needs a relative tolerance: an absolute epsilon can make
-		// distinct small ratios compare equal merely because their scale is small.
-		return math.Abs(actual-expected) <= cssViewportEqualityRelativeTolerance*math.Max(math.Abs(actual), math.Abs(expected))
+		// Colon-form aspect-ratio values historically accept finite decimal
+		// approximations of repeating ratios (for example 1.3333333333 for 4/3).
+		// Keep that compatibility tolerance local to this legacy matching path;
+		// MQ4 range equality uses the tighter shared comparator below.
+		const ratioDecimalCompatibilityTolerance = 1e-10
+		return math.Abs(actual-expected) <= ratioDecimalCompatibilityTolerance*math.Max(math.Abs(actual), math.Abs(expected))
 	}
 }
 
