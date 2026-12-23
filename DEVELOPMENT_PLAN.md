@@ -11540,10 +11540,26 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Recognize descending width/height chains whose final operand is a negative length as valid zero-dimension numeric comparisons.
 - [x] Reuse the generic chained-range evaluator after narrowly exempting these forms from the unavailable-dimension guard; do not duplicate comparison logic.
 - [x] Extend the existing `TestCSSViewportNegativeLowerBoundRangeChains` table with zero-width/zero-height strict and inclusive descending boundaries.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Full local test suite passed (user-reported).
+
+```powershell
+go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1962 — Extend zero-dimension descending range coverage across length aliases (2026-12-23)
+
+- [x] Add zero-width/zero-height descending-chain cases for `min-width`, `max-width`, `min-height`, and `max-height` aliases.
+- [x] Cover strict versus inclusive comparisons at negative zero, including exponent-form zero.
+- [x] Cover a negative lower bound with an escaped `rem` unit to exercise CSS dimension-unit decoding in the descending path.
+- [x] Keep all cases in the existing `TestCSSViewportNegativeLowerBoundRangeChains` table; add no test file.
 - [ ] Await user-local focused and full-suite verification for this stage.
 - [x] Ignore all CI results; work directly on `main`.
 
-**Validation:** Production and regression changes committed; local verification pending.
+**Validation:** Regression cases committed; local verification pending.
 
 ```powershell
 go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
