@@ -18670,6 +18670,24 @@ func TestLayoutInlineImagePreservesAspectRatioForCSSHeight(t *testing.T) {
 
 // HTML dimension attributes remain effective when only one intrinsic axis is
 // available (for example, before the image resource has decoded).
+func TestLayoutInlineImageHTMLDimensionsRequireNonNegativeIntegers(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		want float64
+	}{
+		{value: "48", want: 48},
+		{value: " 24 ", want: 24},
+		{value: "0", want: 0},
+		{value: "-1", want: 0},
+		{value: "24.5", want: 0},
+		{value: "24px", want: 0},
+	} {
+		if got := htmlImageDimension(tc.value); got != tc.want {
+			t.Errorf("htmlImageDimension(%q) = %v, want %v", tc.value, got, tc.want)
+		}
+	}
+}
+
 func TestLayoutInlineImageHonorsSingleHTMLDimensionAttribute(t *testing.T) {
 	for _, tc := range []struct {
 		name, attributes string
