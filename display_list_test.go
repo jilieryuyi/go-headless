@@ -402,3 +402,62 @@ func TestDisplayListWithTextShaperRespectsNoWrapInlineGroupAroundBlockChildren(t
 		t.Fatalf("trailing group overlaps block child: group=%+v p=%+v", trailing, div.Children[0])
 	}
 }
+
+
+func TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{width:30px} .preserved{white-space:pre-wrap} p{height:10px;background-color:red}</style></head><body><div><span class='preserved'>one  two\nthree</span><p>middle</p>tail</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"one  two": {Clusters: []ShapedCluster{
+			{Text: "one", Advance: 15},
+			{Text: " ", Advance: 4, BreakAfter: true},
+			{Text: " ", Advance: 4, BreakAfter: true},
+			{Text: "two", Advance: 15},
+		}, Ascent: 8, Descent: 2},
+		"": {Ascent: 8, Descent: 2},
+		"three": {Clusters: []ShapedCluster{{Text: "three", Advance: 20}}, Ascent: 8, Descent: 2},
+		"middle": {Clusters: []ShapedCluster{{Text: "middle", Advance: 24}}, Ascent: 8, Descent: 2},
+		"tail": {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
+	}}
+	list, err := doc.DisplayListWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var painted []string
+	for _, item := range list.Items {
+		if item.Kind == PaintText {
+			painted = append(painted, item.Text)
+		}
+	}
+	if got, want := strings.Join(painted, "|"), "one  |two|three|middle|tail"; got != want {
+		t.Fatalf("pre-wrap mixed-flow paint order/text = %q, want %q", got, want)
+	}
+	boxes, err := doc.LayoutWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	div := boxes[0].Children[0].Children[0]
+	if len(div.InlineGroups) != 2 {
+		t.Fatalf("inline groups = %d, want leading and trailing groups: %#v", len(div.InlineGroups), div.InlineGroups)
+	}
+	leading := div.InlineGroups[0]
+	if len(leading.Lines) != 2 || leading.Height != 20 {
+		t.Fatalf("pre-wrap group should have a soft-wrapped line and a preserved-break line: %#v", leading)
+	}
+	if len(leading.Lines[0].Fragments) != 1 || leading.Lines[0].Fragments[0].Text != "one  " {
+		t.Fatalf("pre-wrap collapsed or lost consecutive spaces: %#v", leading.Lines[0].Fragments)
+	}
+	if leading.Lines[0].Width != 23 {
+		t.Fatalf("pre-wrap first line width = %v, want 23 (including both spaces)", leading.Lines[0].Width)
+	}
+	p := div.Children[0]
+	if p.Content.Y < leading.Y+leading.Height {
+		t.Fatalf("block child overlaps pre-wrap group: p=%+v group=%+v", p, leading)
+	}
+	trailing := div.InlineGroups[1]
+	if len(trailing.Lines) != 1 || trailing.Y < p.Content.Y+p.Content.Height {
+		t.Fatalf("trailing text should follow the block child on one line: %#v, p=%+v", trailing, p)
+	}
+}

@@ -12011,12 +12011,30 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify a normal white-space trailing group still soft-wraps after the block child.
 - [x] Verify the intervening block and trailing group remain in normal-flow order without overlap.
 - [x] Reuse `display_list_test.go`; no additional test file.
+- [x] User reported the complete Go test suite passed, including this regression.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** User-local full-suite validation passed.
+
+```powershell
+go test . -run '^TestDisplayListWithTextShaperRespectsNoWrapInlineGroupAroundBlockChildren$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1990 — Preserve pre-wrap whitespace in mixed block-flow inline groups (2026-12-23)
+
+- [x] Add an end-to-end regression for a `white-space: pre-wrap` inline span before a block child.
+- [x] Verify consecutive spaces survive preprocessing, shaping, and PaintText emission.
+- [x] Verify provider-declared soft wrapping and an explicit preserved newline produce the expected two-line leading group.
+- [x] Verify the measured leading group shifts the block child and trailing inline group without overlap.
+- [x] Reuse `display_list_test.go`; no additional test file.
 - [ ] Await user-local focused and full-suite verification.
 - [x] Work directly on `main`; ignore all CI results.
 
 **Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
 
 ```powershell
-go test . -run '^TestDisplayListWithTextShaperRespectsNoWrapInlineGroupAroundBlockChildren$' -count=1 -v
+go test . -run '^TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```

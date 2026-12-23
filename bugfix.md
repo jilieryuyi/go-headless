@@ -5474,3 +5474,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Added `TestDisplayListWithTextShaperRespectsNoWrapInlineGroupAroundBlockChildren` to existing `display_list_test.go`.
 - **Validation:** Awaiting user-local focused and full Go test output.
 - **CI:** Ignored completely.
+
+
+### BF-228 — pre-wrap whitespace preservation needs mixed-flow integration coverage
+
+- **Gap:** Text-run preprocessing and line construction have unit coverage for preserved whitespace, but mixed block-flow integration lacked an end-to-end assertion that consecutive spaces and preserved newlines survive through shaping and display-list emission.
+- **Expected behavior:** Consecutive spaces remain visible content; provider soft-break opportunities and preserved hard breaks create the expected lines; the leading group's measured height pushes following block and trailing text without overlap.
+- **Coverage:** Added `TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren` to existing `display_list_test.go`.
+- **Validation:** Awaiting user-local focused and full Go test output.
+- **CI:** Ignored completely.
