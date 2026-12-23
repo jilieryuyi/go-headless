@@ -12252,3 +12252,19 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+### Stage 2003 — Reconcile break-spaces failure with current main fixture (2026-12-23)
+
+- [x] Inspect the reported formatter failure and the current `inline_text.go` implementation.
+- [x] Inspect the exact source characters in the current `inline_text_test.go` fixture rather than relying on escaped diagnostic rendering.
+- [x] Confirm current `main` contains the Go string literal `"a  \tb\n c"`: the tab and segment break are represented by Go escapes and evaluate to actual tab/newline characters; there is no literal backslash before the segment break.
+- [x] Confirm the expected output remains one content item, one hard-break item, and the leading-space-preserving trailing content item.
+- [x] Avoid changing production behavior or duplicating the already-correct Stage 2002 fixture fix.
+- [ ] User to synchronize the local checkout with `origin/main` and rerun the focused regression; if it still fails, provide the exact local source line and complete failure output for comparison.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Remote source inspection only; no Go tests were executed remotely. The current remote fixture is already correct. The reported runtime value containing a literal backslash immediately before a newline is inconsistent with the current source and indicates the local checkout/test input differs from the inspected `main` version.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks$' -count=1 -v
+```
