@@ -14393,3 +14393,11 @@ Implementation commits: `e3f2fae` (repeat modes and display-list metadata), `2fe
 - [x] Work directly on `main`; ignore all CI results.
 
 Implementation commits: `b38e2bf` (edge-offset parsing), `92d8b43` (percentage edge-offset reference box), `fe576c8` and `66dac58` (unit regressions), `1d14ca7` (raster regression). Implementation progress: 100%; validation: pending user execution.
+
+## Stage 2132 — Correct CSS round tile-size regression expectation (2026-12-23)
+- [x] Verify the implementation uses the CSS round-mode rule: choose the nearest integer repetition count, then divide the positioning-area size by that count.
+- [x] Correct the stale `area=8, tile=3` test expectation from `4` (floor-based count) to `8/3` (nearest count of three).
+- [ ] Await user-run full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Work directly on `main`; ignore all CI results.
+
+Implementation commit: `1da760f` (test expectation correction). Production round-sizing logic is unchanged because its nearest-integer calculation is consistent with the CSS behavior.
