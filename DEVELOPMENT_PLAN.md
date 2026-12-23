@@ -13720,3 +13720,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestParseRasterRGBColorSpacesPreserveNeutralAxis$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2088 — Correct large gradian remainder expectations (2026-12-23)
+
+- [x] Investigate the reported large-gradian failures in hue normalization and perceptual-color equivalence tests.
+- [x] Correct the expectation to use the actual float64 remainder `math.Mod(1e308, 400) * 0.9`; do not assume exact decimal divisibility at this magnitude.
+- [x] Update LCH and OKLCH comparison inputs to the equivalent normalized hue (302.4deg).
+- [x] Keep the regression tests grouped in `raster_test.go`; no production code change or new test file.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Corrected regression expectations committed; local execution pending.
+
+```powershell
+go test . -run '^(TestParseRasterHueLargeFiniteUnits|TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
