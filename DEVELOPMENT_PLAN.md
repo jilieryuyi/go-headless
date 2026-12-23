@@ -15306,6 +15306,18 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Exercise a negative border-axis origin to verify positive modulo keeps the dash pattern anchored consistently after clipping.
 - [x] Assert exact one-quarter pixel coverage for a mark and no coverage for the adjacent gap.
 - [x] Keep cases grouped in `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Commit directly to `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: passed.
+
+
+## Stage 2204 — Rasterize dotted borders as circular dots (2026-12-24)
+
+- [x] Replace rectangular dotted marks with circular coverage using axis and cross-axis distance from each dot center.
+- [x] Preserve the existing period of two border thicknesses and center each dot within its mark interval.
+- [x] Add a fractional-geometry regression asserting exact 4×4 supersampled coverage at a circular edge.
+- [x] Keep regression coverage in `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Commit directly to `main`; ignore all CI results.
 
