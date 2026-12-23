@@ -9661,3 +9661,54 @@ func TestRasterExactClippedPolygonAreaHandlesNonRectangularDegenerateIntersectio
 		})
 	}
 }
+
+// TestRasterExactClippedPolygonAreaRejectsInvalidPlanesInEveryOrder verifies
+// invalid constraints are rejected regardless of where they occur in the
+// clipping sequence, including after earlier planes have changed the polygon.
+func TestRasterExactClippedPolygonAreaRejectsInvalidPlanesInEveryOrder(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: -1, Y: -1},
+		{X: 2, Y: -1},
+		{X: 2, Y: 2},
+		{X: -1, Y: 2},
+	}
+	valid := []rasterExactClipPlane{
+		{axis: 0, boundary: 0, keepGreater: true},
+		{axis: 0, boundary: 1, keepGreater: false},
+		{axis: 1, boundary: 0, keepGreater: true},
+	}
+	invalid := []struct {
+		name  string
+		plane rasterExactClipPlane
+	}{
+		{name: "invalid axis", plane: rasterExactClipPlane{axis: 2, boundary: 0.5, keepGreater: true}},
+		{name: "nan boundary", plane: rasterExactClipPlane{axis: 0, boundary: math.NaN(), keepGreater: true}},
+		{name: "positive infinity boundary", plane: rasterExactClipPlane{axis: 1, boundary: math.Inf(1), keepGreater: false}},
+		{name: "negative infinity boundary", plane: rasterExactClipPlane{axis: 1, boundary: math.Inf(-1), keepGreater: true}},
+	}
+	for _, tc := range invalid {
+		t.Run(tc.name, func(t *testing.T) {
+			planes := append(append([]rasterExactClipPlane(nil), valid...), tc.plane)
+			permutations := 0
+			var visit func(int)
+			visit = func(index int) {
+				if index == len(planes) {
+					if got := rasterExactClippedPolygonArea(polygon, planes); got != 0 {
+						t.Errorf("permutation %d: invalid-plane area = %.17g, want 0", permutations, got)
+					}
+					permutations++
+					return
+				}
+				for i := index; i < len(planes); i++ {
+					planes[index], planes[i] = planes[i], planes[index]
+					visit(index + 1)
+					planes[index], planes[i] = planes[i], planes[index]
+				}
+			}
+			visit(0)
+			if permutations != 24 {
+				t.Errorf("visited %d plane orders, want 24", permutations)
+			}
+		})
+	}
+}
