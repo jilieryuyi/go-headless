@@ -419,7 +419,11 @@ func parseRasterRGB(s string) (color.RGBA, error) {
 		if alpha == "none" { alpha = "0" }
 	}
 	var rgb [3]uint8
+	legacyPercent := strings.HasSuffix(strings.TrimSpace(channels[0]), "%")
 	for i, channel := range channels {
+		if strings.Contains(body, ",") && strings.HasSuffix(strings.TrimSpace(channel), "%") != legacyPercent {
+			return color.RGBA{}, fmt.Errorf("invalid CSS color %q", s)
+		}
 		v := strings.TrimSpace(channel)
 		percent := strings.HasSuffix(v, "%")
 		if percent { v = strings.TrimSuffix(v, "%") }
