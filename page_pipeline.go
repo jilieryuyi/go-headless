@@ -1115,9 +1115,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	}
 	if len(fields) == 5 {
 		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
-			if (fields[1] == "=" || fields[3] == "=") &&
-				isCSSViewportSegmentFeatureToken(fields[2]) ||
-				!isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
+			if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) {
 				return false
 			}
 			_, lowerOK := cssViewportMediaInteger(fields[2], fields[0])
@@ -1472,7 +1470,8 @@ func cssViewportDisplayFeatureValue(name string) (float64, bool) {
 
 
 func cssViewportMediaInteger(feature, raw string) (float64, bool) {
-	if isCSSViewportSegmentFeatureToken(feature) {
+	base, _, isDisplayFeature := cssViewportDisplayFeatureName(feature)
+	if isDisplayFeature && isCSSViewportNegativeRangeIntegerFeature(base) {
 		raw = strings.TrimSpace(raw)
 		if raw == "" {
 			return 0, false
@@ -1484,6 +1483,16 @@ func cssViewportMediaInteger(feature, raw string) (float64, bool) {
 		return float64(value), true
 	}
 	return cssViewportInteger(raw)
+}
+
+func isCSSViewportNegativeRangeIntegerFeature(feature string) bool {
+	switch feature {
+	case "color", "monochrome", "color-index",
+		"horizontal-viewport-segments", "vertical-viewport-segments":
+		return true
+	default:
+		return false
+	}
 }
 
 func cssViewportDisplayFeatureMatches(name, raw string) bool {
