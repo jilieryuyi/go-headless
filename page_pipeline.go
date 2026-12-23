@@ -1942,6 +1942,18 @@ const cssViewportEqualityRelativeTolerance = 1e-15
 
 func cssViewportRatioMatches(raw string, width, height int, feature string) bool {
 	if width <= 0 || height <= 0 { return false }
+	// Integer ratio operands and viewport dimensions can be compared exactly,
+	// including values outside float64's integer precision and exponent range.
+	if comparison, handled := cssViewportIntegerRatioCompare(raw, width, height); handled {
+		switch feature {
+		case "min-aspect-ratio":
+			return comparison >= 0
+		case "max-aspect-ratio":
+			return comparison <= 0
+		default:
+			return comparison == 0
+		}
+	}
 	expected, valid := cssViewportRatio(raw)
 	if !valid { return false }
 	actual := float64(width) / float64(height)
@@ -1951,12 +1963,6 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	case "min-aspect-ratio": return actual >= expected
 	case "max-aspect-ratio": return actual <= expected
 	default:
-		// Integer ratios can be compared exactly. Do this before applying the
-		// legacy decimal approximation tolerance: at very large viewport sizes,
-		// adjacent integer dimensions can differ by less than that tolerance.
-		if equal, handled := cssViewportIntegerRatioEquals(raw, width, height); handled {
-			return equal
-		}
 		// Colon-form decimal values historically accept finite approximations
 		// of repeating ratios (for example 1.3333333333 for 4/3).
 		const ratioDecimalCompatibilityTolerance = 1e-10
@@ -1964,11 +1970,12 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	}
 }
 
-// cssViewportIntegerRatioEquals compares an integer <ratio> to integer
+// cssViewportIntegerRatioCompare compares an integer <ratio> to integer
 // viewport dimensions without floating-point rounding or multiplication
-// overflow. handled is false for decimal/exponent operands, which retain the
-// legacy decimal compatibility path.
-func cssViewportIntegerRatioEquals(raw string, width, height int) (equal, handled bool) {
+// overflow. The result compares viewport width/height with numerator/
+// denominator. handled is false for decimal/exponent operands, which retain
+// the existing floating-point compatibility path.
+func cssViewportIntegerRatioCompare(raw string, width, height int) (comparison int, handled bool) {
 	numerator, denominator, hasDenominator := strings.Cut(strings.TrimSpace(raw), "/")
 	if !hasDenominator {
 		denominator = "1"
@@ -1978,11 +1985,11 @@ func cssViewportIntegerRatioEquals(raw string, width, height int) (equal, handle
 	n, okN := new(big.Int).SetString(numerator, 10)
 	d, okD := new(big.Int).SetString(denominator, 10)
 	if !okN || !okD || n.Sign() < 0 || d.Sign() <= 0 {
-		return false, false
+		return 0, false
 	}
 	left := new(big.Int).Mul(big.NewInt(int64(width)), d)
 	right := new(big.Int).Mul(big.NewInt(int64(height)), n)
-	return left.Cmp(right) == 0, true
+	return left.Cmp(right), true
 }
 
 func cssViewportCompare(left float64, operator string, right float64) bool {
