@@ -1728,6 +1728,52 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 			want: []string{"screen", `((min-width: 1px) o\72 (orientation: landscape))`},
 			valid: true,
 		},
+		{
+			name: "comment does not create left operator whitespace after media type",
+			source: "screen/**/or (min-width: 1px)",
+			separator: "or",
+			valid: false,
+		},
+		{
+			name: "real whitespace before comment preserves operator boundary",
+			source: "screen /**/or (min-width: 1px)",
+			separator: "or",
+			want: []string{"screen /**/", "(min-width: 1px)"},
+			valid: true,
+		},
+		{
+			name: "comments after operator preserve required following whitespace",
+			source: "screen and/**/ (min-width: 1px)",
+			separator: "and",
+			want: []string{"screen", "/**/ (min-width: 1px)"},
+			valid: true,
+		},
+		{
+			name: "comment joined identifier is not a logical operator",
+			source: "col/**/or (min-width: 1px)",
+			separator: "or",
+			want: []string{"col/**/or (min-width: 1px)"},
+			valid: true,
+		},
+		{
+			name: "escaped media type cannot gain operator boundary through comment",
+			source: `s\\63 reen/**/and (min-width: 1px)`,
+			separator: "and",
+			valid: false,
+		},
+		{
+			name: "comment separated escaped identifier fragment is not operator",
+			source: `col\\6f /**/or (min-width: 1px)`,
+			separator: "or",
+			want: []string{`col\\6f /**/or (min-width: 1px)`},
+			valid: true,
+		},
+		{
+			name: "comment before operator cannot hide missing whitespace after keyword",
+			source: "screen and/**/(min-width: 1px)",
+			separator: "and",
+			valid: false,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, valid := splitCSSMediaTopLevel(tc.source, tc.separator)
