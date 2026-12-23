@@ -13904,6 +13904,7 @@ func TestCSSViewportLengthNumberTokenGrammar(t *testing.T) {
 		{name: "outer whitespace", raw: "  12.5PX  ", want: 12.5, valid: true},
 		{name: "unit case insensitive", raw: "2.54CM", want: 96, valid: true},
 		{name: "zero length", raw: "0px", want: 0, valid: true},
+		{name: "zero with underflowing exponent", raw: "0e-999px", want: 0, valid: true},
 		{name: "space between number and unit", raw: "1 px", valid: false},
 		{name: "tab between number and unit", raw: "1\tpx", valid: false},
 		{name: "space inside number", raw: "1 .5px", valid: false},
