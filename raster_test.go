@@ -10038,3 +10038,80 @@ func TestClipRasterPolygonAxisPinsTranslatedIntersectionsExactly(t *testing.T) {
 		}
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaIsTranslationInvariantAcrossBinades
+// verifies exact clipped area around positive and negative floating-point
+// binade boundaries, including the 2^52 range where float64 spacing is 1.
+func TestRasterExactClippedPolygonAreaIsTranslationInvariantAcrossBinades(t *testing.T) {
+	local := []PaintPoint{
+		{X: 0, Y: 0},
+		{X: 8, Y: 0},
+		{X: 8, Y: 6},
+		{X: 0, Y: 6},
+	}
+	localPlanes := []rasterExactClipPlane{
+		{axis: 0, boundary: 2, keepGreater: true},
+		{axis: 0, boundary: 6, keepGreater: false},
+		{axis: 1, boundary: 1, keepGreater: true},
+		{axis: 1, boundary: 5, keepGreater: false},
+	}
+	const want = 16.0
+	if got := rasterExactClippedPolygonArea(local, localPlanes); got != want {
+		t.Fatalf("origin exact area = %.17g, want %.17g", got, want)
+	}
+
+	for _, magnitude := range []float64{float64(1 << 40), float64(1 << 48), float64(1 << 50), float64(1 << 52)} {
+		for _, sign := range []float64{-1, 1} {
+			offset := sign * magnitude
+			t.Run(fmt.Sprintf("offset-%g", offset), func(t *testing.T) {
+				points := make([]PaintPoint, len(local))
+				for i, point := range local {
+					points[i] = PaintPoint{X: point.X + offset, Y: point.Y - offset}
+				}
+				planes := append([]rasterExactClipPlane(nil), localPlanes...)
+				for i := range planes {
+					if planes[i].axis == 0 {
+						planes[i].boundary += offset
+					} else {
+						planes[i].boundary -= offset
+					}
+				}
+				orders := 0
+				var visit func(int)
+				visit = func(index int) {
+					if index == len(planes) {
+						for rotation := range points {
+							for _, reverse := range []bool{false, true} {
+								ordered := make([]PaintPoint, len(points))
+								for i := range ordered {
+									ordered[i] = points[(rotation+i)%len(points)]
+								}
+								if reverse {
+									for left, right := 0, len(ordered)-1; left < right; left, right = left+1, right-1 {
+										ordered[left], ordered[right] = ordered[right], ordered[left]
+									}
+								}
+								if got := rasterExactClippedPolygonArea(ordered, planes); got != want {
+									t.Errorf("plane order %d, rotation %d, reverse %v: area %.17g, want %.17g",
+										orders, rotation, reverse, got, want)
+								}
+							}
+						}
+						orders++
+						return
+					}
+					for i := index; i < len(planes); i++ {
+						planes[index], planes[i] = planes[i], planes[index]
+						visit(index + 1)
+						planes[index], planes[i] = planes[i], planes[index]
+					}
+				}
+				visit(0)
+				if orders != 24 {
+					t.Fatalf("checked %d plane orders, want 24", orders)
+				}
+			})
+		}
+	}
+}
