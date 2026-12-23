@@ -15433,3 +15433,16 @@ Implementation progress: regression coverage added and full-suite validation pas
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: regression coverage added; validation pending user execution.
+
+
+## Stage 2214 — Correct bottom fractional dash/dot phase regression (2026-12-24)
+
+- [x] Diagnose the two reported failures as incorrect test sample placement: the previous mark clip landed in the pattern gap for the negative axis origin.
+- [x] Move the mark clip to the fractional interval that is inside the dash and dot mark, and assert the corresponding pixel.
+- [x] Keep the gap assertion in the actual gap interval and assert its corresponding pixel remains transparent.
+- [x] Preserve the negative horizontal origin so phase anchoring remains covered.
+- [x] Reuse `raster_test.go`; production rasterization is unchanged because the observed output matches the phase calculation.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: regression expectation corrected based on geometric phase; validation pending user execution.
