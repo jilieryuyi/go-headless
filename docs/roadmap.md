@@ -15777,7 +15777,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Keep negative equality bounds syntactically valid but non-matching against the renderer's one-segment baseline.
 - [x] Apply signed integer parsing consistently to `min-` / `max-` forms, simple range comparisons, and chained range comparisons.
 - [x] Cover positive signs, negative values, integer overflow, matching, and negation in the existing `TestCSSViewportSegmentCountMediaFeatures` test; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Specification: Media Queries Level 5 defines both viewport-segment features as `<integer>` range features and states that the feature is false in the negative range: https://www.w3.org/TR/mediaqueries-5/#horizontal-viewport-segments
 - Direct `main`; ignore all CI results.
 
@@ -15785,5 +15785,22 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportSegmentCountMediaFeatures$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1794 — Negative-range semantics for integer display media features (2026-12-23)
+
+- [x] Accept signed integer bounds for `color`, `monochrome`, and `color-index`, matching the existing viewport-segment parser behavior.
+- [x] Preserve the specified false-in-negative-range semantics through colon equality, `min-` / `max-`, simple comparisons, and chained comparisons.
+- [x] Correct the remaining chain-validator restriction so viewport-segment range expressions accept `=` operators consistently.
+- [x] Add positive/negative comparison, reversed comparison, chained range, prefix, and `not` coverage to the existing `TestCSSViewportDisplayFeatureRangeNegation` and viewport-segment tests.
+- [ ] Await user-local focused and full-suite verification.
+- Specification: https://www.w3.org/TR/mediaqueries-5/#media-features
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportDisplayFeatureRangeNegation|TestCSSViewportSegmentCountMediaFeatures)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
