@@ -10940,10 +10940,16 @@ func TestRasterTopLeftSharedOwnershipForSlopedEdgesAcrossExponents(t *testing.T)
 			d := PaintPoint{X: 4 * scale, Y: -4 * scale}
 			first := [3]PaintPoint{a, b, c}
 			second := [3]PaintPoint{b, a, d}
+			// Check every interior integer step along the eight-step shared edge.
+			// All coordinates are exact binary fractions at the tested exponents.
 			samples := []PaintPoint{
+				{X: 1 * scale, Y: 0.5 * scale},
 				{X: 2 * scale, Y: scale},
+				{X: 3 * scale, Y: 1.5 * scale},
 				{X: 4 * scale, Y: 2 * scale},
+				{X: 5 * scale, Y: 2.5 * scale},
 				{X: 6 * scale, Y: 3 * scale},
+				{X: 7 * scale, Y: 3.5 * scale},
 			}
 			for sampleIndex, sample := range samples {
 				for firstPermutation, firstOrder := range permutations {
