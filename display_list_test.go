@@ -1414,6 +1414,51 @@ background-clip:content-box,padding-box}
 }
 
 
+// Background painting is clipped independently from the border: the image
+// stays in the content box, padding remains clear, and the border stays visible.
+func TestDocumentDisplayListRasterizesBackgroundClipAlongsideBorder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+html,body{margin:0}
+#tile{width:4px;height:2px;padding:2px;border:2px solid red;
+background-color:green;background-image:url('/tile.png');
+background-repeat:no-repeat;background-size:1px 1px;
+background-origin:content-box;background-clip:content-box}
+</style></head><body><div id="tile"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node := doc.QuerySelector("#tile").node
+	tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	tile.SetRGBA(0, 0, color.RGBA{B: 255, A: 255})
+	doc.setBackgroundImageResource(node, tile)
+
+	list, err := doc.DisplayList(16, 14)
+	if err != nil { t.Fatal(err) }
+	var imageCommand *PaintCommand
+	var borderCommands int
+	for i := range list.Items {
+		command := &list.Items[i]
+		if command.Kind == PaintImage && command.TagName == "div" { imageCommand = command }
+		if command.Kind == PaintBorder && command.TagName == "div" { borderCommands++ }
+	}
+	if imageCommand == nil { t.Fatal("background image command missing") }
+	if borderCommands == 0 { t.Fatal("border paint commands missing") }
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil { t.Fatal(err) }
+
+	assertPixel := func(x, y int, want color.RGBA, description string) {
+		t.Helper()
+		got := color.RGBAModel.Convert(pixels.At(x, y)).(color.RGBA)
+		if got != want { t.Errorf("%s pixel (%d,%d) = %#v, want %#v", description, x, y, got, want) }
+	}
+	// The two-pixel border is outside the content-box background clip.
+	assertPixel(0, 0, color.RGBA{R: 255, A: 255}, "border")
+	// The padding area is neither background image nor background color.
+	assertPixel(3, 3, color.RGBA{}, "padding")
+	// The one-pixel image is painted at the content-box origin.
+	contentX, contentY := int(math.Floor(imageCommand.ClipRect.X)), int(math.Floor(imageCommand.ClipRect.Y))
+	assertPixel(contentX, contentY, color.RGBA{B: 255, A: 255}, "content background image")
+}
+
+
 func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><body style="margin: 0">
