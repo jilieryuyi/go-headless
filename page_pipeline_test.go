@@ -12303,3 +12303,31 @@ func TestCSSViewportRangeLengthEquivalentUnitEquality(t *testing.T) {
 		})
 	}
 }
+
+func TestCSSViewportRangeEqualityToleranceAtLargeRatios(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		feature string
+		width   int
+		height  int
+		want    bool
+	}{
+		{name: "large exact ratio equality", feature: "(aspect-ratio = 2000000000/1)", width: 2000000000, height: 1, want: true},
+		{name: "large materially different ratio is not equal", feature: "(aspect-ratio = 1999999999.9/1)", width: 2000000000, height: 1, want: false},
+		{name: "large ratio inclusive lower bound", feature: "(aspect-ratio >= 1999999999.9/1)", width: 2000000000, height: 1, want: true},
+		{name: "large ratio strict lower bound", feature: "(aspect-ratio > 2000000000/1)", width: 2000000000, height: 1, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssViewportFeatureCanEvaluate(tc.feature, tc.width, tc.height); !got {
+				t.Fatalf("cssViewportFeatureCanEvaluate(%q) = false, want true", tc.feature)
+			}
+			if got := cssViewportFeatureMatches(tc.feature, tc.width, tc.height); got != tc.want {
+				t.Fatalf("cssViewportFeatureMatches(%q, %d, %d) = %v, want %v", tc.feature, tc.width, tc.height, got, tc.want)
+			}
+			query := "screen and " + tc.feature
+			if got := stylesheetMediaAppliesForViewport(query, tc.width, tc.height); got != tc.want {
+				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", query, tc.width, tc.height, got, tc.want)
+			}
+		})
+	}
+}
