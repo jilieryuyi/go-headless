@@ -4392,6 +4392,68 @@ func TestClipRasterPolygonAxisRemovesClosingDuplicateVertex(t *testing.T) {
 	}
 }
 
+func TestClipRasterPolygonAxisIsIdempotentAtSameBoundary(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: -1, Y: 0},
+		{X: 0, Y: 0},
+		{X: 3, Y: 1},
+		{X: 2, Y: 3},
+		{X: -1, Y: 2},
+	}
+	once := clipRasterPolygonAxis(polygon, 0, 0, true)
+	twice := clipRasterPolygonAxis(once, 0, 0, true)
+	if len(once) != len(twice) {
+		t.Fatalf("repeated clipping changed vertex count: once=%v twice=%v", once, twice)
+	}
+	for i := range once {
+		if once[i] != twice[i] {
+			t.Fatalf("repeated clipping changed vertex %d: once=%v twice=%v", i, once, twice)
+		}
+	}
+}
+
+func TestClipRasterPolygonAxisOrderDoesNotChangeIntersection(t *testing.T) {
+	polygon := []PaintPoint{
+		{X: -1, Y: 0.25},
+		{X: 2.75, Y: -1},
+		{X: 4, Y: 2.5},
+		{X: 1.5, Y: 4},
+		{X: -1, Y: 3},
+	}
+	clipX := func(points []PaintPoint) []PaintPoint {
+		return clipRasterPolygonAxis(points, 0, 0, true)
+	}
+	clipY := func(points []PaintPoint) []PaintPoint {
+		return clipRasterPolygonAxis(points, 1, 0, true)
+	}
+	xThenY := clipY(clipX(polygon))
+	yThenX := clipX(clipY(polygon))
+	area := func(points []PaintPoint) float64 {
+		if len(points) < 3 {
+			return 0
+		}
+		origin := points[0]
+		sum := 0.0
+		for i, point := range points {
+			next := points[(i+1)%len(points)]
+			sum += (point.X-origin.X)*(next.Y-origin.Y) -
+				(next.X-origin.X)*(point.Y-origin.Y)
+		}
+		return math.Abs(sum) * 0.5
+	}
+	if math.Abs(area(xThenY)-area(yThenX)) > 1e-9 {
+		t.Fatalf("clipping order changed intersection area: x-then-y=%v (%.12f), y-then-x=%v (%.12f)",
+			xThenY, area(xThenY), yThenX, area(yThenX))
+	}
+	for _, points := range [][]PaintPoint{xThenY, yThenX} {
+		for i, point := range points {
+			if point == points[(i+1)%len(points)] {
+				t.Fatalf("clipping order produced adjacent duplicate vertices: %v", points)
+			}
+		}
+	}
+}
+
 func TestClipRasterPolygonAxisInterpolatesWithoutDeltaOverflow(t *testing.T) {
 	const huge = 1e308
 	polygon := []PaintPoint{
