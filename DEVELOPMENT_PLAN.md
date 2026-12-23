@@ -15850,3 +15850,16 @@ Implementation progress: endpoint-bounded interpolation and focused regression i
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: active-plane invariant enforcement and regression implemented; validation pending.
+
+
+## Stage 2250 — Improve clipped pixel-area accumulation stability (2026-12-24)
+
+- [x] Evaluate each shoelace cross-product difference with fused multiply-add to reduce intermediate rounding.
+- [x] Use compensated summation for polygon edge contributions that nearly cancel.
+- [x] Return zero defensively if the accumulated area is non-finite.
+- [x] Add an extreme-coordinate regression verifying finite, bounded, winding-invariant pixel intersection area.
+- [x] Reuse raster.go and raster_test.go; no new test file.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: compensated clipped-area accumulation and extreme-scale winding regression implemented; validation pending.
