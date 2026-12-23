@@ -11399,3 +11399,22 @@ git pull origin main
 go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1953 — Evaluate signed right-hand CSS viewport length bounds (2026-12-23)
+
+- [x] Remove the premature rejection of negative width/height range operands on the right-hand side.
+- [x] Compare right-hand signed bounds using the parsed signed value, including negative zero and negative subnormal values.
+- [x] Preserve normal numeric comparison semantics: positive viewport dimensions are greater than negative bounds, while less-than comparisons remain false.
+- [x] Reuse `TestCSSViewportRangeLengthSignedZeroAndSubnormal` in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Fix committed; local test feedback pending.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
