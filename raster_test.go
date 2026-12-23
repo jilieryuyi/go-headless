@@ -482,3 +482,28 @@ func TestParseRasterColorRejectsMalformedDisplayP3(t *testing.T) {
   t.Run(input,func(t *testing.T){if _,err:=parseRasterColor(input);err==nil{t.Fatal("expected error")}})
  }
 }
+
+func TestParseRasterColorCSSNamedColors(t *testing.T) {
+ for _, tc := range []struct{ input string; want color.RGBA }{
+  {"aliceblue", color.RGBA{R:240,G:248,B:255,A:255}},
+  {"RebeccaPurple", color.RGBA{R:102,G:51,B:153,A:255}},
+  {"  LightGoldenRodYellow  ", color.RGBA{R:250,G:250,B:210,A:255}},
+  {"aqua", color.RGBA{G:255,B:255,A:255}},
+  {"cyan", color.RGBA{G:255,B:255,A:255}},
+  {"fuchsia", color.RGBA{R:255,B:255,A:255}},
+  {"magenta", color.RGBA{R:255,B:255,A:255}},
+  {"darkgray", color.RGBA{R:169,G:169,B:169,A:255}},
+  {"darkgrey", color.RGBA{R:169,G:169,B:169,A:255}},
+  {"green", color.RGBA{G:128,A:255}},
+  {"lime", color.RGBA{G:255,A:255}},
+  {"transparent", color.RGBA{}},
+ } {
+  t.Run(tc.input,func(t *testing.T){
+   got,err:=parseRasterColor(tc.input)
+   if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)}
+  })
+ }
+ for _, input := range []string{"notacolor","currentcolor","rebecca purple"} {
+  if _,err:=parseRasterColor(input);err==nil {t.Fatalf("accepted %q",input)}
+ }
+}
