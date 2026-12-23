@@ -10973,3 +10973,10 @@ go test ./... -count=1 -v -timeout 300s
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Preserve escaped identifier continuity when comments precede media-query operator spellings | Implemented; validation pending | 100% implementation | Updated `cssMediaOperatorBoundariesValid` so an `and`/`or` spelling immediately following a comment joined to an escaped identifier is consumed as part of that identifier, not reconsidered as a logical operator. Added adjacent-comment and real-whitespace controls to the existing grouped `TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries` cases in `page_pipeline_test.go`. No new test file. Awaiting user local Go test output. CI ignored. |
+
+
+### Escaped media type + comment + operator adjacency (2026-12-23)
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Reject escaped known media types followed by commented `and(`/`or(` | Implemented; validation pending | 100% implementation | Tightened `cssMediaOperatorBoundariesValid`: after scanning comments, decode the escaped media-type prefix only for this malformed-boundary check. If it is a known media type and the logical-operator spelling is immediately followed by `(`, reject because comments cannot supply the required whitespace. Existing lexical tests remain grouped in `page_pipeline_test.go`; no new test file. Awaiting local test output; CI ignored. |
