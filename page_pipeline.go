@@ -2269,8 +2269,32 @@ func isCSSViewportNumberToken(raw string) bool {
 	return i == len(raw)
 }
 
+// cssViewportDimensionNumberEnd returns the end of the longest valid CSS
+// number token at the start of raw. The remaining bytes, if any, are the
+// dimension's unit identifier and may contain CSS escapes.
+func cssViewportDimensionNumberEnd(raw string) int {
+	end := 0
+	for i := 1; i <= len(raw); i++ {
+		if isCSSViewportNumberToken(raw[:i]) {
+			end = i
+		}
+	}
+	return end
+}
+
 func cssViewportLength(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
+	// A CSS dimension token permits escapes in its unit identifier. Decode
+	// only the identifier suffix after the complete numeric token so escapes
+	// cannot alter the number/unit boundary.
+	if numberEnd := cssViewportDimensionNumberEnd(raw); numberEnd > 0 && numberEnd < len(raw) {
+		unit := raw[numberEnd:]
+		if strings.ContainsRune(unit, '\\\\') {
+			if decoded, valid := decodeCSSIdentifier(unit); valid {
+				raw = raw[:numberEnd] + strings.ToLower(decoded)
+			}
+		}
+	}
 	// CSS permits a unitless zero where a length is expected. Keep other
 	// unitless numbers invalid so values such as "1" are not treated as px.
 	if isCSSViewportNumberToken(raw) {
