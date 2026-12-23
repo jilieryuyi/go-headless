@@ -137,17 +137,18 @@ func (p *Page) DisplayList() (*DisplayList, error) {
 }
 
 func appendLayoutPaintCommands(list *DisplayList, box *LayoutBox, rules []cssRule, images map[*xhtml.Node]image.Image, backgrounds map[*xhtml.Node][]image.Image) {
-	appendLayoutPaintCommandsInternal(list, box, rules, false, images, backgrounds)
+	appendLayoutPaintCommandsInternal(list, box, rules, false, images, backgrounds, Rect{})
 }
 
 func appendLayoutPaintCommandsWithText(list *DisplayList, box *LayoutBox, rules []cssRule, images map[*xhtml.Node]image.Image, backgrounds map[*xhtml.Node][]image.Image) {
-	appendLayoutPaintCommandsInternal(list, box, rules, true, images, backgrounds)
+	appendLayoutPaintCommandsInternal(list, box, rules, true, images, backgrounds, Rect{})
 }
 
-func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules []cssRule, includeText bool, images map[*xhtml.Node]image.Image, backgrounds map[*xhtml.Node][]image.Image) {
+func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules []cssRule, includeText bool, images map[*xhtml.Node]image.Image, backgrounds map[*xhtml.Node][]image.Image, inheritedClip Rect) {
 	if list == nil || box == nil || box.sourceNode == nil {
 		return
 	}
+	firstCommand := len(list.Items)
 	style := computeNodeStyle(box.sourceNode, rules)
 	paddingBox := Rect{
 		X: box.Content.X - box.PaddingLeft,
@@ -313,9 +314,20 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 		}
 	}
 
+	// An ancestor's overflow clip constrains this element's own paint,
+	// but the element's own overflow applies only to its descendants.
+	if inheritedClip.Width > 0 && inheritedClip.Height > 0 {
+		list.Items = applyPaintCommandClip(list.Items, firstCommand, inheritedClip)
+	}
+	childClip := inheritedClip
+	overflowX, overflowY := computedOverflowAxes(style)
+	if overflowX != "visible" || overflowY != "visible" {
+		childClip = intersectPaintClip(childClip, paddingBox)
+	}
+
 	if !includeText {
 		for _, child := range box.Children {
-			appendLayoutPaintCommandsInternal(list, child, rules, false, images, backgrounds)
+			appendLayoutPaintCommandsInternal(list, child, rules, false, images, backgrounds, childClip)
 		}
 		return
 	}
@@ -323,14 +335,53 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	for childIndex, child := range box.Children {
 		for groupIndex < len(box.InlineGroups) && box.InlineGroups[groupIndex].BeforeChildIndex == childIndex {
 			appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
+			if childClip.Width > 0 && childClip.Height > 0 {
+				list.Items = applyPaintCommandClip(list.Items, len(list.Items)-len(box.InlineGroups[groupIndex].Lines), childClip)
+			}
 			groupIndex++
 		}
-		appendLayoutPaintCommandsInternal(list, child, rules, true, images, backgrounds)
+		appendLayoutPaintCommandsInternal(list, child, rules, true, images, backgrounds, childClip)
 	}
 	for groupIndex < len(box.InlineGroups) {
+		before := len(list.Items)
 		appendInlineGroupPaintCommands(list, box, box.InlineGroups[groupIndex])
+		if childClip.Width > 0 && childClip.Height > 0 {
+			list.Items = applyPaintCommandClip(list.Items, before, childClip)
+		}
 		groupIndex++
 	}
+}
+
+ // intersectPaintClip returns the intersection of two positive-area clips.
+ // A zero-sized input represents the absence of an additional clip.
+func intersectPaintClip(a, b Rect) Rect {
+	if a.Width <= 0 || a.Height <= 0 { return b }
+	if b.Width <= 0 || b.Height <= 0 { return a }
+	left := math.Max(a.X, b.X)
+	top := math.Max(a.Y, b.Y)
+	right := math.Min(a.X+a.Width, b.X+b.Width)
+	bottom := math.Min(a.Y+a.Height, b.Y+b.Height)
+	if right <= left || bottom <= top { return Rect{} }
+	return Rect{X:left, Y:top, Width:right-left, Height:bottom-top}
+}
+
+// applyPaintCommandClip intersects newly emitted commands with an inherited
+// overflow clip, removing commands whose visible area becomes empty.
+func applyPaintCommandClip(items []PaintCommand, start int, clip Rect) []PaintCommand {
+	if start < 0 { start = 0 }
+	if start >= len(items) { return items }
+	out := items[:start]
+	for _, command := range items[start:] {
+		visible := command.Rect
+		if command.ClipRect.Width > 0 && command.ClipRect.Height > 0 {
+			visible = intersectPaintClip(visible, command.ClipRect)
+		}
+		visible = intersectPaintClip(visible, clip)
+		if visible.Width <= 0 || visible.Height <= 0 { continue }
+		command.ClipRect = visible
+		out = append(out, command)
+	}
+	return out
 }
 
 func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group InlineFlowGroup) {
