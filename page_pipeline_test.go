@@ -2418,6 +2418,37 @@ func TestCSSViewportMediaFeatureSyntaxIndependentOfViewportValues(t *testing.T) 
 	}
 }
 
+func TestCSSViewportNotWithUnavailableViewportDimensions(t *testing.T) {
+	for _, tc := range []struct {
+		query string
+		want  bool
+	}{
+		{"not (width)", true},
+		{"not (height)", true},
+		{"not (aspect-ratio)", true},
+		{"not (width: 800px)", true},
+		{"not (min-width: 600px)", true},
+		{"not (height: 600px)", true},
+		{"not (orientation: portrait)", true},
+		{"not (aspect-ratio: 4/3)", true},
+		{"not (800px < width)", true},
+		{"not (600px < height < 900px)", true},
+		{"not (1/1 < aspect-ratio < 2/1)", true},
+		{"not (device-width: 800px)", true},
+		{"not (device-height: 600px)", true},
+		{"not (device-aspect-ratio: 4/3)", true},
+		{"not (unknown-feature: value)", false},
+		{"not (width: invalid)", false},
+		{"not (orientation: diagonal)", false},
+		{"not (aspect-ratio: 4/0)", false},
+		{"not (800px < unknown-feature)", false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.query, 0, 0); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q, 0, 0) = %v, want %v", tc.query, got, tc.want)
+		}
+	}
+}
+
 func TestCSSViewportLegacyDeviceDimensionMediaFeatures(t *testing.T) {
 	for _, tc := range []struct { media string; valid, match bool }{
 		{"(device-width: 800px)", true, true},
