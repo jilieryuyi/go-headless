@@ -1087,6 +1087,97 @@ func validCSSPropertyValue(property, value string) bool {
 			return false
 		}
 	}
+	if property == "background-position" {
+		return validCSSBackgroundPosition(value)
+	}
+	if property == "background-size" {
+		return validCSSBackgroundSize(value)
+	}
+	if property == "background-origin" || property == "background-clip" {
+		// The renderer currently models the three geometric background boxes.
+		// Keep comma-separated layer lists aligned with the layer model and
+		// reject unsupported keywords rather than silently treating them as padding-box.
+		value = removeCSSComments(value)
+		layers := splitCSS(value, ',')
+		if len(layers) == 0 { return false }
+		for _, layer := range layers {
+			switch asciiLower(trimCSSWhitespace(layer)) {
+			case "border-box", "padding-box", "content-box":
+			default:
+				return false
+			}
+		}
+		return true
+	}
+	if property == "background-attachment" {
+		// CSS comments are removed before component values are validated.
+		value = removeCSSComments(value)
+		layers := splitCSS(value, ',')
+		if len(layers) == 0 { return false }
+		for _, layer := range layers {
+			switch asciiLower(trimCSSWhitespace(layer)) {
+			case "scroll", "fixed", "local":
+			default:
+				return false
+			}
+		}
+		return true
+	}
+	if property == "background-repeat" {
+		value = removeCSSComments(value)
+		layers := splitCSS(value, ',')
+		if len(layers) == 0 { return false }
+		for _, layer := range layers {
+			parts := splitCSSWhitespace(trimCSSWhitespace(layer))
+			if len(parts) == 0 || len(parts) > 2 { return false }
+			for _, part := range parts {
+				switch asciiLower(part) {
+				case "repeat", "no-repeat", "space", "round", "repeat-x", "repeat-y":
+				default: return false
+				}
+			}
+			if len(parts) == 2 {
+				// The one-token repeat-x/repeat-y aliases cannot be mixed
+				// with a second axis keyword.
+				if asciiLower(parts[0]) == "repeat-x" || asciiLower(parts[0]) == "repeat-y" ||
+					asciiLower(parts[1]) == "repeat-x" || asciiLower(parts[1]) == "repeat-y" {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
+		return true
+	}
+	if len(parts) == 0 {
+		return false
+	}
+	if property == "overflow" {
+		if len(parts) > 2 {
+			return false
+		}
+	} else if len(parts) != 1 {
+		return false
+	}
+	for _, part := range parts {
+		switch asciiLower(part) {
+		case "visible", "hidden", "clip", "scroll", "auto", "overlay", "inherit", "initial", "unset":
+		default:
+			return false
+		}
+	}
+	if len(parts) == 2 {
+		for _, part := range parts {
+			switch asciiLower(part) {
+			case "inherit", "initial", "unset":
+				return false
+			}
+		}
+	}
+	return true
+}
+
 func validCSSBackgroundPositionCoordinate(value string) bool {
 	value = strings.ToLower(trimCSSWhitespace(value))
 	unit := ""
@@ -1202,96 +1293,6 @@ func validCSSBackgroundSize(value string) bool {
 	return true
 }
 
-	if property == "background-position" {
-		return validCSSBackgroundPosition(value)
-	}
-	if property == "background-size" {
-		return validCSSBackgroundSize(value)
-	}
-	if property == "background-origin" || property == "background-clip" {
-		// The renderer currently models the three geometric background boxes.
-		// Keep comma-separated layer lists aligned with the layer model and
-		// reject unsupported keywords rather than silently treating them as padding-box.
-		value = removeCSSComments(value)
-		layers := splitCSS(value, ',')
-		if len(layers) == 0 { return false }
-		for _, layer := range layers {
-			switch asciiLower(trimCSSWhitespace(layer)) {
-			case "border-box", "padding-box", "content-box":
-			default:
-				return false
-			}
-		}
-		return true
-	}
-	if property == "background-attachment" {
-		// CSS comments are removed before component values are validated.
-		value = removeCSSComments(value)
-		layers := splitCSS(value, ',')
-		if len(layers) == 0 { return false }
-		for _, layer := range layers {
-			switch asciiLower(trimCSSWhitespace(layer)) {
-			case "scroll", "fixed", "local":
-			default:
-				return false
-			}
-		}
-		return true
-	}
-	if property == "background-repeat" {
-		value = removeCSSComments(value)
-		layers := splitCSS(value, ',')
-		if len(layers) == 0 { return false }
-		for _, layer := range layers {
-			parts := splitCSSWhitespace(trimCSSWhitespace(layer))
-			if len(parts) == 0 || len(parts) > 2 { return false }
-			for _, part := range parts {
-				switch asciiLower(part) {
-				case "repeat", "no-repeat", "space", "round", "repeat-x", "repeat-y":
-				default: return false
-				}
-			}
-			if len(parts) == 2 {
-				// The one-token repeat-x/repeat-y aliases cannot be mixed
-				// with a second axis keyword.
-				if asciiLower(parts[0]) == "repeat-x" || asciiLower(parts[0]) == "repeat-y" ||
-					asciiLower(parts[1]) == "repeat-x" || asciiLower(parts[1]) == "repeat-y" {
-					return false
-				}
-			}
-		}
-		return true
-	}
-	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
-		return true
-	}
-	if len(parts) == 0 {
-		return false
-	}
-	if property == "overflow" {
-		if len(parts) > 2 {
-			return false
-		}
-	} else if len(parts) != 1 {
-		return false
-	}
-	for _, part := range parts {
-		switch asciiLower(part) {
-		case "visible", "hidden", "clip", "scroll", "auto", "overlay", "inherit", "initial", "unset":
-		default:
-			return false
-		}
-	}
-	if len(parts) == 2 {
-		for _, part := range parts {
-			switch asciiLower(part) {
-			case "inherit", "initial", "unset":
-				return false
-			}
-		}
-	}
-	return true
-}
 
 // findCSSDeclarationColon finds the declaration separator, ignoring colons in
 // strings, comments, and nested component values.
