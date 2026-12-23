@@ -1408,6 +1408,33 @@ func TestParseRasterColorFunctionRejectsInvalidAlphaTokens(t *testing.T) {
 }
 
 
+
+// TestParseRasterColorFunctionCSSNumberSyntax verifies valid CSS decimal
+// number forms (explicit signs, leading-dot decimals, and exponents) across
+// all supported color spaces, including percentage normalization.
+func TestParseRasterColorFunctionCSSNumberSyntax(t *testing.T) {
+	for _, space := range []string{
+		"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb",
+		"rec2020", "xyz", "xyz-d65", "xyz-d50",
+	} {
+		t.Run(space, func(t *testing.T) {
+			numeric := "color(" + space + " +.25 3e-1 .2 / +5e-1)"
+			percent := "color(" + space + " 25% 30% 20% / 50%)"
+			gotNumeric, err := parseRasterColor(numeric)
+			if err != nil {
+				t.Fatalf("valid CSS number syntax rejected for %q: %v", numeric, err)
+			}
+			gotPercent, err := parseRasterColor(percent)
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", percent, err)
+			}
+			if gotNumeric != gotPercent {
+				t.Fatalf("CSS decimal syntax %q = %#v, percentage reference %q = %#v", numeric, gotNumeric, percent, gotPercent)
+			}
+		})
+	}
+}
+
 // TestParseRasterColorFunctionRejectsInvalidChannelTokens verifies that each
 // color() channel uses CSS decimal-number or percentage syntax, rejecting
 // malformed, non-finite, and non-decimal tokens across supported color spaces.
