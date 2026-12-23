@@ -8166,12 +8166,30 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Verify an invalid comma-list item does not prevent a later valid item from matching.
 - [x] Add cases to the existing `TestStylesheetMediaAppliesForViewport` table in `page_pipeline_test.go`; no new test file.
 - [x] No production change: the existing tokenizer/evaluator already rejects the malformed adjacency; this stage locks down the lexical boundary with regression coverage.
-- [ ] Await user-local focused and full-suite verification; no tests were run in this editing session.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1768 — CSS resolution media feature (2026-12-23)
+
+- [x] Record Stage 1767 complete after the user's full-suite pass report.
+- [x] Support boolean, colon, min/max, and Media Queries Level 4 range forms of the `resolution` feature.
+- [x] Parse `dppx`, `dpi`, and `dpcm` and normalize them to dppx with finite/non-negative validation.
+- [x] Use the renderer's deterministic output mapping of one device pixel per CSS pixel (1dppx / 96dpi); no device-scale-factor setting is implied.
+- [x] Cover equality, min/max, reversed comparisons, chained ranges, equivalent units, malformed values, and invalid unitless values in the existing viewport range test table.
+- [ ] Await user-local focused and full-suite verification; tests were not run in this editing session.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestStylesheetMediaAppliesViewportRangesAndUnits$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
