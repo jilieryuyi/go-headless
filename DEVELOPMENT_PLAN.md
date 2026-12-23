@@ -2101,7 +2101,7 @@ The BF-117 test's verbose output includes intentional checkpoint goroutine dumps
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
-| Cover percentage min-height overriding a smaller percentage max-height when natural content exceeds both | Regression added; local validation pending | 100% test implementation | Added `TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightAboveBothLimits` to the existing `layout_test.go`. The grouped content-box/border-box cases use a 200px definite containing block, 150px minimum, 100px maximum, and 180px natural content; expected used content heights are 150px and 136px. No new test file and no production change. Run focused and full local Go tests before marking validation complete. CI results are ignored. |
+| Cover percentage min-height overriding a smaller percentage max-height when natural content exceeds both | Regression added; full-suite validation passed | 100% test implementation | Added `TestLayoutInlineFlowRootPercentageMinHeightOverridesMaxHeightAboveBothLimits` to the existing `layout_test.go`. The grouped content-box/border-box cases use a 200px definite containing block, 150px minimum, 100px maximum, and 180px natural content; expected used content heights are 150px and 136px. No new test file and no production change. Run focused and full local Go tests before marking validation complete. CI results are ignored. |
 
 
 ### Percentage min-height margin-collapse barrier — Stage 1417
@@ -16556,7 +16556,7 @@ Implementation progress: adds a metamorphic check around the exact-rational clip
 - [x] Verify the complete grid still conserves the analytic cap area for one-ULP and eight-ULP scales.
 - [x] Exercise both triangle winding orders.
 - [x] Reuse the existing raster_test.go; no additional test file.
-- [ ] Await user-local focused and full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification after Stage 2305 correction: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: composes the two-axis partition invariant from Stage 2301 with the redundant-plane idempotence invariant from Stage 2302. Each of the four grid cells is clipped by its exact cell boundaries, repeated copies of those boundaries, and looser half-planes on all four sides. The test checks each cell independently and then sums the redundant-constraint areas, detecting any loss, duplication, or leakage introduced by constraint repetition during partitioning. Production code is unchanged; validation remains pending user-local test output.
@@ -16570,7 +16570,7 @@ Implementation progress: composes the two-axis partition invariant from Stage 23
 - [x] Verify invalid axes and non-finite plane boundaries are rejected safely.
 - [x] Exercise both triangle winding orders and an empty polygon input.
 - [x] Keep all regressions in raster_test.go; do not create another test file.
-- [ ] Await user-local verification: go test ./... -count=1 -v -timeout 300s.
+- [x] User confirmed full-suite verification after Stage 2305 correction: go test ./... -count=1 -v -timeout 300s passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: adds explicit contract tests for exact clipping cases not covered by the redundant-plane metamorphic checks. The cases distinguish a valid inclusive boundary from a zero-area contact, ensure contradictory or disjoint constraints cannot manufacture area, and lock down the fallback's invalid-input behavior. Regression-only change; production code is unchanged.
@@ -16584,7 +16584,20 @@ Implementation progress: adds explicit contract tests for exact clipping cases n
 - [x] Derive the shared grid step from `math.Nextafter(0.5, math.Inf(1)) - 0.5`, making the X and Y cell widths equal for both one-ULP and eight-ULP cases.
 - [x] Apply the same corrected spacing to Stage 2303's redundant-plane grid regression so both tests describe the same geometry.
 - [x] Keep the changes in the existing `raster_test.go`; no production-code change and no new test file.
-- [ ] Await user-local focused and full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed after the ULP-spacing correction.
 - [x] Direct main; ignore all CI results.
 
 Root cause: the old step `0.5 - math.Nextafter(0.5, 0)` measured the smaller spacing on the lower side of 0.5. Reusing that step above 0.5 silently doubled the represented Y increments, invalidating the test's equal-width grid and analytic per-cell expectations. The fixtures now use the upper-side spacing as the common unit; subtracting integer multiples below 0.5 remains exactly representable at the corresponding half-sized lower spacing. This is a test-fixture correction only. The exact-rational clipping implementation is unchanged.
+
+
+## Stage 2306 — Ignore duplicate and collinear polygon vertices in exact clipping (2026-12-24)
+
+- [x] Add a one/eight-ULP diagonal-cap regression using the existing exact clipping helper.
+- [x] Compare the original triangle with equivalent polygons containing collinear points along all three edges.
+- [x] Add consecutive duplicate vertices and an explicit repeated closing vertex.
+- [x] Exercise both polygon winding directions and assert the analytic clipped area.
+- [x] Keep the regression in the existing `raster_test.go`; no additional test file.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: tests a polygon-representation invariant distinct from clipping-plane invariants. Repeating a vertex or subdividing a straight edge must not alter the represented triangle or the exact ULP-scale clipped area. The regression uses the one/eight-ULP cap, checks the expected area `2delta²`, and reverses each input sequence to cover both windings. Production code is unchanged pending local test feedback.
