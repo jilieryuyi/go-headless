@@ -15760,7 +15760,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve explicit `(grid: 0)` / `(grid: 1)` behavior and reject values outside the `<mq-boolean>` domain.
 - [x] Reject `min-grid`, `max-grid`, and range-comparison syntax because `grid` is discrete.
 - [x] Add direct validation/matching, stylesheet integration, case-insensitivity, and negation coverage to the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Specification: https://www.w3.org/TR/mediaqueries-4/#grid
 - Direct `main`; ignore all CI results.
 
