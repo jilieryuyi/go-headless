@@ -13819,13 +13819,31 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add 0–100% primary ramps for red, green, and blue in all six supported RGB color spaces.
 - [x] Assert each corresponding output sRGB channel is monotonic and reaches full scale.
 - [x] Reuse `raster_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression coverage committed; user-local execution pending. Stage 2092 marked validated from the user's full-suite pass.
+**Validation:** Regression coverage committed; user-reported full-suite pass (2026-12-23). Stage 2092 marked validated from the user's full-suite pass.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterRGBColorSpacesPrimaryRampsMonotonic$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2094 — RGB extended-range clipping safety (2026-12-23)
+
+- [x] Record the user-reported full-suite success for Stage 2093 and close its validation.
+- [x] Add large finite positive and negative channel samples for all six supported RGB color spaces.
+- [x] Verify all-negative, all-high, and isolated-primary overflow inputs clip to the expected opaque sRGB endpoints.
+- [x] Reuse `raster_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression coverage committed; user-local execution pending. Stage 2093 marked validated from the user's full-suite pass.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterRGBColorSpacesExtendedRangeClipping$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
