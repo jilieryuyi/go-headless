@@ -9007,8 +9007,6 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersect
 
 
 // TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes
-// verifies that one-ULP-wide positive intersections are preserved symmetrically on X and Y.
-// TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes
 // verifies one-ULP-wide positive intersections for both axes, windings, cyclic starts, and plane orders.
 func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes(t *testing.T) {
 	lower := 0.5
@@ -9034,6 +9032,72 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersect
 				{axis: 1-tc.thinAxis, boundary: 0.75, keepGreater: false},
 			}
 			want := (upper - lower) * 0.5
+			for rotation := range basePolygon {
+				for _, reverse := range []bool{false, true} {
+					points := make([]PaintPoint, len(basePolygon))
+					for i := range points {
+						points[i] = basePolygon[(rotation+i)%len(basePolygon)]
+					}
+					if reverse {
+						for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+							points[left], points[right] = points[right], points[left]
+						}
+					}
+					planes := append([]rasterExactClipPlane(nil), basePlanes...)
+					permutations := 0
+					var visit func(int)
+					visit = func(index int) {
+						if index == len(planes) {
+							got := rasterExactClippedPolygonArea(points, planes)
+							if got != want {
+								t.Errorf("rotation %d, reverse winding %v, permutation %d: area = %.17g, want %.17g; planes = %#v", rotation, reverse, permutations, got, want, planes)
+							}
+							permutations++
+							return
+						}
+						for i := index; i < len(planes); i++ {
+							planes[index], planes[i] = planes[i], planes[index]
+							visit(index + 1)
+							planes[index], planes[i] = planes[i], planes[index]
+						}
+					}
+					visit(0)
+					if permutations != 24 {
+						t.Errorf("rotation %d, reverse winding %v: visited %d plane orders, want 24", rotation, reverse, permutations)
+					}
+				}
+			}
+		})
+	}
+}
+
+
+// TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections verifies exact area
+// preservation for one-ULP strips around a negative coordinate on both axes.
+func TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections(t *testing.T) {
+	lower := -0.5
+	upper := math.Nextafter(lower, math.Inf(1))
+	basePolygon := []PaintPoint{
+		{X: -1, Y: -1},
+		{X: 1, Y: -1},
+		{X: 1, Y: 1},
+		{X: -1, Y: 1},
+	}
+	for _, tc := range []struct {
+		name string
+		thinAxis int
+	}{
+		{name: "negative thin X", thinAxis: 0},
+		{name: "negative thin Y", thinAxis: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			basePlanes := []rasterExactClipPlane{
+				{axis: tc.thinAxis, boundary: lower, keepGreater: true},
+				{axis: tc.thinAxis, boundary: upper, keepGreater: false},
+				{axis: 1-tc.thinAxis, boundary: -0.75, keepGreater: true},
+				{axis: 1-tc.thinAxis, boundary: 0.25, keepGreater: false},
+			}
+			want := (upper - lower) * 1.0
 			for rotation := range basePolygon {
 				for _, reverse := range []bool{false, true} {
 					points := make([]PaintPoint, len(basePolygon))
