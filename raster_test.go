@@ -10707,13 +10707,30 @@ func TestRasterAdjacentTrianglesShareTopLeftEdgeExactlyOnce(t *testing.T) {
 		{X: 4, Y: 4},
 		{X: 0, Y: 4},
 	}
-	for step := 0; step <= 8; step++ {
+
+	// The two shared-edge endpoints are also corners of the square's outer
+	// boundary. Under the half-open top-left rule, both triangles may exclude
+	// such an outer-boundary corner because ownership also depends on the
+	// triangle's other incident edge. They are not interior shared-edge
+	// samples and must not be used to assert crack-free edge ownership.
+	for _, sample := range [][2]float64{{0, 4}, {4, 0}} {
+		firstOwns := rasterTriangleContainsTopLeft(first[0], first[1], first[2], sample[0], sample[1])
+		secondOwns := rasterTriangleContainsTopLeft(second[0], second[1], second[2], sample[0], sample[1])
+		if firstOwns || secondOwns {
+			t.Errorf("outer shared-edge endpoint (%g,%g): first=%v second=%v; want both excluded by the half-open outer boundary",
+				sample[0], sample[1], firstOwns, secondOwns)
+		}
+	}
+
+	// Only strict interior samples of the shared diagonal must have exactly
+	// one owner, independent of the triangles' common outer boundary.
+	for step := 1; step < 8; step++ {
 		x := float64(step) / 2
 		y := 4 - x
 		firstOwns := rasterTriangleContainsTopLeft(first[0], first[1], first[2], x, y)
 		secondOwns := rasterTriangleContainsTopLeft(second[0], second[1], second[2], x, y)
 		if firstOwns == secondOwns {
-			t.Errorf("shared-edge sample (%g,%g): first=%v second=%v; want exactly one owner", x, y, firstOwns, secondOwns)
+			t.Errorf("shared-edge interior sample (%g,%g): first=%v second=%v; want exactly one owner", x, y, firstOwns, secondOwns)
 		}
 	}
 }
