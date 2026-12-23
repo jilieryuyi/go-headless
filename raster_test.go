@@ -1299,6 +1299,52 @@ func TestParseRasterSRGBLinearNeutralRampMatchesEncodedSRGB(t *testing.T) {
 	}
 }
 
+// TestParseRasterSRGBLinearChromaticSamplesMatchEncodedSRGB verifies that
+// independently encoded RGB channels decode to linear-light values that
+// convert back to the same sRGB bytes, including asymmetric colors.
+func TestParseRasterSRGBLinearChromaticSamplesMatchEncodedSRGB(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		encoded [3]string
+		linear [3]string
+		want color.RGBA
+	}{
+		{
+			name: "low-red-green-blue",
+			encoded: [3]string{"0.06274509803921569", "0.25098039215686274", "0.5019607843137255"},
+			linear: [3]string{"0.005181516702338386", "0.051269458374043238", "0.21586050011389926"},
+			want: color.RGBA{R: 16, G: 64, B: 128, A: 255},
+		},
+		{
+			name: "bright-blue-red-green",
+			encoded: [3]string{"0.9411764705882353", "0.7529411764705882", "0.25098039215686274"},
+			linear: [3]string{"0.87136711919879717", "0.52711512570581309", "0.051269458374043238"},
+			want: color.RGBA{R: 240, G: 192, B: 64, A: 255},
+		},
+		{
+			name: "mixed-channel-order",
+			encoded: [3]string{"0.5019607843137255", "0.06274509803921569", "0.9411764705882353"},
+			linear: [3]string{"0.21586050011389926", "0.005181516702338386", "0.87136711919879717"},
+			want: color.RGBA{R: 128, G: 16, B: 240, A: 255},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			encodedInput := "color(srgb " + tc.encoded[0] + " " + tc.encoded[1] + " " + tc.encoded[2] + ")"
+			linearInput := "color(srgb-linear " + tc.linear[0] + " " + tc.linear[1] + " " + tc.linear[2] + ")"
+			gotEncoded, err := parseRasterColor(encodedInput)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", encodedInput, err) }
+			gotLinear, err := parseRasterColor(linearInput)
+			if err != nil { t.Fatalf("parseRasterColor(%q): %v", linearInput, err) }
+			if gotEncoded != tc.want {
+				t.Errorf("encoded sample %q = %#v, want %#v", encodedInput, gotEncoded, tc.want)
+			}
+			if gotLinear != tc.want {
+				t.Errorf("linear sample %q = %#v, want %#v", linearInput, gotLinear, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
 	spaces := []string{"display-p3", "a98-rgb", "prophoto-rgb", "rec2020"}
 	values := []string{"0.05", "0.1", "0.25", "0.5", "0.75", "0.95"}
