@@ -13421,3 +13421,21 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterSRGBLinearTransferCurveBoundary$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2078 — Linear sRGB 8-bit rounding boundaries (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2077.
+- [x] Add linear-light inputs immediately below and above three encoded-sRGB half-byte thresholds (64, 128, and 192).
+- [x] Assert exact RGB bytes to catch truncation or rounding before transfer conversion.
+- [x] Keep tests grouped in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression cases committed; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterSRGBLinearByteRoundingBoundaries$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
