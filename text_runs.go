@@ -90,7 +90,7 @@ func (d *Document) TextRuns() []TextRun {
 				return
 			}
 			text := node.Data
-			if node.Parent.Data == "body" {
+			if strings.EqualFold(node.Parent.Data, "body") {
 				whiteSpace := strings.ToLower(strings.TrimSpace(style["white-space"]))
 				if whiteSpace == "" || whiteSpace == "normal" || whiteSpace == "nowrap" {
 					// The HTML5 parser places document-formatting line breaks
