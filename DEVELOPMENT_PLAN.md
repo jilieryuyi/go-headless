@@ -12962,7 +12962,7 @@ go test ./... -count=1 -v -timeout 300s
 |---|---|---:|---|
 | Reconcile pre-extended-range tests with modern CSS `color()` component and alpha handling | Passed in user-reported full suite | 100% validation | Removed obsolete expectations that negative or above-one finite `color()` channels/alpha must fail. Retained malformed syntax, unsupported spaces, NaN/Inf, and incomplete-component rejection. Added focused acceptance coverage across sRGB, Display P3, XYZ-D50, A98 RGB, ProPhoto RGB, and Rec.2020. Changes are grouped in raster_test.go and validated by the latest user-reported full-suite pass. |
 
-**Validation:** Awaiting user-local focused and full-suite tests; CI is intentionally ignored.
+**Validation:** User-reported full-suite validation passed; CI is intentionally ignored.
 
 
 ### Stage 2050 — CSS color() conversion overflow consistency (2026-12-23)
@@ -13064,6 +13064,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Check each of the three channel positions independently against an explicit numeric zero.
 - [x] Check missing alpha against explicit zero alpha in every supported color space.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Regression tests committed; user-local full-suite validation passed. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionMissingComponentsAcrossSpaces$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2056 — CSS color() valid decimal number grammar (2026-12-23)
+
+- [x] Record the user-reported full-suite pass for Stage 2055.
+- [x] Add valid CSS decimal-number syntax coverage using explicit plus signs, leading-dot decimals, and exponent notation.
+- [x] Verify equivalent normalized percentage values across all nine supported color() spaces, including alpha.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local focused and full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
@@ -13071,6 +13089,6 @@ go test ./... -count=1 -v -timeout 300s
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterColorFunctionMissingComponentsAcrossSpaces$' -count=1 -v
+go test . -run '^TestParseRasterColorFunctionCSSNumberSyntax$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
