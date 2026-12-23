@@ -11679,3 +11679,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^TestCSSViewportRangeChainDirectionAcrossFeatureFamilies$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1969 — Verify dpcm equality-tolerance boundaries in reversed operand order (2026-12-23)
+
+- [x] Mirror the lower and upper inclusive dpcm-to-dppx equality-tolerance boundary cases with the resolution feature on the right.
+- [x] Mirror the immediately-outside lower and upper values to verify that reversing operands does not widen the tolerance.
+- [x] Cover strict and inclusive value-first comparisons at both tolerance boundaries.
+- [x] Reuse `TestCSSViewportRangeResolutionEquivalentUnitEquality` in `page_pipeline_test.go`; add no test file.
+- [ ] Await user-local focused and full-suite verification for Stages 1968–1969.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Regression cases committed; local verification pending. No production changes.
+
+```powershell
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
