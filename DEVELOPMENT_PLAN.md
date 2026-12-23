@@ -8708,7 +8708,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Model the current raster viewport as rectangular: `shape: rect` matches and `shape: round` does not.
 - [x] Support boolean-context evaluation and feature-level negation.
 - [x] Add direct validation/matching, case-insensitivity, invalid-value, boolean-context, and stylesheet integration coverage in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Compatibility note: the shape feature comes from the CSS Round Display Module Level 1 editor's draft; this implementation exposes the stable rectangular baseline only and does not emulate round displays or shape-dependent clipping.
 - Specification: <https://drafts.csswg.org/css-round-display/#the-shape-media-feature>
 - Direct `main`; ignore all CI results.
@@ -8744,7 +8744,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Preserve explicit `(grid: 0)` / `(grid: 1)` behavior and reject values outside the `<mq-boolean>` domain.
 - [x] Reject `min-grid`, `max-grid`, and range-comparison syntax because `grid` is discrete.
 - [x] Add direct validation/matching, stylesheet integration, case-insensitivity, and negation coverage to the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported full suite passed (2026-12-23).
 - Specification: https://www.w3.org/TR/mediaqueries-4/#grid
 - Direct `main`; ignore all CI results.
 
