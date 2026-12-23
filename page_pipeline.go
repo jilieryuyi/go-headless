@@ -1771,6 +1771,17 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 				cssViewportCompare(actual, rangeFields[3], upper)
 		}
 		actual, ok := cssViewportFeatureValue(rangeFields[2], width, height)
+		if cssViewportRangeLengthFeature(rangeFields[2]) {
+			// Range comparisons use the numeric viewport dimension even when
+			// it is zero. The general feature-value helper intentionally treats
+			// zero as unavailable for boolean/min/max feature evaluation.
+			switch rangeFields[2] {
+			case "width", "min-width", "max-width":
+				actual, ok = float64(width), true
+			case "height", "min-height", "max-height":
+				actual, ok = float64(height), true
+			}
+		}
 		if !ok { return false }
 		lower, okLower := cssViewportRangeLength(rangeFields[0])
 		upper, okUpper := cssViewportRangeLength(rangeFields[4])
