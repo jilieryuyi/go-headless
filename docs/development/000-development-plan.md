@@ -13064,7 +13064,7 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Extend the existing equivalent-resolution-unit regression group with uppercase unit spellings.
 - [x] Cover escaped dppx/dpi/dpcm units, operand direction, and strict/inclusive comparison boundaries.
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
-- [ ] Await user local focused/full-suite validation.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1943 verified.
 - [x] Ignore CI completely.
 
 
@@ -13073,6 +13073,15 @@ Implementation commits: `1d00b6f8368f5ab71d60b43d03a3644cb2565132`, `5fc7a943054
 - [x] Add uppercase px/rem/in unit cases to the existing length-equivalence test group.
 - [x] Cover escaped px/rem/em units, operand order, and strict/inclusive equality behavior.
 - [x] Add a near-but-distinct uppercase-unit negative control.
+- [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1944 verified.
+- [x] Ignore CI completely.
+
+
+### Stage 1945 — CSS absolute length conversion and numeric boundaries
+
+- [x] Add q/mm/cm/pt/pc exact-conversion cases to the existing length-equivalence tests.
+- [x] Cover scientific notation, signed significands, uppercase exponent/unit spelling, and a near-but-distinct negative case.
 - [x] Keep tests grouped in `page_pipeline_test.go`; no new test file.
 - [ ] Await user local focused/full-suite validation.
 - [x] Ignore CI completely.
