@@ -42,3 +42,18 @@ go test ./... -count=1 -v -timeout 300s
 
 - [x] Replaced the media scanner's apostrophe rune literal with the equivalent byte comparison (`ch == 39`) to avoid recurring source-escaping corruption in the quote-handling branch.
 - [ ] Re-run the focused lexical tests and the full test suite; no passing result is claimed yet.
+
+
+## Follow-up lexical-boundary regressions
+
+The next user run exposed three false rejections:
+
+- A hex-escape terminator whitespace and an escaped newline were incorrectly treated as boundaries before a following `and`.
+- A comment embedded inside the feature identifier `color` made the trailing `or` look like a standalone operator.
+
+The scanner now tracks the previous **non-comment** source byte and treats an escaped sequence as part of the identifier token. It therefore ignores `and` / `or` when they continue an escaped or comment-separated identifier, while retaining strict checks for actual media operators. The quote-state branch was also normalized so escaped quote handling remains syntactically valid.
+
+- [x] Fix escaped-identifier continuation detection.
+- [x] Fix comments embedded within feature identifiers.
+- [x] Restore correct quoted-string newline validation.
+- [ ] Re-run focused lexical regressions and the full suite; awaiting user verification.
