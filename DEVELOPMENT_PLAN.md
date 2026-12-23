@@ -11793,3 +11793,20 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestParseRasterColorHSLFormsAndHueUnits|TestParseRasterColorRejectsInvalidHSL)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1977 — Fix lower dpcm equality compatibility edge in value-first ranges (2026-12-23)
+
+- [x] Reproduce the reported inclusive equality and strict-less-than failures for the lower dpcm compatibility edge.
+- [x] Adjust the exact-rational compatibility threshold by a narrowly bounded guard so the reported decimal spelling is equal to 1dppx.
+- [x] Preserve rejection of the immediately farther lower value and the upper-side tolerance boundary.
+- [x] Add both reported value-first cases to the existing `TestCSSViewportRangeResolutionEquivalentUnitEquality` table in `page_pipeline_test.go`; no new test file.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Fix and regression cases committed. User-reported full-suite run exposed the regression; local execution is pending after this correction.
+
+```powershell
+go test . -run '^TestCSSViewportRangeResolutionEquivalentUnitEquality$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
