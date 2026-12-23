@@ -5,6 +5,7 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
+	"encoding/json"
 	"net"
 	"context"
 	"errors"
@@ -1164,6 +1165,74 @@ func (p *Page) Document() *Document {
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
 	return p.document
+}
+
+// WaitForSelector waits until selector matches an element in the active document.
+// It checks immediately, then polls at a short interval until the context is done.
+// The returned Element belongs to the document that satisfied the selector.
+func (p *Page) WaitForSelector(ctx context.Context, selector string) (*Element, error) {
+	if p == nil {
+		return nil, errors.New("goheadless: page is not initialized")
+	}
+	if ctx == nil {
+		return nil, errors.New("goheadless: context must not be nil")
+	}
+	if strings.TrimSpace(selector) == "" {
+		return nil, errors.New("goheadless: selector must not be empty")
+	}
+	const pollInterval = 10 * time.Millisecond
+	for {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		p.jsMu.Lock()
+		if p.closed {
+			p.jsMu.Unlock()
+			return nil, errors.New("goheadless: page is closed")
+		}
+		doc := p.document
+		var element *Element
+		if doc != nil {
+			element = doc.QuerySelector(selector)
+		}
+		p.jsMu.Unlock()
+		if element != nil {
+			return element, nil
+		}
+		timer := time.NewTimer(pollInterval)
+		select {
+		case <-ctx.Done():
+			if !timer.Stop() {
+				<-timer.C
+			}
+			return nil, ctx.Err()
+		case <-timer.C:
+		}
+	}
+}
+
+// Click dispatches a bubbling, cancelable synthetic click event on the first
+// element matching selector. It does not synthesize pointer input or perform
+// browser default actions such as navigation or form submission.
+func (p *Page) Click(ctx context.Context, selector string) error {
+	if p == nil {
+		return errors.New("goheadless: page is not initialized")
+	}
+	if ctx == nil {
+		return errors.New("goheadless: context must not be nil")
+	}
+	if strings.TrimSpace(selector) == "" {
+		return errors.New("goheadless: selector must not be empty")
+	}
+	encoded, err := json.Marshal(selector)
+	if err != nil {
+		return fmt.Errorf("goheadless: encode click selector: %w", err)
+	}
+	source := fmt.Sprintf("(function(){const target=document.querySelector(%s);if(!target)throw new Error('goheadless: click target not found');target.dispatchEvent(new Event('click',{bubbles:true,cancelable:true}));return true;})()", encoded)
+	if _, err := p.Eval(ctx, source); err != nil {
+		return fmt.Errorf("goheadless: click %q: %w", selector, err)
+	}
+	return nil
 }
 
 // Title returns the text content of the first title element.
