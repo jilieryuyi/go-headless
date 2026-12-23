@@ -1967,6 +1967,8 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 		{"(-1 = horizontal-viewport-segments)", true, false},
 		{"(1 = horizontal-viewport-segments <= 2)", true, true},
 		{"(horizontal-viewport-segments = 1 = 2)", true, false},
+		{"(0 = horizontal-viewport-segments = 2)", true, true},
+		{"(-1 < horizontal-viewport-segments = 1)", true, true},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.media, 800, 600); got != tc.valid {
 			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.media, got, tc.valid)
@@ -2018,6 +2020,24 @@ func TestCSSViewportDisplayFeatureRangeNegation(t *testing.T) {
 		{"(0 <= monochrome <= 0)", true, true},
 		{"(color > invalid)", false, false},
 		{"(7 < color < invalid)", false, false},
+		{"(color: -1)", true, false},
+		{"(monochrome: -1)", true, false},
+		{"(color-index: -1)", true, false},
+		{"(color > -1)", true, true},
+		{"(color >= -1)", true, true},
+		{"(-1 < color)", true, true},
+		{"(-1 <= color)", true, true},
+		{"(color < -1)", true, false},
+		{"(color <= -1)", true, false},
+		{"(-1 > color)", true, false},
+		{"(-1 >= color)", true, false},
+		{"(-1 < color < 9)", true, true},
+		{"(-1 < monochrome <= 0)", true, true},
+		{"(0 < color-index < -1)", true, false},
+		{"(min-color: -1)", true, true},
+		{"(max-color: -1)", true, false},
+		{"(min-monochrome: -1)", true, true},
+		{"(max-color-index: -1)", true, false},
 	} {
 		if got := cssViewportFeatureCanEvaluate(tc.feature, 800, 600); got != tc.valid {
 			t.Errorf("cssViewportFeatureCanEvaluate(%q) = %v, want %v", tc.feature, got, tc.valid)
@@ -2041,6 +2061,13 @@ func TestCSSViewportDisplayFeatureRangeNegation(t *testing.T) {
 		{"not (monochrome > 0)", true},
 		{"not (monochrome = 0)", false},
 		{"not (color > invalid)", false},
+		{"not (color: -1)", true},
+		{"not (color > -1)", false},
+		{"not (color < -1)", true},
+		{"not (-1 < color)", false},
+		{"not (-1 > color)", true},
+		{"not (min-color: -1)", false},
+		{"not (max-color: -1)", true},
 	} {
 		if got := stylesheetMediaAppliesForViewport(tc.media, 800, 600); got != tc.want {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.want)
