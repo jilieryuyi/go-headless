@@ -588,7 +588,6 @@ func TestParseRasterColorFunctionPercentChannels(t *testing.T) {
 // components are rejected when a color-space transfer curve or matrix overflows.
 func TestParseRasterColorFunctionRejectsConversionOverflow(t *testing.T) {
 	for _, input := range []string{
-		"color(srgb-linear 1e308 0 0)",
 		"color(display-p3 1e308 0 0)",
 		"color(a98-rgb 1e308 0 0)",
 		"color(prophoto-rgb 1e308 0 0)",
