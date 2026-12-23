@@ -16479,7 +16479,8 @@ Implementation: `raster.go`, `raster_test.go`.
 - [x] Parse simple TrueType glyf outlines, short/long loca offsets, repeated flags and coordinate deltas; skip hint instructions.
 - [x] User reports full-suite validation passed for simple outlines.
 - [x] Implement bounded recursive composite glyphs with XY offsets, scale and matrix transforms; reject cycles and unsupported point matching.
-- [ ] Await local full-suite validation for composite glyphs.
-- [ ] Implement point-matched components and general-purpose shaping and rasterization.
+- [x] User reports full-suite validation passed for composite glyphs.
+- [x] Implement point-matched composite components (byte/word indices); add regression tests. Await local validation.
+- [ ] Implement general-purpose shaping and rasterization.
 - [ ] Support font collections and web fonts separately.
 - [x] Work on main; ignore CI.
