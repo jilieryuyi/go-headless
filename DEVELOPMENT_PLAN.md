@@ -14742,7 +14742,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] User reports full-suite verification passed: `go test ./... -count=1 -v -timeout 300s` (not rerun).
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2156 — Verify background clipping preserves border painting (2026-12-23)
@@ -14789,7 +14789,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2160 — Preserve escaped border shorthand components during var() substitution (2026-12-23)
@@ -14802,7 +14802,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ## Stage 2161 — Keep valid border widths when non-width shorthand tokens repeat (2026-12-23)
@@ -14995,7 +14995,7 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Apply a consistent top-left fill rule to solid border-corner triangles after normalizing triangle winding.
 - [x] Ensure a pixel center on a shared diagonal is owned by only one adjoining triangle, preventing duplicate alpha compositing.
 - [x] Add a grouped raster regression covering the shared diagonal and pixels on both sides in the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -15007,7 +15007,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Preserve the existing pixel-center path for integer-aligned triangles to avoid changing established pixel-exact output.
 - [x] Scale premultiplied source channels and alpha by geometric coverage before source-over compositing.
 - [x] Add a fractional-edge alpha regression to the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
@@ -15018,6 +15018,17 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Intersect a command's original paint rectangle with its optional clip rectangle before converting to pixel bounds.
 - [x] Preserve the clip as a narrowing constraint for both background and border commands, including caller-constructed display lists.
 - [x] Add grouped raster regressions verifying oversized clip rectangles cannot paint outside the original geometry.
+- [x] User confirmed full-suite verification passed: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2181 — Prevent double compositing on fractional border-corner diagonals (2026-12-23)
+
+- [x] Exercise two adjacent fractional solid-border triangles sharing a diagonal under 4×4 subpixel rasterization.
+- [x] Verify every pixel in the tiled region receives exactly one half-alpha contribution, including samples lying on the shared edge.
+- [x] Reuse the existing `raster_test.go`; no new test file.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
