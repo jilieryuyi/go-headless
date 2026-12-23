@@ -16803,3 +16803,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add parser and grammar coverage to the existing CSS test file.
 - [ ] User-local full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
+
+
+### Stage 2140 — Propagate overflow clips through descendant display-list painting
+
+- [x] Clip descendant backgrounds, images, borders, and text to ancestor overflow padding boxes.
+- [x] Intersect nested clips while retaining each command's original paint/positioning rectangle.
+- [x] Add display-list geometry and raster-pixel regressions in the existing test file.
+- [ ] User-local full-suite verification pending.
+- [x] Direct `main`; ignore CI results.
