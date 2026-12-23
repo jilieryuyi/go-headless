@@ -743,8 +743,12 @@ func splitCSSMediaTopLevel(raw, separator string) ([]string, bool) {
 			continue
 		}
 		if next, comment := skipCSSComment(raw, i); comment {
+			if next < 2 || raw[next-2:next] != "*/" {
+				return nil, false
+			}
+			// CSS comments are removed before tokenization, so retain any
+			// real whitespace immediately before the comment.
 			i = next - 1
-			previousWhitespace = false
 			continue
 		}
 		if ch == '"' || ch == '\'' {
