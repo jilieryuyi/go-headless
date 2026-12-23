@@ -2909,3 +2909,44 @@ func TestParseRasterXYZColorSpacesSecondaryPrimaries(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterXYZColorSpacesSecondaryPrimariesScaled verifies that
+// secondary-primary XYZ coordinates preserve their expected channel values
+// across multiple linear-light intensity levels.
+func TestParseRasterXYZColorSpacesSecondaryPrimariesScaled(t *testing.T) {
+	cases := []struct {
+		name string
+		x, y, z float64
+		red, green, blue bool
+	}{
+		{"cyan", 0.5380136, 0.7873272, 1.0695209, false, true, true},
+		{"magenta", 0.5928860, 0.2848470, 0.9696380, true, false, true},
+		{"yellow", 0.7700330, 0.9278250, 0.1385280, true, true, false},
+	}
+	levels := []uint8{16, 64, 128, 192, 240}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, level := range levels {
+				encoded := float64(level) / 255
+				linear := encoded / 12.92
+				if encoded > 0.04045 {
+					linear = math.Pow((encoded+0.055)/1.055, 2.4)
+				}
+				input := fmt.Sprintf("color(xyz-d65 %.12f %.12f %.12f)",
+					tc.x*linear, tc.y*linear, tc.z*linear)
+				got, err := parseRasterColor(input)
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", input, err)
+				}
+				want := color.RGBA{A: 255}
+				if tc.red { want.R = level }
+				if tc.green { want.G = level }
+				if tc.blue { want.B = level }
+				if got != want {
+					t.Errorf("level %d: parseRasterColor(%q) = %#v, want %#v",
+						level, input, got, want)
+				}
+			}
+		})
+	}
+}
