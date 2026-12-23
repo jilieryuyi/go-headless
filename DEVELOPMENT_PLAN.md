@@ -12852,10 +12852,10 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add Adobe RGB and ProPhoto RGB samples producing above-one linear sRGB components.
 - [x] Assert exact clipped output channels and alpha preservation.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
-- [x] User reported the complete local Go test suite passed.
+- [ ] Await user-local full-suite validation after correcting the ProPhoto expected blue channel.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** User-local full-suite validation passed. No Go tests were executed remotely.
+**Validation:** A user-reported full-suite run exposed an incorrect ProPhoto test expectation. The expected blue channel has since been corrected on main; rerun the focused and full suite to confirm.
 
 ```powershell
 git pull --ff-only origin main
@@ -12866,7 +12866,7 @@ go test ./... -count=1 -v -timeout 300s
 
 ### Stage 2043 — XYZ D50/D65 gamut-clipping regressions (2026-12-23)
 
-- [x] Record user-local full-suite pass for Stage 2042.
+- [ ] Record Stage 2042 full-suite pass after the ProPhoto expectation fix.
 - [x] Add XYZ D65 samples producing negative and above-one linear sRGB components.
 - [x] Add XYZ D50 samples that exercise Bradford chromatic adaptation before gamut clipping.
 - [x] Assert exact clipped output channels and alpha preservation for both white-point paths.
@@ -12879,5 +12879,23 @@ go test ./... -count=1 -v -timeout 300s
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterXYZD50D65GamutClipping$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 2044 — XYZ extended-range and conversion-overflow regressions (2026-12-23)
+
+- [x] Preserve accurate pending-validation status for Stages 2042 and 2043.
+- [x] Add XYZ D65 samples with components above the nominal 0..1 interval and assert post-conversion gamut clipping.
+- [x] Add XYZ D50 samples with extended-range components to exercise Bradford adaptation before clipping.
+- [x] Add very large finite XYZ inputs that overflow during matrix conversion and assert rejection.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** Tests committed but not executed remotely. User-local validation pending.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterXYZExtendedRangeAndOverflow$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
