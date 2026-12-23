@@ -736,7 +736,7 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		// Only the standardized media types are recognized by this bounded
 		// evaluator. An unknown type makes the query invalid; in particular,
 		// a leading "not" must not turn an invalid type into a match.
-		if mediaType != "all" && mediaType != "screen" && mediaType != "print" && mediaType != "speech" {
+		if !isCSSMediaType(mediaType) {
 			continue
 		}
 		matches := mediaType == "all" || mediaType == "screen"
@@ -772,6 +772,22 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 	}
 	return false
 }
+
+
+// isCSSMediaType reports whether a media type is standardized or retained as
+// a legacy alias. Legacy types are valid query syntax even when this renderer
+// does not target their output medium.
+func isCSSMediaType(mediaType string) bool {
+	switch mediaType {
+	case "all", "screen", "print", "speech",
+		"aural", "braille", "embossed", "handheld",
+		"projection", "tty", "tv":
+		return true
+	default:
+		return false
+	}
+}
+
 
 // splitCSSMediaList separates comma-delimited queries only at the top
 // level. Commas inside a parenthesized feature are part of that feature,
