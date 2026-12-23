@@ -11028,3 +11028,68 @@ func TestRasterTopLeftSharedOwnershipForSlopedEdgesAtTranslatedULPScales(t *test
 	}
 }
 
+// TestRasterTopLeftSharedOwnershipAcrossEdgeDirectionOctants verifies that
+// the half-open ownership rule assigns a shared edge to exactly one adjacent
+// triangle in every direction, including horizontal and vertical boundaries.
+func TestRasterTopLeftSharedOwnershipAcrossEdgeDirectionOctants(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	directions := []struct {
+		name string
+		dx, dy float64
+	}{
+		{name: "east", dx: 8, dy: 0},
+		{name: "north-east-shallow", dx: 8, dy: 4},
+		{name: "north-east-steep", dx: 4, dy: 8},
+		{name: "north", dx: 0, dy: 8},
+		{name: "north-west-steep", dx: -4, dy: 8},
+		{name: "north-west-shallow", dx: -8, dy: 4},
+		{name: "west", dx: -8, dy: 0},
+		{name: "south-west-shallow", dx: -8, dy: -4},
+		{name: "south-west-steep", dx: -4, dy: -8},
+		{name: "south", dx: 0, dy: -8},
+		{name: "south-east-steep", dx: 4, dy: -8},
+		{name: "south-east-shallow", dx: 8, dy: -4},
+	}
+	for _, direction := range directions {
+		t.Run(direction.name, func(t *testing.T) {
+			a := PaintPoint{X: -4, Y: -2}
+			b := PaintPoint{X: a.X + direction.dx, Y: a.Y + direction.dy}
+			mid := PaintPoint{X: (a.X + b.X) / 2, Y: (a.Y + b.Y) / 2}
+			// The perpendicular offset is non-zero and integral for every fixture.
+			normal := PaintPoint{X: -direction.dy / 2, Y: direction.dx / 2}
+			c := PaintPoint{X: mid.X + normal.X, Y: mid.Y + normal.Y}
+			d := PaintPoint{X: mid.X - normal.X, Y: mid.Y - normal.Y}
+			first := [3]PaintPoint{a, b, c}
+			second := [3]PaintPoint{b, a, d}
+			for firstPermutation, firstOrder := range permutations {
+				for secondPermutation, secondOrder := range permutations {
+					triangles := [2][3]PaintPoint{first, second}
+					orders := [2][3]int{firstOrder, secondOrder}
+					owners := 0
+					for triangleIndex, triangle := range triangles {
+						order := orders[triangleIndex]
+						ta, tb, tc := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+						orientation := rasterTriangleEdge(ta, tb, tc.X, tc.Y)
+						if orientation == 0 || math.IsNaN(orientation) {
+							t.Fatalf("degenerate triangle: %+v", triangle)
+						}
+						if orientation < 0 {
+							tb, tc = tc, tb
+						}
+						if rasterTriangleContainsTopLeft(ta, tb, tc, mid.X, mid.Y) {
+							owners++
+						}
+					}
+					if owners != 1 {
+						t.Errorf("midpoint (%g,%g), permutations %d/%d: owners=%d, want exactly one",
+							mid.X, mid.Y, firstPermutation, secondPermutation, owners)
+					}
+				}
+			}
+		})
+	}
+}
+
