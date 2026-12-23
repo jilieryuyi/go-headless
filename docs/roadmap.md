@@ -15571,6 +15571,18 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 |---|---|---:|---|
 | Accept unitless zero as a CSS length | Implemented; local verification pending | 100% implementation | Zero is accepted without a unit; non-zero unitless values remain invalid. |
 | Cover equality, range, and chained-range forms | Implemented; local verification pending | 100% implementation | Cases added to the existing viewport-range test table. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Passed per user-reported full local suite | 100% validation | User reported all tests passed after Stage 1753 changes; CI ignored. |
 
 - [Stage 1753 record](development/1753-css-media-unitless-zero.md)
+
+
+### Stage 1754 — Boolean width and height media features
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Recognize bare `(width)` and `(height)` | Implemented; local verification pending | 100% implementation | Case-insensitive feature names. |
+| Require an available non-zero viewport dimension | Implemented; local verification pending | 100% implementation | Missing dimensions remain false, including under feature-level negation. |
+| Cover boolean and unavailable-dimension cases | Implemented; local verification pending | 100% implementation | Reuses the existing viewport media test table. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1754 record](development/1754-css-media-boolean-width-height.md)
