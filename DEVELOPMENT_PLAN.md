@@ -9445,12 +9445,27 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Validate nested conditions before matching so unsupported or malformed operands fail closed.
 - [x] Apply runtime-value availability checks to nested operands under query-level `not`.
 - [x] Add regression coverage to the existing `page_pipeline_test.go`; no new test file.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23); Stage 1834 is validated.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
 
 ```powershell
 go test . -run '^TestCSSViewportMediaTypeWithNestedConditions$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+### Stage 1835 — Prevent invalid media conditions from matching through query-level negation (2026-12-23)
+
+- [x] Track syntax validity separately from the boolean match result for media-type queries.
+- [x] Do not invert an invalid feature or nested condition when applying query-level `not`.
+- [x] Add regression cases for unknown features, malformed nested operands, invalid ranges, and invalid discrete values in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^TestCSSViewportNegatedMediaTypeRejectsInvalidConditions$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
