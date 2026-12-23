@@ -44,6 +44,7 @@ type textLineBuilder struct {
 	maxWidth float64
 	y float64
 	endedWithHardBreak bool
+	emptyMetrics *measuredTextCluster
 }
 
 func (b *textLineBuilder) append(cluster measuredTextCluster) {
@@ -75,6 +76,8 @@ func (b *textLineBuilder) emit(count int) {
 		if n > 0 && line.Fragments[n-1].Style == item.style {
 			line.Fragments[n-1].Text += item.cluster.Text
 			line.Fragments[n-1].Width += item.cluster.Advance
+			if item.ascent > line.Fragments[n-1].Ascent { line.Fragments[n-1].Ascent = item.ascent }
+			if item.descent > line.Fragments[n-1].Descent { line.Fragments[n-1].Descent = item.descent }
 		} else {
 			line.Fragments = append(line.Fragments, TextFragment{
 				Text: item.cluster.Text, Style: item.style, Width: item.cluster.Advance,
@@ -82,9 +85,15 @@ func (b *textLineBuilder) emit(count int) {
 			})
 		}
 	}
+	if count == 0 && b.emptyMetrics != nil {
+		line.Ascent = b.emptyMetrics.ascent
+		line.Descent = b.emptyMetrics.descent
+		line.Height = b.emptyMetrics.lineHeight
+	}
 	if metricsHeight := line.Ascent + line.Descent; metricsHeight > line.Height {
 		line.Height = metricsHeight
 	}
+	b.emptyMetrics = nil
 	line.Baseline = (line.Height-line.Ascent-line.Descent)/2 + line.Ascent
 	x := 0.0
 	for i := range line.Fragments {
@@ -96,16 +105,20 @@ func (b *textLineBuilder) emit(count int) {
 	b.endedWithHardBreak = false
 }
 
-func (b *textLineBuilder) flushHardBreak() {
+func (b *textLineBuilder) flushHardBreak(metrics measuredTextCluster) {
+	if len(b.current) == 0 {
+		b.emptyMetrics = &metrics
+	}
 	b.emit(len(b.current))
 	b.current = nil
 	b.width = 0
+	b.emptyMetrics = &metrics
 	b.endedWithHardBreak = true
 }
 
-func (b *textLineBuilder) add(cluster measuredTextCluster, allowWrap bool) {
+func (b *textLineBuilder) add(cluster measuredTextCluster) {
 	b.append(cluster)
-	if !allowWrap || b.width <= b.maxWidth {
+	if b.width <= b.maxWidth {
 		return
 	}
 	for b.width > b.maxWidth {
@@ -140,7 +153,20 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 	for itemIndex, item := range items {
 		switch item.Kind {
 		case InlineTextHardBreak:
-			builder.flushHardBreak()
+			shaped, err := shaper.ShapeText("", item.Style)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: shape hard-break metrics at inline item %d: %w", itemIndex, err)
+			}
+			if err := ValidateShapedText("", shaped); err != nil {
+				return nil, fmt.Errorf("goheadless: invalid hard-break metrics at inline item %d: %w", itemIndex, err)
+			}
+			lineHeight, err := ResolveTextLineHeight(item.Style, shaped)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: resolve hard-break line-height at inline item %d: %w", itemIndex, err)
+			}
+			builder.flushHardBreak(measuredTextCluster{
+				style: item.Style, ascent: shaped.Ascent, descent: shaped.Descent, lineHeight: lineHeight,
+			})
 		case InlineTextContent:
 			if item.Text == "" { continue }
 			shaped, err := shaper.ShapeText(item.Text, item.Style)
@@ -155,10 +181,13 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 				return nil, fmt.Errorf("goheadless: resolve line-height for inline item %d: %w", itemIndex, err)
 			}
 			for _, cluster := range shaped.Clusters {
+				if !item.AllowSoftWrap {
+					cluster.BreakAfter = false
+				}
 				builder.add(measuredTextCluster{
 					cluster: cluster, style: item.Style, ascent: shaped.Ascent,
 					descent: shaped.Descent, lineHeight: lineHeight,
-				}, item.AllowSoftWrap && cluster.BreakAfter)
+				})
 			}
 		default:
 			return nil, fmt.Errorf("goheadless: unsupported inline text item kind %d at index %d", item.Kind, itemIndex)
