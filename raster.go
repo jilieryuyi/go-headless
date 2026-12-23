@@ -132,7 +132,8 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
   return errors.New("dashed and dotted borders require a valid border side")
  }
  axisStart:=command.Rect.X
- if !horizontal { axisStart=command.Rect.Y }
+ crossStart:=command.Rect.Y
+ if !horizontal { axisStart=command.Rect.Y; crossStart=command.Rect.X }
  period,mark:=5*thickness,3*thickness
  if style=="dotted" { period,mark=2*thickness,thickness }
  source:=image.NewUniform(premultipliedRasterColor(col))
@@ -141,6 +142,7 @@ func rasterBorder(dst *image.RGBA, command PaintCommand, bounds image.Rectangle,
    axis:=float64(x)+0.5
    cross:=float64(y)+0.5
    if !horizontal { axis,cross=cross,axis }
+   cross-=crossStart
    phase:=positiveModuloFloat(axis-axisStart,period)
    paint:=phase<mark
    if style=="dotted" {
