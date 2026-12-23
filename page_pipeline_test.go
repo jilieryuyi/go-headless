@@ -1420,6 +1420,8 @@ func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
 		{"", true}, {"screen", true}, {"all", true},
 		{"only screen", true}, {"only print", false},
 		{"not print", true}, {"not screen", false}, {"not all", false},
+		{"not not screen", false}, {"not only screen", false},
+		{"only (min-width: 600px)", false}, {"only", false},
 		{"print, only screen", true}, {"not screen, screen", true},
 		{"(unknown-feature: value, screen)", false},
 		{"(unknown-feature: value, print), screen", true},
