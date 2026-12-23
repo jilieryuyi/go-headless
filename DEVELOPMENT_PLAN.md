@@ -1,3 +1,31 @@
+## Stage 2461 — Verify exact subnormal samples on the positive-forty-four-thirds shared edge (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=44x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local full-suite verification for Stages 2460–2461.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user-local test feedback.
+
+---
+
+## Stage 2460 — Verify exact subnormal samples on the positive-forty-three-thirds shared edge (2026-12-24)
+
+- [x] Add a focused regression whose nonzero samples follow the exact shared-edge equation y=43x/3.
+- [x] Retain all four signed-zero representations at the origin.
+- [x] Exercise all six vertex permutations independently for both adjacent triangles.
+- [x] Require exactly one triangle to own every exact shared-edge sample.
+- [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [ ] Await user-local full-suite verification; no test rerun requested.
+- [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100% test implementation. The regression adds 360 ownership decisions (10 exact subnormal/zero samples × 36 independent triangle-permutation pairs). Validation is pending user-local test feedback.
+
+---
+
 ## Stage 2459 — Verify exact subnormal samples on the positive-forty-two-thirds shared edge (2026-12-24)
 
 - [x] Mark Stage 2458 passed from the user's latest full-suite feedback; do not rerun tests.
