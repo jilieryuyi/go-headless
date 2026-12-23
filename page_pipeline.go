@@ -1109,18 +1109,11 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	}
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
 	body = cssViewportDeviceFeatureAlias(body)
-	// Range-type media features also support boolean context: a bare width
-	// or height feature is true when its computed viewport value is non-zero.
-	if body == "width" {
-		return width > 0
-	}
-	if body == "height" {
-		return height > 0
-	}
-	// aspect-ratio is also a range-type feature and supports boolean
-	// context when both viewport dimensions are available.
-	if body == "aspect-ratio" {
-		return width > 0 && height > 0
+	// Range-type media features also support boolean context. Their syntax
+	// remains valid even when the current viewport has no usable dimensions;
+// the matching phase separately evaluates the computed value.
+	if body == "width" || body == "height" || body == "aspect-ratio" {
+		return true
 	}
 	if body == "resolution" {
 		return true // One output pixel per CSS pixel (1dppx).
@@ -1157,12 +1150,12 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		switch name {
 		case "min-width", "max-width", "width":
 			_, valid := cssViewportLength(value)
-			return width > 0 && valid
+			return valid
 		case "min-height", "max-height", "height":
 			_, valid := cssViewportLength(value)
-			return height > 0 && valid
+			return valid
 		case "orientation":
-			return width > 0 && height > 0 && (value == "landscape" || value == "portrait")
+			return value == "landscape" || value == "portrait"
 		case "prefers-color-scheme":
 			return value == "light" || value == "dark"
 		case "prefers-reduced-motion":
@@ -1215,7 +1208,6 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 				return valid
 			}
 		case "min-aspect-ratio", "max-aspect-ratio", "aspect-ratio":
-			if width <= 0 || height <= 0 { return false }
 			_, valid := cssViewportRatio(value)
 			return valid
 		case "min-resolution", "max-resolution", "resolution":
@@ -1241,7 +1233,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			bound := fields[2]
 			if fields[2] == "aspect-ratio" { bound = fields[0] }
 			_, valid := cssViewportRatio(bound)
-			return valid && width > 0 && height > 0
+			return valid
 		}
 		if _, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
 			_, valid := cssViewportMediaInteger(fields[0], fields[2])
@@ -1267,13 +1259,13 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		// (for example, -1px < width). Keep colon-form and
 		// feature-first validation on the non-negative length parser.
 		_, valid := cssViewportRangeLength(bound)
-		return valid && ((feature == "width" && width > 0) || (feature == "height" && height > 0))
+		return valid
 	}
 	if len(fields) == 5 && fields[2] == "aspect-ratio" {
 		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
 		_, lowerOK := cssViewportRatio(fields[0])
 		_, upperOK := cssViewportRatio(fields[4])
-		return lowerOK && upperOK && width > 0 && height > 0
+		return lowerOK && upperOK
 	}
 	if len(fields) == 5 {
 		if _, _, isIntegerDisplayFeature := cssViewportDisplayFeatureName(fields[2]); isIntegerDisplayFeature {
@@ -1290,7 +1282,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
 		_, lowerOK := cssViewportRangeLength(fields[0])
 		_, upperOK := cssViewportRangeLength(fields[4])
-		return lowerOK && upperOK && ((fields[2] == "width" && width > 0) || (fields[2] == "height" && height > 0))
+		return lowerOK && upperOK
 	}
 	return false
 }
