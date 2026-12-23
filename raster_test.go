@@ -6634,3 +6634,43 @@ func TestRasterThinTriangleNearApexPixelSplitConservesSliverArea(t *testing.T) {
 		})
 	}
 }
+
+
+// TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce guards the
+// final rounding of a clipping intersection. Computing a rounded crossing
+// parameter first and then applying FMA can land one ULP away from the
+// correctly rounded result for the exact rational intersection of the
+// represented float64 inputs.
+func TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce(t *testing.T) {
+	const (
+		fromX = 4.0810123577299855
+		toX = -4.482743093074437
+		boundary = 0.8877080115842806
+		fromY = -30415.00197792126
+		toY = 83024.75483145303
+		wantY = 11885.092942591631
+	)
+	vertices := []PaintPoint{
+		{X: fromX, Y: fromY},
+		{X: toX, Y: toY},
+		{X: toX, Y: -100000},
+	}
+	for _, reverse := range []bool{false, true} {
+		polygon := append([]PaintPoint(nil), vertices...)
+		if reverse {
+			polygon[1], polygon[2] = polygon[2], polygon[1]
+		}
+		got := clipRasterPolygonAxis(polygon, 0, boundary, true)
+		found := false
+		for _, point := range got {
+			if point.X == boundary && point.Y == wantY {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("reverse=%v: exact crossing (%.17g, %.17g) not found in clipped polygon: %+v",
+				reverse, boundary, wantY, got)
+		}
+	}
+}
