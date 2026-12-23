@@ -14117,3 +14117,20 @@ git pull --ff-only origin main
 go test . -run '^(TestParseRasterAlphaClampsFiniteValues|TestParseRasterPerceptualAlphaIndependence)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2114 — Align legacy invalid-input tests with CSS alpha clamping (2026-12-23)
+
+- [x] Remove out-of-range alpha values from HSL/Lab/OKLab malformed-input rejection tables; they are valid CSS values whose alpha is clamped.
+- [x] Add cross-syntax regression coverage for HSL, Lab, LCH, OKLab, OKLCH, and `color()`.
+- [x] Verify both lower and upper alpha clamping at parser integration level.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Test expectations corrected to match CSS alpha clamping; awaiting user-local execution. CI intentionally ignored.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^(TestParseRasterColorRejectsInvalidHSL|TestParseRasterColorRejectsMalformedLabLCH|TestParseRasterColorRejectsMalformedOKLabOKLCH|TestParseRasterAlphaClampsAcrossColorFunctions)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
