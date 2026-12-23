@@ -13,9 +13,22 @@ import (
  "strings"
 )
 
+// TextRasterizer supplies a coverage mask for one shaped text cluster.
+// Mask bounds are relative to the cluster origin at its baseline (Y grows down).
+// The caller must use the same font selection and shaping as the TextShaper.
+// A nil mask represents an empty glyph, such as a space.
+type TextRasterizer interface {
+ RasterizeText(text string, style TextStyle) (*image.Alpha, error)
+}
+
 // RasterizeDisplayList paints background and solid-border commands into an RGBA image.
-// Text requires a glyph rasterizer and is rejected explicitly.
+// Text is rejected unless a rasterizer is supplied through the alternate API.
 func RasterizeDisplayList(list *DisplayList) (*image.RGBA, error) {
+ return RasterizeDisplayListWithText(list, nil)
+}
+
+// RasterizeDisplayListWithText also paints text using caller-supplied glyph masks.
+func RasterizeDisplayListWithText(list *DisplayList, rasterizer TextRasterizer) (*image.RGBA, error) {
  if list == nil { return nil, errors.New("goheadless: display list is nil") }
  w,h := list.Viewport.Width,list.Viewport.Height
  if w<=0 || h<=0 || math.IsNaN(w) || math.IsNaN(h) || math.IsInf(w,0) || math.IsInf(h,0) || w!=math.Trunc(w) || h!=math.Trunc(h) {
@@ -24,7 +37,11 @@ func RasterizeDisplayList(list *DisplayList) (*image.RGBA, error) {
  if h > 64*1024*1024 || w > (64*1024*1024)/h { return nil, errors.New("goheadless: raster viewport exceeds pixel budget") }
  canvas:=image.NewRGBA(image.Rect(0,0,int(w),int(h)))
  for i,c:=range list.Items {
-  if c.Kind==PaintText { return nil,fmt.Errorf("goheadless: paint command %d contains text; glyph rasterizer unavailable",i) }
+  if c.Kind==PaintText {
+   if rasterizer==nil { return nil,fmt.Errorf("goheadless: paint command %d contains text; glyph rasterizer unavailable",i) }
+   if err:=rasterText(canvas,c,rasterizer); err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
+   continue
+  }
   if c.Kind!=PaintBackground && c.Kind!=PaintBorder { return nil,fmt.Errorf("goheadless: unsupported paint command %q",c.Kind) }
   if c.Kind==PaintBorder && c.BorderStyle!="" && !strings.EqualFold(c.BorderStyle,"solid") { return nil,fmt.Errorf("goheadless: unsupported border style %q",c.BorderStyle) }
   col,err:=parseRasterColor(c.Color); if err!=nil { return nil,fmt.Errorf("goheadless: paint command %d: %w",i,err) }
@@ -535,4 +552,26 @@ func parseRasterOKLab(s string) (color.RGBA, error) {
 		B: encode(-0.0041960863*ll - 0.7034186147*mm + 1.7076147010*ss),
 		A: opacity,
 	}, nil
+}
+
+// rasterText composites a coverage mask in paint order. The mask's bounds are
+// relative to the baseline; fractional origins are rounded to the nearest pixel.
+func rasterText(dst *image.RGBA, c PaintCommand, rasterizer TextRasterizer) error {
+ for _,v:=range []float64{c.Rect.X,c.Baseline} {
+  if math.IsNaN(v)||math.IsInf(v,0)||math.Abs(v)>1<<30 { return errors.New("invalid text origin") }
+ }
+ col,err:=parseRasterColor(c.Color); if err!=nil{return err}
+ mask,err:=rasterizer.RasterizeText(c.Text,c.TextStyle); if err!=nil{return err}
+ if mask==nil || mask.Bounds().Empty() || col.A==0{return nil}
+ b:=mask.Bounds()
+ // Bound offsets before integer addition and clip before compositing.
+ for _,v:=range []int{b.Min.X,b.Min.Y,b.Max.X,b.Max.Y} {
+  if v < -(1<<30)||v>1<<30{return errors.New("invalid text mask bounds")}
+ }
+ origin:=image.Pt(int(math.Round(c.Rect.X)),int(math.Round(c.Baseline)))
+ rect:=b.Add(origin).Intersect(dst.Bounds())
+ if rect.Empty(){return nil}
+ premul:=color.RGBA{R:uint8((uint16(col.R)*uint16(col.A)+127)/255),G:uint8((uint16(col.G)*uint16(col.A)+127)/255),B:uint8((uint16(col.B)*uint16(col.A)+127)/255),A:col.A}
+ draw.DrawMask(dst,rect,&image.Uniform{C:premul},image.Point{},mask,rect.Min.Sub(origin),draw.Over)
+ return nil
 }
