@@ -5337,5 +5337,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Source finding:** The dedicated zero-dimension chain path stripped the lower operand's minus sign, parsed its magnitude through `cssViewportLength`, and negated the result afterward. This reconstructed a signed range operand instead of preserving the original operand through the shared range parser.
 - **Fix:** Parse both chain bounds with `cssViewportRangeLength` and compare the signed lower bound directly against the numeric viewport dimension, then compare the dimension against the upper bound. The existing grouped test already covers both dimensions; no new test file.
 - **Files:** `page_pipeline.go`, `DEVELOPMENT_PLAN.md`, and this tracker.
-- **Validation:** Awaiting user-local focused and full Go test output; GitHub editing cannot execute local Go tests.
+- **Validation:** User reports the full suite `go test ./... -count=1 -v -timeout 300s` passed. Verified.
+- **CI:** Ignored completely.
+
+### BF-212 — Descending negative-lower-bound chains were gated at zero viewport dimensions
+
+- **Gap:** The zero-dimension availability exemption covered ascending chains with a negative first bound, but not equivalent descending chains with a negative final bound, such as `(900px > width > -1px)`.
+- **Expected behavior:** At a zero-width or zero-height viewport, the descending comparison remains a numeric range comparison and evaluates true when zero lies strictly above the negative lower bound. Inclusive negative-zero boundaries must also preserve ordinary comparison semantics.
+- **Fix:** Add a narrow exemption for descending width/height chains whose two operators point downward and whose final length operand is negative. Reuse the existing generic chain evaluator.
+- **Regression coverage:** Extend `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go` with zero-width/zero-height strict and inclusive descending cases. No new test file.
+- **Validation:** Awaiting user-local focused/full Go test output.
 - **CI:** Ignored completely.
