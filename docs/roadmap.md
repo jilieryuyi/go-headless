@@ -16480,7 +16480,19 @@ Implementation: `raster.go`, `raster_test.go`.
 - [x] User reports full-suite validation passed for simple outlines.
 - [x] Implement bounded recursive composite glyphs with XY offsets, scale and matrix transforms; reject cycles and unsupported point matching.
 - [x] User reports full-suite validation passed for composite glyphs.
-- [x] Implement point-matched composite components (byte/word indices); add regression tests. Await local validation.
+- [x] Implement point-matched composite components (byte/word indices); add regression tests. User reports full-suite validation passed.
 - [ ] Implement general-purpose shaping and rasterization.
 - [ ] Support font collections and web fonts separately.
 - [x] Work on main; ignore CI.
+
+## Milestone 3 increment — legacy font kerning (2026-12-23)
+
+- [x] Record user-reported full-suite pass for point-matched composites.
+- [x] Read horizontal legacy kern format-0 pairs in design units, including additive and override subtables.
+- [x] Reject invalid glyph IDs and malformed table bounds; missing pairs return zero.
+- [x] Add regression tests to existing font_test.go.
+- [ ] Await user-local full-suite validation for kerning.
+- [ ] Integrate kerning into shaping; GPOS and complex-script shaping remain separate work.
+- [x] Work on main; ignore CI.
+
+Implementation: font_metrics.go, font_test.go.
