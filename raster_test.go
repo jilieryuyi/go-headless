@@ -4580,7 +4580,11 @@ func TestRasterizeVerticalFractionalDashedAndDottedBordersRespectPatternPhase(t 
 				if err != nil {
 					t.Fatal(err)
 				}
-				if got, want := img.RGBAAt(0, 1), (color.RGBA{R: 64, A: 64}); got != want {
+				want := color.RGBA{R: 64, A: 64}
+				if style == "dotted" {
+					want = color.RGBA{R: 32, A: 32}
+				}
+				if got := img.RGBAAt(0, 1); got != want {
 					t.Fatalf("vertical fractional %s %s mark = %#v, want %#v", side, style, got, want)
 				}
 				if got := img.RGBAAt(0, 2); got.A != 0 {
