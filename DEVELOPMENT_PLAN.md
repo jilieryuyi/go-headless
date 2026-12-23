@@ -10231,7 +10231,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Extend the existing grouped chain test matrix to cover descending comparisons for all four legacy width/height aliases.
 - [x] Add out-of-bound cases to verify both operands participate in matching rather than syntax-only acceptance.
 - [x] Reuse `TestCSSViewportNegativeLowerBoundRangeChains` in `page_pipeline_test.go`; no new test file.
-- [ ] Focused and full local Go test verification — awaiting user output.
+- [x] Focused and full local Go test verification — user reports full `go test ./... -count=1 -v -timeout 300s` passed.
 - Direct `main`; ignore all CI results.
 
 PowerShell verification:
@@ -10239,5 +10239,22 @@ PowerShell verification:
 ```powershell
 git pull origin main
 go test . -run '^TestCSSViewportNegativeLowerBoundRangeChains$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1882 — Expand aspect-ratio range-chain regression coverage (2026-12-23)
+
+- [x] Add ascending and descending aspect-ratio range-chain cases to the existing stylesheet media-query test table.
+- [x] Cover inclusive/exclusive upper and lower boundaries, values outside the interval, and unavailable zero-sized viewport dimensions.
+- [x] Reuse `TestStylesheetMediaAppliesForViewport` in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Focused and full local Go test verification — awaiting user output.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+git pull origin main
+go test . -run '^TestStylesheetMediaAppliesForViewport$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
