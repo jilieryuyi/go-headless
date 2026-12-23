@@ -6012,3 +6012,21 @@ func TestClipRasterPolygonAxisConvexInterpolationStaysWithinEndpoints(t *testing
 	}
 }
 
+func TestClipRasterPolygonAxisOutputAlwaysSatisfiesItsHalfPlane(t *testing.T) {
+	const boundary = 1e307
+	inputs := [][]PaintPoint{
+		{{X: -1e308, Y: -1e308}, {X: 1e308, Y: -1e308}, {X: 1e308, Y: 1e308}, {X: -1e308, Y: 1e308}},
+		{{X: math.Nextafter(boundary, math.Inf(1)), Y: -1e308}, {X: -1e308, Y: 1e308}, {X: 1e308, Y: 1e308}},
+	}
+	for polygonIndex, input := range inputs {
+		for _, keepGreater := range []bool{false, true} {
+			got := clipRasterPolygonAxis(input, 0, boundary, keepGreater)
+			for i, point := range got {
+				if keepGreater && point.X < boundary || !keepGreater && point.X > boundary {
+					t.Fatalf("polygon %d keepGreater=%v emitted point outside half-plane at %d: %+v", polygonIndex, keepGreater, i, point)
+				}
+			}
+		}
+	}
+}
+
