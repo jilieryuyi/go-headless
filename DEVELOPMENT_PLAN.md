@@ -15859,7 +15859,20 @@ Implementation progress: active-plane invariant enforcement and regression imple
 - [x] Return zero defensively if the accumulated area is non-finite.
 - [x] Add an extreme-coordinate regression verifying finite, bounded, winding-invariant pixel intersection area.
 - [x] Reuse raster.go and raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: compensated clipped-area accumulation and extreme-scale winding regression verified by user-local full suite.
+
+
+## Stage 2251 — Reject exactly degenerate triangles before pixel clipping (2026-12-24)
+
+- [x] Use the fast triangle edge determinant for the common non-degenerate case.
+- [x] Resolve zero/non-finite determinant cases with the exact float64-coordinate predicate.
+- [x] Return zero pixel intersection area for exactly collinear triangles before polygon clipping.
+- [x] Add ordinary, extreme-magnitude, and subnormal collinear regressions.
+- [x] Reuse raster.go and raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: compensated clipped-area accumulation and extreme-scale winding regression implemented; validation pending.
+Implementation progress: exact degeneracy preflight and focused scale regressions implemented; validation pending.
