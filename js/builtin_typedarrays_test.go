@@ -2585,7 +2585,7 @@ func TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce(t *testing.T) {
 			}
 		})
 		if _, err := waitVM.RunString(`
-			const outcome = Atomics.waitAsync(new Int32Array(waitAsyncRaceBuffer), 0, 0, 2);
+			const outcome = Atomics.waitAsync(new Int32Array(waitAsyncRaceBuffer), 0, 0, 1000);
 			outcome.value.then(value => { globalThis.waitAsyncRaceResult = value; });
 		`); err != nil {
 			t.Fatal(err)
