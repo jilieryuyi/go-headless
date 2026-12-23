@@ -12786,6 +12786,8 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		{name: "escaped width feature with tab terminator", feature: "(wi\\64\tth >= 600px)", valid: true, want: true},
 		{name: "escaped width feature with CRLF terminator", feature: "(wi\\64\r\nth >= 600px)", valid: true, want: true},
 		{name: "escaped width feature with form-feed terminator", feature: "(wi\\64\fth >= 600px)", valid: true, want: true},
+		{name: "escaped width feature with LF terminator", feature: "(wi\\64\nth >= 600px)", valid: true, want: true},
+		{name: "escaped resolution unit with LF terminator", feature: "(resolution > 0.5dpp\\78\n)", valid: true, want: true},
 		{name: "escaped resolution unit with form-feed terminator", feature: "(resolution > 0.5dpp\\78\f)", valid: true, want: true},
 		{name: "escaped resolution unit with tab terminator", feature: "(resolution > 0.5dpp\\78\t)", valid: true, want: true},
 		{name: "escaped resolution unit with CRLF terminator", feature: "(resolution > 0.5dpp\\78\r\n)", valid: true, want: true},
