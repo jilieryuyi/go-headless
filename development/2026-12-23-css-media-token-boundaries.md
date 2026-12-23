@@ -11,7 +11,7 @@ The user reports that the previously problematic command now completes successfu
 go test ./... -count=1 -v -timeout 300s
 ```
 
-Status: **PASS (user-reported)**. No repeat execution requested. The earlier `4294967295` / `0xFFFFFFFF` process-exit report is therefore closed as a transient/unreproduced run failure; it is not a confirmed source defect. Keep its diagnostic note for traceability, but do not make speculative production changes for it.
+Status: **PASS (user-reported, after the previous token-boundary regression additions)**. No repeat execution requested. The earlier `4294967295` / `0xFFFFFFFF` process-exit report is therefore closed as a transient/unreproduced run failure; it is not a confirmed source defect. Keep its diagnostic note for traceability, but do not make speculative production changes for it.
 
 ## Current implementation context
 
@@ -24,9 +24,9 @@ Recent main-branch work hardened `cssMediaOperatorBoundariesValid` so comment re
 | Review existing media-query operator scanner and grouped regression coverage | Complete | 100% |
 | Add grouped cases for consecutive comments and escaped identifier boundaries | Complete (tests added; execution pending) | 100% |
 | Verify comment removal preserves CSS token adjacency without inventing whitespace | Implemented in regression cases; execution pending | 100% |
-| Correct scanner behavior only where a regression demonstrates a mismatch | Planned | 0% |
-| Run focused media-query tests and record result | Pending | 0% |
-| Consume the user's next full-suite result without redundantly rerunning it | Pending | 0% |
+| Correct scanner behavior only where a regression demonstrates a mismatch | No production mismatch established; continue conformance coverage | 0% |
+| Run focused media-query tests and record result | Pending for the latest escaped-keyword cases | 0% |
+| Consume the user's next full-suite result without redundantly rerunning it | Complete for the previous test batch; latest batch awaits user result | 100% |
 
 ## Scope and constraints
 
@@ -39,3 +39,8 @@ Recent main-branch work hardened `cssMediaOperatorBoundariesValid` so comment re
 ## Exit criteria
 
 The grouped regression tests cover both valid and invalid adjacency cases; focused tests pass; the next user-provided full local suite passes. Do not claim full-suite validation from the focused run alone.
+
+
+## Follow-up — escaped logical-keyword spellings
+
+The user confirmed the full local suite passed after the prior batch. The next grouped regression batch now checks that CSS escapes cannot turn an identifier spelling into an unescaped `and` / `or` operator, that escaped whitespace remains part of an identifier token, and that a trailing incomplete escape fails closed. These cases are kept in the existing `TestCSSViewportMediaCommentsAroundModifiersAndOperators` table. Production code remains unchanged until a failing regression demonstrates a scanner defect.
