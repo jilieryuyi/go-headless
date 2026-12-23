@@ -9307,3 +9307,97 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossExtreme
 		})
 	}
 }
+
+
+// TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsWithCoincidentEdges
+// verifies exact area when orthogonal clipping planes coincide with polygon edges.
+func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsWithCoincidentEdges(t *testing.T) {
+	centers := []struct {
+		name string
+		value float64
+	}{
+		{name: "zero-subnormal", value: 0},
+		{name: "negative-min-normal", value: -math.Ldexp(1, -1022)},
+		{name: "positive-min-normal", value: math.Ldexp(1, -1022)},
+		{name: "negative-small", value: -math.Ldexp(1, -500)},
+		{name: "positive-small", value: math.Ldexp(1, -500)},
+		{name: "negative-large", value: -math.Ldexp(1, 500)},
+		{name: "positive-large", value: math.Ldexp(1, 500)},
+		{name: "negative-near-max", value: -math.Ldexp(1, 1022)},
+		{name: "positive-near-max", value: math.Ldexp(1, 1022)},
+	}
+	for _, center := range centers {
+		t.Run(center.name, func(t *testing.T) {
+			lower := center.value
+			upper := math.Nextafter(lower, math.Inf(1))
+			delta := upper - lower
+			want := delta * 2
+			for axis := 0; axis < 2; axis++ {
+				var polygon []PaintPoint
+				var planesBase []rasterExactClipPlane
+				if axis == 0 {
+					polygon = []PaintPoint{
+						{X: lower - delta*8, Y: -1},
+						{X: upper + delta*8, Y: -1},
+						{X: upper + delta*8, Y: 1},
+						{X: lower - delta*8, Y: 1},
+					}
+					planesBase = []rasterExactClipPlane{
+						{axis: 0, boundary: lower, keepGreater: true},
+						{axis: 0, boundary: upper, keepGreater: false},
+						{axis: 1, boundary: -1, keepGreater: true},
+						{axis: 1, boundary: 1, keepGreater: false},
+					}
+				} else {
+					polygon = []PaintPoint{
+						{X: -1, Y: lower - delta*8},
+						{X: 1, Y: lower - delta*8},
+						{X: 1, Y: upper + delta*8},
+						{X: -1, Y: upper + delta*8},
+					}
+					planesBase = []rasterExactClipPlane{
+						{axis: 1, boundary: lower, keepGreater: true},
+						{axis: 1, boundary: upper, keepGreater: false},
+						{axis: 0, boundary: -1, keepGreater: true},
+						{axis: 0, boundary: 1, keepGreater: false},
+					}
+				}
+				for rotation := range polygon {
+					for _, reverse := range []bool{false, true} {
+						points := make([]PaintPoint, len(polygon))
+						for i := range points {
+							points[i] = polygon[(rotation+i)%len(polygon)]
+						}
+						if reverse {
+							for left, right := 0, len(points)-1; left < right; left, right = left+1, right-1 {
+								points[left], points[right] = points[right], points[left]
+							}
+						}
+						planes := append([]rasterExactClipPlane(nil), planesBase...)
+						permutations := 0
+						var visit func(int)
+						visit = func(index int) {
+							if index == len(planes) {
+								got := rasterExactClippedPolygonArea(points, planes)
+								if got != want {
+									t.Errorf("axis %d, rotation %d, reverse %v, permutation %d: center %.17g delta %.17g area %.17g, want %.17g", axis, rotation, reverse, permutations, center.value, delta, got, want)
+								}
+								permutations++
+								return
+							}
+							for i := index; i < len(planes); i++ {
+								planes[index], planes[i] = planes[i], planes[index]
+								visit(index + 1)
+								planes[index], planes[i] = planes[i], planes[index]
+							}
+						}
+						visit(0)
+						if permutations != 24 {
+							t.Errorf("axis %d, rotation %d, reverse %v: visited %d plane orders, want 24", axis, rotation, reverse, permutations)
+						}
+					}
+				}
+			}
+		})
+	}
+}
