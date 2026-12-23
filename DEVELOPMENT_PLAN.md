@@ -11418,3 +11418,20 @@ PowerShell verification:
 go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 1954 — Route signed viewport length ranges through direct comparison (2026-12-23)
+
+- [x] Add a direct three-token width/height range evaluation path before generic feature-family dispatch.
+- [x] Parse the signed bound with `cssViewportRangeLength` and compare it against the actual viewport dimension without dropping its sign.
+- [x] Support both feature-left and feature-right forms, including legacy device dimension aliases.
+- [x] Extend the existing signed-zero/subnormal test table with an exponent-form negative zero case.
+- [ ] Await user-local focused and full-suite verification.
+- [x] Ignore all CI results; work directly on `main`.
+
+**Validation:** Direct comparison path and regression case committed; local verification pending.
+
+```powershell
+go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
