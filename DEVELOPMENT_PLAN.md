@@ -15748,7 +15748,7 @@ Implementation progress: shared-edge top-left ownership regression added across 
 - [x] Use exact zero for the top-left tie-break so resizing geometry does not change edge ownership.
 - [x] Add coverage regressions for identical triangle geometry across six orders of magnitude.
 - [x] Reuse the existing `raster_test.go`; no new test file.
-- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: top-left classification now uses scale-independent signed-edge comparisons and exact horizontal-edge detection; user-local validation pending.
@@ -15762,11 +15762,21 @@ Implementation progress: top-left classification now uses scale-independent sign
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: reversed shared edges now use a single canonical floating-point evaluation, preventing both adjacent triangles from classifying the same near-edge point as inside; user-local validation pending.
+Implementation progress: reversed shared edges now use a single canonical floating-point evaluation, preventing both adjacent triangles from classifying the same near-edge point as inside; user-confirmed full-suite validation passed.
 ## Raster triangle edge robustness
 
 | Item | Status | Progress | Notes |
 |---|---|---:|---|
 | Stage 2201 — Fractional double/bevel border shade coverage | Passed in user-reported full suite | 100% | The user reported `go test ./... -count=1 -v -timeout 300s` passed after the fractional border shade coverage work. No CI results are used. |
-| Stage 2202 — Triangle edge coverage at extreme coordinate scales | Implemented; user validation pending | 100% implementation | Canonical edge evaluation now falls back to normalized coordinates when finite inputs overflow or underflow the determinant. Added large-scale (`1e160`) and small-scale (`1e-200`) coverage and reversed-edge antisymmetry regressions in the existing `raster_test.go`. No new test file. User-local full-suite verification is pending; do not rerun until requested. |
-| Next — Triangle clipping and coverage invariance under extreme translations | Planned | 0% | Extend the existing raster geometry regressions to translated finite coordinates, clip-plane intersections, and shared-edge ownership without introducing additional test files. |
+| Stage 2202 — Triangle edge coverage at extreme coordinate scales | Passed in user-reported full suite | 100% | Canonical edge evaluation has normalized-coordinate fallback for overflow/underflow; regressions cover `1e160`, `1e-200`, and reversed-edge antisymmetry. User confirmed the full suite passed. |
+| Stage 2243 — Triangle clipping and coverage invariance under large translations | Implemented; user validation pending | 100% implementation | Added clipped pixel-area equivalence and translated polygon-intersection regressions at offset `1<<40` in the existing `raster_test.go`. |
+
+## Stage 2243 — Preserve triangle clipping coverage under large integer translations (2026-12-24)
+
+- [x] Compare clipped triangle/pixel intersection area at the origin and after translation by `1<<40`.
+- [x] Compare polygon clipping intersections before and after the same translation, accounting for floating-point coordinate precision.
+- [x] Reuse the existing `raster_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: large-translation clipped-area and local-intersection regressions added; user-local validation pending.
