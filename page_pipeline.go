@@ -1569,10 +1569,10 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
 	// Decode a complete body as one identifier when the decoded result
 	// contains no media-query grammar separators. This permits whitespace
-	// consumed as a hexadecimal escape terminator (for example, \\77 idth)
+	// consumed as a hexadecimal escape terminator (for example, \77 idth)
 	// without joining range operands to their comparison operators.
 	if decoded, ok := decodeCSSIdentifier(body); ok &&
-		!strings.ContainsAny(decoded, " \\t\\r\\n\\f<>:=()") {
+		!strings.ContainsAny(decoded, " \t\r\n\f<>:=()") {
 		body = strings.ToLower(decoded)
 	}
 	body = cssViewportDecodeFeatureNameAndValue(body)
@@ -1850,10 +1850,10 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
 	// Decode a complete body as one identifier when the decoded result
 	// contains no media-query grammar separators. This permits whitespace
-	// consumed as a hexadecimal escape terminator (for example, \\77 idth)
+	// consumed as a hexadecimal escape terminator (for example, \77 idth)
 	// without joining range operands to their comparison operators.
 	if decoded, ok := decodeCSSIdentifier(body); ok &&
-		!strings.ContainsAny(decoded, " \\t\\r\\n\\f<>:=()") {
+		!strings.ContainsAny(decoded, " \t\r\n\f<>:=()") {
 		body = strings.ToLower(decoded)
 	}
 	body = cssViewportDecodeFeatureNameAndValue(body)
