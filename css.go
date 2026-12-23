@@ -1087,6 +1087,18 @@ func validCSSPropertyValue(property, value string) bool {
 			return false
 		}
 	}
+	if property == "background-attachment" {
+		layers := splitCSS(value, ',')
+		if len(layers) == 0 { return false }
+		for _, layer := range layers {
+			switch asciiLower(trimCSSWhitespace(layer)) {
+			case "scroll", "fixed", "local":
+			default:
+				return false
+			}
+		}
+		return true
+	}
 	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
 		return true
 	}
