@@ -5267,3 +5267,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression tests:** Retain the three existing failing cases in `TestCSSViewportMediaCommentsAroundModifiersAndOperators`; no new test file.
 - **Validation:** User reports `go test ./... -count=1 -v -timeout 300s` passed after the final follow-up. Verified.
 - **CI:** Ignored as requested.
+
+
+### BF-205 — Escaped media range operands with Tab and CRLF terminators
+
+- **Coverage:** Stage 1922 adds regression cases for escaped width feature identifiers and escaped resolution units whose hexadecimal escapes terminate with Tab or CRLF.
+- **Expected behavior:** CSS hexadecimal escapes consume a following whitespace terminator; CRLF is treated as a single terminator. The remaining comparison grammar must stay intact.
+- **Files:** Existing `page_pipeline_test.go` only; no new test file and no production parser change unless a regression is exposed.
+- **Validation:** Awaiting user focused/full Go test output.
+- **CI:** Ignored completely.
