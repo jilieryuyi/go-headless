@@ -119,3 +119,68 @@ func TestPageDisplayListUsesConfiguredViewport(t *testing.T) {
 		t.Fatalf("page display-list commands = %#v", list.Items)
 	}
 }
+
+func TestDisplayListWithTextShaperInterleavesMultipleBlockChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p,section{margin:0} div{background-color:blue} p{height:10px;background-color:red} section{height:10px;background-color:green}</style></head><body><div>before<p>first</p>between<section>second</section>after</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"before":  {Clusters: []ShapedCluster{{Text: "before", Advance: 24}}, Ascent: 8, Descent: 2},
+		"first":   {Clusters: []ShapedCluster{{Text: "first", Advance: 20}}, Ascent: 8, Descent: 2},
+		"between": {Clusters: []ShapedCluster{{Text: "between", Advance: 28}}, Ascent: 8, Descent: 2},
+		"second":  {Clusters: []ShapedCluster{{Text: "second", Advance: 24}}, Ascent: 8, Descent: 2},
+		"after":   {Clusters: []ShapedCluster{{Text: "after", Advance: 20}}, Ascent: 8, Descent: 2},
+	}}
+	list, err := doc.DisplayListWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var gotText []string
+	var positions = map[string]int{}
+	for i, item := range list.Items {
+		if item.Kind == PaintText {
+			gotText = append(gotText, item.Text)
+			positions[item.Text] = i
+		}
+		if item.Kind == PaintBackground && (item.TagName == "p" || item.TagName == "section") {
+			positions[item.TagName] = i
+		}
+	}
+	if got, want := strings.Join(gotText, ","), "before,first,between,second,after"; got != want {
+		t.Fatalf("text paint order = %q, want %q", got, want)
+	}
+	for _, pair := range [][2]string{{"before", "p"}, {"p", "first"}, {"first", "between"}, {"between", "section"}, {"section", "second"}, {"second", "after"}} {
+		if positions[pair[0]] < 0 || positions[pair[1]] <= positions[pair[0]] {
+			t.Fatalf("paint order %q before %q not preserved: positions=%v", pair[0], pair[1], positions)
+		}
+	}
+	boxes, err := doc.LayoutWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	div := boxes[0].Children[0].Children[0]
+	if len(div.Children) != 2 || len(div.InlineGroups) != 3 {
+		t.Fatalf("mixed flow segmentation = %d block children, %d inline groups; want 2 and 3", len(div.Children), len(div.InlineGroups))
+	}
+	for i, group := range div.InlineGroups {
+		if group.BeforeChildIndex != i {
+			t.Fatalf("inline group %d child boundary = %d, want %d", i, group.BeforeChildIndex, i)
+		}
+		if len(group.Lines) != 1 || len(group.Lines[0].Fragments) != 1 {
+			t.Fatalf("inline group %d geometry = %#v", i, group)
+		}
+	}
+	if div.Children[0].Content.Y < div.InlineGroups[0].Y+div.InlineGroups[0].Height {
+		t.Fatalf("first block overlaps preceding inline group: block=%+v group=%+v", div.Children[0], div.InlineGroups[0])
+	}
+	if div.InlineGroups[1].Y < div.Children[0].Content.Y+div.Children[0].Content.Height {
+		t.Fatalf("middle inline group overlaps first block: group=%+v block=%+v", div.InlineGroups[1], div.Children[0])
+	}
+	if div.Children[1].Content.Y < div.InlineGroups[1].Y+div.InlineGroups[1].Height {
+		t.Fatalf("second block overlaps middle inline group: block=%+v group=%+v", div.Children[1], div.InlineGroups[1])
+	}
+	if div.InlineGroups[2].Y < div.Children[1].Content.Y+div.Children[1].Content.Height {
+		t.Fatalf("trailing inline group overlaps second block: group=%+v block=%+v", div.InlineGroups[2], div.Children[1])
+	}
+}

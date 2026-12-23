@@ -11930,3 +11930,21 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Work directly on `main`; ignore all CI.
 
 **Validation:** Changes committed; no tests run locally.
+
+
+### Stage 1985 — Verify text and paint ordering across multiple block children (2026-12-23)
+
+- [x] Treat Stage 1984 as validated by the user's subsequent report that the complete `go test ./... -count=1 -v -timeout 300s` suite passed.
+- [x] Add a multi-block mixed-content regression with leading, inter-block, and trailing text groups.
+- [x] Verify the three inline groups retain DOM boundaries around two block children and that DisplayList emits text/background commands in the expected order.
+- [x] Verify measured group and block geometry does not overlap as inline height is inserted into normal flow.
+- [x] Reuse `display_list_test.go`; do not create a new test file.
+- [ ] Await user-local focused and full-suite verification for this new regression.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression committed; Go tests were not run remotely. Await user-local validation.
+
+```powershell
+go test . -run '^TestDisplayListWithTextShaperInterleavesMultipleBlockChildren$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```

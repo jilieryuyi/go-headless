@@ -5429,3 +5429,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Extend `TestCSSViewportRangeResolutionEquivalentUnitEquality` with positive/negative near-threshold `x` values in both operand orders. No production change and no new test file.
 - **Validation:** Awaiting user-local focused and full-suite Go test output for Stage 1974.
 - **CI:** Ignored completely.
+
+
+### BF-223 — Multi-block mixed inline flow needs end-to-end paint-order regression
+
+- **Gap:** The mixed inline/block paint-order regression covered one block child only; repeated flush/resume cycles around multiple block children were not verified end-to-end.
+- **Expected behavior:** Leading, inter-block, and trailing inline groups must be painted around each block subtree in DOM order, with group Y positions following the preceding block and later block subtrees shifted by accumulated inline height.
+- **Coverage:** Added `TestDisplayListWithTextShaperInterleavesMultipleBlockChildren` to the existing `display_list_test.go`. It checks text order, paragraph/section background boundaries, inline-group child indices, and non-overlapping flow geometry.
+- **Validation:** Awaiting user-local focused and full-suite Go test output.
+- **CI:** Ignored completely.
