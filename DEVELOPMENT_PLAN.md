@@ -13763,13 +13763,32 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add mixed-channel reference samples for sRGB, linear sRGB, Display P3, A98 RGB, ProPhoto RGB, and Rec. 2020.
 - [x] Include chromatic samples that exercise matrix channel mixing and final sRGB gamut clipping.
 - [x] Reuse `raster_test.go`; no new test file and no production change.
-- [ ] Await user-local focused and full-suite Go test verification.
+- [x] User reported the full-suite command passed; mark local validation complete.
 - [x] Work directly on `main`; ignore all CI results.
 
-**Validation:** Regression coverage committed; user-local execution pending. Stages 2086–2089 are marked validated from the user-reported full-suite pass.
+**Validation:** Regression coverage committed; user-reported full-suite pass (2026-12-23). Stages 2086–2089 are marked validated from the user-reported full-suite pass.
 
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestParseRasterRGBColorSpacesChromaticReferenceSamples$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 2091 — Alpha independence across color() color spaces (2026-12-23)
+
+- [x] Record the user-reported full-suite success for Stage 2090 and close its validation.
+- [x] Add alpha independence and clamping coverage across sRGB, linear sRGB, Display P3, A98 RGB, ProPhoto RGB, Rec. 2020, XYZ-D65, and XYZ-D50.
+- [x] Verify numeric and percentage alpha values, zero/opaque endpoints, and high-value clamping.
+- [x] Assert alpha does not alter converted RGB channels.
+- [x] Reuse `raster_test.go`; no new test file and no production change.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression coverage committed; user-local execution pending. Stage 2090 marked validated from the user's full-suite pass.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterColorFunctionAlphaIsIndependentOfColorSpace$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
