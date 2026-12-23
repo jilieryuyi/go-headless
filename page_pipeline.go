@@ -1508,7 +1508,7 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 				// A hexadecimal escape may consume one whitespace terminator.
 				// That whitespace also ends this range operand token; do not
 				// append the following comparison operator to the same token.
-				terminatedByWhitespace := next > i+1 && isCSSMediaWhitespace(raw[next-1])
+				terminatedByWhitespace := i+1 < len(raw) && isCSSHexDigit(raw[i+1]) && next > i+1 && isCSSMediaWhitespace(raw[next-1])
 				i = next
 				if terminatedByWhitespace { break }
 				continue
