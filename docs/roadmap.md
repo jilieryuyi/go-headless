@@ -16255,7 +16255,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Assert accepted values are always finite.
 - [x] Cover invalid negative and non-numeric special-value inputs.
 - [x] Keep tests in `page_pipeline_test.go`; no new test file and no production-code change.
-- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed; Stage 1948 verified.
 - [x] Work directly on `main`; ignore CI completely.
 
 **Progress:** Numeric-boundary regression coverage committed; local validation pending.
@@ -16265,5 +16265,26 @@ PowerShell verification:
 ```powershell
 git pull --ff-only origin main
 go test . -run '^TestCSSViewportLengthNumericRangeBoundaries$' -count=1 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+# Stage 1949 — CSS viewport range signed-zero and subnormal boundaries (2026-12-23)
+
+- [x] Record the user's successful full-suite result; Stage 1948 verified.
+- [x] Add direct range-length coverage for negative zero, signed zero, negative subnormal values, underflow, and malformed double signs.
+- [x] Assert signed-zero preservation at the parser boundary.
+- [x] Exercise strict/inclusive viewport comparisons against negative subnormal and negative-zero bounds through syntax validation, matching, and stylesheet application.
+- [x] Keep tests in `page_pipeline_test.go`; no new test file and no production-code change.
+- [ ] Await user local focused and full-suite test output; no Go tests were run during remote editing.
+- [x] Work directly on `main`; ignore CI completely.
+
+**Progress:** Signed-zero and subnormal range regression coverage committed; local validation pending.
+
+PowerShell verification:
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestCSSViewportRangeLengthSignedZeroAndSubnormal$' -count=1 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
