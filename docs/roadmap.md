@@ -122,23 +122,21 @@ The reported first failure (`got true, want false`) is an incorrect expected val
 
 ## Milestone 4 — Paint and screenshots
 
-**Status: initial block display-list model implemented; raster output remains unimplemented. Structural tests are committed; focused/full local test execution is pending. See [P0 implementation record](../development/browser-mvp-p0-display-list-foundation.md).**
+**Status: bounded display-list and raster/screenshot implementation present; exact-head local verification pending.** The implementation now includes background/border/text/image paint commands, viewport/overflow clipping, alpha compositing, PNG/JPEG encoding, and `Page.Screenshot*` APIs. Text screenshots require matching caller-supplied shaping and rasterization backends. See [P0 implementation record](../development/browser-mvp-p0-display-list-foundation.md) and the current raster stage records under `../development/`.
 
 - [x] Define an ordered display-list model in CSS-pixel coordinates.
 - [x] Connect the current block-flow layout tree to display-list generation.
 - [x] Emit parent-before-descendant background commands and clockwise border-edge commands.
 - [x] Expose `Document.DisplayList(width, height)` and `Page.DisplayList()` for inspection of the initial paint model.
 - [x] Add deterministic structural fixtures for nested backgrounds, borders, display:none exclusion, viewport dimensions, and paint order.
-- [ ] Model complete border shorthand style/color semantics; the current CSS cascade expands border shorthands to widths only, so initial display-list border commands use solid/currentColor fallback unless supported longhands provide values.
-- [ ] Default output format is JPEG; allow PNG/JPEG selection through Browser options.
-- [ ] Define JPEG quality and image dimension limits.
-- [ ] Text runs, glyph metrics, inline formatting, and line breaking.
-- [ ] Replaced elements, image decoding/painting, and SVG.
-- [ ] Clipping, opacity, transforms, stacking contexts.
-- [ ] Pure-Go raster backend and JPEG/PNG encoders.
-- [ ] Screenshot API and deterministic pixel fixtures.
+- [x] Add bounded background/border/text/image rasterization, viewport and overflow clipping, and alpha compositing; advanced stacking contexts, transforms, filters, and complete border semantics remain unsupported.
+- [x] Add PNG/JPEG encoding, configurable output format and JPEG quality, and bounded image decoding.
+- [x] Add `Page.Screenshot()`, format-specific screenshot methods, and text screenshot methods requiring explicit font backends.
+- [x] Add image resource decoding/painting for supported HTML image boxes.
+- [x] Group pixel-level regression coverage in existing `raster_test.go` and display-list/layout tests.
+- [ ] Full exact-head local test/vet verification and representative end-to-end screenshot corpus.
 
-**Acceptance:** representative static pages render stable images in CGO-disabled builds. The current display list is an inspectable intermediate representation only; it does not produce pixels or screenshots.
+**Acceptance:** a bounded rendering path exists in source and has focused regression tests. Do not mark the product gate fully verified until local validation is recorded for the exact current `main` revision; CI results are ignored.
 
 ### Stage 1730 — Bottom fractional dashed/dotted border phase fixture correction
 
