@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"errors"
+	"image"
 	"strings"
 )
 
@@ -18,6 +19,8 @@ const (
 	PaintBorder PaintCommandKind = "border"
 	// PaintText emits one shaped text cluster at its measured baseline.
 	PaintText PaintCommandKind = "text"
+	// PaintImage draws a decoded image into Rect, scaling and clipping it.
+	PaintImage PaintCommandKind = "image"
 )
 
 // PaintCommand is one ordered, CSS-pixel paint operation. Rect is clipped
@@ -34,6 +37,8 @@ type PaintCommand struct {
 	Text string
 	TextStyle TextStyle
 	Baseline float64
+	Image image.Image
+	SourceRect image.Rectangle
 }
 
 // DisplayList is the deterministic, page-local sequence of paint operations
