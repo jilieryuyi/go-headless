@@ -727,6 +727,35 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 			if next < 2 || raw[next-2:next] != "*/" {
 				return false
 			}
+			// A comment cannot create the missing boundary between a known
+			// media type and a following logical operator. Keep this separate
+			// from ordinary identifier joining: e.g. col/*...*/or is "color".
+			identifierStart := i
+			for identifierStart > 0 && isCSSMediaIdentifierContinuation(raw[identifierStart-1]) {
+				identifierStart--
+			}
+			if identifierStart < i {
+				if mediaType, ok := decodeCSSIdentifier(raw[identifierStart:i]); ok && isCSSMediaType(strings.ToLower(mediaType)) {
+					operatorStart := next
+					for operatorStart < len(raw) {
+						commentEnd, anotherComment := skipCSSComment(raw, operatorStart)
+						if !anotherComment {
+							break
+						}
+						if commentEnd < 2 || raw[commentEnd-2:commentEnd] != "*/" {
+							return false
+						}
+						operatorStart = commentEnd
+					}
+					for _, operator := range []string{"and", "or"} {
+						end := operatorStart + len(operator)
+						if end <= len(raw) && strings.EqualFold(raw[operatorStart:end], operator) &&
+							(end == len(raw) || !isCSSMediaIdentifierContinuation(raw[end]) && raw[end] != '\\') {
+							return false
+						}
+					}
+				}
+			}
 			// Comments disappear but do not create whitespace. Preserve the
 			// preceding source token byte across the comment.
 			i = next - 1
