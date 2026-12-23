@@ -12744,13 +12744,24 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Add grouped percentage-channel tests for sRGB, linear sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec.2020, and XYZ D65.
 - [x] Verify 50% alpha is consistently converted to the expected 8-bit alpha value across supported color spaces.
 - [x] Keep regression coverage in the existing raster_test.go; no new test file.
+- [x] User reported the complete local Go test suite passed.
+- [x] Work directly on main; ignore all CI results.
+
+**Validation:** User-local full-suite validation passed. No remote Go tests executed.
+
+### Stage 2036 — XYZ D50 chromatic adaptation midtone regression
+
+- [x] Record user-local full-suite pass for Stage 2035.
+- [x] Add a neutral D50 XYZ midpoint test using percentage components.
+- [x] Verify Bradford D50-to-D65 adaptation and XYZ-to-linear-sRGB conversion preserve a neutral 50% gray result.
+- [x] Keep regression coverage in the existing raster_test.go; no new test file.
 - [ ] Await user-local full-suite validation.
 - [x] Work directly on main; ignore all CI results.
 
-**Validation:** Regression cases committed. No Go tests were executed remotely; user-local focused and full-suite validation pending.
+**Validation:** Regression case committed. No Go tests were executed remotely; user-local focused and full-suite validation pending.
 
 ```powershell
 git pull --ff-only origin main
-go test . -run '^TestParseRasterColorFunctionPercentComponents$' -count=1 -v
+go test . -run '^TestParseRasterXYZD50NeutralMidtone$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
