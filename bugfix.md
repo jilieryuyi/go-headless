@@ -6001,3 +6001,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Reuses the three existing zero-area pixel regression cases in `raster_test.go`.
 - **Status:** Fix committed directly to main; awaiting user-local full-suite verification.
 - **CI:** Ignored completely as requested.
+
+
+## Bugfix 2113 — Defense-in-depth for zero-area corner clips
+
+- **Symptom:** The zero-width and zero-height clip regressions were reported again after the dispatcher-level early skip.
+- **Defensive change:** Added a second guard at the start of `rasterBorderCorner`; a non-sentinel clip with either dimension equal to zero returns without rasterizing the triangle.
+- **Rationale:** The rasterizer itself now enforces the invariant, rather than depending solely on its current caller to suppress the command.
+- **Status:** Committed to `main`; user-local full-suite verification pending.
