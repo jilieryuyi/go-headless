@@ -18,6 +18,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 
 	headlessjs "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
