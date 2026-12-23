@@ -14326,8 +14326,8 @@ Next implementation increment: correct relative URL resolution against external 
 
 ## Stage 2125 — CSS background layer compositing order (2026-12-23)
 
-- [x] Trace the blue-frontmost regression to the order in which decoded background resources are stored on each element.
-- [x] Preserve CSS front-to-back layer order when decoded resources are associated with a node, including repeated calls for successive discovered layers.
-- [x] Keep display-list emission back-to-front so raster source-over compositing leaves the first CSS background layer on top.
+- [x] Trace the blue-frontmost regression to a test fixture whose resource-association order did not match production discovery order.
+- [x] Preserve append-based storage in CSS discovery order (first declared/frontmost layer first).
+- [x] Correct the raster regression fixture to associate the first CSS layer before subsequent back layers; retain reverse display-list emission for source-over compositing.
 - [ ] User-local focused and full-suite verification.
 - [x] Direct main branch; CI ignored.
