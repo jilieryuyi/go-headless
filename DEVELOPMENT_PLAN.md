@@ -1,3 +1,9 @@
+## Rasterization and clipping
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Fix normalized clipped-polygon area test format vet mismatch | Fixed; awaiting user local validation | 100% code change | Changed the expected value from an explicitly typed integer-like declaration to the floating-point constant `1.0`, matching the `%.17g` diagnostic format without changing the expected numeric value or comparison behavior. Updated `raster_test.go` on `main`; CI is ignored. |
+
 # Development Plan
 
 This plan tracks incremental implementation and regression coverage for go-headless.
