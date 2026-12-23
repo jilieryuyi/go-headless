@@ -16812,3 +16812,10 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [x] Add display-list geometry and raster-pixel regressions in the existing test file.
 - [ ] User-local full-suite verification pending.
 - [x] Direct `main`; ignore CI results.
+
+
+#### Stage 2140 follow-up — Attachment comment normalization test
+
+- [x] Assert the normalized declaration value after CSS comments are removed.
+- [x] Preserve the valid-comment grammar regression.
+- [ ] User-local full-suite verification pending.
