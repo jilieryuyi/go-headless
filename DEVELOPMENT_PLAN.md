@@ -15917,7 +15917,17 @@ Implementation progress: zero-width and zero-height clips are verified as strict
 - [x] Add a focused integer-aligned clip regression for the left-inclusive/right-exclusive X interval.
 - [x] Verify pixels outside the clip remain untouched and an interior pixel is painted.
 - [x] Reuse raster_test.go; no new test file.
+- [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: horizontal half-open clip boundaries passed user-local full-suite verification.
+
+## Stage 2256 — Verify half-open vertical clip boundaries for border-corner coverage (2026-12-24)
+
+- [x] Add an integer-aligned clip regression for the top-inclusive/bottom-exclusive Y interval.
+- [x] Verify pixels above and below the clip remain untouched while an interior pixel is painted.
+- [x] Reuse raster_test.go; no new test file.
 - [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: half-open horizontal clip boundary regression added; validation pending.
+Implementation progress: vertical half-open clip boundary regression added; validation pending.
