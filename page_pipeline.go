@@ -1651,6 +1651,16 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	for i := range rangeFields {
 		rangeFields[i] = cssViewportDeviceFeatureAlias(rangeFields[i])
 	}
+	// Resolve a reversed viewport-length range immediately. Keeping this
+	// explicit path ahead of the generic feature-family dispatch ensures a
+	// valid negative lower bound (for example, -1px < width) is compared
+	// as a signed length instead of being mistaken for an invalid feature.
+	if len(rangeFields) == 3 && isCSSViewportComparisonOperator(rangeFields[1]) &&
+		cssViewportRangeLengthFeature(rangeFields[2]) && strings.HasPrefix(rangeFields[0], "-") {
+		actual, available := cssViewportRangeLengthFeatureValue(rangeFields[2], width, height)
+		bound, valid := cssViewportRangeLength(rangeFields[0])
+		return available && valid && cssViewportCompare(bound, rangeFields[1], actual)
+	}
 	// A width/height media feature cannot be matched against a negative
 	// length bound. Reject the token before numeric conversion so sign
 	// handling cannot be lost by unit parsing or future conversion changes.
