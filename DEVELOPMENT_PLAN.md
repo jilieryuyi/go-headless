@@ -17111,6 +17111,18 @@ Implementation progress: test and documentation complete; full-suite verificatio
 - [x] Add deterministic exponent-sweep coverage from subnormal values through near-maximum finite float64 values.
 - [x] Compare each computed edge sign with the exact rational determinant and verify endpoint-reversal antisymmetry.
 - [x] Reuse `raster_test.go`; no new test file.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: test and documentation complete; full-suite verification passed.
+
+
+## Stage 2345 — Differential edge-sign testing with deterministic float bit patterns (2026-12-24)
+
+- [x] Mark Stage 2344 passed from the user's full-suite feedback.
+- [x] Generate reproducible finite float64 coordinates spanning signs, mantissas, and the full finite exponent range.
+- [x] Compare 512 edge evaluations against the exact rational determinant and verify endpoint-reversal antisymmetry.
+- [x] Reuse `raster_test.go`; no new test file or production change.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
