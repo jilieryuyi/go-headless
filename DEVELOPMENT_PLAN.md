@@ -13737,3 +13737,21 @@ go test ./... -count=1 -v -timeout 300s
 go test . -run '^(TestParseRasterHueLargeFiniteUnits|TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits)$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2089 — RGB transfer-curve primary-axis monotonicity (2026-12-23)
+
+- [x] Add grouped regression coverage for all six supported RGB color spaces.
+- [x] Exercise red, green, and blue primary axes around transfer breakpoints or low-end reference intervals.
+- [x] Assert monotonic corresponding output channels and limit adjacent jumps to one byte.
+- [x] Reuse `raster_test.go`; no production changes and no new test file.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression coverage and stage notes committed; user-local execution pending.
+
+```powershell
+git pull --ff-only origin main
+go test . -run '^TestParseRasterRGBTransferCurvePrimaryMonotonicity$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
