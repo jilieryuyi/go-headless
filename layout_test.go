@@ -18652,3 +18652,17 @@ func TestLayoutInlineImagePreservesAspectRatioForCSSWidth(t *testing.T) {
 		t.Fatalf("scaled image content box = %+v, want 40x20", img.Content)
 	}
 }
+
+
+func TestLayoutInlineImagePreservesAspectRatioForCSSHeight(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>html,body{margin:0} img{width:auto;height:20px}</style></head><body><img id="photo" src="/photo.png"></body></html>`))
+	if err != nil { t.Fatal(err) }
+	source := image.NewRGBA(image.Rect(0, 0, 80, 40))
+	doc.setImageResource(doc.QuerySelector("img").node, source)
+	boxes, err := doc.Layout(320, 200)
+	if err != nil { t.Fatal(err) }
+	img := boxes[0].Children[0].Children[0]
+	if img.Content.Width != 40 || img.Content.Height != 20 {
+		t.Fatalf("height-scaled image content box = %+v, want 40x20", img.Content)
+	}
+}
