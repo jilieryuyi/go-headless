@@ -16191,12 +16191,12 @@ Implementation progress: corrected the fixture transform after the first attempt
 ## Stage 2277 — Correct reflection after axis normalization in clipping fixtures (2026-12-24)
 
 - [x] Re-evaluate the failing Y-axis/keep-less fixture against the axis-swap transform.
-- [x] Apply the negative-side reflection to the normalized X coordinate after optional X/Y swapping.
+- [x] Reflect the selected clipping coordinate after optional X/Y swapping: X for axis 0 and Y for axis 1.
 - [x] Keep all clipping directions and existing boundary/degenerate fixtures intact.
 - [x] User confirmed full-suite verification: go test ./... -count=1 -v -timeout 300s passed.: go test ./... -count=1 -v -timeout 300s.
 - [x] Direct main; ignore all CI results.
 
-Implementation progress: the reported repeated failure was caused by the previous fix reflecting Y after the fixture had already swapped axes. The helper normalizes the selected axis into X first; therefore the keep-less reflection must always negate X. This is a test-fixture correction only.
+Implementation progress: the reported repeated failure was caused by the previous fix reflecting Y after the fixture had already swapped axes. The helper swaps coordinates only to map the canonical fixture onto the selected axis. After that swap, the selected clipping coordinate is Y for axis 1, so keep-less must reflect Y; axis 0 reflects X. This is a test-fixture correction only.
 
 ## Stage 2278 — Verify clipping order invariance under large coordinate translations (2026-12-24)
 
@@ -16209,3 +16209,13 @@ Implementation progress: the reported repeated failure was caused by the previou
 - [x] Direct main; ignore all CI results.
 
 Implementation progress: extends clipping-order and area invariance coverage from unit-scale coordinates to a large translated coordinate frame. The local-origin area calculation deliberately avoids subtracting large nearly equal shoelace products, so the test measures clipping accuracy rather than instability in its own oracle.
+
+## Stage 2279 — Correct keep-less reflection in axis-swapped clipping fixtures (2026-12-24)
+
+- [x] Re-trace the reported axis-1/keep-less failures from the actual fixture coordinate mapping.
+- [x] Reflect X for axis 0 and Y for axis 1 after the optional coordinate swap.
+- [x] Preserve all boundary, winding, and degenerate polygon assertions in raster_test.go.
+- [ ] Await user-local full-suite verification: go test ./... -count=1 -v -timeout 300s.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: the prior transform incorrectly reflected X unconditionally. For axis 1, the optional swap maps the canonical fixture's X clipping coordinate onto Y; the keep-less fixture must therefore reflect Y, not X. The production clipping algorithm is unchanged. The new large-translation/order regression from Stage 2278 remains awaiting verification as part of the full suite.
