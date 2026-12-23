@@ -14689,7 +14689,7 @@ Implementation progress: 100%; validation: pending user execution.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
 
-Implementation progress: 100%; validation: pending user execution.
+Implementation progress: 100%; validation: user-confirmed full-suite pass.
 
 
 ### Stage 2151 follow-up — Correct expected padding-box offset (2026-12-23)
@@ -14705,5 +14705,16 @@ Implementation progress: 100%; validation: pending user execution.
 - [x] Keep the regression in the existing `display_list_test.go`; no new test file and no production code change.
 - [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2153 — Verify background-repeat modes in final raster output (2026-12-23)
+
+- [x] Add a grouped document-to-display-list-to-raster regression for `repeat-x`, vertical repeat, `no-repeat`, `space`, and `round`.
+- [x] Assert painted and transparent pixel positions for each mode, covering the full CSS-to-raster path.
+- [x] Keep all cases in existing `display_list_test.go`; no new test file.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
