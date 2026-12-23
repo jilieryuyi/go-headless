@@ -17051,6 +17051,19 @@ Implementation progress: strengthens the invalid-input contract beyond single-pl
 - [x] Compare exact float64 coverage bits against applying each constraint once.
 - [x] Cover all 24 plane orders, every cyclic triangle start, and both windings.
 - [x] Reuse `raster_test.go`; no new test file or production-code change.
+- [x] User confirmed full-suite verification: `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: test and documentation complete; full-suite verification passed.
+
+
+## Stage 2340 — Reject non-finite triangle coverage coordinates (2026-12-24)
+
+- [x] Mark Stage 2339 passed from the user's full-suite feedback.
+- [x] Add grouped regression coverage for NaN, positive infinity, and negative infinity in sample X/Y coordinates.
+- [x] Exercise each triangle vertex and both coordinate axes with all three non-finite values.
+- [x] Assert non-finite samples are outside and edge determinants resolve to NaN.
+- [x] Reuse `raster_test.go`; no additional test file.
 - [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
 - [x] Direct main; ignore all CI results.
 
