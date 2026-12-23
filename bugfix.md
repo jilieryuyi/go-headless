@@ -6018,3 +6018,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change expected; this stage verifies the existing winding-normalization contract.
 - **Status:** Regression committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2115 — Degenerate triangle no-paint contract lacked coverage
+
+- **Gap:** The rasterizer returns without painting triangles whose signed area is below its degeneracy threshold, but the behavior lacked grouped pixel-level regression coverage for common degenerate forms.
+- **Coverage:** Add horizontal/vertical collinear, repeated-vertex, and near-zero-area triangles; assert the complete viewport remains transparent.
+- **Production behavior:** No change; this locks down the existing degenerate-triangle behavior.
+- **Status:** Regression committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely.
