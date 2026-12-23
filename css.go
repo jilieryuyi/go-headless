@@ -1101,6 +1101,30 @@ func validCSSPropertyValue(property, value string) bool {
 		}
 		return true
 	}
+	if property == "background-repeat" {
+		value = removeCSSComments(value)
+		layers := splitCSS(value, ',')
+		if len(layers) == 0 { return false }
+		for _, layer := range layers {
+			parts := splitCSSWhitespace(trimCSSWhitespace(layer))
+			if len(parts) == 0 || len(parts) > 2 { return false }
+			for _, part := range parts {
+				switch asciiLower(part) {
+				case "repeat", "no-repeat", "space", "round", "repeat-x", "repeat-y":
+				default: return false
+				}
+			}
+			if len(parts) == 2 {
+				// The one-token repeat-x/repeat-y aliases cannot be mixed
+				// with a second axis keyword.
+				if asciiLower(parts[0]) == "repeat-x" || asciiLower(parts[0]) == "repeat-y" ||
+					asciiLower(parts[1]) == "repeat-x" || asciiLower(parts[1]) == "repeat-y" {
+					return false
+				}
+			}
+		}
+		return true
+	}
 	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
 		return true
 	}
