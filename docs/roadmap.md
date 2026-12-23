@@ -16504,9 +16504,25 @@ Implementation: font_metrics.go, font_test.go.
 - [x] Apply legacy pair kerning to preceding cluster advances.
 - [x] Return font ascent, descent and line gap, including for empty text.
 - [x] Add regression tests in existing font_test.go.
-- [ ] Await user-local full-suite validation.
-- [ ] Implement matching outline rasterization and connect the text pipeline.
+- [ ] User reports full-suite validation passed for basic SFNT shaping.
+- [x] Implement matching outline rasterization (local validation pending).
 - [ ] Add complex shaping, GPOS/GSUB, bidi and fallback separately; current shaper is simple horizontal text only.
 - [x] Work on main; ignore CI.
 
 Implementation: font_shaper.go, font_test.go.
+
+## Milestone 3 increment — unhinted TrueType text rasterization (2026-12-23)
+
+- [x] Record user-reported full-suite pass for basic SFNT shaping.
+- [x] Add SFNTRasterizer matching SFNTShaper advances and kerning.
+- [x] Convert quadratic contours, including implied on-curve points, to bounded edges.
+- [x] Produce baseline-relative 4x4 supersampled nonzero-winding alpha masks.
+- [x] Enforce outline, image and work budgets; return errors for unsupported or invalid data.
+- [x] Add synthetic outline mask regression in existing font_test.go.
+- [ ] Await user-local full-suite validation.
+- [ ] Add broader contour, hole and end-to-end screenshot regression coverage.
+- [ ] Hinting, CFF, complex shaping and fallback remain separate tasks.
+- [x] Work on main; ignore CI.
+
+Implementation: font_raster.go, font_test.go.
+Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWithText.
