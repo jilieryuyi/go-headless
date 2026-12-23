@@ -30828,3 +30828,39 @@ func TestCSSBackgroundAttachmentValueValidation(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSBorderShorthandExpandsWidthStyleAndColor(t *testing.T) {
+	tests := []struct {
+		property string
+		value string
+		want map[string]string
+	}{
+		{
+			property: "border",
+			value: "2px solid red",
+			want: map[string]string{
+				"border-top-width": "2px", "border-right-width": "2px", "border-bottom-width": "2px", "border-left-width": "2px",
+				"border-top-style": "solid", "border-right-style": "solid", "border-bottom-style": "solid", "border-left-style": "solid",
+				"border-top-color": "red", "border-right-color": "red", "border-bottom-color": "red", "border-left-color": "red",
+			},
+		},
+		{
+			property: "border-top",
+			value: "3px dashed blue",
+			want: map[string]string{"border-top-width": "3px", "border-top-style": "dashed", "border-top-color": "blue"},
+		},
+	}
+	for _, test := range tests {
+		got := expandCSSDeclaration(test.property, test.value)
+		if len(got) != len(test.want) {
+			t.Errorf("%s:%s expanded to %#v, want %#v", test.property, test.value, got, test.want)
+			continue
+		}
+		for property, want := range test.want {
+			if got[property] != want {
+				t.Errorf("%s:%s %s = %q, want %q", test.property, test.value, property, got[property], want)
+			}
+		}
+	}
+}
