@@ -322,13 +322,30 @@ func appendLayoutPaintCommandsInternal(list *DisplayList, box *LayoutBox, rules 
 	childClip := inheritedClip
 	overflowX, overflowY := computedOverflowAxes(style)
 	if overflowX != "visible" || overflowY != "visible" {
+		// Overflow clips are axis-specific. Use the viewport extent for an
+		// axis whose computed overflow remains visible; rasterization already
+		// bounds all paint to that viewport. This avoids accidentally clipping
+		// vertical descendants for overflow-x, or horizontal descendants for
+		// overflow-y.
+		axisClip := Rect{
+			X: list.Viewport.X, Y: list.Viewport.Y,
+			Width: list.Viewport.Width, Height: list.Viewport.Height,
+		}
+		if overflowX != "visible" {
+			axisClip.X = paddingBox.X
+			axisClip.Width = paddingBox.Width
+		}
+		if overflowY != "visible" {
+			axisClip.Y = paddingBox.Y
+			axisClip.Height = paddingBox.Height
+		}
 		if childClip.Width > 0 && childClip.Height > 0 {
-			childClip = intersectPaintClip(childClip, paddingBox)
-			if childClip.Width <= 0 || childClip.Height <= 0 {
-				return
-			}
+			childClip = intersectPaintClip(childClip, axisClip)
 		} else {
-			childClip = paddingBox
+			childClip = axisClip
+		}
+		if childClip.Width <= 0 || childClip.Height <= 0 {
+			return
 		}
 	}
 
