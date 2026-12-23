@@ -15631,6 +15631,16 @@ Stage 1590 follow-up: hardened both test synchronization signals with sync.Once.
 | Match portrait for height greater than or equal to width | Implemented; local verification pending | 100% implementation | Square viewports are portrait. |
 | Match landscape only for width greater than height | Implemented; local verification pending | 100% implementation | Follows Media Queries Level 4. |
 | Cover square, portrait, and landscape viewports | Implemented; local verification pending | 100% implementation | Reuses existing viewport media test table. |
-| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | A test expectation correction is recorded in Stage 1759; CI ignored. |
 
 - [Stage 1758 record](development/1758-css-media-orientation-square-viewport.md)
+
+### Stage 1759 — Correct single-number aspect-ratio range expectation
+
+| Item | Status | Progress | Notes |
+|---|---|---:|---|
+| Correct `(aspect-ratio >= 1)` expectation at 800×600 | Fixed | 100% implementation | 800/600 is 1.333…, so the comparison is true. |
+| Leave production comparison logic unchanged | Confirmed | 100% implementation | Failure was in the test's expected value. |
+| Verify focused regression and full local suite | Awaiting user output | 0% validation | Commands recorded in `DEVELOPMENT_PLAN.md`; CI ignored. |
+
+- [Stage 1759 record](development/1759-fix-aspect-ratio-range-test-expectation.md)
