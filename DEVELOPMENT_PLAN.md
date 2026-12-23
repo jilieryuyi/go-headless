@@ -13687,3 +13687,19 @@ git pull --ff-only origin main
 go test . -run '^TestParseRasterPerceptualGamutBoundaryContinuity$' -count=1 -v
 go test ./... -count=1 -v -timeout 300s
 ```
+
+
+### Stage 2086 — Large finite hue-unit normalization (2026-12-23)
+
+- [x] Add grouped tests for very large finite degree, gradian, radian, and turn hue values.
+- [x] Verify LCH and OKLCH parse equivalence with their normalized degree values.
+- [x] Reuse `raster_test.go`; no new test file and no production-code change was needed because hue values are already reduced before unit conversion.
+- [ ] Await user-local focused and full-suite Go test verification.
+- [x] Work directly on `main`; ignore all CI results.
+
+**Validation:** Regression tests committed; local execution pending.
+
+```powershell
+go test . -run '^(TestParseRasterHueLargeFiniteUnits|TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits)$' -count=1 -v
+go test ./... -count=1 -v -timeout 300s
+```
