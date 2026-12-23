@@ -8356,7 +8356,7 @@ go test ./... -count=1 -v -timeout 300s
 - [x] Model the current raster output as sRGB-only: `srgb` matches; wider `p3` and `rec2020` capabilities do not.
 - [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
 - [x] Cover case-insensitive values, direct matching, media-query integration, and feature-level `not` in the existing `page_pipeline_test.go`.
-- [ ] Await user-local focused and full-suite verification.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed (2026-12-23).
 - Limitation: no wide-gamut rendering or configurable output color profile is implemented; this feature reports only the renderer's current sRGB output capability.
 - Direct `main`; ignore all CI results.
 
@@ -8364,5 +8364,24 @@ PowerShell verification:
 
 ```powershell
 go test . -run '^(TestCSSViewportColorGamutMediaFeature|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
+go test ./... -count=1 -v -timeout 300s
+```
+
+
+### Stage 1776 — CSS dynamic-range media features (2026-12-23)
+
+- [x] Record Stage 1775 complete after the user's reported full-suite pass.
+- [x] Recognize `dynamic-range` and `video-dynamic-range` with the discrete values `standard` and `high`.
+- [x] Report `standard` for both features because the renderer currently has no HDR display or video presentation path.
+- [x] Reject unsupported values, boolean context, range aliases, and comparison syntax.
+- [x] Cover case-insensitive matching, direct feature evaluation, stylesheet media integration, and feature-level `not` in the existing `page_pipeline_test.go`.
+- [ ] Await user-local focused and full-suite verification.
+- Limitation: HDR rasterization, HDR video decoding/presentation, and configurable output transfer functions are not implemented.
+- Direct `main`; ignore all CI results.
+
+PowerShell verification:
+
+```powershell
+go test . -run '^(TestCSSViewportDynamicRangeMediaFeatures|TestStylesheetMediaAppliesForViewport)$' -count=50 -v -timeout 180s
 go test ./... -count=1 -v -timeout 300s
 ```
