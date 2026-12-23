@@ -949,6 +949,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if body == "resolution" {
 		return true // One output pixel per CSS pixel (1dppx).
 	}
+	if actual, ok := cssViewportDisplayFeatureValue(body); ok {
+		return actual > 0
+	}
 	if name, value, ok := strings.Cut(body, ":"); ok {
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
 		switch name {
@@ -1002,6 +1005,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 			bound, valid := cssViewportInteger(fields[0])
 			return valid && cssViewportCompare(bound, fields[1], actual)
 		}
+		if actual, ok := cssViewportDisplayFeatureValue(fields[0]); ok {
+			_, valid := cssViewportInteger(fields[2])
+			return valid
+		}
+		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			_, valid := cssViewportInteger(fields[0])
+			return valid
+		}
 		if fields[0] == "resolution" || fields[2] == "resolution" {
 			bound := fields[2]
 			if fields[2] == "resolution" { bound = fields[0] }
@@ -1016,6 +1027,15 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		if feature != "width" && feature != "height" { return false }
 		_, valid := cssViewportLength(bound)
 		return valid && ((feature == "width" && width > 0) || (feature == "height" && height > 0))
+	}
+	if len(fields) == 5 {
+		if _, ok := cssViewportDisplayFeatureValue(fields[2]); ok {
+			_, lowerOK := cssViewportInteger(fields[0])
+			_, upperOK := cssViewportInteger(fields[4])
+			return lowerOK && upperOK &&
+				isCSSViewportComparisonOperator(fields[1]) &&
+				isCSSViewportComparisonOperator(fields[3])
+		}
 	}
 	if len(fields) == 5 && fields[2] == "aspect-ratio" {
 		if !isCSSViewportComparisonOperator(fields[1]) || !isCSSViewportComparisonOperator(fields[3]) { return false }
