@@ -629,3 +629,15 @@ func TestParseRasterModernMissingComponents(t *testing.T) {
 		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
 	}
 }
+
+func TestParseRasterLegacyEmptyAlpha(t *testing.T) {
+	for _, input := range []string{"rgba(1, 2, 3,)", "rgba(1, 2, 3,  )", "hsla(120, 50%, 50%,)", "hsla(120, 50%, 50%,  )"} {
+		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+	}
+	for _, tc := range []struct{ input string; want color.RGBA }{
+		{"rgba(1, 2, 3, 0)", color.RGBA{R:1,G:2,B:3}},
+		{"hsla(120, 100%, 50%, 0)", color.RGBA{G:255}},
+	} {
+		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+	}
+}
