@@ -16765,3 +16765,12 @@ Use SFNTShaper and SFNTRasterizer with the same FontContainer in ScreenshotPNGWi
 - [ ] User-local full-suite verification pending.
 - [x] CI ignored completely.
 
+
+
+### Stage 2136 — Zero-sized CSS background image handling
+
+- [x] Preserve valid zero dimensions from `background-size` instead of substituting intrinsic dimensions.
+- [x] Omit zero-area background image paint commands while retaining normal intrinsic fallback for invalid negative dimensions.
+- [x] Keep parser and display-list regressions grouped in `display_list_test.go`.
+- [ ] User-local focused and full-suite verification pending.
+- [x] Direct `main`; ignore CI results.
