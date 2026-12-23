@@ -5875,3 +5875,20 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Add offset regressions for `center left`, `center right`, `bottom center`, and `top center` to the existing `display_list_test.go`; no new test file.
 - **Status:** Renderer correction and regression cases committed directly to `main`; awaiting user-local full-suite verification.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2099 — Update parent/child paint-order expectations for corner commands
+
+- **Failure:** `TestDocumentDisplayListBuildsParentBeforeChildPaintOrder` expected seven commands and indexed the child immediately after the parent's background and four border strips. Four-sided solid borders now also emit eight triangular corner-join commands, so the parent correctly contributes thirteen commands before its child.
+- **Fix:** Update the existing grouped display-list regression to assert the full parent command group (background, four straight strips, eight corners) precedes the child's background and border. No production paint-order change is needed.
+- **Coverage:** Reuse `display_list_test.go`; no new test file.
+- **Status:** Test and plan updates committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
+
+## Bugfix 2100 — Compare asymmetric left corner against CSS purple
+
+- **Failure:** `TestDocumentDisplayListRasterizesAsymmetricSolidBorderCornerTransitions` sampled opaque CSS purple `#800080` (RGBA 128,0,128,255) but asserted that red must be greater than blue. That predicate rejects the correct purple color because its red and blue channels are equal.
+- **Fix:** Compare the sampled pixel with the exact opaque purple RGBA value. Keep the top-corner red check unchanged; no rasterizer production change is warranted.
+- **Coverage:** Reuse the existing `display_list_test.go`; no new test file.
+- **Status:** Test and plan updates committed directly to `main`; awaiting user-local full-suite verification.
+- **CI:** Ignored completely as requested.
