@@ -16715,3 +16715,16 @@ Implementation progress: adds a complementary area-conservation invariant for ex
 - [x] Direct main; ignore all CI results.
 
 Root cause: the failing case clips a 2-by-2 square while retaining the entire polygon. Its geometric area is 4, but `rasterExactClippedPolygonArea` returns normalized coverage capped at 1. The test incorrectly expected raw area 4. The expected value is corrected to 1; no production algorithm change is warranted. Stage 2314 remains pending full-suite confirmation because the reported run failed.
+
+
+## Stage 2316 — Verify area conservation across the 0.5 binade boundary (2026-12-24)
+
+- [x] Add adjacent left/right clipping partitions immediately above and below 0.5.
+- [x] Use representable two-ULP intervals and split at the representable midpoint.
+- [x] Verify each half's exact area and that the partition sum equals the whole.
+- [x] Check both polygon winding directions.
+- [x] Reuse the existing `raster_test.go`; no production change or new test file.
+- [ ] Await user-local verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] Direct main; ignore all CI results.
+
+Implementation progress: adds a precision-focused area-conservation regression around the floating-point binade boundary. The test covers both sides of 0.5, where adjacent representable values have different spacing, and confirms that splitting a two-ULP square at its representable midpoint preserves each half's area and the total in either winding direction. Stages 2314 and 2315 remain pending user-local full-suite verification.
