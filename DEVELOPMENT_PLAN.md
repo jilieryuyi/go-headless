@@ -14493,3 +14493,13 @@ Implementation progress: 100%; validation: user-confirmed full-suite pass.
 - [x] Work directly on `main`; ignore all CI results.
 
 Implementation progress: 100%; validation: pending user execution.
+
+
+## Stage 2140 follow-up — Align attachment comment test with CSS declaration normalization (2026-12-23)
+
+- [x] Correct the regression assertion to expect CSS comments to be removed during declaration parsing.
+- [x] Keep validation coverage for comments within comma-separated `background-attachment` values.
+- [ ] Await user-local full-suite verification: `go test ./... -count=1 -v -timeout 300s`.
+- [x] No production parser behavior changed; direct `main`; ignore all CI results.
+
+Implementation progress: 100%; validation: pending user execution.
