@@ -2370,3 +2370,57 @@ func TestParseRasterRGBTransferCurvePrimaryMonotonicity(t *testing.T) {
 		})
 	}
 }
+
+// TestParseRasterRGBColorSpacesChromaticReferenceSamples verifies mixed-channel
+// reference conversions across supported RGB spaces. These samples exercise
+// matrix channel mixing and output-gamut clipping, complementing neutral-axis
+// and transfer-curve tests.
+func TestParseRasterRGBColorSpacesChromaticReferenceSamples(t *testing.T) {
+	type sample struct {
+		name  string
+		input string
+		want  color.RGBA
+	}
+	cases := []struct {
+		space   string
+		samples []sample
+	}{
+		{space: "srgb", samples: []sample{
+			{name: "mixed", input: "color(srgb 0.25 0.5 0.75)", want: color.RGBA{R: 64, G: 128, B: 191, A: 255}},
+		}},
+		{space: "srgb-linear", samples: []sample{
+			{name: "mixed", input: "color(srgb-linear 0.25 0.5 0.75)", want: color.RGBA{R: 137, G: 188, B: 225, A: 255}},
+		}},
+		{space: "display-p3", samples: []sample{
+			{name: "mixed", input: "color(display-p3 0.25 0.5 0.75)", want: color.RGBA{R: 32, G: 129, B: 197, A: 255}},
+			{name: "warm", input: "color(display-p3 0.8 0.2 0.4)", want: color.RGBA{R: 222, G: 24, B: 101, A: 255}},
+		}},
+		{space: "a98-rgb", samples: []sample{
+			{name: "mixed", input: "color(a98-rgb 0.25 0.5 0.75)", want: color.RGBA{G: 129, B: 198, A: 255}},
+			{name: "warm", input: "color(a98-rgb 0.8 0.2 0.4)", want: color.RGBA{R: 237, G: 48, B: 96, A: 255}},
+		}},
+		{space: "prophoto-rgb", samples: []sample{
+			{name: "mixed", input: "color(prophoto-rgb 0.25 0.5 0.75)", want: color.RGBA{G: 156, B: 210, A: 255}},
+			{name: "warm", input: "color(prophoto-rgb 0.8 0.2 0.4)", want: color.RGBA{R: 255, B: 126, A: 255}},
+		}},
+		{space: "rec2020", samples: []sample{
+			{name: "mixed", input: "color(rec2020 0.25 0.5 0.75)", want: color.RGBA{G: 144, B: 204, A: 255}},
+			{name: "warm", input: "color(rec2020 0.8 0.2 0.4)", want: color.RGBA{R: 255, B: 117, A: 255}},
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.space, func(t *testing.T) {
+			for _, sample := range tc.samples {
+				t.Run(sample.name, func(t *testing.T) {
+					got, err := parseRasterColor(sample.input)
+					if err != nil {
+						t.Fatalf("parseRasterColor(%q): %v", sample.input, err)
+					}
+					if got != sample.want {
+						t.Fatalf("parseRasterColor(%q) = %#v, want %#v", sample.input, got, sample.want)
+					}
+				})
+			}
+		})
+	}
+}
