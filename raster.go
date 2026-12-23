@@ -122,16 +122,46 @@ func rasterBorderCorner(dst *image.RGBA, command PaintCommand, bounds image.Rect
 	if area < 0 {
 		b, c = c, b
 	}
-	source := &image.Uniform{C: premultipliedRasterColor(col)}
+	sourceColor := premultipliedRasterColor(col)
+	fractional := a.X != math.Trunc(a.X) || a.Y != math.Trunc(a.Y) ||
+		b.X != math.Trunc(b.X) || b.Y != math.Trunc(b.Y) ||
+		c.X != math.Trunc(c.X) || c.Y != math.Trunc(c.Y)
+	const samplesPerAxis = 4
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			px, py := float64(x)+0.5, float64(y)+0.5
-			if rasterTriangleContainsTopLeft(a, b, c, px, py) {
-				draw.Draw(dst, image.Rect(x, y, x+1, y+1), source, image.Point{}, draw.Over)
+			coverage := 0
+			if fractional {
+				for sy := 0; sy < samplesPerAxis; sy++ {
+					for sx := 0; sx < samplesPerAxis; sx++ {
+						px := float64(x) + (float64(sx)+0.5)/samplesPerAxis
+						py := float64(y) + (float64(sy)+0.5)/samplesPerAxis
+						if rasterTriangleContainsTopLeft(a, b, c, px, py) {
+							coverage++
+						}
+					}
+				}
+			} else if rasterTriangleContainsTopLeft(a, b, c, float64(x)+0.5, float64(y)+0.5) {
+				coverage = samplesPerAxis * samplesPerAxis
 			}
+			if coverage == 0 {
+				continue
+			}
+			covered := scalePremultipliedRasterColor(sourceColor, coverage, samplesPerAxis*samplesPerAxis)
+			draw.Draw(dst, image.Rect(x, y, x+1, y+1), &image.Uniform{C: covered}, image.Point{}, draw.Over)
 		}
 	}
 	return nil
+}
+
+// scalePremultipliedRasterColor applies geometric coverage to an already
+// premultiplied source color, preserving correct source-over compositing.
+func scalePremultipliedRasterColor(source color.RGBA, numerator, denominator int) color.RGBA {
+	scale := func(channel uint8) uint8 {
+		return uint8((int(channel)*numerator + denominator/2) / denominator)
+	}
+	return color.RGBA{
+		R: scale(source.R), G: scale(source.G), B: scale(source.B), A: scale(source.A),
+	}
 }
 
 // rasterTriangleEdge returns the signed edge function for point p relative to
