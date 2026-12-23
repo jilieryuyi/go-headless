@@ -13713,6 +13713,12 @@ func TestCSSViewportMediaFeatureThresholdBoundaries(t *testing.T) {
 		{name: "range inclusive lower bound", query: "(width >= 1280px)", width: 1280, height: 800, want: true},
 		{name: "range exclusive lower bound", query: "(1280px < width)", width: 1280, height: 800, want: false},
 		{name: "range between adjacent bounds", query: "(1279px < width < 1281px)", width: 1280, height: 800, want: true},
+
+		{name: "uppercase feature name", query: "(MIN-WIDTH: 1280px)", width: 1280, height: 800, want: true},
+		{name: "mixed-case feature name", query: "(Min-Width: 1280px)", width: 1280, height: 800, want: true},
+		{name: "uppercase range feature name", query: "(WIDTH >= 1280px)", width: 1280, height: 800, want: true},
+		{name: "uppercase orientation keyword", query: "(orientation: LANDSCAPE)", width: 1280, height: 800, want: true},
+		{name: "mixed-case orientation keyword", query: "(Orientation: Portrait)", width: 800, height: 1280, want: true},
 		{name: "landscape includes square viewport", query: "(orientation: landscape)", width: 800, height: 800, want: true},
 		{name: "portrait excludes square viewport", query: "(orientation: portrait)", width: 800, height: 800, want: false},
 		{name: "zero viewport fails width feature closed", query: "(min-width: 1px)", width: 0, height: 800, want: false},
