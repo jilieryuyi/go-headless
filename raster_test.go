@@ -14840,3 +14840,63 @@ func TestRasterTopLeftNegativeTwentyOneFourthsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
+
+
+// TestRasterTopLeftNegativeTwentyTwoFifthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-22/5 shared edge
+// for subnormal samples and all signed-zero representations at the origin.
+func TestRasterTopLeftNegativeTwentyTwoFifthsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
+	}
+	first := [3]PaintPoint{
+		{X: -5, Y: 22}, {X: 5, Y: -22}, {X: 5, Y: 22},
+	}
+	second := [3]PaintPoint{
+		{X: 5, Y: -22}, {X: -5, Y: 22}, {X: -5, Y: -22},
+	}
+	tiny := math.SmallestNonzeroFloat64
+	samples := make([]PaintPoint, 0, 10)
+	for step := -3; step <= 3; step++ {
+		if step == 0 {
+			for mask := 0; mask < 4; mask++ {
+				x, y := 0.0, 0.0
+				if mask&1 != 0 { x = math.Copysign(0, -1) }
+				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				samples = append(samples, PaintPoint{X: x, Y: y})
+			}
+			continue
+		}
+		// x=5k and y=-22k are exact integer multiples of the least subnormal.
+		samples = append(samples, PaintPoint{
+			X: float64(5*step) * tiny,
+			Y: float64(-22*step) * tiny,
+		})
+	}
+	for sampleIndex, sample := range samples {
+		t.Run(fmt.Sprintf("negative-twenty-two-fifths-subnormal-sample-%02d", sampleIndex), func(t *testing.T) {
+			for firstPermutation, firstOrder := range permutations {
+				for secondPermutation, secondOrder := range permutations {
+					triangles := [2][3]PaintPoint{first, second}
+					orders := [2][3]int{firstOrder, secondOrder}
+					owners := 0
+					for triangleIndex := 0; triangleIndex < len(triangles); triangleIndex++ {
+						triangle := triangles[triangleIndex]
+						order := orders[triangleIndex]
+						a, b, c := triangle[order[0]], triangle[order[1]], triangle[order[2]]
+						orientation := rasterTriangleEdge(a, b, c.X, c.Y)
+						if orientation == 0 || math.IsNaN(orientation) {
+							t.Fatalf("degenerate negative-twenty-two-fifths fixture: %+v", triangle)
+						}
+						if orientation < 0 { b, c = c, b }
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+					}
+					if owners != 1 {
+						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
+							sampleIndex, sample.X, sample.Y, firstPermutation, secondPermutation, owners)
+					}
+				}
+			}
+		})
+	}
+}
