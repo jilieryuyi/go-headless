@@ -6035,3 +6035,21 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
 
 **Progress:** 75%. Static inspection supports correct delimiter handling across strings, escapes, and nested selector blocks, including malformed-boundary rejection. The reported command stops at package compilation; local checkout reconciliation and executable focused/full-suite validation remain pending.
+
+
+## Stage 2867 — :has() escaped parentheses and quoted delimiters (2026-12-24)
+
+- [x] Locate `TestCSSHasEscapedParenthesesAndQuotedDelimiters` in the existing `css_test.go`, adjacent to the related escaped-comma and escaped-quote regression cases.
+- [x] Verify hexadecimal escapes `\\29 ` and `\\28 ` represent literal `)` and `(` in identifiers; their terminator whitespace must be consumed as part of the escape rather than treated as a combinator.
+- [x] Verify literal `)` and `(` inside quoted attribute values do not close or open surrounding functional selector blocks.
+- [x] Trace `consumeCSSEscape` and `tokenizeCSSSelector`: escaped delimiters are consumed atomically; quoted strings remain opaque; typed `()` / `[]` nesting is validated before tokens are accepted.
+- [x] Trace `findCSSFunctionEnd`: escaped bytes and quoted-string contents are skipped while a typed delimiter stack locates the actual function-closing parenthesis.
+- [x] Trace `normalizeCSSCompound`: nested `:is()` / `:where()` arguments are parsed and serialized; identifier escapes are decoded then re-encoded through `encodeCSSSelectorName` / `serializeCSSSelectorPart` so literal parentheses remain escaped and reparsable.
+- [x] Verify the regression also checks serialization round-trip and rejects missing functional closing delimiters / malformed quoted attribute strings.
+- [x] Confirm the supplied command fails during package compilation at `javascript.go:459:9` and `:498:5`; the target test does not execute.
+- [x] Recheck remote `main` `javascript.go`: owner creation binds `ownerErr`, and the subsequent `err` declarations are local to their `if` initializers. The supplied local compiler diagnostics remain inconsistent with the remote source.
+- [ ] Reconcile the local test-runner checkout with remote `main`, preserving local changes; capture branch, HEAD, worktree status, and local `javascript.go` lines 440–510.
+- [ ] Run this test with escaped-comma, escaped-quote, nested functional-selector, and malformed-delimiter regressions.
+- [ ] After focused tests pass, run `go test ./... -json -timeout=300s` locally. Ignore all CI results.
+
+**Progress:** 75%. Static inspection supports escape-aware delimiter handling, quote scoping, serialization round-trip, and malformed-boundary rejection. The reported run is blocked before test execution by a package compile error; local checkout reconciliation and executable focused/full-suite validation remain pending.
