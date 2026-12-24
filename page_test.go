@@ -15891,6 +15891,11 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	if child.parserSession != nil || child.runtimeCancel != nil {
 		t.Fatal("detached child frame retained its parser Runtime")
 	}
+	select {
+	case <-secondOwnerDone:
+	default:
+		t.Fatal("detaching the child Frame did not stop its Runtime owner")
+	}
 }
 
 
