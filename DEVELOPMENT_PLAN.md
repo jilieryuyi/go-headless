@@ -6324,3 +6324,18 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Execute the full local Go test suite after focused tests pass. Ignore all CI results.
 
 **Progress:** 70%. Static tracing shows the parser deliberately separates forgiving `:is()` / `:where()` lists from unforgiving `:not()` lists, and the supplied regression exercises those boundaries. The reported command fails during package compilation, before this test runs; no production change is justified without an executed failing assertion.
+
+
+## Stage 2886 — :has() mixed-region selector-list order and namespaces (2026-12-24)
+
+- [x] Locate `TestCSSHasMixedRegionSelectorListOrder` in the existing `css_test.go`; it builds a compact tree with HTML and SVG namespace candidates.
+- [x] Trace the stylesheet `@namespace svg "urn:svg"` prelude in `parseCSS`; confirm the prefix binding is copied onto each outer selector before matching.
+- [x] Trace `:has()` matching in `matchesCSSCompoundWithNamespaces`; confirm the namespace map and default namespace are copied onto every parsed relative branch.
+- [x] Trace the child branch `> .child` and general-sibling descendant branch `~ .wrapper svg|rect` through `matchesCSSRelativeSelector`; verify child ancestry and sibling backtracking are checked against the same anchor.
+- [x] Verify `matchesCSSHas` traverses descendant and sibling candidate regions independently of selector-list order, and that namespace-qualified `svg|rect` matching rejects the HTML-namespace negative fixture.
+- [x] Verify the four rules cover both branch orders and both placements of the missing child branch, while preserving the valid sibling-region branch.
+- [ ] Synchronize the external runner to the exact current `main` commit; its `javascript.go` undefined-`err` diagnostics still disagree with current source.
+- [ ] Execute this focused regression locally, then run related mixed-region and namespace regressions.
+- [ ] Run the full local Go suite after focused tests pass. Ignore all CI results.
+
+**Progress:** 70%. Static tracing confirms namespace bindings propagate from the stylesheet rule into each `:has()` relative branch, and matching tests each candidate region against the same anchor. The supplied command fails at package compilation, so no runtime conclusion can be drawn from this report; no speculative production change was made.
