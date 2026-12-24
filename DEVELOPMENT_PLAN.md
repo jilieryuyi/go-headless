@@ -6533,3 +6533,23 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. Test intent and expected cascade/specificity behavior are statically verified. Execution remains blocked by repeated compiler diagnostics that contradict the current source snapshot. No production code changed.
 
 **Source snapshot:** `main` HEAD `d66f06a9a4f658458e8d5f07ce9f8f42c6da76f6`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+## Stage 2897 — Triage sibling-relation :not(:where()) specificity report (2026-12-25)
+
+- [x] Locate `TestCSSHasNotWhereSpecificityAcrossSiblingRelations` in `css_test.go` (around line 25244); retain related CSS coverage in this existing test file.
+- [x] Inspect adjacent-sibling (`+`) and subsequent-sibling (`~`) relative selector cases, including the intervening sibling required by the latter.
+- [x] Verify positive matching, rejection of blocked-class and blocked-ID siblings, and expected specificity `{classes: 1, types: 2}`.
+- [x] Verify cascade assertion protects the anchor's ID rule from specificity leakage through nested `:where()`.
+- [x] Verify serialization round-trip preserves sibling matching and specificity.
+- [x] Confirm current `main` HEAD is `16109b160a647dd480995bd72b03d31fad1c48b8`.
+- [x] Re-check `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`: line 459 is a comment and line 498 is the bridge close guard; neither contains the reported undefined-`err` references.
+- [x] Classify the supplied log as package compilation failure before the named test starts; no assertion result is available.
+- [x] Make no speculative production edits and add no extra test file.
+- [ ] Synchronize runner to exact `main` commit `16109b160a647dd480995bd72b03d31fad1c48b8`; capture `git rev-parse HEAD` and inspect `javascript.go` lines 450–505.
+- [ ] Run `go test -count=1 -run=^TestCSSHasNotWhereSpecificityAcrossSiblingRelations$ -v -parallel=1 -timeout=1m0s .` on the synchronized checkout.
+- [ ] If the focused test executes, run the direct-child counterpart and adjacent nested `:has()` specificity regressions.
+- [ ] Run the full local Go suite after focused regressions pass. Ignore CI results.
+
+**Progress:** 60%. Static inspection of both sibling combinator paths and their expected matching/specificity/cascade behavior is complete. Execution remains blocked by repeated compiler errors inconsistent with the checked-in source snapshot. No production code changed.
+
+**Source snapshot:** `main` HEAD `16109b160a647dd480995bd72b03d31fad1c48b8`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
