@@ -6589,3 +6589,22 @@ Implementation progress: 100% test implementation and validation. The regression
 **Progress:** 60%. The named test's intent and all four region assertions are statically verified, and the current checked-in JavaScript source does not contain the reported undefined-`err` references at the cited lines. Runtime validation is still blocked by a stale or mismatched external checkout; GitHub source inspection cannot execute Go tests. No production code changed.
 
 **Source snapshot:** current `main` HEAD `22ec210bbc64d9917c75bc063012766296859ca3`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `css_test.go` blob `b40e79fd1c450b9efc9357c2ac27d663f2dbe6d3`.
+
+
+## Stage 2900 — Triage parser-blocking fetch failures with concurrent async script completions (2026-12-25)
+
+- [x] Confirm current `main` HEAD is `717f09d09e8e22e6658c3de44f0cec1ae6098967`; the three reported failures correspond to the existing parser-pipeline regression group in `page_pipeline_test.go` (around lines 10810–11117), not the CSS selector tests.
+- [x] Inspect `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch`: async external script fetch completes while a slower parser-blocking fetch is pending; the async script must execute before the blocking script and DOMContentLoaded.
+- [x] Inspect the HTTP-failure and execution-failure companions: recoverable async failures must dispatch the script `error` event, and listener-created microtasks must be checkpointed before the parser-blocking script proceeds.
+- [x] Trace async worker completion ownership in `startAsyncScriptResourceFetches`: workers fetch only, then enqueue a bounded `pageRuntimeHostCompletion`; owner-thread apply/discard publishes the result to the navigation coordinator.
+- [x] Trace Runtime shutdown: `browserEventLoop.close` is called only by the parser session Runtime-owner cleanup handler; `pageRuntimeOwner.close` is reached through candidate/session retirement. The supplied logs therefore indicate premature owner retirement or a shutdown race, not a standalone CSS failure.
+- [x] Inspect scheduler checkpoints in `executeDocumentScripts`, including `fetchRequiredAndPump`, `processAsyncCompletion`, and script task enqueue. The three reported symptoms converge on a closed parser-session event loop / Runtime owner while required parser-blocking work is still expected to proceed.
+- [ ] Determine the exact shutdown initiator for these direct-execution test cases; trace candidate cleanup, navigation cancellation, Page.Close, and owner completion/discard ordering under the failing schedule. Do not infer a cause from the terminal error alone.
+- [ ] Add a focused regression in the existing `page_pipeline_test.go` group that asserts the parser session owner and event loop remain live while an async completion is applied during a blocked required fetch; avoid a new test file.
+- [ ] Fix the lifecycle/coordination defect at its ownership boundary. Preserve cancellation semantics: genuine navigation cancellation must still retire the candidate Runtime, while an async completion must not close the shared parser session.
+- [ ] Run the three named focused tests repeatedly (including `-count=20` where practical), then adjacent async completion/error/microtask tests in `page_pipeline_test.go`.
+- [ ] Run `go test ./... -json -timeout=300s` locally and inspect all failures; ignore all CI results.
+
+**Progress:** 45%. The failure cluster and relevant ownership/scheduling path are mapped. Static inspection shows that the event loop is closed by Runtime-owner cleanup, while async fetch workers publish through owner completions; however, the exact path that retires the owner in the reported direct-execution tests is not yet proven. No speculative production edit has been made. Full-suite timeout is recorded as a separate validation symptom, not assumed to be the cause of the three focused failures.
+
+**Source snapshot:** `main` HEAD `717f09d09e8e22e6658c3de44f0cec1ae6098967`; `javascript.go` blob `8a03267314664028250fc2375842e810e8cc9ac9`; `runtime_owner.go` blob `bfd1552117949a6a3a3da424ec9d666077116842`; `page_pipeline.go` blob `c122bdb0dfae308b40490de24564e14c9222638c`; `page_pipeline_test.go` blob `8bc05b80a1477eb0d02d4b7f166223b62116c4e1`.
