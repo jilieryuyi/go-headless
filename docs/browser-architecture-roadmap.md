@@ -12,9 +12,9 @@ A usable browser framework must own the full lifecycle from browser creation thr
 
 | Subsystem | Existing implementation | Main architectural gaps | Status |
 |---|---|---|---|
-| Browser runtime | `Browser`, options, shared HTTP client, page registry, `BrowserContext` page ownership and context shutdown | Per-context cookie/storage/permission/network isolation, service registry | Framework foundation in progress |
+| Browser runtime | `Browser`, options, shared HTTP transport, page registry, `BrowserContext` ownership and deterministic close; per-context HTTP client/cookie jar; context origin-keyed local storage; per-page session storage | Permissions, complete context policy/service registry, broader lifecycle contract | Framework foundation in progress |
 | Page / navigation | Page lifecycle, HTTP(S), cancellation/supersession, candidate commit, callbacks, stable main-frame handle, per-Page navigation controller, Frame parent/child tree, parsed iframe owner-element association | Dynamic iframe mutation synchronization, independent child documents/resource loading/script realms/navigation, navigation policy, history and richer lifecycle events | Partial foundation |
-| Network / resources | bounded shared resource loader, redirects, byte budgets, CSS imports, scripts and image discovery | cache, cookie jar policy, fetch priorities, full resource types, service workers | Partial |
+| Network / resources | bounded HTTP resource loader, redirects, cancellation, response snapshots, per-resource/navigation byte budgets, document/stylesheets/CSS imports/classic scripts/images | cache, complete request policy/priorities, font/media/module graph loading, service workers | Partial |
 | HTML / DOM | HTML5 parser, Document/Element, traversal, mutations, selectors | engine-owned Node contract, broad DOM APIs, ranges, observers, forms and shadow DOM | Partial |
 | JavaScript | embedded pure-Go ECMAScript runtime, persistent page realm, Eval, initial DOM bridge | standards-complete host environment, event loop integration, modules, workers and timers | Partial |
 | CSS | parser, selector matching, cascade, media subset, computed style | complete syntax/recovery, selector breadth, CSSOM, custom properties, cascade layers and values | Partial |
@@ -23,11 +23,11 @@ A usable browser framework must own the full lifecycle from browser creation thr
 | Font / text | shaping interfaces, text runs/line construction, glyph raster backend interfaces | bundled/default font backend, bidi, script shaping integration, font loading/fallback | Partial |
 | Browser APIs | initial Window/Document/Element bridge and storage/runtime primitives in JS engine | coherent Web IDL bindings, events, Fetch/XHR, Canvas, URL, History, timers, observers | Early |
 | Security / privacy | bounded fetches, contexts/cancellation, configurable HTTP client | origin model, CORS, CSP, mixed content, permissions, sandbox policy, site isolation | Early |
-| Automation | Go APIs for navigation, DOM inspection, Eval, screenshots | locator/action/wait APIs, frame targeting, network events, deterministic action model | Early |
+| Automation | Go APIs for navigation, selector waits, click/fill, DOM inspection, Eval, layout and screenshots | robust locator/action model, keyboard/pointer fidelity, frame targeting, network-idle and tracing | Early |
 | DevTools / observability | callbacks and internal diagnostic seams | structured logs, tracing, protocol, snapshots and inspector tooling | Early |
 | Quality / compatibility | extensive Go regression tests, pure-Go build intent | WPT-style conformance suites, cross-platform exact-head local validation, fuzz/perf corpus | In progress |
 
-The current engine is substantially beyond a parser-only prototype: it has a working HTTP(S)-to-DOM/script/style/layout/paint/raster path for a bounded feature set. It is not yet a general-purpose browser: context isolation, complete browser event loop/APIs, broad CSS layout, standards security, and user-facing automation remain major gaps.
+The current engine is substantially beyond a parser-only prototype: it has a working HTTP(S)-to-DOM/script/style/layout/paint/raster path for a bounded feature set. Basic cookie and storage state is scoped to BrowserContext/Page, but this is not complete browser isolation. It is not yet a general-purpose browser: child-frame browsing, full network policy/cache, a complete browser event loop/APIs, broad CSS layout, standards security, and user-facing automation remain major gaps.
 
 ## Target layered architecture
 
