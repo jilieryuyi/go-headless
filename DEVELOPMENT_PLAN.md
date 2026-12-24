@@ -1,4 +1,7 @@
 ## Stage 2740 — Repair child parser-script limit integration (2026-12-24)
+- [x] Reconcile the repeated compile report against current remote `main`: the reported four expressions (`page.pipeline.maxScriptBytes`, `defaultMaxScriptBytes`, `page.pipeline.maxTotalScriptBytes`, `defaultMaxTotalScriptBytes`) are absent from `page.go` at blob `c66d278` (commit `3063bd7` is an ancestor of current `main`). Current `page.go` uses the package-level limits at the child script preparation entry point. This repeated report therefore does not describe the currently fetched `main` source; verify the local checkout is updated to the latest `main` before interpreting it as an outstanding defect.
+- [x] Reconfirm the current `page_test.go` also has zero `child.Eval` references; `Frame.Eval` is not part of the current public Frame API, so tests must evaluate child script behavior through navigation/script execution rather than inventing that method.
+
 
 - [x] Fix the reported `pagePipeline.maxScriptBytes` / `maxTotalScriptBytes` compile break: child Frame script preparation now uses the existing package-level `maxScriptBytes` and `maxTotalScriptBytes` limits, matching the parser-session policy instead of referencing nonexistent pipeline fields/default constants.
 - [x] Preserve per-script and aggregate inline/external source bounds; keep the existing Page pipeline fetcher and shared child-navigation ResourceBudget.
