@@ -5306,3 +5306,14 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run the focused notifier/Event Loop shutdown tests locally, followed by `go test ./... -json -timeout=300s`; record only local results and ignore CI.
 
 **Progress:** 80%. The concrete stale-callback window is closed by a mutex-protected gate, and the regression deterministically verifies that cleanup waits for an in-flight callback and rejects later calls. Local test execution remains pending.
+
+
+## Stage 2815 — Preserve event-loop checkpoint ownership during async job notification (2026-12-24)
+
+- [x] Trace the three reported parser-blocking-fetch regressions to the Stage 2814 notifier callback.
+- [x] Correct the wake contract: the Runtime job notifier signals only `browserEventLoop`; it must not independently wake `pageRuntimeOwner` and run `Runtime.RunJobs` outside the navigation coordinator's explicit checkpoint.
+- [x] Retain Stage 2814's synchronized notifier gate so stale copied callbacks remain quiesced during Runtime cleanup.
+- [ ] Run the three reported parser-blocking-fetch regressions and adjacent async completion/error tests locally.
+- [ ] Run the complete `go test ./... -json -timeout=300s` suite locally; capture test-level timeout diagnostics if it still exceeds the limit. Ignore CI results.
+
+**Progress:** 60%. The notifier/checkpoint ownership violation is corrected by removing the extra owner wake. The reported failures are not yet considered resolved until the focused tests and full local suite pass.
