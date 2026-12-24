@@ -1864,6 +1864,8 @@ type jsDOMBridge struct {
 	sessionStorage          *Storage
 	storagePrototype        *headlessjs.Object
 	storageAreas            map[*headlessjs.Object]*Storage
+	storageTargets           map[*headlessjs.Object]*headlessjs.Object
+	materializedStorageKeys  map[*headlessjs.Object]map[string]bool
 	timeOrigin              time.Time
 	readyState              string
 	document                *Document
@@ -1994,6 +1996,28 @@ func (b *jsDOMBridge) install() error {
 func (b *jsDOMBridge) installStorageInterface() error {
 	rt := b.runtime
 	if b.storageAreas == nil { b.storageAreas = make(map[*headlessjs.Object]*Storage) }
+	if b.storageTargets == nil { b.storageTargets = make(map[*headlessjs.Object]*headlessjs.Object) }
+	if b.materializedStorageKeys == nil { b.materializedStorageKeys = make(map[*headlessjs.Object]map[string]bool) }
+	syncMaterializedKey := func(receiver *headlessjs.Object, key string, exists bool, value string) {
+		target := b.storageTargets[receiver]
+		if target == nil || !b.materializedStorageKeys[receiver][key] { return }
+		if exists {
+			_ = target.Set(key, b.runtime.ToValue(value))
+			return
+		}
+		if err := target.Delete(key); err == nil {
+			delete(b.materializedStorageKeys[receiver], key)
+		}
+	}
+	syncMaterializedKeys := func(receiver *headlessjs.Object) {
+		target := b.storageTargets[receiver]
+		if target == nil { return }
+		for key := range b.materializedStorageKeys[receiver] {
+			if err := target.Delete(key); err == nil {
+				delete(b.materializedStorageKeys[receiver], key)
+			}
+		}
+	}
 	constructor := func(headlessjs.ConstructorCall) *headlessjs.Object {
 		panic(rt.NewTypeError("Illegal constructor"))
 	}
@@ -2028,17 +2052,23 @@ func (b *jsDOMBridge) installStorageInterface() error {
 	if err := defineMethod("setItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		storage := storageForReceiver(call, "setItem")
 		if len(call.Arguments) < 2 { panic(rt.NewTypeError("Storage.setItem requires two arguments")) }
-		storage.SetItem(call.Argument(0).String(), call.Argument(1).String())
+		key, value := call.Argument(0).String(), call.Argument(1).String()
+		storage.SetItem(key, value)
+		syncMaterializedKey(call.This.(*headlessjs.Object), key, true, value)
 		return headlessjs.Undefined()
 	}); err != nil { return err }
 	if err := defineMethod("removeItem", func(call headlessjs.FunctionCall) headlessjs.Value {
 		storage := storageForReceiver(call, "removeItem")
 		if len(call.Arguments) == 0 { panic(rt.NewTypeError("Storage.removeItem requires an argument")) }
-		storage.RemoveItem(call.Argument(0).String())
+		key := call.Argument(0).String()
+		storage.RemoveItem(key)
+		syncMaterializedKey(call.This.(*headlessjs.Object), key, false, "")
 		return headlessjs.Undefined()
 	}); err != nil { return err }
 	if err := defineMethod("clear", func(call headlessjs.FunctionCall) headlessjs.Value {
+		receiver := call.This.(*headlessjs.Object)
 		storageForReceiver(call, "clear").Clear()
+		syncMaterializedKeys(receiver)
 		return headlessjs.Undefined()
 	}); err != nil { return err }
 	if err := defineMethod("key", func(call headlessjs.FunctionCall) headlessjs.Value {
@@ -2088,6 +2118,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 		return false
 	}
 	materializedDescriptors := make(map[string]headlessjs.PropertyDescriptor)
+	materializedStorageKeys := make(map[string]bool)
 	proxy := b.runtime.NewProxy(target, &headlessjs.ProxyTrapConfig{
 		Get: func(_ *headlessjs.Object, property string, _ headlessjs.Value) headlessjs.Value {
 			if hasOwnString(property) {
@@ -2142,6 +2173,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			if hasOwnString(property) {
 				if err := target.Delete(property); err != nil { return false }
 				delete(materializedDescriptors, property)
+				delete(materializedStorageKeys, property)
 				return true
 			}
 			storage.RemoveItem(property)
@@ -2151,6 +2183,9 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			if descriptor, ok := materializedDescriptors[property]; ok { return descriptor }
 			if hasOwnString(property) { return headlessjs.PropertyDescriptor{} }
 			if hasPrototypeString(property) { return headlessjs.PropertyDescriptor{} }
+			// Once the target is non-extensible, a new backing-area key cannot
+			// be exposed as a virtual own property without violating Proxy invariants.
+			if !target.IsExtensible() { return headlessjs.PropertyDescriptor{} }
 			value, ok := storage.GetItem(property)
 			if !ok { return headlessjs.PropertyDescriptor{} }
 			return headlessjs.PropertyDescriptor{
@@ -2256,7 +2291,10 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 					Enumerable: headlessjs.FLAG_TRUE, Configurable: headlessjs.FLAG_TRUE,
 				}
 			}
-			for _, key := range keys { storage.RemoveItem(key) }
+			for _, key := range keys {
+				storage.RemoveItem(key)
+				materializedStorageKeys[key] = true
+			}
 			return target.PreventExtensions() == nil
 		},
 		OwnKeys: func(_ *headlessjs.Object) *headlessjs.Object {
@@ -2266,6 +2304,7 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 			keys := make([]interface{}, 0, len(target.GetOwnPropertyNames())+len(target.GetOwnPropertySymbols())+storage.Length())
 			for _, key := range target.GetOwnPropertyNames() { keys = append(keys, key) }
 			for _, symbol := range target.GetOwnPropertySymbols() { keys = append(keys, symbol) }
+			if !target.IsExtensible() { return b.runtime.NewArray(keys...) }
 			for index := 0; index < storage.Length(); index++ {
 				key, ok := storage.Key(index)
 				if !ok || hasOwnString(key) || hasPrototypeString(key) { continue }
@@ -2277,6 +2316,8 @@ func (b *jsDOMBridge) storageObject(storage *Storage) (*headlessjs.Object, error
 	object, ok := b.runtime.ToValue(proxy).(*headlessjs.Object)
 	if !ok || object == nil { return nil, fmt.Errorf("goheadless: failed to create Storage proxy") }
 	b.storageAreas[object] = storage
+	b.storageTargets[object] = target
+	b.materializedStorageKeys[object] = materializedStorageKeys
 	return object, nil
 }
 
