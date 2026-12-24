@@ -7050,6 +7050,15 @@ func TestPageOnRequestPanicReportingContinuesDispatch(t *testing.T) {
 		if !strings.Contains(message, "/panic:goheadless: OnRequest callback panicked:") { t.Errorf("reported error lacks request context: %q", message) }
 	}
 	if lateHandlerCalls != 0 { t.Errorf("late error handler calls = %d, want 0 for current dispatch", lateHandlerCalls) }
+
+	// The handler registered from the first error callback joins the next
+	// request's error-handler snapshot, and handles both observer panics.
+	if err := page.Navigate(context.Background(), server.URL+"/panic-next"); err != nil {
+		t.Fatalf("second Navigate: %v", err)
+	}
+	if lateHandlerCalls != 2 {
+		t.Errorf("late error handler calls after next dispatch = %d, want 2", lateHandlerCalls)
+	}
 }
 
 func TestPageOnRequestPanicPropagatesWithoutErrorHandler(t *testing.T) {
