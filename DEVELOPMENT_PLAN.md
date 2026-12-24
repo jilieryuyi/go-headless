@@ -1,3 +1,15 @@
+## Stage 2717 — Reconcile the escaped-dimension tokenizer failure against current main (2026-12-24)
+
+- [x] Confirm the current `main` implementation contains the Stage 2716 numeric-dimension escape boundary predicate in `css.go`, and that the existing regression remains grouped in `css_test.go`.
+- [x] Trace the reported subtest path to the existing cases for ordinary escaped identifiers, escaped numeric dimensions, and six-digit escaped units; no duplicate test file is needed.
+- [ ] Obtain the exact failing assertion output (actual token slice versus expected token slice) from a run built from the current `main` commit. The retained failure summary names the subtest but omits its diagnostic, so it does not yet establish which token boundary is wrong.
+- [ ] Reproduce and fix the specific boundary defect in `css.go` only after the actual/expected tokens are known; extend the existing CSS test table for the smallest missing edge case.
+- [ ] Run the focused CSS test and related shorthand tests locally, then `go test ./...`; ignore all CI results.
+
+**Implementation progress:** current-main source/test audit 100%; failure reproduction 0% (assertion details are missing); production correction 0%; executable verification 0%. Stage remains in progress. Do not infer a production defect or mark the regression resolved from a subtest name alone.
+
+---
+
 ## Stage 2716 — CSS escaped dimension token boundaries and Storage join expectation (2026-12-24)
 
 - [x] Fix `splitCSSWhitespace` so the optional whitespace terminator of a hexadecimal CSS escape ends a numeric dimension unit token, while remaining consumed within ordinary escaped identifiers. This preserves `t\\68 in` as one identifier component and splits `2p\\78 solid` / `3p\\000078 black` at the dimension boundary.
