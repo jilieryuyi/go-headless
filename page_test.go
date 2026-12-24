@@ -19420,6 +19420,96 @@ func TestPageCloseCancelsInFlightChildCSSBackgroundImage(t *testing.T) {
 }
 
 
+// Stage 2811: replacing a child Document must retire its previous
+// Runtime even when that Runtime is still executing a lifecycle handler.
+func TestChildFrameNavigationReplacesRuntimeDuringDOMContentLoaded(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable child</body></html>")
+		case "/blocking":
+			_, _ = io.WriteString(w, `<html><body><div id="marker"></div><script>
+				document.addEventListener('DOMContentLoaded', function() {
+					document.getElementById('marker').setAttribute('data-started', 'yes');
+					while (true) {}
+				});
+			</script></body></html>`)
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><div id='replacement'>new document</div></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("parent Navigate: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("stable child Navigate: %v", err)
+	}
+
+	firstResult := make(chan error, 1)
+	go func() { firstResult <- child.Navigate(context.Background(), server.URL+"/blocking") }()
+	deadline := time.After(3 * time.Second)
+	for {
+		select {
+		case <-deadline:
+			t.Fatal("old child DOMContentLoaded handler did not start")
+		default:
+			if marker := child.Document().GetElementByID("marker"); marker != nil {
+				if value, ok := marker.GetAttribute("data-started"); ok && value == "yes" {
+					goto handlerStarted
+				}
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+
+handlerStarted:
+	secondResult := make(chan error, 1)
+	go func() { secondResult <- child.Navigate(context.Background(), server.URL+"/replacement") }()
+	select {
+	case err := <-secondResult:
+		if err != nil {
+			t.Fatalf("replacement child navigation: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("replacement navigation was blocked by the previous child Runtime")
+	}
+	select {
+	case err := <-firstResult:
+		if err != nil {
+			t.Fatalf("already committed child navigation returned an error after Runtime replacement: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("previous child navigation did not finish after its Runtime was retired")
+	}
+	doc := child.Document()
+	if doc == nil || doc.GetElementByID("replacement") == nil {
+		t.Fatal("replacement child Document was not retained after retiring the old Runtime")
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("child URL = %q, want replacement URL %q", got, server.URL+"/replacement")
+	}
+}
+
 // Stage 2810: Page shutdown must interrupt a child Runtime while a
 // DOMContentLoaded handler is executing after the candidate has committed.
 func TestPageCloseInterruptsChildFrameDOMContentLoadedHandler(t *testing.T) {
