@@ -16057,6 +16057,17 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 			t.Fatalf("Page.Close did not stop the %s Runtime owner", name)
 		}
 	}
+
+	// A repeated Close must preserve the recursively detached tree state.
+	if err := page.Close(); err != nil {
+		t.Fatalf("repeated Page.Close: %v", err)
+	}
+	if !child.IsDetached() || child.Parent() != nil || len(child.Children()) != 0 {
+		t.Fatal("repeated Page.Close changed or retained the detached child Frame tree")
+	}
+	if !grandchild.IsDetached() || grandchild.Parent() != nil || len(grandchild.Children()) != 0 {
+		t.Fatal("repeated Page.Close changed or retained the detached grandchild Frame tree")
+	}
 }
 
 // TestPageSynchronousMutationNotificationSerializesConcurrentOwnerRequest verifies
