@@ -15941,6 +15941,73 @@ func TestPageMutationNotificationsPreserveCallbackOrderAcrossOwnerRequests(t *te
 	}
 }
 
+// TestPageMutationNotificationDrainAllowsReentrantEval verifies that a
+// notification callback can call Eval while the single host drainer is active.
+// Mutations produced by that Eval must be picked up after the callback returns.
+func TestPageMutationNotificationDrainAllowsReentrantEval(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer page.Close()
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	page.ownerMu.Lock()
+	owner := page.jsOwner
+	page.ownerMu.Unlock()
+	if owner == nil {
+		t.Fatal("Page has no Runtime owner")
+	}
+
+	var callbackCount atomic.Int32
+	secondCallback := make(chan struct{})
+	page.OnChange(func(*Document) {
+		if callbackCount.Add(1) == 1 {
+			if _, err := page.Eval(context.Background(), "document.body.setAttribute('data-reentrant', 'yes')"); err != nil {
+				t.Errorf("re-entrant Eval from mutation observer: %v", err)
+			}
+			return
+		}
+		close(secondCallback)
+	})
+
+	requestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*headlessjs.Runtime) (any, error) {
+			page.notifyChange(page.Document())
+			return nil, nil
+		})
+		requestDone <- err
+	}()
+	select {
+	case err := <-requestDone:
+		if err != nil {
+			t.Fatalf("Runtime request: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Runtime request did not finish")
+	}
+	select {
+	case <-secondCallback:
+	case <-time.After(3 * time.Second):
+		t.Fatalf("re-entrant Eval mutation was not dispatched; callback count=%d", callbackCount.Load())
+	}
+	if got := page.Document().Body().GetAttribute("data-reentrant"); got != "yes" {
+		t.Fatalf("re-entrant Eval attribute = %q, want yes", got)
+	}
+}
+
 func TestChildFrameMutationDoesNotBlockRuntimeOwnerOnPageLock(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/parent" {
