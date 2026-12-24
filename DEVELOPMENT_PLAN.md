@@ -45,9 +45,12 @@
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` checkout; ignore all CI results.
 - [x] Correct the closed-Page regression assertion to receive all three values returned by `DocumentSnapshotFor`, after the user's full-suite build reported an assignment-arity compile error.
 - [x] Make the closed-Page assertion explicitly capture and validate the returned Document, generation, and error; this adds a distinct follow-up commit after the same compiler diagnostic was reported again.
-- [ ] Re-run focused and full Go tests after the compile fix; ignore all CI results.
+- [x] Integrate a parent-Runtime-owned, generation-bound read-only `iframe.contentDocument` facade; same-origin reads cache by iframe node, child WindowProxy, and Document generation, while cross-origin and detached access return null.
+- [x] Route facade `querySelector` and `querySelectorAll` through the child Runtime owner's Go-only snapshot API; materialize returned tagName, id, and textContent objects in the parent Runtime.
+- [x] Add focused `page_test.go` coverage for same-origin facade identity and selector snapshots, replacement after child navigation, stale-wrapper rejection, and cross-origin/detached null behavior.
+- [ ] Re-run focused and full Go tests after the compile fix and facade integration; ignore all CI results.
 
-**Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, and the first child-owner read-only selector snapshot API with navigation, cross-origin, stale-generation, and detach regression coverage 95%; parent-Runtime `contentDocument` wrapper integration, post-change test verification remains pending. No cross-Runtime JS values are exposed.
+**Progress:** lifecycle audit, facade identity/staleness/API contract, atomic host-side snapshots, child/main-Frame navigation invalidation, Page-close invalidation, and the first child-owner read-only selector snapshot API with navigation, cross-origin, stale-generation, and detach regression coverage, plus the parent-Runtime `contentDocument` facade and focused lifecycle tests 98%; post-change test verification remains pending. No cross-Runtime JS values are exposed.
 
 ---
 
