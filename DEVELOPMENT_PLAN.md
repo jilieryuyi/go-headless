@@ -5519,3 +5519,19 @@ Implementation progress: 100% test implementation and validation. The regression
 - [ ] Run adjacent form/fieldset validity and constraint-validation pseudo-class tests from the existing CSS test files, then the full local `go test ./... -json -timeout=300s` suite. Ignore all CI results.
 
 **Progress:** 70%. The existing regression matrix and the shared aggregate/candidate-validity paths have been inspected. The reported process exits during package compilation, so no selector assertion has run and no implementation change is justified from this log alone. Local Go test execution remains pending.
+
+
+
+## Stage 2832 — Reconcile functional form-state selector/cascade failure report (2026-12-24)
+
+- [x] Verify the reported `javascript.go` compiler locations against current `main`; the checked-in source uses `owner, ownerErr := ...` and checks `ownerErr`. The supplied `undefined: err` diagnostics are stale-checkout evidence and occur before the test executes.
+- [x] Locate `TestCSSFormStateFunctionalSelectorsAndCascade` in the existing `css_test.go`; retain it with the CSS selector/cascade tests rather than adding another file.
+- [x] Audit the test matrix: `:is()`, `:where()`, and `:not()` wrap required/optional/disabled/enabled states; assertions cover matching, specificity, serialization round-trip, and computed-style cascade results.
+- [x] Trace pseudo-class dispatch: required/optional use applicability plus the required attribute; enabled/disabled are restricted to HTML form-associated elements and account for fieldset disabling.
+- [x] Trace functional pseudo-class specificity: `:where()` contributes zero specificity, while `:is()` and `:not()` derive specificity from their selector arguments; the existing test checks expected specificity before and after serialization.
+- [x] Trace computed-style coverage in the fixture: stylesheet rules exercise functional selectors for color, outline-color, and background-color, with expected values checked for required, optional, and disabled controls.
+- [ ] Synchronize local checkout to latest `origin/main` and verify local `javascript.go` contains the `ownerErr` declaration.
+- [ ] Run `go test -count=1 -run='^TestCSSFormStateFunctionalSelectorsAndCascade$' -v -parallel=1 -timeout=1m .`.
+- [ ] Run adjacent functional-pseudo, form-state, specificity, serialization, and cascade tests in existing CSS test files, then the full local `go test ./... -json -timeout=300s` suite. Ignore all CI results.
+
+**Progress:** 70%. The target test and its selector, specificity, serialization, and cascade paths have been inspected. The provided log is a package compile failure and does not show a failed CSS assertion. No speculative CSS change is warranted until the local checkout is synchronized and the test can execute.
